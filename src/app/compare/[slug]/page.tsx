@@ -27,7 +27,23 @@ function fmtThroughput(val?: number | null): string {
   return `${Math.round(val)} tok/s`;
 }
 
-function fmtContext(val?: number | null): string {
+function fmtContext(val?: number | string | null): string {
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return 'N/A';
+    const numericMatch = trimmed.match(/^([0-9]+(?:\.[0-9]+)?)\s*([kKmM])?$/);
+    if (numericMatch) {
+      const base = Number(numericMatch[1]);
+      const unit = numericMatch[2]?.toLowerCase();
+      if (Number.isFinite(base) && base > 0) {
+        if (unit === 'm') return `${base}M`;
+        if (unit === 'k') return `${Math.round(base)}K`;
+        if (base >= 1_000_000) return `${(base / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+        if (base >= 1_000) return `${Math.round(base / 1_000)}K`;
+      }
+    }
+    return trimmed;
+  }
   if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return 'N/A';
   if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
   if (val >= 1_000) return `${Math.round(val / 1_000)}K`;
