@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { SiteShell } from '@/components/SiteShell';
 import {
   ALL_MODELS,
   getAutoComparisonPairs,
@@ -241,11 +242,11 @@ function renderRow(
 ) {
   return (
     <tr className="border-t border-slate-200/70">
-      <td className="px-4 py-3 font-medium text-slate-700">{label}</td>
-      <td className="px-4 py-3 font-mono text-slate-950" data-model={slugA}>
+      <td className="px-3 py-3 font-medium text-slate-700">{label}</td>
+      <td className="px-3 py-3 font-mono text-slate-950" data-model={slugA}>
         {valA}
       </td>
-      <td className="px-4 py-3 font-mono text-slate-950" data-model={slugB}>
+      <td className="px-3 py-3 font-mono text-slate-950" data-model={slugB}>
         {valB}
       </td>
     </tr>
@@ -327,24 +328,38 @@ function buildComparisonAnalysis(modelA: CatalogModel, modelB: CatalogModel) {
     }
   }
 
-  const verdictParts: string[] = [];
-  if (scoreWinner) {
-    verdictParts.push(`${scoreWinner.name} leads benchmark quality (${fmtScore(scoreWinner.score)}).`);
+  // Actionable decision-focused verdict tailored to actual trade-offs
+  const tradeOffs: string[] = [];
+  if (scoreWinner && cheaperWinner && scoreWinner.slug !== cheaperWinner.slug) {
+    tradeOffs.push(
+      `Pick ${scoreWinner.name} (${fmtScore(scoreWinner.score)} score) when higher benchmark accuracy matters more than token cost, or pick ${cheaperWinner.name} (${fmtRate(cheaperWinner.inputPer1M)} in / ${fmtRate(cheaperWinner.outputPer1M)} out) to keep API spend lower.`
+    );
+  } else if (scoreWinner) {
+    tradeOffs.push(
+      `${scoreWinner.name} leads on benchmark score (${fmtScore(scoreWinner.score)}).`
+    );
+  } else if (cheaperWinner) {
+    tradeOffs.push(
+      `${cheaperWinner.name} is the lower-cost option (${fmtRate(cheaperWinner.inputPer1M)} in / ${fmtRate(cheaperWinner.outputPer1M)} out).`
+    );
   }
-  if (cheaperWinner && (!scoreWinner || cheaperWinner.slug !== scoreWinner.slug)) {
-    verdictParts.push(`${cheaperWinner.name} is lower cost on API tokens.`);
-  }
+
   if (fasterWinner) {
-    verdictParts.push(`${fasterWinner.name} is faster at ${fmtThroughput(fasterWinner.tokPerSec)}.`);
+    tradeOffs.push(
+      `For low-wait streaming or real-time responses, ${fasterWinner.name} is faster at ${fmtThroughput(fasterWinner.tokPerSec)}.`
+    );
   }
-  if (valueWinner && valueWinner.slug !== scoreWinner?.slug) {
-    verdictParts.push(`${valueWinner.name} offers stronger score-per-dollar efficiency (${(valueWinner.slug === modelA.slug ? aVal! : bVal!).toFixed(1)} pts/$).`);
+
+  if (valueWinner && (!scoreWinner || valueWinner.slug !== scoreWinner.slug)) {
+    tradeOffs.push(
+      `${valueWinner.name} stretches budget further on a score-per-dollar basis (${(valueWinner.slug === modelA.slug ? aVal! : bVal!).toFixed(1)} pts/$).`
+    );
   }
 
   const verdict =
-    verdictParts.length > 0
-      ? verdictParts.join(' ')
-      : `Side-by-side comparison of ${modelA.name} (${modelA.provider}) and ${modelB.name} (${modelB.provider}) across API pricing, benchmark scores, context length, and speed.`;
+    tradeOffs.length > 0
+      ? tradeOffs.join(' ')
+      : `Compare ${modelA.name} (${modelA.provider}) and ${modelB.name} (${modelB.provider}) across per-1M token pricing, benchmark score, context length, and speed.`;
 
   const recA = `${modelA.name} (${modelA.provider}) fits workloads prioritizing ${
     scoreWinner?.slug === modelA.slug
@@ -512,243 +527,253 @@ export default async function CompareSlugPage({ params }: CompareSlugPageProps) 
   ).slice(0, 6);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <SiteShell
+      title={`${modelA.name} vs ${modelB.name}`}
+      subtitle={`promptbill.online/compare/${resolvedSlug} · API Pricing, Benchmarks & Speed`}
+    >
+      <article className="mx-auto max-w-5xl pb-16">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500">
-        <Link href="/" className="hover:text-slate-900">Home</Link>
-        <span className="mx-1.5">/</span>
-        <Link href="/compare" className="hover:text-slate-900">Compare</Link>
-        <span className="mx-1.5">/</span>
-        <span className="text-slate-800 font-medium">{modelA.name} vs {modelB.name}</span>
-      </nav>
+        <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500">
+          <Link href="/" className="hover:text-slate-900">Home</Link>
+          <span className="mx-1.5">/</span>
+          <Link href="/compare" className="hover:text-slate-900">Compare</Link>
+          <span className="mx-1.5">/</span>
+          <span className="text-slate-800 font-medium">{modelA.name} vs {modelB.name}</span>
+        </nav>
 
-      <header className="space-y-3 mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Head-to-Head Model Comparison
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
-          {modelA.name} vs {modelB.name}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600">
-          Side-by-side API token pricing, benchmark scores, context length, latency, and throughput.
-        </p>
-        <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 px-4 py-3 text-sm text-slate-800">
-          <span className="font-semibold text-slate-950">Summary Verdict: </span>
-          {analysis.verdict}
-        </div>
-      </header>
-
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
-            <tr>
-              <th className="px-4 py-3">Metric</th>
-              <th className="px-4 py-3">
-                <Link href={`/models/${modelA.slug}`} className="text-slate-950 hover:underline">
-                  {modelA.name}
-                </Link>
-              </th>
-              <th className="px-4 py-3">
-                <Link href={`/models/${modelB.slug}`} className="text-slate-950 hover:underline">
-                  {modelB.name}
-                </Link>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {renderRow('Provider', modelA.provider, modelB.provider, modelA.slug, modelB.slug)}
-            {renderRow('Benchmark Score', fmtScore(modelA.score), fmtScore(modelB.score), modelA.slug, modelB.slug)}
-            {renderRow(
-              'Value (Score/$)',
-              fmtValuePerDollar(modelA.score, modelA.outputPer1M),
-              fmtValuePerDollar(modelB.score, modelB.outputPer1M),
-              modelA.slug,
-              modelB.slug
-            )}
-            {renderRow('Input / 1M Tokens', fmtRate(modelA.inputPer1M), fmtRate(modelB.inputPer1M), modelA.slug, modelB.slug)}
-            {renderRow('Output / 1M Tokens', fmtRate(modelA.outputPer1M), fmtRate(modelB.outputPer1M), modelA.slug, modelB.slug)}
-            {renderRow(
-              'Blended Average / 1M',
-              fmtBlendedRate(modelA.inputPer1M, modelA.outputPer1M),
-              fmtBlendedRate(modelB.inputPer1M, modelB.outputPer1M),
-              modelA.slug,
-              modelB.slug
-            )}
-            {renderRow('Prompt Caching', fmtCachingRate(modelA), fmtCachingRate(modelB), modelA.slug, modelB.slug)}
-            {renderRow('Batch API', fmtBatchRate(modelA), fmtBatchRate(modelB), modelA.slug, modelB.slug)}
-            {renderRow('Context Window', fmtContext(modelA.contextWindow), fmtContext(modelB.contextWindow), modelA.slug, modelB.slug)}
-            {renderRow('Output Speed', fmtThroughput(modelA.tokPerSec), fmtThroughput(modelB.tokPerSec), modelA.slug, modelB.slug)}
-            {renderRow('TTFT Latency', fmtLatency(modelA.latencyMs), fmtLatency(modelB.latencyMs), modelA.slug, modelB.slug)}
-            {renderRow('Best For', fmtExtraList(modelA.bestFor), fmtExtraList(modelB.bestFor), modelA.slug, modelB.slug)}
-          </tbody>
-        </table>
-      </div>
-
-      <section aria-labelledby="workload-cost-heading" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-        <div>
-          <h2 id="workload-cost-heading" className="text-lg font-bold text-slate-950">
-            Estimated Monthly API Cost by Workload
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Projected monthly spend from official per-1M input and output token rates before caching or batch discounts.
+        <header className="space-y-3 border-b border-slate-200 pb-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Head-to-Head Model Comparison
           </p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
-              <tr>
-                <th className="px-4 py-2.5">Workload Profile</th>
-                <th className="px-4 py-2.5">{modelA.name}</th>
-                <th className="px-4 py-2.5">{modelB.name}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/70">
-              {presets.map((p) => {
-                const costA = estimateMonthlyCost(modelA, p.inTok, p.outTok, p.reqs);
-                const costB = estimateMonthlyCost(modelB, p.inTok, p.outTok, p.reqs);
-                return (
-                  <tr key={p.label}>
-                    <td className="px-4 py-3 font-medium text-slate-700">{p.label}</td>
-                    <td className="px-4 py-3 font-mono text-slate-950">
-                      {costA !== null ? `${fmtCurrencyExact(costA)}/mo` : 'N/A'}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-slate-950">
-                      {costB !== null ? `${fmtCurrencyExact(costB)}/mo` : 'N/A'}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            {modelA.name} vs {modelB.name}
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600">
+            Side-by-side API token pricing, benchmark scores, context length, latency, and throughput.
+          </p>
+          <p className="pt-1 text-sm text-slate-800 leading-relaxed">
+            <strong className="font-semibold text-slate-950">Bottom Line: </strong>
+            {analysis.verdict}
+          </p>
+        </header>
 
-      {subBenchmarks.length > 0 ? (
-        <section aria-labelledby="sub-benchmarks-heading" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-          <div>
-            <h2 id="sub-benchmarks-heading" className="text-lg font-bold text-slate-950">
-              Capability &amp; Benchmark Breakdown
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Task-specific sub-scores where catalog benchmark metrics are available.
-            </p>
-          </div>
+        <section aria-labelledby="core-metrics-heading" className="py-8 border-b border-slate-200">
+          <h2 id="core-metrics-heading" className="text-lg font-bold text-slate-950 mb-4">
+            Core Pricing, Benchmarks &amp; Specs
+          </h2>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <thead className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <tr>
-                  <th className="px-4 py-2.5">Category</th>
-                  <th className="px-4 py-2.5">{modelA.name}</th>
-                  <th className="px-4 py-2.5">{modelB.name}</th>
+                  <th className="px-3 py-3">Metric</th>
+                  <th className="px-3 py-3">
+                    <Link href={`/models/${modelA.slug}`} className="text-slate-950 hover:underline">
+                      {modelA.name}
+                    </Link>
+                  </th>
+                  <th className="px-3 py-3">
+                    <Link href={`/models/${modelB.slug}`} className="text-slate-950 hover:underline">
+                      {modelB.name}
+                    </Link>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {subBenchmarks.map((sb) =>
-                  renderRow(sb.label, sb.valA, sb.valB, modelA.slug, modelB.slug)
+                {renderRow('Provider', modelA.provider, modelB.provider, modelA.slug, modelB.slug)}
+                {renderRow('Benchmark Score', fmtScore(modelA.score), fmtScore(modelB.score), modelA.slug, modelB.slug)}
+                {renderRow(
+                  'Value (Score/$)',
+                  fmtValuePerDollar(modelA.score, modelA.outputPer1M),
+                  fmtValuePerDollar(modelB.score, modelB.outputPer1M),
+                  modelA.slug,
+                  modelB.slug
                 )}
+                {renderRow('Input / 1M Tokens', fmtRate(modelA.inputPer1M), fmtRate(modelB.inputPer1M), modelA.slug, modelB.slug)}
+                {renderRow('Output / 1M Tokens', fmtRate(modelA.outputPer1M), fmtRate(modelB.outputPer1M), modelA.slug, modelB.slug)}
+                {renderRow(
+                  'Blended Average / 1M',
+                  fmtBlendedRate(modelA.inputPer1M, modelA.outputPer1M),
+                  fmtBlendedRate(modelB.inputPer1M, modelB.outputPer1M),
+                  modelA.slug,
+                  modelB.slug
+                )}
+                {renderRow('Prompt Caching', fmtCachingRate(modelA), fmtCachingRate(modelB), modelA.slug, modelB.slug)}
+                {renderRow('Batch API', fmtBatchRate(modelA), fmtBatchRate(modelB), modelA.slug, modelB.slug)}
+                {renderRow('Context Window', fmtContext(modelA.contextWindow), fmtContext(modelB.contextWindow), modelA.slug, modelB.slug)}
+                {renderRow('Output Speed', fmtThroughput(modelA.tokPerSec), fmtThroughput(modelB.tokPerSec), modelA.slug, modelB.slug)}
+                {renderRow('TTFT Latency', fmtLatency(modelA.latencyMs), fmtLatency(modelB.latencyMs), modelA.slug, modelB.slug)}
+                {renderRow('Best For', fmtExtraList(modelA.bestFor), fmtExtraList(modelB.bestFor), modelA.slug, modelB.slug)}
               </tbody>
             </table>
           </div>
         </section>
-      ) : null}
 
-      <section aria-labelledby="when-to-pick-heading" className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-1.5">
-          <h2 id="when-to-pick-heading" className="text-sm font-bold text-slate-950">
-            When to choose {modelA.name}
-          </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">{analysis.recA}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-1.5">
-          <h2 className="text-sm font-bold text-slate-950">
-            When to choose {modelB.name}
-          </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">{analysis.recB}</p>
-        </div>
-      </section>
-
-      <section aria-labelledby="comparison-faq-heading" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-        <h2 id="comparison-faq-heading" className="text-lg font-bold text-slate-950">
-          Frequently Asked Questions: {modelA.name} vs {modelB.name}
-        </h2>
-        <dl className="space-y-3.5 text-sm">
+        <section aria-labelledby="workload-cost-heading" className="py-8 border-b border-slate-200 space-y-4">
           <div>
-            <dt className="font-semibold text-slate-950">
-              Which is cheaper: {modelA.name} or {modelB.name}?
-            </dt>
-            <dd className="mt-1 text-slate-600">{analysis.cheaperText}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-slate-950">
-              Which is faster: {modelA.name} or {modelB.name}?
-            </dt>
-            <dd className="mt-1 text-slate-600">{analysis.fasterText}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-slate-950">
-              Which has a higher benchmark score: {modelA.name} or {modelB.name}?
-            </dt>
-            <dd className="mt-1 text-slate-600">{analysis.qualityText}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-slate-950">
-              Which offers better benchmark value: {modelA.name} or {modelB.name}?
-            </dt>
-            <dd className="mt-1 text-slate-600">{analysis.valueText}</dd>
-          </div>
-        </dl>
-      </section>
-
-      {relatedOpponents.length > 0 ? (
-        <section aria-labelledby="related-matchups-heading" className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="related-matchups-heading" className="text-base font-bold text-slate-950">
-              More {modelA.name} Comparisons
+            <h2 id="workload-cost-heading" className="text-lg font-bold text-slate-950">
+              Estimated Monthly API Cost by Workload
             </h2>
-            <Link
-              href={`/compare/${reverseSlug}`}
-              className="text-xs font-semibold text-slate-700 hover:underline"
-            >
-              Reverse order: {modelB.name} vs {modelA.name} →
-            </Link>
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Projected monthly spend from official per-1M input and output token rates before caching or batch discounts.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            {relatedOpponents.map((opp) => (
-              <Link
-                key={opp.slug}
-                href={`/compare/${modelA.slug}-vs-${opp.slug}`}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-800 hover:bg-slate-100"
-              >
-                {modelA.name} vs {opp.name}
-              </Link>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th className="px-3 py-2.5">Workload Profile</th>
+                  <th className="px-3 py-2.5">{modelA.name}</th>
+                  <th className="px-3 py-2.5">{modelB.name}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70">
+                {presets.map((p) => {
+                  const costA = estimateMonthlyCost(modelA, p.inTok, p.outTok, p.reqs);
+                  const costB = estimateMonthlyCost(modelB, p.inTok, p.outTok, p.reqs);
+                  return (
+                    <tr key={p.label}>
+                      <td className="px-3 py-3 font-medium text-slate-700">{p.label}</td>
+                      <td className="px-3 py-3 font-mono text-slate-950">
+                        {costA !== null ? `${fmtCurrencyExact(costA)}/mo` : 'N/A'}
+                      </td>
+                      <td className="px-3 py-3 font-mono text-slate-950">
+                        {costB !== null ? `${fmtCurrencyExact(costB)}/mo` : 'N/A'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
-      ) : null}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/compare?a=${modelA.slug}&b=${modelB.slug}`}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
-          >
-            Open Full Comparator
-          </Link>
-          <Link
-            href="/leaderboard"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
-          >
-            View Leaderboard
-          </Link>
+        {subBenchmarks.length > 0 ? (
+          <section aria-labelledby="sub-benchmarks-heading" className="py-8 border-b border-slate-200 space-y-4">
+            <div>
+              <h2 id="sub-benchmarks-heading" className="text-lg font-bold text-slate-950">
+                Capability &amp; Benchmark Breakdown
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Task-specific sub-scores where catalog benchmark metrics are available.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  <tr>
+                    <th className="px-3 py-2.5">Category</th>
+                    <th className="px-3 py-2.5">{modelA.name}</th>
+                    <th className="px-3 py-2.5">{modelB.name}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {subBenchmarks.map((sb) =>
+                    renderRow(sb.label, sb.valA, sb.valB, modelA.slug, modelB.slug)
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="when-to-pick-heading" className="py-8 border-b border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-1.5">
+            <h2 id="when-to-pick-heading" className="text-base font-bold text-slate-950">
+              When to choose {modelA.name}
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{analysis.recA}</p>
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base font-bold text-slate-950">
+              When to choose {modelB.name}
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">{analysis.recB}</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="comparison-faq-heading" className="py-8 border-b border-slate-200 space-y-4">
+          <h2 id="comparison-faq-heading" className="text-lg font-bold text-slate-950">
+            Frequently Asked Questions: {modelA.name} vs {modelB.name}
+          </h2>
+          <dl className="space-y-4 text-sm">
+            <div>
+              <dt className="font-semibold text-slate-950">
+                Which is cheaper: {modelA.name} or {modelB.name}?
+              </dt>
+              <dd className="mt-1 text-slate-600">{analysis.cheaperText}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-950">
+                Which is faster: {modelA.name} or {modelB.name}?
+              </dt>
+              <dd className="mt-1 text-slate-600">{analysis.fasterText}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-950">
+                Which has a higher benchmark score: {modelA.name} or {modelB.name}?
+              </dt>
+              <dd className="mt-1 text-slate-600">{analysis.qualityText}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-slate-950">
+                Which offers better benchmark value: {modelA.name} or {modelB.name}?
+              </dt>
+              <dd className="mt-1 text-slate-600">{analysis.valueText}</dd>
+            </div>
+          </dl>
+        </section>
+
+        {relatedOpponents.length > 0 ? (
+          <section aria-labelledby="related-matchups-heading" className="py-8 border-b border-slate-200 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="related-matchups-heading" className="text-base font-bold text-slate-950">
+                More {modelA.name} Comparisons
+              </h2>
+              <Link
+                href={`/compare/${reverseSlug}`}
+                className="text-xs font-semibold text-slate-700 hover:underline"
+              >
+                Reverse order: {modelB.name} vs {modelA.name} →
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {relatedOpponents.map((opp) => (
+                <Link
+                  key={opp.slug}
+                  href={`/compare/${modelA.slug}-vs-${opp.slug}`}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  {modelA.name} vs {opp.name}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <div className="pt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/compare?a=${modelA.slug}&b=${modelB.slug}`}
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
+            >
+              Open Full Comparator
+            </Link>
+            <Link
+              href="/leaderboard"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
+            >
+              View Leaderboard
+            </Link>
+          </div>
+          <p className="text-xs text-slate-500">
+            Catalog pricing &amp; benchmarks on PromptBill · Verify official provider rates before production billing.
+          </p>
         </div>
-        <p className="text-xs text-slate-500">
-          Catalog pricing &amp; benchmarks on PromptBill · Verify official provider rates before production billing.
-        </p>
-      </div>
-    </main>
+      </article>
+    </SiteShell>
   );
 }
