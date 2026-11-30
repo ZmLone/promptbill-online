@@ -111,7 +111,7 @@ export function ModelDetailCalculator({ model }: { model: ModelEntry }) {
     : 'Not available';
 
   const activeEvidence =
-    activeQuote.endpoint.evidenceStatus ?? model.pricingProvenance.status;
+    activeQuote.endpoint.evidenceStatus ?? model.pricingProvenance?.status ?? 'Unverified';
   const isUnverifiedPricing = activeEvidence !== 'Verified';
 
   return (
