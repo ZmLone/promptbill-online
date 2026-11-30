@@ -59,8 +59,15 @@ export async function generateMetadata({ params }: CompareSlugPageProps): Promis
   const pair = parseComparisonSlug(slug);
   if (!pair) {
     return {
-      title: 'Compare Models',
-      description: 'Compare LLM API token pricing, speed, and benchmark scores head-to-head.',
+      title: 'Model Comparison Not Found',
+      description: 'Requested model comparison could not be found.',
+      robots: {
+        index: false,
+        follow: true,
+      },
+      alternates: {
+        canonical: 'https://promptbill.online/compare',
+      },
     };
   }
 
@@ -177,23 +184,14 @@ function buildSlugComparisonJsonLd(modelA: CatalogModel, modelB: CatalogModel, p
 export default async function CompareSlugPage({ params }: CompareSlugPageProps) {
   const { slug } = await params;
   const pair = parseComparisonSlug(slug);
-  if (!pair && ALL_MODELS.length < 2) {
+  if (!pair || pair.modelA.slug === pair.modelB.slug) {
     notFound();
   }
 
-  const resolvedPair =
-    pair ??
-    parseComparisonSlug(`${ALL_MODELS[0].slug}-vs-${ALL_MODELS[1].slug}`) ?? {
-      slug: `${ALL_MODELS[0].slug}-vs-${ALL_MODELS[1].slug}`,
-      modelA: ALL_MODELS[0] as CatalogModel,
-      modelB: ALL_MODELS[1] as CatalogModel,
-      leftSlug: ALL_MODELS[0].slug,
-      rightSlug: ALL_MODELS[1].slug,
-    };
+  const { modelA, modelB } = pair;
+  const resolvedSlug = pair.slug;
 
-  const { modelA, modelB } = resolvedPair;
-
-  const jsonLd = buildSlugComparisonJsonLd(modelA, modelB, resolvedPair.slug);
+  const jsonLd = buildSlugComparisonJsonLd(modelA, modelB, resolvedSlug);
 
   return (
     <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
