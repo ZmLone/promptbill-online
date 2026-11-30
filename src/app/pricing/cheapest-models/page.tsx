@@ -1,137 +1,110 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
-import { SiteShell } from '../../../components/SiteShell';
-import { PricingSectionNav } from '../../../components/PricingSectionNav';
-import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
+import { getActiveModels, type CatalogModel } from '@/lib/catalog';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'Cheapest LLM API Models — Lowest Cost per 1M Tokens | PromptBill';
-const DESCRIPTION =
-  'Compare the cheapest LLM API models ranked by blended, input, cached, and output cost per 1 million tokens across official APIs and inference hosts.';
 
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/cheapest-models` },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/cheapest-models`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary',
-    title: TITLE,
-    description: DESCRIPTION,
+  title: 'Cheapest LLM APIs — Lowest Input & Output Cost Per 1M Tokens',
+  description:
+    'Compare the cheapest LLM APIs ranked by input and output pricing per 1M tokens, benchmark scores, context windows, and throughput.',
+  alternates: {
+    canonical: `${BASE_URL}/pricing/cheapest-models`,
   },
 };
 
-function fmtRate(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+function fmtRate(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  return `$${val.toFixed(2)}/1M`;
 }
 
-export default function Page() {
-  const economyModels = ALL_MODELS.filter(
-    (m) => typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) && m.inputPer1M < 0.5
-  );
+function fmtScore(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  return val.toFixed(1);
+}
+
+function effectiveCost(m: CatalogModel): number {
+  const inCost =
+    typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) ? m.inputPer1M : null;
+  const outCost =
+    typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M) ? m.outputPer1M : null;
+  if (inCost !== null && outCost !== null) return inCost + outCost * 2;
+  if (inCost !== null) return inCost;
+  if (outCost !== null) return outCost * 2;
+  return Number.POSITIVE_INFINITY;
+}
+
+export default function CheapestModelsPage() {
+  const models = getActiveModels()
+    .filter(
+      (m) =>
+        (typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M)) ||
+        (typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M))
+    )
+    .sort((a, b) => effectiveCost(a) - effectiveCost(b));
+
+  const itemListElements = models.slice(0, 50).map((m, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    url: `${BASE_URL}/models/${m.slug}`,
+    name: `${m.name} (${m.provider}) — In ${fmtRate(m.inputPer1M)} / Out ${fmtRate(m.outputPer1M)}`,
+  }));
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        url: `${BASE_URL}/pricing/cheapest-models`,
-        name: TITLE,
-        description: DESCRIPTION,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'LLM Pricing', item: `${BASE_URL}/pricing` },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: 'Cheapest Models',
-            item: `${BASE_URL}/pricing/cheapest-models`,
-          },
-        ],
-      },
-      {
-        '@type': 'ItemList',
-        name: 'Lowest-Cost LLM API Models',
-        numberOfItems: economyModels.length,
-        itemListElement: economyModels.map((m, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          url: `${BASE_URL}/models/${m.slug}`,
-          name: `${m.name} (${m.provider}) — In ${fmtRate(m.inputPer1M)} / Out ${fmtRate(m.outputPer1M)} per 1M`,
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'Which LLM APIs have the lowest cost per 1 million tokens?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Economy and lightweight models priced below $0.50 per 1M input tokens deliver the lowest blended cost for high-volume classification, extraction, routing, and summarization.',
-            },
-          },
-        ],
-      },
-    ],
+    '@type': 'ItemList',
+    name: 'Cheapest LLM APIs by Token Cost',
+    numberOfItems: models.length,
+    itemListElement: itemListElements,
   };
 
   return (
-    <SiteShell hidePageHeader>
-      <div className="max-w-6xl mx-auto space-y-8 pb-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-        <PricingSectionNav active="cheapest-models" />
+      <header className="max-w-3xl space-y-3 mb-10">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+          Cheapest LLM Models
+        </h1>
+        <p className="text-base text-slate-600 leading-relaxed">
+          Active LLM APIs sorted by lowest token cost per 1M input and output tokens alongside
+          benchmark scores.
+        </p>
+      </header>
 
-        <header className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-            PromptBill · Economy Tier (&lt;$0.50 / 1M Input)
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
-            Cheapest LLM API Models
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            High-efficiency API models under $0.50 per 1M input tokens ranked by blended cost, cached read rate, and output price.
-          </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
-            <span>{economyModels.length} Economy Models</span>
-            <span>Sorted by Blended / 1M</span>
-            <span>USD / 1M Standard</span>
-          </div>
-        </header>
-
-        <LlmPricingTableClient models={ALL_MODELS} defaultTier="economy" hideTierPills />
-
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
-          <h2 className="text-sm font-semibold text-slate-950">
-            Evaluating Low-Cost Models for Production
-          </h2>
-          <p className="leading-relaxed">
-            Compare economy model costs against quality scores on the{' '}
-            <Link href="/leaderboard" className="underline underline-offset-2 text-slate-900 font-medium">
-              Leaderboard
-            </Link>{' '}
-            or review rate provenance in{' '}
-            <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
-              Methodology
-            </Link>
-            .
-          </p>
-        </footer>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <tr>
+              <th className="px-4 py-3">Rank</th>
+              <th className="px-4 py-3">Model</th>
+              <th className="px-4 py-3">Provider</th>
+              <th className="px-4 py-3">Input / 1M</th>
+              <th className="px-4 py-3">Output / 1M</th>
+              <th className="px-4 py-3">Score</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200/70">
+            {models.map((m, index) => (
+              <tr key={m.slug} className="hover:bg-slate-50/70">
+                <td className="px-4 py-3 font-mono text-xs text-slate-500">#{index + 1}</td>
+                <td className="px-4 py-3 font-semibold text-slate-900">
+                  <Link href={`/models/${m.slug}`} className="hover:underline">
+                    {m.name}
+                  </Link>
+                </td>
+                <td className="px-4 py-3 text-slate-600">{m.provider}</td>
+                <td className="px-4 py-3 font-mono text-slate-900">{fmtRate(m.inputPer1M)}</td>
+                <td className="px-4 py-3 font-mono text-slate-900">{fmtRate(m.outputPer1M)}</td>
+                <td className="px-4 py-3 font-mono text-slate-900">{fmtScore(m.score)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </SiteShell>
+    </main>
   );
 }

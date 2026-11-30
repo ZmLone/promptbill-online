@@ -23,7 +23,7 @@ function compareNullableDesc(a?: number | null, b?: number | null): number {
 export default function BestOpenWeightLlmsPage() {
   const openModels: CatalogModel[] = ALL_MODELS
     .filter((m) => !m.archived && (m.license === 'Open' || m.license === 'Open Weight'))
-    .sort((a, b) => compareNullableDesc(a.score ?? null, b.score ?? null));
+    .sort((a, b) => compareNullableDesc(a.score, b.score));
 
   return (
     <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -60,13 +60,19 @@ export default function BestOpenWeightLlmsPage() {
                 </td>
                 <td className="px-4 py-3 text-slate-600">{model.provider}</td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.score === 'number' ? model.score.toFixed(1) : 'N/A'}
+                  {typeof model.score === 'number' && Number.isFinite(model.score)
+                    ? model.score.toFixed(1)
+                    : 'N/A'}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.inputPer1M === 'number' ? `$${model.inputPer1M.toFixed(2)}` : 'N/A'}
+                  {typeof model.inputPer1M === 'number' && Number.isFinite(model.inputPer1M)
+                    ? `$${model.inputPer1M.toFixed(2)}`
+                    : 'N/A'}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.outputPer1M === 'number' ? `$${model.outputPer1M.toFixed(2)}` : 'N/A'}
+                  {typeof model.outputPer1M === 'number' && Number.isFinite(model.outputPer1M)
+                    ? `$${model.outputPer1M.toFixed(2)}`
+                    : 'N/A'}
                 </td>
               </tr>
             ))}

@@ -17,7 +17,7 @@ function compareNullable(a?: number | null, b?: number | null): number {
   if (!hasA && !hasB) return 0;
   if (!hasA) return 1;
   if (!hasB) return -1;
-  return (b as number) - (a as number);
+  return b - a;
 }
 
 export default function BestLlmsForCodingPage() {
@@ -38,11 +38,9 @@ export default function BestLlmsForCodingPage() {
       );
     })
     .sort((a, b) => {
-      const aCoding = typeof a.subScores?.CO === 'number' ? a.subScores.CO : null;
-      const bCoding = typeof b.subScores?.CO === 'number' ? b.subScores.CO : null;
-      const byCo = compareNullable(aCoding, bCoding);
+      const byCo = compareNullable(a.subScores?.CO, b.subScores?.CO);
       if (byCo !== 0) return byCo;
-      return compareNullable(a.score ?? null, b.score ?? null);
+      return compareNullable(a.score, b.score);
     });
 
   return (
@@ -80,13 +78,19 @@ export default function BestLlmsForCodingPage() {
                 </td>
                 <td className="px-4 py-3 text-slate-600">{model.provider}</td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.score === 'number' ? model.score.toFixed(1) : 'N/A'}
+                  {typeof model.score === 'number' && Number.isFinite(model.score)
+                    ? model.score.toFixed(1)
+                    : 'N/A'}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.inputPer1M === 'number' ? `$${model.inputPer1M.toFixed(2)}` : 'N/A'}
+                  {typeof model.inputPer1M === 'number' && Number.isFinite(model.inputPer1M)
+                    ? `$${model.inputPer1M.toFixed(2)}`
+                    : 'N/A'}
                 </td>
                 <td className="px-4 py-3 font-mono text-slate-900">
-                  {typeof model.outputPer1M === 'number' ? `$${model.outputPer1M.toFixed(2)}` : 'N/A'}
+                  {typeof model.outputPer1M === 'number' && Number.isFinite(model.outputPer1M)
+                    ? `$${model.outputPer1M.toFixed(2)}`
+                    : 'N/A'}
                 </td>
               </tr>
             ))}

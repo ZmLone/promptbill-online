@@ -22,7 +22,7 @@ function compareNullableDesc(a?: number | null, b?: number | null): number {
 
 export default function FastestLlmsTokensPerSecondPage() {
   const list: CatalogModel[] = [...getActiveModels()].sort((a, b) =>
-    compareNullableDesc(a.tokPerSec ?? null, b.tokPerSec ?? null)
+    compareNullableDesc(a.tokPerSec, b.tokPerSec)
   );
 
   return (
