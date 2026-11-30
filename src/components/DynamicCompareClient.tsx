@@ -1056,18 +1056,20 @@ export function DynamicCompareClient({
                   Score {fmtScore(primary.score)} · {fmtPrice(primary.inputPer1M)}/{fmtPrice(primary.outputPer1M)}
                 </span>
               </div>
-              <ul className="space-y-1.5 text-xs">
+              <ul className="divide-y divide-slate-100 text-xs">
                 {opponents.map((opp) => (
-                  <li key={opp.slug} className="flex items-center justify-between gap-2">
+                  <li key={opp.slug} className="py-1">
                     <Link
                       href={`/compare/${primary.slug}-vs-${opp.slug}`}
-                      className="font-semibold text-slate-700 hover:text-emerald-800"
+                      className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-2.5 py-2 font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition-colors"
                     >
-                      {primary.name} vs. {opp.name}
+                      <span className="truncate">
+                        {primary.name} vs. {opp.name}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                        {fmtScore(primary.score)} vs {fmtScore(opp.score)}
+                      </span>
                     </Link>
-                    <span className="font-mono text-[11px] text-slate-500 shrink-0">
-                      {fmtScore(primary.score)} vs {fmtScore(opp.score)}
-                    </span>
                   </li>
                 ))}
               </ul>
