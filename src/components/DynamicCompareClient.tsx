@@ -210,6 +210,17 @@ export function DynamicCompareClient({
     return nums.length > 0 ? Math.max(...nums) : null;
   }, [comparedModels]);
 
+  const lowestLatencyMs = useMemo(() => {
+    const nums = comparedModels
+      .map((m) =>
+        typeof m._activeLatencyMs === 'number' && Number.isFinite(m._activeLatencyMs)
+          ? m._activeLatencyMs
+          : Infinity
+      )
+      .filter((n) => Number.isFinite(n));
+    return nums.length > 0 ? Math.min(...nums) : null;
+  }, [comparedModels]);
+
   const lowestOutputPrice = useMemo(() => {
     const nums = comparedModels
       .map((m) => (typeof m.outputPer1M === 'number' ? m.outputPer1M : Infinity))
@@ -451,12 +462,43 @@ export function DynamicCompareClient({
               </tr>
 
               <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Latency &amp; Throughput</td>
+                <td className="py-5 px-6 font-bold text-slate-700">Latency (TTFT)</td>
                 {comparedModels.map((m) => {
+                  const hasLatency =
+                    typeof m._activeLatencyMs === 'number' && Number.isFinite(m._activeLatencyMs);
+                  const isLowestLatency =
+                    hasLatency &&
+                    lowestLatencyMs !== null &&
+                    m._activeLatencyMs === lowestLatencyMs;
+                  return (
+                    <td
+                      key={m.slug}
+                      className={`py-5 px-6 font-mono font-bold ${
+                        isLowestLatency ? 'bg-emerald-50/60 text-emerald-900' : 'text-slate-800'
+                      }`}
+                    >
+                      <div>
+                        {hasLatency ? `<${m._activeLatencyMs}ms` : '—'}{' '}
+                        {isLowestLatency ? (
+                          <span className="ml-2 rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
+                            Lowest Latency
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-0.5 font-sans text-[11px] font-medium text-slate-500">
+                        via {m._activeHost}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+
+              <tr>
+                <td className="py-5 px-6 font-bold text-slate-700">Generation Speed</td>
+                {comparedModels.map((m) => {
+                  const hasSpeed = typeof m.tokPerSec === 'number' && Number.isFinite(m.tokPerSec);
                   const isFastest =
-                    bestSpeedVal !== null &&
-                    typeof m.tokPerSec === 'number' &&
-                    m.tokPerSec === bestSpeedVal;
+                    hasSpeed && bestSpeedVal !== null && m.tokPerSec === bestSpeedVal;
                   return (
                     <td
                       key={m.slug}
@@ -465,8 +507,7 @@ export function DynamicCompareClient({
                       }`}
                     >
                       <div>
-                        {typeof m._activeLatencyMs === 'number' ? `<${m._activeLatencyMs}ms · ` : ''}
-                        {typeof m.tokPerSec === 'number' ? `~${m.tokPerSec} tok/s` : '—'}{' '}
+                        {hasSpeed ? `~${m.tokPerSec} tok/s` : '—'}{' '}
                         {isFastest ? (
                           <span className="ml-2 rounded-full bg-sky-700 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
                             Fastest
@@ -573,16 +614,16 @@ export function DynamicCompareClient({
             </button>
             {providers.map((prov) => (
               <button
-                key={prov}
+                key={prov.providerSlug}
                 type="button"
-                onClick={() => setProviderTab(prov)}
+                onClick={() => setProviderTab(prov.providerName)}
                 className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                  providerTab === prov
+                  providerTab === prov.providerName
                     ? 'bg-emerald-800 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {prov}
+                {prov.providerName}
               </button>
             ))}
           </div>
