@@ -32,6 +32,7 @@ const PRIMARY_NAV: {
   { href: '/tools/token-counter', label: 'Tokenizer', icon: FileText },
   { href: '/tools/routing-simulator', label: 'Routing', icon: GitBranch },
   { href: '/models', label: 'Models', icon: Cpu },
+  { href: '/news', label: 'News', icon: FileText },
 ];
 
 const MORE_COLUMNS: {

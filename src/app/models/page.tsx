@@ -3,9 +3,10 @@ import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
+import { buildCatalogDatasetJsonLd } from '../../lib/seoSchema';
 
 export const metadata: Metadata = {
-  title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks | PromptBill',
+  title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
   description:
     'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing per 1M tokens, context window, and throughput (tok/s), or match your exact workload on promptbill.online/models.',
   keywords: [
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/models',
   },
   openGraph: {
-    title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks | PromptBill',
+    title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
     description:
       'Find the best LLM for your workload or browse searchable model specs, API token rates per 1M tokens, and benchmark scores.',
     url: 'https://promptbill.online/models',
@@ -109,7 +110,17 @@ export default function ModelsPage() {
           position: idx + 1,
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
-          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: $${m.inputPer1M ?? 'N/A'}/$${m.outputPer1M ?? 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
+          description: [
+            m.provider,
+            m.score != null ? `Score: ${m.score}` : null,
+            m.inputPer1M != null && m.outputPer1M != null
+              ? `API Price: $${m.inputPer1M}/$${m.outputPer1M} per 1M tokens`
+              : null,
+            m.contextWindow ? `Context: ${m.contextWindow}` : null,
+            m.tokPerSec != null ? `Speed: ${m.tokPerSec} tok/s` : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
         })),
       },
       {
