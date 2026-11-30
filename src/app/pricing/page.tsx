@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
-import { PricingSectionNav } from '../../components/PricingSectionNav';
-import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { getActiveModels, type CatalogModel } from '@/lib/catalog';
+import { SiteShell } from '@/components/SiteShell';
+import { PricingSectionNav } from '@/components/PricingSectionNav';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'LLM API Token Pricing — Input, Cached & Output Rates per 1M | PromptBill';
+const TITLE = 'LLM API Pricing — Input & Output Cost Per 1M Tokens | PromptBill';
 const DESCRIPTION =
-  'Compare LLM API token pricing per 1 million input, cached input, output, and blended tokens across official APIs and inference endpoints on PromptBill.';
+  'Compare LLM API pricing per 1 million input and output tokens across OpenAI, Anthropic, Google, DeepSeek, Mistral, and more on PromptBill.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -28,23 +27,55 @@ export const metadata: Metadata = {
   },
 };
 
-function fmtRate(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+function fmtRate(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  if (val > 0 && val < 0.01) return `$${val.toFixed(4)}/1M`;
+  return `$${val.toFixed(2)}/1M`;
 }
 
-export default function Page() {
-  const providerCount = new Set(
-    ALL_MODELS.map((m) => m.provider).filter((p): p is string => Boolean(p))
-  ).size;
+function fmtScore(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  return val.toFixed(1);
+}
 
-  const endpointCount = ALL_MODELS.reduce(
-    (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
-    0
-  );
+function fmtThroughput(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  return `${Math.round(val)} tok/s`;
+}
 
-  const verifiedCount = ALL_MODELS.filter(
-    (m) => m.pricingProvenance?.status === 'Verified'
-  ).length;
+function fmtContext(val?: number | null): string {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return 'N/A';
+  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (val >= 1_000) return `${Math.round(val / 1_000)}K`;
+  return String(val);
+}
+
+function effectiveCost(m: CatalogModel): number {
+  const inCost =
+    typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) ? m.inputPer1M : null;
+  const outCost =
+    typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M) ? m.outputPer1M : null;
+  if (inCost !== null && outCost !== null) return inCost + outCost * 2;
+  if (inCost !== null) return inCost;
+  if (outCost !== null) return outCost * 2;
+  return Number.POSITIVE_INFINITY;
+}
+
+export default function PricingPage() {
+  const models = getActiveModels()
+    .filter(
+      (m) =>
+        (typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M)) ||
+        (typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M))
+    )
+    .sort((a, b) => effectiveCost(a) - effectiveCost(b));
+
+  const itemListElements = models.slice(0, 100).map((m, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    url: `${BASE_URL}/models/${m.slug}`,
+    name: `${m.name} (${m.provider}) — In ${fmtRate(m.inputPer1M)} / Out ${fmtRate(m.outputPer1M)}`,
+  }));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -64,27 +95,9 @@ export default function Page() {
       },
       {
         '@type': 'ItemList',
-        name: 'LLM API Token Pricing Directory',
-        numberOfItems: ALL_MODELS.length,
-        itemListElement: ALL_MODELS.map((m, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          url: `${BASE_URL}/models/${m.slug}`,
-          name: `${m.name} (${m.provider}) — In ${fmtRate(m.inputPer1M)} / Out ${fmtRate(m.outputPer1M)} per 1M`,
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'How are LLM API token prices normalized on PromptBill?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'All LLM API token prices are normalized to USD per 1,000,000 input, cached input, output, and workload-blended tokens across official APIs and third-party inference hosts.',
-            },
-          },
-        ],
+        name: 'LLM API Token Pricing Comparison',
+        numberOfItems: models.length,
+        itemListElement: itemListElements,
       },
     ],
   };
@@ -97,40 +110,71 @@ export default function Page() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        <PricingSectionNav active="llm-pricing" />
+        <PricingSectionNav active="overview" />
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-            PromptBill · LLM API Token Rates
+            PromptBill · Per-1M Token API Rates
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
-            LLM API Token Pricing
+            LLM API Pricing
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Normalized per-1M input, cached read, output, and blended token rates across official APIs and cloud inference endpoints.
+            Compare official and cataloged input and output token rates per 1M tokens alongside
+            benchmark scores, context windows, and generation throughput.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
-            <span>{ALL_MODELS.length} Models</span>
-            <span>{verifiedCount} Verified</span>
-            <span>{providerCount} Providers</span>
-            <span>{endpointCount} Endpoints</span>
+            <span>{models.length} Priced Models</span>
+            <span>Per-1M Token Rates (USD)</span>
+            <span>Updated Catalog Snapshot</span>
           </div>
         </header>
 
-        <LlmPricingTableClient models={ALL_MODELS} defaultTier="all" />
-
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
-          <h2 className="text-sm font-semibold text-slate-950">
-            Blended LLM Token Pricing Methodology
-          </h2>
-          <p className="leading-relaxed">
-            Blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
-            <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
-              Methodology
-            </Link>
-            .
-          </p>
-        </footer>
+        <div className="overflow-x-auto border border-slate-300 bg-white">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">
+                <th scope="col" className="py-3 px-4">Model</th>
+                <th scope="col" className="py-3 px-4">Provider</th>
+                <th scope="col" className="py-3 px-4 text-right">Input / 1M</th>
+                <th scope="col" className="py-3 px-4 text-right">Output / 1M</th>
+                <th scope="col" className="py-3 px-4 text-right">Context</th>
+                <th scope="col" className="py-3 px-4 text-right">Speed</th>
+                <th scope="col" className="py-3 px-4 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 font-mono">
+              {models.map((m, idx) => (
+                <tr
+                  key={m.slug || m.id || String(idx)}
+                  className={`h-14 align-middle ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}
+                >
+                  <th scope="row" className="py-3 px-4 font-sans font-semibold text-left text-slate-950">
+                    <Link href={`/models/${m.slug}`} className="hover:underline underline-offset-2">
+                      {m.name}
+                    </Link>
+                  </th>
+                  <td className="py-3 px-4 font-sans text-xs text-slate-700">{m.provider}</td>
+                  <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
+                    {fmtRate(m.inputPer1M)}
+                  </td>
+                  <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
+                    {fmtRate(m.outputPer1M)}
+                  </td>
+                  <td className="py-3 px-4 text-right text-slate-800 tabular-nums">
+                    {fmtContext(m.contextWindow)}
+                  </td>
+                  <td className="py-3 px-4 text-right text-slate-800 tabular-nums">
+                    {fmtThroughput(m.tokPerSec)}
+                  </td>
+                  <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
+                    {fmtScore(m.score)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </SiteShell>
   );
