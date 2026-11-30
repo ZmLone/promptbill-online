@@ -468,9 +468,9 @@ export function toModelHistoryRecords(
         source: 'catalog',
       };
       return {
-        id: m.id,
+        id: m.id || m.slug,
         slug: m.slug,
-        name: m.name,
+        name: m.name || m.slug,
         provider: formatProviderName(m.provider || 'Other'),
         color: PALETTE[idx % PALETTE.length],
         points: [fallbackPoint],
