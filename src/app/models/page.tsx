@@ -5,7 +5,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 
 export const metadata: Metadata = {
-  title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
+  title: 'LLM Directory & Workload Matcher — API Pricing',
   description:
     'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing per 1M tokens, context window, and throughput (tok/s), or match your exact workload on promptbill.online/models.',
   keywords: [
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/models',
   },
   openGraph: {
-    title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
+    title: 'LLM Directory & Workload Matcher — API Pricing | PromptBill',
     description:
       'Find the best LLM for your workload or browse searchable model specs, API token rates per 1M tokens, and benchmark scores.',
     url: 'https://promptbill.online/models',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Models — LLM Directory & Workload Matcher',
+    title: 'LLM Directory & Workload Matcher | PromptBill',
     description:
       'Searchable LLM catalog with workload matching, API pricing per 1M tokens, context windows, and throughput.',
   },
@@ -54,7 +54,7 @@ export default function ModelsPage() {
         '@type': 'CollectionPage',
         '@id': 'https://promptbill.online/models#webpage',
         url: 'https://promptbill.online/models',
-        name: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
+        name: 'LLM Directory & Workload Matcher — API Pricing & Benchmarks',
         description:
           'Searchable directory and workload matcher for large language models covering benchmark scores, Score/$ efficiency, API token rates per 1M tokens, context windows, and tokens per second.',
         dateModified: lastVerifiedIso,
@@ -121,7 +121,7 @@ export default function ModelsPage() {
             name: 'How do I choose the right LLM for my workload on PromptBill?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
+              text: 'Enter your target task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
             },
           },
           {

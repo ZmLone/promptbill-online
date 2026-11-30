@@ -5,7 +5,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 
 export const metadata: Metadata = {
-  title: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Token Pricing & Speed',
+  title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing',
   description:
     'Compare active LLMs by verified composite benchmark score, Score/$ cost-efficiency ratio, official API token pricing per 1M tokens, context window, and output speed (tok/s) on promptbill.online.',
   keywords: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/leaderboard',
   },
   openGraph: {
-    title: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Pricing & Speed | PromptBill',
+    title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing | PromptBill',
     description:
       'Evidence-aware LLM rankings comparing verified benchmark scores, Score/$ value ratios, API token rates per 1M tokens, context windows, and generation speed.',
     url: 'https://promptbill.online/leaderboard',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LLM Leaderboard (2026) — Benchmark Scores, API Pricing & Speed | PromptBill',
+    title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing | PromptBill',
     description:
       'Compare frontier and open-weight LLMs by verified benchmark score, Score/$ efficiency, API pricing, and throughput.',
   },
@@ -132,7 +132,7 @@ export default function LeaderboardPage() {
         '@type': 'WebPage',
         '@id': 'https://promptbill.online/leaderboard#webpage',
         url: 'https://promptbill.online/leaderboard',
-        name: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Pricing & Speed',
+        name: 'LLM Leaderboard (2026) — Benchmarks & API Pricing',
         description:
           'Evidence-aware LLM rankings comparing benchmark scores, Score/$ value ratios, API token pricing per 1M tokens, context windows, and generation speed.',
         dateModified: lastVerifiedIso,

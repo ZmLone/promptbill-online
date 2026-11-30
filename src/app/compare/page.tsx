@@ -4,7 +4,7 @@ import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import { ALL_MODELS } from '../../lib/catalog';
 
 export const metadata: Metadata = {
-  title: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed | PromptBill',
+  title: 'Compare LLMs (A vs B) — API Pricing & Benchmarks',
   description:
     'Compare two or more LLMs head-to-head across benchmark scores, Score/$ efficiency, official API input/output token rates per 1M tokens, throughput (tok/s), and context windows on promptbill.online.',
   keywords: [
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/compare',
   },
   openGraph: {
-    title: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed | PromptBill',
+    title: 'Compare LLMs (A vs B) — API Pricing & Benchmarks | PromptBill',
     description:
       'Pick Model A and Model B for instant head-to-head comparison, browse trending matchups, or compare multiple models side by side.',
     url: 'https://promptbill.online/compare',
@@ -68,7 +68,7 @@ export default async function ComparePage({
         '@type': 'WebPage',
         '@id': 'https://promptbill.online/compare#webpage',
         url: 'https://promptbill.online/compare',
-        name: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed',
+        name: 'Compare LLMs (A vs B) — API Pricing & Benchmarks',
         description:
           'Interactive head-to-head and multi-model LLM comparison tool evaluating benchmark scores, Score/$ efficiency, official API token pricing per 1M tokens, context windows, and speed.',
         isPartOf: {
