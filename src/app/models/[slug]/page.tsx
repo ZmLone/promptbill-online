@@ -1,287 +1,212 @@
+import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SiteShell } from '@/components/SiteShell';
-import {
-  ALL_MODELS,
-  getModelBySlug,
-  type CatalogModel,
-} from '@/lib/catalog';
+import { ALL_MODELS, getModelBySlug } from '../../../lib/catalog';
+import { SiteShell } from '../../../components/SiteShell';
+import { ModelDetailCalculator } from '../../../components/ModelDetailCalculator';
+import { REGISTRY_SNAPSHOT, computeDerivedMetrics } from '../../../lib/modelRegistry';
+import { formatCurrency } from '../../../lib/pricingEngine';
+import { getLatencyTier } from '../../../lib/endpointPricing';
 
-interface ModelSlugPageProps {
-  params: Promise<{ slug: string }>;
-}
+export const revalidate = 60;
 
 const BASE_URL = 'https://promptbill.online';
-
-function num(val: unknown): number | null {
-  return typeof val === 'number' && Number.isFinite(val) ? val : null;
-}
-
-function fmtRate(val?: number | null): string {
-  const n = num(val);
-  if (n === null) return 'N/A';
-  return `$${n.toFixed(2)} / 1M`;
-}
-
-function fmtCurrencyExact(amount: number): string {
-  if (!Number.isFinite(amount)) return 'N/A';
-  if (amount > 0 && amount < 0.01) return `$${amount.toFixed(4)}`;
-  return `$${amount.toFixed(2)}`;
-}
-
-function fmtScore(val?: number | null): string {
-  const n = num(val);
-  if (n === null) return 'N/A';
-  return n.toFixed(1);
-}
-
-function fmtThroughput(val?: number | null): string {
-  const n = num(val);
-  if (n === null) return 'N/A';
-  return `${Math.round(n)} tok/s`;
-}
-
-function fmtLatency(val?: number | null): string {
-  const n = num(val);
-  if (n === null) return 'N/A';
-  return `<${Math.round(n)}ms`;
-}
-
-function fmtContext(val?: number | string | null): string {
-  if (typeof val === 'string') {
-    const trimmed = val.trim();
-    if (!trimmed) return 'N/A';
-    const numericMatch = trimmed.match(/^([0-9]+(?:\.[0-9]+)?)\s*([kKmM])?$/);
-    if (numericMatch) {
-      const base = Number(numericMatch[1]);
-      const unit = numericMatch[2]?.toLowerCase();
-      if (Number.isFinite(base) && base > 0) {
-        if (unit === 'm') return `${base}M`;
-        if (unit === 'k') return `${Math.round(base)}K`;
-        if (base >= 1_000_000) return `${(base / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-        if (base >= 1_000) return `${Math.round(base / 1_000)}K`;
-      }
-    }
-    return trimmed;
-  }
-  const n = num(val);
-  if (n === null || n <= 0) return 'N/A';
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
-  return String(n);
-}
-
-function fmtValuePerDollar(score?: number | null, outputPer1M?: number | null): string {
-  const s = num(score);
-  const out = num(outputPer1M);
-  if (s === null || out === null || out <= 0) return 'N/A';
-  return `${(s / out).toFixed(1)} pts/$`;
-}
-
-function fmtCaching(m: CatalogModel): string {
-  const readVal = num(m.cachedReadPer1M) ?? num(m.cachedInputPer1M);
-  const writeVal = num(m.cacheWritePer1M);
-  if (readVal !== null || writeVal !== null) {
-    return [
-      readVal !== null ? `$${readVal.toFixed(2)}/1M read` : null,
-      writeVal !== null ? `$${writeVal.toFixed(2)}/1M write` : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  }
-  return 'N/A';
-}
-
-function fmtBatch(m: CatalogModel): string {
-  const rawPct = num(m.batchDiscountPct) ?? num(m.batchDiscount);
-  if (rawPct !== null && rawPct > 0) {
-    const pct = rawPct > 0 && rawPct <= 1 ? Math.round(rawPct * 100) : Math.round(rawPct);
-    return `-${pct}% batch discount`;
-  }
-  return 'N/A';
-}
-
-function fmtBestFor(bestFor?: string[] | string | null, notes?: string | null): string {
-  if (Array.isArray(bestFor)) {
-    const clean = bestFor.map((x) => String(x).trim()).filter(Boolean);
-    if (clean.length > 0) return clean.join(', ');
-  } else if (typeof bestFor === 'string' && bestFor.trim()) {
-    return bestFor.trim();
-  }
-  if (typeof notes === 'string' && notes.trim()) return notes.trim();
-  return 'General-purpose reasoning, text generation, and API workloads.';
-}
-
-function estimateMonthlyCost(
-  m: CatalogModel,
-  inTok: number,
-  outTok: number,
-  reqs: number
-): number | null {
-  const i = num(m.inputPer1M);
-  const o = num(m.outputPer1M);
-  if (i === null && o === null) return null;
-  return (inTok * reqs / 1_000_000) * (i ?? 0) + (outTok * reqs / 1_000_000) * (o ?? 0);
-}
-
-function getSubBenchmarks(m: CatalogModel): Array<{ label: string; value: string }> {
-  const items: Array<{ label: string; key: keyof NonNullable<CatalogModel['subBenchmarks']> }> = [
-    { label: 'Agentic & Tool Use (AG)', key: 'AG' },
-    { label: 'Coding & SWE (CO)', key: 'CO' },
-    { label: 'Reasoning & Logic (RE)', key: 'RE' },
-    { label: 'Multimodal & Vision (MM)', key: 'MM' },
-    { label: 'Domain Knowledge (KN)', key: 'KN' },
-    { label: 'Multilingual (ML)', key: 'ML' },
-    { label: 'Instruction Following (IF)', key: 'IF' },
-    { label: 'Math & Quantitative (MA)', key: 'MA' },
-  ];
-
-  return items
-    .map((item) => {
-      const val = num(m.subBenchmarks?.[item.key]);
-      return val !== null ? { label: item.label, value: val.toFixed(1) } : null;
-    })
-    .filter((x): x is { label: string; value: string } => x !== null);
-}
-
-function fitLength(text: string, maxLen: number): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= maxLen) return clean;
-  const slice = clean.slice(0, maxLen - 1);
-  const lastSpace = slice.lastIndexOf(' ');
-  const cut = lastSpace > Math.floor(maxLen * 0.65) ? slice.slice(0, lastSpace) : slice;
-  return `${cut.replace(/[,;:\-–—·/]+$/, '').trim()}…`;
-}
 
 export function generateStaticParams() {
   return ALL_MODELS.map((m) => ({ slug: m.slug }));
 }
 
-export async function generateMetadata({ params }: ModelSlugPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
-  const model = getModelBySlug ? getModelBySlug(slug) : ALL_MODELS.find((m) => m.slug === slug);
+  const model = getModelBySlug(slug);
   if (!model) {
     return {
-      title: 'Model Details',
-      description: 'API token pricing, throughput, context window, and benchmark scores.',
-      robots: { index: false, follow: true },
+      title: 'Model Not Found',
+      robots: { index: false, follow: false },
     };
   }
-
-  const title = fitLength(`${model.name} API Pricing, Speed & Benchmarks`, 60);
-  const description = fitLength(
-    `${model.name} by ${model.provider}: ${fmtRate(model.inputPer1M)} in, ${fmtRate(
-      model.outputPer1M
-    )} out, score ${fmtScore(model.score)}, ${fmtThroughput(model.tokPerSec)}, ${fmtContext(model.contextWindow)} ctx.`,
-    158
-  );
-  const pageUrl = `${BASE_URL}/models/${model.slug}`;
-  const ogImageUrl = `${BASE_URL}/opengraph-image`;
+  const period = REGISTRY_SNAPSHOT.generatedMonthYear;
+  const canonicalUrl = `${BASE_URL}/models/${model.slug}`;
+  const priceSummary =
+    model.inputPer1M !== null && model.outputPer1M !== null
+      ? `${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)} per 1M tokens (${model.pricingProvenance.status})`
+      : 'pricing details on PromptBill';
+  const scoreSummary =
+    model.score !== null
+      ? `score ${model.score.toFixed(1)} (${model.benchmarkProvenance.status})`
+      : 'benchmark metrics tracked on PromptBill';
+  const speedSummary =
+    model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s throughput` : '';
+  const title = `${model.name} (${model.provider}) Pricing, Speed & Benchmarks (${period})`;
+  const contextSummary = model.contextWindow ? `, context window ${model.contextWindow}` : '';
+  const description = `${model.name} by ${model.provider}: ${priceSummary}${contextSummary}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
 
   return {
     title,
     description,
-    alternates: {
-      canonical: pageUrl,
-    },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: 'website',
-      locale: 'en_US',
-      url: pageUrl,
+      url: canonicalUrl,
       siteName: 'PromptBill',
       title,
       description,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: `${model.name} (${model.provider}) — API Pricing & Benchmarks on PromptBill`,
-        },
-      ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: 'summary',
       title,
       description,
-      images: [{ url: ogImageUrl, alt: `${model.name} on PromptBill` }],
     },
   };
 }
 
-export default async function ModelSlugPage({ params }: ModelSlugPageProps) {
+export default async function ModelDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const resolvedModel: CatalogModel | undefined =
-    (getModelBySlug ? getModelBySlug(slug) : undefined) ??
-    ALL_MODELS.find((m) => m.slug === slug);
+  const model = getModelBySlug(slug);
+  if (!model) notFound();
 
-  if (!resolvedModel) {
-    notFound();
-  }
+  const period = REGISTRY_SNAPSHOT.generatedMonthYear;
+  const derived = computeDerivedMetrics(
+    model.score,
+    model.inputPer1M,
+    model.outputPer1M,
+    model.tokPerSec
+  );
+  const legacyUpgrade = REGISTRY_SNAPSHOT.legacyUpgrades[model.slug];
+  const isVerifiedPricing = model.pricingProvenance.status === 'Verified';
+  const pricingHeadingLabel = isVerifiedPricing
+    ? 'Verified Provider Rate Snapshot'
+    : 'Estimated Rate Snapshot (Unverified)';
 
-  const pageUrl = `${BASE_URL}/models/${resolvedModel.slug}`;
-  const subBenchmarks = getSubBenchmarks(resolvedModel);
-  const bestForText = fmtBestFor(resolvedModel.bestFor, resolvedModel.notes);
+  const officialEndpoint =
+    model.hostingEndpoints.find((ep) => ep.providerType === 'Official API') ??
+    model.hostingEndpoints[0];
 
-  const presets = [
-    { label: 'Light Chat (1k in / 300 out × 10k req/mo)', inTok: 1_000, outTok: 300, reqs: 10_000 },
-    { label: 'RAG / Coding (8k in / 1.5k out × 25k req/mo)', inTok: 8_000, outTok: 1_500, reqs: 25_000 },
-    { label: 'High-Volume Agent (20k in / 4k out × 100k req/mo)', inTok: 20_000, outTok: 4_000, reqs: 100_000 },
-  ];
+  const fastestEndpoint = [...model.hostingEndpoints]
+    .filter((ep) => typeof ep.tokPerSec === 'number' && ep.tokPerSec > 0)
+    .sort((a, b) => (b.tokPerSec ?? 0) - (a.tokPerSec ?? 0))[0];
 
-  const peerComparisons = ALL_MODELS.filter((m) => m.slug !== resolvedModel.slug && !m.archived).slice(0, 6);
+  const lowestLatencyEndpoint = [...model.hostingEndpoints]
+    .filter((ep) => typeof ep.latencyMs === 'number' && ep.latencyMs > 0)
+    .sort((a, b) => (a.latencyMs ?? Infinity) - (b.latencyMs ?? Infinity))[0];
 
-  const pricingAnswer = `${resolvedModel.name} (${resolvedModel.provider}) lists ${fmtRate(
-    resolvedModel.inputPer1M
-  )} for input tokens and ${fmtRate(resolvedModel.outputPer1M)} for output tokens.`;
-  const performanceAnswer = `${resolvedModel.name} has a benchmark score of ${fmtScore(
-    resolvedModel.score
-  )}, generation throughput of ${fmtThroughput(resolvedModel.tokPerSec)}, latency of ${fmtLatency(
-    resolvedModel.latencyMs
-  )}, and a ${fmtContext(resolvedModel.contextWindow)} context window.`;
+  const cheapestEndpoint = [...model.hostingEndpoints]
+    .filter((ep) => typeof ep.outputPer1M === 'number' && ep.outputPer1M >= 0)
+    .sort((a, b) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))[0];
+
+  const pageUrl = `${BASE_URL}/models/${model.slug}`;
+  const dateModified =
+    model.pricingProvenance.lastVerified ||
+    model.benchmarkProvenance.lastVerified ||
+    undefined;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'SoftwareApplication',
-        '@id': `${pageUrl}#software`,
-        name: resolvedModel.name,
-        applicationCategory: 'AI Model',
-        operatingSystem: 'API / Cloud',
-        url: pageUrl,
-        provider: {
-          '@type': 'Organization',
-          name: resolvedModel.provider,
-        },
-        offers: {
-          '@type': 'Offer',
-          price: typeof resolvedModel.outputPer1M === 'number' ? String(resolvedModel.outputPer1M) : '0',
-          priceCurrency: 'USD',
-          description: `Input ${fmtRate(resolvedModel.inputPer1M)}, Output ${fmtRate(resolvedModel.outputPer1M)}`,
-        },
-      },
-      {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Models', item: `${BASE_URL}/models` },
-          { '@type': 'ListItem', position: 3, name: resolvedModel.name, item: pageUrl },
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${BASE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Models',
+            item: `${BASE_URL}/models`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: model.provider,
+            item: `${BASE_URL}/providers/${model.providerSlug}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: model.name,
+            item: pageUrl,
+          },
         ],
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: model.name,
+        applicationCategory: 'AI Model / LLM API',
+        operatingSystem: 'Cloud API',
+        url: pageUrl,
+        ...(dateModified ? { dateModified } : {}),
+        creator: {
+          '@type': 'Organization',
+          name: model.provider,
+        },
+        ...(model.score !== null
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(model.score.toFixed(1)),
+                bestRating: 100,
+                worstRating: 0,
+                ratingCount: 1,
+              },
+            }
+          : {}),
+        ...(model.inputPer1M !== null || model.outputPer1M !== null
+          ? {
+              offers:
+                model.hostingEndpoints.length > 0
+                  ? model.hostingEndpoints.map((ep) => ({
+                      '@type': 'Offer',
+                      seller: { '@type': 'Organization', name: ep.host },
+                      priceCurrency: 'USD',
+                      price:
+                        ep.inputPer1M !== null && ep.outputPer1M !== null
+                          ? Number(((ep.inputPer1M + ep.outputPer1M) / 2).toFixed(4))
+                          : Number((ep.inputPer1M ?? ep.outputPer1M ?? 0).toFixed(4)),
+                      description: `${ep.host} (${ep.providerType}): Input ${formatCurrency(ep.inputPer1M)} / Output ${formatCurrency(ep.outputPer1M)} per 1M tokens${ep.latencyMs ? `, ~${ep.latencyMs}ms TTFT` : ''}${ep.tokPerSec ? `, ~${ep.tokPerSec} tok/s` : ''}`,
+                    }))
+                  : {
+                      '@type': 'Offer',
+                      priceCurrency: 'USD',
+                      price:
+                        model.inputPer1M !== null && model.outputPer1M !== null
+                          ? Number(((model.inputPer1M + model.outputPer1M) / 2).toFixed(4))
+                          : Number((model.inputPer1M ?? model.outputPer1M ?? 0).toFixed(4)),
+                      description: `Input ${formatCurrency(model.inputPer1M)} / Output ${formatCurrency(model.outputPer1M)} per 1M tokens (${model.pricingProvenance.status})`,
+                    },
+            }
+          : {}),
       },
       {
         '@type': 'FAQPage',
         mainEntity: [
           {
             '@type': 'Question',
-            name: `What is the API pricing for ${resolvedModel.name}?`,
-            acceptedAnswer: { '@type': 'Answer', text: pricingAnswer },
+            name: `How much does ${model.name} cost per 1M tokens?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${model.name} (${model.provider}) lists official input at ${formatCurrency(model.inputPer1M)} per 1M tokens and output at ${formatCurrency(model.outputPer1M)} per 1M tokens (${model.pricingProvenance.status} pricing status; cached read ${formatCurrency(model.cachedInputPer1M)}/1M).${cheapestEndpoint && cheapestEndpoint.outputPer1M !== null ? ` Lowest tracked endpoint is ${cheapestEndpoint.host} at ${formatCurrency(cheapestEndpoint.inputPer1M)}/${formatCurrency(cheapestEndpoint.outputPer1M)} per 1M tokens.` : ''}`,
+            },
           },
           {
             '@type': 'Question',
-            name: `What are the benchmark score, speed, and context window of ${resolvedModel.name}?`,
-            acceptedAnswer: { '@type': 'Answer', text: performanceAnswer },
+            name: `What is the latency, throughput, and benchmark score for ${model.name}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${model.name} has a context window of ${model.contextWindow ?? 'N/A'}, a benchmark score of ${model.score !== null ? model.score.toFixed(1) : '—'} (${model.benchmarkProvenance.status}), official throughput of ${model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}, and official TTFT latency of ${typeof officialEndpoint?.latencyMs === 'number' ? `~${officialEndpoint.latencyMs}ms` : '—'}.`,
+            },
           },
         ],
       },
@@ -290,220 +215,316 @@ export default async function ModelSlugPage({ params }: ModelSlugPageProps) {
 
   return (
     <SiteShell
-      title={resolvedModel.name}
-      subtitle={`promptbill.online/models/${resolvedModel.slug} · ${resolvedModel.provider}`}
+      title={`${model.name} Pricing, Speed & Benchmarks (${period})`}
+      subtitle={`promptbill.online/models/${model.slug} · ${model.provider}${model.licenseLabel ? ` · ${model.licenseLabel}` : ''}`}
     >
-      <article className="mx-auto max-w-5xl pb-16">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-6">
+        {legacyUpgrade && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <span className="inline-block rounded bg-amber-900 px-2 py-0.5 text-[11px] font-bold text-white">
+                {legacyUpgrade.status}
+              </span>
+              <p className="font-medium leading-relaxed">
+                <strong>Note:</strong> {legacyUpgrade.summary}
+              </p>
+            </div>
+            <Link
+              href={`/models/${legacyUpgrade.successorSlug}`}
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              View {legacyUpgrade.successorName} -&gt;
+            </Link>
+          </div>
+        )}
 
-        <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500">
-          <Link href="/" className="hover:text-slate-900">Home</Link>
-          <span className="mx-1.5">/</span>
-          <Link href="/models" className="hover:text-slate-900">Models</Link>
-          <span className="mx-1.5">/</span>
-          <span className="text-slate-800 font-medium">{resolvedModel.name}</span>
-        </nav>
-
-        <header className="border-b border-slate-200 pb-6 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {resolvedModel.provider}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2">
+          <p>
+            <strong>{model.name}</strong> ({model.provider}) · Score:{' '}
+            <strong>{model.score !== null ? model.score.toFixed(1) : '—'}</strong> (
+            {model.benchmarkProvenance.status}) · Value:{' '}
+            <strong>
+              {derived.valueRatio !== null ? `${derived.valueRatio} Score/$` : '—'}
+            </strong>{' '}
+            · Blended:{' '}
+            <strong>
+              {derived.blendedPricePer1M !== null
+                ? `${formatCurrency(derived.blendedPricePer1M)}/1M`
+                : '—'}
+            </strong>{' '}
+            · Context: <strong>{model.contextWindow ?? '—'}</strong> · Speed:{' '}
+            <strong>
+              {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}
+            </strong>
+            {typeof officialEndpoint?.latencyMs === 'number' ? (
+              <>
+                {' '}
+                · Official TTFT: <strong>~{officialEndpoint.latencyMs}ms</strong>
+              </>
+            ) : null}{' '}
+            ({model.speedProvenance.status}).
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
-            {resolvedModel.name}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600">
-            {bestForText}
+          <p className="text-xs text-slate-700">
+            <strong>{pricingHeadingLabel}:</strong> Input{' '}
+            <span className="font-mono font-semibold text-slate-900">
+              {formatCurrency(model.inputPer1M)}/1M
+            </span>
+            , Output{' '}
+            <span className="font-mono font-semibold text-slate-900">
+              {formatCurrency(model.outputPer1M)}/1M
+            </span>
+            , Cached Read{' '}
+            <span className="font-mono font-semibold text-slate-900">
+              {formatCurrency(model.cachedInputPer1M)}/1M
+            </span>
+            , Cache Write{' '}
+            <span className="font-mono font-semibold text-slate-900">
+              {formatCurrency(model.cacheWritePer1M)}/1M
+            </span>{' '}
+            (Status: {model.pricingProvenance.status}; verified date:{' '}
+            {model.pricingProvenance.lastVerified ?? 'Not recorded'}).
           </p>
-        </header>
+        </div>
 
-        {/* Key Metrics Strip (Borderless / Hairline Separated, Not Heavy Boxes) */}
-        <section aria-label="Key Model Metrics" className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-b border-slate-200 py-6">
-          <div>
-            <div className="text-xs font-medium text-slate-500">Input / Output per 1M</div>
-            <div className="mt-1 font-mono text-sm font-bold text-slate-950">
-              {fmtRate(resolvedModel.inputPer1M)} · {fmtRate(resolvedModel.outputPer1M)}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="text-xs text-slate-700">Benchmark Score</div>
+            <div className="mt-1 font-mono text-xl font-bold text-slate-900">
+              {model.score !== null ? model.score.toFixed(1) : '—'}
+            </div>
+            <div className="text-xs text-slate-700">
+              Status: {model.benchmarkProvenance.status}{model.elo !== null ? ` · Elo: ${model.elo}` : ''}
             </div>
           </div>
-          <div>
-            <div className="text-xs font-medium text-slate-500">Benchmark Score</div>
-            <div className="mt-1 font-mono text-sm font-bold text-slate-950">
-              {fmtScore(resolvedModel.score)}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="text-xs text-slate-700">
+              {isVerifiedPricing ? 'Verified Price (In / Out)' : 'Estimated Price (In / Out)'}
+            </div>
+            <div className="mt-1 font-mono text-xl font-bold text-slate-900">
+              {model.inputPer1M !== null && model.outputPer1M !== null
+                ? `$${model.inputPer1M.toFixed(2)} / $${model.outputPer1M.toFixed(2)}`
+                : '—'}
+            </div>
+            <div className="text-xs text-slate-700">
+              Cached Read: {formatCurrency(model.cachedInputPer1M)}/1M
             </div>
           </div>
-          <div>
-            <div className="text-xs font-medium text-slate-500">Speed &amp; Latency</div>
-            <div className="mt-1 font-mono text-sm font-bold text-slate-950">
-              {fmtThroughput(resolvedModel.tokPerSec)} · {fmtLatency(resolvedModel.latencyMs)}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="text-xs text-slate-700">Latency &amp; Throughput</div>
+            <div className="mt-1 font-mono text-xl font-bold text-slate-900">
+              {typeof officialEndpoint?.latencyMs === 'number'
+                ? `<${officialEndpoint.latencyMs}ms`
+                : model.tokPerSec !== null
+                ? `~${model.tokPerSec} tok/s`
+                : '—'}
+              {typeof officialEndpoint?.latencyMs === 'number' && model.tokPerSec !== null
+                ? ` · ~${model.tokPerSec} tok/s`
+                : ''}
+            </div>
+            <div className="text-xs text-slate-800 font-mono">
+              Context: {model.contextWindow ?? '—'}{model.maxOutputTokens !== null ? ` · Max Out: ${model.maxOutputTokens}` : ''}
             </div>
           </div>
-          <div>
-            <div className="text-xs font-medium text-slate-500">Context &amp; Value</div>
-            <div className="mt-1 font-mono text-sm font-bold text-slate-950">
-              {fmtContext(resolvedModel.contextWindow)} · {fmtValuePerDollar(resolvedModel.score, resolvedModel.outputPer1M)}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="text-xs text-slate-700">Rate Limits &amp; Batch</div>
+            <div className="mt-1 font-mono text-sm font-bold text-slate-900">
+              {model.rpmLimit ?? '—'}
+            </div>
+            <div className="text-xs text-slate-700 font-mono">
+              Batch:{' '}
+              {model.batchDiscount !== null
+                ? `${Math.round(model.batchDiscount * 100)}%`
+                : '—'}
             </div>
           </div>
-        </section>
+        </div>
 
-        {/* Detailed Specifications Table */}
-        <section aria-labelledby="model-specs-heading" className="border-b border-slate-200 py-8">
-          <h2 id="model-specs-heading" className="text-lg font-bold text-slate-950 mb-4">
-            Pricing &amp; Technical Specifications
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <tbody className="divide-y divide-slate-200/80">
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600 w-48">Provider</td>
-                  <td className="py-3 px-3 font-semibold text-slate-950">{resolvedModel.provider}</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">Input / Output Rate</td>
-                  <td className="py-3 px-3 font-mono text-slate-950">
-                    {fmtRate(resolvedModel.inputPer1M)} / {fmtRate(resolvedModel.outputPer1M)}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">Prompt Caching</td>
-                  <td className="py-3 px-3 font-mono text-slate-950">{fmtCaching(resolvedModel)}</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">Batch API</td>
-                  <td className="py-3 px-3 font-mono text-slate-950">{fmtBatch(resolvedModel)}</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">Context Window</td>
-                  <td className="py-3 px-3 font-mono text-slate-950">{fmtContext(resolvedModel.contextWindow)}</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">Throughput / Latency</td>
-                  <td className="py-3 px-3 font-mono text-slate-950">
-                    {fmtThroughput(resolvedModel.tokPerSec)} · TTFT {fmtLatency(resolvedModel.latencyMs)}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pr-4 font-medium text-slate-600">License / Lifecycle</td>
-                  <td className="py-3 px-3 text-slate-800">
-                    {resolvedModel.license || 'Commercial API'} · {resolvedModel.lifecycleStatus || 'Active'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center font-mono text-xs">
+          {[
+            ['AG (Agentic)', model.ag],
+            ['CO (Coding)', model.co],
+            ['RE (Reasoning)', model.re],
+            ['MM (Multimodal)', model.mm],
+            ['KN (Knowledge)', model.kn],
+            ['ML (Multilingual)', model.ml],
+            ['IF (Instruction)', model.if],
+            ['MA (Math)', model.ma],
+          ].map(([k, v]) => (
+            <div key={String(k)} className="rounded-lg border border-slate-200 p-2.5 bg-white">
+              <div className="text-[11px] font-sans text-slate-700">{k}</div>
+              <div className="text-base font-bold text-slate-900 mt-0.5">
+                {typeof v === 'number' ? v : '—'}
+              </div>
+            </div>
+          ))}
+        </div>
 
-        {/* Sub-Benchmarks if present */}
-        {subBenchmarks.length > 0 ? (
-          <section aria-labelledby="model-subbenchmarks-heading" className="border-b border-slate-200 py-8 space-y-4">
-            <h2 id="model-subbenchmarks-heading" className="text-lg font-bold text-slate-950">
-              Capability &amp; Benchmark Breakdown
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
+        {model.hostingEndpoints.length > 0 && (
+          <section aria-labelledby="endpoints-table-heading" className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="endpoints-table-heading" className="text-base font-bold text-slate-900">
+                  Provider Endpoints: Latency, Throughput &amp; Token Cost
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Side-by-side comparison of official API, inference clouds, and routers for {model.name}.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                {lowestLatencyEndpoint && typeof lowestLatencyEndpoint.latencyMs === 'number' && (
+                  <span className="rounded-full bg-sky-50 px-2.5 py-1 text-sky-900 ring-1 ring-sky-200">
+                    Lowest TTFT: {lowestLatencyEndpoint.host} (&lt;{lowestLatencyEndpoint.latencyMs}ms)
+                  </span>
+                )}
+                {fastestEndpoint && typeof fastestEndpoint.tokPerSec === 'number' && (
+                  <span className="rounded-full bg-teal-50 px-2.5 py-1 text-teal-900 ring-1 ring-teal-200">
+                    Fastest: {fastestEndpoint.host} (~{fastestEndpoint.tokPerSec} tok/s)
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <caption className="sr-only">
+                  Endpoints, latency, throughput, and pricing entries for {model.name}
+                </caption>
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-100/90 text-xs font-semibold text-slate-800">
+                    <th scope="col" className="py-2.5 px-3">Endpoint</th>
+                    <th scope="col" className="py-2.5 px-3">Type</th>
+                    <th scope="col" className="py-2.5 px-3">Latency (TTFT)</th>
+                    <th scope="col" className="py-2.5 px-3">Throughput</th>
+                    <th scope="col" className="py-2.5 px-3">In / Out ($/1M)</th>
+                    <th scope="col" className="py-2.5 px-3">Cached / Batch</th>
+                    <th scope="col" className="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y divide-slate-200/80">
-                  {subBenchmarks.map((sb) => (
-                    <tr key={sb.label}>
-                      <td className="py-3 pr-4 font-medium text-slate-600">{sb.label}</td>
-                      <td className="py-3 px-3 font-mono font-semibold text-slate-950">{sb.value}</td>
-                    </tr>
-                  ))}
+                  {model.hostingEndpoints.map((ep, i) => {
+                    const effectiveTps = ep.tokPerSec ?? model.tokPerSec;
+                    const latTier = getLatencyTier(ep.latencyMs);
+                    const isFastest =
+                      fastestEndpoint &&
+                      fastestEndpoint.host === ep.host &&
+                      typeof ep.tokPerSec === 'number';
+                    const isCheapest =
+                      cheapestEndpoint &&
+                      cheapestEndpoint.host === ep.host &&
+                      typeof ep.outputPer1M === 'number';
+
+                    return (
+                      <tr
+                        key={`${ep.host}-${i}`}
+                        className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}
+                      >
+                        <th scope="row" className="py-2.5 px-3 font-semibold text-slate-900 text-left">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span>{ep.host}</span>
+                            {isCheapest && (
+                              <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">
+                                Lowest Cost
+                              </span>
+                            )}
+                            {isFastest && (
+                              <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">
+                                Fastest
+                              </span>
+                            )}
+                          </div>
+                          {ep.notes && (
+                            <div className="text-[11px] font-normal text-slate-500 mt-0.5">
+                              {ep.notes}
+                            </div>
+                          )}
+                        </th>
+                        <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                          {ep.providerType ?? '—'}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono whitespace-nowrap">
+                          {typeof ep.latencyMs === 'number' ? (
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-slate-900">
+                                &lt;{ep.latencyMs}ms
+                              </span>
+                              {latTier && (
+                                <span
+                                  className={`text-[10px] font-sans font-semibold ${
+                                    latTier === 'Ultra-Low (<120ms)'
+                                      ? 'text-emerald-700'
+                                      : latTier === 'Fast (<175ms)'
+                                      ? 'text-sky-700'
+                                      : 'text-slate-500'
+                                  }`}
+                                >
+                                  {latTier}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-500">—</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono font-semibold text-teal-800 whitespace-nowrap">
+                          {typeof effectiveTps === 'number' ? `~${effectiveTps} tok/s` : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
+                          {ep.inputPer1M !== null && ep.outputPer1M !== null
+                            ? `$${ep.inputPer1M.toFixed(2)} / $${ep.outputPer1M.toFixed(2)}`
+                            : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">
+                          <div>
+                            Cache:{' '}
+                            {ep.cachedInputPer1M !== null
+                              ? formatCurrency(ep.cachedInputPer1M)
+                              : '—'}
+                          </div>
+                          <div>
+                            Batch:{' '}
+                            {typeof ep.batchDiscount === 'number' && ep.batchDiscount > 0
+                              ? `${Math.round(ep.batchDiscount * 100)}% off`
+                              : '—'}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <span
+                            className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
+                              ep.evidenceStatus === 'Verified'
+                                ? 'bg-emerald-50 text-emerald-800'
+                                : 'bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {ep.evidenceStatus ?? '—'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </section>
-        ) : null}
+        )}
 
-        {/* Workload Cost Estimates */}
-        <section aria-labelledby="model-workload-heading" className="border-b border-slate-200 py-8 space-y-4">
-          <h2 id="model-workload-heading" className="text-lg font-bold text-slate-950">
-            Estimated Monthly API Cost
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                <tr>
-                  <th className="py-2.5 pr-4">Workload Profile</th>
-                  <th className="py-2.5 px-3">Estimated Monthly Cost</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/80">
-                {presets.map((p) => {
-                  const est = estimateMonthlyCost(resolvedModel, p.inTok, p.outTok, p.reqs);
-                  return (
-                    <tr key={p.label}>
-                      <td className="py-3 pr-4 font-medium text-slate-700">{p.label}</td>
-                      <td className="py-3 px-3 font-mono text-slate-950">
-                        {est !== null ? `${fmtCurrencyExact(est)}/mo` : 'N/A'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ModelDetailCalculator model={model} />
 
-        {/* Visible FAQ */}
-        <section aria-labelledby="model-faq-heading" className="border-b border-slate-200 py-8 space-y-4">
-          <h2 id="model-faq-heading" className="text-lg font-bold text-slate-950">
-            Quick Answers for {resolvedModel.name}
-          </h2>
-          <dl className="space-y-3 text-sm">
-            <div>
-              <dt className="font-semibold text-slate-950">
-                What is the API pricing for {resolvedModel.name}?
-              </dt>
-              <dd className="mt-1 text-slate-600">{pricingAnswer}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-slate-950">
-                What are the benchmark score, speed, and context window of {resolvedModel.name}?
-              </dt>
-              <dd className="mt-1 text-slate-600">{performanceAnswer}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {/* Direct Head-to-Head Comparisons */}
-        {peerComparisons.length > 0 ? (
-          <section aria-labelledby="model-compare-links-heading" className="border-b border-slate-200 py-8 space-y-3">
-            <h2 id="model-compare-links-heading" className="text-lg font-bold text-slate-950">
-              Compare {resolvedModel.name} Head-to-Head
-            </h2>
-            <div className="flex flex-wrap gap-2 text-xs">
-              {peerComparisons.map((other) => (
-                <Link
-                  key={other.slug}
-                  href={`/compare/${resolvedModel.slug}-vs-${other.slug}`}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-medium text-slate-800 hover:bg-slate-50"
-                >
-                  {resolvedModel.name} vs {other.name}
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <div className="pt-8 flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
           <Link
-            href="/models"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
+            href="/compare"
+            className="inline-flex min-h-[36px] items-center text-emerald-800 underline"
           >
-            ← All Models
+            Compare models -&gt;
           </Link>
           <Link
-            href={`/compare?a=${resolvedModel.slug}`}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
+            href={`/providers/${model.providerSlug}`}
+            className="inline-flex min-h-[36px] items-center text-slate-800 underline"
           >
-            Open Comparator
-          </Link>
-          <Link
-            href="/leaderboard"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-50"
-          >
-            View Leaderboard
+            More {model.provider} models -&gt;
           </Link>
         </div>
       </article>
