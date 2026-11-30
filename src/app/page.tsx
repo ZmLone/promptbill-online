@@ -392,6 +392,7 @@ export default function HomePage() {
                 {snapshotModels.map((m) => {
                   const eff = getEffectiveModelRates(m, 'cheapest');
                   const extraHosts = Math.max(0, eff.endpointCount - 1);
+                  const provenanceStatus = m.pricingProvenance?.status ?? 'Estimated';
                   return (
                     <tr key={m.id} className="pb-clean-row">
                       <th scope="row" className="py-3.5 px-3 sm:px-4 text-left font-normal">
@@ -421,12 +422,12 @@ export default function HomePage() {
                               <span>·</span>
                               <span
                                 className={
-                                  m.pricingProvenance.status === 'Verified'
+                                  provenanceStatus === 'Verified'
                                     ? 'text-emerald-900 font-semibold'
                                     : 'text-amber-800 font-semibold'
                                 }
                               >
-                                {m.pricingProvenance.status}
+                                {provenanceStatus}
                               </span>
                               {extraHosts > 0 && (
                                 <span className="lg:hidden text-slate-700">
