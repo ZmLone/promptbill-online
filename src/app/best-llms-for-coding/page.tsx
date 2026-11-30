@@ -1,94 +1,98 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
+import { getActiveModels } from '@/lib/catalog';
 
 export const metadata: Metadata = {
-  title: 'Best LLMs for Coding — Benchmark Scores & API Pricing',
+  title: 'Best LLMs for Coding — API Pricing, Benchmarks & Speed',
   description:
-    'Compare models tracked on PromptBill by coding score (CO), overall benchmark score, official API token pricing per 1M tokens, and throughput.',
+    'Compare top coding LLMs ranked by benchmark scores, token pricing per 1M tokens, context windows, and inference speed.',
   alternates: {
-    canonical: '/best-llms-for-coding',
+    canonical: 'https://promptbill.online/best-llms-for-coding',
   },
 };
 
-function compareNullable(a: number | null, b: number | null): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return b - a;
+function compareNullable(a?: number | null, b?: number | null): number {
+  const hasA = typeof a === 'number' && Number.isFinite(a);
+  const hasB = typeof b === 'number' && Number.isFinite(b);
+  if (!hasA && !hasB) return 0;
+  if (!hasA) return 1;
+  if (!hasB) return -1;
+  return (b as number) - (a as number);
 }
 
-export default function Page() {
-  const list: CatalogModel[] = [...ALL_MODELS].sort((a, b) => {
-    const byCo = compareNullable(a.co, b.co);
-    if (byCo !== 0) return byCo;
-    return compareNullable(a.score, b.score);
-  });
+export default function BestLlmsForCodingPage() {
+  const models = getActiveModels()
+    .filter((m) => {
+      const tags = Array.isArray(m.bestFor) ? m.bestFor.join(' ').toLowerCase() : '';
+      const notes = typeof m.notes === 'string' ? m.notes.toLowerCase() : '';
+      const hasCodingSub =
+        typeof m.subScores?.CO === 'number' || typeof m.subScores?.AG === 'number';
+      return (
+        hasCodingSub ||
+        tags.includes('code') ||
+        tags.includes('coding') ||
+        tags.includes('agent') ||
+        notes.includes('code') ||
+        notes.includes('coding') ||
+        typeof m.score === 'number'
+      );
+    })
+    .sort((a, b) => {
+      const aCoding = typeof a.subScores?.CO === 'number' ? a.subScores.CO : null;
+      const bCoding = typeof b.subScores?.CO === 'number' ? b.subScores.CO : null;
+      const byCo = compareNullable(aCoding, bCoding);
+      if (byCo !== 0) return byCo;
+      return compareNullable(a.score ?? null, b.score ?? null);
+    });
 
   return (
-    <SiteShell
-      title="Best LLMs for Coding"
-      subtitle="promptbill.online/best-llms-for-coding · Coding Scores, Official API Rates & Speed"
-    >
-      <div className="space-y-4">
-        <p className="text-xs sm:text-sm text-slate-700">
-          Models are ordered by coding score (CO) where available, with missing or unverified metrics displayed as{' '}
-          <strong className="font-semibold">N/A</strong> rather than guessed. See{' '}
-          <Link href="/methodology" className="font-semibold text-emerald-800 underline">
-            Methodology
-          </Link>{' '}
-          for evidence and provenance rules.
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <header className="max-w-3xl space-y-3 mb-10">
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+          Best LLMs for Coding
+        </h1>
+        <p className="text-base text-slate-600 leading-relaxed">
+          Compare coding benchmarks, overall model scores, per-1M token pricing, context windows,
+          and generation throughput across active models.
         </p>
+      </header>
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <caption className="sr-only">
-              LLMs ordered for coding workflows with score, coding score, official API price per 1M tokens, and speed
-            </caption>
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-100/90 text-xs font-semibold text-slate-700">
-                <th scope="col" className="py-3 px-3.5">Model</th>
-                <th scope="col" className="py-3 px-3">Score</th>
-                <th scope="col" className="py-3 px-3">Coding (CO)</th>
-                <th scope="col" className="py-3 px-3">Official Price (In / Out)</th>
-                <th scope="col" className="py-3 px-3.5 text-right">Speed</th>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <tr>
+              <th className="px-4 py-3">Rank</th>
+              <th className="px-4 py-3">Model</th>
+              <th className="px-4 py-3">Provider</th>
+              <th className="px-4 py-3">Score</th>
+              <th className="px-4 py-3">Input / 1M</th>
+              <th className="px-4 py-3">Output / 1M</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200/70">
+            {models.map((model, index) => (
+              <tr key={model.slug} className="hover:bg-slate-50/70">
+                <td className="px-4 py-3 font-mono text-xs text-slate-500">#{index + 1}</td>
+                <td className="px-4 py-3 font-semibold text-slate-900">
+                  <Link href={`/models/${model.slug}`} className="hover:underline">
+                    {model.name}
+                  </Link>
+                </td>
+                <td className="px-4 py-3 text-slate-600">{model.provider}</td>
+                <td className="px-4 py-3 font-mono text-slate-900">
+                  {typeof model.score === 'number' ? model.score.toFixed(1) : 'N/A'}
+                </td>
+                <td className="px-4 py-3 font-mono text-slate-900">
+                  {typeof model.inputPer1M === 'number' ? `$${model.inputPer1M.toFixed(2)}` : 'N/A'}
+                </td>
+                <td className="px-4 py-3 font-mono text-slate-900">
+                  {typeof model.outputPer1M === 'number' ? `$${model.outputPer1M.toFixed(2)}` : 'N/A'}
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/80">
-              {list.map((m, idx) => (
-                <tr key={m.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                  <th scope="row" className="py-3 px-3.5 font-normal text-left">
-                    <Link
-                      href={`/models/${m.slug}`}
-                      className="font-semibold text-slate-900 underline-offset-2 hover:underline"
-                    >
-                      {m.name}
-                    </Link>
-                    <div className="text-xs text-slate-600">
-                      {m.provider} · Score: {m.benchmarkProvenance.status}
-                    </div>
-                  </th>
-                  <td className="py-3 px-3 font-mono font-bold text-slate-900">
-                    {m.score !== null ? m.score.toFixed(1) : 'N/A'}
-                  </td>
-                  <td className="py-3 px-3 font-mono text-slate-800">
-                    {m.co !== null ? m.co : 'N/A'}
-                  </td>
-                  <td className="py-3 px-3 font-mono text-slate-800">
-                    {m.inputPer1M !== null && m.outputPer1M !== null
-                      ? `$${m.inputPer1M.toFixed(2)} / $${m.outputPer1M.toFixed(2)}`
-                      : 'N/A'}
-                  </td>
-                  <td className="py-3 px-3.5 text-right font-mono font-semibold text-slate-800">
-                    {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </SiteShell>
+    </main>
   );
 }
