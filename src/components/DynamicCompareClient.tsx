@@ -65,12 +65,37 @@ export function DynamicCompareClient({
     return initialSlugs.slice(2, 6);
   });
 
+  const [extraSearch, setExtraSearch] = useState<string>('');
+
+  const filteredExtraOptions = useMemo(() => {
+    const q = extraSearch.trim().toLowerCase();
+    return sortedCatalog.filter((m) => {
+      const slugStr = String(m.slug);
+      if (slugStr === modelASlug || slugStr === modelBSlug || extraSlugs.includes(slugStr)) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        String(m.name || '').toLowerCase().includes(q) ||
+        String(m.provider || '').toLowerCase().includes(q) ||
+        slugStr.toLowerCase().includes(q)
+      );
+    });
+  }, [sortedCatalog, extraSearch, modelASlug, modelBSlug, extraSlugs]);
+
   const [pickerSlug, setPickerSlug] = useState<string>(() => {
     const unused = sortedCatalog.find(
       (m) => String(m.slug) !== modelASlug && String(m.slug) !== modelBSlug
     );
     return String(unused?.slug || sortedCatalog[0]?.slug || '');
   });
+
+  useEffect(() => {
+    if (filteredExtraOptions.length === 0) return;
+    if (!filteredExtraOptions.some((m) => String(m.slug) === pickerSlug)) {
+      setPickerSlug(String(filteredExtraOptions[0].slug));
+    }
+  }, [filteredExtraOptions, pickerSlug]);
 
   const [providerTab, setProviderTab] = useState<string>('ALL');
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
@@ -301,9 +326,9 @@ export function DynamicCompareClient({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-500">Additional models:</span>
+            <span className="font-semibold text-slate-500">Additional models ({extraSlugs.length}/4):</span>
             {extraSlugs.map((slug) => {
               const found = catalogModels.find((m) => String(m.slug) === slug);
               return (
@@ -328,23 +353,40 @@ export function DynamicCompareClient({
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input
+              type="search"
+              value={extraSearch}
+              onChange={(e) => setExtraSearch(e.target.value)}
+              placeholder="Filter models to add..."
+              aria-label="Filter additional models to compare"
+              className="min-h-[36px] w-full sm:w-44 rounded-xl border border-slate-300 bg-white px-3 py-1 font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+            />
             <select
               value={pickerSlug}
               onChange={(e) => setPickerSlug(e.target.value)}
-              aria-label="Add another model to compare"
-              className="min-h-[36px] rounded-xl border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-800"
+              aria-label="Select an additional model to compare"
+              className="min-h-[36px] flex-1 sm:min-w-[220px] rounded-xl border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-800"
             >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  + {m.name}
-                </option>
-              ))}
+              {filteredExtraOptions.length === 0 ? (
+                <option value="">No matching models</option>
+              ) : (
+                filteredExtraOptions.map((m) => (
+                  <option key={m.slug} value={m.slug}>
+                    + {m.name} ({m.provider} · Score {fmtScore(m.score)})
+                  </option>
+                ))
+              )}
             </select>
             <button
               type="button"
-              onClick={() => addExtraModel(pickerSlug)}
-              className="min-h-[36px] rounded-xl bg-slate-900 px-3.5 py-1 font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              disabled={!pickerSlug || filteredExtraOptions.length === 0}
+              onClick={() => {
+                if (!pickerSlug) return;
+                addExtraModel(pickerSlug);
+                setExtraSearch('');
+              }}
+              className="min-h-[36px] rounded-xl bg-slate-900 px-3.5 py-1 font-semibold text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
             >
               Add
             </button>
