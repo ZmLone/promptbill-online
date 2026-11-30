@@ -26,13 +26,13 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
   const article = getNewsArticleBySlug(slug);
   if (!article) {
     return {
-      title: 'Article Not Found | PromptBill',
+      title: 'Article Not Found',
     };
   }
 
   const canonical = `https://promptbill.online/news/${article.slug}`;
   return {
-    title: `${article.title} | PromptBill Research`,
+    title: article.title,
     description: article.summary,
     alternates: {
       canonical,

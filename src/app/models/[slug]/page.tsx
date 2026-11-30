@@ -26,7 +26,7 @@ export async function generateMetadata({
   const model = getModelBySlug(slug);
   if (!model) {
     return {
-      title: 'Model Not Found · PromptBill',
+      title: 'Model Not Found',
       robots: { index: false, follow: false },
     };
   }
@@ -43,7 +43,8 @@ export async function generateMetadata({
   const speedSummary =
     model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s throughput` : '';
   const title = `${model.name} (${model.provider}) Pricing, Speed & Benchmarks (${period})`;
-  const description = `${model.name} by ${model.provider}: ${priceSummary}, context window ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
+  const contextSummary = model.contextWindow ? `, context window ${model.contextWindow}` : '';
+  const description = `${model.name} by ${model.provider}: ${priceSummary}${contextSummary}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
 
   return {
     title,
@@ -204,7 +205,7 @@ export default async function ModelDetailPage({
             name: `What is the latency, throughput, and benchmark score for ${model.name}?`,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `${model.name} has a context window of ${model.contextWindow ?? 'N/A'}, a benchmark score of ${model.score !== null ? model.score.toFixed(1) : 'N/A'} (${model.benchmarkProvenance.status}), official throughput of ${model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : 'N/A'}, and official TTFT latency of ${typeof officialEndpoint?.latencyMs === 'number' ? `~${officialEndpoint.latencyMs}ms` : 'N/A'}.`,
+              text: `${model.name} has a context window of ${model.contextWindow ?? 'N/A'}, a benchmark score of ${model.score !== null ? model.score.toFixed(1) : '—'} (${model.benchmarkProvenance.status}), official throughput of ${model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}, and official TTFT latency of ${typeof officialEndpoint?.latencyMs === 'number' ? `~${officialEndpoint.latencyMs}ms` : '—'}.`,
             },
           },
         ],
@@ -244,20 +245,20 @@ export default async function ModelDetailPage({
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2">
           <p>
             <strong>{model.name}</strong> ({model.provider}) · Score:{' '}
-            <strong>{model.score !== null ? model.score.toFixed(1) : 'N/A'}</strong> (
+            <strong>{model.score !== null ? model.score.toFixed(1) : '—'}</strong> (
             {model.benchmarkProvenance.status}) · Value:{' '}
             <strong>
-              {derived.valueRatio !== null ? `${derived.valueRatio} Score/$` : 'N/A'}
+              {derived.valueRatio !== null ? `${derived.valueRatio} Score/$` : '—'}
             </strong>{' '}
             · Blended:{' '}
             <strong>
               {derived.blendedPricePer1M !== null
                 ? `${formatCurrency(derived.blendedPricePer1M)}/1M`
-                : 'N/A'}
+                : '—'}
             </strong>{' '}
-            · Context: <strong>{model.contextWindow ?? 'N/A'}</strong> · Speed:{' '}
+            · Context: <strong>{model.contextWindow ?? '—'}</strong> · Speed:{' '}
             <strong>
-              {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : 'N/A'}
+              {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}
             </strong>
             {typeof officialEndpoint?.latencyMs === 'number' ? (
               <>
@@ -293,10 +294,10 @@ export default async function ModelDetailPage({
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
             <div className="text-xs text-slate-700">Benchmark Score</div>
             <div className="mt-1 font-mono text-xl font-bold text-slate-900">
-              {model.score !== null ? model.score.toFixed(1) : 'N/A'}
+              {model.score !== null ? model.score.toFixed(1) : '—'}
             </div>
             <div className="text-xs text-slate-700">
-              Status: {model.benchmarkProvenance.status} · Elo: {model.elo ?? 'N/A'}
+              Status: {model.benchmarkProvenance.status}{model.elo !== null ? ` · Elo: ${model.elo}` : ''}
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
@@ -306,7 +307,7 @@ export default async function ModelDetailPage({
             <div className="mt-1 font-mono text-xl font-bold text-slate-900">
               {model.inputPer1M !== null && model.outputPer1M !== null
                 ? `$${model.inputPer1M.toFixed(2)} / $${model.outputPer1M.toFixed(2)}`
-                : 'N/A'}
+                : '—'}
             </div>
             <div className="text-xs text-slate-700">
               Cached Read: {formatCurrency(model.cachedInputPer1M)}/1M
@@ -319,25 +320,25 @@ export default async function ModelDetailPage({
                 ? `<${officialEndpoint.latencyMs}ms`
                 : model.tokPerSec !== null
                 ? `~${model.tokPerSec} tok/s`
-                : 'N/A'}
+                : '—'}
               {typeof officialEndpoint?.latencyMs === 'number' && model.tokPerSec !== null
                 ? ` · ~${model.tokPerSec} tok/s`
                 : ''}
             </div>
             <div className="text-xs text-slate-800 font-mono">
-              Context: {model.contextWindow ?? 'N/A'} · Max Out: {model.maxOutputTokens ?? 'N/A'}
+              Context: {model.contextWindow ?? '—'}{model.maxOutputTokens !== null ? ` · Max Out: ${model.maxOutputTokens}` : ''}
             </div>
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
             <div className="text-xs text-slate-700">Rate Limits &amp; Batch</div>
             <div className="mt-1 font-mono text-sm font-bold text-slate-900">
-              {model.rpmLimit ?? 'N/A'}
+              {model.rpmLimit ?? '—'}
             </div>
             <div className="text-xs text-slate-700 font-mono">
               Batch:{' '}
               {model.batchDiscount !== null
                 ? `${Math.round(model.batchDiscount * 100)}%`
-                : 'N/A'}
+                : '—'}
             </div>
           </div>
         </div>
@@ -356,7 +357,7 @@ export default async function ModelDetailPage({
             <div key={String(k)} className="rounded-lg border border-slate-200 p-2.5 bg-white">
               <div className="text-[11px] font-sans text-slate-700">{k}</div>
               <div className="text-base font-bold text-slate-900 mt-0.5">
-                {typeof v === 'number' ? v : 'N/A'}
+                {typeof v === 'number' ? v : '—'}
               </div>
             </div>
           ))}
@@ -442,7 +443,7 @@ export default async function ModelDetailPage({
                           )}
                         </th>
                         <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
-                          {ep.providerType ?? 'N/A'}
+                          {ep.providerType ?? '—'}
                         </td>
                         <td className="py-2.5 px-3 font-mono whitespace-nowrap">
                           {typeof ep.latencyMs === 'number' ? (
@@ -465,16 +466,16 @@ export default async function ModelDetailPage({
                               )}
                             </div>
                           ) : (
-                            <span className="text-slate-500">N/A</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 font-mono font-semibold text-teal-800 whitespace-nowrap">
-                          {typeof effectiveTps === 'number' ? `~${effectiveTps} tok/s` : 'N/A'}
+                          {typeof effectiveTps === 'number' ? `~${effectiveTps} tok/s` : '—'}
                         </td>
                         <td className="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
                           {ep.inputPer1M !== null && ep.outputPer1M !== null
                             ? `$${ep.inputPer1M.toFixed(2)} / $${ep.outputPer1M.toFixed(2)}`
-                            : 'N/A'}
+                            : '—'}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">
                           <div>
@@ -498,7 +499,7 @@ export default async function ModelDetailPage({
                                 : 'bg-amber-50 text-amber-800'
                             }`}
                           >
-                            {ep.evidenceStatus ?? 'N/A'}
+                            {ep.evidenceStatus ?? '—'}
                           </span>
                         </td>
                       </tr>

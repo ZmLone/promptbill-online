@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
 import { LlmSelectorClient } from '../../../components/LlmSelectorClient';
-import { buildWebToolJsonLd } from '../../../lib/seoSchema';
 
 export const metadata: Metadata = {
   title: 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed',
