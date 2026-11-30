@@ -27,13 +27,15 @@ export const metadata: Metadata = {
   },
 };
 
-function fmtRate(val: number | null): string {
+function fmtRate(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
 export default function Page() {
-  const visionModels = ALL_MODELS.filter((m) =>
-    /vision|image|flux|gpt-4o|gpt-5|gpt-6|claude|gemini/i.test(`${m.name} ${m.slug}`)
+  const visionModels = ALL_MODELS.filter(
+    (m) =>
+      !m.archived &&
+      /vision|image|flux|gpt-4o|gpt-5|gpt-6|claude|gemini/i.test(`${m.name} ${m.slug}`)
   );
 
   const jsonLd = {
@@ -127,7 +129,7 @@ export default function Page() {
             <tbody className="divide-y divide-slate-200 font-mono">
               {visionModels.map((m, idx) => (
                 <tr
-                  key={m.id}
+                  key={m.slug || m.id || String(idx)}
                   className={`h-14 align-middle ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}
                 >
                   <th scope="row" className="py-3 px-4 font-sans font-semibold text-left text-slate-950">
@@ -143,7 +145,9 @@ export default function Page() {
                     {fmtRate(m.outputPer1M)}
                   </td>
                   <td className="py-3 px-4 text-right text-slate-800 tabular-nums">
-                    {m.contextWindow ?? 'N/A'}
+                    {typeof m.contextWindow === 'number' && Number.isFinite(m.contextWindow)
+                      ? m.contextWindow.toLocaleString()
+                      : 'N/A'}
                   </td>
                   <td className="py-3 px-4 text-right text-slate-600 tabular-nums">N/A</td>
                 </tr>

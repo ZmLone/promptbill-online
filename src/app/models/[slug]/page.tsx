@@ -60,8 +60,8 @@ export async function generateMetadata({ params }: ModelSlugPageProps): Promise<
 
   const title = `${model.name} (${model.provider}) — API Pricing & Benchmarks`;
   const description = `${model.name} by ${model.provider}: ${fmtRate(
-    model.inputPer1M ?? null
-  )} input, ${fmtRate(model.outputPer1M ?? null)} output, ${scoreSummary}${speedSummary}.`;
+    model.inputPer1M
+  )} input, ${fmtRate(model.outputPer1M)} output, ${scoreSummary}${speedSummary}.`;
 
   return {
     title,
@@ -108,25 +108,25 @@ export default async function ModelDetailPage({ params }: ModelSlugPageProps) {
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="text-xs font-medium text-slate-500">Benchmark Score</div>
           <div className="mt-1 font-mono text-xl font-bold text-slate-950">
-            {fmtScore(model.score ?? null)}
+            {fmtScore(model.score)}
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="text-xs font-medium text-slate-500">Input / 1M</div>
           <div className="mt-1 font-mono text-xl font-bold text-slate-950">
-            {fmtRate(model.inputPer1M ?? null)}
+            {fmtRate(model.inputPer1M)}
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="text-xs font-medium text-slate-500">Output / 1M</div>
           <div className="mt-1 font-mono text-xl font-bold text-slate-950">
-            {fmtRate(model.outputPer1M ?? null)}
+            {fmtRate(model.outputPer1M)}
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="text-xs font-medium text-slate-500">Speed & Context</div>
           <div className="mt-1 font-mono text-sm font-bold text-slate-950">
-            {fmtThroughput(model.tokPerSec ?? null)} · {fmtContext(model.contextWindow ?? null)}
+            {fmtThroughput(model.tokPerSec)} · {fmtContext(model.contextWindow)}
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import rawModels from '../data/models.json';
 import { canonicalModelKey, mergeAndDeduplicateModels } from './modelNormalization';
 
 export interface CatalogModel {
+  id?: string;
   slug: string;
   name: string;
   provider: string;

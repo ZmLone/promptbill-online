@@ -50,11 +50,11 @@ export async function generateMetadata({ params }: CompareSlugPageProps): Promis
 
   const { modelA, modelB } = pair;
   const title = `${modelA.name} vs ${modelB.name} — Pricing, Speed & Benchmarks`;
-  const description = `Compare ${modelA.name} (${fmtRate(modelA.inputPer1M ?? null)}/${fmtRate(
-    modelA.outputPer1M ?? null
-  )}, score ${fmtScore(modelA.score ?? null)}) vs ${modelB.name} (${fmtRate(
-    modelB.inputPer1M ?? null
-  )}/${fmtRate(modelB.outputPer1M ?? null)}, score ${fmtScore(modelB.score ?? null)}).`;
+  const description = `Compare ${modelA.name} (${fmtRate(modelA.inputPer1M)}/${fmtRate(
+    modelA.outputPer1M
+  )}, score ${fmtScore(modelA.score)}) vs ${modelB.name} (${fmtRate(
+    modelB.inputPer1M
+  )}/${fmtRate(modelB.outputPer1M)}, score ${fmtScore(modelB.score)}).`;
 
   return {
     title,
@@ -145,36 +145,36 @@ export default async function CompareSlugPage({ params }: CompareSlugPageProps) 
             {renderRow('Provider', modelA.provider, modelB.provider, modelA.slug, modelB.slug)}
             {renderRow(
               'Benchmark Score',
-              fmtScore(modelA.score ?? null),
-              fmtScore(modelB.score ?? null),
+              fmtScore(modelA.score),
+              fmtScore(modelB.score),
               modelA.slug,
               modelB.slug
             )}
             {renderRow(
               'Input / 1M Tokens',
-              fmtRate(modelA.inputPer1M ?? null),
-              fmtRate(modelB.inputPer1M ?? null),
+              fmtRate(modelA.inputPer1M),
+              fmtRate(modelB.inputPer1M),
               modelA.slug,
               modelB.slug
             )}
             {renderRow(
               'Output / 1M Tokens',
-              fmtRate(modelA.outputPer1M ?? null),
-              fmtRate(modelB.outputPer1M ?? null),
+              fmtRate(modelA.outputPer1M),
+              fmtRate(modelB.outputPer1M),
               modelA.slug,
               modelB.slug
             )}
             {renderRow(
               'Context Window',
-              fmtContext(modelA.contextWindow ?? null),
-              fmtContext(modelB.contextWindow ?? null),
+              fmtContext(modelA.contextWindow),
+              fmtContext(modelB.contextWindow),
               modelA.slug,
               modelB.slug
             )}
             {renderRow(
               'Output Speed',
-              fmtThroughput(modelA.tokPerSec ?? null),
-              fmtThroughput(modelB.tokPerSec ?? null),
+              fmtThroughput(modelA.tokPerSec),
+              fmtThroughput(modelB.tokPerSec),
               modelA.slug,
               modelB.slug
             )}

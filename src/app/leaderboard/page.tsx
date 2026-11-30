@@ -44,9 +44,10 @@ export const metadata: Metadata = {
   },
 };
 
-function sanitizeDescription(raw: string | null | undefined): string {
-  if (!raw) return '';
-  return raw
+function sanitizeDescription(raw: unknown): string {
+  const str = Array.isArray(raw) ? raw.join(', ') : typeof raw === 'string' ? raw : '';
+  if (!str) return '';
+  return str
     .replace(/#1\s+benchmark\s+score\s*;?\s*/gi, 'Top-tier benchmark performance; ')
     .replace(/#1\s+Score\/\$\s+ratio\s*/gi, 'High Score/$ value ratio ')
     .replace(/#1\s+overall\s*/gi, 'Leading ')
