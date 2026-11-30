@@ -264,9 +264,9 @@ export function buildAllProviderHistory(
 
     usedSlugs.add(m.slug);
     records.push({
-      id: m.id,
+      id: m.id || m.slug,
       slug: m.slug,
-      name: m.name,
+      name: m.name || m.slug,
       provider: m.provider || 'Other',
       color: PALETTE[idx % PALETTE.length],
       points,
