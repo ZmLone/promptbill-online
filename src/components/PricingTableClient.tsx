@@ -292,10 +292,11 @@ export function PricingTableClient({ models }: { models: CatalogModel[] }) {
               </tr>
             ) : (
               enrichedRows.map(({ model: m, inVal, cachedVal, outVal, blendedPer1M, cacheBadge }, idx) => {
-                const isVerified = m.pricingProvenance.status === 'Verified';
+                const provStatus = m.pricingProvenance?.status;
+                const isVerified = provStatus === 'Verified';
                 const statusLabel = isVerified
                   ? 'Verified Pricing'
-                  : m.pricingProvenance.status === 'Estimated'
+                  : provStatus === 'Estimated'
                   ? 'Estimated (Unverified)'
                   : 'Pricing Unavailable';
 
