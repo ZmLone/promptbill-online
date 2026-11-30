@@ -1,5 +1,929 @@
 [
   {
+    "slug": "qwen3-30b-a3b-instruct-2507-new-model-2026-11-30",
+    "title": "Qwen3 30B A3B Instruct 2507 API Pricing ($0.1 In / $0.3 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 30B A3B Instruct 2507 (Qwen) update on PromptBill: input $0.1/1M, output $0.3/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-30b-a3b-instruct-2507"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-30b-a3b-instruct-2507",
+        "modelName": "Qwen3 30B A3B Instruct 2507",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 30B A3B Instruct 2507 (Qwen) update on PromptBill: input $0.1/1M, output $0.3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-30b-a3b-instruct-2507."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 30B A3B Instruct 2507 Pricing & Token Economics",
+        "body": "Qwen3 30B A3B Instruct 2507 (Qwen) update on PromptBill: input $0.1/1M, output $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-coder-30b-a3b-instruct-new-model-2026-11-30",
+    "title": "Qwen3 Coder 30B A3B Instruct API Pricing ($0.07 In / $0.28 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 Coder 30B A3B Instruct (Qwen) update on PromptBill: input $0.07/1M, output $0.28/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-coder-30b-a3b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-coder-30b-a3b-instruct",
+        "modelName": "Qwen3 Coder 30B A3B Instruct",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.07,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.28
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 Coder 30B A3B Instruct (Qwen) update on PromptBill: input $0.07/1M, output $0.28/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-coder-30b-a3b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 Coder 30B A3B Instruct Pricing & Token Economics",
+        "body": "Qwen3 Coder 30B A3B Instruct (Qwen) update on PromptBill: input $0.07/1M, output $0.28/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "codestral-2508-new-model-2026-11-30",
+    "title": "Codestral 2508 API Pricing ($0.3 In / $0.9 Out per 1M) & Launch Guide",
+    "summary": "Codestral 2508 (Mistral) update on PromptBill: input $0.3/1M, output $0.9/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "codestral-2508"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "codestral-2508",
+        "modelName": "Codestral 2508",
+        "provider": "Mistral",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.3,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.9
+      }
+    ],
+    "keyTakeaways": [
+      "Codestral 2508 (Mistral) update on PromptBill: input $0.3/1M, output $0.9/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/codestral-2508."
+    ],
+    "sections": [
+      {
+        "heading": "Codestral 2508 Pricing & Token Economics",
+        "body": "Codestral 2508 (Mistral) update on PromptBill: input $0.3/1M, output $0.9/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "claude-opus-4-1-new-model-2026-11-30",
+    "title": "Claude Opus 4.1 API Pricing ($15 In / $75 Out per 1M) & Launch Guide",
+    "summary": "Claude Opus 4.1 (Anthropic) update on PromptBill: input $15/1M, output $75/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "claude-opus-4-1"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "claude-opus-4-1",
+        "modelName": "Claude Opus 4.1",
+        "provider": "Anthropic",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 15,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 75
+      }
+    ],
+    "keyTakeaways": [
+      "Claude Opus 4.1 (Anthropic) update on PromptBill: input $15/1M, output $75/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/claude-opus-4-1."
+    ],
+    "sections": [
+      {
+        "heading": "Claude Opus 4.1 Pricing & Token Economics",
+        "body": "Claude Opus 4.1 (Anthropic) update on PromptBill: input $15/1M, output $75/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-oss-20b-new-model-2026-11-30",
+    "title": "gpt-oss-20b API Pricing ($0.075 In / $0.3 Out per 1M) & Launch Guide",
+    "summary": "gpt-oss-20b (OpenAI) update on PromptBill: input $0.075/1M, output $0.3/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-oss-20b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-oss-20b",
+        "modelName": "gpt-oss-20b",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.075,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "gpt-oss-20b (OpenAI) update on PromptBill: input $0.075/1M, output $0.3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-oss-20b."
+    ],
+    "sections": [
+      {
+        "heading": "gpt-oss-20b Pricing & Token Economics",
+        "body": "gpt-oss-20b (OpenAI) update on PromptBill: input $0.075/1M, output $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-oss-120b-new-model-2026-11-30",
+    "title": "gpt-oss-120b API Pricing ($0.05 In / $0.25 Out per 1M) & Launch Guide",
+    "summary": "gpt-oss-120b (OpenAI) update on PromptBill: input $0.05/1M, output $0.25/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.068Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-oss-120b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-oss-120b",
+        "modelName": "gpt-oss-120b",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.05,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.25
+      }
+    ],
+    "keyTakeaways": [
+      "gpt-oss-120b (OpenAI) update on PromptBill: input $0.05/1M, output $0.25/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-oss-120b."
+    ],
+    "sections": [
+      {
+        "heading": "gpt-oss-120b Pricing & Token Economics",
+        "body": "gpt-oss-120b (OpenAI) update on PromptBill: input $0.05/1M, output $0.25/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-5-nano-new-model-2026-11-30",
+    "title": "GPT-5 Nano API Pricing ($0.05 In / $0.4 Out per 1M) & Launch Guide",
+    "summary": "GPT-5 Nano (OpenAI) update on PromptBill: input $0.05/1M, output $0.4/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-5-nano"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-5-nano",
+        "modelName": "GPT-5 Nano",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.05,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.4
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-5 Nano (OpenAI) update on PromptBill: input $0.05/1M, output $0.4/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-5-nano."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-5 Nano Pricing & Token Economics",
+        "body": "GPT-5 Nano (OpenAI) update on PromptBill: input $0.05/1M, output $0.4/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-5-mini-new-model-2026-11-30",
+    "title": "GPT-5 Mini API Pricing ($0.25 In / $2 Out per 1M) & Launch Guide",
+    "summary": "GPT-5 Mini (OpenAI) update on PromptBill: input $0.25/1M, output $2/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-5-mini"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-5-mini",
+        "modelName": "GPT-5 Mini",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.25,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 2
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-5 Mini (OpenAI) update on PromptBill: input $0.25/1M, output $2/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-5-mini."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-5 Mini Pricing & Token Economics",
+        "body": "GPT-5 Mini (OpenAI) update on PromptBill: input $0.25/1M, output $2/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-5-new-model-2026-11-30",
+    "title": "GPT-5 API Pricing ($1.25 In / $10 Out per 1M) & Launch Guide",
+    "summary": "GPT-5 (OpenAI) update on PromptBill: input $1.25/1M, output $10/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-5"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-5",
+        "modelName": "GPT-5",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1.25,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 10
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-5 (OpenAI) update on PromptBill: input $1.25/1M, output $10/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-5."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-5 Pricing & Token Economics",
+        "body": "GPT-5 (OpenAI) update on PromptBill: input $1.25/1M, output $10/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-chat-v3-1-new-model-2026-11-30",
+    "title": "DeepSeek V3.1 API Pricing ($0.25 In / $0.95 Out per 1M) & Launch Guide",
+    "summary": "DeepSeek V3.1 (DeepSeek) update on PromptBill: input $0.25/1M, output $0.95/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-chat-v3-1"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-chat-v3-1",
+        "modelName": "DeepSeek V3.1",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.25,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.95
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3.1 (DeepSeek) update on PromptBill: input $0.25/1M, output $0.95/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-chat-v3-1."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3.1 Pricing & Token Economics",
+        "body": "DeepSeek V3.1 (DeepSeek) update on PromptBill: input $0.25/1M, output $0.95/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kimi-k2-0905-new-model-2026-11-30",
+    "title": "Kimi K2 0905 API Pricing ($0.6 In / $2.5 Out per 1M) & Launch Guide",
+    "summary": "Kimi K2 0905 (Moonshot AI) update on PromptBill: input $0.6/1M, output $2.5/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kimi-k2-0905"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kimi-k2-0905",
+        "modelName": "Kimi K2 0905",
+        "provider": "Moonshot AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.6,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 2.5
+      }
+    ],
+    "keyTakeaways": [
+      "Kimi K2 0905 (Moonshot AI) update on PromptBill: input $0.6/1M, output $2.5/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/kimi-k2-0905."
+    ],
+    "sections": [
+      {
+        "heading": "Kimi K2 0905 Pricing & Token Economics",
+        "body": "Kimi K2 0905 (Moonshot AI) update on PromptBill: input $0.6/1M, output $2.5/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-next-80b-a3b-instruct-new-model-2026-11-30",
+    "title": "Qwen3 Next 80B A3B Instruct API Pricing ($0.1 In / $1.1 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 Next 80B A3B Instruct (Qwen) update on PromptBill: input $0.1/1M, output $1.1/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.067Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-next-80b-a3b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-next-80b-a3b-instruct",
+        "modelName": "Qwen3 Next 80B A3B Instruct",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 1.1
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 Next 80B A3B Instruct (Qwen) update on PromptBill: input $0.1/1M, output $1.1/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-next-80b-a3b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 Next 80B A3B Instruct Pricing & Token Economics",
+        "body": "Qwen3 Next 80B A3B Instruct (Qwen) update on PromptBill: input $0.1/1M, output $1.1/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-coder-flash-new-model-2026-11-30",
+    "title": "Qwen3 Coder Flash API Pricing ($0.195 In / $0.975 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 Coder Flash (Qwen) update on PromptBill: input $0.195/1M, output $0.975/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.066Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-coder-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-coder-flash",
+        "modelName": "Qwen3 Coder Flash",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.195,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.975
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 Coder Flash (Qwen) update on PromptBill: input $0.195/1M, output $0.975/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-coder-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 Coder Flash Pricing & Token Economics",
+        "body": "Qwen3 Coder Flash (Qwen) update on PromptBill: input $0.195/1M, output $0.975/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v3-1-terminus-new-model-2026-11-30",
+    "title": "DeepSeek V3.1 Terminus API Pricing ($0.27 In / $1 Out per 1M) & Launch Guide",
+    "summary": "DeepSeek V3.1 Terminus (DeepSeek) update on PromptBill: input $0.27/1M, output $1/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.066Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v3-1-terminus"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v3-1-terminus",
+        "modelName": "DeepSeek V3.1 Terminus",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.27,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 1
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3.1 Terminus (DeepSeek) update on PromptBill: input $0.27/1M, output $1/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v3-1-terminus."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3.1 Terminus Pricing & Token Economics",
+        "body": "DeepSeek V3.1 Terminus (DeepSeek) update on PromptBill: input $0.27/1M, output $1/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-vl-235b-a22b-instruct-new-model-2026-11-30",
+    "title": "Qwen3 VL 235B A22B Instruct API Pricing ($0.21 In / $1.9 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 VL 235B A22B Instruct (Qwen) update on PromptBill: input $0.21/1M, output $1.9/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.066Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-vl-235b-a22b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-vl-235b-a22b-instruct",
+        "modelName": "Qwen3 VL 235B A22B Instruct",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.21,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 1.9
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 VL 235B A22B Instruct (Qwen) update on PromptBill: input $0.21/1M, output $1.9/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-vl-235b-a22b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 VL 235B A22B Instruct Pricing & Token Economics",
+        "body": "Qwen3 VL 235B A22B Instruct (Qwen) update on PromptBill: input $0.21/1M, output $1.9/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v3-2-exp-new-model-2026-11-30",
+    "title": "DeepSeek V3.2 Exp API Pricing ($0.27 In / $0.41 Out per 1M) & Launch Guide",
+    "summary": "DeepSeek V3.2 Exp (DeepSeek) update on PromptBill: input $0.27/1M, output $0.41/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.065Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v3-2-exp"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v3-2-exp",
+        "modelName": "DeepSeek V3.2 Exp",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.27,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.41
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3.2 Exp (DeepSeek) update on PromptBill: input $0.27/1M, output $0.41/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v3-2-exp."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3.2 Exp Pricing & Token Economics",
+        "body": "DeepSeek V3.2 Exp (DeepSeek) update on PromptBill: input $0.27/1M, output $0.41/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "claude-sonnet-4-5-new-model-2026-11-30",
+    "title": "Claude Sonnet 4.5 API Pricing ($3 In / $15 Out per 1M) & Launch Guide",
+    "summary": "Claude Sonnet 4.5 (Anthropic) update on PromptBill: input $3/1M, output $15/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.065Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "claude-sonnet-4-5"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "claude-sonnet-4-5",
+        "modelName": "Claude Sonnet 4.5",
+        "provider": "Anthropic",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 3,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 15
+      }
+    ],
+    "keyTakeaways": [
+      "Claude Sonnet 4.5 (Anthropic) update on PromptBill: input $3/1M, output $15/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/claude-sonnet-4-5."
+    ],
+    "sections": [
+      {
+        "heading": "Claude Sonnet 4.5 Pricing & Token Economics",
+        "body": "Claude Sonnet 4.5 (Anthropic) update on PromptBill: input $3/1M, output $15/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-5-pro-new-model-2026-11-30",
+    "title": "GPT-5 Pro API Pricing ($15 In / $120 Out per 1M) & Launch Guide",
+    "summary": "GPT-5 Pro (OpenAI) update on PromptBill: input $15/1M, output $120/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.065Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-5-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-5-pro",
+        "modelName": "GPT-5 Pro",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 15,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 120
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-5 Pro (OpenAI) update on PromptBill: input $15/1M, output $120/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-5-pro."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-5 Pro Pricing & Token Economics",
+        "body": "GPT-5 Pro (OpenAI) update on PromptBill: input $15/1M, output $120/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-vl-30b-a3b-instruct-new-model-2026-11-30",
+    "title": "Qwen3 VL 30B A3B Instruct API Pricing ($0.15 In / $0.6 Out per 1M) & Launch Guide",
+    "summary": "Qwen3 VL 30B A3B Instruct (Qwen) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.064Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-vl-30b-a3b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-vl-30b-a3b-instruct",
+        "modelName": "Qwen3 VL 30B A3B Instruct",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 VL 30B A3B Instruct (Qwen) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-vl-30b-a3b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3 VL 30B A3B Instruct Pricing & Token Economics",
+        "body": "Qwen3 VL 30B A3B Instruct (Qwen) update on PromptBill: input $0.15/1M, output $0.6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemini-2-5-flash-image-new-model-2026-11-30",
+    "title": "Nano Banana (Gemini 2.5 Flash Image) API Pricing ($0.3 In / $2.5 Out per 1M) & Launch Guide",
+    "summary": "Nano Banana (Gemini 2.5 Flash Image) (Google Gemini) update on PromptBill: input $0.3/1M, output $2.5/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-11-30T06:26:16.064Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gemini-2-5-flash-image"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemini-2-5-flash-image",
+        "modelName": "Nano Banana (Gemini 2.5 Flash Image)",
+        "provider": "Google Gemini",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.3,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 2.5
+      }
+    ],
+    "keyTakeaways": [
+      "Nano Banana (Gemini 2.5 Flash Image) (Google Gemini) update on PromptBill: input $0.3/1M, output $2.5/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gemini-2-5-flash-image."
+    ],
+    "sections": [
+      {
+        "heading": "Nano Banana (Gemini 2.5 Flash Image) Pricing & Token Economics",
+        "body": "Nano Banana (Gemini 2.5 Flash Image) (Google Gemini) update on PromptBill: input $0.3/1M, output $2.5/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-5-9b-price-drop-2026-11-30",
+    "title": "Qwen3.5-9B API Price Drop: New Rates at $0.077 In / $0.113 Out per 1M",
+    "summary": "Qwen3.5-9B (Qwen) update on PromptBill: input $0.085 → $0.077/1M, output $0.125 → $0.113/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-11-30T06:26:16.064Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-5-9b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-5-9b",
+        "modelName": "Qwen3.5-9B",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.085,
+        "newInputPer1M": 0.077,
+        "oldOutputPer1M": 0.125,
+        "newOutputPer1M": 0.113
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.5-9B (Qwen) update on PromptBill: input $0.085 → $0.077/1M, output $0.125 → $0.113/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-5-9b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3.5-9B Pricing & Token Economics",
+        "body": "Qwen3.5-9B (Qwen) update on PromptBill: input $0.085 → $0.077/1M, output $0.125 → $0.113/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kimi-k3-1-pro-endpoint-update-2026-11-30",
+    "title": "Kimi K3.1 Pro (Moonshot AI) API Rate & Endpoint Update",
+    "summary": "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.2403 → $0.253/1M, output $8.4023 → $8.8/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-11-30T06:26:16.063Z",
+    "updatedAt": "2026-11-30T06:27:29.891Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": false,
+    "relatedModelSlugs": [
+      "kimi-k3-1-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kimi-k3-1-pro",
+        "modelName": "Kimi K3.1 Pro",
+        "provider": "Moonshot AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.2403,
+        "newInputPer1M": 0.253,
+        "oldOutputPer1M": 8.4023,
+        "newOutputPer1M": 8.8
+      }
+    ],
+    "keyTakeaways": [
+      "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.2403 → $0.253/1M, output $8.4023 → $8.8/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/kimi-k3-1-pro."
+    ],
+    "sections": [
+      {
+        "heading": "Kimi K3.1 Pro Pricing & Token Economics",
+        "body": "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.2403 → $0.253/1M, output $8.4023 → $8.8/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
     "slug": "gpt-5-image-new-model-2026-11-28",
     "title": "GPT-5 Image API Pricing ($10 In / $10 Out per 1M) & Launch Guide",
     "summary": "GPT-5 Image (OpenAI) update on PromptBill: input $10/1M, output $10/1M.",
