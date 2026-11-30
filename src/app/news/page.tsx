@@ -125,7 +125,16 @@ export default function NewsIndexPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
+        <section aria-labelledby="latest-dispatches-heading" className="space-y-6">
+          <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
+            <h2
+              id="latest-dispatches-heading"
+              className="text-sm font-bold uppercase tracking-wider text-slate-700"
+            >
+              Latest Pricing &amp; Launch Dispatches ({articles.length})
+            </h2>
+          </div>
+
           {articles.map((article) => {
             const articleUrl = `https://promptbill.online/news/${article.slug}`;
             const authorLabel =
@@ -162,9 +171,9 @@ export default function NewsIndexPage() {
                   <span className="text-slate-400">· {authorLabel}</span>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 group-hover:text-slate-700 transition-colors">
+                <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 group-hover:text-slate-700 transition-colors">
                   <Link href={`/news/${article.slug}`}>{article.title}</Link>
-                </h2>
+                </p>
 
                 <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
                   {article.summary}
@@ -248,7 +257,7 @@ export default function NewsIndexPage() {
               </article>
             );
           })}
-        </div>
+        </section>
       )}
     </main>
   );
