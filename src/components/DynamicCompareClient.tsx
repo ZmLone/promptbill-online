@@ -573,16 +573,16 @@ export function DynamicCompareClient({
             </button>
             {providers.map((prov) => (
               <button
-                key={prov.providerSlug}
+                key={prov}
                 type="button"
-                onClick={() => setProviderTab(prov.providerName)}
+                onClick={() => setProviderTab(prov)}
                 className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                  providerTab === prov.providerName
+                  providerTab === prov
                     ? 'bg-emerald-800 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {prov.providerName}
+                {prov}
               </button>
             ))}
           </div>
