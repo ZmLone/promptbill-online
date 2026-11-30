@@ -128,6 +128,93 @@ function getModalitiesDisplay(m: CatalogModel): string {
   return Array.from(found).join(' · ');
 }
 
+function buildCompareDynamicJsonLd(
+  comparedModels: Array<
+    CatalogModel & {
+      _activeLatencyMs?: number | null;
+      _activeHost?: string | null;
+    }
+  >,
+  modelA: CatalogModel | undefined,
+  modelB: CatalogModel | undefined
+) {
+  const a = modelA || comparedModels[0];
+  const b = modelB || comparedModels[1];
+  if (!a || !b) return null;
+
+  const aIn = typeof a.inputPer1M === 'number' && Number.isFinite(a.inputPer1M) ? a.inputPer1M : null;
+  const aOut = typeof a.outputPer1M === 'number' && Number.isFinite(a.outputPer1M) ? a.outputPer1M : null;
+  const bIn = typeof b.inputPer1M === 'number' && Number.isFinite(b.inputPer1M) ? b.inputPer1M : null;
+  const bOut = typeof b.outputPer1M === 'number' && Number.isFinite(b.outputPer1M) ? b.outputPer1M : null;
+
+  const aBlended = aIn !== null && aOut !== null ? (aIn + aOut) / 2 : aOut ?? aIn;
+  const bBlended = bIn !== null && bOut !== null ? (bIn + bOut) / 2 : bOut ?? bIn;
+
+  let cheaperAnswer = `Pricing data is partially unavailable to determine a definitive cost winner between ${a.name} and ${b.name}.`;
+  if (aBlended !== null && bBlended !== null) {
+    if (aBlended < bBlended) {
+      cheaperAnswer = `${a.name} is cheaper overall ($${fmtOptionalPrice(aIn).replace('—', 'N/A')} input / $${fmtOptionalPrice(aOut).replace('—', 'N/A')} output per 1M tokens) compared to ${b.name} ($${fmtOptionalPrice(bIn).replace('—', 'N/A')} input / $${fmtOptionalPrice(bOut).replace('—', 'N/A')} output per 1M tokens).`;
+    } else if (bBlended < aBlended) {
+      cheaperAnswer = `${b.name} is cheaper overall ($${fmtOptionalPrice(bIn).replace('—', 'N/A')} input / $${fmtOptionalPrice(bOut).replace('—', 'N/A')} output per 1M tokens) compared to ${a.name} ($${fmtOptionalPrice(aIn).replace('—', 'N/A')} input / $${fmtOptionalPrice(aOut).replace('—', 'N/A')} output per 1M tokens).`;
+    } else {
+      cheaperAnswer = `${a.name} and ${b.name} have matching blended API pricing at $${fmtOptionalPrice(aIn).replace('—', 'N/A')} input and $${fmtOptionalPrice(aOut).replace('—', 'N/A')} output per 1M tokens.`;
+    }
+  }
+
+  const aSpeed = typeof a.tokPerSec === 'number' && Number.isFinite(a.tokPerSec) ? a.tokPerSec : null;
+  const bSpeed = typeof b.tokPerSec === 'number' && Number.isFinite(b.tokPerSec) ? b.tokPerSec : null;
+
+  let fasterAnswer = `Throughput measurements are currently unavailable for a side-by-side speed comparison between ${a.name} and ${b.name}.`;
+  if (aSpeed !== null && bSpeed !== null) {
+    if (aSpeed > bSpeed) {
+      fasterAnswer = `${a.name} is faster in generation throughput at ~${Math.round(aSpeed)} tok/s compared to ${b.name} at ~${Math.round(bSpeed)} tok/s.`;
+    } else if (bSpeed > aSpeed) {
+      fasterAnswer = `${b.name} is faster in generation throughput at ~${Math.round(bSpeed)} tok/s compared to ${a.name} at ~${Math.round(aSpeed)} tok/s.`;
+    } else {
+      fasterAnswer = `${a.name} and ${b.name} deliver similar generation throughput at ~${Math.round(aSpeed)} tok/s.`;
+    }
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Table',
+        about: `${a.name} vs ${b.name} LLM API pricing, benchmark scores, latency, throughput, and technical specifications`,
+        mainEntityOfPage: 'https://promptbill.online/compare',
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: `${a.name} vs ${b.name} Comparison`,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        url: `https://promptbill.online/compare/${a.slug}-vs-${b.slug}`,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `Which is cheaper: ${a.name} or ${b.name}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: cheaperAnswer,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Which is faster: ${a.name} or ${b.name}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: fasterAnswer,
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 function fmtPrice(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : 'N/A';
 }
@@ -509,8 +596,19 @@ export function DynamicCompareClient({
     return nums.length > 0 ? Math.min(...nums) : null;
   }, [comparedModels]);
 
+  const dynamicJsonLd = useMemo(
+    () => buildCompareDynamicJsonLd(comparedModels, modelA, modelB),
+    [comparedModels, modelA, modelB]
+  );
+
   return (
     <section className="space-y-10 pb-16" aria-label="Head-to-Head and Multi-Model LLM Comparison">
+      {dynamicJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(dynamicJsonLd) }}
+        />
+      ) : null}
       <form
         onSubmit={handleCompareNow}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"

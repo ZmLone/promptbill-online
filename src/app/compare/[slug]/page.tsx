@@ -107,6 +107,73 @@ function renderRow(
   );
 }
 
+function buildSlugComparisonJsonLd(modelA: CatalogModel, modelB: CatalogModel, pairSlug: string) {
+  const aIn = typeof modelA.inputPer1M === 'number' && Number.isFinite(modelA.inputPer1M) ? modelA.inputPer1M : null;
+  const aOut = typeof modelA.outputPer1M === 'number' && Number.isFinite(modelA.outputPer1M) ? modelA.outputPer1M : null;
+  const bIn = typeof modelB.inputPer1M === 'number' && Number.isFinite(modelB.inputPer1M) ? modelB.inputPer1M : null;
+  const bOut = typeof modelB.outputPer1M === 'number' && Number.isFinite(modelB.outputPer1M) ? modelB.outputPer1M : null;
+
+  const aAvg = aIn !== null && aOut !== null ? (aIn + aOut) / 2 : aOut ?? aIn;
+  const bAvg = bIn !== null && bOut !== null ? (bIn + bOut) / 2 : bOut ?? bIn;
+
+  let cheaperText = `Pricing details are partially unavailable to determine whether ${modelA.name} or ${modelB.name} is cheaper.`;
+  if (aAvg !== null && bAvg !== null) {
+    if (aAvg < bAvg) {
+      cheaperText = `${modelA.name} is cheaper overall (${fmtRate(aIn)} input / ${fmtRate(aOut)} output per 1M tokens) than ${modelB.name} (${fmtRate(bIn)} input / ${fmtRate(bOut)} output per 1M tokens).`;
+    } else if (bAvg < aAvg) {
+      cheaperText = `${modelB.name} is cheaper overall (${fmtRate(bIn)} input / ${fmtRate(bOut)} output per 1M tokens) than ${modelA.name} (${fmtRate(aIn)} input / ${fmtRate(aOut)} output per 1M tokens).`;
+    } else {
+      cheaperText = `${modelA.name} and ${modelB.name} have equal blended API rates (${fmtRate(aIn)} input / ${fmtRate(aOut)} output per 1M tokens).`;
+    }
+  }
+
+  const aSpeed = typeof modelA.tokPerSec === 'number' && Number.isFinite(modelA.tokPerSec) ? modelA.tokPerSec : null;
+  const bSpeed = typeof modelB.tokPerSec === 'number' && Number.isFinite(modelB.tokPerSec) ? modelB.tokPerSec : null;
+
+  let fasterText = `Throughput data is currently unavailable to compare speed between ${modelA.name} and ${modelB.name}.`;
+  if (aSpeed !== null && bSpeed !== null) {
+    if (aSpeed > bSpeed) {
+      fasterText = `${modelA.name} is faster in generation speed (${fmtThroughput(aSpeed)}) compared to ${modelB.name} (${fmtThroughput(bSpeed)}).`;
+    } else if (bSpeed > aSpeed) {
+      fasterText = `${modelB.name} is faster in generation speed (${fmtThroughput(bSpeed)}) compared to ${modelA.name} (${fmtThroughput(aSpeed)}).`;
+    } else {
+      fasterText = `${modelA.name} and ${modelB.name} have the same listed generation speed (${fmtThroughput(aSpeed)}).`;
+    }
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Table',
+        about: `Head-to-head comparison between ${modelA.name} and ${modelB.name}`,
+        mainEntityOfPage: `https://promptbill.online/compare/${pairSlug}`,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `Which is cheaper: ${modelA.name} or ${modelB.name}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: cheaperText,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Which is faster: ${modelA.name} or ${modelB.name}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: fasterText,
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export default async function CompareSlugPage({ params }: CompareSlugPageProps) {
   const { slug } = await params;
   const pair = parseComparisonSlug(slug);
@@ -126,8 +193,14 @@ export default async function CompareSlugPage({ params }: CompareSlugPageProps) 
 
   const { modelA, modelB } = resolvedPair;
 
+  const jsonLd = buildSlugComparisonJsonLd(modelA, modelB, resolvedPair.slug);
+
   return (
     <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <header className="space-y-2 mb-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Head-to-Head Model Comparison
