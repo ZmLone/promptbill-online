@@ -15,15 +15,15 @@ interface CompareHubClientProps {
   pairs: readonly ComparisonPairItem[];
 }
 
-function fmtScore(val: number | null): string {
+function fmtScore(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(1) : 'N/A';
 }
 
-function fmtPrice(val: number | null): string {
+function fmtPrice(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
-function fmtSpeed(val: number | null): string {
+function fmtSpeed(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `${val} tok/s` : 'N/A';
 }
 
@@ -198,8 +198,8 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
               aria-label="Select Model A"
               className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             >
-              {models.map((m) => (
-                <option key={m.id} value={m.slug}>
+              {models.map((m, idx) => (
+                <option key={m.slug || m.id || String(idx)} value={m.slug}>
                   {m.name} ({m.provider} · Score {fmtScore(m.score)})
                 </option>
               ))}
@@ -214,8 +214,8 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
               aria-label="Select Model B"
               className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             >
-              {models.map((m) => (
-                <option key={m.id} value={m.slug}>
+              {models.map((m, idx) => (
+                <option key={m.slug || m.id || String(idx)} value={m.slug}>
                   {m.name} ({m.provider} · Score {fmtScore(m.score)})
                 </option>
               ))}
