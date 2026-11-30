@@ -3,23 +3,62 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
-import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
+import {
+  ALL_MODELS,
+  getAllProviders,
+  providerToSlug,
+  type CatalogModel,
+} from '../lib/catalog';
 import { calculateModelCost, formatCurrency, type LLMModel } from '../lib/pricingEngine';
 import { SiteShell } from './SiteShell';
 import { Search, ArrowUpDown, Calculator, Share2, Check, Sparkles } from 'lucide-react';
 
 type SortKey = 'score' | 'value' | 'price' | 'elo' | 'tokPerSec';
 
+function getSubScore(m: CatalogModel, key: 'ag' | 'co' | 're' | 'mm' | 'kn' | 'ml' | 'if' | 'ma'): number | null {
+  const direct = m[key];
+  if (typeof direct === 'number' && Number.isFinite(direct)) return direct;
+  const upper = m.subScores?.[key.toUpperCase()];
+  if (typeof upper === 'number' && Number.isFinite(upper)) return upper;
+  const lower = m.subScores?.[key];
+  if (typeof lower === 'number' && Number.isFinite(lower)) return lower;
+  return null;
+}
+
+function getBestForText(bestFor: CatalogModel['bestFor']): string | null {
+  if (Array.isArray(bestFor)) {
+    const clean = bestFor.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+    return clean.length > 0 ? clean.join(', ') : null;
+  }
+  if (typeof bestFor === 'string' && bestFor.trim().length > 0) {
+    return bestFor;
+  }
+  return null;
+}
+
+function getBatchDiscountFraction(model: CatalogModel): number | null {
+  if (typeof model.batchDiscount === 'number' && Number.isFinite(model.batchDiscount)) {
+    return model.batchDiscount > 1 ? model.batchDiscount / 100 : model.batchDiscount;
+  }
+  if (typeof model.batchDiscountPct === 'number' && Number.isFinite(model.batchDiscountPct)) {
+    return model.batchDiscountPct > 1 ? model.batchDiscountPct / 100 : model.batchDiscountPct;
+  }
+  return null;
+}
+
 function toPricingModel(model: CatalogModel): LLMModel {
-  const m = model as CatalogModel & {
-    cachedInputPer1M?: number | null;
-    cachedReadPer1M?: number | null;
-    cacheWritePer1M?: number | null;
-  };
+  const cachedRate = model.cachedInputPer1M ?? model.cachedReadPer1M ?? null;
+  const batchFrac = getBatchDiscountFraction(model);
   const mapped = {
     ...model,
-    cachedInputPer1M: m.cachedInputPer1M ?? m.cachedReadPer1M ?? null,
-    cacheWritePer1M: m.cacheWritePer1M ?? null,
+    id: model.id ?? model.slug,
+    cachedInputPer1M: cachedRate,
+    cacheWritePer1M: model.cacheWritePer1M ?? null,
+    batchDiscount: batchFrac,
+    contextWindow:
+      typeof model.contextWindow === 'number'
+        ? `${model.contextWindow}`
+        : model.contextWindow ?? null,
   };
   return mapped as unknown as LLMModel;
 }
@@ -81,7 +120,7 @@ export function LeaderboardClient() {
   const [hoveredModelKey, setHoveredModelKey] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
 
-  const providers = useMemo(() => getAllProviderSlugs(), []);
+  const providers = useMemo(() => getAllProviders(), []);
 
   const selectedModel = useMemo(
     () =>
@@ -91,11 +130,12 @@ export function LeaderboardClient() {
 
   const selectedModelCachedRate = useMemo(() => {
     if (!selectedModel) return null;
-    const m = selectedModel as CatalogModel & {
-      cachedInputPer1M?: number | null;
-      cachedReadPer1M?: number | null;
-    };
-    return m.cachedInputPer1M ?? m.cachedReadPer1M ?? null;
+    return selectedModel.cachedInputPer1M ?? selectedModel.cachedReadPer1M ?? null;
+  }, [selectedModel]);
+
+  const selectedModelBatchFrac = useMemo(() => {
+    if (!selectedModel) return null;
+    return getBatchDiscountFraction(selectedModel);
   }, [selectedModel]);
 
   const costBreakdown = useMemo(() => {
@@ -158,7 +198,8 @@ export function LeaderboardClient() {
     return ALL_MODELS
       .filter((m) => {
         if (q) {
-          const hay = [m.name, m.provider, m.bestFor ?? '', m.family ?? ''].join(' ').toLowerCase();
+          const bestForStr = getBestForText(m.bestFor) ?? '';
+          const hay = [m.name, m.provider, bestForStr, m.family ?? ''].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (licenseFilter === 'Unavailable' && m.license !== null && m.license !== undefined) {
@@ -411,14 +452,14 @@ export function LeaderboardClient() {
                 <input
                   type="checkbox"
                   checked={batchDiscount}
-                  disabled={!selectedModel?.batchDiscount || selectedModel.batchDiscount <= 0}
+                  disabled={!selectedModelBatchFrac || selectedModelBatchFrac <= 0}
                   onChange={(e) => setBatchDiscount(e.target.checked)}
                   className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                 />
                 <span className="font-semibold text-slate-800">
                   Batch Discount (
-                  {selectedModel?.batchDiscount && selectedModel.batchDiscount > 0
-                    ? `${Math.round(selectedModel.batchDiscount * 100)}% Off`
+                  {selectedModelBatchFrac && selectedModelBatchFrac > 0
+                    ? `${Math.round(selectedModelBatchFrac * 100)}% Off`
                     : 'Not available'}
                   )
                 </span>
@@ -685,76 +726,82 @@ export function LeaderboardClient() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:hidden">
-            {rows.map(({ model: m, scorePerDollar }, idx) => (
-              <article
-                key={m.slug ?? m.id ?? String(idx)}
-                className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-slate-500">
-                        {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
-                      </span>
-                      <Link
-                        href={`/models/${m.slug}`}
-                        className="text-base font-bold text-slate-900 underline-offset-2 hover:underline"
-                      >
-                        {m.name}
-                      </Link>
-                      <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                        {m.evidence}
-                      </span>
+            {rows.map(({ model: m, scorePerDollar }, idx) => {
+              const providerHrefSlug = m.providerSlug ?? providerToSlug(m.provider);
+              const bestForLabel = getBestForText(m.bestFor);
+              return (
+                <article
+                  key={m.slug ?? m.id ?? String(idx)}
+                  className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold text-slate-500">
+                          {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
+                        </span>
+                        <Link
+                          href={`/models/${m.slug}`}
+                          className="text-base font-bold text-slate-900 underline-offset-2 hover:underline"
+                        >
+                          {m.name}
+                        </Link>
+                        {m.evidence ? (
+                          <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                            {m.evidence}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="text-xs text-slate-600 mt-0.5">
+                        <Link href={`/providers/${providerHrefSlug}`} className="underline">
+                          {m.provider}
+                        </Link>{' '}
+                        · {m.license ?? 'N/A'} · {m.contextWindow ?? 'N/A'} context
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-600 mt-0.5">
-                      <Link href={`/providers/${m.providerSlug}`} className="underline">
-                        {m.provider}
-                      </Link>{' '}
-                      · {m.license ?? 'N/A'} · {m.contextWindow ?? 'N/A'} context
+                    <div className="text-right shrink-0">
+                      <div className="font-mono text-lg font-bold text-slate-900">
+                        {fmtNum(m.score, 1)}
+                      </div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">Score</div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-mono text-lg font-bold text-slate-900">
-                      {fmtNum(m.score, 1)}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500">Score</div>
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-3 gap-2 rounded-lg bg-white border border-slate-200 p-2.5 text-center font-mono text-xs">
-                  <div>
-                    <div className="text-[10px] font-sans text-slate-500">In / Out ($/1M)</div>
-                    <div className="font-bold text-slate-900 mt-0.5">
-                      {fmtPrice(m.inputPer1M)}/{fmtPrice(m.outputPer1M)}
+                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-white border border-slate-200 p-2.5 text-center font-mono text-xs">
+                    <div>
+                      <div className="text-[10px] font-sans text-slate-500">In / Out ($/1M)</div>
+                      <div className="font-bold text-slate-900 mt-0.5">
+                        {fmtPrice(m.inputPer1M)}/{fmtPrice(m.outputPer1M)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-sans text-slate-500">Speed</div>
+                      <div className="font-bold text-emerald-700 mt-0.5">
+                        {m.tokPerSec !== null && m.tokPerSec !== undefined
+                          ? `${m.tokPerSec} tok/s`
+                          : 'N/A'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-sans text-slate-500">Value (Score/$)</div>
+                      <div className="font-bold text-slate-900 mt-0.5">
+                        {fmtNum(scorePerDollar, 1)}
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[10px] font-sans text-slate-500">Speed</div>
-                    <div className="font-bold text-emerald-700 mt-0.5">
-                      {m.tokPerSec !== null && m.tokPerSec !== undefined
-                        ? `${m.tokPerSec} tok/s`
-                        : 'N/A'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-sans text-slate-500">Value (Score/$)</div>
-                    <div className="font-bold text-slate-900 mt-0.5">
-                      {fmtNum(scorePerDollar, 1)}
-                    </div>
-                  </div>
-                </div>
 
-                <div className="flex items-center justify-between pt-1 text-xs">
-                  <span className="text-slate-500 line-clamp-1">{m.bestFor ?? 'N/A'}</span>
-                  <Link
-                    href={`/models/${m.slug}`}
-                    className="shrink-0 font-semibold text-emerald-700 hover:underline ml-2"
-                  >
-                    Specs &amp; Cost -&gt;
-                  </Link>
-                </div>
-              </article>
-            ))}
+                  <div className="flex items-center justify-between pt-1 text-xs">
+                    <span className="text-slate-500 line-clamp-1">{bestForLabel ?? 'N/A'}</span>
+                    <Link
+                      href={`/models/${m.slug}`}
+                      className="shrink-0 font-semibold text-emerald-700 hover:underline ml-2"
+                    >
+                      Specs &amp; Cost -&gt;
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
           <div className="hidden md:block overflow-x-auto rounded-lg border border-slate-200">
@@ -822,70 +869,92 @@ export function LeaderboardClient() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/80 text-sm">
-                {rows.map(({ model: m, scorePerDollar }, idx) => (
-                  <tr
-                    key={m.slug ?? m.id ?? String(idx)}
-                    className={
-                      idx % 2 === 0
-                        ? 'bg-white hover:bg-emerald-50/40'
-                        : 'bg-slate-50/50 hover:bg-emerald-50/40'
-                    }
-                  >
-                    <th scope="row" className="py-3.5 px-3.5 font-normal text-left">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs text-slate-500">
-                          {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
-                        </span>
-                        <Link
-                          href={`/models/${m.slug}`}
-                          className="font-semibold text-slate-900 hover:text-emerald-700 underline-offset-2 hover:underline"
-                        >
-                          {m.name}
-                        </Link>
-                        <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800">
-                          {m.evidence}
-                        </span>
-                      </div>
-                      <div className="text-xs text-slate-600 mt-0.5">
-                        <Link
-                          href={`/providers/${m.providerSlug}`}
-                          className="hover:text-slate-900 underline-offset-2 hover:underline"
-                        >
-                          {m.provider}
-                        </Link>
-                        {m.bestFor ? ` · ${m.bestFor}` : ''}
-                      </div>
-                    </th>
-                    <td className="py-3.5 px-3 font-mono font-bold text-slate-900">
-                      {fmtNum(m.score, 1)}
-                    </td>
-                    <td className="py-3.5 px-3 font-mono font-semibold text-emerald-700">
-                      {fmtNum(scorePerDollar, 1)}
-                    </td>
-                    <td className="py-3.5 px-3 font-mono text-xs text-slate-700">
-                      {m.contextWindow ?? 'N/A'}
-                    </td>
-                    <td className="py-3.5 px-3 font-mono text-xs text-slate-900">
-                      {fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)}
-                    </td>
-                    <td className="py-3.5 px-3 font-mono text-xs text-slate-700">
-                      {fmtNum(m.elo, 1)}
-                    </td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.ag ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.co ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.re ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.mm ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.kn ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.ml ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.if ?? 'N/A'}</td>
-                    <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.ma ?? 'N/A'}</td>
-                    <td className="py-3.5 px-3.5 text-right font-mono text-xs font-semibold text-emerald-700">
-                      {m.tokPerSec !== null && m.tokPerSec !== undefined
-                        ? `${m.tokPerSec} tok/s`
-                        : 'N/A'}
-                    </td>
-                  </tr>
-                ))}
+                {rows.map(({ model: m, scorePerDollar }, idx) => {
+                  const providerHrefSlug = m.providerSlug ?? providerToSlug(m.provider);
+                  const bestForLabel = getBestForText(m.bestFor);
+                  return (
+                    <tr
+                      key={m.slug ?? m.id ?? String(idx)}
+                      className={
+                        idx % 2 === 0
+                          ? 'bg-white hover:bg-emerald-50/40'
+                          : 'bg-slate-50/50 hover:bg-emerald-50/40'
+                      }
+                    >
+                      <th scope="row" className="py-3.5 px-3.5 font-normal text-left">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-xs text-slate-500">
+                            {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
+                          </span>
+                          <Link
+                            href={`/models/${m.slug}`}
+                            className="font-semibold text-slate-900 hover:text-emerald-700 underline-offset-2 hover:underline"
+                          >
+                            {m.name}
+                          </Link>
+                          {m.evidence ? (
+                            <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                              {m.evidence}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="text-xs text-slate-600 mt-0.5">
+                          <Link
+                            href={`/providers/${providerHrefSlug}`}
+                            className="hover:text-slate-900 underline-offset-2 hover:underline"
+                          >
+                            {m.provider}
+                          </Link>
+                          {bestForLabel ? ` · ${bestForLabel}` : ''}
+                        </div>
+                      </th>
+                      <td className="py-3.5 px-3 font-mono font-bold text-slate-900">
+                        {fmtNum(m.score, 1)}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono font-semibold text-emerald-700">
+                        {fmtNum(scorePerDollar, 1)}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono text-xs text-slate-700">
+                        {m.contextWindow ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono text-xs text-slate-900">
+                        {fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)}
+                      </td>
+                      <td className="py-3.5 px-3 font-mono text-xs text-slate-700">
+                        {fmtNum(m.elo, 1)}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'ag') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'co') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 're') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'mm') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'kn') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'ml') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'if') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">
+                        {getSubScore(m, 'ma') ?? 'N/A'}
+                      </td>
+                      <td className="py-3.5 px-3.5 text-right font-mono text-xs font-semibold text-emerald-700">
+                        {m.tokPerSec !== null && m.tokPerSec !== undefined
+                          ? `${m.tokPerSec} tok/s`
+                          : 'N/A'}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

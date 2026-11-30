@@ -1,5 +1,5 @@
-import type { CatalogHostingEndpoint, ModelEntry } from './catalog';
-import { calculateModelCost } from './pricingEngine';
+import type { CatalogHostingEndpoint, CatalogModel } from './catalog';
+import { calculateModelCost, type LLMModel } from './pricingEngine';
 
 export type EndpointSelectionMode = 'cheapest' | 'first-party' | 'official';
 
@@ -51,6 +51,24 @@ export interface EndpointQuote {
   estimatedGenerationSec: number | null;
 }
 
+function normalizeContextWindow(ctx: CatalogModel['contextWindow']): string | null {
+  if (typeof ctx === 'string') return ctx;
+  if (typeof ctx === 'number' && Number.isFinite(ctx) && ctx > 0) {
+    return ctx >= 1_000_000 ? `${ctx / 1_000_000}M` : `${Math.round(ctx / 1_000)}K`;
+  }
+  return null;
+}
+
+function normalizeBatchDiscount(model: CatalogModel): number | null {
+  if (typeof model.batchDiscount === 'number' && Number.isFinite(model.batchDiscount)) {
+    return model.batchDiscount > 1 ? model.batchDiscount / 100 : model.batchDiscount;
+  }
+  if (typeof model.batchDiscountPct === 'number' && Number.isFinite(model.batchDiscountPct)) {
+    return model.batchDiscountPct > 1 ? model.batchDiscountPct / 100 : model.batchDiscountPct;
+  }
+  return null;
+}
+
 export function getLatencyTier(
   latencyMs: number | null | undefined
 ): 'Ultra-Low (<120ms)' | 'Fast (<175ms)' | 'Standard' | null {
@@ -67,31 +85,38 @@ export function getEndpointKey(ep: CatalogHostingEndpoint, index: number): strin
 }
 
 export function buildModelForEndpoint(
-  model: ModelEntry,
+  model: CatalogModel,
   ep?: CatalogHostingEndpoint
 ): EndpointModelView {
+  const baseId = model.id ?? model.slug;
+  const baseCached = model.cachedInputPer1M ?? model.cachedReadPer1M ?? null;
+  const baseBatch = normalizeBatchDiscount(model);
+  const baseContext = normalizeContextWindow(model.contextWindow);
+  const baseSpeed = model.tokPerSec ?? model.speedTokensPerSec ?? null;
+  const baseNotes = typeof model.notes === 'string' ? model.notes : null;
+
   if (!ep) {
     return {
-      id: model.id,
+      id: baseId,
       slug: model.slug,
       name: model.name,
       provider: model.provider,
-      family: model.family,
-      inputPer1M: model.inputPer1M,
-      cachedInputPer1M: model.cachedInputPer1M,
-      cacheWritePer1M: model.cacheWritePer1M,
-      outputPer1M: model.outputPer1M,
-      batchDiscount: model.batchDiscount,
-      longContextMultiplierInput: model.longContextMultiplierInput,
-      longContextMultiplierOutput: model.longContextMultiplierOutput,
-      longContextThresholdTokens: model.longContextThresholdTokens,
-      contextWindow: model.contextWindow,
-      qualityScore: model.qualityScore,
-      score: model.score,
-      speedTokensPerSec: model.speedTokensPerSec,
-      tokPerSec: model.tokPerSec,
+      family: model.family ?? null,
+      inputPer1M: model.inputPer1M ?? null,
+      cachedInputPer1M: baseCached,
+      cacheWritePer1M: model.cacheWritePer1M ?? null,
+      outputPer1M: model.outputPer1M ?? null,
+      batchDiscount: baseBatch,
+      longContextMultiplierInput: model.longContextMultiplierInput ?? null,
+      longContextMultiplierOutput: model.longContextMultiplierOutput ?? null,
+      longContextThresholdTokens: model.longContextThresholdTokens ?? null,
+      contextWindow: baseContext,
+      qualityScore: model.qualityScore ?? null,
+      score: model.score ?? null,
+      speedTokensPerSec: baseSpeed,
+      tokPerSec: baseSpeed,
       latencyMs: null,
-      notes: model.notes,
+      notes: baseNotes,
       hostingEndpoints: model.hostingEndpoints,
     };
   }
@@ -99,7 +124,7 @@ export function buildModelForEndpoint(
   const epSpeed =
     ep.tokPerSec !== null && ep.tokPerSec !== undefined
       ? ep.tokPerSec
-      : model.tokPerSec;
+      : baseSpeed;
 
   const epLatency =
     ep.latencyMs !== null && ep.latencyMs !== undefined
@@ -107,35 +132,35 @@ export function buildModelForEndpoint(
       : null;
 
   return {
-    id: model.id,
+    id: baseId,
     slug: model.slug,
     name: model.name,
     provider: model.provider,
-    family: model.family,
+    family: model.family ?? null,
     inputPer1M:
       ep.inputPer1M !== null && ep.inputPer1M !== undefined
         ? ep.inputPer1M
-        : model.inputPer1M,
+        : model.inputPer1M ?? null,
     cachedInputPer1M:
-      ep.cachedInputPer1M !== undefined ? ep.cachedInputPer1M : model.cachedInputPer1M,
+      ep.cachedInputPer1M !== undefined ? ep.cachedInputPer1M : baseCached,
     cacheWritePer1M:
-      ep.cacheWritePer1M !== undefined ? ep.cacheWritePer1M : model.cacheWritePer1M,
+      ep.cacheWritePer1M !== undefined ? ep.cacheWritePer1M : model.cacheWritePer1M ?? null,
     outputPer1M:
       ep.outputPer1M !== null && ep.outputPer1M !== undefined
         ? ep.outputPer1M
-        : model.outputPer1M,
+        : model.outputPer1M ?? null,
     batchDiscount:
-      ep.batchDiscount !== undefined ? ep.batchDiscount : model.batchDiscount,
-    longContextMultiplierInput: model.longContextMultiplierInput,
-    longContextMultiplierOutput: model.longContextMultiplierOutput,
-    longContextThresholdTokens: model.longContextThresholdTokens,
-    contextWindow: model.contextWindow,
-    qualityScore: model.qualityScore,
-    score: model.score,
+      ep.batchDiscount !== undefined ? ep.batchDiscount : baseBatch,
+    longContextMultiplierInput: model.longContextMultiplierInput ?? null,
+    longContextMultiplierOutput: model.longContextMultiplierOutput ?? null,
+    longContextThresholdTokens: model.longContextThresholdTokens ?? null,
+    contextWindow: baseContext,
+    qualityScore: model.qualityScore ?? null,
+    score: model.score ?? null,
     speedTokensPerSec: epSpeed,
     tokPerSec: epSpeed,
     latencyMs: epLatency,
-    notes: ep.notes ?? model.notes,
+    notes: ep.notes ?? baseNotes,
     hostingEndpoints: model.hostingEndpoints,
   };
 }
@@ -144,19 +169,16 @@ function runModelCost(
   modelView: EndpointModelView,
   calcInput: EndpointCalculationInput
 ): EndpointCostBreakdown {
-  return calculateModelCost(
-    modelView as Parameters<typeof calculateModelCost>[0],
-    {
-      inputTokensPerCall: calcInput.inputTokensPerCall,
-      outputTokensPerCall: calcInput.outputTokensPerCall,
-      reasoningTokensPerCall: calcInput.reasoningTokensPerCall ?? 0,
-      callsPerDay: calcInput.callsPerDay,
-      cacheHitPercent: calcInput.cacheHitPercent,
-      cacheWriteSharePercent: calcInput.cacheWriteSharePercent ?? 0,
-      batchPercent: calcInput.batchPercent,
-      retriesPercent: calcInput.retriesPercent ?? 0,
-    } as Parameters<typeof calculateModelCost>[1]
-  );
+  return calculateModelCost(modelView as unknown as LLMModel, {
+    inputTokensPerCall: calcInput.inputTokensPerCall,
+    outputTokensPerCall: calcInput.outputTokensPerCall,
+    reasoningTokensPerCall: calcInput.reasoningTokensPerCall ?? 0,
+    callsPerDay: calcInput.callsPerDay,
+    cacheHitPercent: calcInput.cacheHitPercent,
+    cacheWriteSharePercent: calcInput.cacheWriteSharePercent ?? 0,
+    batchPercent: calcInput.batchPercent,
+    retriesPercent: calcInput.retriesPercent ?? 0,
+  });
 }
 
 function computeEstimatedGenSec(
@@ -172,7 +194,7 @@ function computeEstimatedGenSec(
 }
 
 export function evaluateModelEndpoints(
-  model: ModelEntry,
+  model: CatalogModel,
   calcInput: EndpointCalculationInput
 ): {
   quotes: EndpointQuote[];
@@ -198,14 +220,14 @@ export function evaluateModelEndpoints(
               endpoint: {
                 host: `${model.provider} (Default)`,
                 providerType: 'Official API' as const,
-                inputPer1M: model.inputPer1M,
-                cachedInputPer1M: model.cachedInputPer1M,
-                cacheWritePer1M: model.cacheWritePer1M,
-                outputPer1M: model.outputPer1M,
-                batchDiscount: model.batchDiscount,
+                inputPer1M: fallbackModel.inputPer1M,
+                cachedInputPer1M: fallbackModel.cachedInputPer1M,
+                cacheWritePer1M: fallbackModel.cacheWritePer1M,
+                outputPer1M: fallbackModel.outputPer1M,
+                batchDiscount: fallbackModel.batchDiscount,
                 tokPerSec: tps,
                 latencyMs: null,
-                evidenceStatus: model.pricingProvenance.status,
+                evidenceStatus: model.pricingProvenance?.status ?? model.evidence ?? null,
               },
               modelView: fallbackModel,
               breakdown: runModelCost(fallbackModel, calcInput),
@@ -272,7 +294,7 @@ export function evaluateModelEndpoints(
 }
 
 export function getEffectiveModelRates(
-  model: ModelEntry,
+  model: CatalogModel,
   mode: EndpointSelectionMode = 'cheapest',
   calcOverrides?: Partial<EndpointCalculationInput>
 ): {

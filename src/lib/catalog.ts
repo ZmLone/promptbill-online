@@ -1,31 +1,67 @@
 import rawModels from '../data/models.json';
 import { canonicalModelKey, mergeAndDeduplicateModels } from './modelNormalization';
 
+export interface CatalogHostingEndpoint {
+  host: string;
+  providerType: 'Official API' | 'Router' | 'Inference Cloud' | string;
+  inputPer1M?: number | null;
+  cachedInputPer1M?: number | null;
+  cacheWritePer1M?: number | null;
+  outputPer1M?: number | null;
+  batchDiscount?: number | null;
+  tokPerSec?: number | null;
+  latencyMs?: number | null;
+  notes?: string | null;
+  currency?: string | null;
+  pricingUnit?: string | null;
+  sourceUrl?: string | null;
+  lastVerified?: string | null;
+  evidenceStatus?: string | null;
+}
+
 export interface CatalogModel {
   id?: string;
   slug: string;
   name: string;
   provider: string;
+  family?: string | null;
   inputPer1M?: number | null;
   outputPer1M?: number | null;
   cachedReadPer1M?: number | null;
+  cachedInputPer1M?: number | null;
   cacheWritePer1M?: number | null;
   batchDiscountPct?: number | null;
+  batchDiscount?: number | null;
+  longContextMultiplierInput?: number | null;
+  longContextMultiplierOutput?: number | null;
+  longContextThresholdTokens?: number | null;
   score?: number | null;
+  qualityScore?: number | null;
+  elo?: number | null;
   tokPerSec?: number | null;
-  contextWindow?: number | null;
+  speedTokensPerSec?: number | null;
+  contextWindow?: number | string | null;
   rpmLimit?: number | null;
-  license?: string;
+  license?: string | null;
   lifecycleStatus?: string;
   successorSlug?: string | null;
-  bestFor?: string[];
+  bestFor?: string[] | string | null;
   subScores?: Record<string, number | null>;
   evidence?: string;
   archived?: boolean;
-  notes?: string;
+  notes?: string | null;
+  hostingEndpoints?: CatalogHostingEndpoint[];
+  pricingProvenance?: {
+    status?: string;
+    sourceUrl?: string | null;
+    lastVerified?: string | null;
+  };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
+
+// Backward-compatible alias for consumers expecting ModelEntry
+export type ModelEntry = CatalogModel;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const rawCatalogList = (Array.isArray(rawModels) ? rawModels : (rawModels as any)?.models || []) as CatalogModel[];
@@ -68,19 +104,38 @@ export function findModelBySlugOrName(identifier: string, provider?: string): Ca
   return ALL_MODELS.find((m) => canonicalModelKey(m.name || m.slug, m.provider) === normKey);
 }
 
-export function getAllProviderSlugs(): string[] {
-  const providers = new Set<string>();
+export function providerToSlug(providerName: string): string {
+  return providerName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export interface ProviderSummary {
+  providerName: string;
+  providerSlug: string;
+}
+
+export function getAllProviders(): ProviderSummary[] {
+  const seen = new Map<string, string>();
   for (const m of ALL_MODELS) {
     if (typeof m.provider === 'string' && m.provider.trim()) {
-      const slug = m.provider
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      if (slug) providers.add(slug);
+      const name = m.provider.trim();
+      const slug = providerToSlug(name);
+      if (slug && !seen.has(slug)) {
+        seen.set(slug, name);
+      }
     }
   }
-  return Array.from(providers);
+  return Array.from(seen.entries()).map(([providerSlug, providerName]) => ({
+    providerSlug,
+    providerName,
+  }));
+}
+
+export function getAllProviderSlugs(): string[] {
+  return getAllProviders().map((p) => p.providerSlug);
 }
 
 export function parseComparisonSlug(

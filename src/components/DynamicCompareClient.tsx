@@ -7,14 +7,23 @@ import type { CatalogModel } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 
-type EffectiveRateInput = Parameters<typeof getEffectiveModelRates>[0];
-
 function fmtPrice(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : 'N/A';
 }
 
 function fmtScore(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : 'N/A';
+}
+
+function formatBestFor(bestFor: CatalogModel['bestFor'], notes?: CatalogModel['notes']): string {
+  if (Array.isArray(bestFor)) {
+    const list = bestFor.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+    if (list.length > 0) return list.join(', ');
+  } else if (typeof bestFor === 'string' && bestFor.trim().length > 0) {
+    return bestFor;
+  }
+  if (typeof notes === 'string' && notes.trim().length > 0) return notes;
+  return 'General production workloads';
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,22 +40,25 @@ export function DynamicCompareClient({
   initialB?: string;
 }) {
   const router = useRouter();
+  const catalogModels = models as CatalogModel[];
 
   const sortedCatalog = useMemo(() => {
-    return [...models].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  }, [models]);
+    return [...catalogModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  }, [catalogModels]);
 
   const [modelASlug, setModelASlug] = useState<string>(() => {
-    if (initialA && models.some((m) => String(m.slug) === initialA)) return initialA;
-    if (initialSlugs[0] && models.some((m) => String(m.slug) === initialSlugs[0])) return initialSlugs[0];
-    return String(sortedCatalog[0]?.slug || models[0]?.slug || '');
+    if (initialA && catalogModels.some((m) => String(m.slug) === initialA)) return initialA;
+    if (initialSlugs[0] && catalogModels.some((m) => String(m.slug) === initialSlugs[0])) return initialSlugs[0];
+    return String(sortedCatalog[0]?.slug || catalogModels[0]?.slug || '');
   });
 
   const [modelBSlug, setModelBSlug] = useState<string>(() => {
-    if (initialB && models.some((m) => String(m.slug) === initialB)) return initialB;
-    if (initialSlugs[1] && models.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
-    const second = sortedCatalog.find((m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug));
-    return String(second?.slug || sortedCatalog[1]?.slug || models[1]?.slug || models[0]?.slug || '');
+    if (initialB && catalogModels.some((m) => String(m.slug) === initialB)) return initialB;
+    if (initialSlugs[1] && catalogModels.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
+    const second = sortedCatalog.find(
+      (m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug)
+    );
+    return String(second?.slug || sortedCatalog[1]?.slug || catalogModels[1]?.slug || catalogModels[0]?.slug || '');
   });
 
   const [extraSlugs, setExtraSlugs] = useState<string[]>(() => {
@@ -64,22 +76,22 @@ export function DynamicCompareClient({
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
 
   useEffect(() => {
-    if (initialA && models.some((m) => String(m.slug) === initialA)) {
+    if (initialA && catalogModels.some((m) => String(m.slug) === initialA)) {
       setModelASlug(initialA);
-    } else if (initialSlugs[0] && models.some((m) => String(m.slug) === initialSlugs[0])) {
+    } else if (initialSlugs[0] && catalogModels.some((m) => String(m.slug) === initialSlugs[0])) {
       setModelASlug(initialSlugs[0]);
     }
 
-    if (initialB && models.some((m) => String(m.slug) === initialB)) {
+    if (initialB && catalogModels.some((m) => String(m.slug) === initialB)) {
       setModelBSlug(initialB);
-    } else if (initialSlugs[1] && models.some((m) => String(m.slug) === initialSlugs[1])) {
+    } else if (initialSlugs[1] && catalogModels.some((m) => String(m.slug) === initialSlugs[1])) {
       setModelBSlug(initialSlugs[1]);
     }
 
     if (initialSlugs.length > 2) {
       setExtraSlugs(initialSlugs.slice(2, 6));
     }
-  }, [initialA, initialB, initialSlugs, models]);
+  }, [initialA, initialB, initialSlugs, catalogModels]);
 
   const activeSlugs = useMemo(() => {
     return Array.from(new Set([modelASlug, modelBSlug, ...extraSlugs].filter(Boolean)));
@@ -87,15 +99,15 @@ export function DynamicCompareClient({
 
   const comparedModels = useMemo(() => {
     return activeSlugs
-      .map((slug) => models.find((m) => String(m.slug) === slug))
-      .filter(Boolean)
+      .map((slug) => catalogModels.find((m) => String(m.slug) === slug))
+      .filter((m): m is CatalogModel => Boolean(m))
       .map((m) => {
-        const eff = getEffectiveModelRates(m as CatalogModel as unknown as EffectiveRateInput, endpointMode);
+        const eff = getEffectiveModelRates(m, endpointMode);
         return {
           ...m,
-          inputPer1M: eff.inputPer1M ?? m.inputPer1M,
-          outputPer1M: eff.outputPer1M ?? m.outputPer1M,
-          tokPerSec: eff.tokPerSec ?? m.tokPerSec,
+          inputPer1M: eff.inputPer1M ?? m.inputPer1M ?? null,
+          outputPer1M: eff.outputPer1M ?? m.outputPer1M ?? null,
+          tokPerSec: eff.tokPerSec ?? m.tokPerSec ?? null,
           _activeLatencyMs: eff.latencyMs,
           _activeHost: eff.host,
           _activeProviderType: eff.providerType,
@@ -103,16 +115,16 @@ export function DynamicCompareClient({
           _savingsPercent: eff.savingsPercent,
         };
       });
-  }, [activeSlugs, models, endpointMode]);
+  }, [activeSlugs, catalogModels, endpointMode]);
 
   const modelA = useMemo(
-    () => models.find((m) => String(m.slug) === modelASlug) || comparedModels[0],
-    [models, modelASlug, comparedModels]
+    () => catalogModels.find((m) => String(m.slug) === modelASlug) || comparedModels[0],
+    [catalogModels, modelASlug, comparedModels]
   );
 
   const modelB = useMemo(
-    () => models.find((m) => String(m.slug) === modelBSlug) || comparedModels[1],
-    [models, modelBSlug, comparedModels]
+    () => catalogModels.find((m) => String(m.slug) === modelBSlug) || comparedModels[1],
+    [catalogModels, modelBSlug, comparedModels]
   );
 
   function handleCompareNow(e: React.FormEvent) {
@@ -137,10 +149,9 @@ export function DynamicCompareClient({
     setExtraSlugs((prev) => prev.filter((s) => s !== slug));
   }
 
-  // Popular & Trending Matchups (pairs of top models)
   const popularMatchups = useMemo(() => {
     const top = sortedCatalog.slice(0, 8);
-    const pairs: Array<{ a: typeof top[number]; b: typeof top[number] }> = [];
+    const pairs: Array<{ a: CatalogModel; b: CatalogModel }> = [];
     for (let i = 0; i < top.length && pairs.length < 6; i++) {
       for (let j = i + 1; j < top.length && pairs.length < 6; j++) {
         pairs.push({ a: top[i], b: top[j] });
@@ -157,7 +168,6 @@ export function DynamicCompareClient({
     return Array.from(set);
   }, [sortedCatalog]);
 
-  // Head-to-Head matchup links grouped by provider
   const groupedMatchups = useMemo(() => {
     const filteredModels =
       providerTab === 'ALL'
@@ -209,7 +219,6 @@ export function DynamicCompareClient({
 
   return (
     <section className="space-y-10 pb-16" aria-label="Head-to-Head and Multi-Model LLM Comparison">
-      {/* 1. Classic Model A vs Model B Selector + Compare Now */}
       <form
         onSubmit={handleCompareNow}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"
@@ -281,12 +290,11 @@ export function DynamicCompareClient({
           </div>
         </div>
 
-        {/* Optional Extra Models Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-500">Additional models:</span>
             {extraSlugs.map((slug) => {
-              const found = models.find((m) => String(m.slug) === slug);
+              const found = catalogModels.find((m) => String(m.slug) === slug);
               return (
                 <span
                   key={slug}
@@ -333,7 +341,6 @@ export function DynamicCompareClient({
         </div>
       </form>
 
-      {/* 2. Side-by-Side Comparison Table */}
       {comparedModels.length > 0 ? (
         <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-xs">
           <table className="w-full text-left border-collapse">
@@ -478,7 +485,7 @@ export function DynamicCompareClient({
                 <td className="py-5 px-6 font-bold text-slate-700">Context Window</td>
                 {comparedModels.map((m) => (
                   <td key={m.slug} className="py-5 px-6 font-mono text-xs font-semibold text-slate-800">
-                    {m.contextWindow || '—'}
+                    {m.contextWindow ?? '—'}
                   </td>
                 ))}
               </tr>
@@ -487,7 +494,7 @@ export function DynamicCompareClient({
                 <td className="py-5 px-6 font-bold text-slate-700">Best For</td>
                 {comparedModels.map((m) => (
                   <td key={m.slug} className="py-5 px-6 text-xs text-slate-600 leading-relaxed">
-                    {m.bestFor || m.notes || 'General production workloads'}
+                    {formatBestFor(m.bestFor, m.notes)}
                   </td>
                 ))}
               </tr>
@@ -496,7 +503,6 @@ export function DynamicCompareClient({
         </div>
       ) : null}
 
-      {/* 3. Popular & Trending Matchups */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-slate-900">Popular &amp; Trending Matchups</h2>
@@ -542,7 +548,6 @@ export function DynamicCompareClient({
         </div>
       </div>
 
-      {/* 4. All Head-to-Head Model Matchups Directory */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -568,16 +573,16 @@ export function DynamicCompareClient({
             </button>
             {providers.map((prov) => (
               <button
-                key={prov}
+                key={prov.providerSlug}
                 type="button"
-                onClick={() => setProviderTab(prov)}
+                onClick={() => setProviderTab(prov.providerName)}
                 className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                  providerTab === prov
+                  providerTab === prov.providerName
                     ? 'bg-emerald-800 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {prov}
+                {prov.providerName}
               </button>
             ))}
           </div>
