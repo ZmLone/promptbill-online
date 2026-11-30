@@ -82,27 +82,45 @@ export function getAllProviderSlugs(): string[] {
   return Array.from(providers);
 }
 
-export function parseComparisonSlug(slug: string): { leftSlug: string; rightSlug: string } | null {
+export function parseComparisonSlug(
+  slug: string
+): { slug: string; modelA: CatalogModel; modelB: CatalogModel; leftSlug: string; rightSlug: string } | null {
   if (!slug) return null;
   const cleaned = slug.trim().toLowerCase();
   const parts = cleaned.split('-vs-');
   if (parts.length !== 2 || !parts[0] || !parts[1]) {
     return null;
   }
+  const leftSlug = parts[0].replace(/^-+|-+$/g, '');
+  const rightSlug = parts[1].replace(/^-+|-+$/g, '');
+  const modelA = getModelBySlug(leftSlug);
+  const modelB = getModelBySlug(rightSlug);
+  if (!modelA || !modelB) {
+    return null;
+  }
   return {
-    leftSlug: parts[0].replace(/^-+|-+$/g, ''),
-    rightSlug: parts[1].replace(/^-+|-+$/g, ''),
+    slug: `${modelA.slug}-vs-${modelB.slug}`,
+    modelA,
+    modelB,
+    leftSlug: modelA.slug,
+    rightSlug: modelB.slug,
   };
 }
 
 export function getAutoComparisonPairs(
   limit = 24
-): Array<{ slug: string; left: CatalogModel; right: CatalogModel }> {
+): Array<{ slug: string; modelA: CatalogModel; modelB: CatalogModel; left: CatalogModel; right: CatalogModel }> {
   const ranked = getActiveModels()
     .filter((m) => typeof m.score === 'number' && Number.isFinite(m.score))
     .sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
 
-  const pairs: Array<{ slug: string; left: CatalogModel; right: CatalogModel }> = [];
+  const pairs: Array<{
+    slug: string;
+    modelA: CatalogModel;
+    modelB: CatalogModel;
+    left: CatalogModel;
+    right: CatalogModel;
+  }> = [];
   const seen = new Set<string>();
 
   for (let i = 0; i < ranked.length && pairs.length < limit; i++) {
@@ -114,6 +132,8 @@ export function getAutoComparisonPairs(
       seen.add(key);
       pairs.push({
         slug: `${a.slug}-vs-${b.slug}`,
+        modelA: a,
+        modelB: b,
         left: a,
         right: b,
       });
