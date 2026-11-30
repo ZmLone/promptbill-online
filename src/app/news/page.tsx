@@ -12,7 +12,7 @@ import { ShareBar } from '@/components/news/ShareBar';
 export const metadata: Metadata = {
   title: 'LLM API Pricing News & Model Launches',
   description:
-    'Daily tracked LLM API token price drops, new model launches, benchmark shifts, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
+    'Daily tracked LLM API token price drops, model launches, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
   keywords: [
     'LLM API pricing news',
     'AI token price drop',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'LLM API Pricing News & Model Launches | PromptBill',
     description:
-      'Verified LLM API rate changes, new model releases, and inference endpoint updates tracked by PromptBill Research.',
+      'Daily tracked LLM API token price drops, model launches, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
     url: 'https://promptbill.online/news',
     siteName: 'PromptBill',
     type: 'website',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'LLM API Pricing News & Model Launches | PromptBill',
     description:
-      'Verified LLM API token price drops, model launches, and endpoint rate comparisons.',
+      'Daily tracked LLM API token price drops, model launches, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
   },
 };
 

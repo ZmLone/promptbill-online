@@ -7,7 +7,7 @@ import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 export const metadata: Metadata = {
   title: 'LLM Directory & Workload Matcher — API Pricing',
   description:
-    'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing per 1M tokens, context window, and throughput (tok/s), or match your exact workload on promptbill.online/models.',
+    'Search and filter LLMs by benchmark score, Score/$, API token pricing per 1M tokens, context window, and throughput, or match your exact workload.',
   keywords: [
     'LLM models directory',
     'which LLM is right for my job',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'LLM Directory & Workload Matcher — API Pricing | PromptBill',
     description:
-      'Find the best LLM for your workload or browse searchable model specs, API token rates per 1M tokens, and benchmark scores.',
+      'Search and filter LLMs by benchmark score, Score/$, API token pricing per 1M tokens, context window, and throughput, or match your exact workload.',
     url: 'https://promptbill.online/models',
     siteName: 'PromptBill',
     type: 'website',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'LLM Directory & Workload Matcher | PromptBill',
     description:
-      'Searchable LLM catalog with workload matching, API pricing per 1M tokens, context windows, and throughput.',
+      'Search and filter LLMs by benchmark score, Score/$, API token pricing per 1M tokens, context window, and throughput, or match your exact workload.',
   },
   robots: {
     index: true,

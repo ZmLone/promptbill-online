@@ -6,7 +6,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 export const metadata: Metadata = {
   title: 'Compare LLMs (A vs B) — API Pricing & Benchmarks',
   description:
-    'Compare two or more LLMs head-to-head across benchmark scores, Score/$ efficiency, official API input/output token rates per 1M tokens, throughput (tok/s), and context windows on promptbill.online.',
+    'Compare LLMs head-to-head across benchmark scores, Score/$ efficiency, API token rates per 1M tokens, throughput (tok/s), and context windows.',
   keywords: [
     'LLM comparison A vs B',
     'head to head AI model comparison',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Compare LLMs (A vs B) — API Pricing & Benchmarks | PromptBill',
     description:
-      'Pick Model A and Model B for instant head-to-head comparison, browse trending matchups, or compare multiple models side by side.',
+      'Compare LLMs head-to-head across benchmark scores, Score/$ efficiency, API token rates per 1M tokens, throughput (tok/s), and context windows.',
     url: 'https://promptbill.online/compare',
     siteName: 'PromptBill',
     type: 'website',

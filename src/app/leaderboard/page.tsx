@@ -7,7 +7,7 @@ import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 export const metadata: Metadata = {
   title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing',
   description:
-    'Compare active LLMs by verified composite benchmark score, Score/$ cost-efficiency ratio, official API token pricing per 1M tokens, context window, and output speed (tok/s) on promptbill.online.',
+    'Rank active LLMs by verified benchmark score, Score/$ efficiency, API token pricing per 1M tokens, context window, and output speed (tok/s).',
   keywords: [
     'LLM leaderboard 2026',
     'AI model benchmark comparison',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing | PromptBill',
     description:
-      'Evidence-aware LLM rankings comparing verified benchmark scores, Score/$ value ratios, API token rates per 1M tokens, context windows, and generation speed.',
+      'Rank active LLMs by verified benchmark score, Score/$ efficiency, API token pricing per 1M tokens, context window, and output speed (tok/s).',
     url: 'https://promptbill.online/leaderboard',
     siteName: 'PromptBill',
     type: 'website',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'LLM Leaderboard (2026) — Benchmarks & API Pricing | PromptBill',
     description:
-      'Compare frontier and open-weight LLMs by verified benchmark score, Score/$ efficiency, API pricing, and throughput.',
+      'Rank active LLMs by verified benchmark score, Score/$ efficiency, API token pricing per 1M tokens, context window, and output speed (tok/s).',
   },
   robots: {
     index: true,
