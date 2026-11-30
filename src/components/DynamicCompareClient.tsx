@@ -3,9 +3,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { ModelEntry } from '../lib/catalog';
+import type { CatalogModel } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
+
+type EffectiveRateInput = Parameters<typeof getEffectiveModelRates>[0];
 
 function fmtPrice(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : 'N/A';
@@ -88,7 +90,7 @@ export function DynamicCompareClient({
       .map((slug) => models.find((m) => String(m.slug) === slug))
       .filter(Boolean)
       .map((m) => {
-        const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
+        const eff = getEffectiveModelRates(m as CatalogModel as unknown as EffectiveRateInput, endpointMode);
         return {
           ...m,
           inputPer1M: eff.inputPer1M ?? m.inputPer1M,
