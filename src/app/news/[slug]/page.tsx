@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
   }
 
   const canonical = `https://promptbill.online/news/${article.slug}`;
+  const ogImageUrl = `${canonical}/opengraph-image`;
+
   return {
     title: article.title,
     description: article.summary,
@@ -45,11 +47,20 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
       type: 'article',
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt || article.publishedAt,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: article.title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description: article.summary,
+      images: [ogImageUrl],
     },
   };
 }
@@ -62,6 +73,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
   }
 
   const canonical = `https://promptbill.online/news/${article.slug}`;
+  const ogImageUrl = `${canonical}/opengraph-image`;
   const authorName =
     !article.authorName || /zeeshan|mushtaq|lone/i.test(article.authorName)
       ? EDITORIAL_AUTHOR_NAME
@@ -111,9 +123,20 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
         '@type': 'NewsArticle',
         headline: article.title,
         description: article.summary,
+        image: [
+          {
+            '@type': 'ImageObject',
+            url: ogImageUrl,
+            width: 1200,
+            height: 630,
+          },
+        ],
         datePublished: article.publishedAt,
         dateModified: article.updatedAt || article.publishedAt,
-        mainEntityOfPage: canonical,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonical,
+        },
         inLanguage: 'en-US',
         author: {
           '@type': 'Organization',
@@ -124,6 +147,12 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
           '@type': 'Organization',
           name: 'PromptBill',
           url: 'https://promptbill.online',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://promptbill.online/opengraph-image',
+            width: 1200,
+            height: 630,
+          },
         },
       },
       {
