@@ -6,7 +6,7 @@ import { ALL_MODELS } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
 import { calculateModelCost, formatCurrency } from '../../../lib/pricingEngine';
 
-function fmtRateLabel(val: number | null): string {
+function fmtRateLabel(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
@@ -74,7 +74,7 @@ export default function RoutingSimulatorPage() {
       retriesPercent: 0,
     });
 
-    const batchSupported = baseCalc.batchSupported || simpleCalc.batchSupported;
+    const batchSupported = Boolean(baseCalc.batchSupported || simpleCalc.batchSupported);
 
     if (
       !baseCalc.hasPricingData ||
@@ -145,8 +145,8 @@ export default function RoutingSimulatorPage() {
                 onChange={(e) => setFlagshipSlug(e.target.value)}
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
               >
-                {ALL_MODELS.map((m) => (
-                  <option key={m.id} value={m.slug}>
+                {ALL_MODELS.map((m, idx) => (
+                  <option key={m.slug || m.id || String(idx)} value={m.slug}>
                     {m.name} ({fmtRateLabel(m.inputPer1M)}/{fmtRateLabel(m.outputPer1M)})
                   </option>
                 ))}
@@ -160,8 +160,8 @@ export default function RoutingSimulatorPage() {
                 onChange={(e) => setEconomySlug(e.target.value)}
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
               >
-                {ALL_MODELS.map((m) => (
-                  <option key={m.id} value={m.slug}>
+                {ALL_MODELS.map((m, idx) => (
+                  <option key={m.slug || m.id || String(idx)} value={m.slug}>
                     {m.name} ({fmtRateLabel(m.inputPer1M)}/{fmtRateLabel(m.outputPer1M)})
                   </option>
                 ))}

@@ -9,7 +9,7 @@ import { estimatePromptTokensFromText, formatCurrency } from '../../../lib/prici
 const SAMPLE_PROMPT =
   'Summarize the payload, extract key fields, and return a concise structured response.';
 
-function fmtRate(val: number | null): string {
+function fmtRate(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
@@ -32,12 +32,17 @@ export default function TokenCounterPage() {
     return [...ALL_MODELS]
       .map((m) => {
         const hasIn = typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M);
-        const hasCached =
-          typeof m.cachedInputPer1M === 'number' && Number.isFinite(m.cachedInputPer1M);
+        const cachedRate =
+          typeof m.cachedInputPer1M === 'number' && Number.isFinite(m.cachedInputPer1M)
+            ? m.cachedInputPer1M
+            : typeof m.cachedReadPer1M === 'number' && Number.isFinite(m.cachedReadPer1M)
+            ? m.cachedReadPer1M
+            : null;
+        const hasCached = cachedRate !== null;
 
         const perCallCost = hasIn ? (estTokens * (m.inputPer1M as number)) / 1_000_000 : null;
         const cachedPerCallCost = hasCached
-          ? (estTokens * (m.cachedInputPer1M as number)) / 1_000_000
+          ? (estTokens * (cachedRate as number)) / 1_000_000
           : null;
         const volumeCost =
           perCallCost !== null ? perCallCost * Math.max(0, callsVolume) : null;
@@ -46,6 +51,7 @@ export default function TokenCounterPage() {
 
         return {
           model: m,
+          cachedRate,
           perCallCost,
           cachedPerCallCost,
           volumeCost,
@@ -177,9 +183,9 @@ export default function TokenCounterPage() {
               </thead>
               <tbody className="divide-y divide-slate-200/80 font-mono text-xs">
                 {modelEstimates.map(
-                  ({ model: m, cachedVolumeCost, volumeCost }, idx) => (
+                  ({ model: m, cachedRate, cachedVolumeCost, volumeCost }, idx) => (
                     <tr
-                      key={m.id}
+                      key={m.slug || m.id || String(idx)}
                       className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}
                     >
                       <th
@@ -200,7 +206,7 @@ export default function TokenCounterPage() {
                         {fmtRate(m.inputPer1M)}
                       </td>
                       <td className="py-2.5 px-3 text-emerald-800">
-                        {fmtRate(m.cachedInputPer1M)}
+                        {fmtRate(cachedRate)}
                         {cachedVolumeCost !== null
                           ? ` (${formatCurrency(cachedVolumeCost)} at vol)`
                           : ''}
