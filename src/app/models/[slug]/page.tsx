@@ -95,7 +95,9 @@ export default async function ModelSlugPage({ params }: ModelSlugPageProps) {
   }
 
   const relatedComparisons = getAutoComparisonPairs(48).filter(
-    (p) => p.leftSlug === resolvedModel.slug || p.rightSlug === resolvedModel.slug
+    (p) =>
+      p.modelA?.slug === resolvedModel.slug ||
+      p.modelB?.slug === resolvedModel.slug
   );
 
   return (
