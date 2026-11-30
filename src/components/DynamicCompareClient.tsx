@@ -27,6 +27,152 @@ function formatBestFor(bestFor: CatalogModel['bestFor'], notes?: CatalogModel['n
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface SearchableModelComboboxProps {
+  id?: string;
+  value: string;
+  onChange: (slug: string) => void;
+  models: CatalogModel[];
+  placeholder?: string;
+  ariaLabel: string;
+  optionPrefix?: string;
+  compact?: boolean;
+}
+
+function SearchableModelCombobox({
+  id,
+  value,
+  onChange,
+  models,
+  placeholder = 'Type to search model or provider...',
+  ariaLabel,
+  optionPrefix = '',
+  compact = false,
+}: SearchableModelComboboxProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+
+  const selectedModel = useMemo(
+    () => models.find((m) => String(m.slug) === value) || null,
+    [models, value]
+  );
+
+  const filteredModels = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return models;
+    return models.filter((m) => {
+      const name = String(m.name || '').toLowerCase();
+      const provider = String(m.provider || '').toLowerCase();
+      const slug = String(m.slug || '').toLowerCase();
+      return name.includes(q) || provider.includes(q) || slug.includes(q);
+    });
+  }, [models, query]);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const displayLabel = selectedModel
+    ? `${optionPrefix}${selectedModel.name} (${selectedModel.provider} · Score ${fmtScore(selectedModel.score)})`
+    : placeholder;
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      <button
+        id={id}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((prev) => {
+            const next = !prev;
+            if (next) setQuery('');
+            return next;
+          });
+        }}
+        className={`${
+          compact ? 'min-h-[36px] rounded-xl px-3 py-1 text-xs' : 'min-h-[44px] rounded-xl px-3.5 py-2 text-xs'
+        } flex w-full items-center justify-between gap-2 border border-slate-300 bg-white font-semibold text-slate-900 hover:border-slate-400 focus:border-emerald-700 focus:outline-none cursor-pointer`}
+      >
+        <span className="truncate text-left">{displayLabel}</span>
+        <span className="shrink-0 text-[10px] text-slate-500" aria-hidden="true">
+          {open ? '▲' : '▼'}
+        </span>
+      </button>
+
+      {open ? (
+        <div className="absolute left-0 right-0 z-40 mt-1.5 rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+          <div className="border-b border-slate-100 bg-slate-50/80 p-2">
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={placeholder}
+              aria-label={`Search ${ariaLabel}`}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+            />
+          </div>
+
+          <ul
+            role="listbox"
+            aria-label={`${ariaLabel} options`}
+            className="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs"
+          >
+            {filteredModels.length === 0 ? (
+              <li className="px-3.5 py-3 text-slate-500">No matching models found.</li>
+            ) : (
+              filteredModels.map((m) => {
+                const isSelected = String(m.slug) === value;
+                return (
+                  <li key={m.slug}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        onChange(String(m.slug));
+                        setOpen(false);
+                        setQuery('');
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-50 font-bold text-emerald-950'
+                          : 'font-medium text-slate-800 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {optionPrefix}
+                        {m.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                        {m.provider} · {fmtScore(m.score)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function DynamicCompareClient({
   models,
   initialSlugs,
@@ -65,23 +211,12 @@ export function DynamicCompareClient({
     return initialSlugs.slice(2, 6);
   });
 
-  const [extraSearch, setExtraSearch] = useState<string>('');
-
-  const filteredExtraOptions = useMemo(() => {
-    const q = extraSearch.trim().toLowerCase();
+  const extraAvailableModels = useMemo(() => {
     return sortedCatalog.filter((m) => {
-      const slugStr = String(m.slug);
-      if (slugStr === modelASlug || slugStr === modelBSlug || extraSlugs.includes(slugStr)) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        String(m.name || '').toLowerCase().includes(q) ||
-        String(m.provider || '').toLowerCase().includes(q) ||
-        slugStr.toLowerCase().includes(q)
-      );
+      const s = String(m.slug);
+      return s !== modelASlug && s !== modelBSlug && !extraSlugs.includes(s);
     });
-  }, [sortedCatalog, extraSearch, modelASlug, modelBSlug, extraSlugs]);
+  }, [sortedCatalog, modelASlug, modelBSlug, extraSlugs]);
 
   const [pickerSlug, setPickerSlug] = useState<string>(() => {
     const unused = sortedCatalog.find(
@@ -91,11 +226,11 @@ export function DynamicCompareClient({
   });
 
   useEffect(() => {
-    if (filteredExtraOptions.length === 0) return;
-    if (!filteredExtraOptions.some((m) => String(m.slug) === pickerSlug)) {
-      setPickerSlug(String(filteredExtraOptions[0].slug));
+    if (extraAvailableModels.length === 0) return;
+    if (!extraAvailableModels.some((m) => String(m.slug) === pickerSlug)) {
+      setPickerSlug(String(extraAvailableModels[0].slug));
     }
-  }, [filteredExtraOptions, pickerSlug]);
+  }, [extraAvailableModels, pickerSlug]);
 
   const [providerTab, setProviderTab] = useState<string>('ALL');
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
@@ -284,36 +419,28 @@ export function DynamicCompareClient({
             <label htmlFor="pb-select-model-a" className="block text-xs font-bold text-slate-700">
               Select Model A
             </label>
-            <select
+            <SearchableModelCombobox
               id="pb-select-model-a"
               value={modelASlug}
-              onChange={(e) => setModelASlug(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900"
-            >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
-                </option>
-              ))}
-            </select>
+              onChange={setModelASlug}
+              models={sortedCatalog}
+              placeholder="Type model name or provider..."
+              ariaLabel="Select Model A"
+            />
           </div>
 
           <div className="md:col-span-5 space-y-1.5">
             <label htmlFor="pb-select-model-b" className="block text-xs font-bold text-slate-700">
               Select Model B
             </label>
-            <select
+            <SearchableModelCombobox
               id="pb-select-model-b"
               value={modelBSlug}
-              onChange={(e) => setModelBSlug(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900"
-            >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
-                </option>
-              ))}
-            </select>
+              onChange={setModelBSlug}
+              models={sortedCatalog}
+              placeholder="Type model name or provider..."
+              ariaLabel="Select Model B"
+            />
           </div>
 
           <div className="md:col-span-2">
@@ -326,7 +453,7 @@ export function DynamicCompareClient({
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-500">Additional models ({extraSlugs.length}/4):</span>
             {extraSlugs.map((slug) => {
@@ -353,40 +480,22 @@ export function DynamicCompareClient({
             ) : null}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <input
-              type="search"
-              value={extraSearch}
-              onChange={(e) => setExtraSearch(e.target.value)}
-              placeholder="Filter models to add..."
-              aria-label="Filter additional models to compare"
-              className="min-h-[36px] w-full sm:w-44 rounded-xl border border-slate-300 bg-white px-3 py-1 font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
-            />
-            <select
-              value={pickerSlug}
-              onChange={(e) => setPickerSlug(e.target.value)}
-              aria-label="Select an additional model to compare"
-              className="min-h-[36px] flex-1 sm:min-w-[220px] rounded-xl border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-800"
-            >
-              {filteredExtraOptions.length === 0 ? (
-                <option value="">No matching models</option>
-              ) : (
-                filteredExtraOptions.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    + {m.name} ({m.provider} · Score {fmtScore(m.score)})
-                  </option>
-                ))
-              )}
-            </select>
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[320px]">
+            <div className="flex-1">
+              <SearchableModelCombobox
+                value={pickerSlug}
+                onChange={setPickerSlug}
+                models={extraAvailableModels}
+                placeholder="Search model to add..."
+                ariaLabel="Add another model to compare"
+                optionPrefix="+ "
+                compact
+              />
+            </div>
             <button
               type="button"
-              disabled={!pickerSlug || filteredExtraOptions.length === 0}
-              onClick={() => {
-                if (!pickerSlug) return;
-                addExtraModel(pickerSlug);
-                setExtraSearch('');
-              }}
-              className="min-h-[36px] rounded-xl bg-slate-900 px-3.5 py-1 font-semibold text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              onClick={() => addExtraModel(pickerSlug)}
+              className="min-h-[36px] shrink-0 rounded-xl bg-slate-900 px-3.5 py-1 font-semibold text-white hover:bg-slate-800 cursor-pointer"
             >
               Add
             </button>
