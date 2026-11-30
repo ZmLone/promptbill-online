@@ -1,46 +1,50 @@
-import React from 'react';
 import Link from 'next/link';
 
 export type PricingRouteKey =
-  | 'llm-pricing'
+  | 'overview'
+  | 'pricing'
   | 'cheapest-models'
   | 'image-models'
-  | 'ai-subscriptions'
-  | 'price-history';
+  | 'price-history'
+  | 'ai-subscriptions';
 
-const NAV_LINKS: Array<{ key: PricingRouteKey; label: string; href: string }> = [
-  { key: 'llm-pricing', label: 'LLM Pricing', href: '/pricing' },
+interface PricingSectionNavProps {
+  active?: PricingRouteKey;
+}
+
+const NAV_ITEMS: Array<{ key: PricingRouteKey; label: string; href: string }> = [
+  { key: 'overview', label: 'All LLM APIs', href: '/pricing' },
   { key: 'cheapest-models', label: 'Cheapest Models', href: '/pricing/cheapest-models' },
-  { key: 'image-models', label: 'Image Models', href: '/pricing/image-models' },
-  { key: 'ai-subscriptions', label: 'AI Subscriptions', href: '/pricing/ai-subscriptions' },
+  { key: 'image-models', label: 'Image & Vision', href: '/pricing/image-models' },
   { key: 'price-history', label: 'Price History', href: '/pricing/price-history' },
+  { key: 'ai-subscriptions', label: 'AI Subscriptions', href: '/pricing/ai-subscriptions' },
 ];
 
-export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
+export function PricingSectionNav({ active = 'overview' }: PricingSectionNavProps) {
+  const normalizedActive = active === 'pricing' ? 'overview' : active;
+
   return (
     <nav
       aria-label="Pricing sections"
-      className="flex justify-center border-b border-slate-200 pb-3"
+      className="flex flex-wrap items-center justify-center gap-2 border-b border-slate-200 pb-4"
     >
-      <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-        {NAV_LINKS.map((item) => {
-          const isCurrent = item.key === active;
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`h-9 inline-flex items-center px-3 text-sm transition-colors border-b-2 -mb-[13px] ${
-                isCurrent
-                  ? 'border-slate-950 font-semibold text-slate-950'
-                  : 'border-transparent font-medium text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </div>
+      {NAV_ITEMS.map((item) => {
+        const isActive = item.key === normalizedActive;
+        return (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              isActive
+                ? 'bg-slate-950 text-white'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-950'
+            }`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
