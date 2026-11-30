@@ -15,14 +15,13 @@ function toPricingModel(model: CatalogModel): LLMModel {
     cachedInputPer1M?: number | null;
     cachedReadPer1M?: number | null;
     cacheWritePer1M?: number | null;
-    batchDiscountPct?: number | null;
   };
-  return {
-    ...(model as unknown as LLMModel),
+  const mapped = {
+    ...model,
     cachedInputPer1M: m.cachedInputPer1M ?? m.cachedReadPer1M ?? null,
     cacheWritePer1M: m.cacheWritePer1M ?? null,
-    batchDiscountPct: m.batchDiscountPct ?? null,
   };
+  return mapped as unknown as LLMModel;
 }
 
 export default function RoutingSimulatorPage() {
