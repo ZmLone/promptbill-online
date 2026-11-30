@@ -554,7 +554,7 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {topThreeCheapest.map((item, idx) => (
             <div
-              key={item.model.id}
+              key={item.model.id ?? item.model.slug}
               className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3 shadow-2xs"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -646,7 +646,7 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
                   tokPerSec,
                   latencyMs,
                 }, idx) => {
-                  const statusRaw = quote.endpoint.evidenceStatus ?? m.pricingProvenance.status;
+                  const statusRaw = quote.endpoint.evidenceStatus ?? m.pricingProvenance?.status ?? 'Unverified';
                   const isVerified = statusRaw === 'Verified';
                   const statusText = isVerified
                     ? 'Verified Pricing'
@@ -656,7 +656,7 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
 
                   return (
                     <tr
-                      key={m.id}
+                      key={m.id ?? m.slug}
                       className={`pb-clean-row align-middle ${
                         idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/55'
                       }`}
