@@ -612,20 +612,27 @@ export function DynamicCompareClient({
             >
               All
             </button>
-            {providers.map((prov) => (
-              <button
-                key={prov.providerSlug}
-                type="button"
-                onClick={() => setProviderTab(prov.providerName)}
-                className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                  providerTab === prov.providerName
-                    ? 'bg-emerald-800 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {prov.providerName}
-              </button>
-            ))}
+            {providers.map((provName) => {
+              const provSlug = provName
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+              return (
+                <button
+                  key={provSlug || provName}
+                  type="button"
+                  onClick={() => setProviderTab(provName)}
+                  className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
+                    providerTab === provName
+                      ? 'bg-emerald-800 text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {provName}
+                </button>
+              );
+            })}
           </div>
         </div>
 
