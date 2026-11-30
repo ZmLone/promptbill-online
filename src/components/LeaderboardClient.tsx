@@ -4,25 +4,41 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
-import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
+import { calculateModelCost, formatCurrency, type LLMModel } from '../lib/pricingEngine';
 import { SiteShell } from './SiteShell';
 import { Search, ArrowUpDown, Calculator, Share2, Check, Sparkles } from 'lucide-react';
 
 type SortKey = 'score' | 'value' | 'price' | 'elo' | 'tokPerSec';
 
-function fmtNum(val: number | null, digits = 1): string {
+function toPricingModel(model: CatalogModel): LLMModel {
+  const m = model as CatalogModel & {
+    cachedInputPer1M?: number | null;
+    cachedReadPer1M?: number | null;
+    cacheWritePer1M?: number | null;
+  };
+  const mapped = {
+    ...model,
+    cachedInputPer1M: m.cachedInputPer1M ?? m.cachedReadPer1M ?? null,
+    cacheWritePer1M: m.cacheWritePer1M ?? null,
+  };
+  return mapped as unknown as LLMModel;
+}
+
+function fmtNum(val?: number | null, digits = 1): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : 'N/A';
 }
 
-function fmtPrice(val: number | null): string {
+function fmtPrice(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
-function compareNullable(a: number | null, b: number | null, ascending: boolean): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return ascending ? a - b : b - a;
+function compareNullable(a?: number | null, b?: number | null, ascending = false): number {
+  const normA = typeof a === 'number' && Number.isFinite(a) ? a : null;
+  const normB = typeof b === 'number' && Number.isFinite(b) ? b : null;
+  if (normA === null && normB === null) return 0;
+  if (normA === null) return 1;
+  if (normB === null) return -1;
+  return ascending ? normA - normB : normB - normA;
 }
 
 function computeScorePerDollar(m: CatalogModel): number | null {
@@ -52,8 +68,8 @@ export function LeaderboardClient() {
   const [sortBy, setSortBy] = useState<SortKey>('score');
   const [sortAsc, setSortAsc] = useState(false);
 
-  const defaultModelId = ALL_MODELS[0]?.id ?? '';
-  const [selectedModelId, setSelectedModelId] = useState<string>(defaultModelId);
+  const defaultModelKey = ALL_MODELS[0]?.slug ?? ALL_MODELS[0]?.id ?? '';
+  const [selectedModelKey, setSelectedModelKey] = useState<string>(defaultModelKey);
   const [dailyRequests, setDailyRequests] = useState<number>(5000);
   const [inputTokensPerReq, setInputTokensPerReq] = useState<number>(1500);
   const [outputTokensPerReq, setOutputTokensPerReq] = useState<number>(600);
@@ -62,15 +78,25 @@ export function LeaderboardClient() {
   const [monthlyPricePerSeatOrPlan, setMonthlyPricePerSeatOrPlan] = useState<number>(0);
 
   const [chartMode, setChartMode] = useState<'price' | 'speed'>('price');
-  const [hoveredModelId, setHoveredModelId] = useState<string | null>(null);
+  const [hoveredModelKey, setHoveredModelKey] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
 
   const providers = useMemo(() => getAllProviderSlugs(), []);
 
   const selectedModel = useMemo(
-    () => ALL_MODELS.find((m) => m.id === selectedModelId) ?? ALL_MODELS[0],
-    [selectedModelId]
+    () =>
+      ALL_MODELS.find((m) => (m.slug ?? m.id) === selectedModelKey) ?? ALL_MODELS[0],
+    [selectedModelKey]
   );
+
+  const selectedModelCachedRate = useMemo(() => {
+    if (!selectedModel) return null;
+    const m = selectedModel as CatalogModel & {
+      cachedInputPer1M?: number | null;
+      cachedReadPer1M?: number | null;
+    };
+    return m.cachedInputPer1M ?? m.cachedReadPer1M ?? null;
+  }, [selectedModel]);
 
   const costBreakdown = useMemo(() => {
     if (!selectedModel) {
@@ -91,7 +117,7 @@ export function LeaderboardClient() {
     const monthlyInputTokens = reqs * inTok * 30;
     const monthlyOutputTokens = reqs * outTok * 30;
 
-    const calc = calculateModelCost(selectedModel, {
+    const calc = calculateModelCost(toPricingModel(selectedModel), {
       inputTokensPerCall: inTok,
       outputTokensPerCall: outTok,
       reasoningTokensPerCall: 0,
@@ -135,7 +161,9 @@ export function LeaderboardClient() {
           const hay = [m.name, m.provider, m.bestFor ?? '', m.family ?? ''].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        if (licenseFilter === 'Unavailable' && m.license !== null) return false;
+        if (licenseFilter === 'Unavailable' && m.license !== null && m.license !== undefined) {
+          return false;
+        }
         if ((licenseFilter === 'Open' || licenseFilter === 'Closed') && m.license !== licenseFilter) {
           return false;
         }
@@ -201,14 +229,23 @@ export function LeaderboardClient() {
   }, [chartMode]);
 
   const activePoint = useMemo(() => {
-    if (hoveredModelId) {
-      return chartPoints.find((p) => p.model.id === hoveredModelId) ?? chartPoints[0] ?? null;
+    if (hoveredModelKey) {
+      return (
+        chartPoints.find((p) => (p.model.slug ?? p.model.id) === hoveredModelKey) ??
+        chartPoints[0] ??
+        null
+      );
     }
     if (selectedModel) {
-      return chartPoints.find((p) => p.model.id === selectedModel.id) ?? chartPoints[0] ?? null;
+      const selKey = selectedModel.slug ?? selectedModel.id;
+      return (
+        chartPoints.find((p) => (p.model.slug ?? p.model.id) === selKey) ??
+        chartPoints[0] ??
+        null
+      );
     }
     return chartPoints[0] ?? null;
-  }, [hoveredModelId, selectedModel, chartPoints]);
+  }, [hoveredModelKey, selectedModel, chartPoints]);
 
   const handleShareGraph = async () => {
     const costStr =
@@ -275,15 +312,18 @@ export function LeaderboardClient() {
             <label className="space-y-1.5">
               <span className="font-semibold text-slate-700">Model</span>
               <select
-                value={selectedModel?.id ?? ''}
-                onChange={(e) => setSelectedModelId(e.target.value)}
+                value={selectedModel?.slug ?? selectedModel?.id ?? ''}
+                onChange={(e) => setSelectedModelKey(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                {ALL_MODELS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} ({fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)})
-                  </option>
-                ))}
+                {ALL_MODELS.map((m, idx) => {
+                  const key = m.slug ?? m.id ?? String(idx);
+                  return (
+                    <option key={key} value={key}>
+                      {m.name} ({fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)})
+                    </option>
+                  );
+                })}
               </select>
             </label>
 
@@ -335,15 +375,17 @@ export function LeaderboardClient() {
             <label className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-700">Prompt Cache Hit Rate</span>
-                <span className="font-mono font-bold text-emerald-700">{cacheHitPercent}%</span>
+                <span className="font-mono font-bold text-emerald-700">
+                  {selectedModelCachedRate === null ? 0 : cacheHitPercent}%
+                </span>
               </div>
               <input
                 type="range"
                 min={0}
                 max={95}
                 step={5}
-                disabled={selectedModel?.cachedInputPer1M === null}
-                value={selectedModel?.cachedInputPer1M === null ? 0 : cacheHitPercent}
+                disabled={selectedModelCachedRate === null}
+                value={selectedModelCachedRate === null ? 0 : cacheHitPercent}
                 onChange={(e) => setCacheHitPercent(Number(e.target.value))}
                 className="w-full accent-emerald-600"
               />
@@ -523,15 +565,16 @@ export function LeaderboardClient() {
                   Benchmark Score
                 </text>
 
-                {chartPoints.map((pt) => {
-                  const isSelected = selectedModel?.id === pt.model.id;
-                  const isHovered = hoveredModelId === pt.model.id;
+                {chartPoints.map((pt, idx) => {
+                  const ptKey = pt.model.slug ?? pt.model.id ?? String(idx);
+                  const isSelected = (selectedModel?.slug ?? selectedModel?.id) === ptKey;
+                  const isHovered = hoveredModelKey === ptKey;
                   return (
                     <g
-                      key={pt.model.id}
-                      onMouseEnter={() => setHoveredModelId(pt.model.id)}
-                      onMouseLeave={() => setHoveredModelId(null)}
-                      onClick={() => setSelectedModelId(pt.model.id)}
+                      key={ptKey}
+                      onMouseEnter={() => setHoveredModelKey(ptKey)}
+                      onMouseLeave={() => setHoveredModelKey(null)}
+                      onClick={() => setSelectedModelKey(ptKey)}
                       className="cursor-pointer"
                     >
                       <circle
@@ -565,7 +608,8 @@ export function LeaderboardClient() {
                     </div>
                     <div>
                       Speed:{' '}
-                      {activePoint.model.tokPerSec !== null
+                      {activePoint.model.tokPerSec !== null &&
+                      activePoint.model.tokPerSec !== undefined
                         ? `${activePoint.model.tokPerSec} tok/s`
                         : 'N/A'}
                     </div>
@@ -641,16 +685,16 @@ export function LeaderboardClient() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:hidden">
-            {rows.map(({ model: m, scorePerDollar }) => (
+            {rows.map(({ model: m, scorePerDollar }, idx) => (
               <article
-                key={m.id}
+                key={m.slug ?? m.id ?? String(idx)}
                 className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-mono text-xs font-bold text-slate-500">
-                        {m.rank !== null ? `#${m.rank}` : 'N/A'}
+                        {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
                       </span>
                       <Link
                         href={`/models/${m.slug}`}
@@ -687,7 +731,9 @@ export function LeaderboardClient() {
                   <div>
                     <div className="text-[10px] font-sans text-slate-500">Speed</div>
                     <div className="font-bold text-emerald-700 mt-0.5">
-                      {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
+                      {m.tokPerSec !== null && m.tokPerSec !== undefined
+                        ? `${m.tokPerSec} tok/s`
+                        : 'N/A'}
                     </div>
                   </div>
                   <div>
@@ -778,7 +824,7 @@ export function LeaderboardClient() {
               <tbody className="divide-y divide-slate-200/80 text-sm">
                 {rows.map(({ model: m, scorePerDollar }, idx) => (
                   <tr
-                    key={m.id}
+                    key={m.slug ?? m.id ?? String(idx)}
                     className={
                       idx % 2 === 0
                         ? 'bg-white hover:bg-emerald-50/40'
@@ -788,7 +834,7 @@ export function LeaderboardClient() {
                     <th scope="row" className="py-3.5 px-3.5 font-normal text-left">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs text-slate-500">
-                          {m.rank !== null ? `#${m.rank}` : 'N/A'}
+                          {m.rank !== null && m.rank !== undefined ? `#${m.rank}` : 'N/A'}
                         </span>
                         <Link
                           href={`/models/${m.slug}`}
@@ -834,7 +880,9 @@ export function LeaderboardClient() {
                     <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.if ?? 'N/A'}</td>
                     <td className="py-3.5 px-2.5 font-mono text-xs text-slate-700">{m.ma ?? 'N/A'}</td>
                     <td className="py-3.5 px-3.5 text-right font-mono text-xs font-semibold text-emerald-700">
-                      {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
+                      {m.tokPerSec !== null && m.tokPerSec !== undefined
+                        ? `${m.tokPerSec} tok/s`
+                        : 'N/A'}
                     </td>
                   </tr>
                 ))}
