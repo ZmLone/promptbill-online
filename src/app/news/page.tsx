@@ -60,9 +60,9 @@ export default function NewsIndexPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'LLM API Pricing News & Model Updates',
+    name: 'LLM API Pricing News & Model Launches',
     description:
-      'Verified LLM API price changes, model launches, and endpoint updates tracked by PromptBill Research.',
+      'Daily tracked LLM API token price drops, model launches, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
     url: 'https://promptbill.online/news',
     inLanguage: 'en-US',
     isPartOf: {
@@ -106,11 +106,11 @@ export default function NewsIndexPage() {
           API Rate &amp; Release Wire · {EDITORIAL_AUTHOR_NAME}
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
-          LLM API Pricing &amp; Endpoint News
+          LLM API Pricing News &amp; Model Launches
         </h1>
         <p className="text-base text-slate-600 leading-relaxed">
-          Verified per-1M token rate changes, new model rollouts, monthly cost benchmarks, and
-          inference endpoint updates tracked by {EDITORIAL_AUTHOR_NAME}.
+          Daily LLM API pricing news, verified per-1M token rate drops, new model launches,
+          monthly cost benchmarks, and inference endpoint updates tracked by {EDITORIAL_AUTHOR_NAME}.
         </p>
       </header>
 
@@ -132,6 +132,11 @@ export default function NewsIndexPage() {
               !article.authorName || /zeeshan|mushtaq|lone/i.test(article.authorName)
                 ? EDITORIAL_AUTHOR_NAME
                 : article.authorName;
+
+            const normalizedSummary = article.summary.trim().toLowerCase();
+            const distinctTakeaways = article.keyTakeaways
+              .filter((point) => point.trim().toLowerCase() !== normalizedSummary)
+              .slice(0, 3);
 
             return (
               <article
@@ -165,9 +170,9 @@ export default function NewsIndexPage() {
                   {article.summary}
                 </p>
 
-                {article.keyTakeaways.length > 0 ? (
+                {distinctTakeaways.length > 0 ? (
                   <ul className="mt-4 space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-5">
-                    {article.keyTakeaways.slice(0, 3).map((point, idx) => (
+                    {distinctTakeaways.map((point, idx) => (
                       <li key={idx}>{point}</li>
                     ))}
                   </ul>
