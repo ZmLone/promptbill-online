@@ -7,6 +7,127 @@ import type { CatalogModel } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 
+function fmtOptionalPrice(v: unknown): string {
+  return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : '—';
+}
+
+function getBatchDiscountDisplay(m: CatalogModel): string {
+  const rawPct =
+    typeof m.batchDiscountPct === 'number' && Number.isFinite(m.batchDiscountPct)
+      ? m.batchDiscountPct
+      : typeof m.batchDiscount === 'number' && Number.isFinite(m.batchDiscount)
+      ? m.batchDiscount
+      : null;
+
+  if (rawPct !== null && rawPct > 0) {
+    // Support both percentage (e.g. 50) and decimal fraction (e.g. 0.5)
+    const pct = rawPct > 0 && rawPct <= 1 ? Math.round(rawPct * 100) : Math.round(rawPct);
+    const inRate = typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) ? m.inputPer1M : null;
+    const outRate = typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M) ? m.outputPer1M : null;
+    if (inRate !== null && outRate !== null) {
+      const factor = Math.max(0, 1 - pct / 100);
+      return `-${pct}% ($${(inRate * factor).toFixed(2)} / $${(outRate * factor).toFixed(2)})`;
+    }
+    return `-${pct}% batch discount`;
+  }
+  return '—';
+}
+
+function getPromptCachingDisplay(m: CatalogModel): string {
+  const readVal =
+    typeof m.cachedReadPer1M === 'number' && Number.isFinite(m.cachedReadPer1M)
+      ? m.cachedReadPer1M
+      : typeof m.cachedInputPer1M === 'number' && Number.isFinite(m.cachedInputPer1M)
+      ? m.cachedInputPer1M
+      : null;
+  const writeVal =
+    typeof m.cacheWritePer1M === 'number' && Number.isFinite(m.cacheWritePer1M)
+      ? m.cacheWritePer1M
+      : null;
+
+  if (readVal !== null || writeVal !== null) {
+    const readStr = readVal !== null ? `$${readVal.toFixed(2)} read` : null;
+    const writeStr = writeVal !== null ? `$${writeVal.toFixed(2)} write` : null;
+    return [readStr, writeStr].filter(Boolean).join(' · ');
+  }
+
+  const textBlob = [
+    m.notes,
+    Array.isArray(m.bestFor) ? m.bestFor.join(' ') : m.bestFor,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (textBlob.includes('cache') || textBlob.includes('caching')) {
+    return 'Supported (rate N/A)';
+  }
+  return '—';
+}
+
+function getStructuredJsonDisplay(m: CatalogModel): string {
+  if (typeof m.structuredOutput === 'boolean') {
+    return m.structuredOutput ? 'Structured JSON Schema' : 'Standard text';
+  }
+  if (typeof m.jsonMode === 'boolean' && m.jsonMode) {
+    return 'JSON Mode';
+  }
+  const textBlob = [
+    m.notes,
+    Array.isArray(m.bestFor) ? m.bestFor.join(' ') : m.bestFor,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (textBlob.includes('structured') || textBlob.includes('json schema')) {
+    return 'Structured JSON Schema';
+  }
+  if (textBlob.includes('json') || textBlob.includes('tool') || textBlob.includes('function') || textBlob.includes('agent')) {
+    return 'JSON / Tool Calling';
+  }
+  return 'Text / API';
+}
+
+function getModalitiesDisplay(m: CatalogModel): string {
+  const found = new Set<string>(['Text']);
+
+  const rawList = Array.isArray(m.modalities)
+    ? m.modalities
+    : Array.isArray(m.inputModalities)
+    ? m.inputModalities
+    : [];
+
+  for (const item of rawList) {
+    const s = String(item || '').toLowerCase();
+    if (s.includes('vision') || s.includes('image')) found.add('Vision');
+    if (s.includes('audio') || s.includes('speech') || s.includes('voice')) found.add('Audio');
+    if (s.includes('video')) found.add('Video');
+  }
+
+  const textBlob = [
+    m.name,
+    m.slug,
+    m.notes,
+    Array.isArray(m.bestFor) ? m.bestFor.join(' ') : m.bestFor,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (textBlob.includes('vision') || textBlob.includes('multimodal') || textBlob.includes('image') || textBlob.includes('nano banana')) {
+    found.add('Vision');
+  }
+  if (textBlob.includes('audio') || textBlob.includes('voice') || textBlob.includes('speech') || textBlob.includes('lyria')) {
+    found.add('Audio');
+  }
+  if (textBlob.includes('video')) {
+    found.add('Video');
+  }
+
+  return Array.from(found).join(' · ');
+}
+
 function fmtPrice(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : 'N/A';
 }
@@ -687,6 +808,42 @@ export function DynamicCompareClient({
                 {comparedModels.map((m) => (
                   <td key={m.slug} className="py-5 px-6 text-xs text-slate-600 leading-relaxed">
                     {formatBestFor(m.bestFor, m.notes)}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="py-5 px-6 font-bold text-slate-700">Modalities</td>
+                {comparedModels.map((m) => (
+                  <td key={m.slug} className="py-5 px-6 text-xs font-semibold text-slate-800">
+                    {getModalitiesDisplay(m)}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="py-5 px-6 font-bold text-slate-700">JSON / Structured Output</td>
+                {comparedModels.map((m) => (
+                  <td key={m.slug} className="py-5 px-6 text-xs font-semibold text-slate-800">
+                    {getStructuredJsonDisplay(m)}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="py-5 px-6 font-bold text-slate-700">Prompt Caching</td>
+                {comparedModels.map((m) => (
+                  <td key={m.slug} className="py-5 px-6 font-mono text-xs font-semibold text-slate-800">
+                    {getPromptCachingDisplay(m)}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="py-5 px-6 font-bold text-slate-700">Batch API</td>
+                {comparedModels.map((m) => (
+                  <td key={m.slug} className="py-5 px-6 font-mono text-xs font-semibold text-slate-800">
+                    {getBatchDiscountDisplay(m)}
                   </td>
                 ))}
               </tr>
