@@ -695,7 +695,7 @@ export function DynamicCompareClient({
               );
             })}
             {extraSlugs.length === 0 ? (
-              <span className="text-slate-400">None added (2-model A vs B view)</span>
+              <span className="text-slate-600 font-medium">None added (2-model A vs B view)</span>
             ) : null}
           </div>
 
