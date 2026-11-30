@@ -280,7 +280,7 @@ export function HomeInteractiveWorkbench({
   };
 
   const activeEvidence =
-    activeQuote.endpoint.evidenceStatus ?? selectedModel.pricingProvenance.status;
+    activeQuote.endpoint.evidenceStatus ?? selectedModel.pricingProvenance?.status ?? 'Unverified';
   const isVerified = activeEvidence === 'Verified';
 
   const firstCost = endpointEval.firstPartyQuote.breakdown.monthlyTotalCost;
