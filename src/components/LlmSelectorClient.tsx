@@ -186,7 +186,11 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         return true;
       })
       .map((m) => {
-        const calc = calculateModelCost(m, {
+        const normalizedModel = {
+          ...m,
+          id: m.id ?? m.slug,
+        };
+        const calc = calculateModelCost(normalizedModel as Parameters<typeof calculateModelCost>[0], {
           inputTokensPerCall: 3500,
           outputTokensPerCall: 500,
           reasoningTokensPerCall: 0,
