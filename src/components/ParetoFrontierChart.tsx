@@ -26,12 +26,19 @@ interface RankedModel {
   frontierDeltaLabel: string;
 }
 
-function fmtScore(val: number | null): string {
+function fmtScore(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(1) : 'N/A';
 }
 
-function fmtSpeed(val: number | null): string {
+function fmtSpeed(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? `${val} tok/s` : 'N/A';
+}
+
+function formatBestFor(bestFor: CatalogModel['bestFor']): string {
+  if (Array.isArray(bestFor)) {
+    return bestFor.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).join(', ');
+  }
+  return typeof bestFor === 'string' ? bestFor : '';
 }
 
 export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models }) => {
@@ -191,14 +198,14 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
 
   const hoveredRow = useMemo(() => {
     if (!hoveredId) return null;
-    return ranked.find((r) => r.model.id === hoveredId) || null;
+    return ranked.find((r) => (r.model.id ?? r.model.slug) === hoveredId) || null;
   }, [hoveredId, ranked]);
 
   const activeModelRow = useMemo(() => {
     const targetId = hoveredId || selectedId;
     if (targetId) {
       return (
-        ranked.find((r) => r.model.id === targetId) ||
+        ranked.find((r) => (r.model.id ?? r.model.slug) === targetId) ||
         paretoModels[0] ||
         ranked[0] ||
         null
@@ -217,6 +224,8 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
     setCopiedCitation(true);
     setTimeout(() => setCopiedCitation(false), 2000);
   };
+
+  const activeBestFor = activeModelRow ? formatBestFor(activeModelRow.model.bestFor) : '';
 
   return (
     <section
@@ -329,16 +338,17 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
                 )}
 
                 {ranked.map((pt) => {
-                  const isSelected = activeModelRow?.model.id === pt.model.id;
-                  const isHovered = hoveredId === pt.model.id;
+                  const ptKey = pt.model.id ?? pt.model.slug;
+                  const isSelected = activeModelRow && (activeModelRow.model.id ?? activeModelRow.model.slug) === ptKey;
+                  const isHovered = hoveredId === ptKey;
                   return (
                     <button
-                      key={pt.model.id}
+                      key={ptKey}
                       type="button"
-                      onClick={() => setSelectedId(pt.model.id)}
-                      onMouseEnter={() => setHoveredId(pt.model.id)}
+                      onClick={() => setSelectedId(ptKey)}
+                      onMouseEnter={() => setHoveredId(ptKey)}
                       onMouseLeave={() => setHoveredId(null)}
-                      onFocus={() => setHoveredId(pt.model.id)}
+                      onFocus={() => setHoveredId(ptKey)}
                       style={{
                         left: `${pt.xPct}%`,
                         top: `${pt.yPct}%`,
@@ -469,9 +479,9 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
                     {activeModelRow.frontierDeltaLabel}
                   </div>
 
-                  {activeModelRow.model.bestFor && (
+                  {activeBestFor && (
                     <p className="text-xs text-slate-700 leading-relaxed">
-                      {activeModelRow.model.bestFor}
+                      {activeBestFor}
                     </p>
                   )}
 
@@ -492,12 +502,13 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {paretoModels.map((p) => {
-                    const active = activeModelRow?.model.id === p.model.id;
+                    const pKey = p.model.id ?? p.model.slug;
+                    const active = activeModelRow && (activeModelRow.model.id ?? activeModelRow.model.slug) === pKey;
                     return (
                       <button
-                        key={p.model.id}
+                        key={pKey}
                         type="button"
-                        onClick={() => setSelectedId(p.model.id)}
+                        onClick={() => setSelectedId(pKey)}
                         className={`min-h-[40px] w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs transition-colors ${
                           active
                             ? 'border-emerald-800 bg-emerald-800 text-white font-semibold'
@@ -534,36 +545,39 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/80 font-mono">
-                {sortedTableRows.map((pt, idx) => (
-                  <tr key={pt.model.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                    <th scope="row" className="py-2 px-3 font-sans font-semibold text-slate-900 text-left">
-                      <Link
-                        href={`/models/${pt.model.slug}`}
-                        className="inline-flex min-h-[44px] items-center hover:text-emerald-800 underline-offset-2 hover:underline"
-                      >
-                        {pt.model.name}
-                      </Link>
-                    </th>
-                    <td className="py-2 px-3 font-sans">
-                      {pt.isPareto ? (
-                        <span className="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
-                          Frontier
-                        </span>
-                      ) : (
-                        <span className="text-slate-600 text-[11px]">-</span>
-                      )}
-                    </td>
-                    <td className="py-2 px-3 font-bold text-slate-900">
-                      {fmtScore(pt.model.score)}
-                    </td>
-                    <td className="py-2 px-3 text-slate-800">
-                      {formatCurrency(pt.blendedPrice)}
-                    </td>
-                    <td className="py-2 px-3 text-emerald-800 font-semibold">
-                      {fmtSpeed(pt.model.tokPerSec)}
-                    </td>
-                  </tr>
-                ))}
+                {sortedTableRows.map((pt, idx) => {
+                  const rowKey = pt.model.id ?? pt.model.slug;
+                  return (
+                    <tr key={rowKey} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
+                      <th scope="row" className="py-2 px-3 font-sans font-semibold text-slate-900 text-left">
+                        <Link
+                          href={`/models/${pt.model.slug}`}
+                          className="inline-flex min-h-[44px] items-center hover:text-emerald-800 underline-offset-2 hover:underline"
+                        >
+                          {pt.model.name}
+                        </Link>
+                      </th>
+                      <td className="py-2 px-3 font-sans">
+                        {pt.isPareto ? (
+                          <span className="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">
+                            Frontier
+                          </span>
+                        ) : (
+                          <span className="text-slate-600 text-[11px]">-</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-3 font-bold text-slate-900">
+                        {fmtScore(pt.model.score)}
+                      </td>
+                      <td className="py-2 px-3 text-slate-800">
+                        {formatCurrency(pt.blendedPrice)}
+                      </td>
+                      <td className="py-2 px-3 text-emerald-800 font-semibold">
+                        {fmtSpeed(pt.model.tokPerSec)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
