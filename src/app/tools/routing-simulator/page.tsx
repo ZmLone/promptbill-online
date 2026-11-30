@@ -2,12 +2,27 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { ALL_MODELS, type CatalogModel } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
-import { calculateModelCost, formatCurrency } from '../../../lib/pricingEngine';
+import { calculateModelCost, formatCurrency, type LLMModel } from '../../../lib/pricingEngine';
 
 function fmtRateLabel(val?: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+}
+
+function toPricingModel(model: CatalogModel): LLMModel {
+  const m = model as CatalogModel & {
+    cachedInputPer1M?: number | null;
+    cachedReadPer1M?: number | null;
+    cacheWritePer1M?: number | null;
+    batchDiscountPct?: number | null;
+  };
+  return {
+    ...(model as unknown as LLMModel),
+    cachedInputPer1M: m.cachedInputPer1M ?? m.cachedReadPer1M ?? null,
+    cacheWritePer1M: m.cacheWritePer1M ?? null,
+    batchDiscountPct: m.batchDiscountPct ?? null,
+  };
 }
 
 export default function RoutingSimulatorPage() {
@@ -37,8 +52,11 @@ export default function RoutingSimulatorPage() {
       return { baseCost: null, routedCost: null, savings: null, savingsPct: null, batchSupported: false };
     }
 
+    const flagshipPricingModel = toPricingModel(flagship);
+    const economyPricingModel = toPricingModel(economy);
     const batchPct = batchEnabled ? 100 : 0;
-    const baseCalc = calculateModelCost(flagship, {
+
+    const baseCalc = calculateModelCost(flagshipPricingModel, {
       inputTokensPerCall: 6000,
       outputTokensPerCall: 800,
       reasoningTokensPerCall: 0,
@@ -52,7 +70,7 @@ export default function RoutingSimulatorPage() {
     const simpleFrac = simpleSharePct / 100;
     const complexFrac = 1 - simpleFrac;
 
-    const complexCalc = calculateModelCost(flagship, {
+    const complexCalc = calculateModelCost(flagshipPricingModel, {
       inputTokensPerCall: 6000,
       outputTokensPerCall: 800,
       reasoningTokensPerCall: 0,
@@ -63,7 +81,7 @@ export default function RoutingSimulatorPage() {
       retriesPercent: 0,
     });
 
-    const simpleCalc = calculateModelCost(economy, {
+    const simpleCalc = calculateModelCost(economyPricingModel, {
       inputTokensPerCall: 2400,
       outputTokensPerCall: 320,
       reasoningTokensPerCall: 0,
