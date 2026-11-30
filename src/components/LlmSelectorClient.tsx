@@ -27,12 +27,19 @@ interface LlmSelectorClientProps {
   models: readonly SelectorModel[];
 }
 
-function fmtNum(val: number | null, digits = 1): string {
+function fmtNum(val: number | null | undefined, digits = 1): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : 'N/A';
 }
 
-function fmtPrice(val: number | null): string {
+function fmtPrice(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+}
+
+function formatBestForText(bestFor: SelectorModel['bestFor']): string {
+  if (Array.isArray(bestFor)) {
+    return bestFor.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).join(', ');
+  }
+  return typeof bestFor === 'string' ? bestFor : '';
 }
 
 function buildCanonicalCompareSlug(
@@ -56,11 +63,13 @@ function buildCanonicalCompareSlug(
     : `${slugB}-vs-${slugA}`;
 }
 
-function compareNullableNum(a: number | null, b: number | null, desc = true): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return desc ? b - a : a - b;
+function compareNullableNum(a: number | null | undefined, b: number | null | undefined, desc = true): number {
+  const numA = typeof a === 'number' && Number.isFinite(a) ? a : null;
+  const numB = typeof b === 'number' && Number.isFinite(b) ? b : null;
+  if (numA === null && numB === null) return 0;
+  if (numA === null) return 1;
+  if (numB === null) return -1;
+  return desc ? numB - numA : numA - numB;
 }
 
 export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) => {
@@ -145,13 +154,18 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     const callsPerDay = monthlyCallsPreset > 0 ? monthlyCallsPreset / 30 : 0;
     return models
       .filter((m) => {
-        if (m.outputPer1M !== null && m.outputPer1M > maxOutputPrice) return false;
-        if (m.score !== null && m.score < minScore) return false;
+        if (typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M) && m.outputPer1M > maxOutputPrice) {
+          return false;
+        }
+        if (typeof m.score === 'number' && Number.isFinite(m.score) && m.score < minScore) {
+          return false;
+        }
         if (openWeightOnly && m.license !== 'Open') return false;
+        const bestForStr = formatBestForText(m.bestFor).toLowerCase();
         if (goal === 'coding') {
           return (
             (typeof m.co === 'number' && m.co >= 76) ||
-            (m.bestFor ?? '').toLowerCase().includes('cod')
+            bestForStr.includes('cod')
           );
         }
         if (goal === 'reasoning') {
@@ -163,7 +177,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         if (goal === 'classification') {
           return (
             (typeof m.outputPer1M === 'number' && m.outputPer1M <= 4.0) ||
-            (m.bestFor ?? '').toLowerCase().includes('class')
+            bestForStr.includes('class')
           );
         }
         if (goal === 'fast') {
@@ -230,7 +244,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         accent: 'border-emerald-300 bg-emerald-50/70 text-emerald-950',
         badgeClass: 'bg-emerald-800 text-white',
         item: byQuality,
-        metricNote: `Score ${fmtNum(byQuality.model.score, 1)} (${byQuality.model.benchmarkProvenance.status})`,
+        metricNote: `Score ${fmtNum(byQuality.model.score, 1)} (${byQuality.model.benchmarkProvenance?.status ?? 'Cataloged'})`,
       },
       {
         badge: 'Highest Score/$ Ratio',
@@ -246,7 +260,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         accent: 'border-sky-200 bg-sky-50/60 text-slate-900',
         badgeClass: 'bg-sky-800 text-white',
         item: bySpeed,
-        metricNote: `${bySpeed.model.tokPerSec !== null ? `${bySpeed.model.tokPerSec} tok/s` : 'N/A'} (${bySpeed.model.speedProvenance.status})`,
+        metricNote: `${typeof bySpeed.model.tokPerSec === 'number' ? `${bySpeed.model.tokPerSec} tok/s` : 'N/A'} (${bySpeed.model.speedProvenance?.status ?? 'Cataloged'})`,
       },
     ];
   }, [enrichedModels]);
@@ -559,6 +573,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {sortedResults.map(({ model: m, scorePerDollar, estMonthlyCost }) => {
             const isChecked = selectedForCompare.includes(m.slug);
+            const bestForDisplay = formatBestForText(m.bestFor);
             return (
               <article
                 key={m.id}
@@ -579,7 +594,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
                       </Link>
                       <div className="text-xs text-slate-700 mt-0.5">
                         {m.provider} · {m.license ?? 'N/A'} · {m.contextWindow ?? 'N/A'} ctx ·{' '}
-                        {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
+                        {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : 'N/A'}
                       </div>
                     </div>
 
@@ -610,7 +625,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
                     </span>
                   </div>
 
-                  {m.bestFor && <p className="text-xs text-slate-700">{m.bestFor}</p>}
+                  {bestForDisplay && <p className="text-xs text-slate-700">{bestForDisplay}</p>}
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
