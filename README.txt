@@ -1,13 +1,12 @@
-PromptBill Logo & Badge Fix Package
-=================================
+PromptBill Logo Fix (v2)
+========================
 
-Copy the `src/` folder into the root of your `ZmLone/promptbill-online` repository (overwriting existing files):
+Copy `src/components/` into your `ZmLone/promptbill-online` repository root (overwriting existing files):
 - src/components/ModelLogo.tsx
 - src/components/ProviderLogo.tsx
 - src/components/GlobalModelLogoHydrator.tsx
-- src/components/SiteShell.tsx
 
 Then run in VS Code terminal:
 git add .
-git commit -m "fix: unify model/provider logos and remove DOM logo hydrator"
+git commit -m "fix: render SVG provider logos across homepage, model pages, and leaderboard"
 git push
