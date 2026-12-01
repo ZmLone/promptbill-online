@@ -288,10 +288,8 @@ export default async function ModelDetailPage({
 
       <ModelDetailNavRail sections={navSections} />
 
-      {/* Full-bleed layout with clean left clearance for the centered left half-dial */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-72 xl:pl-80 lg:pr-10 pb-16">
+      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-60 xl:pl-64 lg:pr-10 pb-16">
         <article className="min-w-0 divide-y divide-slate-200/90">
-          {/* SECTION 1: OVERVIEW */}
           <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
             {legacyUpgrade && (
               <div className="border-l-4 border-amber-500 bg-amber-50/80 px-4 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -312,7 +310,6 @@ export default async function ModelDetailPage({
               </div>
             )}
 
-            {/* Top Breadcrumb & Status Metadata Strip */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
                 <Link href="/" className="hover:text-slate-900">
@@ -353,7 +350,6 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            {/* Square Indicator Heading */}
             <div className="flex items-center gap-3 pt-1">
               <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-[2px] bg-slate-950" />
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
@@ -361,7 +357,6 @@ export default async function ModelDetailPage({
               </h2>
             </div>
 
-            {/* Declarative GEO Summary Paragraph */}
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
               <strong className="text-slate-950">{model.name}</strong> is a{' '}
               {model.licenseLabel ? `${model.licenseLabel.toLowerCase()} ` : ''}
@@ -397,7 +392,6 @@ export default async function ModelDetailPage({
               .
             </p>
 
-            {/* Hairline KPI Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
               <div className="py-4 sm:px-5 first:pl-0">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -463,7 +457,6 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            {/* Dynamic Sub-Benchmarks Bar */}
             {populatedSubBenchmarks.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
@@ -505,12 +498,10 @@ export default async function ModelDetailPage({
             )}
           </section>
 
-          {/* SECTION 2 & 3: SHAREABLE REALISTIC COMPARISON CHARTS */}
           <div className="py-9">
             <ModelComparisonCharts currentModel={model} allModels={ALL_MODELS} />
           </div>
 
-          {/* SECTION 4: PROVIDER ENDPOINTS TABLE */}
           {model.hostingEndpoints.length > 0 && (
             <section
               id="provider-endpoints"
@@ -669,11 +660,9 @@ export default async function ModelDetailPage({
             </section>
           )}
 
-          {/* SECTION 5: COST SIMULATOR & MONTHLY VOLUME TABLE */}
           <section id="cost-simulator" className="scroll-mt-24 py-9 space-y-8">
             <ModelDetailCalculator model={model} />
 
-            {/* Real-World Monthly Volume Pricing Table */}
             <div className="space-y-3">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -725,7 +714,6 @@ export default async function ModelDetailPage({
             </div>
           </section>
 
-          {/* SECTION 6: FAQ & METHODOLOGY */}
           <section id="faq-methodology" className="scroll-mt-24 py-9 space-y-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
@@ -778,7 +766,6 @@ export default async function ModelDetailPage({
             </div>
           </section>
 
-          {/* SECTION 7: MORE MODELS FROM [PROVIDER] */}
           {siblingModels.length > 0 && (
             <section className="pt-9 space-y-4">
               <div className="flex items-center justify-between gap-3">
