@@ -1,0 +1,36 @@
+// Non-destructive drop-in snippet for your EXISTING src/app/models/[slug]/page.tsx
+// Keep your existing Peer Comparison table, Provider Endpoints table, 30-Day Cost Calculator,
+// and FAQ sections intact—only mount <ModelChartsSuite /> inside #frontier-chart!
+
+import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
+
+/*
+Inside your existing /models/[slug]/page.tsx JSX:
+
+<section id="frontier-chart" className="scroll-mt-24">
+  <ModelChartsSuite
+    currentModel={{
+      slug: model.slug,
+      name: model.name,
+      provider: model.provider,
+      score: Number(model.score ?? model.benchmarkScore ?? 90),
+      inputPer1M: Number(model.inputPer1M ?? model.inputPricePer1M ?? 0),
+      outputPer1M: Number(model.outputPer1M ?? model.outputPricePer1M ?? 0),
+      ttftMs: Number(model.ttftMs ?? 600),
+      throughputTokSec: Number(model.throughputTokSec ?? 80),
+      isCurrent: true,
+    }}
+    peers={(peers ?? []).map((p: any) => ({
+      slug: p.slug,
+      name: p.name,
+      provider: p.provider,
+      score: Number(p.score ?? p.benchmarkScore ?? 85),
+      inputPer1M: Number(p.inputPer1M ?? p.inputPricePer1M ?? 0),
+      outputPer1M: Number(p.outputPer1M ?? p.outputPricePer1M ?? 0),
+      ttftMs: Number(p.ttftMs ?? 600),
+      throughputTokSec: Number(p.throughputTokSec ?? 80),
+    }))}
+    canonicalUrl={`https://promptbill.online/models/${model.slug}`}
+  />
+</section>
+*/

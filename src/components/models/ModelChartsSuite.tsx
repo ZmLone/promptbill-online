@@ -10,7 +10,7 @@ export interface BenchmarkModelPoint {
   slug: string;
   name: string;
   provider: string;
-  score: number; // 0 - 100 intelligence/quality index
+  score: number;
   inputPer1M: number;
   outputPer1M: number;
   ttftMs: number;
@@ -50,7 +50,6 @@ export function ModelChartsSuite({
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [exportingKey, setExportingKey] = useState<string | null>(null);
 
-  // Token Stream Race state
   const [raceRunning, setRaceRunning] = useState<boolean>(false);
   const [raceElapsedMs, setRaceElapsedMs] = useState<number>(0);
   const [raceStartedOnce, setRaceStartedOnce] = useState<boolean>(false);
@@ -71,7 +70,6 @@ export function ModelChartsSuite({
     return Array.from(map.values());
   }, [currentModel, peers]);
 
-  // Closest rival by score/price for head-to-head race & curves
   const topRivals = useMemo(() => {
     const others = allModels.filter((m) => !m.isCurrent);
     return [...others]
@@ -82,9 +80,6 @@ export function ModelChartsSuite({
 
   const primaryRival = topRivals[0] ?? allModels[0];
 
-  // ---------------------------------------------------------------------------
-  // 1. COLLISION-FREE PARETO FRONTIER SCATTER DATA
-  // ---------------------------------------------------------------------------
   const frontierLayout = useMemo(() => {
     const width = 840;
     const height = 370;
@@ -105,7 +100,6 @@ export function ModelChartsSuite({
     const minScore = Math.max(50, Math.floor(Math.min(...scores) - 3));
     const maxScore = Math.min(100, Math.ceil(Math.max(...scores) + 2));
 
-    // Compute Pareto Frontier (cheapest price for a given or higher score)
     const sortedByPrice = [...enriched].sort((a, b) => a.blendedPrice - b.blendedPrice);
     const frontierSlugs = new Set<string>();
     let bestScoreSoFar = -Infinity;
@@ -137,7 +131,6 @@ export function ModelChartsSuite({
       };
     });
 
-    // Iterative vertical/horizontal repulsion to prevent label overlap
     const placed: PositionedPoint[] = [];
     const ordered = [...rawPoints].sort((a, b) =>
       a.isCurrent ? -1 : b.isCurrent ? 1 : b.score - a.score
@@ -189,7 +182,6 @@ export function ModelChartsSuite({
           if (xOverlap > 0 && yDist < 17) {
             penalty += (17 - yDist) * 25 + xOverlap * 2;
           }
-          // Avoid overlapping another dot
           const dotDist = Math.hypot(lx - other.px, ly - other.py);
           if (dotDist < 18) penalty += 120;
         }
@@ -237,9 +229,6 @@ export function ModelChartsSuite({
     };
   }, [allModels, currentModel]);
 
-  // ---------------------------------------------------------------------------
-  // 2. WORKLOAD TOKEN RATIO SENSITIVITY (30-DAY COST ACROSS REAL WORKLOADS)
-  // ---------------------------------------------------------------------------
   const workloadLayout = useMemo(() => {
     const scenarios = [
       { key: 'rag', label: 'RAG / Doc QA (20:1)', inTokens: 10000, outTokens: 500 },
@@ -247,7 +236,7 @@ export function ModelChartsSuite({
       { key: 'agent', label: 'Balanced Agent (1:1)', inTokens: 2500, outTokens: 2500 },
       { key: 'code', label: 'Code / Reasoning (1:3)', inTokens: 1500, outTokens: 4500 },
     ];
-    const callsPerMonth = 30000; // 1,000 calls/day
+    const callsPerMonth = 30000;
     const seriesModels = [currentModel, ...topRivals.slice(0, 2)];
 
     const series = seriesModels.map((m, idx) => {
@@ -290,9 +279,6 @@ export function ModelChartsSuite({
     };
   }, [currentModel, topRivals]);
 
-  // ---------------------------------------------------------------------------
-  // 3. REAL-WORLD 500-TOKEN END-TO-END LATENCY BREAKDOWN (TTFT + GENERATION)
-  // ---------------------------------------------------------------------------
   const latencyLayout = useMemo(() => {
     const models = [currentModel, ...topRivals].slice(0, 4);
     const items = models.map((m) => {
@@ -309,9 +295,6 @@ export function ModelChartsSuite({
     return { items, maxTotal };
   }, [currentModel, topRivals]);
 
-  // ---------------------------------------------------------------------------
-  // 4. LIVE TOKEN STREAM RACE ANIMATION (250-TOKEN PAYLOAD)
-  // ---------------------------------------------------------------------------
   const raceTargetTokens = 240;
   const raceSampleCode = `// PromptBill Live Stream Benchmark (240 output tokens)
 export async function routeRequest(prompt: string) {
@@ -327,11 +310,12 @@ export async function routeRequest(prompt: string) {
 }`;
 
   const raceDurationCapMs = useMemo(() => {
-    const aTotal = calcTotalResponseSec(
-      currentModel.ttftMs,
-      currentModel.throughputTokSec,
-      raceTargetTokens
-    ) * 1000;
+    const aTotal =
+      calcTotalResponseSec(
+        currentModel.ttftMs,
+        currentModel.throughputTokSec,
+        raceTargetTokens
+      ) * 1000;
     const bTotal = primaryRival
       ? calcTotalResponseSec(
           primaryRival.ttftMs,
@@ -339,7 +323,6 @@ export async function routeRequest(prompt: string) {
           raceTargetTokens
         ) * 1000
       : aTotal;
-    // Compress wall-clock playback so long-TTFT models finish within ~5.5s max
     const rawMax = Math.max(aTotal, bTotal, 1500);
     return Math.min(rawMax, 14000);
   }, [currentModel, primaryRival]);
@@ -367,7 +350,6 @@ export async function routeRequest(prompt: string) {
     if (!raceRunning) return;
     let rafId = 0;
     let last = performance.now();
-    // Playback speed multiplier if total latency > 5.5s so readers don't wait 13s
     const speedFactor = raceDurationCapMs > 5500 ? raceDurationCapMs / 5500 : 1;
 
     const tick = (now: number) => {
@@ -437,9 +419,6 @@ export async function routeRequest(prompt: string) {
 
   return (
     <div className="space-y-8">
-      {/* ===================================================================== */}
-      {/* CHART 1: COLLISION-FREE PARETO EFFICIENCY FRONTIER                    */}
-      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -494,7 +473,6 @@ export async function routeRequest(prompt: string) {
           </div>
         </div>
 
-        {/* Live Inspector Strip */}
         {activePoint ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs">
             <div className="flex items-center gap-2">
@@ -538,7 +516,6 @@ export async function routeRequest(prompt: string) {
           </div>
         ) : null}
 
-        {/* Vector Scatter Plot */}
         <div className="mt-4 overflow-x-auto">
           <svg
             ref={frontierSvgRef}
@@ -555,7 +532,6 @@ export async function routeRequest(prompt: string) {
               </linearGradient>
             </defs>
 
-            {/* Sweet Spot Quadrant Shading (Top-Left = High IQ, Low Price) */}
             <rect
               x={frontierLayout.pad.left}
               y={frontierLayout.pad.top}
@@ -574,7 +550,6 @@ export async function routeRequest(prompt: string) {
               VALUE SWEET SPOT (HIGH SCORE · LOW COST)
             </text>
 
-            {/* Gridlines */}
             {frontierLayout.yTicks.map((t, idx) => (
               <g key={`y-${idx}`}>
                 <line
@@ -621,7 +596,6 @@ export async function routeRequest(prompt: string) {
               </g>
             ))}
 
-            {/* Axis Titles */}
             <text
               x={frontierLayout.pad.left + frontierLayout.plotW / 2}
               y={frontierLayout.height - 10}
@@ -633,7 +607,6 @@ export async function routeRequest(prompt: string) {
               Blended Price ($ / 1M Tokens, 3:1 Input:Output) — Lower is Cheaper →
             </text>
 
-            {/* Pareto Frontier Polyline */}
             {frontierLayout.frontierPoints.length > 1 ? (
               <polyline
                 fill="none"
@@ -646,7 +619,6 @@ export async function routeRequest(prompt: string) {
               />
             ) : null}
 
-            {/* Model Dots & Non-Colliding Labels */}
             {frontierLayout.points.map((pt) => {
               const isHovered = hoveredSlug === pt.slug;
               return (
@@ -710,9 +682,6 @@ export async function routeRequest(prompt: string) {
         </figcaption>
       </figure>
 
-      {/* ===================================================================== */}
-      {/* CHART 2: LIVE TOKEN STREAM RACE (ANIMATED & SHAREABLE)                */}
-      {/* ===================================================================== */}
       {primaryRival && primaryRival.slug !== currentModel.slug ? (
         <section
           ref={raceContainerRef}
@@ -800,7 +769,6 @@ export async function routeRequest(prompt: string) {
                     </span>
                   </div>
 
-                  {/* Progress Bar */}
                   <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
                       style={{ width: `${pct}%` }}
@@ -810,7 +778,6 @@ export async function routeRequest(prompt: string) {
                     />
                   </div>
 
-                  {/* Simulated Token Stream Terminal */}
                   <pre className="mt-3 h-28 overflow-hidden rounded-lg bg-slate-950 p-3 font-mono text-[10.5px] leading-relaxed text-slate-200">
                     <code>
                       {stats.tokens === 0
@@ -819,7 +786,6 @@ export async function routeRequest(prompt: string) {
                     </code>
                   </pre>
 
-                  {/* Live Counters */}
                   <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 font-mono text-xs tabular-nums">
                     <span className="text-slate-600">
                       Elapsed: <strong className="text-slate-950">{stats.elapsedSec.toFixed(2)}s</strong>
@@ -838,9 +804,6 @@ export async function routeRequest(prompt: string) {
         </section>
       ) : null}
 
-      {/* ===================================================================== */}
-      {/* CHART 3: WORKLOAD RATIO COST SENSITIVITY (RAG VS CHAT VS CODE)        */}
-      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -880,7 +843,6 @@ export async function routeRequest(prompt: string) {
           </button>
         </div>
 
-        {/* Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">
           {workloadLayout.series.map((s) => (
             <div key={s.model.slug} className="flex items-center gap-2">
@@ -1005,7 +967,6 @@ export async function routeRequest(prompt: string) {
           </svg>
         </div>
 
-        {/* Plain-text GEO/SEO Summary Table */}
         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200/80">
@@ -1036,9 +997,6 @@ export async function routeRequest(prompt: string) {
         </div>
       </figure>
 
-      {/* ===================================================================== */}
-      {/* CHART 4: END-TO-END 500-TOKEN LATENCY BREAKDOWN (TTFT + STREAM)       */}
-      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -1121,7 +1079,6 @@ export async function routeRequest(prompt: string) {
                     {item.model.ttftMs}ms TTFT · ~{Math.round(item.model.throughputTokSec)} tok/s
                   </text>
 
-                  {/* Track */}
                   <rect
                     x={barLeft}
                     y={y + 4}
@@ -1131,7 +1088,6 @@ export async function routeRequest(prompt: string) {
                     fill="#f1f5f9"
                   />
 
-                  {/* TTFT Segment */}
                   <rect
                     x={barLeft}
                     y={y + 4}
@@ -1141,7 +1097,6 @@ export async function routeRequest(prompt: string) {
                     fill="#f59e0b"
                   />
 
-                  {/* Stream Generation Segment */}
                   <rect
                     x={barLeft + Math.max(4, ttftW)}
                     y={y + 4}
@@ -1165,7 +1120,6 @@ export async function routeRequest(prompt: string) {
               );
             })}
 
-            {/* Legend Row */}
             <g transform={`translate(220, ${28 + latencyLayout.items.length * 56})`}>
               <rect x={0} y={0} width={12} height={12} rx={3} fill="#f59e0b" />
               <text x={18} y={10} fill="#475569" fontSize="11" fontWeight="600">

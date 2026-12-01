@@ -57,7 +57,6 @@ export async function exportSocialChartPng({
 
   ctx.scale(dpr, dpr);
 
-  // Clean editorial background
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, '#fffbf5');
   bgGrad.addColorStop(0.55, '#ffffff');
@@ -65,12 +64,10 @@ export async function exportSocialChartPng({
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle outer frame
   ctx.strokeStyle = '#fed7aa';
   ctx.lineWidth = 2;
   ctx.strokeRect(18, 18, width - 36, height - 36);
 
-  // Brand pill top-left
   ctx.fillStyle = '#0f172a';
   ctx.beginPath();
   ctx.roundRect(46, 40, 142, 30, 15);
@@ -80,7 +77,6 @@ export async function exportSocialChartPng({
   ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText('PROMPTBILL.ONLINE', 62, 59);
 
-  // Metric highlight badge top-right
   ctx.fillStyle = '#fff7ed';
   ctx.strokeStyle = '#fdba74';
   ctx.lineWidth = 1.5;
@@ -96,7 +92,6 @@ export async function exportSocialChartPng({
   ctx.fillText(metricBadge, width - 62, 59);
   ctx.textAlign = 'left';
 
-  // Card Title & Subtitle
   ctx.fillStyle = '#0f172a';
   ctx.font = '800 28px ui-sans-serif, system-ui, -apple-system, sans-serif';
   ctx.fillText(title, 46, 108);
@@ -105,7 +100,6 @@ export async function exportSocialChartPng({
   ctx.font = '500 15px ui-sans-serif, system-ui, -apple-system, sans-serif';
   ctx.fillText(subtitle, 46, 134);
 
-  // Serialize SVG
   const clone = svgElement.cloneNode(true) as SVGSVGElement;
   inlineSvgStyles(svgElement, clone);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -127,7 +121,6 @@ export async function exportSocialChartPng({
       image.src = url;
     });
 
-    // Inner chart container
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 1.5;
@@ -146,7 +139,6 @@ export async function exportSocialChartPng({
 
     ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
-    // Footer bar
     ctx.fillStyle = '#64748b';
     ctx.font = '600 13px ui-sans-serif, system-ui, -apple-system, sans-serif';
     ctx.fillText(footerNote, 46, height - 32);
