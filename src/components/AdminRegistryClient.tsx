@@ -332,7 +332,7 @@ function extractModelKeyAndSlug(
   const parenMatch = trimmed.match(/\(([^)]+)\)\s*$/);
   if (parenMatch && parenMatch[1]) {
     return {
-      keyRaw: trimmed.replace(/\([^)]+\)\s*$/, '').trim() || parenMatch[1].trim(),
+      keyRaw: trimmed.replace(/\(([^)]+)\)\s*$/, '').trim() || parenMatch[1].trim(),
       slugGuess: slugify(parenMatch[1]),
     };
   }
@@ -611,8 +611,15 @@ export function AdminRegistryClient({
     featured: true,
   });
   const [activeTab, setActiveTab] = useState<
-    'all' | 'new_model' | 'price_update' | 'benchmark_update' | 'catalog' | 'bulk_import' | 'manual_add'
-   | 'news'>('all');
+    | 'all'
+    | 'new_model'
+    | 'price_update'
+    | 'benchmark_update'
+    | 'catalog'
+    | 'bulk_import'
+    | 'manual_add'
+    | 'news'
+  >('all');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
@@ -692,13 +699,15 @@ export function AdminRegistryClient({
       const raw = window.localStorage.getItem(ADMIN_DRAFT_STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw);
-        if (Array.isArray(saved.models) && saved.models.length > 0) setModels(saved.models);
-        if (Array.isArray(saved.pendingItems)) setPendingItems(saved.pendingItems);
-        if (saved.overrides && typeof saved.overrides === 'object') setOverrides(saved.overrides);
-        if (typeof saved.dismissedCount === 'number') setDismissedCount(saved.dismissedCount);
-        if (Array.isArray(saved.newsItems)) setNewsItems(saved.newsItems);
-        if (typeof saved.hasUnpublishedChanges === 'boolean') {
-          setHasUnpublishedChanges(saved.hasUnpublishedChanges);
+        if (saved.hasUnpublishedChanges === true) {
+          if (Array.isArray(saved.models) && saved.models.length > 0) setModels(saved.models);
+          if (Array.isArray(saved.pendingItems)) setPendingItems(saved.pendingItems);
+          if (saved.overrides && typeof saved.overrides === 'object') setOverrides(saved.overrides);
+          if (typeof saved.dismissedCount === 'number') setDismissedCount(saved.dismissedCount);
+          if (Array.isArray(saved.newsItems)) setNewsItems(saved.newsItems);
+          setHasUnpublishedChanges(true);
+        } else {
+          window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         }
       }
     } catch {
@@ -1849,6 +1858,11 @@ export function AdminRegistryClient({
       if (res.ok && data.ok) {
         setHasUnpublishedChanges(false);
         setDismissedCount(0);
+        try {
+          window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
+        } catch {
+          // Ignore storage clear errors
+        }
         setPublishBanner({ type: 'success', text: data.message });
       } else {
         setPublishBanner({
@@ -1884,6 +1898,7 @@ export function AdminRegistryClient({
         activeTab !== 'catalog' &&
         activeTab !== 'bulk_import' &&
         activeTab !== 'manual_add' &&
+        activeTab !== 'news' &&
         item.type !== activeTab
       ) {
         return false;
@@ -1967,54 +1982,6 @@ export function AdminRegistryClient({
         </form>
       </div>
     );
-  }
-
-  function draftNewsFromPendingItem(item: PendingQueueItem) {
-    const cur = item.currentValues || {};
-    const prop = item.proposedValues || {};
-    const resolvedSlug = String(
-      item.draftModel?.slug || item.modelSlug || slugify(item.modelName || item.modelId)
-    );
-    const category: AdminNewsArticleInput['category'] =
-      item.type === 'new_model'
-        ? 'New Model'
-        : item.type === 'benchmark_update'
-        ? 'Benchmark Shift'
-        : 'Endpoint Update';
-
-    const rawOldIn = cur.routerInputPer1M ?? cur.inputPer1M;
-    const rawNewIn = prop.routerInputPer1M ?? prop.inputPer1M;
-    const rawOldOut = cur.routerOutputPer1M ?? cur.outputPer1M;
-    const rawNewOut = prop.routerOutputPer1M ?? prop.outputPer1M;
-
-    setNewsForm({
-      title: `${item.modelName} ${item.type === 'new_model' ? 'API Launch' : 'Rate & Endpoint Update'}`,
-      slug: `${resolvedSlug}-update-${new Date().toISOString().slice(0, 10)}`,
-      category,
-      summary:
-        item.summary ||
-        `Tracked ${item.type.replace('_', ' ')} for ${item.modelName} (${item.provider}) on PromptBill.`,
-      relatedModelSlugs: resolvedSlug,
-      modelName: item.modelName,
-      provider: item.provider,
-      endpointHost: 'OpenRouter',
-      oldInput: rawOldIn != null ? String(rawOldIn) : '',
-      newInput: rawNewIn != null ? String(rawNewIn) : '',
-      oldOutput: rawOldOut != null ? String(rawOldOut) : '',
-      newOutput: rawNewOut != null ? String(rawNewOut) : '',
-      keyTakeawaysText: [
-        `${item.modelName} (${item.provider}) recorded a ${item.type.replace('_', ' ')} staged via PromptBill sync.`,
-        `Compare endpoint pricing and token calculator estimates directly on /models/${resolvedSlug}.`,
-      ].join('\n'),
-      sectionHeading: 'What Changed & Workload Impact',
-      sectionBody:
-        item.summary ||
-        `Review updated per-1M token rates, context window, and endpoint availability for ${item.modelName} on PromptBill.`,
-      sourceLabel: 'Source Reference',
-      sourceUrl: item.sourceUrl || 'https://openrouter.ai/api/v1/models',
-      featured: true,
-    });
-    setActiveTab('news');
   }
 
   function handleAddNewsArticle(e: React.FormEvent) {
@@ -2169,10 +2136,8 @@ export function AdminRegistryClient({
                   cur.routerOutputPer1M ??
                   cur.outputPer1M ??
                   null;
-                const scoreVal =
-                  draft.score ?? prop.score ?? cur.score ?? null;
-                const speedVal =
-                  draft.tokPerSec ?? prop.tokPerSec ?? cur.tokPerSec ?? null;
+                const scoreVal = draft.score ?? prop.score ?? cur.score ?? null;
+                const speedVal = draft.tokPerSec ?? prop.tokPerSec ?? cur.tokPerSec ?? null;
 
                 return {
                   ...draft,
@@ -2276,22 +2241,23 @@ export function AdminRegistryClient({
               {tab.label}
             </button>
           ))}
-            <button
-              type="button"
-              onClick={() => setActiveTab('news')}
-              className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold border ${
-                activeTab === 'news'
-                  ? 'bg-emerald-900 text-white border-emerald-900'
-                  : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-50'
-              }`}
-            >
-              News Posts ({newsItems.length})
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('news')}
+            className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold border ${
+              activeTab === 'news'
+                ? 'bg-emerald-900 text-white border-emerald-900'
+                : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-50'
+            }`}
+          >
+            News Posts ({newsItems.length})
+          </button>
         </div>
 
         {activeTab !== 'catalog' &&
         activeTab !== 'bulk_import' &&
         activeTab !== 'manual_add' &&
+        activeTab !== 'news' &&
         filteredPending.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -2312,7 +2278,7 @@ export function AdminRegistryClient({
         ) : null}
       </div>
 
-      {activeTab !== 'manual_add' && activeTab !== 'bulk_import' ? (
+      {activeTab !== 'manual_add' && activeTab !== 'bulk_import' && activeTab !== 'news' ? (
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 text-xs">
           <input
             type="search"
@@ -2723,257 +2689,7 @@ export function AdminRegistryClient({
             </button>
           </div>
         </form>
-      ) : activeTab !== 'catalog' ? (
-        filteredPending.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-            No pending items match the current tab/filters. GitHub Actions checks daily at 04:00 UTC (or you can run the workflow manually in GitHub Actions).
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredPending.map((item) => {
-              const edits = getItemEdits(item);
-              const cur = item.currentValues || {};
-              const prop = item.proposedValues || {};
-              return (
-                <div
-                  key={item.queueId}
-                  className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                            item.type === 'new_model'
-                              ? 'bg-indigo-100 text-indigo-900'
-                              : item.type === 'price_update'
-                              ? 'bg-amber-100 text-amber-900'
-                              : 'bg-emerald-100 text-emerald-900'
-                          }`}
-                        >
-                          {item.type.replace('_', ' ')}
-                        </span>
-                        <h3 className="text-base font-bold text-slate-900">{item.modelName}</h3>
-                        <span className="text-xs text-slate-500">({item.provider})</span>
-                        {item.sourceUrl ? (
-                          <a
-                            href={item.sourceUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-semibold text-emerald-800 underline"
-                          >
-                            Source ↗
-                          </a>
-                        ) : null}
-                      </div>
-                      <p className="text-xs text-slate-700">{item.summary}</p>
-                      {Object.keys(cur).length > 0 || Object.keys(prop).length > 0 ? (
-                        <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
-                          {item.type === 'price_update' ? (
-                            <>
-                              <span>
-                                Current Router: ${String(cur.routerInputPer1M ?? 'N/A')} / $
-                                {String(cur.routerOutputPer1M ?? 'N/A')}
-                              </span>
-                              <span className="text-amber-900 font-semibold">
-                                Proposed Router: ${String(prop.routerInputPer1M ?? 'N/A')} / $
-                                {String(prop.routerOutputPer1M ?? 'N/A')}
-                              </span>
-                            </>
-                          ) : null}
-                          {item.type === 'benchmark_update' ? (
-                            <>
-                              <span>
-                                Current: Score {String(cur.score ?? 'N/A')}, Speed{' '}
-                                {String(cur.tokPerSec ?? 'N/A')} tok/s
-                              </span>
-                              <span className="text-emerald-900 font-semibold">
-                                Proposed: Score {String(prop.score ?? 'N/A')}, Speed{' '}
-                                {String(prop.tokPerSec ?? 'N/A')} tok/s
-                              </span>
-                            </>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => approveItem(item)}
-                        className="min-h-[38px] rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => rejectItem(item)}
-                        className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                      >
-                        Dismiss
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100 text-xs">
-                    {item.type === 'new_model' ? (
-                      <>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Official In / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="Optional"
-                            value={edits.officialInput}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { officialInput: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Official Out / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="Optional"
-                            value={edits.officialOutput}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { officialOutput: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                      </>
-                    ) : null}
-
-                    {item.type !== 'benchmark_update' ? (
-                      <>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Router In / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            value={edits.routerInput}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { routerInput: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Router Out / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            value={edits.routerOutput}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { routerOutput: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Cached Read / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="Optional"
-                            value={edits.cachedInput}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { cachedInput: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Cache Write / 1M</span>
-                          <input
-                            type="number"
-                            step="any"
-                            placeholder="Optional"
-                            value={edits.cacheWrite}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { cacheWrite: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span className="text-slate-600 font-medium block">Batch Discount (%)</span>
-                          <input
-                            type="number"
-                            step="1"
-                            placeholder="e.g. 50"
-                            value={edits.batchDiscount}
-                            onChange={(e) =>
-                              updateItemEdit(item.queueId, { batchDiscount: e.target.value }, item)
-                            }
-                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                          />
-                        </label>
-                      </>
-                    ) : null}
-
-                    {item.type === 'new_model' ? (
-                      <label className="space-y-1">
-                        <span className="text-slate-600 font-medium block">Context Window</span>
-                        <input
-                          type="text"
-                          placeholder="e.g. 128K"
-                          value={edits.contextWindow}
-                          onChange={(e) =>
-                            updateItemEdit(item.queueId, { contextWindow: e.target.value }, item)
-                          }
-                          className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                        />
-                      </label>
-                    ) : null}
-
-                    <label className="space-y-1">
-                      <span className="text-slate-600 font-medium block">Benchmark Score</span>
-                      <input
-                        type="number"
-                        step="0.1"
-                        placeholder="e.g. 88.5"
-                        value={edits.score}
-                        onChange={(e) => updateItemEdit(item.queueId, { score: e.target.value }, item)}
-                        className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                      />
-                    </label>
-
-                    <label className="space-y-1">
-                      <span className="text-slate-600 font-medium block">Speed (tok/s)</span>
-                      <input
-                        type="number"
-                        step="1"
-                        placeholder="e.g. 140"
-                        value={edits.tokPerSec}
-                        onChange={(e) =>
-                          updateItemEdit(item.queueId, { tokPerSec: e.target.value }, item)
-                        }
-                        className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
-                      />
-                    </label>
-
-                    <label className="flex items-center gap-2 pt-5 font-medium text-slate-800 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={edits.markVerified}
-                        onChange={(e) =>
-                          updateItemEdit(item.queueId, { markVerified: e.target.checked }, item)
-                        }
-                        className="h-4 w-4 rounded border-slate-300"
-                      />
-                      <span>Mark Verified</span>
-                    </label>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )
-      ) : (
+      ) : activeTab === 'catalog' ? (
         <div className="space-y-4">
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left border-collapse text-xs">
@@ -3354,7 +3070,257 @@ export function AdminRegistryClient({
             </table>
           </div>
         </div>
-      )}
+      ) : activeTab !== 'news' ? (
+        filteredPending.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+            No pending items match the current tab/filters. GitHub Actions checks daily at 04:00 UTC (or you can run the workflow manually in GitHub Actions).
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredPending.map((item) => {
+              const edits = getItemEdits(item);
+              const cur = item.currentValues || {};
+              const prop = item.proposedValues || {};
+              return (
+                <div
+                  key={item.queueId}
+                  className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                            item.type === 'new_model'
+                              ? 'bg-indigo-100 text-indigo-900'
+                              : item.type === 'price_update'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-emerald-100 text-emerald-900'
+                          }`}
+                        >
+                          {item.type.replace('_', ' ')}
+                        </span>
+                        <h3 className="text-base font-bold text-slate-900">{item.modelName}</h3>
+                        <span className="text-xs text-slate-500">({item.provider})</span>
+                        {item.sourceUrl ? (
+                          <a
+                            href={item.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-semibold text-emerald-800 underline"
+                          >
+                            Source ↗
+                          </a>
+                        ) : null}
+                      </div>
+                      <p className="text-xs text-slate-700">{item.summary}</p>
+                      {Object.keys(cur).length > 0 || Object.keys(prop).length > 0 ? (
+                        <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
+                          {item.type === 'price_update' ? (
+                            <>
+                              <span>
+                                Current Router: ${String(cur.routerInputPer1M ?? 'N/A')} / $
+                                {String(cur.routerOutputPer1M ?? 'N/A')}
+                              </span>
+                              <span className="text-amber-900 font-semibold">
+                                Proposed Router: ${String(prop.routerInputPer1M ?? 'N/A')} / $
+                                {String(prop.routerOutputPer1M ?? 'N/A')}
+                              </span>
+                            </>
+                          ) : null}
+                          {item.type === 'benchmark_update' ? (
+                            <>
+                              <span>
+                                Current: Score {String(cur.score ?? 'N/A')}, Speed{' '}
+                                {String(cur.tokPerSec ?? 'N/A')} tok/s
+                              </span>
+                              <span className="text-emerald-900 font-semibold">
+                                Proposed: Score {String(prop.score ?? 'N/A')}, Speed{' '}
+                                {String(prop.tokPerSec ?? 'N/A')} tok/s
+                              </span>
+                            </>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => approveItem(item)}
+                        className="min-h-[38px] rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => rejectItem(item)}
+                        className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100 text-xs">
+                    {item.type === 'new_model' ? (
+                      <>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Official In / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            placeholder="Optional"
+                            value={edits.officialInput}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { officialInput: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Official Out / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            placeholder="Optional"
+                            value={edits.officialOutput}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { officialOutput: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                      </>
+                    ) : null}
+
+                    {item.type !== 'benchmark_update' ? (
+                      <>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Router In / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            value={edits.routerInput}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { routerInput: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Router Out / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            value={edits.routerOutput}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { routerOutput: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Cached Read / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            placeholder="Optional"
+                            value={edits.cachedInput}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { cachedInput: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Cache Write / 1M</span>
+                          <input
+                            type="number"
+                            step="any"
+                            placeholder="Optional"
+                            value={edits.cacheWrite}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { cacheWrite: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-slate-600 font-medium block">Batch Discount (%)</span>
+                          <input
+                            type="number"
+                            step="1"
+                            placeholder="e.g. 50"
+                            value={edits.batchDiscount}
+                            onChange={(e) =>
+                              updateItemEdit(item.queueId, { batchDiscount: e.target.value }, item)
+                            }
+                            className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                          />
+                        </label>
+                      </>
+                    ) : null}
+
+                    {item.type === 'new_model' ? (
+                      <label className="space-y-1">
+                        <span className="text-slate-600 font-medium block">Context Window</span>
+                        <input
+                          type="text"
+                          placeholder="e.g. 128K"
+                          value={edits.contextWindow}
+                          onChange={(e) =>
+                            updateItemEdit(item.queueId, { contextWindow: e.target.value }, item)
+                          }
+                          className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                        />
+                      </label>
+                    ) : null}
+
+                    <label className="space-y-1">
+                      <span className="text-slate-600 font-medium block">Benchmark Score</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        placeholder="e.g. 88.5"
+                        value={edits.score}
+                        onChange={(e) => updateItemEdit(item.queueId, { score: e.target.value }, item)}
+                        className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                      />
+                    </label>
+
+                    <label className="space-y-1">
+                      <span className="text-slate-600 font-medium block">Speed (tok/s)</span>
+                      <input
+                        type="number"
+                        step="1"
+                        placeholder="e.g. 140"
+                        value={edits.tokPerSec}
+                        onChange={(e) =>
+                          updateItemEdit(item.queueId, { tokPerSec: e.target.value }, item)
+                        }
+                        className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1 font-mono"
+                      />
+                    </label>
+
+                    <label className="flex items-center gap-2 pt-5 font-medium text-slate-800 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={edits.markVerified}
+                        onChange={(e) =>
+                          updateItemEdit(item.queueId, { markVerified: e.target.checked }, item)
+                        }
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                      <span>Mark Verified</span>
+                    </label>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : null}
 
       {statusLog.length > 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5 text-xs text-slate-700">
@@ -3366,6 +3332,7 @@ export function AdminRegistryClient({
           </ul>
         </div>
       ) : null}
+
       {activeTab === 'news' ? (
         <div className="space-y-6">
           <form
@@ -3377,8 +3344,7 @@ export function AdminRegistryClient({
                 Create or Stage /news Article (src/data/news.json)
               </h3>
               <p className="text-slate-600 mt-0.5">
-                Draft a pricing or model update here—or click <strong>Draft News</strong> on any
-                pending queue item—then publish changes to GitHub.
+                Draft a pricing or model update here, then publish changes to GitHub.
               </p>
             </div>
 
@@ -3629,7 +3595,6 @@ export function AdminRegistryClient({
           </div>
         </div>
       ) : null}
-
     </div>
   );
 }

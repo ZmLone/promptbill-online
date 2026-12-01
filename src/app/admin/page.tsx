@@ -19,10 +19,19 @@ export const metadata: Metadata = {
 
 export default function AdminRegistryPage() {
   const initialModels = Array.isArray(modelsJson) ? modelsJson : [];
-  const initialPending: PendingQueuePayload =
-    pendingJson && Array.isArray((pendingJson as PendingQueuePayload).items)
-      ? (pendingJson as PendingQueuePayload)
-      : { updatedAt: null, items: [] };
+  const rawPending = pendingJson as unknown as
+    | PendingQueuePayload
+    | PendingQueuePayload['items']
+    | null;
+
+  const initialPending: PendingQueuePayload = Array.isArray(rawPending)
+    ? { updatedAt: null, items: rawPending }
+    : rawPending && Array.isArray(rawPending.items)
+    ? {
+        updatedAt: typeof rawPending.updatedAt === 'string' ? rawPending.updatedAt : null,
+        items: rawPending.items,
+      }
+    : { updatedAt: null, items: [] };
 
   return (
     <SiteShell
