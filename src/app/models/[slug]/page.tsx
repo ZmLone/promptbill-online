@@ -123,7 +123,6 @@ export default async function ModelDetailPage({
       typeof b.value === 'number' && Number.isFinite(b.value)
   );
 
-  // Sibling models from same provider — placed below the main article in a clean grid
   const siblingModels = getModelsByProvider(model.providerSlug)
     .filter((m) => m.slug !== model.slug)
     .slice(0, 6);
@@ -289,8 +288,8 @@ export default async function ModelDetailPage({
 
       <ModelDetailNavRail sections={navSections} />
 
-      {/* Full-bleed Artificial Analysis-style layout with generous left gutter so the dial never overlaps text */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-56 xl:pl-64 lg:pr-10 pb-16">
+      {/* Full-bleed layout with clean left clearance for the centered left half-dial */}
+      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-72 xl:pl-80 lg:pr-10 pb-16">
         <article className="min-w-0 divide-y divide-slate-200/90">
           {/* SECTION 1: OVERVIEW */}
           <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
@@ -354,7 +353,7 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            {/* Artificial Analysis-style Square Indicator Heading */}
+            {/* Square Indicator Heading */}
             <div className="flex items-center gap-3 pt-1">
               <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-[2px] bg-slate-950" />
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
@@ -464,7 +463,7 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            {/* Dynamic Sub-Benchmarks Bar — Automatically Hidden When Empty / N/A */}
+            {/* Dynamic Sub-Benchmarks Bar */}
             {populatedSubBenchmarks.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
@@ -674,7 +673,7 @@ export default async function ModelDetailPage({
           <section id="cost-simulator" className="scroll-mt-24 py-9 space-y-8">
             <ModelDetailCalculator model={model} />
 
-            {/* Real-World Monthly Volume Pricing Table (1K, 10K, 100K Requests) */}
+            {/* Real-World Monthly Volume Pricing Table */}
             <div className="space-y-3">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -779,7 +778,7 @@ export default async function ModelDetailPage({
             </div>
           </section>
 
-          {/* SECTION 7: MORE MODELS FROM [PROVIDER] (Placed Below Main Content) */}
+          {/* SECTION 7: MORE MODELS FROM [PROVIDER] */}
           {siblingModels.length > 0 && (
             <section className="pt-9 space-y-4">
               <div className="flex items-center justify-between gap-3">
