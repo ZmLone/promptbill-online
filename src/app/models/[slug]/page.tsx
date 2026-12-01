@@ -8,6 +8,7 @@ import { ModelDetailCalculator } from '../../../components/ModelDetailCalculator
 import { ModelDetailNavRail } from '../../../components/ModelDetailNavRail';
 import { ModelComparisonCharts } from '../../../components/ModelComparisonCharts';
 import { ModelChartsSuite, type BenchmarkModelPoint } from '@/components/models/ModelChartsSuite';
+import { ModelLogo } from '../../../components/ModelLogo';
 import { REGISTRY_SNAPSHOT, computeDerivedMetrics } from '../../../lib/modelRegistry';
 import { formatCurrency } from '../../../lib/pricingEngine';
 import { getLatencyTier } from '../../../lib/endpointPricing';
@@ -343,14 +344,23 @@ export default async function ModelDetailPage({
       <ModelDetailNavRail sections={navSections} />
 
       <div className="w-full max-w-[1840px] mx-auto px-3.5 sm:px-6 lg:pl-52 xl:pl-56 lg:pr-6 xl:pr-8 pb-20 overflow-x-clip">
-        <header className="border-b border-slate-200/90 pb-4 sm:pb-6 mb-5 sm:mb-7 space-y-1.5">
-          <div className="font-mono text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 break-all sm:break-normal">
-            promptbill.online/models/{model.slug} · {model.provider}
-            {model.licenseLabel ? ` · ${model.licenseLabel}` : ''}
+        <header className="border-b border-slate-200/90 pb-4 sm:pb-6 mb-5 sm:mb-7 flex items-start sm:items-center gap-3.5 sm:gap-4">
+          <ModelLogo
+            name={model.name}
+            provider={model.provider}
+            slug={model.slug}
+            size="xl"
+            className="mt-0.5 sm:mt-0"
+          />
+          <div className="min-w-0 space-y-1.5">
+            <div className="font-mono text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 break-all sm:break-normal">
+              promptbill.online/models/{model.slug} · {model.provider}
+              {model.licenseLabel ? ` · ${model.licenseLabel}` : ''}
+            </div>
+            <h1 className="text-xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-slate-950 leading-snug">
+              {model.name} Pricing, Speed &amp; Benchmarks ({period})
+            </h1>
           </div>
-          <h1 className="text-xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-slate-950 leading-snug">
-            {model.name} Pricing, Speed &amp; Benchmarks ({period})
-          </h1>
         </header>
 
         {/* Mobile Quick-Jump Sticky Section Pill Bar (hidden on lg+ where ModelDetailNavRail sits) */}
@@ -441,7 +451,7 @@ export default async function ModelDetailPage({
             </div>
 
             <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
-              <span aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-[2px] bg-slate-950" />
+              <ModelLogo name={model.name} provider={model.provider} slug={model.slug} size="md" />
               <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-950">
                 {model.name} Overview
               </h2>
@@ -557,7 +567,6 @@ export default async function ModelDetailPage({
                   </h3>
                   <span className="text-[11px] text-slate-500">0–100 normalized scale</span>
                 </div>
-                {/* 2 columns on mobile, up to 4 on sm+ so bars never squish on narrow phones */}
                 <div
                   className={`grid gap-3 ${
                     fallbackBenchmarks.length === 1
@@ -724,7 +733,7 @@ export default async function ModelDetailPage({
                 })}
               </div>
 
-              {/* Desktop Table (md+) — untouched */}
+              {/* Desktop Table (md+) */}
               <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <caption className="sr-only">
@@ -908,7 +917,7 @@ export default async function ModelDetailPage({
                 ))}
               </div>
 
-              {/* Desktop Table (md+) — untouched */}
+              {/* Desktop Table (md+) */}
               <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
@@ -1003,7 +1012,7 @@ export default async function ModelDetailPage({
             <section className="pt-7 sm:pt-9 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
+                  <ModelLogo name={model.provider} provider={model.provider} slug={model.providerSlug} size="sm" />
                   <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950">
                     More Models from {model.provider}
                   </h2>
@@ -1021,16 +1030,20 @@ export default async function ModelDetailPage({
                   <Link
                     key={sib.slug}
                     href={`/models/${sib.slug}`}
+                    data-no-auto-logo="1"
                     className="group py-3.5 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 min-h-[52px] flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
                   >
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900 group-hover:text-emerald-800 truncate">
-                        {sib.name}
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                        {sib.inputPer1M !== null && sib.outputPer1M !== null
-                          ? `${formatCurrency(sib.inputPer1M)} / ${formatCurrency(sib.outputPer1M)} per 1M`
-                          : sib.contextWindow ?? model.provider}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <ModelLogo name={sib.name} provider={sib.provider} slug={sib.slug} size="md" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900 group-hover:text-emerald-800 truncate">
+                          {sib.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                          {sib.inputPer1M !== null && sib.outputPer1M !== null
+                            ? `${formatCurrency(sib.inputPer1M)} / ${formatCurrency(sib.outputPer1M)} per 1M`
+                            : sib.contextWindow ?? model.provider}
+                        </div>
                       </div>
                     </div>
                     <span className="shrink-0 font-mono text-xs font-extrabold text-slate-900">
