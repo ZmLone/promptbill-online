@@ -342,21 +342,47 @@ export default async function ModelDetailPage({
 
       <ModelDetailNavRail sections={navSections} />
 
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:pl-52 xl:pl-56 lg:pr-6 xl:pr-8 pb-16">
-        <header className="border-b border-slate-200/90 pb-6 mb-7 space-y-1.5">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="w-full max-w-[1840px] mx-auto px-3.5 sm:px-6 lg:pl-52 xl:pl-56 lg:pr-6 xl:pr-8 pb-20 overflow-x-clip">
+        <header className="border-b border-slate-200/90 pb-4 sm:pb-6 mb-5 sm:mb-7 space-y-1.5">
+          <div className="font-mono text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 break-all sm:break-normal">
             promptbill.online/models/{model.slug} · {model.provider}
             {model.licenseLabel ? ` · ${model.licenseLabel}` : ''}
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-slate-950">
+          <h1 className="text-xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-slate-950 leading-snug">
             {model.name} Pricing, Speed &amp; Benchmarks ({period})
           </h1>
         </header>
 
+        {/* Mobile Quick-Jump Sticky Section Pill Bar (hidden on lg+ where ModelDetailNavRail sits) */}
+        <nav
+          aria-label="Page sections"
+          className="lg:hidden sticky top-14 z-20 -mx-3.5 sm:-mx-6 px-3.5 sm:px-6 py-2 mb-5 bg-[#fffbf5]/95 backdrop-blur-md border-b border-slate-200/80 overflow-x-auto no-scrollbar"
+        >
+          <div className="flex items-center gap-1.5 w-max">
+            {navSections.map((sec, idx) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 active:bg-slate-900 active:text-white whitespace-nowrap shadow-2xs"
+              >
+                <span className="font-mono text-[10px] text-slate-400">
+                  0{idx + 1}
+                </span>
+                <span>{sec.label}</span>
+                {sec.badge && (
+                  <span className="rounded-full bg-amber-100 px-1.5 py-0.2 text-[9px] font-bold text-amber-900">
+                    {sec.badge}
+                  </span>
+                )}
+              </a>
+            ))}
+          </div>
+        </nav>
+
         <article className="min-w-0 divide-y divide-slate-200/90">
-          <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
+          <section id="overview" className="scroll-mt-28 lg:scroll-mt-24 pb-7 sm:pb-9 space-y-5 sm:space-y-6">
             {legacyUpgrade && (
-              <div className="border-l-4 border-amber-500 bg-amber-50/80 px-4 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="border-l-4 border-amber-500 bg-amber-50/80 px-3.5 sm:px-4 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <span className="inline-block rounded bg-amber-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                     {legacyUpgrade.status}
@@ -367,7 +393,7 @@ export default async function ModelDetailPage({
                 </div>
                 <Link
                   href={`/models/${legacyUpgrade.successorSlug}`}
-                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
                 >
                   Switch to {legacyUpgrade.successorName} →
                 </Link>
@@ -376,19 +402,19 @@ export default async function ModelDetailPage({
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
-                <Link href="/" className="hover:text-slate-900">
+                <Link href="/" className="hover:text-slate-900 py-0.5">
                   Home
                 </Link>
                 <span>/</span>
-                <Link href="/models" className="hover:text-slate-900">
+                <Link href="/models" className="hover:text-slate-900 py-0.5">
                   Models
                 </Link>
                 <span>/</span>
-                <Link href={`/providers/${model.providerSlug}`} className="hover:text-slate-900 font-medium text-slate-700">
+                <Link href={`/providers/${model.providerSlug}`} className="hover:text-slate-900 font-medium text-slate-700 py-0.5">
                   {model.provider}
                 </Link>
                 <span>/</span>
-                <span className="text-slate-900 font-semibold">{model.name}</span>
+                <span className="text-slate-900 font-semibold py-0.5">{model.name}</span>
               </nav>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -414,9 +440,9 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-1">
-              <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-[2px] bg-slate-950" />
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+            <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
+              <span aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-[2px] bg-slate-950" />
+              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-950">
                 {model.name} Overview
               </h2>
             </div>
@@ -456,30 +482,31 @@ export default async function ModelDetailPage({
               .
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-              <div className="py-4 sm:px-5 first:pl-0">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            {/* Responsive 2x2 KPI grid on mobile, 4-col inline strip on sm+ */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200">
+              <div className="py-3.5 sm:py-4 pr-3 sm:px-5 sm:first:pl-0 border-b sm:border-b-0 border-r border-slate-200">
+                <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Composite Score
                 </div>
-                <div className="mt-1 font-mono text-2xl sm:text-3xl font-extrabold text-slate-950">
+                <div className="mt-1 font-mono text-xl sm:text-3xl font-extrabold text-slate-950">
                   {model.score !== null ? model.score.toFixed(1) : '—'}
                 </div>
-                <div className="mt-1 text-xs text-slate-600">
+                <div className="mt-1 text-[11px] sm:text-xs text-slate-600">
                   {model.benchmarkProvenance.status}
                   {derived.valueRatio !== null ? ` · ${derived.valueRatio} Score/$` : ''}
                 </div>
               </div>
 
-              <div className="py-4 px-4 sm:px-5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="py-3.5 sm:py-4 pl-3 sm:px-5 border-b sm:border-b-0 sm:border-r border-slate-200">
+                <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   API Price (In / Out)
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
+                <div className="mt-1 font-mono text-base sm:text-2xl font-extrabold text-slate-950 break-words">
                   {model.inputPer1M !== null && model.outputPer1M !== null
                     ? `${formatCurrency(model.inputPer1M)} / ${formatCurrency(model.outputPer1M)}`
                     : '—'}
                 </div>
-                <div className="mt-1 text-xs text-slate-600 font-mono">
+                <div className="mt-1 text-[11px] sm:text-xs text-slate-600 font-mono">
                   {model.cachedInputPer1M !== null
                     ? `Cached: ${formatCurrency(model.cachedInputPer1M)}/1M`
                     : derived.blendedPricePer1M !== null
@@ -488,28 +515,28 @@ export default async function ModelDetailPage({
                 </div>
               </div>
 
-              <div className="py-4 sm:px-5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="py-3.5 sm:py-4 pr-3 sm:px-5 border-r border-slate-200">
+                <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Throughput &amp; TTFT
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-teal-800">
+                <div className="mt-1 font-mono text-lg sm:text-2xl font-extrabold text-teal-800">
                   {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}
                 </div>
-                <div className="mt-1 text-xs text-slate-600 font-mono">
+                <div className="mt-1 text-[11px] sm:text-xs text-slate-600 font-mono">
                   {typeof officialEndpoint?.latencyMs === 'number'
                     ? `Official TTFT: <${officialEndpoint.latencyMs}ms`
                     : `Context: ${model.contextWindow ?? '—'}`}
                 </div>
               </div>
 
-              <div className="py-4 px-4 sm:px-5 last:pr-0">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="py-3.5 sm:py-4 pl-3 sm:px-5 sm:last:pr-0">
+                <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Context &amp; Limits
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
+                <div className="mt-1 font-mono text-lg sm:text-2xl font-extrabold text-slate-950">
                   {model.contextWindow ?? '—'}
                 </div>
-                <div className="mt-1 text-xs text-slate-600 font-mono truncate">
+                <div className="mt-1 text-[11px] sm:text-xs text-slate-600 font-mono truncate">
                   {model.maxOutputTokens ? `Max Out: ${model.maxOutputTokens}` : ''}
                   {model.maxOutputTokens && model.batchDiscount !== null ? ' · ' : ''}
                   {model.batchDiscount !== null
@@ -523,18 +550,22 @@ export default async function ModelDetailPage({
 
             {fallbackBenchmarks.length > 0 && (
               <div className="space-y-2.5 pt-1">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                     Capability Sub-Benchmarks ({fallbackBenchmarks.length} Evaluated{' '}
                     {fallbackBenchmarks.length === 1 ? 'Domain' : 'Domains'})
                   </h3>
                   <span className="text-[11px] text-slate-500">0–100 normalized scale</span>
                 </div>
+                {/* 2 columns on mobile, up to 4 on sm+ so bars never squish on narrow phones */}
                 <div
-                  className="grid gap-3"
-                  style={{
-                    gridTemplateColumns: `repeat(${Math.min(fallbackBenchmarks.length, 4)}, minmax(0, 1fr))`,
-                  }}
+                  className={`grid gap-3 ${
+                    fallbackBenchmarks.length === 1
+                      ? 'grid-cols-1 sm:max-w-sm'
+                      : fallbackBenchmarks.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-2 sm:grid-cols-4'
+                  }`}
                 >
                   {fallbackBenchmarks.map((b) => (
                     <div
@@ -542,11 +573,11 @@ export default async function ModelDetailPage({
                       className="border-l-2 border-slate-300 pl-3 py-1 space-y-1.5"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-700">
+                        <span className="text-xs font-semibold text-slate-700 truncate">
                           {b.label}{' '}
                           <span className="font-mono text-[10px] text-slate-400">({b.code})</span>
                         </span>
-                        <span className="font-mono text-sm font-extrabold text-slate-950">
+                        <span className="font-mono text-sm font-extrabold text-slate-950 shrink-0">
                           {b.value.toFixed(1)}
                         </span>
                       </div>
@@ -563,7 +594,7 @@ export default async function ModelDetailPage({
             )}
           </section>
 
-          <section id="frontier-chart" className="scroll-mt-24 py-9 space-y-8">
+          <section id="frontier-chart" className="scroll-mt-28 lg:scroll-mt-24 py-7 sm:py-9 space-y-6 sm:space-y-8">
             <ModelChartsSuite
               currentModel={suiteCurrentModel}
               peers={suitePeers}
@@ -576,7 +607,7 @@ export default async function ModelDetailPage({
             <section
               id="provider-endpoints"
               aria-labelledby="endpoints-table-heading"
-              className="scroll-mt-24 py-9 space-y-4"
+              className="scroll-mt-28 lg:scroll-mt-24 py-7 sm:py-9 space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
@@ -607,7 +638,94 @@ export default async function ModelDetailPage({
                 </div>
               </div>
 
-              <div className="overflow-x-auto border-y border-slate-200">
+              {/* Mobile Stacked Endpoint Cards (< md) */}
+              <div className="md:hidden divide-y divide-slate-200 border-y border-slate-200">
+                {model.hostingEndpoints.map((ep, i) => {
+                  const effectiveTps = ep.tokPerSec ?? model.tokPerSec;
+                  const latTier = getLatencyTier(ep.latencyMs);
+                  const isFastest =
+                    fastestEndpoint &&
+                    fastestEndpoint.host === ep.host &&
+                    typeof ep.tokPerSec === 'number';
+                  const isCheapest =
+                    cheapestEndpoint &&
+                    cheapestEndpoint.host === ep.host &&
+                    typeof ep.outputPer1M === 'number';
+
+                  return (
+                    <div key={`m-${ep.host}-${i}`} className="py-3.5 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm font-bold text-slate-950">{ep.host}</span>
+                            {isCheapest && (
+                              <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">
+                                Lowest Cost
+                              </span>
+                            )}
+                            {isFastest && (
+                              <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">
+                                Fastest
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">
+                            {ep.providerType ?? 'API Endpoint'}
+                            {ep.notes ? ` · ${ep.notes}` : ''}
+                          </div>
+                        </div>
+
+                        <span
+                          className={`shrink-0 rounded px-2 py-0.5 text-[10.5px] font-semibold ${
+                            ep.evidenceStatus === 'Verified'
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'bg-amber-50 text-amber-800'
+                          }`}
+                        >
+                          {ep.evidenceStatus ?? 'Estimated'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50/90 px-3 py-2 text-xs">
+                        <div>
+                          <div className="text-[10px] font-bold uppercase text-slate-400">
+                            In / Out
+                          </div>
+                          <div className="font-mono font-bold text-slate-900 mt-0.5">
+                            {ep.inputPer1M !== null && ep.outputPer1M !== null
+                              ? `${formatCurrency(ep.inputPer1M)}/${formatCurrency(ep.outputPer1M)}`
+                              : '—'}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] font-bold uppercase text-slate-400">
+                            TTFT
+                          </div>
+                          <div className="font-mono font-semibold text-slate-900 mt-0.5">
+                            {typeof ep.latencyMs === 'number' ? `<${ep.latencyMs}ms` : '—'}
+                          </div>
+                          {latTier && (
+                            <div className="text-[9.5px] text-slate-500 truncate">{latTier}</div>
+                          )}
+                        </div>
+
+                        <div>
+                          <div className="text-[10px] font-bold uppercase text-slate-400">
+                            Speed
+                          </div>
+                          <div className="font-mono font-semibold text-teal-800 mt-0.5">
+                            {typeof effectiveTps === 'number' ? `~${effectiveTps} t/s` : '—'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (md+) — untouched */}
+              <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <caption className="sr-only">
                     Endpoints, latency, throughput, and pricing entries for {model.name}
@@ -730,7 +848,7 @@ export default async function ModelDetailPage({
             </section>
           )}
 
-          <section id="cost-simulator" className="scroll-mt-24 py-9 space-y-8">
+          <section id="cost-simulator" className="scroll-mt-28 lg:scroll-mt-24 py-7 sm:py-9 space-y-6 sm:space-y-8">
             <ModelDetailCalculator model={model} />
 
             <div className="space-y-3">
@@ -746,7 +864,52 @@ export default async function ModelDetailPage({
                 </p>
               </div>
 
-              <div className="overflow-x-auto border-y border-slate-200">
+              {/* Mobile Stacked Volume Cards (< md) */}
+              <div className="md:hidden divide-y divide-slate-200 border-y border-slate-200">
+                {volumeScenarios.map((row) => (
+                  <div key={`m-${row.label}`} className="py-3.5 space-y-2">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-bold text-slate-950">{row.label}</div>
+                        <div className="text-[11px] text-slate-500">{row.sub}</div>
+                      </div>
+                      <span className="font-mono text-[11px] text-slate-600">
+                        {row.totalInM.toFixed(1)}M in · {row.totalOutM.toFixed(1)}M out
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50/90 px-3 py-2 text-xs">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                          Standard
+                        </div>
+                        <div className="font-mono font-bold text-slate-950 mt-0.5">
+                          {row.officialCost !== null ? `${formatCurrency(row.officialCost)}/mo` : '—'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                          80% Cache
+                        </div>
+                        <div className="font-mono font-semibold text-emerald-800 mt-0.5">
+                          {row.cachedCost !== null ? `${formatCurrency(row.cachedCost)}/mo` : '—'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                          Batch API
+                        </div>
+                        <div className="font-mono font-semibold text-slate-700 mt-0.5">
+                          {row.batchCost !== null ? `${formatCurrency(row.batchCost)}/mo` : '—'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (md+) — untouched */}
+              <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -784,7 +947,7 @@ export default async function ModelDetailPage({
             </div>
           </section>
 
-          <section id="faq-methodology" className="scroll-mt-24 py-9 space-y-6">
+          <section id="faq-methodology" className="scroll-mt-28 lg:scroll-mt-24 py-7 sm:py-9 space-y-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
@@ -809,22 +972,22 @@ export default async function ModelDetailPage({
             </dl>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-semibold">
-              <div className="flex flex-wrap items-center gap-5">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                 <Link
                   href="/compare"
-                  className="inline-flex min-h-[36px] items-center text-emerald-800 hover:underline"
+                  className="inline-flex min-h-[40px] items-center text-emerald-800 hover:underline"
                 >
                   Open multi-model comparison →
                 </Link>
                 <Link
                   href={`/providers/${model.providerSlug}`}
-                  className="inline-flex min-h-[36px] items-center text-slate-800 hover:underline"
+                  className="inline-flex min-h-[40px] items-center text-slate-800 hover:underline"
                 >
                   All {model.provider} models →
                 </Link>
                 <Link
                   href="/models"
-                  className="inline-flex min-h-[36px] items-center text-slate-600 hover:text-slate-900 hover:underline"
+                  className="inline-flex min-h-[40px] items-center text-slate-600 hover:text-slate-900 hover:underline"
                 >
                   Back to directory
                 </Link>
@@ -837,7 +1000,7 @@ export default async function ModelDetailPage({
           </section>
 
           {siblingModels.length > 0 && (
-            <section className="pt-9 space-y-4">
+            <section className="pt-7 sm:pt-9 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
@@ -847,9 +1010,9 @@ export default async function ModelDetailPage({
                 </div>
                 <Link
                   href={`/providers/${model.providerSlug}`}
-                  className="text-xs font-bold text-emerald-800 hover:underline"
+                  className="text-xs font-bold text-emerald-800 hover:underline shrink-0"
                 >
-                  View all {model.provider} models →
+                  View all →
                 </Link>
               </div>
 
@@ -858,7 +1021,7 @@ export default async function ModelDetailPage({
                   <Link
                     key={sib.slug}
                     href={`/models/${sib.slug}`}
-                    className="group py-4 sm:px-5 first:pl-0 last:pr-0 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                    className="group py-3.5 sm:py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0 min-h-[52px] flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-bold text-slate-900 group-hover:text-emerald-800 truncate">
