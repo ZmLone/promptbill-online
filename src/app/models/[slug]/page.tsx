@@ -146,6 +146,11 @@ export default async function ModelDetailPage({
       typeof b.value === 'number' && Number.isFinite(b.value)
   );
 
+  const fallbackBenchmarks =
+    populatedSubBenchmarks.length === 0 && typeof model.score === 'number' && Number.isFinite(model.score)
+      ? [{ code: 'IDX', label: 'Composite Benchmark Index', value: model.score }]
+      : populatedSubBenchmarks;
+
   const siblingModels = getModelsByProvider(model.providerSlug)
     .filter((m) => m.slug !== model.slug)
     .slice(0, 6);
@@ -327,8 +332,8 @@ export default async function ModelDetailPage({
 
   return (
     <SiteShell
-      title={`${model.name} Pricing, Speed & Benchmarks (${period})`}
-      subtitle={`promptbill.online/models/${model.slug} · ${model.provider}${model.licenseLabel ? ` · ${model.licenseLabel}` : ''}`}
+      title=""
+      subtitle=""
     >
       <script
         type="application/ld+json"
@@ -338,6 +343,16 @@ export default async function ModelDetailPage({
       <ModelDetailNavRail sections={navSections} />
 
       <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-60 xl:pl-64 lg:pr-10 pb-16">
+        <header className="border-b border-slate-200/90 pb-6 mb-7 space-y-1.5">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            promptbill.online/models/{model.slug} · {model.provider}
+            {model.licenseLabel ? ` · ${model.licenseLabel}` : ''}
+          </div>
+          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-slate-950">
+            {model.name} Pricing, Speed &amp; Benchmarks ({period})
+          </h1>
+        </header>
+
         <article className="min-w-0 divide-y divide-slate-200/90">
           <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
             {legacyUpgrade && (
@@ -506,21 +521,22 @@ export default async function ModelDetailPage({
               </div>
             </div>
 
-            {populatedSubBenchmarks.length > 0 && (
-              <div className="space-y-2.5">
+            {fallbackBenchmarks.length > 0 && (
+              <div className="space-y-2.5 pt-1">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Capability Sub-Benchmarks ({populatedSubBenchmarks.length} Evaluated Domains)
+                    Capability Sub-Benchmarks ({fallbackBenchmarks.length} Evaluated{' '}
+                    {fallbackBenchmarks.length === 1 ? 'Domain' : 'Domains'})
                   </h3>
                   <span className="text-[11px] text-slate-500">0–100 normalized scale</span>
                 </div>
                 <div
                   className="grid gap-3"
                   style={{
-                    gridTemplateColumns: `repeat(${Math.min(populatedSubBenchmarks.length, 4)}, minmax(0, 1fr))`,
+                    gridTemplateColumns: `repeat(${Math.min(fallbackBenchmarks.length, 4)}, minmax(0, 1fr))`,
                   }}
                 >
-                  {populatedSubBenchmarks.map((b) => (
+                  {fallbackBenchmarks.map((b) => (
                     <div
                       key={b.code}
                       className="border-l-2 border-slate-300 pl-3 py-1 space-y-1.5"
