@@ -81,11 +81,11 @@ export function ModelDetailNavRail({
   const spreadDeg = Math.min(96, Math.max(58, (totalCount - 1) * 18));
   const stepDeg = totalCount > 1 ? spreadDeg / (totalCount - 1) : 0;
 
-  const wheelRotationDeg = (activeIndex - (totalCount - 1) / 2) * -3.5;
+  // Ultra-subtle micro-rotation so the dial stays calm while reading
+  const wheelRotationDeg = (activeIndex - (totalCount - 1) / 2) * -1.5;
   const progressPct =
     totalCount > 1 ? Math.round((activeIndex / (totalCount - 1)) * 100) : 100;
 
-  // High-precision 49-tick SVG bezel (every 2.5 degrees from -60° to +60°)
   const tickMarks = Array.from({ length: 49 }, (_, i) => -60 + i * 2.5);
 
   return (
@@ -93,18 +93,18 @@ export function ModelDetailNavRail({
       aria-label="Page sections rotary dial"
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
-      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[236px] xl:w-[264px] pointer-events-none select-none antialiased"
+      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[240px] xl:w-[268px] pointer-events-none select-none antialiased"
     >
       <div
         style={{
           transform: isExpanded
-            ? 'translate3d(3px, 0, 0) scale(1.045)'
+            ? 'translate3d(4px, 0, 0) scale(1.045)'
             : 'translate3d(0, 0, 0) scale(0.95)',
           transformOrigin: '0px 144px',
         }}
         className="relative h-full w-full transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
       >
-        {/* Ultra-Crisp Retina Vector Dial Assembly (Arc + Bezel + 49 Precision Ticks) */}
+        {/* Ultra-Crisp Retina Vector Dial Assembly */}
         <svg
           aria-hidden="true"
           viewBox="0 0 264 288"
@@ -161,7 +161,6 @@ export function ModelDetailNavRail({
             }}
             className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
           >
-            {/* Base Frosted Metallic Plate */}
             <circle
               cx={0}
               cy={centerY}
@@ -172,7 +171,6 @@ export function ModelDetailNavRail({
               filter="url(#pbDialDropShadow)"
             />
 
-            {/* Specular Inner Bezel Highlight */}
             <circle
               cx={0}
               cy={centerY}
@@ -182,7 +180,6 @@ export function ModelDetailNavRail({
               strokeWidth="1"
             />
 
-            {/* Recessed Inner Track Ring */}
             <circle
               cx={0}
               cy={centerY}
@@ -193,7 +190,6 @@ export function ModelDetailNavRail({
               strokeWidth="0.85"
             />
 
-            {/* Fine Micro-Hairline Guide */}
             <circle
               cx={0}
               cy={centerY}
@@ -205,7 +201,6 @@ export function ModelDetailNavRail({
               strokeDasharray="2 3"
             />
 
-            {/* 49 Vector Vernier Tick Marks (Zero Raster Blur) */}
             {tickMarks.map((deg) => {
               const rad = (deg * Math.PI) / 180;
               const isMajor = Math.abs(deg % 15) < 0.01;
@@ -264,7 +259,7 @@ export function ModelDetailNavRail({
           </div>
         </div>
 
-        {/* Orbiting Section Nodes & Crisp Pills */}
+        {/* Orbiting Section Nodes: Calm & Softened While Reading, Crisp & Opened on Hover */}
         <nav aria-label="On this page" className="relative h-full w-full">
           {sections.map((sec, idx) => {
             const baseAngle = -spreadDeg / 2 + idx * stepDeg;
@@ -275,7 +270,7 @@ export function ModelDetailNavRail({
             const nodeY = centerY + Math.sin(rad) * dialRadius;
             const isActive = activeId === sec.id;
 
-            const fanOffsetX = isExpanded ? (isActive ? 7 : 3) : 0;
+            const fanOffsetX = isExpanded ? (isActive ? 8 : 4) : 0;
 
             return (
               <a
@@ -287,13 +282,17 @@ export function ModelDetailNavRail({
                   top: `${nodeY}px`,
                   transform: `translate3d(${-10 + fanOffsetX}px, -50%, 0)`,
                 }}
-                className="pointer-events-auto group/node absolute flex items-center gap-1.5 xl:gap-2 transition-[transform,left,top] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full"
+                className={`pointer-events-auto group/node absolute flex items-center gap-1.5 xl:gap-2 transition-[transform,left,top,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full ${
+                  isExpanded || isActive ? 'opacity-100' : 'opacity-65'
+                }`}
               >
                 <span
                   className={`flex items-center justify-center rounded-full font-mono text-[9.5px] font-extrabold tabular-nums transition-all duration-250 ${
                     isActive
                       ? 'h-6 w-6 bg-slate-950 text-amber-100 ring-2 ring-amber-400/85 shadow-xs'
-                      : 'h-5 w-5 bg-white text-slate-700 border border-amber-300/90 shadow-[0_1px_2px_rgba(120,53,15,0.08)] group-hover/node:border-slate-900 group-hover/node:text-slate-950'
+                      : isExpanded
+                      ? 'h-5 w-5 bg-white text-slate-700 border border-amber-300/90 shadow-[0_1px_2px_rgba(120,53,15,0.08)] group-hover/node:border-slate-900 group-hover/node:text-slate-950'
+                      : 'h-5 w-5 bg-amber-50/80 text-slate-600 border border-amber-200/70'
                   }`}
                 >
                   {String(idx + 1).padStart(2, '0')}
@@ -303,14 +302,16 @@ export function ModelDetailNavRail({
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-2.5 py-0.5 text-[10.5px] xl:text-[11px] tracking-[-0.01em] transition-all duration-250 ${
                     isActive
                       ? 'bg-slate-950 text-white font-semibold shadow-[0_3px_10px_-2px_rgba(15,23,42,0.28)]'
-                      : 'bg-white/95 text-slate-700 font-medium border border-amber-200/90 shadow-[0_1px_3px_rgba(120,53,15,0.06)] group-hover/node:text-slate-950 group-hover/node:border-amber-400 group-hover/node:bg-amber-50'
+                      : isExpanded
+                      ? 'bg-white/95 text-slate-700 font-medium border border-amber-200/90 shadow-[0_1px_3px_rgba(120,53,15,0.06)] group-hover/node:text-slate-950 group-hover/node:border-amber-400 group-hover/node:bg-amber-50'
+                      : 'bg-white/65 text-slate-500 font-medium border border-amber-200/45 shadow-none'
                   }`}
                 >
                   <span>{sec.label}</span>
                   {sec.badge ? (
                     <span
                       className={`text-[8.5px] font-bold uppercase tracking-wider ${
-                        isActive ? 'text-amber-300' : 'text-orange-600'
+                        isActive ? 'text-amber-300' : 'text-orange-600/80'
                       }`}
                     >
                       • {sec.badge}
