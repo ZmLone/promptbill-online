@@ -30,10 +30,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ race?: string; autoplay?: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
   const model = getModelBySlug(slug);
   if (!model) {
     return {
@@ -53,8 +56,18 @@ export async function generateMetadata({
       : 'benchmark metrics tracked on PromptBill';
   const speedSummary =
     model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s throughput` : '';
-  const title = `${model.name} (${model.provider}) Pricing, Speed & Benchmarks (${period})`;
-  const description = `${model.name} by ${model.provider}: ${priceSummary}, context window ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
+
+  const rivalModel = resolvedSearch.race ? getModelBySlug(resolvedSearch.race) : null;
+  const title = rivalModel
+    ? `${model.name} vs. ${rivalModel.name}: Live Speed & Cost Race · PromptBill`
+    : `${model.name} (${model.provider}) Pricing, Speed & Benchmarks (${period})`;
+  const description = rivalModel
+    ? `Live 240-token stream race comparing ${model.name} (${model.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)}) against ${rivalModel.name} (${rivalModel.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(rivalModel.inputPer1M)}/${formatCurrency(rivalModel.outputPer1M)}).`
+    : `${model.name} by ${model.provider}: ${priceSummary}, context window ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
+
+  const ogImageUrl = rivalModel
+    ? `${BASE_URL}/api/og/race?model=${encodeURIComponent(model.slug)}&rival=${encodeURIComponent(rivalModel.slug)}`
+    : `${BASE_URL}/api/og/race?model=${encodeURIComponent(model.slug)}`;
 
   return {
     title,
@@ -66,11 +79,20 @@ export async function generateMetadata({
       siteName: 'PromptBill',
       title,
       description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImageUrl],
     },
   };
 }

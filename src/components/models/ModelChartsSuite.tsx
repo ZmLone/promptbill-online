@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildXShareIntentUrl,
   exportSocialChartPng,
@@ -10,7 +10,7 @@ export interface BenchmarkModelPoint {
   slug: string;
   name: string;
   provider: string;
-  score: number;
+  score: number; // 0 - 100 intelligence/quality index
   inputPer1M: number;
   outputPer1M: number;
   ttftMs: number;
@@ -50,9 +50,11 @@ export function ModelChartsSuite({
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [exportingKey, setExportingKey] = useState<string | null>(null);
 
+  // Token Stream Race state
   const [raceRunning, setRaceRunning] = useState<boolean>(false);
   const [raceElapsedMs, setRaceElapsedMs] = useState<number>(0);
   const [raceStartedOnce, setRaceStartedOnce] = useState<boolean>(false);
+  const [recordingClip, setRecordingClip] = useState<boolean>(false);
   const raceContainerRef = useRef<HTMLDivElement | null>(null);
 
   const frontierSvgRef = useRef<SVGSVGElement | null>(null);
@@ -70,6 +72,7 @@ export function ModelChartsSuite({
     return Array.from(map.values());
   }, [currentModel, peers]);
 
+  // Closest rival by score/price for head-to-head race & curves
   const topRivals = useMemo(() => {
     const others = allModels.filter((m) => !m.isCurrent);
     return [...others]
@@ -80,6 +83,9 @@ export function ModelChartsSuite({
 
   const primaryRival = topRivals[0] ?? allModels[0];
 
+  // ---------------------------------------------------------------------------
+  // 1. COLLISION-FREE PARETO FRONTIER SCATTER DATA
+  // ---------------------------------------------------------------------------
   const frontierLayout = useMemo(() => {
     const width = 840;
     const height = 370;
@@ -100,6 +106,7 @@ export function ModelChartsSuite({
     const minScore = Math.max(50, Math.floor(Math.min(...scores) - 3));
     const maxScore = Math.min(100, Math.ceil(Math.max(...scores) + 2));
 
+    // Compute Pareto Frontier (cheapest price for a given or higher score)
     const sortedByPrice = [...enriched].sort((a, b) => a.blendedPrice - b.blendedPrice);
     const frontierSlugs = new Set<string>();
     let bestScoreSoFar = -Infinity;
@@ -131,6 +138,7 @@ export function ModelChartsSuite({
       };
     });
 
+    // Iterative vertical/horizontal repulsion to prevent label overlap
     const placed: PositionedPoint[] = [];
     const ordered = [...rawPoints].sort((a, b) =>
       a.isCurrent ? -1 : b.isCurrent ? 1 : b.score - a.score
@@ -229,6 +237,9 @@ export function ModelChartsSuite({
     };
   }, [allModels, currentModel]);
 
+  // ---------------------------------------------------------------------------
+  // 2. WORKLOAD TOKEN RATIO SENSITIVITY (30-DAY COST ACROSS REAL WORKLOADS)
+  // ---------------------------------------------------------------------------
   const workloadLayout = useMemo(() => {
     const scenarios = [
       { key: 'rag', label: 'RAG / Doc QA (20:1)', inTokens: 10000, outTokens: 500 },
@@ -279,6 +290,9 @@ export function ModelChartsSuite({
     };
   }, [currentModel, topRivals]);
 
+  // ---------------------------------------------------------------------------
+  // 3. REAL-WORLD 500-TOKEN END-TO-END LATENCY BREAKDOWN (TTFT + GENERATION)
+  // ---------------------------------------------------------------------------
   const latencyLayout = useMemo(() => {
     const models = [currentModel, ...topRivals].slice(0, 4);
     const items = models.map((m) => {
@@ -295,6 +309,9 @@ export function ModelChartsSuite({
     return { items, maxTotal };
   }, [currentModel, topRivals]);
 
+  // ---------------------------------------------------------------------------
+  // 4. LIVE TOKEN STREAM RACE ANIMATION (240-TOKEN PAYLOAD + DEEP LINK + CLIP)
+  // ---------------------------------------------------------------------------
   const raceTargetTokens = 240;
   const raceSampleCode = `// PromptBill Live Stream Benchmark (240 output tokens)
 export async function routeRequest(prompt: string) {
@@ -311,11 +328,8 @@ export async function routeRequest(prompt: string) {
 
   const raceDurationCapMs = useMemo(() => {
     const aTotal =
-      calcTotalResponseSec(
-        currentModel.ttftMs,
-        currentModel.throughputTokSec,
-        raceTargetTokens
-      ) * 1000;
+      calcTotalResponseSec(currentModel.ttftMs, currentModel.throughputTokSec, raceTargetTokens) *
+      1000;
     const bTotal = primaryRival
       ? calcTotalResponseSec(
           primaryRival.ttftMs,
@@ -326,6 +340,18 @@ export async function routeRequest(prompt: string) {
     const rawMax = Math.max(aTotal, bTotal, 1500);
     return Math.min(rawMax, 14000);
   }, [currentModel, primaryRival]);
+
+  // Auto-scroll and start race when ?autoplay=1 is present in URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autoplay') === '1') {
+      setRaceStartedOnce(true);
+      setRaceElapsedMs(0);
+      setRaceRunning(true);
+      raceContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
 
   useEffect(() => {
     const el = raceContainerRef.current;
@@ -370,26 +396,26 @@ export async function routeRequest(prompt: string) {
     return () => cancelAnimationFrame(rafId);
   }, [raceRunning, raceDurationCapMs]);
 
-  const computeRaceStats = (m: BenchmarkModelPoint) => {
+  const computeRaceStatsAtElapsed = useCallback((m: BenchmarkModelPoint, elapsedMs: number) => {
     const ttft = Math.max(50, m.ttftMs || 400);
     const tokSec = Math.max(1, m.throughputTokSec || 65);
     const totalMs = ttft + (raceTargetTokens / tokSec) * 1000;
 
-    if (raceElapsedMs <= ttft) {
+    if (elapsedMs <= ttft) {
       return {
         status: 'Waiting TTFT...' as const,
         tokens: 0,
         done: false,
-        elapsedSec: Math.min(raceElapsedMs, ttft) / 1000,
+        elapsedSec: Math.min(elapsedMs, ttft) / 1000,
         costUsd: (3000 / 1_000_000) * m.inputPer1M,
       };
     }
 
-    const genElapsedSec = (raceElapsedMs - ttft) / 1000;
+    const genElapsedSec = (elapsedMs - ttft) / 1000;
     const generated = Math.min(raceTargetTokens, Math.floor(genElapsedSec * tokSec));
-    const done = generated >= raceTargetTokens || raceElapsedMs >= totalMs;
+    const done = generated >= raceTargetTokens || elapsedMs >= totalMs;
     const finalTokens = done ? raceTargetTokens : generated;
-    const finalTimeSec = done ? totalMs / 1000 : raceElapsedMs / 1000;
+    const finalTimeSec = done ? totalMs / 1000 : elapsedMs / 1000;
     const costUsd =
       (3000 / 1_000_000) * m.inputPer1M +
       (finalTokens / 1_000_000) * m.outputPer1M;
@@ -401,10 +427,201 @@ export async function routeRequest(prompt: string) {
       elapsedSec: finalTimeSec,
       costUsd,
     };
-  };
+  }, []);
 
-  const currentRace = computeRaceStats(currentModel);
-  const rivalRace = primaryRival ? computeRaceStats(primaryRival) : null;
+  const currentRace = computeRaceStatsAtElapsed(currentModel, raceElapsedMs);
+  const rivalRace = primaryRival ? computeRaceStatsAtElapsed(primaryRival, raceElapsedMs) : null;
+
+  const raceShareUrl = useMemo(() => {
+    const base =
+      canonicalUrl ||
+      (typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : `https://promptbill.online/models/${currentModel.slug}`);
+    const rivalParam = primaryRival ? `&race=${encodeURIComponent(primaryRival.slug)}` : '';
+    return `${base}?autoplay=1${rivalParam}#live-race`;
+  }, [canonicalUrl, currentModel.slug, primaryRival]);
+
+  const handleDownloadRaceClip = useCallback(async () => {
+    if (!primaryRival || recordingClip || typeof MediaRecorder === 'undefined') return;
+    setRecordingClip(true);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const stream = canvas.captureStream(30);
+      const preferredMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm')
+        ? 'video/webm'
+        : '';
+
+      const recorder = preferredMime
+        ? new MediaRecorder(stream, { mimeType: preferredMime })
+        : new MediaRecorder(stream);
+
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      const clipDurationMs = Math.min(raceDurationCapMs, 4200);
+      const speedFactor = raceDurationCapMs / clipDurationMs;
+
+      await new Promise<void>((resolve) => {
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${currentModel.slug}-vs-${primaryRival.slug}-race.webm`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          resolve();
+        };
+
+        recorder.start();
+        const startTime = performance.now();
+
+        const drawFrame = (now: number) => {
+          const wallElapsed = now - startTime;
+          const simElapsed = Math.min(raceDurationCapMs, wallElapsed * speedFactor);
+
+          // Background
+          ctx.fillStyle = '#fffbf5';
+          ctx.fillRect(0, 0, 1200, 630);
+
+          // Header badge
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.roundRect(48, 36, 210, 32, 16);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('PROMPTBILL.ONLINE', 66, 57);
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.roundRect(272, 36, 300, 32, 16);
+          ctx.fill();
+          ctx.fillStyle = '#78350f';
+          ctx.font = 'bold 14px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('LIVE TOKEN STREAM SIMULATION', 290, 57);
+
+          // Title
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 34px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(`${currentModel.name} vs. ${primaryRival.name} (240 Tokens)`, 48, 114);
+
+          // Cards
+          const cardSpecs = [
+            {
+              model: currentModel,
+              stats: computeRaceStatsAtElapsed(currentModel, simElapsed),
+              x: 48,
+              borderColor: '#059669',
+              barColor: '#059669',
+            },
+            {
+              model: primaryRival,
+              stats: computeRaceStatsAtElapsed(primaryRival, simElapsed),
+              x: 616,
+              borderColor: '#cbd5e1',
+              barColor: '#1e293b',
+            },
+          ];
+
+          for (const card of cardSpecs) {
+            const w = 536;
+            const h = 390;
+            const y = 145;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(card.x, y, w, h, 18);
+            ctx.fill();
+            ctx.strokeStyle = card.borderColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 22px ui-sans-serif, system-ui, sans-serif';
+            ctx.fillText(card.model.name, card.x + 24, y + 40);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '14px ui-monospace, monospace';
+            ctx.fillText(
+              `TTFT ${card.model.ttftMs}ms · ~${Math.round(card.model.throughputTokSec)} tok/s`,
+              card.x + 24,
+              y + 64
+            );
+
+            ctx.fillStyle = card.stats.done ? '#065f46' : '#0f172a';
+            ctx.font = 'bold 14px ui-sans-serif, system-ui, sans-serif';
+            ctx.fillText(card.stats.status, card.x + w - 130, y + 40);
+
+            // Progress bar
+            const pct = Math.min(1, card.stats.tokens / raceTargetTokens);
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.roundRect(card.x + 24, y + 84, w - 48, 12, 6);
+            ctx.fill();
+
+            ctx.fillStyle = card.barColor;
+            ctx.beginPath();
+            ctx.roundRect(card.x + 24, y + 84, Math.max(8, (w - 48) * pct), 12, 6);
+            ctx.fill();
+
+            // Terminal snippet
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(card.x + 24, y + 114, w - 48, 180, 12);
+            ctx.fill();
+
+            const visibleChars = Math.floor(pct * raceSampleCode.length);
+            const snippet =
+              card.stats.tokens === 0
+                ? `// Waiting ${card.model.ttftMs}ms for first token...`
+                : raceSampleCode.slice(0, visibleChars);
+            const lines = snippet.split('\n').slice(-7);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '13px ui-monospace, monospace';
+            lines.forEach((line, idx) => {
+              ctx.fillText(line.slice(0, 56), card.x + 38, y + 142 + idx * 22);
+            });
+
+            // Footer stats
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 16px ui-monospace, monospace';
+            ctx.fillText(
+              `${card.stats.elapsedSec.toFixed(2)}s  |  ${card.stats.tokens}/${raceTargetTokens} tok  |  $${card.stats.costUsd.toFixed(5)}`,
+              card.x + 24,
+              y + 345
+            );
+          }
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 15px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(`promptbill.online/models/${currentModel.slug}`, 48, 582);
+
+          if (wallElapsed < clipDurationMs) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            recorder.stop();
+          }
+        };
+
+        requestAnimationFrame(drawFrame);
+      });
+    } finally {
+      setRecordingClip(false);
+    }
+  }, [computeRaceStatsAtElapsed, currentModel, primaryRival, raceDurationCapMs, raceSampleCode, recordingClip]);
 
   const activePoint =
     frontierLayout.points.find((p) => p.slug === hoveredSlug) ??
@@ -419,6 +636,9 @@ export async function routeRequest(prompt: string) {
 
   return (
     <div className="space-y-8">
+      {/* ===================================================================== */}
+      {/* CHART 1: COLLISION-FREE PARETO EFFICIENCY FRONTIER                    */}
+      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -473,6 +693,7 @@ export async function routeRequest(prompt: string) {
           </div>
         </div>
 
+        {/* Live Inspector Strip */}
         {activePoint ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs">
             <div className="flex items-center gap-2">
@@ -516,6 +737,7 @@ export async function routeRequest(prompt: string) {
           </div>
         ) : null}
 
+        {/* Vector Scatter Plot */}
         <div className="mt-4 overflow-x-auto">
           <svg
             ref={frontierSvgRef}
@@ -682,11 +904,15 @@ export async function routeRequest(prompt: string) {
         </figcaption>
       </figure>
 
+      {/* ===================================================================== */}
+      {/* CHART 2: LIVE TOKEN STREAM RACE (ANIMATED, DEEP-LINKED & RECORDABLE)   */}
+      {/* ===================================================================== */}
       {primaryRival && primaryRival.slug !== currentModel.slug ? (
         <section
+          id="live-race"
           ref={raceContainerRef}
           aria-label="Live Token Stream Speed and Cost Race"
-          className="rounded-2xl border border-amber-200/90 bg-gradient-to-br from-[#fffbf5] via-white to-slate-50/70 p-5 sm:p-6 shadow-2xs"
+          className="scroll-mt-24 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-[#fffbf5] via-white to-slate-50/70 p-5 sm:p-6 shadow-2xs"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -703,7 +929,7 @@ export async function routeRequest(prompt: string) {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -715,14 +941,23 @@ export async function routeRequest(prompt: string) {
                 <span>{raceRunning ? 'Restart Race' : 'Replay Race'}</span>
               </button>
 
+              <button
+                type="button"
+                disabled={recordingClip}
+                onClick={handleDownloadRaceClip}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <span>{recordingClip ? 'Recording Clip...' : 'Download Race Clip'}</span>
+              </button>
+
               <a
                 href={buildXShareIntentUrl(
                   `Speed + Cost Race (${raceTargetTokens} tokens): ${currentModel.name} (${currentModel.ttftMs}ms TTFT, ~${Math.round(
                     currentModel.throughputTokSec
                   )} tok/s) vs ${primaryRival.name} (${primaryRival.ttftMs}ms TTFT, ~${Math.round(
                     primaryRival.throughputTokSec
-                  )} tok/s) on PromptBill:`,
-                  canonicalUrl
+                  )} tok/s) — watch live simulation:`,
+                  raceShareUrl
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -804,6 +1039,9 @@ export async function routeRequest(prompt: string) {
         </section>
       ) : null}
 
+      {/* ===================================================================== */}
+      {/* CHART 3: WORKLOAD RATIO COST SENSITIVITY (RAG VS CHAT VS CODE)        */}
+      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -997,6 +1235,9 @@ export async function routeRequest(prompt: string) {
         </div>
       </figure>
 
+      {/* ===================================================================== */}
+      {/* CHART 4: END-TO-END 500-TOKEN LATENCY BREAKDOWN (TTFT + STREAM)       */}
+      {/* ===================================================================== */}
       <figure className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
