@@ -109,7 +109,6 @@ export default async function ModelDetailPage({
     .filter((ep) => typeof ep.outputPer1M === 'number' && ep.outputPer1M >= 0)
     .sort((a, b) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))[0];
 
-  // Dynamically filter out empty / N/A sub-benchmarks so specialized models only show populated metrics
   const populatedSubBenchmarks = [
     { code: 'AG', label: 'Agentic', value: model.ag },
     { code: 'CO', label: 'Coding', value: model.co },
@@ -119,9 +118,11 @@ export default async function ModelDetailPage({
     { code: 'ML', label: 'Multilingual', value: model.ml },
     { code: 'IF', label: 'Instruction', value: model.if },
     { code: 'MA', label: 'Math', value: model.ma },
-  ].filter((b): b is { code: string; label: string; value: number } => typeof b.value === 'number' && Number.isFinite(b.value));
+  ].filter(
+    (b): b is { code: string; label: string; value: number } =>
+      typeof b.value === 'number' && Number.isFinite(b.value)
+  );
 
-  // Sibling models from same provider
   const siblingModels = getModelsByProvider(model.providerSlug)
     .filter((m) => m.slug !== model.slug)
     .slice(0, 6)
@@ -132,7 +133,6 @@ export default async function ModelDetailPage({
       outputPer1M: m.outputPer1M,
     }));
 
-  // Real-world monthly volume scenarios (1K, 10K, 100K requests/month at standard 3K in / 500 out profile)
   const volumeScenarios = [
     { label: '1,000 requests / mo', sub: 'Prototype / internal tooling', calls: 1_000, inTok: 3_000, outTok: 500 },
     { label: '10,000 requests / mo', sub: 'Production SaaS workflow', calls: 10_000, inTok: 3_000, outTok: 500 },
@@ -164,7 +164,7 @@ export default async function ModelDetailPage({
 
   const navSections = [
     { id: 'overview', label: 'Overview' },
-    { id: 'frontier-chart', label: 'Frontier Chart' },
+    { id: 'frontier-chart', label: 'Frontier Chart', badge: 'NEW' },
     { id: 'peer-comparison', label: 'Peer Comparison' },
     ...(model.hostingEndpoints.length > 0
       ? [{ id: 'provider-endpoints', label: 'Provider Endpoints' }]
@@ -292,490 +292,503 @@ export default async function ModelDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      <ModelDetailNavRail
+        sections={navSections}
+        providerName={model.provider}
+        providerSlug={model.providerSlug}
+        siblingModels={siblingModels}
+      />
+
       {/* Full-bleed Artificial Analysis-style layout */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 lg:px-10 pb-16">
-        <div className="flex flex-col lg:flex-row lg:items-start gap-8 xl:gap-12">
-          {/* Sticky Left Scroll-Spy Sidebar */}
-          <ModelDetailNavRail
-            sections={navSections}
-            providerName={model.provider}
-            providerSlug={model.providerSlug}
-            siblingModels={siblingModels}
-          />
-
-          {/* Main Full-Bleed Analytical Stream */}
-          <article className="min-w-0 flex-1 divide-y divide-slate-200/90">
-            {/* SECTION 1: OVERVIEW */}
-            <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
-              {legacyUpgrade && (
-                <div className="border-l-4 border-amber-500 bg-amber-50/80 px-4 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <span className="inline-block rounded bg-amber-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                      {legacyUpgrade.status}
-                    </span>
-                    <p className="font-medium leading-relaxed">
-                      <strong>Lifecycle Notice:</strong> {legacyUpgrade.summary}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/models/${legacyUpgrade.successorSlug}`}
-                    className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                  >
-                    Switch to {legacyUpgrade.successorName} →
-                  </Link>
-                </div>
-              )}
-
-              {/* Top Breadcrumb & Status Metadata Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
-                  <Link href="/" className="hover:text-slate-900">
-                    Home
-                  </Link>
-                  <span>/</span>
-                  <Link href="/models" className="hover:text-slate-900">
-                    Models
-                  </Link>
-                  <span>/</span>
-                  <Link href={`/providers/${model.providerSlug}`} className="hover:text-slate-900 font-medium text-slate-700">
-                    {model.provider}
-                  </Link>
-                  <span>/</span>
-                  <span className="text-slate-900 font-semibold">{model.name}</span>
-                </nav>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      isVerifiedPricing
-                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80'
-                        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isVerifiedPricing ? 'bg-emerald-600' : 'bg-amber-500'
-                      }`}
-                    />
-                    {model.pricingProvenance.status} Pricing
+      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-64 lg:pr-10 pb-16">
+        <article className="min-w-0 divide-y divide-slate-200/90">
+          {/* SECTION 1: OVERVIEW */}
+          <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
+            {legacyUpgrade && (
+              <div className="border-l-4 border-amber-500 bg-amber-50/80 px-4 py-3.5 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="inline-block rounded bg-amber-900 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                    {legacyUpgrade.status}
                   </span>
-                  {model.pricingProvenance.lastVerified && (
-                    <span className="text-[11px] text-slate-500">
-                      Updated {model.pricingProvenance.lastVerified}
-                    </span>
-                  )}
+                  <p className="font-medium leading-relaxed">
+                    <strong>Lifecycle Notice:</strong> {legacyUpgrade.summary}
+                  </p>
                 </div>
+                <Link
+                  href={`/models/${legacyUpgrade.successorSlug}`}
+                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  Switch to {legacyUpgrade.successorName} →
+                </Link>
               </div>
+            )}
 
-              {/* Declarative GEO Summary Paragraph */}
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
-                <strong className="text-slate-950">{model.name}</strong> is a{' '}
-                {model.licenseLabel ? `${model.licenseLabel.toLowerCase()} ` : ''}
-                AI model developed by <strong className="text-slate-900">{model.provider}</strong>
-                {model.bestFor ? `, engineered for ${model.bestFor.toLowerCase()}` : ''}. As of{' '}
-                <strong className="text-slate-900">{period}</strong>, official API pricing is{' '}
-                <strong className="font-mono text-slate-950">{formatCurrency(model.inputPer1M)}/1M</strong> input tokens and{' '}
-                <strong className="font-mono text-slate-950">{formatCurrency(model.outputPer1M)}/1M</strong> output tokens
-                {derived.blendedPricePer1M !== null ? (
-                  <>
-                    {' '}
-                    (<strong className="font-mono text-slate-900">{formatCurrency(derived.blendedPricePer1M)}/1M</strong> blended 3:1)
-                  </>
-                ) : null}
-                {model.contextWindow ? (
-                  <>
-                    , supporting a <strong className="font-mono text-slate-900">{model.contextWindow}</strong> context window
-                  </>
-                ) : null}
-                {model.score !== null ? (
-                  <>
-                    {' '}
-                    with a composite benchmark score of{' '}
-                    <strong className="font-mono text-slate-950">{model.score.toFixed(1)}</strong>
-                  </>
-                ) : null}
-                {model.tokPerSec !== null ? (
-                  <>
-                    {' '}
-                    and <strong className="font-mono text-teal-800">~{model.tokPerSec} tok/s</strong> output speed
-                  </>
-                ) : null}
-                .
-              </p>
+            {/* Top Breadcrumb & Status Metadata Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
+                <Link href="/" className="hover:text-slate-900">
+                  Home
+                </Link>
+                <span>/</span>
+                <Link href="/models" className="hover:text-slate-900">
+                  Models
+                </Link>
+                <span>/</span>
+                <Link href={`/providers/${model.providerSlug}`} className="hover:text-slate-900 font-medium text-slate-700">
+                  {model.provider}
+                </Link>
+                <span>/</span>
+                <span className="text-slate-900 font-semibold">{model.name}</span>
+              </nav>
 
-              {/* Hairline KPI Strip (Replaces Boxy Cards) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-                <div className="py-4 sm:px-5 first:pl-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Composite Score
-                  </div>
-                  <div className="mt-1 font-mono text-2xl sm:text-3xl font-extrabold text-slate-950">
-                    {model.score !== null ? model.score.toFixed(1) : '—'}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600">
-                    {model.benchmarkProvenance.status}
-                    {derived.valueRatio !== null ? ` · ${derived.valueRatio} Score/$` : ''}
-                  </div>
-                </div>
-
-                <div className="py-4 px-4 sm:px-5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    API Price (In / Out)
-                  </div>
-                  <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
-                    {model.inputPer1M !== null && model.outputPer1M !== null
-                      ? `${formatCurrency(model.inputPer1M)} / ${formatCurrency(model.outputPer1M)}`
-                      : '—'}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600 font-mono">
-                    {model.cachedInputPer1M !== null
-                      ? `Cached: ${formatCurrency(model.cachedInputPer1M)}/1M`
-                      : derived.blendedPricePer1M !== null
-                      ? `Blended: ${formatCurrency(derived.blendedPricePer1M)}/1M`
-                      : 'Per 1M tokens'}
-                  </div>
-                </div>
-
-                <div className="py-4 sm:px-5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Throughput &amp; TTFT
-                  </div>
-                  <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-teal-800">
-                    {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600 font-mono">
-                    {typeof officialEndpoint?.latencyMs === 'number'
-                      ? `Official TTFT: <${officialEndpoint.latencyMs}ms`
-                      : `Context: ${model.contextWindow ?? '—'}`}
-                  </div>
-                </div>
-
-                <div className="py-4 px-4 sm:px-5 last:pr-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Context &amp; Limits
-                  </div>
-                  <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
-                    {model.contextWindow ?? '—'}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600 font-mono truncate">
-                    {model.maxOutputTokens ? `Max Out: ${model.maxOutputTokens}` : ''}
-                    {model.maxOutputTokens && model.batchDiscount !== null ? ' · ' : ''}
-                    {model.batchDiscount !== null
-                      ? `Batch: ${Math.round(model.batchDiscount * 100)}% off`
-                      : !model.maxOutputTokens && model.rpmLimit
-                      ? model.rpmLimit
-                      : ''}
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    isVerifiedPricing
+                      ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80'
+                      : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isVerifiedPricing ? 'bg-emerald-600' : 'bg-amber-500'
+                    }`}
+                  />
+                  {model.pricingProvenance.status} Pricing
+                </span>
+                {model.pricingProvenance.lastVerified && (
+                  <span className="text-[11px] text-slate-500">
+                    Updated {model.pricingProvenance.lastVerified}
+                  </span>
+                )}
               </div>
-
-              {/* Dynamic Sub-Benchmarks Bar — Automatically Hidden When Empty / N/A */}
-              {populatedSubBenchmarks.length > 0 && (
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Capability Sub-Benchmarks ({populatedSubBenchmarks.length} Evaluated Domains)
-                    </h2>
-                    <span className="text-[11px] text-slate-500">0–100 normalized scale</span>
-                  </div>
-                  <div
-                    className="grid gap-3"
-                    style={{
-                      gridTemplateColumns: `repeat(${Math.min(populatedSubBenchmarks.length, 4)}, minmax(0, 1fr))`,
-                    }}
-                  >
-                    {populatedSubBenchmarks.map((b) => (
-                      <div
-                        key={b.code}
-                        className="border-l-2 border-slate-300 pl-3 py-1 space-y-1.5"
-                      >
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-700">
-                            {b.label}{' '}
-                            <span className="font-mono text-[10px] text-slate-400">({b.code})</span>
-                          </span>
-                          <span className="font-mono text-sm font-extrabold text-slate-950">
-                            {b.value.toFixed(1)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-emerald-700"
-                            style={{ width: `${Math.max(4, Math.min(100, b.value))}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* SECTION 2 & 3: SHAREABLE REALISTIC COMPARISON CHARTS */}
-            <div className="py-9">
-              <ModelComparisonCharts currentModel={model} allModels={ALL_MODELS} />
             </div>
 
-            {/* SECTION 4: PROVIDER ENDPOINTS TABLE */}
-            {model.hostingEndpoints.length > 0 && (
-              <section
-                id="provider-endpoints"
-                aria-labelledby="endpoints-table-heading"
-                className="scroll-mt-24 py-9 space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                  <div>
+            {/* Artificial Analysis-style Square Indicator Heading */}
+            <div className="flex items-center gap-3 pt-1">
+              <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-[2px] bg-slate-950" />
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+                {model.name} Overview
+              </h2>
+            </div>
+
+            {/* Declarative GEO Summary Paragraph */}
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
+              <strong className="text-slate-950">{model.name}</strong> is a{' '}
+              {model.licenseLabel ? `${model.licenseLabel.toLowerCase()} ` : ''}
+              AI model developed by <strong className="text-slate-900">{model.provider}</strong>
+              {model.bestFor ? `, engineered for ${model.bestFor.toLowerCase()}` : ''}. As of{' '}
+              <strong className="text-slate-900">{period}</strong>, official API pricing is{' '}
+              <strong className="font-mono text-slate-950">{formatCurrency(model.inputPer1M)}/1M</strong> input tokens and{' '}
+              <strong className="font-mono text-slate-950">{formatCurrency(model.outputPer1M)}/1M</strong> output tokens
+              {derived.blendedPricePer1M !== null ? (
+                <>
+                  {' '}
+                  (<strong className="font-mono text-slate-900">{formatCurrency(derived.blendedPricePer1M)}/1M</strong> blended 3:1)
+                </>
+              ) : null}
+              {model.contextWindow ? (
+                <>
+                  , supporting a <strong className="font-mono text-slate-900">{model.contextWindow}</strong> context window
+                </>
+              ) : null}
+              {model.score !== null ? (
+                <>
+                  {' '}
+                  with a composite benchmark score of{' '}
+                  <strong className="font-mono text-slate-950">{model.score.toFixed(1)}</strong>
+                </>
+              ) : null}
+              {model.tokPerSec !== null ? (
+                <>
+                  {' '}
+                  and <strong className="font-mono text-teal-800">~{model.tokPerSec} tok/s</strong> output speed
+                </>
+              ) : null}
+              .
+            </p>
+
+            {/* Hairline KPI Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+              <div className="py-4 sm:px-5 first:pl-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Composite Score
+                </div>
+                <div className="mt-1 font-mono text-2xl sm:text-3xl font-extrabold text-slate-950">
+                  {model.score !== null ? model.score.toFixed(1) : '—'}
+                </div>
+                <div className="mt-1 text-xs text-slate-600">
+                  {model.benchmarkProvenance.status}
+                  {derived.valueRatio !== null ? ` · ${derived.valueRatio} Score/$` : ''}
+                </div>
+              </div>
+
+              <div className="py-4 px-4 sm:px-5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  API Price (In / Out)
+                </div>
+                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
+                  {model.inputPer1M !== null && model.outputPer1M !== null
+                    ? `${formatCurrency(model.inputPer1M)} / ${formatCurrency(model.outputPer1M)}`
+                    : '—'}
+                </div>
+                <div className="mt-1 text-xs text-slate-600 font-mono">
+                  {model.cachedInputPer1M !== null
+                    ? `Cached: ${formatCurrency(model.cachedInputPer1M)}/1M`
+                    : derived.blendedPricePer1M !== null
+                    ? `Blended: ${formatCurrency(derived.blendedPricePer1M)}/1M`
+                    : 'Per 1M tokens'}
+                </div>
+              </div>
+
+              <div className="py-4 sm:px-5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Throughput &amp; TTFT
+                </div>
+                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-teal-800">
+                  {model.tokPerSec !== null ? `~${model.tokPerSec} tok/s` : '—'}
+                </div>
+                <div className="mt-1 text-xs text-slate-600 font-mono">
+                  {typeof officialEndpoint?.latencyMs === 'number'
+                    ? `Official TTFT: <${officialEndpoint.latencyMs}ms`
+                    : `Context: ${model.contextWindow ?? '—'}`}
+                </div>
+              </div>
+
+              <div className="py-4 px-4 sm:px-5 last:pr-0">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Context &amp; Limits
+                </div>
+                <div className="mt-1 font-mono text-xl sm:text-2xl font-extrabold text-slate-950">
+                  {model.contextWindow ?? '—'}
+                </div>
+                <div className="mt-1 text-xs text-slate-600 font-mono truncate">
+                  {model.maxOutputTokens ? `Max Out: ${model.maxOutputTokens}` : ''}
+                  {model.maxOutputTokens && model.batchDiscount !== null ? ' · ' : ''}
+                  {model.batchDiscount !== null
+                    ? `Batch: ${Math.round(model.batchDiscount * 100)}% off`
+                    : !model.maxOutputTokens && model.rpmLimit
+                    ? model.rpmLimit
+                    : ''}
+                </div>
+              </div>
+            </div>
+
+            {/* Dynamic Sub-Benchmarks Bar — Automatically Hidden When Empty / N/A */}
+            {populatedSubBenchmarks.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Capability Sub-Benchmarks ({populatedSubBenchmarks.length} Evaluated Domains)
+                  </h3>
+                  <span className="text-[11px] text-slate-500">0–100 normalized scale</span>
+                </div>
+                <div
+                  className="grid gap-3"
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.min(populatedSubBenchmarks.length, 4)}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {populatedSubBenchmarks.map((b) => (
+                    <div
+                      key={b.code}
+                      className="border-l-2 border-slate-300 pl-3 py-1 space-y-1.5"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-semibold text-slate-700">
+                          {b.label}{' '}
+                          <span className="font-mono text-[10px] text-slate-400">({b.code})</span>
+                        </span>
+                        <span className="font-mono text-sm font-extrabold text-slate-950">
+                          {b.value.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-emerald-700"
+                          style={{ width: `${Math.max(4, Math.min(100, b.value))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* SECTION 2 & 3: SHAREABLE REALISTIC COMPARISON CHARTS */}
+          <div className="py-9">
+            <ModelComparisonCharts currentModel={model} allModels={ALL_MODELS} />
+          </div>
+
+          {/* SECTION 4: PROVIDER ENDPOINTS TABLE */}
+          {model.hostingEndpoints.length > 0 && (
+            <section
+              id="provider-endpoints"
+              aria-labelledby="endpoints-table-heading"
+              className="scroll-mt-24 py-9 space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
                     <h2
                       id="endpoints-table-heading"
                       className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950"
                     >
                       Provider Endpoints: Latency, Throughput &amp; Token Cost
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      Side-by-side comparison of official API, inference clouds, and routers serving {model.name}.
-                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                    {lowestLatencyEndpoint && typeof lowestLatencyEndpoint.latencyMs === 'number' && (
-                      <span className="rounded-full bg-sky-50 px-3 py-1 text-sky-900 ring-1 ring-sky-200">
-                        Lowest TTFT: {lowestLatencyEndpoint.host} (&lt;{lowestLatencyEndpoint.latencyMs}ms)
-                      </span>
-                    )}
-                    {fastestEndpoint && typeof fastestEndpoint.tokPerSec === 'number' && (
-                      <span className="rounded-full bg-teal-50 px-3 py-1 text-teal-900 ring-1 ring-teal-200">
-                        Fastest: {fastestEndpoint.host} (~{fastestEndpoint.tokPerSec} tok/s)
-                      </span>
-                    )}
-                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                    Side-by-side comparison of official API, inference clouds, and routers serving {model.name}.
+                  </p>
                 </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                  {lowestLatencyEndpoint && typeof lowestLatencyEndpoint.latencyMs === 'number' && (
+                    <span className="rounded-full bg-sky-50 px-3 py-1 text-sky-900 ring-1 ring-sky-200">
+                      Lowest TTFT: {lowestLatencyEndpoint.host} (&lt;{lowestLatencyEndpoint.latencyMs}ms)
+                    </span>
+                  )}
+                  {fastestEndpoint && typeof fastestEndpoint.tokPerSec === 'number' && (
+                    <span className="rounded-full bg-teal-50 px-3 py-1 text-teal-900 ring-1 ring-teal-200">
+                      Fastest: {fastestEndpoint.host} (~{fastestEndpoint.tokPerSec} tok/s)
+                    </span>
+                  )}
+                </div>
+              </div>
 
-                <div className="overflow-x-auto border-y border-slate-200">
-                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                    <caption className="sr-only">
-                      Endpoints, latency, throughput, and pricing entries for {model.name}
-                    </caption>
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        <th scope="col" className="py-3 px-4">Endpoint</th>
-                        <th scope="col" className="py-3 px-3">Type</th>
-                        <th scope="col" className="py-3 px-3">Latency (TTFT)</th>
-                        <th scope="col" className="py-3 px-3">Throughput</th>
-                        <th scope="col" className="py-3 px-3">In / Out ($/1M)</th>
-                        <th scope="col" className="py-3 px-3">Cached / Batch</th>
-                        <th scope="col" className="py-3 px-4 text-right">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200/70">
-                      {model.hostingEndpoints.map((ep, i) => {
-                        const effectiveTps = ep.tokPerSec ?? model.tokPerSec;
-                        const latTier = getLatencyTier(ep.latencyMs);
-                        const isFastest =
-                          fastestEndpoint &&
-                          fastestEndpoint.host === ep.host &&
-                          typeof ep.tokPerSec === 'number';
-                        const isCheapest =
-                          cheapestEndpoint &&
-                          cheapestEndpoint.host === ep.host &&
-                          typeof ep.outputPer1M === 'number';
+              <div className="overflow-x-auto border-y border-slate-200">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <caption className="sr-only">
+                    Endpoints, latency, throughput, and pricing entries for {model.name}
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <th scope="col" className="py-3 px-4">Endpoint</th>
+                      <th scope="col" className="py-3 px-3">Type</th>
+                      <th scope="col" className="py-3 px-3">Latency (TTFT)</th>
+                      <th scope="col" className="py-3 px-3">Throughput</th>
+                      <th scope="col" className="py-3 px-3">In / Out ($/1M)</th>
+                      <th scope="col" className="py-3 px-3">Cached / Batch</th>
+                      <th scope="col" className="py-3 px-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70">
+                    {model.hostingEndpoints.map((ep, i) => {
+                      const effectiveTps = ep.tokPerSec ?? model.tokPerSec;
+                      const latTier = getLatencyTier(ep.latencyMs);
+                      const isFastest =
+                        fastestEndpoint &&
+                        fastestEndpoint.host === ep.host &&
+                        typeof ep.tokPerSec === 'number';
+                      const isCheapest =
+                        cheapestEndpoint &&
+                        cheapestEndpoint.host === ep.host &&
+                        typeof ep.outputPer1M === 'number';
 
-                        return (
-                          <tr
-                            key={`${ep.host}-${i}`}
-                            className="hover:bg-slate-50/80 transition-colors"
-                          >
-                            <th scope="row" className="py-3 px-4 font-semibold text-slate-900 text-left">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span>{ep.host}</span>
-                                {isCheapest && (
-                                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">
-                                    Lowest Cost
-                                  </span>
-                                )}
-                                {isFastest && (
-                                  <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">
-                                    Fastest
+                      return (
+                        <tr
+                          key={`${ep.host}-${i}`}
+                          className="hover:bg-slate-50/80 transition-colors"
+                        >
+                          <th scope="row" className="py-3 px-4 font-semibold text-slate-900 text-left">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span>{ep.host}</span>
+                              {isCheapest && (
+                                <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">
+                                  Lowest Cost
+                                </span>
+                              )}
+                              {isFastest && (
+                                <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">
+                                  Fastest
+                                </span>
+                              )}
+                            </div>
+                            {ep.notes && (
+                              <div className="text-[11px] font-normal text-slate-500 mt-0.5">
+                                {ep.notes}
+                              </div>
+                            )}
+                          </th>
+                          <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
+                            {ep.providerType ?? 'N/A'}
+                          </td>
+                          <td className="py-3 px-3 font-mono whitespace-nowrap">
+                            {typeof ep.latencyMs === 'number' ? (
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-slate-900">
+                                  &lt;{ep.latencyMs}ms
+                                </span>
+                                {latTier && (
+                                  <span
+                                    className={`text-[10px] font-sans font-semibold ${
+                                      latTier === 'Ultra-Low (<120ms)'
+                                        ? 'text-emerald-700'
+                                        : latTier === 'Fast (<175ms)'
+                                        ? 'text-sky-700'
+                                        : 'text-slate-500'
+                                    }`}
+                                  >
+                                    {latTier}
                                   </span>
                                 )}
                               </div>
-                              {ep.notes && (
-                                <div className="text-[11px] font-normal text-slate-500 mt-0.5">
-                                  {ep.notes}
-                                </div>
-                              )}
-                            </th>
-                            <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
-                              {ep.providerType ?? 'N/A'}
-                            </td>
-                            <td className="py-3 px-3 font-mono whitespace-nowrap">
-                              {typeof ep.latencyMs === 'number' ? (
-                                <div className="flex flex-col">
-                                  <span className="font-semibold text-slate-900">
-                                    &lt;{ep.latencyMs}ms
-                                  </span>
-                                  {latTier && (
-                                    <span
-                                      className={`text-[10px] font-sans font-semibold ${
-                                        latTier === 'Ultra-Low (<120ms)'
-                                          ? 'text-emerald-700'
-                                          : latTier === 'Fast (<175ms)'
-                                          ? 'text-sky-700'
-                                          : 'text-slate-500'
-                                      }`}
-                                    >
-                                      {latTier}
-                                    </span>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-slate-400">—</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-3 font-mono font-semibold text-teal-800 whitespace-nowrap">
-                              {typeof effectiveTps === 'number' ? `~${effectiveTps} tok/s` : '—'}
-                            </td>
-                            <td className="py-3 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
-                              {ep.inputPer1M !== null && ep.outputPer1M !== null
-                                ? `${formatCurrency(ep.inputPer1M)} / ${formatCurrency(ep.outputPer1M)}`
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 font-mono font-semibold text-teal-800 whitespace-nowrap">
+                            {typeof effectiveTps === 'number' ? `~${effectiveTps} tok/s` : '—'}
+                          </td>
+                          <td className="py-3 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
+                            {ep.inputPer1M !== null && ep.outputPer1M !== null
+                              ? `${formatCurrency(ep.inputPer1M)} / ${formatCurrency(ep.outputPer1M)}`
+                              : '—'}
+                          </td>
+                          <td className="py-3 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">
+                            <div>
+                              Cache:{' '}
+                              {ep.cachedInputPer1M !== null
+                                ? formatCurrency(ep.cachedInputPer1M)
                                 : '—'}
-                            </td>
-                            <td className="py-3 px-3 font-mono text-xs text-slate-700 whitespace-nowrap">
-                              <div>
-                                Cache:{' '}
-                                {ep.cachedInputPer1M !== null
-                                  ? formatCurrency(ep.cachedInputPer1M)
-                                  : '—'}
-                              </div>
-                              <div>
-                                Batch:{' '}
-                                {typeof ep.batchDiscount === 'number' && ep.batchDiscount > 0
-                                  ? `${Math.round(ep.batchDiscount * 100)}% off`
-                                  : '—'}
-                              </div>
-                            </td>
-                            <td className="py-3 px-4 whitespace-nowrap text-right">
-                              <span
-                                className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
-                                  ep.evidenceStatus === 'Verified'
-                                    ? 'bg-emerald-50 text-emerald-800'
-                                    : 'bg-amber-50 text-amber-800'
-                                }`}
-                              >
-                                {ep.evidenceStatus ?? 'Estimated'}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
+                            </div>
+                            <div>
+                              Batch:{' '}
+                              {typeof ep.batchDiscount === 'number' && ep.batchDiscount > 0
+                                ? `${Math.round(ep.batchDiscount * 100)}% off`
+                                : '—'}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap text-right">
+                            <span
+                              className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
+                                ep.evidenceStatus === 'Verified'
+                                  ? 'bg-emerald-50 text-emerald-800'
+                                  : 'bg-amber-50 text-amber-800'
+                              }`}
+                            >
+                              {ep.evidenceStatus ?? 'Estimated'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
-            {/* SECTION 5: COST SIMULATOR & MONTHLY VOLUME TABLE */}
-            <section id="cost-simulator" className="scroll-mt-24 py-9 space-y-8">
-              <ModelDetailCalculator model={model} />
+          {/* SECTION 5: COST SIMULATOR & MONTHLY VOLUME TABLE */}
+          <section id="cost-simulator" className="scroll-mt-24 py-9 space-y-8">
+            <ModelDetailCalculator model={model} />
 
-              {/* Real-World Monthly Volume Pricing Table (1K, 10K, 100K Requests) */}
-              <div className="space-y-3">
-                <div>
+            {/* Real-World Monthly Volume Pricing Table (1K, 10K, 100K Requests) */}
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
                   <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-950">
                     Real-World Monthly Volume Pricing ({model.name})
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600">
-                    Estimated 30-day API spend at 3,000 input tokens + 500 output tokens per request across standard production volumes.
-                  </p>
                 </div>
-
-                <div className="overflow-x-auto border-y border-slate-200">
-                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        <th className="py-3 px-4">Monthly Volume</th>
-                        <th className="py-3 px-3">Token Volume (In / Out)</th>
-                        <th className="py-3 px-3">Standard API Spend</th>
-                        <th className="py-3 px-3">With 80% Cache Hit</th>
-                        <th className="py-3 px-4 text-right">Batch API Spend</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200/70">
-                      {volumeScenarios.map((row) => (
-                        <tr key={row.label} className="hover:bg-slate-50/70">
-                          <td className="py-3 px-4">
-                            <div className="font-bold text-slate-900">{row.label}</div>
-                            <div className="text-[11px] text-slate-500">{row.sub}</div>
-                          </td>
-                          <td className="py-3 px-3 font-mono text-slate-700 whitespace-nowrap">
-                            {row.totalInM.toFixed(1)}M in / {row.totalOutM.toFixed(1)}M out
-                          </td>
-                          <td className="py-3 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
-                            {row.officialCost !== null ? `${formatCurrency(row.officialCost)}/mo` : '—'}
-                          </td>
-                          <td className="py-3 px-3 font-mono font-semibold text-emerald-800 whitespace-nowrap">
-                            {row.cachedCost !== null ? `${formatCurrency(row.cachedCost)}/mo` : '—'}
-                          </td>
-                          <td className="py-3 px-4 font-mono font-semibold text-slate-700 text-right whitespace-nowrap">
-                            {row.batchCost !== null ? `${formatCurrency(row.batchCost)}/mo` : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 6: FAQ & METHODOLOGY */}
-            <section id="faq-methodology" className="scroll-mt-24 pt-9 space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950">
-                  Frequently Asked Questions &amp; Methodology ({period})
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Direct answers and provenance documentation for {model.name} on promptbill.online.
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                  Estimated 30-day API spend at 3,000 input tokens + 500 output tokens per request across standard production volumes.
                 </p>
               </div>
 
-              <dl className="divide-y divide-slate-200 border-y border-slate-200">
-                {faqItems.map((item) => (
-                  <div key={item.question} className="py-4 space-y-1.5">
-                    <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
-                    <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      {item.answer}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-semibold">
-                <div className="flex flex-wrap items-center gap-5">
-                  <Link
-                    href="/compare"
-                    className="inline-flex min-h-[36px] items-center text-emerald-800 hover:underline"
-                  >
-                    Open multi-model comparison →
-                  </Link>
-                  <Link
-                    href={`/providers/${model.providerSlug}`}
-                    className="inline-flex min-h-[36px] items-center text-slate-800 hover:underline"
-                  >
-                    All {model.provider} models →
-                  </Link>
-                  <Link
-                    href="/models"
-                    className="inline-flex min-h-[36px] items-center text-slate-600 hover:text-slate-900 hover:underline"
-                  >
-                    Back to directory
-                  </Link>
-                </div>
-
-                <span className="text-[11px] font-normal text-slate-500">
-                  Provenance: {model.pricingProvenance.notes ?? `${model.pricingProvenance.status} registry record`}
-                </span>
+              <div className="overflow-x-auto border-y border-slate-200">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <th className="py-3 px-4">Monthly Volume</th>
+                      <th className="py-3 px-3">Token Volume (In / Out)</th>
+                      <th className="py-3 px-3">Standard API Spend</th>
+                      <th className="py-3 px-3">With 80% Cache Hit</th>
+                      <th className="py-3 px-4 text-right">Batch API Spend</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70">
+                    {volumeScenarios.map((row) => (
+                      <tr key={row.label} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-slate-900">{row.label}</div>
+                          <div className="text-[11px] text-slate-500">{row.sub}</div>
+                        </td>
+                        <td className="py-3 px-3 font-mono text-slate-700 whitespace-nowrap">
+                          {row.totalInM.toFixed(1)}M in / {row.totalOutM.toFixed(1)}M out
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
+                          {row.officialCost !== null ? `${formatCurrency(row.officialCost)}/mo` : '—'}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-semibold text-emerald-800 whitespace-nowrap">
+                          {row.cachedCost !== null ? `${formatCurrency(row.cachedCost)}/mo` : '—'}
+                        </td>
+                        <td className="py-3 px-4 font-mono font-semibold text-slate-700 text-right whitespace-nowrap">
+                          {row.batchCost !== null ? `${formatCurrency(row.batchCost)}/mo` : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </section>
-          </article>
-        </div>
+            </div>
+          </section>
+
+          {/* SECTION 6: FAQ & METHODOLOGY */}
+          <section id="faq-methodology" className="scroll-mt-24 pt-9 space-y-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950">
+                  Frequently Asked Questions &amp; Methodology ({period})
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Direct answers and provenance documentation for {model.name} on promptbill.online.
+              </p>
+            </div>
+
+            <dl className="divide-y divide-slate-200 border-y border-slate-200">
+              {faqItems.map((item) => (
+                <div key={item.question} className="py-4 space-y-1.5">
+                  <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
+                  <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    {item.answer}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-semibold">
+              <div className="flex flex-wrap items-center gap-5">
+                <Link
+                  href="/compare"
+                  className="inline-flex min-h-[36px] items-center text-emerald-800 hover:underline"
+                >
+                  Open multi-model comparison →
+                </Link>
+                <Link
+                  href={`/providers/${model.providerSlug}`}
+                  className="inline-flex min-h-[36px] items-center text-slate-800 hover:underline"
+                >
+                  All {model.provider} models →
+                </Link>
+                <Link
+                  href="/models"
+                  className="inline-flex min-h-[36px] items-center text-slate-600 hover:text-slate-900 hover:underline"
+                >
+                  Back to directory
+                </Link>
+              </div>
+
+              <span className="text-[11px] font-normal text-slate-500">
+                Provenance: {model.pricingProvenance.notes ?? `${model.pricingProvenance.status} registry record`}
+              </span>
+            </div>
+          </section>
+        </article>
       </div>
     </SiteShell>
   );
