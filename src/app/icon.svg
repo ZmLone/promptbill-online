@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="PromptBill Logo">
+  <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230" fill="#111214"/>
+  <path fill="#ffffff" fill-rule="evenodd" d="M335 271h223c93 0 169 76 169 169s-76 168-169 168H446v158H335V271zm111 91v155h105c43 0 77-34 77-77.5S594 362 551 362H446z"/>
+  <circle cx="694" cy="723" r="48" fill="#06c17e"/>
+</svg>
