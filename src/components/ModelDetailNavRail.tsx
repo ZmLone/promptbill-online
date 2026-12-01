@@ -85,14 +85,15 @@ export function ModelDetailNavRail({
   const progressPct =
     totalCount > 1 ? Math.round((activeIndex / (totalCount - 1)) * 100) : 100;
 
-  const tickMarks = Array.from({ length: 21 }, (_, i) => -60 + i * 6);
+  // High-precision 49-tick SVG bezel (every 2.5 degrees from -60° to +60°)
+  const tickMarks = Array.from({ length: 49 }, (_, i) => -60 + i * 2.5);
 
   return (
     <aside
       aria-label="Page sections rotary dial"
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
-      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[236px] xl:w-[264px] pointer-events-none select-none"
+      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[236px] xl:w-[264px] pointer-events-none select-none antialiased"
     >
       <div
         style={{
@@ -103,21 +104,43 @@ export function ModelDetailNavRail({
         }}
         className="relative h-full w-full transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
       >
-        {/* Crisp Golden-Hour Outer Arc Ring */}
+        {/* Ultra-Crisp Retina Vector Dial Assembly (Arc + Bezel + 49 Precision Ticks) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 264 288"
-          className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible transition-opacity duration-300 ${
-            isExpanded ? 'opacity-100' : 'opacity-75'
-          }`}
+          shapeRendering="geometricPrecision"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
         >
           <defs>
             <linearGradient id="pbGoldenArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.25" />
-              <stop offset="48%" stopColor="#fb923c" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#f97316" stopOpacity="0.92" />
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.3" />
+              <stop offset="48%" stopColor="#fb923c" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#ea580c" stopOpacity="0.95" />
             </linearGradient>
+
+            <radialGradient id="pbDialSurfaceGrad" cx="25%" cy="35%" r="75%">
+              <stop offset="0%" stopColor="#fff7ed" stopOpacity="0.98" />
+              <stop offset="55%" stopColor="#ffffff" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#ffedd5" stopOpacity="0.9" />
+            </radialGradient>
+
+            <linearGradient id="pbInnerRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#fed7aa" stopOpacity="0.55" />
+            </linearGradient>
+
+            <filter id="pbDialDropShadow" x="-30%" y="-30%" width="180%" height="180%">
+              <feDropShadow
+                dx="0"
+                dy="10"
+                stdDeviation="12"
+                floodColor="#9a3412"
+                floodOpacity="0.14"
+              />
+            </filter>
           </defs>
+
+          {/* Outer Golden-Hour Luminous Arc */}
           <circle
             cx={0}
             cy={centerY}
@@ -126,59 +149,114 @@ export function ModelDetailNavRail({
             stroke="url(#pbGoldenArcGrad)"
             strokeWidth={isExpanded ? 11 : 9}
             strokeLinecap="round"
-            className="transition-[stroke-width] duration-300 ease-out"
+            opacity={isExpanded ? 1 : 0.78}
+            className="transition-[stroke-width,opacity] duration-300 ease-out"
           />
+
+          {/* Main Dial Plate + Sub-Pixel Hairline Rings + Precision Ticks */}
+          <g
+            style={{
+              transform: `rotate(${wheelRotationDeg}deg)`,
+              transformOrigin: `0px ${centerY}px`,
+            }}
+            className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          >
+            {/* Base Frosted Metallic Plate */}
+            <circle
+              cx={0}
+              cy={centerY}
+              r={dialRadius}
+              fill="url(#pbDialSurfaceGrad)"
+              stroke="#fed7aa"
+              strokeWidth="1.25"
+              filter="url(#pbDialDropShadow)"
+            />
+
+            {/* Specular Inner Bezel Highlight */}
+            <circle
+              cx={0}
+              cy={centerY}
+              r={dialRadius - 1.5}
+              fill="none"
+              stroke="url(#pbInnerRimGrad)"
+              strokeWidth="1"
+            />
+
+            {/* Recessed Inner Track Ring */}
+            <circle
+              cx={0}
+              cy={centerY}
+              r={dialRadius - 14}
+              fill="none"
+              stroke="#78350f"
+              strokeOpacity="0.12"
+              strokeWidth="0.85"
+            />
+
+            {/* Fine Micro-Hairline Guide */}
+            <circle
+              cx={0}
+              cy={centerY}
+              r={dialRadius - 24}
+              fill="none"
+              stroke="#9a3412"
+              strokeOpacity="0.08"
+              strokeWidth="0.75"
+              strokeDasharray="2 3"
+            />
+
+            {/* 49 Vector Vernier Tick Marks (Zero Raster Blur) */}
+            {tickMarks.map((deg) => {
+              const rad = (deg * Math.PI) / 180;
+              const isMajor = Math.abs(deg % 15) < 0.01;
+              const isMedium = !isMajor && Math.abs(deg % 5) < 0.01;
+
+              const outerR = dialRadius - 3.5;
+              const innerR = isMajor
+                ? dialRadius - 11.5
+                : isMedium
+                ? dialRadius - 8.5
+                : dialRadius - 6.5;
+
+              const x1 = Math.cos(rad) * innerR;
+              const y1 = centerY + Math.sin(rad) * innerR;
+              const x2 = Math.cos(rad) * outerR;
+              const y2 = centerY + Math.sin(rad) * outerR;
+
+              return (
+                <line
+                  key={deg}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="#78350f"
+                  strokeOpacity={isMajor ? 0.45 : isMedium ? 0.28 : 0.16}
+                  strokeWidth={isMajor ? 1.35 : isMedium ? 0.95 : 0.65}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+          </g>
         </svg>
 
-        {/* Rotating Semicircle Dial Body */}
+        {/* Interactive Hit Target Layer for Dial Hover */}
         <div
           style={{
             left: -dialRadius,
             top: centerY - dialRadius,
             width: dialRadius * 2,
             height: dialRadius * 2,
-            transform: `rotate3d(0, 0, 1, ${wheelRotationDeg}deg)`,
           }}
-          className="pointer-events-auto absolute rounded-full border border-amber-200/95 bg-gradient-to-br from-[#fff7ed]/95 via-white/90 to-[#ffedd5]/85 backdrop-blur-xl shadow-[0_14px_34px_-12px_rgba(180,83,9,0.2),inset_0_1px_1px_rgba(255,255,255,0.98)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-        >
-          {/* Inner Recessed Dial Ring */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-3 rounded-full border border-amber-900/10 bg-gradient-to-br from-amber-50/70 to-orange-50/45"
-          />
-
-          {/* Sharp Degree Tick Marks */}
-          {tickMarks.map((deg) => {
-            const rad = (deg * Math.PI) / 180;
-            const tickR = dialRadius - 8;
-            const tx = dialRadius + Math.cos(rad) * tickR;
-            const ty = dialRadius + Math.sin(rad) * tickR;
-            const isMajor = deg % 18 === 0;
-            return (
-              <span
-                key={deg}
-                aria-hidden="true"
-                style={{
-                  left: tx,
-                  top: ty,
-                  transform: `translate(-50%, -50%) rotate(${deg}deg)`,
-                }}
-                className={`pointer-events-none absolute block rounded-full ${
-                  isMajor
-                    ? 'h-[2px] w-2 bg-amber-900/40'
-                    : 'h-[1.5px] w-1 bg-amber-900/20'
-                }`}
-              />
-            );
-          })}
-        </div>
+          className="pointer-events-auto absolute rounded-full"
+        />
 
         {/* Center Half-Pill Status Readout hugging the left edge */}
         <div
           style={{ top: centerY }}
-          className="pointer-events-none absolute left-0 -translate-y-1/2 rounded-r-full border-y border-r border-amber-200/95 bg-white/95 pl-2.5 pr-3.5 py-1.5 shadow-2xs"
+          className="pointer-events-none absolute left-0 -translate-y-1/2 rounded-r-full border-y border-r border-amber-300/90 bg-white/98 pl-2.5 pr-3.5 py-1.5 shadow-[0_2px_8px_-2px_rgba(120,53,15,0.12)]"
         >
-          <div className="text-[7.5px] font-bold uppercase tracking-widest text-amber-800/75 leading-none tabular-nums">
+          <div className="text-[7.5px] font-bold uppercase tracking-widest text-amber-800/80 leading-none tabular-nums">
             Dial · {progressPct}%
           </div>
           <div className="mt-1 font-mono text-[10.5px] font-extrabold text-slate-900 leading-none tabular-nums">
@@ -186,7 +264,7 @@ export function ModelDetailNavRail({
           </div>
         </div>
 
-        {/* Orbiting Section Nodes & Smoothly Fan-Opening Labels */}
+        {/* Orbiting Section Nodes & Crisp Pills */}
         <nav aria-label="On this page" className="relative h-full w-full">
           {sections.map((sec, idx) => {
             const baseAngle = -spreadDeg / 2 + idx * stepDeg;
@@ -197,7 +275,6 @@ export function ModelDetailNavRail({
             const nodeY = centerY + Math.sin(rad) * dialRadius;
             const isActive = activeId === sec.id;
 
-            // Keep fan-out compact on 1024px-1279px screens so it never crowds the article
             const fanOffsetX = isExpanded ? (isActive ? 7 : 3) : 0;
 
             return (
@@ -215,18 +292,18 @@ export function ModelDetailNavRail({
                 <span
                   className={`flex items-center justify-center rounded-full font-mono text-[9.5px] font-extrabold tabular-nums transition-all duration-250 ${
                     isActive
-                      ? 'h-6 w-6 bg-slate-950 text-amber-100 ring-2 ring-amber-400/80 shadow-xs'
-                      : 'h-5 w-5 bg-white/95 text-slate-600 border border-amber-200/90 group-hover/node:border-slate-900 group-hover/node:text-slate-950'
+                      ? 'h-6 w-6 bg-slate-950 text-amber-100 ring-2 ring-amber-400/85 shadow-xs'
+                      : 'h-5 w-5 bg-white text-slate-700 border border-amber-300/90 shadow-[0_1px_2px_rgba(120,53,15,0.08)] group-hover/node:border-slate-900 group-hover/node:text-slate-950'
                   }`}
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>
 
                 <span
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-2.5 py-0.5 text-[10.5px] xl:text-[11px] transition-all duration-250 ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-2.5 py-0.5 text-[10.5px] xl:text-[11px] tracking-[-0.01em] transition-all duration-250 ${
                     isActive
-                      ? 'bg-slate-950 text-white font-semibold shadow-2xs'
-                      : 'bg-white/92 text-slate-600 font-medium border border-amber-200/75 backdrop-blur-md group-hover/node:text-slate-950 group-hover/node:bg-amber-50/95'
+                      ? 'bg-slate-950 text-white font-semibold shadow-[0_3px_10px_-2px_rgba(15,23,42,0.28)]'
+                      : 'bg-white/95 text-slate-700 font-medium border border-amber-200/90 shadow-[0_1px_3px_rgba(120,53,15,0.06)] group-hover/node:text-slate-950 group-hover/node:border-amber-400 group-hover/node:bg-amber-50'
                   }`}
                 >
                   <span>{sec.label}</span>
