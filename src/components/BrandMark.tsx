@@ -7,28 +7,24 @@ interface BrandMarkProps {
 }
 
 /**
- * High-resolution PromptBill geometric P brand mark.
- * Renders crisp vector SVG (`/icon.svg`) with explicit width/height for zero CLS
- * and Retina/4K sharpness across navbar, footer, and brand citations.
+ * Exact PromptBill geometric P brand mark.
+ * Renders cleanly without any enclosing box, border, or background card so the mark
+ * stays 100% consistent across the navbar, footer, favicon, and brand schema.
  */
 export function BrandMark({
-  size = 38,
+  size = 36,
   className = '',
   alt = 'PromptBill logo',
 }: BrandMarkProps) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden ${className}`}
+    <img
+      src="/logo-mark.png"
+      alt={alt}
+      width={size}
+      height={size}
+      decoding="async"
       style={{ width: size, height: size }}
-    >
-      <img
-        src="/icon.svg"
-        alt={alt}
-        width={size}
-        height={size}
-        decoding="async"
-        className="h-full w-full object-contain p-0.5 select-none"
-      />
-    </span>
+      className={`inline-block shrink-0 object-contain select-none ${className}`}
+    />
   );
 }

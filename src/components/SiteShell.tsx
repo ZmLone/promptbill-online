@@ -296,7 +296,7 @@ export function SiteShell({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-2.5">
               <div className="flex items-center gap-2">
-                <BrandMark size={30} className="rounded-lg" />
+                <BrandMark size={30} />
                 <span className="font-bold text-slate-950 text-sm">PromptBill</span>
               </div>
               <p className="text-slate-500 leading-relaxed max-w-sm">
