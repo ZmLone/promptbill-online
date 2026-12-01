@@ -109,7 +109,7 @@ export default function ModelsPage() {
           position: idx + 1,
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
-          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: $${m.inputPer1M ?? 'N/A'}/$${m.outputPer1M ?? 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
+          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${typeof m.inputPer1M === 'number' ? `$${m.inputPer1M}` : 'N/A'}/${typeof m.outputPer1M === 'number' ? (m.outputPer1M === 0 ? 'Free ($0)' : `$${m.outputPer1M}`) : 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
         })),
       },
       {

@@ -16550,7 +16550,7 @@
     "inputPer1M": 0.042,
     "cachedInputPer1M": null,
     "cacheWritePer1M": null,
-    "outputPer1M": 0,
+    "outputPer1M": 0.0,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,

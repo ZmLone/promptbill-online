@@ -12,7 +12,11 @@ type SortField = 'score' | 'value' | 'price_asc' | 'price_desc' | 'speed' | 'nam
 type ViewMode = 'compact' | 'cards';
 
 function fmtPrice(val: unknown): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  if (val === 0) return '$0.00';
+  if (val < 0.01) return `$${val.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')}`;
+  if (val < 0.1) return `$${val.toFixed(3)}`;
+  return `$${val.toFixed(2)}`;
 }
 
 function fmtScore(val: unknown): string {
@@ -72,7 +76,10 @@ function computeScorePerDollar(score: unknown, outputPer1M: unknown): number | n
 function normalizeLicense(raw: unknown): 'Closed' | 'Open Weight' {
   const s = String(raw || '').trim();
   if (!s) return 'Closed';
-  if (/open/i.test(s) || /apache|mit|llama|gemma|qwen|deepseek|mistral/i.test(s)) {
+  if (/proprietary|closed[- ]?source|commercial[- ]?only/i.test(s) && !/open[- ]?weight|apache|mit/i.test(s)) {
+    return 'Closed';
+  }
+  if (/open/i.test(s) || /apache|mit|llama|gemma|qwen|deepseek|mistral|kimi/i.test(s)) {
     return 'Open Weight';
   }
   return 'Closed';
@@ -110,6 +117,12 @@ export function ModelsDirectoryClient({ models }: { models: any[] }) {
     window.addEventListener('resize', checkWidth);
     return () => window.removeEventListener('resize', checkWidth);
   }, []);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
 
   const enriched = useMemo(() => {
     return models.map((m) => {

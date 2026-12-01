@@ -161,9 +161,10 @@ function parseWorkloadQuery(query: string): WorkloadConstraints {
 
   let maxOutputPrice: number | null = null;
   let maxInputPrice: number | null = null;
-  const priceCapMatch = q.match(/(?:under|below|less\s+than|max(?:imum)?|at\s+most|<|<=|budget\s+of?)\s*\$?\s*(\d+(?:\.\d+)?)/i);
+  const priceCapMatch = q.match(/(?:under|below|less\s+than|max(?:imum)?|at\s+most|<|<=|budget\s+of?)\s*\$\s*(\d+(?:\.\d+)?)|(?:under|below|less\s+than|max(?:imum)?|at\s+most|budget\s+of?)\s*(\d+(?:\.\d+)?)\s*(?:\/1m|per\s*1m|usd|\$)/i);
   if (priceCapMatch) {
-    const cap = parseFloat(priceCapMatch[1]);
+    const rawCap = priceCapMatch[1] || priceCapMatch[2];
+    const cap = parseFloat(rawCap);
     if (Number.isFinite(cap) && cap > 0) {
       maxOutputPrice = cap;
       maxInputPrice = cap * 0.6;
