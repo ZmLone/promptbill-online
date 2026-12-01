@@ -342,7 +342,7 @@ export default async function ModelDetailPage({
 
       <ModelDetailNavRail sections={navSections} />
 
-      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-60 xl:pl-64 lg:pr-10 pb-16">
+      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:pl-52 xl:pl-56 lg:pr-6 xl:pr-8 pb-16">
         <header className="border-b border-slate-200/90 pb-6 mb-7 space-y-1.5">
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             promptbill.online/models/{model.slug} · {model.provider}
@@ -421,7 +421,7 @@ export default async function ModelDetailPage({
               </h2>
             </div>
 
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-4xl">
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-5xl">
               <strong className="text-slate-950">{model.name}</strong> is a{' '}
               {model.licenseLabel ? `${model.licenseLabel.toLowerCase()} ` : ''}
               AI model developed by <strong className="text-slate-900">{model.provider}</strong>
