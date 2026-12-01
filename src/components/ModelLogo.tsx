@@ -341,33 +341,40 @@ const PROVIDER_SPECS: Record<string, ProviderVisualSpec> = {
   },
 };
 
+const MATCHERS: Array<{ key: string; re: RegExp }> = [
+  { key: 'openai', re: /(openai|gpt-?\d|o[1345]-?(?:mini|pro|high|low)?|chatgpt|dall-e|whisper)/i },
+  { key: 'anthropic', re: /(anthropic|claude|fable|sonnet|opus|haiku)/i },
+  { key: 'google', re: /(google|gemini|gemma|palm|deepmind|learnlm|argon|hydrogen|neon|carbon)/i },
+  { key: 'meta', re: /(meta|llama)/i },
+  { key: 'xai', re: /(xai|x\.ai|grok)/i },
+  { key: 'deepseek', re: /(deepseek)/i },
+  { key: 'mistral', re: /(mistral|mixtral|codestral|pixtral|ministral|devstral|magistral)/i },
+  { key: 'qwen', re: /(qwen|alibaba|qwq)/i },
+  { key: 'cohere', re: /(cohere|command-r|command-a|aya)/i },
+  { key: 'perplexity', re: /(perplexity|sonar)/i },
+  { key: 'liquid', re: /(liquid|lfm|d1\.3|d1-3)/i },
+  { key: 'microsoft', re: /(microsoft|phi-?\d|wizardlm)/i },
+  { key: 'amazon', re: /(amazon|aws|nova|titan)/i },
+  { key: 'nvidia', re: /(nvidia|nemotron)/i },
+  { key: 'moonshot', re: /(moonshot|kimi)/i },
+  { key: 'zhipu', re: /(zhipu|glm-?\d|chatglm|z\.ai)/i },
+  { key: 'minimax', re: /(minimax|abab)/i },
+  { key: 'bytedance', re: /(bytedance|doubao|seed)/i },
+  { key: 'ai21', re: /(ai21|jamba)/i },
+];
+
 export function resolveProviderKey(
   provider?: string | null,
   name?: string | null,
   slug?: string | null
 ): string | null {
-  const hay = `${provider ?? ''} ${name ?? ''} ${slug ?? ''}`.toLowerCase();
+  const hay = `${provider ?? ''} ${name ?? ''} ${slug ?? ''}`
+    .replace(/[-_./]+/g, ' ')
+    .toLowerCase();
 
-  if (/(openai|gpt-|o1|o3|o4|chatgpt|dall-e|whisper)/.test(hay)) return 'openai';
-  if (/(anthropic|claude|fable|sonnet|opus|haiku)/.test(hay)) return 'anthropic';
-  if (/(google|gemini|gemma|palm|deepmind|learnlm|argon|hydrogen|neon)/.test(hay)) return 'google';
-  if (/(meta|llama)/.test(hay)) return 'meta';
-  if (/(xai|x\.ai|grok)/.test(hay)) return 'xai';
-  if (/(deepseek)/.test(hay)) return 'deepseek';
-  if (/(mistral|mixtral|codestral|pixtral|ministral|devstral|magistral)/.test(hay)) return 'mistral';
-  if (/(qwen|alibaba|qwq)/.test(hay)) return 'qwen';
-  if (/(cohere|command-r|command-a|aya)/.test(hay)) return 'cohere';
-  if (/(perplexity|sonar)/.test(hay)) return 'perplexity';
-  if (/(liquid|lfm|d1\.3|d1-3)/.test(hay)) return 'liquid';
-  if (/(microsoft|phi-|wizardlm)/.test(hay)) return 'microsoft';
-  if (/(amazon|aws|nova|titan)/.test(hay)) return 'amazon';
-  if (/(nvidia|nemotron)/.test(hay)) return 'nvidia';
-  if (/(moonshot|kimi)/.test(hay)) return 'moonshot';
-  if (/(zhipu|glm-|chatglm)/.test(hay)) return 'zhipu';
-  if (/(minimax|abab)/.test(hay)) return 'minimax';
-  if (/(bytedance|doubao|seed)/.test(hay)) return 'bytedance';
-  if (/(ai21|jamba)/.test(hay)) return 'ai21';
-
+  for (const { key, re } of MATCHERS) {
+    if (re.test(hay)) return key;
+  }
   return null;
 }
 
@@ -397,6 +404,7 @@ export function ModelLogo({
   if (logoUrl && !imgFailed) {
     return (
       <span
+        data-model-logo="true"
         title={label}
         className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-slate-200 ${dims.box} ${dims.radius} ${className}`}
       >
@@ -415,6 +423,7 @@ export function ModelLogo({
   if (spec) {
     return (
       <span
+        data-model-logo="true"
         title={`${label} (${spec.label})`}
         className={`inline-flex shrink-0 items-center justify-center shadow-2xs ring-1 ${spec.bg} ${spec.fg} ${spec.ring} ${dims.box} ${dims.radius} ${className}`}
       >
@@ -425,6 +434,7 @@ export function ModelLogo({
 
   return (
     <span
+      data-model-logo="true"
       title={label}
       className={`inline-flex shrink-0 items-center justify-center bg-slate-800 font-mono font-bold text-white ring-1 ring-slate-900/15 ${dims.box} ${dims.radius} ${dims.text} ${className}`}
     >

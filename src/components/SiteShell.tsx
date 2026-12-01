@@ -18,7 +18,6 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { GlobalModelLogoHydrator } from './GlobalModelLogoHydrator';
 
 const PRIMARY_NAV: {
   href: string;
@@ -102,13 +101,11 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden">
-      <GlobalModelLogoHydrator />
       <header
         className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
         onMouseLeave={() => setMoreOpen(false)}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-          {/* Brand Logo serves as the single clean Home link */}
           <Link
             href="/"
             prefetch={true}
@@ -126,7 +123,6 @@ export function SiteShell({
             </div>
           </Link>
 
-          {/* Uniformly Spaced Desktop Nav (No Home tab clutter) */}
           <nav
             aria-label="Main Navigation"
             className="hidden xl:flex items-center gap-2 text-[13px] font-medium"
