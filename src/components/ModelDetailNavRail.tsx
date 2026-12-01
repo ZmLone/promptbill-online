@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface NavSectionItem {
   id: string;
@@ -14,6 +14,9 @@ export function ModelDetailNavRail({
   sections: NavSectionItem[];
 }) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? 'overview');
+  const isProgrammaticScrollRef = useRef<boolean>(false);
+  const scrollLockTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (sections.length === 0) return;
@@ -23,35 +26,55 @@ export function ModelDetailNavRail({
   }, [sections]);
 
   useEffect(() => {
-    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    if (sections.length === 0 || typeof window === 'undefined') return;
 
-    const elements = sections
-      .map((s) => document.getElementById(s.id))
-      .filter((el): el is HTMLElement => el !== null);
+    const computeActiveSection = () => {
+      rafRef.current = null;
+      if (isProgrammaticScrollRef.current) return;
 
-    if (elements.length === 0) return;
+      const anchorLine = Math.min(220, window.innerHeight * 0.28);
+      let currentId = sections[0].id;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveId(visible[0].target.id);
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= anchorLine) {
+          currentId = sec.id;
+        } else {
+          break;
         }
-      },
-      {
-        rootMargin: '-22% 0px -58% 0px',
-        threshold: [0, 0.15, 0.5],
       }
-    );
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48;
+      if (nearBottom) {
+        currentId = sections[sections.length - 1].id;
+      }
 
-    return () => observer.disconnect();
+      setActiveId((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    const onScrollOrResize = () => {
+      if (rafRef.current !== null) return;
+      rafRef.current = window.requestAnimationFrame(computeActiveSection);
+    };
+
+    computeActiveSection();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+      }
+    };
   }, [sections]);
 
   const handleSectionClick = (
@@ -60,8 +83,19 @@ export function ModelDetailNavRail({
   ) => {
     const target = document.getElementById(id);
     setActiveId(id);
+
     if (target) {
       e.preventDefault();
+
+      // Lock scroll spy briefly so intermediate sections don't flicker during smooth scroll
+      isProgrammaticScrollRef.current = true;
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+      }
+      scrollLockTimerRef.current = window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 850);
+
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       window.history.replaceState(null, '', `#${id}`);
     }
@@ -74,10 +108,7 @@ export function ModelDetailNavRail({
       aria-label="On this page navigation"
       className="hidden lg:block fixed left-3 xl:left-5 top-1/2 -translate-y-1/2 z-30 select-none antialiased"
     >
-      <nav
-        aria-label="On this page"
-        className="flex flex-col gap-1.5"
-      >
+      <nav aria-label="On this page" className="flex flex-col gap-1.5">
         {sections.map((sec, idx) => {
           const isActive = activeId === sec.id;
 
@@ -87,10 +118,13 @@ export function ModelDetailNavRail({
               href={`#${sec.id}`}
               onClick={(e) => handleSectionClick(e, sec.id)}
               aria-current={isActive ? 'location' : undefined}
-              className={`group/item flex items-center gap-2 rounded-full transition-[transform,background-color,color,border-color,box-shadow] duration-250 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              style={{
+                transform: isActive ? 'translate3d(4px, 0, 0)' : 'translate3d(0, 0, 0)',
+              }}
+              className={`group/item flex items-center gap-2 rounded-full border px-2.5 py-1 transition-[transform,background-color,color,border-color,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                 isActive
-                  ? 'translate-x-1 bg-slate-950 text-white px-3 py-1 shadow-[0_4px_14px_-3px_rgba(15,23,42,0.28)]'
-                  : 'bg-white/80 text-slate-600 hover:translate-x-1 hover:bg-amber-50/95 hover:text-slate-950 px-2.5 py-1 border border-amber-200/75 hover:border-amber-300'
+                  ? 'bg-slate-950 text-white border-slate-950 shadow-[0_4px_14px_-3px_rgba(15,23,42,0.28)]'
+                  : 'bg-white/85 text-slate-600 border-amber-200/75 hover:translate-x-1 hover:bg-amber-50/95 hover:text-slate-950 hover:border-amber-300'
               }`}
             >
               <span
@@ -109,7 +143,7 @@ export function ModelDetailNavRail({
                 </span>
                 {sec.badge ? (
                   <span
-                    className={`rounded-full px-1.5 py-0.2 text-[8.5px] font-bold uppercase tracking-wider ${
+                    className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wider leading-none ${
                       isActive
                         ? 'bg-amber-400/20 text-amber-300'
                         : 'bg-orange-100/90 text-orange-700'
