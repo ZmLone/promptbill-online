@@ -55,6 +55,19 @@ export function ModelDetailNavRail({
     return () => observer.disconnect();
   }, [sections]);
 
+  const handleSectionClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    id: string
+  ) => {
+    const target = document.getElementById(id);
+    setActiveId(id);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', `#${id}`);
+    }
+  };
+
   if (sections.length === 0) return null;
 
   const activeIndex = Math.max(
@@ -79,13 +92,13 @@ export function ModelDetailNavRail({
       aria-label="Page sections rotary dial"
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
-      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[264px] pointer-events-none select-none"
+      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[236px] xl:w-[264px] pointer-events-none select-none"
     >
       <div
         style={{
           transform: isExpanded
-            ? 'translate3d(4px, 0, 0) scale(1.06)'
-            : 'translate3d(0, 0, 0) scale(0.96)',
+            ? 'translate3d(3px, 0, 0) scale(1.045)'
+            : 'translate3d(0, 0, 0) scale(0.95)',
           transformOrigin: '0px 144px',
         }}
         className="relative h-full w-full transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
@@ -184,19 +197,20 @@ export function ModelDetailNavRail({
             const nodeY = centerY + Math.sin(rad) * dialRadius;
             const isActive = activeId === sec.id;
 
-            const fanOffsetX = isExpanded ? (isActive ? 10 : 5) : 0;
+            // Keep fan-out compact on 1024px-1279px screens so it never crowds the article
+            const fanOffsetX = isExpanded ? (isActive ? 7 : 3) : 0;
 
             return (
               <a
                 key={sec.id}
                 href={`#${sec.id}`}
-                onClick={() => setActiveId(sec.id)}
+                onClick={(e) => handleSectionClick(e, sec.id)}
                 style={{
                   left: `${nodeX}px`,
                   top: `${nodeY}px`,
                   transform: `translate3d(${-10 + fanOffsetX}px, -50%, 0)`,
                 }}
-                className="pointer-events-auto group/node absolute flex items-center gap-2 transition-[transform,left,top] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full"
+                className="pointer-events-auto group/node absolute flex items-center gap-1.5 xl:gap-2 transition-[transform,left,top] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full"
               >
                 <span
                   className={`flex items-center justify-center rounded-full font-mono text-[9.5px] font-extrabold tabular-nums transition-all duration-250 ${
@@ -209,7 +223,7 @@ export function ModelDetailNavRail({
                 </span>
 
                 <span
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] transition-all duration-250 ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 xl:px-2.5 py-0.5 text-[10.5px] xl:text-[11px] transition-all duration-250 ${
                     isActive
                       ? 'bg-slate-950 text-white font-semibold shadow-2xs'
                       : 'bg-white/92 text-slate-600 font-medium border border-amber-200/75 backdrop-blur-md group-hover/node:text-slate-950 group-hover/node:bg-amber-50/95'
