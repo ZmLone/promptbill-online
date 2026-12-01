@@ -148,7 +148,7 @@
       "modelName": "Nano Banana (Gemini 2.5 Flash Image)",
       "provider": "Google Gemini",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (google/gemini-2.5-flash-image) · Router $0.3/$2.5 per 1M · Context 33K",
+      "summary": "New model (google/gemini-2.5-flash-image) \u00b7 Router $0.3/$2.5 per 1M \u00b7 Context 33K",
       "draftModel": {
         "id": "gemini-2-5-flash-image",
         "slug": "gemini-2-5-flash-image",
@@ -241,7 +241,7 @@
       "modelName": "Qwen3 VL 30B A3B Instruct",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-vl-30b-a3b-instruct) · Router $0.15/$0.6 per 1M · Context 262K",
+      "summary": "New model (qwen/qwen3-vl-30b-a3b-instruct) \u00b7 Router $0.15/$0.6 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "qwen3-vl-30b-a3b-instruct",
         "slug": "qwen3-vl-30b-a3b-instruct",
@@ -334,7 +334,7 @@
       "modelName": "GPT-5 Pro",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-5-pro) · Router $15/$120 per 1M · Context 400K",
+      "summary": "New model (openai/gpt-5-pro) \u00b7 Router $15/$120 per 1M \u00b7 Context 400K",
       "draftModel": {
         "id": "gpt-5-pro",
         "slug": "gpt-5-pro",
@@ -427,7 +427,7 @@
       "modelName": "Claude Sonnet 4.5",
       "provider": "Anthropic",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (anthropic/claude-sonnet-4.5) · Router $3/$15 per 1M · Context 1M",
+      "summary": "New model (anthropic/claude-sonnet-4.5) \u00b7 Router $3/$15 per 1M \u00b7 Context 1M",
       "draftModel": {
         "id": "claude-sonnet-4-5",
         "slug": "claude-sonnet-4-5",
@@ -520,7 +520,7 @@
       "modelName": "DeepSeek V3.2 Exp",
       "provider": "DeepSeek",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (deepseek/deepseek-v3.2-exp) · Router $0.27/$0.41 per 1M · Context 164K",
+      "summary": "New model (deepseek/deepseek-v3.2-exp) \u00b7 Router $0.27/$0.41 per 1M \u00b7 Context 164K",
       "draftModel": {
         "id": "deepseek-v3-2-exp",
         "slug": "deepseek-v3-2-exp",
@@ -613,7 +613,7 @@
       "modelName": "Qwen3 VL 235B A22B Instruct",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-vl-235b-a22b-instruct) · Router $0.21/$1.9 per 1M · Context 262K",
+      "summary": "New model (qwen/qwen3-vl-235b-a22b-instruct) \u00b7 Router $0.21/$1.9 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "qwen3-vl-235b-a22b-instruct",
         "slug": "qwen3-vl-235b-a22b-instruct",
@@ -706,7 +706,7 @@
       "modelName": "DeepSeek V3.1 Terminus",
       "provider": "DeepSeek",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (deepseek/deepseek-v3.1-terminus) · Router $0.27/$1 per 1M · Context 164K",
+      "summary": "New model (deepseek/deepseek-v3.1-terminus) \u00b7 Router $0.27/$1 per 1M \u00b7 Context 164K",
       "draftModel": {
         "id": "deepseek-v3-1-terminus",
         "slug": "deepseek-v3-1-terminus",
@@ -799,7 +799,7 @@
       "modelName": "Qwen3 Coder Flash",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-coder-flash) · Router $0.195/$0.975 per 1M · Context 1M",
+      "summary": "New model (qwen/qwen3-coder-flash) \u00b7 Router $0.195/$0.975 per 1M \u00b7 Context 1M",
       "draftModel": {
         "id": "qwen3-coder-flash",
         "slug": "qwen3-coder-flash",
@@ -892,7 +892,7 @@
       "modelName": "Qwen3 Next 80B A3B Instruct",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-next-80b-a3b-instruct) · Router $0.1/$1.1 per 1M · Context 262K",
+      "summary": "New model (qwen/qwen3-next-80b-a3b-instruct) \u00b7 Router $0.1/$1.1 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "qwen3-next-80b-a3b-instruct",
         "slug": "qwen3-next-80b-a3b-instruct",
@@ -985,7 +985,7 @@
       "modelName": "Kimi K2 0905",
       "provider": "Moonshot AI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (moonshotai/kimi-k2-0905) · Router $0.6/$2.5 per 1M · Context 262K",
+      "summary": "New model (moonshotai/kimi-k2-0905) \u00b7 Router $0.6/$2.5 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "kimi-k2-0905",
         "slug": "kimi-k2-0905",
@@ -1078,7 +1078,7 @@
       "modelName": "DeepSeek V3.1",
       "provider": "DeepSeek",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (deepseek/deepseek-chat-v3.1) · Router $0.25/$0.95 per 1M · Context 164K",
+      "summary": "New model (deepseek/deepseek-chat-v3.1) \u00b7 Router $0.25/$0.95 per 1M \u00b7 Context 164K",
       "draftModel": {
         "id": "deepseek-chat-v3-1",
         "slug": "deepseek-chat-v3-1",
@@ -1171,7 +1171,7 @@
       "modelName": "GPT-5",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-5) · Router $1.25/$10 per 1M · Context 400K",
+      "summary": "New model (openai/gpt-5) \u00b7 Router $1.25/$10 per 1M \u00b7 Context 400K",
       "draftModel": {
         "id": "gpt-5",
         "slug": "gpt-5",
@@ -1264,7 +1264,7 @@
       "modelName": "GPT-5 Mini",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-5-mini) · Router $0.25/$2 per 1M · Context 400K",
+      "summary": "New model (openai/gpt-5-mini) \u00b7 Router $0.25/$2 per 1M \u00b7 Context 400K",
       "draftModel": {
         "id": "gpt-5-mini",
         "slug": "gpt-5-mini",
@@ -1357,7 +1357,7 @@
       "modelName": "GPT-5 Nano",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-5-nano) · Router $0.05/$0.4 per 1M · Context 400K",
+      "summary": "New model (openai/gpt-5-nano) \u00b7 Router $0.05/$0.4 per 1M \u00b7 Context 400K",
       "draftModel": {
         "id": "gpt-5-nano",
         "slug": "gpt-5-nano",
@@ -1450,7 +1450,7 @@
       "modelName": "gpt-oss-120b",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-oss-120b) · Router $0.05/$0.25 per 1M · Context 131K",
+      "summary": "New model (openai/gpt-oss-120b) \u00b7 Router $0.05/$0.25 per 1M \u00b7 Context 131K",
       "draftModel": {
         "id": "gpt-oss-120b",
         "slug": "gpt-oss-120b",
@@ -1543,7 +1543,7 @@
       "modelName": "gpt-oss-20b",
       "provider": "OpenAI",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-oss-20b) · Router $0.17/$0.36 per 1M · Context 131K",
+      "summary": "New model (openai/gpt-oss-20b) \u00b7 Router $0.17/$0.36 per 1M \u00b7 Context 131K",
       "draftModel": {
         "id": "gpt-oss-20b",
         "slug": "gpt-oss-20b",
@@ -1636,7 +1636,7 @@
       "modelName": "Claude Opus 4.1",
       "provider": "Anthropic",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (anthropic/claude-opus-4.1) · Router $15/$75 per 1M · Context 200K",
+      "summary": "New model (anthropic/claude-opus-4.1) \u00b7 Router $15/$75 per 1M \u00b7 Context 200K",
       "draftModel": {
         "id": "claude-opus-4-1",
         "slug": "claude-opus-4-1",
@@ -1729,7 +1729,7 @@
       "modelName": "Codestral 2508",
       "provider": "Mistral",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (mistralai/codestral-2508) · Router $0.3/$0.9 per 1M · Context 256K",
+      "summary": "New model (mistralai/codestral-2508) \u00b7 Router $0.3/$0.9 per 1M \u00b7 Context 256K",
       "draftModel": {
         "id": "codestral-2508",
         "slug": "codestral-2508",
@@ -1822,7 +1822,7 @@
       "modelName": "Qwen3 Coder 30B A3B Instruct",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-coder-30b-a3b-instruct) · Router $0.07/$0.28 per 1M · Context 262K",
+      "summary": "New model (qwen/qwen3-coder-30b-a3b-instruct) \u00b7 Router $0.07/$0.28 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "qwen3-coder-30b-a3b-instruct",
         "slug": "qwen3-coder-30b-a3b-instruct",
@@ -1915,7 +1915,7 @@
       "modelName": "Qwen3 30B A3B Instruct 2507",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen3-30b-a3b-instruct-2507) · Router $0.1/$0.3 per 1M · Context 262K",
+      "summary": "New model (qwen/qwen3-30b-a3b-instruct-2507) \u00b7 Router $0.1/$0.3 per 1M \u00b7 Context 262K",
       "draftModel": {
         "id": "qwen3-30b-a3b-instruct-2507",
         "slug": "qwen3-30b-a3b-instruct-2507",
