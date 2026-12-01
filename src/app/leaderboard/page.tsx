@@ -4,10 +4,14 @@ import { LeaderboardTableClient } from '../../components/LeaderboardTableClient'
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 
+const PAGE_TITLE = 'LLM Leaderboard 2026 — Benchmarks, Pricing & Speed';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC =
+  'Compare active LLMs by verified benchmark score, Score/$ value ratio, official API token pricing (USD per 1M tokens), context window, and output speed (tok/s).';
+
 export const metadata: Metadata = {
-  title: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Token Pricing & Speed',
-  description:
-    'Compare active LLMs by verified composite benchmark score, Score/$ cost-efficiency ratio, official API token pricing per 1M tokens, context window, and output speed (tok/s) on promptbill.online.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   keywords: [
     'LLM leaderboard 2026',
     'AI model benchmark comparison',
@@ -22,18 +26,16 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/leaderboard',
   },
   openGraph: {
-    title: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Pricing & Speed | PromptBill',
-    description:
-      'Evidence-aware LLM rankings comparing verified benchmark scores, Score/$ value ratios, API token rates per 1M tokens, context windows, and generation speed.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
     url: 'https://promptbill.online/leaderboard',
     siteName: 'PromptBill',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LLM Leaderboard (2026) — Benchmark Scores, API Pricing & Speed | PromptBill',
-    description:
-      'Compare frontier and open-weight LLMs by verified benchmark score, Score/$ efficiency, API pricing, and throughput.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
   robots: {
     index: true,
@@ -98,7 +100,7 @@ function resolveLastVerifiedDate(): string {
   if (dates.length > 0) {
     return dates[dates.length - 1].slice(0, 10);
   }
-  return REGISTRY_SNAPSHOT.generatedMonthYear || '2026-11-27';
+  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
 }
 
 export default function LeaderboardPage() {
@@ -125,6 +127,37 @@ export default function LeaderboardPage() {
         String(m.benchmarkProvenance?.status || '').toLowerCase() === 'verified')
   ).length;
 
+  const faqItems = [
+    {
+      question: 'How is Score/$ calculated on the PromptBill LLM Leaderboard?',
+      answer:
+        'Score/$ divides a model’s composite benchmark score (0–100 scale) by its official output token price per 1 million tokens in USD. Higher Score/$ indicates stronger capability per output dollar.',
+    },
+    {
+      question: 'What do Verified, Active, and Closed badges mean on PromptBill?',
+      answer:
+        'Verified means API token rates and benchmark metrics are cross-checked against official provider documentation. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
+    },
+    {
+      question: 'How often are LLM benchmark scores and API prices verified?',
+      answer: `PromptBill syncs model registries daily and stamps every entry with Verified or Estimated provenance. Currently ${verifiedModelsCount} of ${activeModels.length} tracked models have Verified provenance, last updated on ${lastVerifiedIso}.`,
+    },
+    {
+      question: 'Which LLM currently leads the PromptBill benchmark rankings?',
+      answer: topScoreModel
+        ? `${topScoreModel.name} (${topScoreModel.provider}) leads composite benchmark score at ${topScoreModel.score}, while ${
+            topValueModel
+              ? `${topValueModel.name} leads Score/$ efficiency`
+              : 'lightweight tiers lead value per dollar'
+          } and ${
+            fastestModel
+              ? `${fastestModel.name} reaches ${fastestModel.tokPerSec} tok/s`
+              : 'flash tiers lead throughput'
+          }.`
+        : 'Rankings update dynamically as new verified benchmarks and official provider pricing are published.',
+    },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -132,9 +165,8 @@ export default function LeaderboardPage() {
         '@type': 'WebPage',
         '@id': 'https://promptbill.online/leaderboard#webpage',
         url: 'https://promptbill.online/leaderboard',
-        name: 'LLM Leaderboard (2026) — Verified Benchmark Scores, API Pricing & Speed',
-        description:
-          'Evidence-aware LLM rankings comparing benchmark scores, Score/$ value ratios, API token pricing per 1M tokens, context windows, and generation speed.',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
         dateModified: lastVerifiedIso,
         inLanguage: 'en-US',
         about: {
@@ -219,33 +251,6 @@ export default function LeaderboardPage() {
         ],
       },
       {
-        '@type': 'HowTo',
-        '@id': 'https://promptbill.online/leaderboard#howto-select-llm',
-        name: 'How to Choose the Best LLM for Your Workload and API Budget',
-        description:
-          'Step-by-step method to match an AI model to your production latency, context length, and token cost constraints.',
-        step: [
-          {
-            '@type': 'HowToStep',
-            position: 1,
-            name: 'Specify workload requirements',
-            text: 'Enter your target task, minimum context window (e.g., 256K or 1M tokens), output budget per 1M tokens, or hosting preference (Open Weight vs. Closed API).',
-          },
-          {
-            '@type': 'HowToStep',
-            position: 2,
-            name: 'Evaluate Score/$ efficiency and lifecycle status',
-            text: 'Compare composite benchmark scores alongside Score/$ value ratios and verify the model holds Active GA status rather than Preview or Deprecated.',
-          },
-          {
-            '@type': 'HowToStep',
-            position: 3,
-            name: 'Compare top candidates side by side',
-            text: 'Select two or more models to inspect exact input/output pricing, throughput (tok/s), and context limits in the side-by-side comparison matrix.',
-          },
-        ],
-      },
-      {
         '@type': 'ItemList',
         '@id': 'https://promptbill.online/leaderboard#itemlist',
         name: 'Ranked LLMs by Composite Benchmark Score',
@@ -268,50 +273,14 @@ export default function LeaderboardPage() {
       {
         '@type': 'FAQPage',
         '@id': 'https://promptbill.online/leaderboard#faq',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'How is Score/$ calculated on the PromptBill LLM Leaderboard?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Score/$ divides a model’s composite benchmark score (0–100 scale) by its official output token price per 1 million tokens in USD. Higher Score/$ indicates stronger capability per output dollar.',
-            },
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
           },
-          {
-            '@type': 'Question',
-            name: 'What do Verified, Active, and Closed badges mean on PromptBill?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Verified means API token rates and benchmark metrics are cross-checked against official provider documentation. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'How often are LLM benchmark scores and API prices verified?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `PromptBill syncs model registries daily and stamps every entry with Verified or Estimated provenance. Currently ${verifiedModelsCount} of ${activeModels.length} tracked models have Verified provenance, last updated on ${lastVerifiedIso}.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Which LLM currently leads the PromptBill benchmark rankings?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: topScoreModel
-                ? `${topScoreModel.name} (${topScoreModel.provider}) leads composite benchmark score at ${topScoreModel.score}, while ${
-                    topValueModel
-                      ? `${topValueModel.name} leads Score/$ efficiency`
-                      : 'lightweight tiers lead value per dollar'
-                  } and ${
-                    fastestModel
-                      ? `${fastestModel.name} reaches ${fastestModel.tokPerSec} tok/s`
-                      : 'flash tiers lead throughput'
-                  }.`
-                : 'Rankings update dynamically as new verified benchmarks and official provider pricing are published.',
-            },
-          },
-        ],
+        })),
       },
     ],
   };
@@ -326,6 +295,20 @@ export default function LeaderboardPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <LeaderboardTableClient lastVerifiedDate={lastVerifiedIso} />
+
+      <section aria-labelledby="leaderboard-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
+        <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
+          LLM Leaderboard Methodology &amp; FAQ
+        </h2>
+        <dl className="divide-y divide-slate-200 border-y border-slate-200">
+          {faqItems.map((item) => (
+            <div key={item.question} className="py-4 space-y-1.5">
+              <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
+              <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </SiteShell>
   );
 }

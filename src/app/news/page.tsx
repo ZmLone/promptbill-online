@@ -9,10 +9,14 @@ import {
 } from '@/lib/news';
 import { ShareBar } from '@/components/news/ShareBar';
 
+const PAGE_TITLE = 'LLM API Pricing News & Price Drops';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC =
+  'Daily tracked LLM API token price drops, new model launches, benchmark shifts, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.';
+
 export const metadata: Metadata = {
-  title: 'LLM API Pricing News, Price Drops & Model Launches | PromptBill',
-  description:
-    'Daily tracked LLM API token price drops, new model launches, benchmark shifts, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   keywords: [
     'LLM API pricing news',
     'AI token price drop',
@@ -24,18 +28,22 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/news',
   },
   openGraph: {
-    title: 'LLM API Pricing News, Price Drops & Model Launches | PromptBill',
-    description:
-      'Verified LLM API rate changes, new model releases, and inference endpoint updates tracked by PromptBill Research.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
     url: 'https://promptbill.online/news',
     siteName: 'PromptBill',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LLM API Pricing News & Model Updates | PromptBill',
-    description:
-      'Verified LLM API token price drops, model launches, and endpoint rate comparisons.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    'max-snippet': -1,
+    'max-image-preview': 'large',
   },
 };
 
@@ -60,9 +68,8 @@ export default function NewsIndexPage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'LLM API Pricing News & Model Updates',
-    description:
-      'Verified LLM API price changes, model launches, and endpoint updates tracked by PromptBill Research.',
+    name: FULL_TITLE,
+    description: PAGE_DESC,
     url: 'https://promptbill.online/news',
     inLanguage: 'en-US',
     isPartOf: {
@@ -109,7 +116,7 @@ export default function NewsIndexPage() {
           LLM API Pricing &amp; Endpoint News
         </h1>
         <p className="text-base text-slate-600 leading-relaxed">
-          Verified per-1M token rate changes, new model rollouts, monthly cost benchmarks, and
+          Verified per-1M token rate changes (USD), new model rollouts, monthly cost benchmarks, and
           inference endpoint updates tracked by {EDITORIAL_AUTHOR_NAME}.
         </p>
       </header>
@@ -237,7 +244,7 @@ export default function NewsIndexPage() {
                     href={`/news/${article.slug}`}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-slate-600"
                   >
-                    Read full analysis →
+                    Read {article.title.split(':')[0]} breakdown →
                   </Link>
                 </div>
               </article>

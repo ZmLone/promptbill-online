@@ -15,6 +15,14 @@ interface NewsArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
+function compactTitle(raw: string, maxLen = 46): string {
+  const clean = raw.trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 24 ? cut.slice(0, lastSpace) : cut).trim();
+}
+
 export async function generateStaticParams() {
   return getAllNewsArticles().map((article) => ({
     slug: article.slug,
@@ -26,19 +34,27 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
   const article = getNewsArticleBySlug(slug);
   if (!article) {
     return {
-      title: 'Article Not Found | PromptBill',
+      title: 'Article Not Found',
+      robots: { index: false, follow: false },
     };
   }
 
   const canonical = `https://promptbill.online/news/${article.slug}`;
+  const shortTitle = compactTitle(article.title, 46);
   return {
-    title: `${article.title} | PromptBill Research`,
+    title: shortTitle,
     description: article.summary,
     alternates: {
       canonical,
     },
+    robots: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+    },
     openGraph: {
-      title: article.title,
+      title: `${shortTitle} | PromptBill`,
       description: article.summary,
       url: canonical,
       siteName: 'PromptBill',
@@ -48,7 +64,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
     },
     twitter: {
       card: 'summary_large_image',
-      title: article.title,
+      title: `${shortTitle} | PromptBill`,
       description: article.summary,
     },
   };
@@ -108,7 +124,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'NewsArticle',
+        '@type': 'TechArticle',
         headline: article.title,
         description: article.summary,
         datePublished: article.publishedAt,
@@ -206,7 +222,9 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
             {article.title}
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">{article.summary}</p>
+          <p data-geo-summary="true" className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            {article.summary}
+          </p>
 
           <div className="pt-1">
             <ShareBar
@@ -312,20 +330,20 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                 href={`/models/${mSlug}`}
                 className="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 font-mono text-xs font-semibold text-slate-900 hover:bg-slate-100"
               >
-                Open {mSlug} →
+                {mSlug} Pricing &amp; Benchmarks →
               </Link>
             ))}
             <Link
-              href="/calculator"
+              href="/pricing"
               className="inline-flex items-center rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
             >
-              Token Cost Calculator
+              API Token Pricing Table
             </Link>
             <Link
               href="/compare"
               className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
-              Compare Models
+              Compare Models Side by Side
             </Link>
             <Link
               href="/models"

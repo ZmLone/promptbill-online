@@ -6,24 +6,31 @@ import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'Cheapest LLM API Models — Lowest Cost per 1M Tokens | PromptBill';
+const PAGE_TITLE = 'Cheapest LLM APIs — Lowest Cost per 1M Tokens';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const DESCRIPTION =
-  'Compare the cheapest LLM API models ranked by blended, input, cached, and output cost per 1 million tokens across official APIs and inference hosts.';
+  'Compare the cheapest LLM API models ranked by blended, input, cached, and output cost (USD per 1 million tokens) across official APIs and inference hosts.';
 
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
+  title: PAGE_TITLE,
   description: DESCRIPTION,
   alternates: { canonical: `${BASE_URL}/pricing/cheapest-models` },
+  robots: {
+    index: true,
+    follow: true,
+    'max-snippet': -1,
+    'max-image-preview': 'large',
+  },
   openGraph: {
     type: 'website',
     url: `${BASE_URL}/pricing/cheapest-models`,
     siteName: 'PromptBill',
-    title: TITLE,
+    title: FULL_TITLE,
     description: DESCRIPTION,
   },
   twitter: {
-    card: 'summary',
-    title: TITLE,
+    card: 'summary_large_image',
+    title: FULL_TITLE,
     description: DESCRIPTION,
   },
 };
@@ -37,14 +44,23 @@ export default function Page() {
     (m) => typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) && m.inputPer1M < 0.5
   );
 
+  const faqItems = [
+    {
+      question: 'Which LLM APIs have the lowest cost per 1 million tokens?',
+      answer:
+        'Economy and lightweight models priced below $0.50 per 1M input tokens in USD deliver the lowest blended cost for high-volume classification, extraction, routing, and summarization.',
+    },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
         url: `${BASE_URL}/pricing/cheapest-models`,
-        name: TITLE,
+        name: FULL_TITLE,
         description: DESCRIPTION,
+        inLanguage: 'en-US',
       },
       {
         '@type': 'BreadcrumbList',
@@ -72,16 +88,14 @@ export default function Page() {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'Which LLM APIs have the lowest cost per 1 million tokens?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Economy and lightweight models priced below $0.50 per 1M input tokens deliver the lowest blended cost for high-volume classification, extraction, routing, and summarization.',
-            },
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
           },
-        ],
+        })),
       },
     ],
   };
@@ -98,13 +112,13 @@ export default function Page() {
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-            PromptBill · Economy Tier (&lt;$0.50 / 1M Input)
+            PromptBill · Economy Tier (&lt;$0.50 / 1M Input USD)
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
             Cheapest LLM API Models
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            High-efficiency API models under $0.50 per 1M input tokens ranked by blended cost, cached read rate, and output price.
+          <p data-geo-summary="true" className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            High-efficiency API models under $0.50 per 1M input tokens ranked by blended cost, cached read rate, and output price in USD.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
             <span>{economyModels.length} Economy Models</span>
@@ -114,6 +128,18 @@ export default function Page() {
         </header>
 
         <LlmPricingTableClient models={ALL_MODELS} defaultTier="economy" hideTierPills />
+
+        <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
+          <h2 className="text-base font-bold text-slate-950">Frequently Asked Questions</h2>
+          <dl className="space-y-2 text-xs sm:text-sm">
+            {faqItems.map((item) => (
+              <div key={item.question} className="space-y-1">
+                <dt className="font-semibold text-slate-900">{item.question}</dt>
+                <dd className="text-slate-600 leading-relaxed">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
           <h2 className="text-sm font-semibold text-slate-950">

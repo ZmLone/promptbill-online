@@ -4,10 +4,14 @@ import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 
+const PAGE_TITLE = 'AI Models Directory & Workload Matcher';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC =
+  'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing (USD per 1M tokens), context window, and throughput (tok/s).';
+
 export const metadata: Metadata = {
-  title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks | PromptBill',
-  description:
-    'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing per 1M tokens, context window, and throughput (tok/s), or match your exact workload on promptbill.online/models.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   keywords: [
     'LLM models directory',
     'which LLM is right for my job',
@@ -20,18 +24,16 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/models',
   },
   openGraph: {
-    title: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks | PromptBill',
-    description:
-      'Find the best LLM for your workload or browse searchable model specs, API token rates per 1M tokens, and benchmark scores.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
     url: 'https://promptbill.online/models',
     siteName: 'PromptBill',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Models — LLM Directory & Workload Matcher | PromptBill',
-    description:
-      'Searchable LLM catalog with workload matching, API pricing per 1M tokens, context windows, and throughput.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
   robots: {
     index: true,
@@ -42,10 +44,35 @@ export const metadata: Metadata = {
   },
 };
 
+function resolveLatestSyncDate(): string {
+  const dates: string[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const m of ALL_MODELS as any[]) {
+    if (m.pricingProvenance?.lastVerified) dates.push(String(m.pricingProvenance.lastVerified));
+    if (m.benchmarkProvenance?.lastVerified) dates.push(String(m.benchmarkProvenance.lastVerified));
+  }
+  dates.sort();
+  if (dates.length > 0) return dates[dates.length - 1].slice(0, 10);
+  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
+}
+
 export default function ModelsPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const activeModels = (ALL_MODELS as any[]).filter((m) => !m.archived);
-  const lastVerifiedIso = REGISTRY_SNAPSHOT.generatedMonthYear || '2026-11-27';
+  const lastVerifiedIso = resolveLatestSyncDate();
+
+  const faqItems = [
+    {
+      question: 'How do I choose the right LLM for my workload on PromptBill?',
+      answer:
+        'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
+    },
+    {
+      question: 'Can I filter models by provider, license, and pricing on the Models page?',
+      answer:
+        'Yes. The Models directory supports instant keyword search, provider chips and dropdowns, Closed vs. Open Weight license filtering, Verified vs. Estimated provenance filtering, and pagination.',
+    },
+  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -54,9 +81,8 @@ export default function ModelsPage() {
         '@type': 'CollectionPage',
         '@id': 'https://promptbill.online/models#webpage',
         url: 'https://promptbill.online/models',
-        name: 'Models — LLM Directory, Workload Matcher, API Pricing & Benchmarks',
-        description:
-          'Searchable directory and workload matcher for large language models covering benchmark scores, Score/$ efficiency, API token rates per 1M tokens, context windows, and tokens per second.',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
         dateModified: lastVerifiedIso,
         inLanguage: 'en-US',
         speakable: {
@@ -115,24 +141,14 @@ export default function ModelsPage() {
       {
         '@type': 'FAQPage',
         '@id': 'https://promptbill.online/models#faq',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'How do I choose the right LLM for my workload on PromptBill?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
-            },
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
           },
-          {
-            '@type': 'Question',
-            name: 'Can I filter models by provider, license, and pricing on the Models page?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Yes. The Models directory supports instant keyword search, provider chips and dropdowns, Closed vs. Open Weight license filtering, Verified vs. Estimated provenance filtering, and independent mobile and desktop pagination.',
-            },
-          },
-        ],
+        })),
       },
     ],
   };
@@ -147,6 +163,20 @@ export default function ModelsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ModelsDirectoryClient models={activeModels} />
+
+      <section aria-labelledby="models-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
+        <h2 id="models-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
+          Directory &amp; Workload Matcher FAQ
+        </h2>
+        <dl className="divide-y divide-slate-200 border-y border-slate-200">
+          {faqItems.map((item) => (
+            <div key={item.question} className="py-4 space-y-1.5">
+              <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
+              <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </SiteShell>
   );
 }

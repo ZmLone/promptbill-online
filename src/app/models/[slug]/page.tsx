@@ -25,6 +25,10 @@ function getCurrentMonthYear(): string {
   });
 }
 
+function getShortYear(): string {
+  return String(new Date().getUTCFullYear());
+}
+
 export function generateStaticParams() {
   return ALL_MODELS.map((m) => ({ slug: m.slug }));
 }
@@ -41,11 +45,11 @@ export async function generateMetadata({
   const model = getModelBySlug(slug);
   if (!model) {
     return {
-      title: 'Model Not Found · PromptBill',
+      title: 'Model Not Found',
       robots: { index: false, follow: false },
     };
   }
-  const period = getCurrentMonthYear();
+  const year = getShortYear();
   const canonicalUrl = `${BASE_URL}/models/${model.slug}`;
   const priceSummary =
     model.inputPer1M !== null && model.outputPer1M !== null
@@ -59,12 +63,18 @@ export async function generateMetadata({
     model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s throughput` : '';
 
   const rivalModel = resolvedSearch.race ? getModelBySlug(resolvedSearch.race) : null;
-  const title = rivalModel
-    ? `${model.name} vs. ${rivalModel.name}: Live Speed & Cost Race · PromptBill`
-    : `${model.name} (${model.provider}) Pricing, Speed & Benchmarks (${period})`;
+  const hasTransientQuery = Boolean(resolvedSearch.race || resolvedSearch.autoplay);
+
+  // Keep title <= ~52 chars so `${title} | PromptBill` stays under 580px SERP width
+  const rawTitle = rivalModel
+    ? `${model.name} vs ${rivalModel.name} — Speed & Cost`
+    : `${model.name} API Pricing, Speed & Benchmarks (${year})`;
+  const title =
+    rawTitle.length > 52 ? `${model.name} Pricing & Benchmarks (${year})` : rawTitle;
+
   const description = rivalModel
-    ? `Live 240-token stream race comparing ${model.name} (${model.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)}) against ${rivalModel.name} (${rivalModel.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(rivalModel.inputPer1M)}/${formatCurrency(rivalModel.outputPer1M)}).`
-    : `${model.name} by ${model.provider}: ${priceSummary}, context window ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider latency/cost calculator.`;
+    ? `Live stream race comparing ${model.name} (${model.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)}) against ${rivalModel.name} (${rivalModel.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(rivalModel.inputPer1M)}/${formatCurrency(rivalModel.outputPer1M)}).`
+    : `${model.name} by ${model.provider}: ${priceSummary}, context ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider cost calculator.`;
 
   const ogImageUrl = rivalModel
     ? `${BASE_URL}/api/og/race?model=${encodeURIComponent(model.slug)}&rival=${encodeURIComponent(rivalModel.slug)}`
@@ -74,24 +84,27 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: canonicalUrl },
+    robots: hasTransientQuery
+      ? { index: false, follow: true }
+      : { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
     openGraph: {
       type: 'website',
       url: canonicalUrl,
       siteName: 'PromptBill',
-      title,
+      title: `${title} | PromptBill`,
       description,
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: title,
+          alt: `${title} | PromptBill`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | PromptBill`,
       description,
       images: [ogImageUrl],
     },
@@ -156,9 +169,11 @@ export default async function ModelDetailPage({
     .filter((m) => m.slug !== model.slug)
     .slice(0, 6);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const toChartPoint = (m: any, isCurrent = false): BenchmarkModelPoint => {
     const ep =
       Array.isArray(m.hostingEndpoints) && m.hostingEndpoints.length > 0
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ? m.hostingEndpoints.find((h: any) => h.providerType === 'Official API') ??
           m.hostingEndpoints[0]
         : null;
@@ -260,6 +275,7 @@ export default async function ModelDetailPage({
     },
   ];
 
+  // Clean SoftwareApplication schema without AggregateRating misuse
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -279,18 +295,44 @@ export default async function ModelDetailPage({
         operatingSystem: 'Cloud API',
         url: pageUrl,
         dateModified,
+        inLanguage: 'en-US',
         creator: { '@type': 'Organization', name: model.provider },
-        ...(model.score !== null
-          ? {
-              aggregateRating: {
-                '@type': 'AggregateRating',
-                ratingValue: Number(model.score.toFixed(1)),
-                bestRating: 100,
-                worstRating: 0,
-                ratingCount: 1,
-              },
-            }
-          : {}),
+        additionalProperty: [
+          ...(model.score !== null
+            ? [
+                {
+                  '@type': 'PropertyValue',
+                  name: 'Composite Benchmark Score',
+                  value: Number(model.score.toFixed(1)),
+                  unitText: 'points (0-100 scale)',
+                },
+              ]
+            : []),
+          ...(model.contextWindow
+            ? [
+                {
+                  '@type': 'PropertyValue',
+                  name: 'Context Window',
+                  value: model.contextWindow,
+                },
+              ]
+            : []),
+          ...(model.tokPerSec !== null
+            ? [
+                {
+                  '@type': 'PropertyValue',
+                  name: 'Output Throughput',
+                  value: model.tokPerSec,
+                  unitText: 'tokens per second',
+                },
+              ]
+            : []),
+          {
+            '@type': 'PropertyValue',
+            name: 'Pricing Provenance',
+            value: model.pricingProvenance.status,
+          },
+        ],
         ...(model.inputPer1M !== null || model.outputPer1M !== null
           ? {
               offers:
@@ -332,10 +374,7 @@ export default async function ModelDetailPage({
   };
 
   return (
-    <SiteShell
-      title=""
-      subtitle=""
-    >
+    <SiteShell title="" subtitle="">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -363,7 +402,7 @@ export default async function ModelDetailPage({
           </div>
         </header>
 
-        {/* Mobile Quick-Jump Sticky Section Pill Bar (hidden on lg+ where ModelDetailNavRail sits) */}
+        {/* Mobile Quick-Jump Sticky Section Pill Bar */}
         <nav
           aria-label="Page sections"
           className="lg:hidden sticky top-14 z-20 -mx-3.5 sm:-mx-6 px-3.5 sm:px-6 py-2 mb-5 bg-[#fffbf5]/95 backdrop-blur-md border-b border-slate-200/80 overflow-x-auto no-scrollbar"
@@ -457,7 +496,8 @@ export default async function ModelDetailPage({
               </h2>
             </div>
 
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-5xl">
+            {/* GEO Answer Capsule for Direct AI Extraction */}
+            <p data-geo-summary="true" className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-5xl">
               <strong className="text-slate-950">{model.name}</strong> is a{' '}
               {model.licenseLabel ? `${model.licenseLabel.toLowerCase()} ` : ''}
               AI model developed by <strong className="text-slate-900">{model.provider}</strong>
@@ -492,7 +532,7 @@ export default async function ModelDetailPage({
               .
             </p>
 
-            {/* Responsive 2x2 KPI grid on mobile, 4-col inline strip on sm+ */}
+            {/* KPI Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200">
               <div className="py-3.5 sm:py-4 pr-3 sm:px-5 sm:first:pl-0 border-b sm:border-b-0 border-r border-slate-200">
                 <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -647,7 +687,7 @@ export default async function ModelDetailPage({
                 </div>
               </div>
 
-              {/* Mobile Stacked Endpoint Cards (< md) */}
+              {/* Mobile Stacked Endpoint Cards */}
               <div className="md:hidden divide-y divide-slate-200 border-y border-slate-200">
                 {model.hostingEndpoints.map((ep, i) => {
                   const effectiveTps = ep.tokPerSec ?? model.tokPerSec;
@@ -733,7 +773,7 @@ export default async function ModelDetailPage({
                 })}
               </div>
 
-              {/* Desktop Table (md+) */}
+              {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <caption className="sr-only">
@@ -873,7 +913,6 @@ export default async function ModelDetailPage({
                 </p>
               </div>
 
-              {/* Mobile Stacked Volume Cards (< md) */}
               <div className="md:hidden divide-y divide-slate-200 border-y border-slate-200">
                 {volumeScenarios.map((row) => (
                   <div key={`m-${row.label}`} className="py-3.5 space-y-2">
@@ -917,7 +956,6 @@ export default async function ModelDetailPage({
                 ))}
               </div>
 
-              {/* Desktop Table (md+) */}
               <div className="hidden md:block overflow-x-auto border-y border-slate-200">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
@@ -983,10 +1021,10 @@ export default async function ModelDetailPage({
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs font-semibold">
               <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                 <Link
-                  href="/compare"
+                  href={`/compare?a=${encodeURIComponent(model.slug)}`}
                   className="inline-flex min-h-[40px] items-center text-emerald-800 hover:underline"
                 >
-                  Open multi-model comparison →
+                  Compare {model.name} side by side →
                 </Link>
                 <Link
                   href={`/providers/${model.providerSlug}`}

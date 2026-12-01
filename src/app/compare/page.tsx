@@ -3,10 +3,14 @@ import { SiteShell } from '../../components/SiteShell';
 import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import { ALL_MODELS } from '../../lib/catalog';
 
+const PAGE_TITLE = 'Compare LLMs Side by Side — Pricing & Benchmarks';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC =
+  'Compare two or more LLMs head-to-head across benchmark scores, Score/$ value, official API token rates (USD per 1M tokens), speed (tok/s), and context windows.';
+
 export const metadata: Metadata = {
-  title: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed | PromptBill',
-  description:
-    'Compare two or more LLMs head-to-head across benchmark scores, Score/$ efficiency, official API input/output token rates per 1M tokens, throughput (tok/s), and context windows on promptbill.online.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   keywords: [
     'LLM comparison A vs B',
     'head to head AI model comparison',
@@ -18,12 +22,16 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/compare',
   },
   openGraph: {
-    title: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed | PromptBill',
-    description:
-      'Pick Model A and Model B for instant head-to-head comparison, browse trending matchups, or compare multiple models side by side.',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
     url: 'https://promptbill.online/compare',
     siteName: 'PromptBill',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
   robots: {
     index: true,
@@ -68,9 +76,9 @@ export default async function ComparePage({
         '@type': 'WebPage',
         '@id': 'https://promptbill.online/compare#webpage',
         url: 'https://promptbill.online/compare',
-        name: 'Head-to-Head LLM Comparisons (A vs B) — Pricing, Benchmarks & Speed',
-        description:
-          'Interactive head-to-head and multi-model LLM comparison tool evaluating benchmark scores, Score/$ efficiency, official API token pricing per 1M tokens, context windows, and speed.',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
+        inLanguage: 'en-US',
         isPartOf: {
           '@type': 'WebSite',
           name: 'PromptBill',

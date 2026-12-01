@@ -23,9 +23,9 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-const HOME_TITLE = 'PromptBill — LLM API Pricing, Multi-Endpoint Rates & Token Calculator';
+const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION =
-  'Compare verified LLM API token prices per 1M tokens across official APIs and third-party inference clouds, estimate 30-day spend with caching and batch discounts, and track new model releases.';
+  'Compare verified LLM API token prices per 1M tokens across official APIs and inference clouds, estimate 30-day spend with caching and batch discounts, and track new releases.';
 
 export const metadata: Metadata = {
   title: {
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   alternates: {
-    canonical: '/',
+    canonical: 'https://promptbill.online',
   },
   openGraph: {
     title: HOME_TITLE,
@@ -130,6 +130,9 @@ const CURATED_HUBS = [
 export default function HomePage() {
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
+  const syncDateIso = freshness.latestVerifiedDate
+    ? freshness.latestVerifiedDate.slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
 
   const totalEndpoints = ALL_MODELS.reduce(
     (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
@@ -189,48 +192,69 @@ export default function HomePage() {
     .sort((a, b) => (b.effective.tokPerSec ?? 0) - (a.effective.tokPerSec ?? 0))
     .slice(0, 3);
 
-  const webAppJsonLd = {
+  const structuredGraph = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'PromptBill',
-    url: 'https://promptbill.online',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Web',
-    description: HOME_DESCRIPTION,
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-  };
-
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
+    '@graph': [
       {
-        '@type': 'Question',
-        name: 'What does PromptBill offer developers and AI teams?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'PromptBill provides a multi-endpoint LLM API token pricing table, 30-day API cost estimator with prompt caching and batch discounts, benchmark leaderboard, head-to-head model comparisons, prompt token counter, model selector, and hybrid routing simulator.',
+        '@type': 'WebSite',
+        '@id': 'https://promptbill.online/#website',
+        name: 'PromptBill',
+        url: 'https://promptbill.online',
+        inLanguage: 'en-US',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://promptbill.online/models?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
         },
       },
       {
-        '@type': 'Question',
-        name: 'How are LLM API costs calculated on PromptBill?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'PromptBill calculates monthly spend from daily request volume, input tokens, cached input read share, output tokens, and endpoint-specific batch discounts per 1 million tokens. When a rate is unavailable, it displays N/A rather than zero.',
+        '@type': 'Organization',
+        '@id': 'https://promptbill.online/#organization',
+        name: 'PromptBill',
+        url: 'https://promptbill.online',
+      },
+      {
+        '@type': 'WebApplication',
+        name: 'PromptBill',
+        url: 'https://promptbill.online',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        dateModified: syncDateIso,
+        description: HOME_DESCRIPTION,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
         },
       },
       {
-        '@type': 'Question',
-        name: 'How does PromptBill separate verified pricing from estimates?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Every pricing and benchmark record carries an explicit provenance status: Verified when backed by a primary source citation and verification timestamp, Estimated when unverified, and Unavailable when data is missing.',
-        },
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'What does PromptBill offer developers and AI teams?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'PromptBill provides a multi-endpoint LLM API token pricing table, 30-day API cost estimator with prompt caching and batch discounts, benchmark leaderboard, head-to-head model comparisons, prompt token counter, model selector, and hybrid routing simulator.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'How are LLM API costs calculated on PromptBill?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'PromptBill calculates monthly spend from daily request volume, input tokens, cached input read share, output tokens, and endpoint-specific batch discounts per 1 million tokens. When a rate is unavailable, it displays N/A rather than zero.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'How does PromptBill separate verified pricing from estimates?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Every pricing and benchmark record carries an explicit provenance status: Verified when backed by a primary source citation and verification timestamp, Estimated when unverified, and Unavailable when data is missing.',
+            },
+          },
+        ],
       },
     ],
   };
@@ -240,11 +264,7 @@ export default function HomePage() {
       <div className="space-y-16 sm:space-y-24">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
         />
 
         {/* Hero — Open Editorial Layout */}
@@ -262,7 +282,7 @@ export default function HomePage() {
             </h1>
 
             <p className="max-w-2xl text-base sm:text-lg text-slate-700 leading-relaxed">
-              Compare per-1M-token rates across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
+              Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -288,7 +308,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Open Architectural Telemetry Strip (Valid Semantic List for Screen Readers & PageSpeed) */}
+          {/* Open Architectural Telemetry Strip */}
           <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-y border-slate-200 py-6 list-none m-0 p-0">
             <li>
               <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
@@ -323,9 +343,7 @@ export default function HomePage() {
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Last Catalog Sync</div>
               <div className="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-950">
-                {freshness.latestVerifiedDate
-                  ? freshness.latestVerifiedDate.slice(0, 10)
-                  : '2026-11-28'}
+                {syncDateIso}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
                 <Link href="/methodology" className="text-emerald-900 font-bold hover:underline">
@@ -336,7 +354,7 @@ export default function HomePage() {
           </ul>
         </section>
 
-        {/* New Model Timeline -> Diagonal Colorful Wave Calculator */}
+        {/* Interactive Timeline & Calculator */}
         <HomeInteractiveHub models={ALL_MODELS} />
 
         {/* Live Catalog Snapshot */}
@@ -350,7 +368,7 @@ export default function HomePage() {
                 id="catalog-snapshot-heading"
                 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
               >
-                Frontier, Balanced &amp; Economy API Rates
+                Frontier, Balanced &amp; Economy API Rates (USD / 1M Tokens)
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
                 Lowest available endpoint rate alongside official host coverage and output speed.

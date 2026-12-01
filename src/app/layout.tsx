@@ -18,15 +18,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const BASE_URL = 'https://promptbill.online';
+const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
+const DEFAULT_DESC =
+  'Compare verified LLM API token prices per 1M tokens, benchmark scores, inference endpoints, and 30-day API spend across providers.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'PromptBill — LLM API Pricing, Token Cost Calculator & Benchmark Catalog',
+    default: DEFAULT_TITLE,
     template: '%s | PromptBill',
   },
-  description:
-    'Compare LLM API token pricing per 1M tokens, benchmark scores, inference endpoints, and 30-day API spend across providers on PromptBill.',
+  description: DEFAULT_DESC,
   alternates: {
     canonical: BASE_URL,
   },
@@ -34,15 +36,20 @@ export const metadata: Metadata = {
     type: 'website',
     url: BASE_URL,
     siteName: 'PromptBill',
-    title: 'PromptBill — LLM API Pricing, Token Cost Calculator & Benchmark Catalog',
-    description:
-      'Compare LLM API token pricing per 1M tokens, benchmark scores, inference endpoints, and 30-day API spend across providers on PromptBill.',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESC,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PromptBill — LLM API Pricing, Token Cost Calculator & Benchmark Catalog',
-    description:
-      'Compare LLM API token pricing per 1M tokens, benchmark scores, inference endpoints, and 30-day API spend across providers on PromptBill.',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESC,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    'max-snippet': -1,
+    'max-image-preview': 'large',
+    'max-video-preview': -1,
   },
 };
 
