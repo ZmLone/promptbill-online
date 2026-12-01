@@ -7,12 +7,14 @@ import {
   getAllNewsArticles,
   type NewsCategory,
 } from '@/lib/news';
+import { clampMetaDescription } from '@/lib/seo';
 import { ShareBar } from '@/components/news/ShareBar';
 
 const PAGE_TITLE = 'LLM API Pricing News & Price Drops';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC =
-  'Daily tracked LLM API token price drops, new model launches, benchmark shifts, and endpoint rate updates across OpenRouter, Together AI, DeepInfra, Fireworks, and Bedrock.';
+const PAGE_DESC = clampMetaDescription(
+  'Track verified LLM API price drops, new model launches, benchmark updates, and inference endpoint rate changes per 1M tokens (USD).'
+);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

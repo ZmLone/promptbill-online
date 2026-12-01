@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import { ALL_MODELS } from '../../lib/catalog';
+import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'Compare LLMs Side by Side — Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC =
-  'Compare two or more LLMs head-to-head across benchmark scores, Score/$ value, official API token rates (USD per 1M tokens), speed (tok/s), and context windows.';
+const PAGE_DESC = clampMetaDescription(
+  'Compare LLMs side by side across benchmark scores, Score/$ value, API token pricing (USD/1M), latency (TTFT), and speed (tok/s).'
+);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

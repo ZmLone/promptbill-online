@@ -9,18 +9,11 @@ import {
   getAllNewsArticles,
   getNewsArticleBySlug,
 } from '@/lib/news';
+import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
 import { ShareBar } from '@/components/news/ShareBar';
 
 interface NewsArticlePageProps {
   params: Promise<{ slug: string }>;
-}
-
-function compactTitle(raw: string, maxLen = 46): string {
-  const clean = raw.trim();
-  if (clean.length <= maxLen) return clean;
-  const cut = clean.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(' ');
-  return (lastSpace > 24 ? cut.slice(0, lastSpace) : cut).trim();
 }
 
 export async function generateStaticParams() {
@@ -40,10 +33,12 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
   }
 
   const canonical = `https://promptbill.online/news/${article.slug}`;
-  const shortTitle = compactTitle(article.title, 46);
+  const shortTitle = clampPageTitle(article.title, 46);
+  const clampedSummary = clampMetaDescription(article.summary, 145);
+
   return {
     title: shortTitle,
-    description: article.summary,
+    description: clampedSummary,
     alternates: {
       canonical,
     },
@@ -55,7 +50,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
     },
     openGraph: {
       title: `${shortTitle} | PromptBill`,
-      description: article.summary,
+      description: clampedSummary,
       url: canonical,
       siteName: 'PromptBill',
       type: 'article',
@@ -65,7 +60,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
     twitter: {
       card: 'summary_large_image',
       title: `${shortTitle} | PromptBill`,
-      description: article.summary,
+      description: clampedSummary,
     },
   };
 }
@@ -126,7 +121,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
       {
         '@type': 'TechArticle',
         headline: article.title,
-        description: article.summary,
+        description: clampMetaDescription(article.summary, 145),
         datePublished: article.publishedAt,
         dateModified: article.updatedAt || article.publishedAt,
         mainEntityOfPage: canonical,

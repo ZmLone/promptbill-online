@@ -5,6 +5,7 @@ import { ALL_MODELS, getAllProviderSlugs } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
+import { clampMetaDescription } from '../lib/seo';
 import { SiteShell } from '../components/SiteShell';
 import { HomeInteractiveHub } from '../components/HomeInteractiveHub';
 import { ProviderLogo } from '../components/ProviderLogo';
@@ -24,8 +25,9 @@ import {
 } from 'lucide-react';
 
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
-const HOME_DESCRIPTION =
-  'Compare verified LLM API token prices per 1M tokens across official APIs and inference clouds, estimate 30-day spend with caching and batch discounts, and track new releases.';
+const HOME_DESCRIPTION = clampMetaDescription(
+  'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
+);
 
 export const metadata: Metadata = {
   title: {

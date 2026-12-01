@@ -12,6 +12,7 @@ import { ModelLogo } from '../../../components/ModelLogo';
 import { REGISTRY_SNAPSHOT, computeDerivedMetrics } from '../../../lib/modelRegistry';
 import { formatCurrency } from '../../../lib/pricingEngine';
 import { getLatencyTier } from '../../../lib/endpointPricing';
+import { clampMetaDescription, clampPageTitle } from '../../../lib/seo';
 
 export const revalidate = 60;
 
@@ -53,14 +54,14 @@ export async function generateMetadata({
   const canonicalUrl = `${BASE_URL}/models/${model.slug}`;
   const priceSummary =
     model.inputPer1M !== null && model.outputPer1M !== null
-      ? `${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)} per 1M tokens (${model.pricingProvenance.status})`
-      : 'pricing details on PromptBill';
+      ? `${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)} per 1M tokens`
+      : 'verified API rates';
   const scoreSummary =
     model.score !== null
-      ? `score ${model.score.toFixed(1)} (${model.benchmarkProvenance.status})`
-      : 'benchmark metrics tracked on PromptBill';
+      ? `score ${model.score.toFixed(1)}`
+      : 'benchmarks';
   const speedSummary =
-    model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s throughput` : '';
+    model.tokPerSec !== null ? `, ~${model.tokPerSec} tok/s` : '';
 
   const rivalModel = resolvedSearch.race ? getModelBySlug(resolvedSearch.race) : null;
   const hasTransientQuery = Boolean(resolvedSearch.race || resolvedSearch.autoplay);
@@ -70,11 +71,15 @@ export async function generateMetadata({
     ? `${model.name} vs ${rivalModel.name} — Speed & Cost`
     : `${model.name} API Pricing, Speed & Benchmarks (${year})`;
   const title =
-    rawTitle.length > 52 ? `${model.name} Pricing & Benchmarks (${year})` : rawTitle;
+    rawTitle.length > 52
+      ? clampPageTitle(`${model.name} Pricing & Benchmarks (${year})`, 52)
+      : rawTitle;
 
-  const description = rivalModel
-    ? `Live stream race comparing ${model.name} (${model.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(model.inputPer1M)}/${formatCurrency(model.outputPer1M)}) against ${rivalModel.name} (${rivalModel.tokPerSec ?? 'N/A'} tok/s, ${formatCurrency(rivalModel.inputPer1M)}/${formatCurrency(rivalModel.outputPer1M)}).`
-    : `${model.name} by ${model.provider}: ${priceSummary}, context ${model.contextWindow ?? 'N/A'}${speedSummary}, ${scoreSummary}, and multi-provider cost calculator.`;
+  const description = clampMetaDescription(
+    rivalModel
+      ? `Live speed & cost race: ${model.name} (${model.tokPerSec ?? 'N/A'} tok/s) vs ${rivalModel.name} (${rivalModel.tokPerSec ?? 'N/A'} tok/s) per 1M tokens.`
+      : `${model.name} (${model.provider}): ${priceSummary}, ${model.contextWindow ?? 'tracked'} context${speedSummary}, ${scoreSummary}, and cost calculator.`
+  );
 
   const ogImageUrl = rivalModel
     ? `${BASE_URL}/api/og/race?model=${encodeURIComponent(model.slug)}&rival=${encodeURIComponent(rivalModel.slug)}`

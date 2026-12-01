@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
+import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
@@ -8,8 +9,9 @@ import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient
 const BASE_URL = 'https://promptbill.online';
 const PAGE_TITLE = 'Cheapest LLM APIs — Lowest Cost per 1M Tokens';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const DESCRIPTION =
-  'Compare the cheapest LLM API models ranked by blended, input, cached, and output cost (USD per 1 million tokens) across official APIs and inference hosts.';
+const DESCRIPTION = clampMetaDescription(
+  'Compare the cheapest LLM APIs under $0.50 per 1M input tokens (USD), ranked by blended cost, cached read rate, and output price.'
+);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

@@ -3,11 +3,13 @@ import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
+import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'LLM Leaderboard 2026 — Benchmarks, Pricing & Speed';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC =
-  'Compare active LLMs by verified benchmark score, Score/$ value ratio, official API token pricing (USD per 1M tokens), context window, and output speed (tok/s).';
+const PAGE_DESC = clampMetaDescription(
+  'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
+);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

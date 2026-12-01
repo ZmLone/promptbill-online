@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { GlobalModelLogoHydrator } from '@/components/GlobalModelLogoHydrator';
+import { clampMetaDescription } from '@/lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,8 +20,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 const BASE_URL = 'https://promptbill.online';
 const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
-const DEFAULT_DESC =
-  'Compare verified LLM API token prices per 1M tokens, benchmark scores, inference endpoints, and 30-day API spend across providers.';
+const DEFAULT_DESC = clampMetaDescription(
+  'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
+);
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

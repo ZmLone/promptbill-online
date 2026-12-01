@@ -3,11 +3,13 @@ import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
+import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'AI Models Directory & Workload Matcher';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC =
-  'Search and compare every LLM by benchmark score, Score/$ efficiency, official API token pricing (USD per 1M tokens), context window, and throughput (tok/s).';
+const PAGE_DESC = clampMetaDescription(
+  'Search and filter LLMs by task, benchmark score, API token price (USD/1M), context window, license, and output speed (tok/s).'
+);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
