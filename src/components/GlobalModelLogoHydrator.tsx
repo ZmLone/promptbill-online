@@ -121,14 +121,64 @@ const SVG_MARKS: Record<string, { bg: string; fg: string; inner: string }> = {
   },
 };
 
+function renderMarkHtml(providerKey: string | null, label: string, sizePx: number): {
+  background: string;
+  color: string;
+  html: string;
+} {
+  const spec = providerKey ? SVG_MARKS[providerKey] : null;
+  const iconPx = Math.round(sizePx * 0.66);
+
+  if (spec) {
+    return {
+      background: spec.bg,
+      color: spec.fg,
+      html: `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="none">${spec.inner}</svg>`,
+    };
+  }
+
+  const clean = label.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  const initials =
+    parts.length >= 2
+      ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+      : (clean.slice(0, 2) || 'AI').toUpperCase();
+
+  return {
+    background: '#1e293b',
+    color: '#ffffff',
+    html: `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:${Math.max(
+      9,
+      Math.round(sizePx * 0.44)
+    )}px;font-weight:700;line-height:1">${initials}</span>`,
+  };
+}
+
+function applyMarkToBox(box: HTMLElement, providerKey: string | null, label: string) {
+  const rect = box.getBoundingClientRect();
+  const sizePx = Math.max(18, Math.min(48, Math.round(rect.width || rect.height || 24)));
+  const mark = renderMarkHtml(providerKey, label, sizePx);
+
+  box.setAttribute('data-pb-upgraded-logo', '1');
+  box.setAttribute('aria-hidden', 'true');
+  box.title = label;
+  box.style.background = mark.background;
+  box.style.color = mark.color;
+  box.style.display = 'inline-flex';
+  box.style.alignItems = 'center';
+  box.style.justifyContent = 'center';
+  box.style.flexShrink = '0';
+  box.innerHTML = mark.html;
+}
+
 function createBadgeSpan(providerKey: string | null, label: string, sizePx = 20): HTMLSpanElement {
   const span = document.createElement('span');
   span.setAttribute('data-pb-auto-logo', '1');
+  span.setAttribute('data-pb-upgraded-logo', '1');
   span.setAttribute('aria-hidden', 'true');
   span.title = label;
 
-  const spec = providerKey ? SVG_MARKS[providerKey] : null;
-  const iconPx = Math.round(sizePx * 0.66);
+  const mark = renderMarkHtml(providerKey, label, sizePx);
 
   Object.assign(span.style, {
     display: 'inline-flex',
@@ -138,30 +188,28 @@ function createBadgeSpan(providerKey: string | null, label: string, sizePx = 20)
     height: `${sizePx}px`,
     minWidth: `${sizePx}px`,
     borderRadius: sizePx >= 26 ? '8px' : '5px',
-    background: spec ? spec.bg : '#1e293b',
-    color: spec ? spec.fg : '#ffffff',
+    background: mark.background,
+    color: mark.color,
     marginRight: '8px',
     verticalAlign: 'middle',
     flexShrink: '0',
     boxShadow: '0 1px 2px rgba(15, 23, 42, 0.12)',
   });
 
-  if (spec) {
-    span.innerHTML = `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="none">${spec.inner}</svg>`;
-  } else {
-    const clean = label.replace(/[^a-zA-Z0-9\s]/g, '').trim();
-    const parts = clean.split(/\s+/).filter(Boolean);
-    const initials =
-      parts.length >= 2
-        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-        : (clean.slice(0, 2) || 'AI').toUpperCase();
-    span.textContent = initials;
-    span.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-    span.style.fontSize = `${Math.max(9, Math.round(sizePx * 0.44))}px`;
-    span.style.fontWeight = '700';
-  }
-
+  span.innerHTML = mark.html;
   return span;
+}
+
+function isMonogramBadgeBox(el: HTMLElement): boolean {
+  if (el.getAttribute('data-pb-upgraded-logo') === '1') return false;
+  if (el.querySelector('svg, img')) return false;
+  if (el.children.length > 0) return false;
+  const txt = (el.textContent || '').trim();
+  if (!txt || txt.length > 3) return false;
+  const rect = el.getBoundingClientRect();
+  const w = rect.width || el.offsetWidth;
+  const h = rect.height || el.offsetHeight;
+  return w >= 18 && w <= 56 && h >= 18 && h <= 56;
 }
 
 export function GlobalModelLogoHydrator() {
@@ -169,36 +217,65 @@ export function GlobalModelLogoHydrator() {
 
   useEffect(() => {
     const hydrate = () => {
-      // 1. Every anchor linking to /models/[slug] across Leaderboard, Compare, Models, Providers, Home
+      const candidates = document.querySelectorAll<HTMLElement>('span, div');
+      candidates.forEach((el) => {
+        if (!isMonogramBadgeBox(el)) return;
+        const container =
+          el.closest('tr, [data-model-slug], [data-model-name], article, section, header, li') ||
+          el.parentElement;
+        if (!container) return;
+
+        const cellOrGroup = el.closest('td, th, div') || container;
+        const localModelText =
+          cellOrGroup.querySelector('a[href^="/models/"]')?.textContent ||
+          cellOrGroup.querySelector('strong, h1, h2, h3')?.textContent ||
+          container.querySelector('a[href^="/models/"]')?.textContent ||
+          container.querySelector('h1')?.textContent ||
+          '';
+
+        const slug =
+          cellOrGroup.querySelector('a[href^="/models/"]')?.getAttribute('href') ||
+          container.getAttribute('data-model-slug') ||
+          pathname ||
+          '';
+
+        const key = resolveProviderKey(null, localModelText, slug);
+        applyMarkToBox(el, key, localModelText.trim() || 'Model');
+      });
+
       const modelLinks = document.querySelectorAll<HTMLAnchorElement>('a[href^="/models/"]');
       modelLinks.forEach((link) => {
         const href = link.getAttribute('href') || '';
         const slug = href.replace(/^\/models\//, '').split(/[?#]/)[0];
         if (!slug || slug.includes('/')) return;
 
-        // Skip navigation pills / action CTAs that don't display a model name
         const text = (link.textContent || '').trim();
         if (!text || text.length > 64) return;
         if (/^(view|back|open|compare|see all|switch to|all models)/i.test(text)) return;
 
         if (
-          link.querySelector('[data-pb-auto-logo], [data-model-logo], svg, img') ||
+          link.querySelector('[data-pb-auto-logo], [data-pb-upgraded-logo], [data-model-logo], svg, img') ||
           link.closest('[data-no-auto-logo]')
         ) {
           return;
         }
 
+        const cell = link.closest('td, th') || link.parentElement;
+        if (cell && cell.querySelector('[data-pb-upgraded-logo="1"]')) {
+          return;
+        }
+
         const key = resolveProviderKey(null, text, slug);
-        const badge = createBadgeSpan(key, text, 20);
-        link.insertBefore(badge, link.firstChild);
+        link.insertBefore(createBadgeSpan(key, text, 20), link.firstChild);
       });
 
-      // 2. Compare page column headers, selector chips, or model cards tagged with data-model-slug / data-model-name
       const taggedNodes = document.querySelectorAll<HTMLElement>(
         '[data-model-slug], [data-model-name]'
       );
       taggedNodes.forEach((el) => {
-        if (el.querySelector('[data-pb-auto-logo], [data-model-logo], svg, img')) return;
+        if (el.querySelector('[data-pb-auto-logo], [data-pb-upgraded-logo], [data-model-logo], svg, img')) {
+          return;
+        }
         const slug = el.getAttribute('data-model-slug');
         const name = el.getAttribute('data-model-name') || (el.textContent || '').trim();
         const provider = el.getAttribute('data-model-provider');

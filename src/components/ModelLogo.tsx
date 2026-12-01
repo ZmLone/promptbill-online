@@ -171,7 +171,7 @@ const PROVIDER_SPECS: Record<string, ProviderVisualSpec> = {
     svg: (s) => (
       <svg width={s} height={s} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="9" cy="9" r="4.5" fill="currentColor" />
-        <circle cx="16.5" cy="10.5" r="3" fill="currentColor" fillOpacity="0.8" />
+        <circle cx="16.5" cy="10.5" r="3" fill="currentColor" fill-opacity="0.8" />
         <path d="M5.5 16.5a4.5 4.5 0 0 1 4.5-2.5h5a3.5 3.5 0 1 1 0 7H10a4.5 4.5 0 0 1-4.5-4.5Z" fill="currentColor" />
       </svg>
     ),
@@ -349,8 +349,8 @@ export function resolveProviderKey(
   const hay = `${provider ?? ''} ${name ?? ''} ${slug ?? ''}`.toLowerCase();
 
   if (/(openai|gpt-|o1|o3|o4|chatgpt|dall-e|whisper)/.test(hay)) return 'openai';
-  if (/(anthropic|claude)/.test(hay)) return 'anthropic';
-  if (/(google|gemini|gemma|palm|deepmind|learnlm)/.test(hay)) return 'google';
+  if (/(anthropic|claude|fable|sonnet|opus|haiku)/.test(hay)) return 'anthropic';
+  if (/(google|gemini|gemma|palm|deepmind|learnlm|argon|hydrogen|neon)/.test(hay)) return 'google';
   if (/(meta|llama)/.test(hay)) return 'meta';
   if (/(xai|x\.ai|grok)/.test(hay)) return 'xai';
   if (/(deepseek)/.test(hay)) return 'deepseek';
@@ -394,7 +394,6 @@ export function ModelLogo({
     return src.slice(0, 2).toUpperCase();
   }, [provider, name]);
 
-  // 1. Explicit custom HD logoUrl if present and valid
   if (logoUrl && !imgFailed) {
     return (
       <span
@@ -413,7 +412,6 @@ export function ModelLogo({
     );
   }
 
-  // 2. Crisp resolution-independent brand SVG mark
   if (spec) {
     return (
       <span
@@ -425,7 +423,6 @@ export function ModelLogo({
     );
   }
 
-  // 3. Deterministic high-contrast monogram badge fallback
   return (
     <span
       title={label}
