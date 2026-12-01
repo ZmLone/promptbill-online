@@ -123,15 +123,10 @@ export default async function ModelDetailPage({
       typeof b.value === 'number' && Number.isFinite(b.value)
   );
 
+  // Sibling models from same provider — placed below the main article in a clean grid
   const siblingModels = getModelsByProvider(model.providerSlug)
     .filter((m) => m.slug !== model.slug)
-    .slice(0, 6)
-    .map((m) => ({
-      slug: m.slug,
-      name: m.name,
-      score: m.score,
-      outputPer1M: m.outputPer1M,
-    }));
+    .slice(0, 6);
 
   const volumeScenarios = [
     { label: '1,000 requests / mo', sub: 'Prototype / internal tooling', calls: 1_000, inTok: 3_000, outTok: 500 },
@@ -292,15 +287,10 @@ export default async function ModelDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <ModelDetailNavRail
-        sections={navSections}
-        providerName={model.provider}
-        providerSlug={model.providerSlug}
-        siblingModels={siblingModels}
-      />
+      <ModelDetailNavRail sections={navSections} />
 
-      {/* Full-bleed Artificial Analysis-style layout */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-64 lg:pr-10 pb-16">
+      {/* Full-bleed Artificial Analysis-style layout with generous left gutter so the dial never overlaps text */}
+      <div className="w-full max-w-[1600px] mx-auto px-4 lg:pl-56 xl:pl-64 lg:pr-10 pb-16">
         <article className="min-w-0 divide-y divide-slate-200/90">
           {/* SECTION 1: OVERVIEW */}
           <section id="overview" className="scroll-mt-24 pb-9 space-y-6">
@@ -737,7 +727,7 @@ export default async function ModelDetailPage({
           </section>
 
           {/* SECTION 6: FAQ & METHODOLOGY */}
-          <section id="faq-methodology" className="scroll-mt-24 pt-9 space-y-6">
+          <section id="faq-methodology" className="scroll-mt-24 py-9 space-y-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
@@ -788,6 +778,50 @@ export default async function ModelDetailPage({
               </span>
             </div>
           </section>
+
+          {/* SECTION 7: MORE MODELS FROM [PROVIDER] (Placed Below Main Content) */}
+          {siblingModels.length > 0 && (
+            <section className="pt-9 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-[2px] bg-slate-950" />
+                  <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-950">
+                    More Models from {model.provider}
+                  </h2>
+                </div>
+                <Link
+                  href={`/providers/${model.providerSlug}`}
+                  className="text-xs font-bold text-emerald-800 hover:underline"
+                >
+                  View all {model.provider} models →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-y border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                {siblingModels.map((sib) => (
+                  <Link
+                    key={sib.slug}
+                    href={`/models/${sib.slug}`}
+                    className="group py-4 sm:px-5 first:pl-0 last:pr-0 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-slate-900 group-hover:text-emerald-800 truncate">
+                        {sib.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                        {sib.inputPer1M !== null && sib.outputPer1M !== null
+                          ? `${formatCurrency(sib.inputPer1M)} / ${formatCurrency(sib.outputPer1M)} per 1M`
+                          : sib.contextWindow ?? model.provider}
+                      </div>
+                    </div>
+                    <span className="shrink-0 font-mono text-xs font-extrabold text-slate-900">
+                      {typeof sib.score === 'number' ? sib.score.toFixed(1) : '—'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </article>
       </div>
     </SiteShell>

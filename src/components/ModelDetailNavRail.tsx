@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 
 export interface NavSectionItem {
   id: string;
@@ -9,25 +8,13 @@ export interface NavSectionItem {
   badge?: string;
 }
 
-export interface SiblingModelItem {
-  slug: string;
-  name: string;
-  score: number | null;
-  outputPer1M: number | null;
-}
-
 export function ModelDetailNavRail({
   sections,
-  providerName,
-  providerSlug,
-  siblingModels,
 }: {
   sections: NavSectionItem[];
-  providerName: string;
-  providerSlug: string;
-  siblingModels: SiblingModelItem[];
 }) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? 'overview');
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
     if (sections.length === 0) return;
@@ -60,49 +47,68 @@ export function ModelDetailNavRail({
     return () => observer.disconnect();
   }, [sections]);
 
+  const activeIndex = Math.max(
+    0,
+    sections.findIndex((s) => s.id === (hoveredId ?? activeId))
+  );
+
   return (
     <aside
-      aria-label="Page sections and provider models"
-      className="group/rail hidden lg:block fixed left-5 xl:left-8 top-28 z-30 w-52 select-none"
+      aria-label="Page sections"
+      className="group/dial hidden lg:block fixed left-3 xl:left-5 top-36 z-30 w-44 xl:w-48 select-none"
     >
       <style>{`
-        @keyframes pbRailSpringIn {
+        @keyframes pbDialEntrance {
           0% {
             opacity: 0;
-            transform: translate3d(-14px, 0, 0);
+            transform: translate3d(-12px, 0, 0);
           }
           100% {
             opacity: 1;
             transform: translate3d(0, 0, 0);
           }
         }
-        .pb-aa-rail {
-          animation: pbRailSpringIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-          transform-origin: left center;
-          transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        .pb-dial-shell {
+          animation: pbDialEntrance 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+          position: relative;
         }
-        .pb-aa-rail:hover {
-          transform: scale(1.045) translateX(2px);
+        .pb-dial-arc {
+          position: relative;
+          transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+          transform-origin: 18px 50%;
         }
-        .pb-aa-item {
-          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                      color 0.2s ease;
+        .group\\/dial:hover .pb-dial-arc {
+          transform: scale(1.06);
         }
-        .pb-aa-item:hover {
-          transform: translateX(4px);
+        .pb-dial-wheel {
+          transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+          transform-origin: 18px 110px;
         }
-        .pb-aa-square {
-          transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                      background-color 0.2s ease,
-                      box-shadow 0.24s ease;
+        .group\\/dial:hover .pb-dial-wheel {
+          transform: rotate(9deg) scale(1.05);
         }
-        .pb-aa-item:hover .pb-aa-square {
-          transform: scale(1.25);
+        .pb-dial-row {
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                      color 0.2s ease,
+                      opacity 0.22s ease;
+        }
+        .pb-dial-row:hover {
+          transform: translateX(7px) scale(1.06);
+        }
+        .pb-dial-tick {
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                      background-color 0.22s ease,
+                      box-shadow 0.25s ease;
+        }
+        .pb-dial-row:hover .pb-dial-tick {
+          transform: rotate(45deg) scale(1.35);
         }
         @media (prefers-reduced-motion: reduce) {
-          .pb-aa-rail,
-          .pb-aa-item,
-          .pb-aa-square {
+          .pb-dial-shell,
+          .pb-dial-arc,
+          .pb-dial-wheel,
+          .pb-dial-row,
+          .pb-dial-tick {
             animation: none !important;
             transition: none !important;
             transform: none !important;
@@ -110,36 +116,56 @@ export function ModelDetailNavRail({
         }
       `}</style>
 
-      <div className="pb-aa-rail space-y-6 py-2">
-        {/* Clean Borderless Artificial Analysis-Style Vertical Index */}
-        <nav aria-label="On this page">
-          <ul className="space-y-3 text-[13px]">
-            {sections.map((sec) => {
+      <div className="pb-dial-shell py-2">
+        {/* Rotary Dial Track & Detent Tick Marks */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[13px] top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-transparent via-slate-200 to-transparent"
+        />
+
+        <nav aria-label="On this page" className="pb-dial-arc relative">
+          <ul className="pb-dial-wheel space-y-3 text-[12.5px]">
+            {sections.map((sec, idx) => {
               const isActive = activeId === sec.id;
+              const isHovered = hoveredId === sec.id;
+              const distance = Math.abs(idx - activeIndex);
+
+              // Subtle radial/rotary curve offset so it feels like a mechanical/optical dial
+              const radialOffset =
+                distance === 0 ? 5 : distance === 1 ? 2.5 : 0;
+
               return (
-                <li key={sec.id}>
+                <li
+                  key={sec.id}
+                  style={{
+                    transform: `translateX(${radialOffset}px)`,
+                  }}
+                  className="transition-transform duration-300 ease-out"
+                >
                   <a
                     href={`#${sec.id}`}
                     onClick={() => setActiveId(sec.id)}
-                    className={`pb-aa-item flex items-center gap-3 py-0.5 ${
-                      isActive
+                    onMouseEnter={() => setHoveredId(sec.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    className={`pb-dial-row flex items-center gap-3 py-0.5 ${
+                      isActive || isHovered
                         ? 'font-semibold text-slate-950'
                         : 'font-normal text-slate-400 hover:text-slate-800'
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className={`pb-aa-square h-2 w-2 shrink-0 rounded-[1.5px] ${
-                        isActive
-                          ? 'bg-slate-950 scale-110 shadow-[0_0_0_3px_rgba(15,23,42,0.08)]'
+                      className={`pb-dial-tick h-2 w-2 shrink-0 rounded-[1.5px] ${
+                        isActive || isHovered
+                          ? 'bg-slate-950 scale-125 rotate-45 shadow-[0_0_0_3px_rgba(15,23,42,0.08)]'
                           : 'bg-slate-300'
                       }`}
                     />
                     <span className="truncate tracking-[-0.01em]">{sec.label}</span>
                     {sec.badge ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-purple-600">
-                        <span className="text-purple-400">•</span>
-                        {sec.badge}
+                      <span className="inline-flex items-center gap-0.5 text-[9.5px] font-bold uppercase tracking-wider text-purple-600">
+                        <span>•</span>
+                        <span>{sec.badge}</span>
                       </span>
                     ) : null}
                   </a>
@@ -148,46 +174,6 @@ export function ModelDetailNavRail({
             })}
           </ul>
         </nav>
-
-        {/* Minimal Same-Provider Siblings */}
-        {siblingModels.length > 0 && (
-          <div className="space-y-2.5 pt-4 border-t border-slate-200/70">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <span>{providerName}</span>
-              <Link
-                href={`/providers/${providerSlug}`}
-                className="text-slate-500 hover:text-slate-950 transition-colors"
-              >
-                All ↗
-              </Link>
-            </div>
-            <ul className="space-y-2 text-[12px]">
-              {siblingModels.map((sib) => (
-                <li key={sib.slug}>
-                  <Link
-                    href={`/models/${sib.slug}`}
-                    className="pb-aa-item group flex items-center justify-between gap-2 text-slate-400 hover:text-slate-950"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="pb-aa-square h-1.5 w-1.5 shrink-0 rounded-[1px] bg-slate-300 group-hover:bg-slate-900"
-                      />
-                      <span className="truncate">{sib.name}</span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] text-slate-400 group-hover:text-slate-700">
-                      {typeof sib.score === 'number'
-                        ? sib.score.toFixed(1)
-                        : typeof sib.outputPer1M === 'number'
-                        ? `$${sib.outputPer1M.toFixed(2)}`
-                        : ''}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
     </aside>
   );
