@@ -440,11 +440,48 @@ export function SiteShell({
             </nav>
           </div>
 
-          <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500">
-            <span>
-              PromptBill · Normalized USD per 1M token pricing &amp; LLM benchmark intelligence.
+          <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-slate-500">
+            <div className="space-y-1">
+              <div>
+                PromptBill · Normalized USD per 1M token pricing &amp; LLM benchmark intelligence.
+              </div>
+              <div>All token rates normalized per 1,000,000 tokens (USD).</div>
+            </div>
+
+            <span style={{ display: 'inline-block', textAlign: 'center', fontFamily: 'system-ui,sans-serif', lineHeight: 1 }}>
+              <a
+                href="https://tools.launchllama.co/products/promptbill-online"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'block', lineHeight: 0 }}
+              >
+                <img
+                  src="https://tools.launchllama.co/featured-badge.png?v=2"
+                  alt="Launch Llama Tools"
+                  width={200}
+                  height={52}
+                  style={{ display: 'block', border: 0 }}
+                />
+              </a>
+              <a
+                href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'block',
+                  marginTop: '-2px',
+                  paddingTop: 0,
+                  fontSize: '7px',
+                  fontWeight: 600,
+                  color: '#888',
+                  textDecoration: 'none',
+                  lineHeight: 1,
+                  letterSpacing: '0.02em',
+                }}
+              >
+                Launch your MCP
+              </a>
             </span>
-            <span>All token rates normalized per 1,000,000 tokens (USD).</span>
           </div>
         </div>
       </footer>
