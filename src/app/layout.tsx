@@ -70,8 +70,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: `${BASE_URL}/logo.png`,
-        width: 2048,
-        height: 2048,
+        width: 1024,
+        height: 1024,
         alt: 'PromptBill Logo',
       },
     ],
@@ -111,8 +111,8 @@ const BRAND_ORGANIZATION_JSONLD = {
         '@id': `${BASE_URL}/#logo`,
         url: `${BASE_URL}/logo.png`,
         contentUrl: `${BASE_URL}/logo.png`,
-        width: 2048,
-        height: 2048,
+        width: 1024,
+        height: 1024,
         caption: 'PromptBill',
       },
       image: {
