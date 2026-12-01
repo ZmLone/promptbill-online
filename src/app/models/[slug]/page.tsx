@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ModelChartsSuite, type BenchmarkModelPoint } from '@/components/models/ModelChartsSuite';
-import { ModelDetailNavRail, type NavSectionItem } from '@/components/ModelDetailNavRail';
+import {
+  ModelChartsSuite,
+  type BenchmarkModelPoint,
+} from '@/components/models/ModelChartsSuite';
+import {
+  ModelDetailNavRail,
+  type NavSectionItem,
+} from '@/components/ModelDetailNavRail';
 
 export interface ModelRecord {
   slug: string;
@@ -11,10 +17,37 @@ export interface ModelRecord {
   benchmarkScore: number;
   inputPricePer1M: number;
   outputPricePer1M: number;
+  outputPer1M?: number;
   ttftMs: number;
   throughputTokSec: number;
   contextWindow?: number;
   updatedAt?: string;
+}
+
+function normalizeModelRecord(raw: any): ModelRecord {
+  const inputPricePer1M = Number(
+    raw?.inputPricePer1M ?? raw?.inputPer1M ?? raw?.promptPricePer1M ?? 0
+  );
+  const outputPricePer1M = Number(
+    raw?.outputPricePer1M ?? raw?.outputPer1M ?? raw?.completionPricePer1M ?? 0
+  );
+  return {
+    slug: String(raw?.slug ?? 'model'),
+    name: String(raw?.name ?? 'AI Model'),
+    provider: String(raw?.provider ?? 'Provider'),
+    description: String(
+      raw?.description ??
+        'Verified API pricing, latency, and peer benchmarks on PromptBill.'
+    ),
+    benchmarkScore: Number(raw?.benchmarkScore ?? raw?.score ?? 85),
+    inputPricePer1M,
+    outputPricePer1M,
+    outputPer1M: outputPricePer1M,
+    ttftMs: Number(raw?.ttftMs ?? 600),
+    throughputTokSec: Number(raw?.throughputTokSec ?? 80),
+    contextWindow: raw?.contextWindow ? Number(raw.contextWindow) : undefined,
+    updatedAt: raw?.updatedAt ? String(raw.updatedAt) : '2026-12-01',
+  };
 }
 
 async function loadModelAndPeers(slug: string): Promise<{
@@ -31,9 +64,12 @@ async function loadModelAndPeers(slug: string): Promise<{
             ? await (mod as any).getAllModels()
             : [];
         const peers = Array.isArray(all)
-          ? all.filter((item: ModelRecord) => item.slug !== m.slug).slice(0, 8)
+          ? all
+              .filter((item: any) => item?.slug && item.slug !== m.slug)
+              .slice(0, 8)
+              .map(normalizeModelRecord)
           : [];
-        return { model: m, peers };
+        return { model: normalizeModelRecord(m), peers };
       }
     }
   } catch {
@@ -41,7 +77,7 @@ async function loadModelAndPeers(slug: string): Promise<{
   }
 
   if (slug === 'gpt-6-2-astra-pro') {
-    const current: ModelRecord = {
+    const current = normalizeModelRecord({
       slug: 'gpt-6-2-astra-pro',
       name: 'GPT-6.2 Astra Pro',
       provider: 'OpenAI',
@@ -54,9 +90,10 @@ async function loadModelAndPeers(slug: string): Promise<{
       throughputTokSec: 73,
       contextWindow: 1000000,
       updatedAt: '2026-12-01',
-    };
-    const peers: ModelRecord[] = [
-      {
+    });
+
+    const peers = [
+      normalizeModelRecord({
         slug: 'gpt-6-2-astra',
         name: 'GPT-6.2 Astra',
         provider: 'OpenAI',
@@ -66,8 +103,8 @@ async function loadModelAndPeers(slug: string): Promise<{
         outputPricePer1M: 40.0,
         ttftMs: 1420,
         throughputTokSec: 98,
-      },
-      {
+      }),
+      normalizeModelRecord({
         slug: 'claude-fable-5-2',
         name: 'Claude Fable 5.2',
         provider: 'Anthropic',
@@ -77,8 +114,8 @@ async function loadModelAndPeers(slug: string): Promise<{
         outputPricePer1M: 40.0,
         ttftMs: 1680,
         throughputTokSec: 84,
-      },
-      {
+      }),
+      normalizeModelRecord({
         slug: 'gemini-4-argon',
         name: 'Gemini 4 Argon',
         provider: 'Google',
@@ -88,19 +125,20 @@ async function loadModelAndPeers(slug: string): Promise<{
         outputPricePer1M: 11.0,
         ttftMs: 540,
         throughputTokSec: 126,
-      },
-      {
+      }),
+      normalizeModelRecord({
         slug: 'qwen-3-7-flash',
         name: 'Qwen 3.7 Flash',
         provider: 'Alibaba / Qwen',
         description: 'Low-cost speed alternative.',
         benchmarkScore: 78.5,
         inputPricePer1M: 0.03,
-        outputPer1M: 0.13,
+        outputPricePer1M: 0.13,
         ttftMs: 260,
         throughputTokSec: 165,
-      },
+      }),
     ];
+
     return { model: current, peers };
   }
 
@@ -118,8 +156,9 @@ export async function generateMetadata({
     return { title: 'Model Not Found | PromptBill' };
   }
   const { model } = data;
-  const blended = ((model.inputPricePer1M * 3 + model.outputPricePer1M) / 4).toFixed(2);
-  const title = `${model.name} API Pricing ($${model.inputPricePer1M}/$${model.outputPricePer1M} per 1M), Speed & Benchmarks | PromptBill`;
+  const outRate = model.outputPricePer1M;
+  const blended = ((model.inputPricePer1M * 3 + outRate) / 4).toFixed(2);
+  const title = `${model.name} API Pricing ($${model.inputPricePer1M}/$${outRate} per 1M), Speed & Benchmarks | PromptBill`;
   const description = `${model.name} by ${model.provider}: $${blended}/1M 3:1 blended price, ${model.benchmarkScore} benchmark score, ${model.ttftMs}ms TTFT, and ~${Math.round(
     model.throughputTokSec
   )} tok/s throughput. Compare workload costs and export benchmark charts.`;
@@ -153,8 +192,9 @@ export default async function ModelDetailPage({
 
   const { model, peers } = data;
   const canonicalUrl = `https://promptbill.online/models/${model.slug}`;
+  const outRate = model.outputPricePer1M;
   const blended3To1 = Number(
-    ((model.inputPricePer1M * 3 + model.outputPricePer1M) / 4).toFixed(4)
+    ((model.inputPricePer1M * 3 + outRate) / 4).toFixed(4)
   );
 
   const toChartPoint = (m: ModelRecord, isCurrent = false): BenchmarkModelPoint => ({
@@ -196,8 +236,8 @@ export default async function ModelDetailPage({
         offers: {
           '@type': 'AggregateOffer',
           priceCurrency: 'USD',
-          lowPrice: Math.min(model.inputPricePer1M, model.outputPricePer1M),
-          highPrice: Math.max(model.inputPricePer1M, model.outputPricePer1M),
+          lowPrice: Math.min(model.inputPricePer1M, outRate),
+          highPrice: Math.max(model.inputPricePer1M, outRate),
           offerCount: 1 + peers.length,
         },
       },
@@ -215,7 +255,7 @@ export default async function ModelDetailPage({
         },
         variableMeasured: [
           { '@type': 'PropertyValue', name: 'Input Price per 1M Tokens (USD)', value: model.inputPricePer1M },
-          { '@type': 'PropertyValue', name: 'Output Price per 1M Tokens (USD)', value: model.outputPricePer1M },
+          { '@type': 'PropertyValue', name: 'Output Price per 1M Tokens (USD)', value: outRate },
           { '@type': 'PropertyValue', name: '3:1 Blended Price per 1M Tokens (USD)', value: blended3To1 },
           { '@type': 'PropertyValue', name: 'Benchmark Score', value: model.benchmarkScore },
           { '@type': 'PropertyValue', name: 'Time to First Token (ms)', value: model.ttftMs },
@@ -258,7 +298,7 @@ export default async function ModelDetailPage({
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
               <div className="text-[11px] font-semibold text-slate-500">Output / 1M</div>
               <div className="mt-1 font-mono text-base font-bold text-slate-950 tabular-nums">
-                ${model.outputPricePer1M.toFixed(2)}
+                ${outRate.toFixed(2)}
               </div>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
@@ -287,7 +327,7 @@ export default async function ModelDetailPage({
         <section id="peer-comparison" className="scroll-mt-24 rounded-2xl border border-slate-200/80 p-5">
           <h2 className="text-lg font-bold text-slate-950">Peer Comparison Summary</h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-600">
-            Comparing {model.name} (${model.inputPricePer1M.toFixed(2)}/${model.outputPricePer1M.toFixed(2)} per 1M, score {model.benchmarkScore}) against {peers.length} peer models.
+            Comparing {model.name} (${model.inputPricePer1M.toFixed(2)}/${outRate.toFixed(2)} per 1M, score {model.benchmarkScore}) against {peers.length} peer models.
           </p>
         </section>
 
