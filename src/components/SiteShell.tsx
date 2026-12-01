@@ -18,6 +18,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { GlobalModelLogoHydrator } from './GlobalModelLogoHydrator';
 
 const PRIMARY_NAV: {
   href: string;
@@ -101,6 +102,7 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden">
+      <GlobalModelLogoHydrator />
       <header
         className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
         onMouseLeave={() => setMoreOpen(false)}
