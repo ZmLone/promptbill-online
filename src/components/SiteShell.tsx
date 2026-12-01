@@ -18,6 +18,8 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { GlobalModelLogoHydrator } from './GlobalModelLogoHydrator';
+import { BrandMark } from './BrandMark';
 
 const PRIMARY_NAV: {
   href: string;
@@ -101,20 +103,20 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden">
+      <GlobalModelLogoHydrator />
       <header
         className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
         onMouseLeave={() => setMoreOpen(false)}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+          {/* Brand Logo serves as the single clean Home link */}
           <Link
             href="/"
             prefetch={true}
             aria-label="PromptBill Home"
             className="flex items-center gap-2.5 shrink-0 min-h-[42px] group"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 font-mono text-xs font-bold text-white shadow-xs group-hover:bg-emerald-800 transition-colors">
-              PB
-            </span>
+            <BrandMark size={38} className="transition-transform duration-200 group-hover:scale-[1.03]" />
             <div>
               <div className="text-[15px] font-bold tracking-tight text-slate-950 leading-none">
                 PromptBill
@@ -123,6 +125,7 @@ export function SiteShell({
             </div>
           </Link>
 
+          {/* Uniformly Spaced Desktop Nav (No Home tab clutter) */}
           <nav
             aria-label="Main Navigation"
             className="hidden xl:flex items-center gap-2 text-[13px] font-medium"
@@ -293,9 +296,7 @@ export function SiteShell({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-2.5">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 font-mono text-[11px] font-bold text-white">
-                  PB
-                </span>
+                <BrandMark size={30} className="rounded-lg" />
                 <span className="font-bold text-slate-950 text-sm">PromptBill</span>
               </div>
               <p className="text-slate-500 leading-relaxed max-w-sm">

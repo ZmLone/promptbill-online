@@ -1,5 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="PromptBill Logo">
-  <rect x="0" y="0" width="1024" height="1024" rx="230" ry="230" fill="#111214"/>
-  <path fill="#ffffff" fill-rule="evenodd" d="M335 271h223c93 0 169 76 169 169s-76 168-169 168H446v158H335V271zm111 91v155h105c43 0 77-34 77-77.5S594 362 551 362H446z"/>
-  <circle cx="694" cy="723" r="48" fill="#06c17e"/>
+  <!-- Emerald green (#06c17e) inner bowl ribbon, flowing S-curve, and lower anchor bulb -->
+  <path
+    d="M 384 476 L 384 316 L 516 316 C 632 316 632 502 516 502 L 404 502"
+    fill="none"
+    stroke="#06c17e"
+    stroke-width="34"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <path
+    d="M 384 476 C 314 486 294 550 294 636 L 294 756"
+    fill="none"
+    stroke="#06c17e"
+    stroke-width="34"
+    stroke-linecap="round"
+  />
+  <line
+    x1="404"
+    y1="596"
+    x2="404"
+    y2="756"
+    stroke="#06c17e"
+    stroke-width="34"
+    stroke-linecap="round"
+  />
+  <circle cx="349" cy="756" r="72" fill="#06c17e" />
+
+  <!-- Inner dark charcoal (#111214) counter loop -->
+  <path
+    d="M 418 350 L 514 350 C 596 350 596 468 514 468 L 418 468 Z"
+    fill="none"
+    stroke="#111214"
+    stroke-width="34"
+    stroke-linejoin="miter"
+  />
+
+  <!-- Outer dark charcoal (#111214) geometric P structure & curved lower-left overpass -->
+  <path
+    d="M 274 206 L 518 206 C 748 206 748 606 518 606 L 404 606"
+    fill="none"
+    stroke="#111214"
+    stroke-width="36"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <line
+    x1="274"
+    y1="206"
+    x2="274"
+    y2="672"
+    stroke="#111214"
+    stroke-width="36"
+    stroke-linecap="square"
+  />
+  <path
+    d="M 404 606 C 376 650 330 672 274 672"
+    fill="none"
+    stroke="#111214"
+    stroke-width="36"
+    stroke-linecap="round"
+  />
 </svg>

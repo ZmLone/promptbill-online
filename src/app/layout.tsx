@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'PromptBill',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   alternates: {
     canonical: BASE_URL,
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#111214',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
 };
