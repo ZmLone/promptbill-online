@@ -7,6 +7,7 @@ import { SiteShell } from '../../../components/SiteShell';
 import { ModelDetailCalculator } from '../../../components/ModelDetailCalculator';
 import { ModelDetailNavRail } from '../../../components/ModelDetailNavRail';
 import { ModelComparisonCharts } from '../../../components/ModelComparisonCharts';
+import { ModelChartsSuite, type BenchmarkModelPoint } from '@/components/models/ModelChartsSuite';
 import { REGISTRY_SNAPSHOT, computeDerivedMetrics } from '../../../lib/modelRegistry';
 import { formatCurrency } from '../../../lib/pricingEngine';
 import { getLatencyTier } from '../../../lib/endpointPricing';
@@ -126,6 +127,32 @@ export default async function ModelDetailPage({
   const siblingModels = getModelsByProvider(model.providerSlug)
     .filter((m) => m.slug !== model.slug)
     .slice(0, 6);
+
+  const toChartPoint = (m: any, isCurrent = false): BenchmarkModelPoint => {
+    const ep =
+      Array.isArray(m.hostingEndpoints) && m.hostingEndpoints.length > 0
+        ? m.hostingEndpoints.find((h: any) => h.providerType === 'Official API') ??
+          m.hostingEndpoints[0]
+        : null;
+    return {
+      slug: String(m.slug),
+      name: String(m.name),
+      provider: String(m.provider),
+      score: Number(m.score ?? 85),
+      inputPer1M: Number(m.inputPer1M ?? ep?.inputPer1M ?? 0),
+      outputPer1M: Number(m.outputPer1M ?? ep?.outputPer1M ?? 0),
+      ttftMs: Number(ep?.latencyMs ?? m.latencyMs ?? 600),
+      throughputTokSec: Number(m.tokPerSec ?? ep?.tokPerSec ?? 80),
+      isCurrent,
+    };
+  };
+
+  const suiteCurrentModel = toChartPoint(model, true);
+  const suitePeers = ALL_MODELS.filter(
+    (m) => m.slug !== model.slug && typeof m.score === 'number' && Number.isFinite(m.score)
+  )
+    .slice(0, 8)
+    .map((p) => toChartPoint(p, false));
 
   const volumeScenarios = [
     { label: '1,000 requests / mo', sub: 'Prototype / internal tooling', calls: 1_000, inTok: 3_000, outTok: 500 },
@@ -498,9 +525,14 @@ export default async function ModelDetailPage({
             )}
           </section>
 
-          <div className="py-9">
+          <section id="frontier-chart" className="scroll-mt-24 py-9 space-y-8">
+            <ModelChartsSuite
+              currentModel={suiteCurrentModel}
+              peers={suitePeers}
+              canonicalUrl={pageUrl}
+            />
             <ModelComparisonCharts currentModel={model} allModels={ALL_MODELS} />
-          </div>
+          </section>
 
           {model.hostingEndpoints.length > 0 && (
             <section
