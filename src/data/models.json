@@ -21158,7 +21158,7 @@
     "providerSlug": "cohere",
     "family": null,
     "license": null,
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "score": null,
     "qualityScore": null,
     "interval": null,
@@ -21190,9 +21190,9 @@
     "bestFor": null,
     "notes": "Discovered via OpenRouter (cohere/command-r-plus-08-2024); review official API pricing and benchmarks before publishing.",
     "pricingProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:30:28.934Z",
+      "lastVerified": "2026-12-01T20:35:10.013Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Approved via PromptBill Admin"
@@ -21214,11 +21214,11 @@
     "priceHistory": [
       {
         "date": "2026-12-01",
-        "timestamp": "2026-12-01T20:30:28.934Z",
+        "timestamp": "2026-12-01T20:35:10.013Z",
         "inputPer1M": 2.5,
         "outputPer1M": 10,
         "source": "catalog",
-        "host": "Cohere Official API"
+        "host": "Cohere API"
       }
     ],
     "hostingEndpoints": [
@@ -21226,37 +21226,40 @@
         "host": "Cohere Official API",
         "providerType": "Official API",
         "inputPer1M": 2.5,
+        "outputPer1M": 10,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
-        "outputPer1M": 10,
         "batchDiscount": null,
         "latencyMs": null,
+        "tokPerSec": null,
         "notes": "Approved via PromptBill Admin",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:30:28.934Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-01T20:35:10.013Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "OpenRouter",
         "providerType": "Router",
         "inputPer1M": 2.5,
+        "outputPer1M": 10,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
-        "outputPer1M": 10,
         "batchDiscount": null,
         "latencyMs": null,
+        "tokPerSec": null,
         "notes": "Synced from OpenRouter & approved via Admin",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:30:28.934Z",
+        "lastVerified": "2026-12-01T20:35:10.013Z",
         "evidenceStatus": "Verified"
       }
     ],
     "lifecycleStatus": "Active",
-    "archived": false
+    "archived": false,
+    "successorSlug": null
   },
   {
     "id": "gpt-4o-2024-08-06",
