@@ -1077,6 +1077,20 @@ export function AdminRegistryClient({
         }
 
         next.hostingEndpoints = endpoints;
+        if (
+          typeof next.inputPer1M === 'number' &&
+          typeof next.outputPer1M === 'number' &&
+          (patch.inputPer1M !== undefined || patch.outputPer1M !== undefined)
+        ) {
+          next.priceHistory = appendPriceHistorySnapshot(m.priceHistory, {
+            date: nowIso.slice(0, 10),
+            timestamp: nowIso,
+            inputPer1M: Number(next.inputPer1M),
+            outputPer1M: Number(next.outputPer1M),
+            source: 'catalog',
+            host: `${m.provider || 'Official'} API`,
+          });
+        }
         if (bulkMarkVerified) next.evidence = 'Verified';
         return next;
       })
@@ -1274,6 +1288,57 @@ export function AdminRegistryClient({
     };
   }
 
+  interface StoredCatalogPricePoint {
+    date: string;
+    timestamp?: string;
+    inputPer1M: number;
+    outputPer1M: number;
+    source: 'archive' | 'openrouter-live' | 'catalog';
+    host?: string;
+  }
+
+  function appendPriceHistorySnapshot(
+    existingHistory: unknown,
+    point: StoredCatalogPricePoint
+  ): StoredCatalogPricePoint[] {
+    const list: StoredCatalogPricePoint[] = Array.isArray(existingHistory)
+      ? existingHistory
+          .filter(
+            (p): p is StoredCatalogPricePoint =>
+              Boolean(p) &&
+              typeof p === 'object' &&
+              typeof (p as StoredCatalogPricePoint).date === 'string' &&
+              typeof (p as StoredCatalogPricePoint).inputPer1M === 'number' &&
+              typeof (p as StoredCatalogPricePoint).outputPer1M === 'number'
+          )
+          .map((p) => ({ ...p }))
+      : [];
+
+    if (!Number.isFinite(point.inputPer1M) || !Number.isFinite(point.outputPer1M)) {
+      return list;
+    }
+
+    const sameDayIdx = list.findIndex((p) => p.date === point.date);
+    if (sameDayIdx >= 0) {
+      list[sameDayIdx] = {
+        ...list[sameDayIdx],
+        ...point,
+      };
+    } else {
+      const last = list[list.length - 1];
+      const unchanged =
+        last &&
+        Math.abs(last.inputPer1M - point.inputPer1M) <= 0.0001 &&
+        Math.abs(last.outputPer1M - point.outputPer1M) <= 0.0001 &&
+        last.source === point.source;
+      if (!unchanged) {
+        list.push(point);
+      }
+    }
+
+    return list.sort((a, b) => a.date.localeCompare(b.date)).slice(-365);
+  }
+
   function approveItem(item: PendingQueueItem) {
     const edits = getItemEdits(item);
     const nowIso = new Date().toISOString();
@@ -1377,6 +1442,19 @@ export function AdminRegistryClient({
             conditions: null,
             notes: speedVal !== null ? 'Approved via PromptBill Admin' : 'No speed measurement recorded.',
           },
+          priceHistory:
+            (offIn ?? rIn) !== null && (offOut ?? rOut) !== null
+              ? appendPriceHistorySnapshot(item.draftModel.priceHistory, {
+                  date: nowIso.slice(0, 10),
+                  timestamp: nowIso,
+                  inputPer1M: (offIn ?? rIn) as number,
+                  outputPer1M: (offOut ?? rOut) as number,
+                  source: offIn !== null ? 'catalog' : 'openrouter-live',
+                  host: offIn !== null ? `${item.provider} Official API` : 'OpenRouter',
+                })
+              : Array.isArray(item.draftModel.priceHistory)
+              ? item.draftModel.priceHistory
+              : [],
           hostingEndpoints: endpoints,
         };
 
@@ -1420,6 +1498,30 @@ export function AdminRegistryClient({
             else endpoints.push(updatedEp);
           }
           target.hostingEndpoints = endpoints;
+          if (rIn !== null && rOut !== null) {
+            const hasOfficial = endpoints.some((ep) => ep && ep.providerType === 'Official API');
+            if (!hasOfficial) {
+              target.inputPer1M = rIn;
+              target.outputPer1M = rOut;
+              target.pricingProvenance = {
+                ...(target.pricingProvenance || {}),
+                status: 'Verified',
+                sourceUrl: item.sourceUrl || 'https://openrouter.ai/api/v1/models',
+                lastVerified: nowIso,
+                currency: 'USD',
+                pricingUnit: 'per 1M tokens',
+                notes: 'Router price update approved via PromptBill Admin',
+              };
+            }
+            target.priceHistory = appendPriceHistorySnapshot(target.priceHistory, {
+              date: nowIso.slice(0, 10),
+              timestamp: nowIso,
+              inputPer1M: rIn,
+              outputPer1M: rOut,
+              source: 'openrouter-live',
+              host: 'OpenRouter',
+            });
+          }
           next[idx] = target;
         }
       } else if (item.type === 'benchmark_update') {
@@ -1663,6 +1765,19 @@ export function AdminRegistryClient({
             status: speedVal !== null ? status : 'Unavailable',
             lastVerified: speedVal !== null ? nowIso : null,
           },
+          priceHistory:
+            inVal !== null && outVal !== null
+              ? appendPriceHistorySnapshot(m.priceHistory, {
+                  date: nowIso.slice(0, 10),
+                  timestamp: nowIso,
+                  inputPer1M: inVal,
+                  outputPer1M: outVal,
+                  source: 'catalog',
+                  host: `${m.provider || 'Official'} API`,
+                })
+              : Array.isArray(m.priceHistory)
+              ? m.priceHistory
+              : [],
           hostingEndpoints: normalizedEndpoints,
         };
       })
@@ -1788,7 +1903,17 @@ export function AdminRegistryClient({
         conditions: null,
         notes: speedVal !== null ? 'Added via PromptBill Admin' : 'No speed measurement recorded.',
       },
-      priceHistory: [],
+      priceHistory:
+        inVal !== null && outVal !== null
+          ? appendPriceHistorySnapshot([], {
+              date: nowIso.slice(0, 10),
+              timestamp: nowIso,
+              inputPer1M: inVal,
+              outputPer1M: outVal,
+              source: 'catalog',
+              host: `${providerClean} Official API`,
+            })
+          : [],
       hostingEndpoints: finalEndpoints,
     };
 

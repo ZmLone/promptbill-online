@@ -180,6 +180,32 @@ const ARCHIVED_SERIES: ArchivedSeriesSeed[] = [
   },
 ];
 
+function readModelPriceHistory(m: CatalogModel): HistoricalPricePoint[] {
+  const raw = (m as unknown as { priceHistory?: unknown }).priceHistory;
+  if (!Array.isArray(raw)) return [];
+  const out: HistoricalPricePoint[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const date =
+      typeof obj.date === 'string'
+        ? obj.date.slice(0, 10)
+        : typeof obj.timestamp === 'string'
+        ? obj.timestamp.slice(0, 10)
+        : '';
+    const inputPer1M = Number(obj.inputPer1M);
+    const outputPer1M = Number(obj.outputPer1M);
+    if (!date || !Number.isFinite(inputPer1M) || !Number.isFinite(outputPer1M)) continue;
+    out.push({
+      date,
+      inputPer1M,
+      outputPer1M,
+      source: obj.source === 'archive' ? 'archive' : obj.source === 'openrouter-live' ? 'live-snapshot' : 'catalog',
+    });
+  }
+  return out;
+}
+
 export function buildAllProviderHistory(
   models: CatalogModel[],
   extraSnapshots: Record<string, HistoricalPricePoint[]> = {}
@@ -230,13 +256,10 @@ export function buildAllProviderHistory(
           });
         }
       }
-    } else {
-      pointMap.set('2026-07-01', {
-        date: '2026-07-01',
-        inputPer1M: validIn,
-        outputPer1M: validOut,
-        source: 'catalog',
-      });
+    }
+
+    for (const mp of readModelPriceHistory(m)) {
+      pointMap.set(mp.date, mp);
     }
 
     const storedPoints = extraSnapshots[m.slug] ?? [];

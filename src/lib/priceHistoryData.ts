@@ -21,10 +21,6 @@ export interface PriceHistoryEvent {
   note: string;
 }
 
-/**
- * Curated chronological price events and launch-rate snapshots anchored to the catalog.
- * Only verified/recorded rate snapshots in the catalog are used; unrecorded prior rates remain null (N/A).
- */
 interface CuratedSeed {
   slug: string;
   date: string;
@@ -99,7 +95,69 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
   const events: PriceHistoryEvent[] = [];
   const seededSlugs = new Set<string>();
 
+  // 1. Emit chronological events from recorded model.priceHistory snapshots first
+  for (const m of models) {
+    const rawHistory = (m as unknown as { priceHistory?: unknown }).priceHistory;
+    if (!Array.isArray(rawHistory) || rawHistory.length === 0) continue;
+
+    const validPts = rawHistory
+      .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === 'object')
+      .map((p) => ({
+        date:
+          typeof p.date === 'string'
+            ? p.date.slice(0, 10)
+            : typeof p.timestamp === 'string'
+            ? p.timestamp.slice(0, 10)
+            : '',
+        inputPer1M: Number(p.inputPer1M),
+        outputPer1M: Number(p.outputPer1M),
+        source: typeof p.source === 'string' ? p.source : 'catalog',
+      }))
+      .filter((p) => p.date && Number.isFinite(p.inputPer1M) && Number.isFinite(p.outputPer1M))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    if (validPts.length === 0) continue;
+    seededSlugs.add(m.slug);
+
+    for (let i = 0; i < validPts.length; i++) {
+      const curr = validPts[i];
+      const prev = i > 0 ? validPts[i - 1] : null;
+      const inDelta = prev ? computePctDelta(prev.inputPer1M, curr.inputPer1M) : null;
+      const outDelta = prev ? computePctDelta(prev.outputPer1M, curr.outputPer1M) : null;
+      const prevBlended = prev ? prev.inputPer1M * 0.8 + prev.outputPer1M * 0.2 : null;
+      const currBlended = curr.inputPer1M * 0.8 + curr.outputPer1M * 0.2;
+      const blendedDelta = prevBlended !== null ? computePctDelta(prevBlended, currBlended) : null;
+
+      const isRateRevision =
+        prev !== null &&
+        (Math.abs(curr.inputPer1M - prev.inputPer1M) > 0.0001 ||
+          Math.abs(curr.outputPer1M - prev.outputPer1M) > 0.0001);
+
+      events.push({
+        id: `${m.slug}-${curr.date}-${i}`,
+        date: curr.date,
+        modelSlug: m.slug,
+        modelName: m.name,
+        provider: m.provider,
+        eventType: isRateRevision ? 'price-cut' : 'launch-snapshot',
+        previousInputPer1M: prev ? prev.inputPer1M : null,
+        currentInputPer1M: curr.inputPer1M,
+        previousOutputPer1M: prev ? prev.outputPer1M : null,
+        currentOutputPer1M: curr.outputPer1M,
+        inputDeltaPct: inDelta,
+        outputDeltaPct: outDelta,
+        blendedDeltaPct: blendedDelta,
+        provenance: m.pricingProvenance?.status ?? 'Verified',
+        sourceUrl: m.pricingProvenance?.sourceUrl ?? null,
+        note: isRateRevision
+          ? `Rate updated from $${prev!.inputPer1M}/$${prev!.outputPer1M} to $${curr.inputPer1M}/$${curr.outputPer1M} per 1M (${curr.source}).`
+          : `Recorded baseline rate snapshot at $${curr.inputPer1M} / $${curr.outputPer1M} per 1M tokens.`,
+      });
+    }
+  }
+
   for (const seed of CURATED_SEEDS) {
+    if (seededSlugs.has(seed.slug)) continue;
     const m = bySlug.get(seed.slug);
     if (!m) continue;
     seededSlugs.add(m.slug);

@@ -63,6 +63,8 @@ const CANONICAL_PROVIDERS: Record<string, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic',
   google: 'Google',
+  'google-gemini': 'Google',
+  'google gemini': 'Google',
   deepseek: 'DeepSeek',
   mistral: 'Mistral',
   mistralai: 'Mistral',
@@ -81,6 +83,7 @@ const CANONICAL_PROVIDERS: Record<string, string> = {
   'z ai': 'Z.ai',
   moonshotai: 'Moonshot AI',
   'moonshot-ai': 'Moonshot AI',
+  'moonshot ai': 'Moonshot AI',
   minimax: 'MiniMax',
 };
 
@@ -221,6 +224,67 @@ const FLAGSHIP_ARCHIVE: FlagshipArchiveSeed[] = [
 
 function roundRate(val: number): number {
   return Math.round(val * 10000) / 10000;
+}
+
+function normalizeSlugKey(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/^[^/]+\//, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function extractCatalogModelPoints(m: CatalogModel): PricePoint[] {
+  const pointMap = new Map<string, PricePoint>();
+  const rawHistory = (m as unknown as { priceHistory?: unknown }).priceHistory;
+
+  if (Array.isArray(rawHistory)) {
+    for (const entry of rawHistory) {
+      if (!entry || typeof entry !== 'object') continue;
+      const obj = entry as Record<string, unknown>;
+      const rawDate =
+        typeof obj.date === 'string'
+          ? obj.date.slice(0, 10)
+          : typeof obj.timestamp === 'string'
+          ? obj.timestamp.slice(0, 10)
+          : '';
+      const inVal = Number(obj.inputPer1M);
+      const outVal = Number(obj.outputPer1M);
+      if (!rawDate || !Number.isFinite(inVal) || !Number.isFinite(outVal)) continue;
+
+      const src =
+        obj.source === 'archive' || obj.source === 'openrouter-live' || obj.source === 'catalog'
+          ? obj.source
+          : 'catalog';
+
+      pointMap.set(rawDate, {
+        date: rawDate,
+        inputPer1M: roundRate(inVal),
+        outputPer1M: roundRate(outVal),
+        source: src,
+      });
+    }
+  }
+
+  const verifiedDate = m.pricingProvenance?.lastVerified?.slice(0, 10);
+  if (
+    verifiedDate &&
+    typeof m.inputPer1M === 'number' &&
+    Number.isFinite(m.inputPer1M) &&
+    m.inputPer1M > 0 &&
+    typeof m.outputPer1M === 'number' &&
+    Number.isFinite(m.outputPer1M) &&
+    !pointMap.has(verifiedDate)
+  ) {
+    pointMap.set(verifiedDate, {
+      date: verifiedDate,
+      inputPer1M: roundRate(m.inputPer1M),
+      outputPer1M: roundRate(m.outputPer1M),
+      source: 'catalog',
+    });
+  }
+
+  return Array.from(pointMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function findArchiveSeed(
@@ -407,78 +471,94 @@ export function toModelHistoryRecords(
   storedMap: Record<string, StoredModelHistory>,
   fallbackCatalog: CatalogModel[]
 ): ModelHistoryRecord[] {
-  const entries = Object.values(storedMap);
+  const mergedBySlug = new Map<string, StoredModelHistory>();
 
-  if (entries.length > 0) {
-    return entries
-      .filter((item) => Array.isArray(item.points) && item.points.length > 0)
-      .map((item, idx): ModelHistoryRecord => {
-        const canonicalProvider = formatProviderName(item.provider);
-        const sortedPts = [...item.points].sort((a, b) => a.date.localeCompare(b.date));
-        const first = sortedPts[0];
-        const last = sortedPts[sortedPts.length - 1];
-        const rawPct =
-          first.inputPer1M > 0
-            ? ((last.inputPer1M - first.inputPer1M) / first.inputPer1M) * 100
-            : 0;
-        const pctChange = Math.max(-100, Math.min(300, rawPct));
-
-        let revisions = 0;
-        for (let i = 1; i < sortedPts.length; i++) {
-          if (
-            Math.abs(sortedPts[i].inputPer1M - sortedPts[i - 1].inputPer1M) > 0.0001 ||
-            Math.abs(sortedPts[i].outputPer1M - sortedPts[i - 1].outputPer1M) > 0.0001
-          ) {
-            revisions += 1;
-          }
-        }
-
-        return {
-          id: item.id,
-          slug: item.slug,
-          name: item.name,
-          provider: canonicalProvider,
-          color: PALETTE[idx % PALETTE.length],
-          points: sortedPts,
-          startPrice: first.inputPer1M,
-          currentPrice: last.inputPer1M,
-          pctChange,
-          lastUpdated: last.date,
-          changeCount: revisions,
-        };
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
+  // 1. Load stored OpenRouter / Redis history entries first
+  for (const item of Object.values(storedMap)) {
+    if (!item || !Array.isArray(item.points) || item.points.length === 0) continue;
+    const key = normalizeSlugKey(item.slug || item.id);
+    mergedBySlug.set(key, {
+      id: item.id,
+      slug: item.slug,
+      name: item.name,
+      provider: formatProviderName(item.provider),
+      points: [...item.points],
+    });
   }
 
-  return fallbackCatalog
-    .filter(
-      (m) =>
-        typeof m.inputPer1M === 'number' &&
-        Number.isFinite(m.inputPer1M) &&
-        m.inputPer1M > 0
-    )
-    .map((m, idx): ModelHistoryRecord => {
-      const verifiedDate = m.pricingProvenance?.lastVerified?.slice(0, 10) ?? '2026-11-28';
-      const inRate = m.inputPer1M ?? 0;
-      const outRate = m.outputPer1M ?? 0;
-      const fallbackPoint: PricePoint = {
-        date: verifiedDate,
-        inputPer1M: inRate,
-        outputPer1M: outRate,
-        source: 'catalog',
-      };
-      return {
+  // 2. Merge catalog & manual admin priceHistory snapshots so admin edits always appear
+  for (const m of fallbackCatalog) {
+    const catPoints = extractCatalogModelPoints(m);
+    if (catPoints.length === 0) continue;
+
+    const key = normalizeSlugKey(m.slug || m.id);
+    const existing = mergedBySlug.get(key);
+
+    if (existing) {
+      const pointByDate = new Map<string, PricePoint>();
+      for (const pt of existing.points) {
+        pointByDate.set(pt.date, pt);
+      }
+      for (const cpt of catPoints) {
+        // Admin/catalog snapshots take precedence for that date so manual updates reflect immediately
+        pointByDate.set(cpt.date, cpt);
+      }
+      mergedBySlug.set(key, {
+        ...existing,
+        name: m.name || existing.name,
+        provider: formatProviderName(m.provider || existing.provider),
+        points: Array.from(pointByDate.values())
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(-365),
+      });
+    } else {
+      mergedBySlug.set(key, {
         id: m.id,
         slug: m.slug,
         name: m.name,
         provider: formatProviderName(m.provider || 'Other'),
+        points: catPoints,
+      });
+    }
+  }
+
+  const entries = Array.from(mergedBySlug.values());
+
+  return entries
+    .filter((item) => Array.isArray(item.points) && item.points.length > 0)
+    .map((item, idx): ModelHistoryRecord => {
+      const canonicalProvider = formatProviderName(item.provider);
+      const sortedPts = [...item.points].sort((a, b) => a.date.localeCompare(b.date));
+      const first = sortedPts[0];
+      const last = sortedPts[sortedPts.length - 1];
+      const rawPct =
+        first.inputPer1M > 0
+          ? ((last.inputPer1M - first.inputPer1M) / first.inputPer1M) * 100
+          : 0;
+      const pctChange = Math.max(-100, Math.min(300, rawPct));
+
+      let revisions = 0;
+      for (let i = 1; i < sortedPts.length; i++) {
+        if (
+          Math.abs(sortedPts[i].inputPer1M - sortedPts[i - 1].inputPer1M) > 0.0001 ||
+          Math.abs(sortedPts[i].outputPer1M - sortedPts[i - 1].outputPer1M) > 0.0001
+        ) {
+          revisions += 1;
+        }
+      }
+
+      return {
+        id: item.id,
+        slug: item.slug,
+        name: item.name,
+        provider: canonicalProvider,
         color: PALETTE[idx % PALETTE.length],
-        points: [fallbackPoint],
-        startPrice: inRate,
-        currentPrice: inRate,
-        pctChange: 0,
-        lastUpdated: verifiedDate,
-        changeCount: 0,
+        points: sortedPts,
+        startPrice: first.inputPer1M,
+        currentPrice: last.inputPer1M,
+        pctChange,
+        lastUpdated: last.date,
+        changeCount: revisions,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
