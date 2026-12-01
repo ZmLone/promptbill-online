@@ -1,5 +1,509 @@
 [
   {
+    "slug": "gpt-4-new-model-2026-12-01",
+    "title": "GPT-4 API Pricing ($30 In / $60 Out per 1M) & Launch Guide",
+    "summary": "GPT-4 (OpenAI) update on PromptBill: input $30/1M, output $60/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.593Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-4"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-4",
+        "modelName": "GPT-4",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 30,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 60
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-4 (OpenAI) update on PromptBill: input $30/1M, output $60/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-4."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-4 Pricing & Token Economics",
+        "body": "GPT-4 (OpenAI) update on PromptBill: input $30/1M, output $60/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-3-5-turbo-16k-new-model-2026-12-01",
+    "title": "GPT-3.5 Turbo 16k API Pricing ($3 In / $4 Out per 1M) & Launch Guide",
+    "summary": "GPT-3.5 Turbo 16k (OpenAI) update on PromptBill: input $3/1M, output $4/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.593Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-3-5-turbo-16k"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-3-5-turbo-16k",
+        "modelName": "GPT-3.5 Turbo 16k",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 3,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 4
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-3.5 Turbo 16k (OpenAI) update on PromptBill: input $3/1M, output $4/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-3-5-turbo-16k."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-3.5 Turbo 16k Pricing & Token Economics",
+        "body": "GPT-3.5 Turbo 16k (OpenAI) update on PromptBill: input $3/1M, output $4/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-3-5-turbo-0613-new-model-2026-12-01",
+    "title": "GPT-3.5 Turbo (older v0613) API Pricing ($1 In / $2 Out per 1M) & Launch Guide",
+    "summary": "GPT-3.5 Turbo (older v0613) (OpenAI) update on PromptBill: input $1/1M, output $2/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.593Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-3-5-turbo-0613"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-3-5-turbo-0613",
+        "modelName": "GPT-3.5 Turbo (older v0613)",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 2
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-3.5 Turbo (older v0613) (OpenAI) update on PromptBill: input $1/1M, output $2/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-3-5-turbo-0613."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-3.5 Turbo (older v0613) Pricing & Token Economics",
+        "body": "GPT-3.5 Turbo (older v0613) (OpenAI) update on PromptBill: input $1/1M, output $2/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "mistral-large-new-model-2026-12-01",
+    "title": "Mistral Large API Pricing ($2 In / $6 Out per 1M) & Launch Guide",
+    "summary": "Mistral Large (Mistral) update on PromptBill: input $2/1M, output $6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.593Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "mistral-large"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "mistral-large",
+        "modelName": "Mistral Large",
+        "provider": "Mistral",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 6
+      }
+    ],
+    "keyTakeaways": [
+      "Mistral Large (Mistral) update on PromptBill: input $2/1M, output $6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/mistral-large."
+    ],
+    "sections": [
+      {
+        "heading": "Mistral Large Pricing & Token Economics",
+        "body": "Mistral Large (Mistral) update on PromptBill: input $2/1M, output $6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "mixtral-8x22b-instruct-new-model-2026-12-01",
+    "title": "Mixtral 8x22B Instruct API Pricing ($2 In / $6 Out per 1M) & Launch Guide",
+    "summary": "Mixtral 8x22B Instruct (Mistral) update on PromptBill: input $2/1M, output $6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "mixtral-8x22b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "mixtral-8x22b-instruct",
+        "modelName": "Mixtral 8x22B Instruct",
+        "provider": "Mistral",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 6
+      }
+    ],
+    "keyTakeaways": [
+      "Mixtral 8x22B Instruct (Mistral) update on PromptBill: input $2/1M, output $6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/mixtral-8x22b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Mixtral 8x22B Instruct Pricing & Token Economics",
+        "body": "Mixtral 8x22B Instruct (Mistral) update on PromptBill: input $2/1M, output $6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-4o-2024-05-13-new-model-2026-12-01",
+    "title": "GPT-4o (2024-05-13) API Pricing ($5 In / $15 Out per 1M) & Launch Guide",
+    "summary": "GPT-4o (2024-05-13) (OpenAI) update on PromptBill: input $5/1M, output $15/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-4o-2024-05-13"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-4o-2024-05-13",
+        "modelName": "GPT-4o (2024-05-13)",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 5,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 15
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-4o (2024-05-13) (OpenAI) update on PromptBill: input $5/1M, output $15/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-4o-2024-05-13."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-4o (2024-05-13) Pricing & Token Economics",
+        "body": "GPT-4o (2024-05-13) (OpenAI) update on PromptBill: input $5/1M, output $15/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-4o-new-model-2026-12-01",
+    "title": "GPT-4o API Pricing ($2.5 In / $10 Out per 1M) & Launch Guide",
+    "summary": "GPT-4o (OpenAI) update on PromptBill: input $2.5/1M, output $10/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-4o"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-4o",
+        "modelName": "GPT-4o",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2.5,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 10
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-4o (OpenAI) update on PromptBill: input $2.5/1M, output $10/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-4o."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-4o Pricing & Token Economics",
+        "body": "GPT-4o (OpenAI) update on PromptBill: input $2.5/1M, output $10/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemma-2-27b-it-new-model-2026-12-01",
+    "title": "Gemma 2 27B API Pricing ($0.65 In / $0.65 Out per 1M) & Launch Guide",
+    "summary": "Gemma 2 27B (Google Gemini) update on PromptBill: input $0.65/1M, output $0.65/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gemma-2-27b-it"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemma-2-27b-it",
+        "modelName": "Gemma 2 27B",
+        "provider": "Google Gemini",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.65,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.65
+      }
+    ],
+    "keyTakeaways": [
+      "Gemma 2 27B (Google Gemini) update on PromptBill: input $0.65/1M, output $0.65/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gemma-2-27b-it."
+    ],
+    "sections": [
+      {
+        "heading": "Gemma 2 27B Pricing & Token Economics",
+        "body": "Gemma 2 27B (Google Gemini) update on PromptBill: input $0.65/1M, output $0.65/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-4o-mini-2024-07-18-new-model-2026-12-01",
+    "title": "GPT-4o-mini (2024-07-18) API Pricing ($0.15 In / $0.6 Out per 1M) & Launch Guide",
+    "summary": "GPT-4o-mini (2024-07-18) (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-4o-mini-2024-07-18"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-4o-mini-2024-07-18",
+        "modelName": "GPT-4o-mini (2024-07-18)",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-4o-mini (2024-07-18) (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-4o-mini-2024-07-18."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-4o-mini (2024-07-18) Pricing & Token Economics",
+        "body": "GPT-4o-mini (2024-07-18) (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-4o-mini-new-model-2026-12-01",
+    "title": "GPT-4o-mini API Pricing ($0.15 In / $0.6 Out per 1M) & Launch Guide",
+    "summary": "GPT-4o-mini (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-4o-mini"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-4o-mini",
+        "modelName": "GPT-4o-mini",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-4o-mini (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-4o-mini."
+    ],
+    "sections": [
+      {
+        "heading": "GPT-4o-mini Pricing & Token Economics",
+        "body": "GPT-4o-mini (OpenAI) update on PromptBill: input $0.15/1M, output $0.6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "command-r-08-2024-price-drop-2026-12-01",
+    "title": "Command R (08-2024) API Price Drop: New Rates at $0.15 In / $0.6 Out per 1M",
+    "summary": "Command R (08-2024) (Cohere) update on PromptBill: input $2.5 → $0.15/1M, output $10 → $0.6/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-01T20:47:55.592Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "command-r-08-2024"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "command-r-08-2024",
+        "modelName": "Command R (08-2024)",
+        "provider": "Cohere",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 2.5,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": 10,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "Command R (08-2024) (Cohere) update on PromptBill: input $2.5 → $0.15/1M, output $10 → $0.6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/command-r-08-2024."
+    ],
+    "sections": [
+      {
+        "heading": "Command R (08-2024) Pricing & Token Economics",
+        "body": "Command R (08-2024) (Cohere) update on PromptBill: input $2.5 → $0.15/1M, output $10 → $0.6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-pro-price-drop-2026-12-01",
+    "title": "DeepSeek V4 Pro 0423 API Price Drop: New Rates at $0.7961 In / $1.551 Out per 1M",
+    "summary": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8063 → $0.7961/1M, output $1.551 → $1.551/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-01T18:56:21.408Z",
+    "updatedAt": "2026-12-01T20:48:37.695Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v4-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-pro",
+        "modelName": "DeepSeek V4 Pro 0423",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.8063,
+        "newInputPer1M": 0.7961,
+        "oldOutputPer1M": 1.551,
+        "newOutputPer1M": 1.551
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8063 → $0.7961/1M, output $1.551 → $1.551/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v4-pro."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V4 Pro 0423 Pricing & Token Economics",
+        "body": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8063 → $0.7961/1M, output $1.551 → $1.551/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
     "slug": "mistral-nemo-new-model-2026-12-01",
     "title": "Mistral Nemo API Pricing ($0.029 In / $0.03 Out per 1M) & Launch Guide",
     "summary": "Mistral Nemo (Mistral) update on PromptBill: input $0.029/1M, output $0.03/1M.",
@@ -872,48 +1376,6 @@
       {
         "heading": "Gemma 4 26B A4B Pricing & Token Economics",
         "body": "Gemma 4 26B A4B (Google Gemini) update on PromptBill: input $0.09 → $0.0765/1M, output $0.3 → $0.255/1M. Compare token costs, caching discounts, and throughput on PromptBill."
-      }
-    ],
-    "sourceUrls": [
-      {
-        "label": "Source Reference",
-        "url": "https://openrouter.ai/api/v1/models"
-      }
-    ]
-  },
-  {
-    "slug": "deepseek-v4-pro-price-drop-2026-12-01",
-    "title": "DeepSeek V4 Pro 0423 API Price Drop: New Rates at $0.8063 In / $1.551 Out per 1M",
-    "summary": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8468 → $0.8063/1M, output $1.5228 → $1.551/1M.",
-    "category": "Price Drop",
-    "publishedAt": "2026-12-01T18:56:21.408Z",
-    "updatedAt": "2026-12-01T20:31:17.187Z",
-    "authorName": "PromptBill Research",
-    "authorUrl": "https://promptbill.online/methodology",
-    "featured": true,
-    "relatedModelSlugs": [
-      "deepseek-v4-pro"
-    ],
-    "priceDeltas": [
-      {
-        "modelSlug": "deepseek-v4-pro",
-        "modelName": "DeepSeek V4 Pro 0423",
-        "provider": "DeepSeek",
-        "endpointHost": "OpenRouter",
-        "oldInputPer1M": 0.8468,
-        "newInputPer1M": 0.8063,
-        "oldOutputPer1M": 1.5228,
-        "newOutputPer1M": 1.551
-      }
-    ],
-    "keyTakeaways": [
-      "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8468 → $0.8063/1M, output $1.5228 → $1.551/1M.",
-      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v4-pro."
-    ],
-    "sections": [
-      {
-        "heading": "DeepSeek V4 Pro 0423 Pricing & Token Economics",
-        "body": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.8468 → $0.8063/1M, output $1.5228 → $1.551/1M. Compare token costs, caching discounts, and throughput on PromptBill."
       }
     ],
     "sourceUrls": [
