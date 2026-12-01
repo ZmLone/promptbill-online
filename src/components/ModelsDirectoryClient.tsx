@@ -118,12 +118,6 @@ export function ModelsDirectoryClient({ models }: { models: any[] }) {
     return () => window.removeEventListener('resize', checkWidth);
   }, []);
 
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [page, totalPages]);
-
   const enriched = useMemo(() => {
     return models.map((m) => {
       const lic = normalizeLicense(m.license);
@@ -177,6 +171,12 @@ export function ModelsDirectoryClient({ models }: { models: any[] }) {
   const perPage = isMobile ? mobilePageSize : desktopPageSize;
   const totalPages = Math.max(1, Math.ceil(filteredSorted.length / perPage));
   const safePage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
 
   const visibleModels = useMemo(() => {
     const start = (safePage - 1) * perPage;
