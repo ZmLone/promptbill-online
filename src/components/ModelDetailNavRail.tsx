@@ -18,6 +18,13 @@ export function ModelDetailNavRail({
 
   useEffect(() => {
     if (sections.length === 0) return;
+    setActiveId((prev) =>
+      sections.some((s) => s.id === prev) ? prev : sections[0].id
+    );
+  }, [sections]);
+
+  useEffect(() => {
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
     const elements = sections
       .map((s) => document.getElementById(s.id))
@@ -28,14 +35,15 @@ export function ModelDetailNavRail({
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
-          .filter((e) => e.isIntersecting)
+          .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
         if (visible.length > 0 && visible[0].target.id) {
           setActiveId(visible[0].target.id);
         }
       },
       {
-        rootMargin: '-22% 0px -60% 0px',
+        rootMargin: '-22% 0px -58% 0px',
         threshold: [0, 0.15, 0.5],
       }
     );
@@ -47,21 +55,22 @@ export function ModelDetailNavRail({
     return () => observer.disconnect();
   }, [sections]);
 
+  if (sections.length === 0) return null;
+
   const activeIndex = Math.max(
     0,
     sections.findIndex((s) => s.id === activeId)
   );
-  const totalCount = Math.max(1, sections.length);
+  const totalCount = sections.length;
 
-  // Compact half-dial geometry centered vertically on the left edge
   const dialRadius = 112;
   const centerY = 144;
   const spreadDeg = Math.min(96, Math.max(58, (totalCount - 1) * 18));
   const stepDeg = totalCount > 1 ? spreadDeg / (totalCount - 1) : 0;
 
-  // Gentle wheel rotation tied only to scroll/active section (never jitters on link hover)
   const wheelRotationDeg = (activeIndex - (totalCount - 1) / 2) * -3.5;
-  const progressPct = totalCount > 1 ? (activeIndex / (totalCount - 1)) * 100 : 100;
+  const progressPct =
+    totalCount > 1 ? Math.round((activeIndex / (totalCount - 1)) * 100) : 100;
 
   const tickMarks = Array.from({ length: 21 }, (_, i) => -60 + i * 6);
 
@@ -70,34 +79,43 @@ export function ModelDetailNavRail({
       aria-label="Page sections rotary dial"
       onMouseEnter={() => setIsExpanded(true)}
       onMouseLeave={() => setIsExpanded(false)}
-      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[260px] pointer-events-none select-none"
+      className="hidden lg:block fixed left-0 top-1/2 -translate-y-1/2 z-30 h-[288px] w-[264px] pointer-events-none select-none"
     >
       <div
         style={{
-          transform: isExpanded ? 'scale(1.06)' : 'scale(0.96)',
+          transform: isExpanded
+            ? 'translate3d(4px, 0, 0) scale(1.06)'
+            : 'translate3d(0, 0, 0) scale(0.96)',
           transformOrigin: '0px 144px',
         }}
-        className="relative h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+        className="relative h-full w-full transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
       >
-        {/* Warm Sunset / Golden-Hour Luminous Outer Arc (inspired by reference dial) */}
-        <div
+        {/* Crisp Golden-Hour Outer Arc Ring */}
+        <svg
           aria-hidden="true"
-          style={{
-            left: -dialRadius - 10,
-            top: centerY - dialRadius - 10,
-            width: (dialRadius + 10) * 2,
-            height: (dialRadius + 10) * 2,
-            background:
-              'conic-gradient(from 265deg, rgba(251,146,60,0.72), rgba(253,186,116,0.45), rgba(254,243,199,0.22), rgba(251,146,60,0.72))',
-            WebkitMaskImage:
-              'radial-gradient(circle, transparent 102px, black 103px, black 122px, transparent 123px)',
-            maskImage:
-              'radial-gradient(circle, transparent 102px, black 103px, black 122px, transparent 123px)',
-          }}
-          className={`pointer-events-none absolute rounded-full transition-opacity duration-300 ${
-            isExpanded ? 'opacity-95' : 'opacity-65'
+          viewBox="0 0 264 288"
+          className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible transition-opacity duration-300 ${
+            isExpanded ? 'opacity-100' : 'opacity-75'
           }`}
-        />
+        >
+          <defs>
+            <linearGradient id="pbGoldenArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.25" />
+              <stop offset="48%" stopColor="#fb923c" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#f97316" stopOpacity="0.92" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx={0}
+            cy={centerY}
+            r={dialRadius + 10}
+            fill="none"
+            stroke="url(#pbGoldenArcGrad)"
+            strokeWidth={isExpanded ? 11 : 9}
+            strokeLinecap="round"
+            className="transition-[stroke-width] duration-300 ease-out"
+          />
+        </svg>
 
         {/* Rotating Semicircle Dial Body */}
         <div
@@ -106,22 +124,23 @@ export function ModelDetailNavRail({
             top: centerY - dialRadius,
             width: dialRadius * 2,
             height: dialRadius * 2,
-            transform: `rotate(${wheelRotationDeg}deg)`,
+            transform: `rotate3d(0, 0, 1, ${wheelRotationDeg}deg)`,
           }}
-          className="pointer-events-auto absolute rounded-full border border-amber-200/90 bg-gradient-to-br from-[#fff7ed]/90 via-white/85 to-[#ffedd5]/80 backdrop-blur-xl shadow-[0_14px_34px_-12px_rgba(180,83,9,0.18),inset_0_1px_1px_rgba(255,255,255,0.95)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-auto absolute rounded-full border border-amber-200/95 bg-gradient-to-br from-[#fff7ed]/95 via-white/90 to-[#ffedd5]/85 backdrop-blur-xl shadow-[0_14px_34px_-12px_rgba(180,83,9,0.2),inset_0_1px_1px_rgba(255,255,255,0.98)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
         >
           {/* Inner Recessed Dial Ring */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-3 rounded-full border border-amber-900/10 bg-gradient-to-br from-amber-50/60 to-orange-50/40"
+            className="pointer-events-none absolute inset-3 rounded-full border border-amber-900/10 bg-gradient-to-br from-amber-50/70 to-orange-50/45"
           />
 
-          {/* Fine Degree Tick Marks */}
+          {/* Sharp Degree Tick Marks */}
           {tickMarks.map((deg) => {
             const rad = (deg * Math.PI) / 180;
             const tickR = dialRadius - 8;
             const tx = dialRadius + Math.cos(rad) * tickR;
             const ty = dialRadius + Math.sin(rad) * tickR;
+            const isMajor = deg % 18 === 0;
             return (
               <span
                 key={deg}
@@ -132,8 +151,8 @@ export function ModelDetailNavRail({
                   transform: `translate(-50%, -50%) rotate(${deg}deg)`,
                 }}
                 className={`pointer-events-none absolute block rounded-full ${
-                  deg % 18 === 0
-                    ? 'h-[2px] w-1.5 bg-amber-900/35'
+                  isMajor
+                    ? 'h-[2px] w-2 bg-amber-900/40'
                     : 'h-[1.5px] w-1 bg-amber-900/20'
                 }`}
               />
@@ -144,13 +163,13 @@ export function ModelDetailNavRail({
         {/* Center Half-Pill Status Readout hugging the left edge */}
         <div
           style={{ top: centerY }}
-          className="pointer-events-none absolute left-0 -translate-y-1/2 rounded-r-full border-y border-r border-amber-200/90 bg-white/95 pl-2 pr-3 py-1.5 shadow-2xs"
+          className="pointer-events-none absolute left-0 -translate-y-1/2 rounded-r-full border-y border-r border-amber-200/95 bg-white/95 pl-2.5 pr-3.5 py-1.5 shadow-2xs"
         >
-          <div className="text-[7.5px] font-bold uppercase tracking-widest text-amber-800/70 leading-none">
-            Dial · {Math.round(progressPct)}%
+          <div className="text-[7.5px] font-bold uppercase tracking-widest text-amber-800/75 leading-none tabular-nums">
+            Dial · {progressPct}%
           </div>
-          <div className="mt-1 font-mono text-[10.5px] font-extrabold text-slate-900 leading-none">
-            0{activeIndex + 1}/0{totalCount}
+          <div className="mt-1 font-mono text-[10.5px] font-extrabold text-slate-900 leading-none tabular-nums">
+            {String(activeIndex + 1).padStart(2, '0')}/{String(totalCount).padStart(2, '0')}
           </div>
         </div>
 
@@ -165,8 +184,7 @@ export function ModelDetailNavRail({
             const nodeY = centerY + Math.sin(rad) * dialRadius;
             const isActive = activeId === sec.id;
 
-            // Fan-open labels smoothly when the dial is hovered; keep clean & compact when idle
-            const fanOffsetX = isExpanded ? (isActive ? 8 : 4) : 0;
+            const fanOffsetX = isExpanded ? (isActive ? 10 : 5) : 0;
 
             return (
               <a
@@ -174,27 +192,27 @@ export function ModelDetailNavRail({
                 href={`#${sec.id}`}
                 onClick={() => setActiveId(sec.id)}
                 style={{
-                  left: nodeX,
-                  top: nodeY,
-                  transform: `translate(${-10 + fanOffsetX}px, -50%)`,
+                  left: `${nodeX}px`,
+                  top: `${nodeY}px`,
+                  transform: `translate3d(${-10 + fanOffsetX}px, -50%, 0)`,
                 }}
-                className="pointer-events-auto group/node absolute flex items-center gap-2 transition-[transform,left,top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="pointer-events-auto group/node absolute flex items-center gap-2 transition-[transform,left,top] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full"
               >
                 <span
-                  className={`flex items-center justify-center rounded-full font-mono text-[9.5px] font-extrabold transition-colors duration-200 ${
+                  className={`flex items-center justify-center rounded-full font-mono text-[9.5px] font-extrabold tabular-nums transition-all duration-250 ${
                     isActive
-                      ? 'h-6 w-6 bg-slate-950 text-amber-100 ring-2 ring-amber-400/70 shadow-xs'
+                      ? 'h-6 w-6 bg-slate-950 text-amber-100 ring-2 ring-amber-400/80 shadow-xs'
                       : 'h-5 w-5 bg-white/95 text-slate-600 border border-amber-200/90 group-hover/node:border-slate-900 group-hover/node:text-slate-950'
                   }`}
                 >
-                  0{idx + 1}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
 
                 <span
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] transition-colors duration-200 ${
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] transition-all duration-250 ${
                     isActive
                       ? 'bg-slate-950 text-white font-semibold shadow-2xs'
-                      : 'bg-white/90 text-slate-600 font-medium border border-amber-200/70 backdrop-blur-md group-hover/node:text-slate-950 group-hover/node:bg-amber-50/90'
+                      : 'bg-white/92 text-slate-600 font-medium border border-amber-200/75 backdrop-blur-md group-hover/node:text-slate-950 group-hover/node:bg-amber-50/95'
                   }`}
                 >
                   <span>{sec.label}</span>
