@@ -1,12 +1,57 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export function FixedSideRail({ children }: { children: React.ReactNode }) {
+  const asideRef = useRef<HTMLElement>(null);
+  const [topOffset, setTopOffset] = useState<number>(80);
+
+  useEffect(() => {
+    const DEFAULT_TOP = 80;
+    const FOOTER_GAP = 16;
+
+    const updatePosition = () => {
+      if (window.innerWidth < 1024) {
+        setTopOffset(DEFAULT_TOP);
+        return;
+      }
+
+      const asideEl = asideRef.current;
+      const footerEl = document.querySelector("footer");
+      if (!asideEl || !footerEl) {
+        setTopOffset(DEFAULT_TOP);
+        return;
+      }
+
+      const railHeight = asideEl.offsetHeight;
+      const footerTop = footerEl.getBoundingClientRect().top;
+      const maxAllowedTop = footerTop - railHeight - FOOTER_GAP;
+
+      setTopOffset(Math.min(DEFAULT_TOP, maxAllowedTop));
+    };
+
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", updatePosition, { passive: true });
+
+    const observer = new ResizeObserver(updatePosition);
+    if (asideRef.current) observer.observe(asideRef.current);
+    const footerEl = document.querySelector("footer");
+    if (footerEl) observer.observe(footerEl);
+
+    return () => {
+      window.removeEventListener("scroll", updatePosition);
+      window.removeEventListener("resize", updatePosition);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <aside
+      ref={asideRef}
       aria-label="Model navigation sidebar"
-      className="w-full px-4 pt-4 sm:px-6 lg:fixed lg:top-[80px] lg:left-4 lg:z-30 lg:w-[232px] lg:px-0 lg:pt-0"
+      style={{ top: `${topOffset}px` }}
+      className="w-full px-4 pt-4 sm:px-6 lg:fixed lg:left-4 lg:z-30 lg:w-[232px] lg:px-0 lg:pt-0"
     >
       {children}
     </aside>
