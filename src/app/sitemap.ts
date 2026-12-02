@@ -4,6 +4,30 @@ import { ALL_MODELS } from '@/lib/catalog';
 
 const SITE_URL = 'https://promptbill.online';
 
+type CatalogModelEntry = {
+  slug?: string;
+  archived?: boolean;
+  pricingProvenance?: { lastVerified?: string };
+  benchmarkProvenance?: { lastVerified?: string };
+};
+
+function resolveModelLastModified(model: CatalogModelEntry, fallback: Date): Date {
+  const candidates = [
+    model.pricingProvenance?.lastVerified,
+    model.benchmarkProvenance?.lastVerified,
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    .sort();
+
+  if (candidates.length > 0) {
+    const parsed = new Date(candidates[candidates.length - 1]);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed;
+    }
+  }
+  return fallback;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const articles = getAllNewsArticles();
@@ -17,6 +41,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/models`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.95,
+    },
+    {
+      url: `${SITE_URL}/pricing`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/leaderboard`,
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
@@ -46,6 +82,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
+      url: `${SITE_URL}/methodology`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/about`,
       lastModified: now,
       changeFrequency: 'monthly',
@@ -53,21 +95,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const modelRoutes: MetadataRoute.Sitemap = (Array.isArray(ALL_MODELS) ? ALL_MODELS : []).map(
-    (model: { slug?: string }) => ({
-      url: `${SITE_URL}/models/${model.slug}`,
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 0.75,
-    })
+  const activeModels = (Array.isArray(ALL_MODELS) ? (ALL_MODELS as CatalogModelEntry[]) : []).filter(
+    (model) => !model.archived && typeof model.slug === 'string' && model.slug.trim().length > 0
   );
 
-  const newsRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `${SITE_URL}/news/${article.slug}`,
-    lastModified: article.updatedAt || article.publishedAt || now,
-    changeFrequency: 'weekly',
+  const modelRoutes: MetadataRoute.Sitemap = activeModels.map((model) => ({
+    url: `${SITE_URL}/models/${encodeURIComponent(model.slug!.trim())}`,
+    lastModified: resolveModelLastModified(model, now),
+    changeFrequency: 'daily',
     priority: 0.75,
   }));
+
+  const newsRoutes: MetadataRoute.Sitemap = articles
+    .filter((article) => typeof article.slug === 'string' && article.slug.trim().length > 0)
+    .map((article) => ({
+      url: `${SITE_URL}/news/${encodeURIComponent(article.slug.trim())}`,
+      lastModified: article.updatedAt || article.publishedAt || now,
+      changeFrequency: 'weekly',
+      priority: 0.75,
+    }));
 
   return [...staticRoutes, ...modelRoutes, ...newsRoutes];
 }
