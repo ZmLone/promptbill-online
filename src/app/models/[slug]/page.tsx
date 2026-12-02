@@ -377,17 +377,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Side Navigation visible all the time alongside the top header */}
+        {/* Fixed Side Navigation matching image_5005ac.png — always visible during scroll */}
         <FixedSideRail>
-          <div className="space-y-2.5">
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3 shadow-2xs lg:block">
+          <div className="space-y-3">
+            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
               <ProviderBrandBadge
                 provider={model.provider}
                 providerSlug={model.providerSlug}
                 size="sm"
               />
-              <div className="mt-1.5 text-sm font-extrabold text-stone-900">{model.name}</div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+              <div className="mt-2 text-sm font-extrabold text-stone-900">{model.name}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
                 <span>{model.rank ? `Rank #${model.rank}` : 'Catalog Model'}</span>
                 <span>·</span>
                 <span className="font-semibold text-emerald-700">{model.evidence}</span>
@@ -396,12 +396,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ModelStickyNav items={navItems} />
 
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3 text-xs text-stone-600 shadow-2xs lg:block">
+            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 text-xs text-stone-600 shadow-2xs lg:block">
               <div className="font-bold text-stone-900">Quick Actions</div>
               <div className="mt-2 flex flex-col gap-1.5">
                 <Link
                   href={`/compare?models=${model.slug}`}
-                  className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-center font-semibold text-stone-800 transition-colors hover:bg-stone-100"
+                  className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-center font-semibold text-stone-800 transition-colors hover:bg-stone-100"
                 >
                   Open Side-by-Side Compare
                 </Link>
@@ -417,8 +417,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
         </FixedSideRail>
 
         {/* Wide, responsive right content area scrolling with the single browser scrollbar */}
-        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[236px]">
-          <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[264px]">
+          <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:pr-8 lg:pl-6 lg:py-8">
             {/* 1. Overview Section */}
             <section id="overview" className="scroll-mt-24 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
