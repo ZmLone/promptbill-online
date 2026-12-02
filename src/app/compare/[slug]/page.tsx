@@ -7,8 +7,8 @@ import {
   parseComparisonSlug,
   type CatalogModel,
 } from '../../../lib/catalog';
-import { SiteShell } from '../../../components/SiteShell';
-import { CompareSlugInteractive } from '../../../components/CompareSlugInteractive';
+import { ModelDetailShell } from '../../../components/ModelDetailShell';
+import { CompareDetailWorkspace } from '../../../components/compare/CompareDetailWorkspace';
 import { formatCurrency } from '../../../lib/pricingEngine';
 import { normalizeProvider } from '../../../lib/taxonomy';
 import { clampMetaDescription } from '../../../lib/seo';
@@ -54,32 +54,18 @@ function fmtBlended3to1(m: CatalogModel): string {
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
-  const combinedText = `${modelA.slug} ${modelA.name} ${modelB.slug} ${modelB.name}`.toLowerCase();
-  const hasHighTier =
-    combinedText.includes('high') ||
-    combinedText.includes('sol') ||
-    combinedText.includes('hydrogen');
-  const tierHint = hasHighTier
-    ? ' (High / API Price & Speed)'
-    : ' — API Pricing, Speed & Benchmarks';
-  return `${modelA.name} vs ${modelB.name}${tierHint}`;
+  const combined = `${modelA.slug} ${modelA.name} ${modelB.slug} ${modelB.name}`.toLowerCase();
+  const hasHigh =
+    combined.includes('high') ||
+    combined.includes('sol') ||
+    combined.includes('hydrogen');
+  return hasHigh
+    ? `${modelA.name} vs ${modelB.name} (High / API Price & Speed)`
+    : `${modelA.name} vs ${modelB.name} — API Pricing, Speed & Benchmarks`;
 }
 
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
-  const aIn = fmtRate(modelA.inputPer1M);
-  const aOut = fmtRate(modelA.outputPer1M);
-  const aSpeed = fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative);
-  const aScore = fmtScore(modelA.score);
-
-  const bIn = fmtRate(modelB.inputPer1M);
-  const bOut = fmtRate(modelB.outputPer1M);
-  const bSpeed = fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative);
-  const bScore = fmtScore(modelB.score);
-
-  const aBlend = fmtBlended3to1(modelA);
-  const bBlend = fmtBlended3to1(modelB);
-
-  const raw = `${modelA.name} (${aIn}/${aOut} per 1M, ${aBlend} 3:1 blended, ${aSpeed}, score ${aScore}) vs ${modelB.name} (${bIn}/${bOut} per 1M, ${bBlend} 3:1 blended, ${bSpeed}, score ${bScore}). Compare API token cost, latency & benchmarks.`;
+  const raw = `${modelA.name} (${fmtRate(modelA.inputPer1M)}/${fmtRate(modelA.outputPer1M)} per 1M, ${fmtBlended3to1(modelA)} 3:1 blended, ${fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)}, score ${fmtScore(modelA.score)}) vs ${modelB.name} (${fmtRate(modelB.inputPer1M)}/${fmtRate(modelB.outputPer1M)} per 1M, ${fmtBlended3to1(modelB)} 3:1 blended, ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)}, score ${fmtScore(modelB.score)}).`;
   return clampMetaDescription(raw);
 }
 
@@ -130,15 +116,17 @@ export default async function ComparePage({
 
   if (!pair) {
     return (
-      <SiteShell title="Model Comparison" subtitle="promptbill.online/compare">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
-          Model comparison data is currently unavailable. Visit{' '}
-          <Link href="/compare" className="font-semibold text-emerald-800 underline">
-            /compare
-          </Link>{' '}
-          to browse available matchups.
+      <ModelDetailShell>
+        <div className="mx-auto max-w-3xl px-4 py-12">
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-700">
+            Comparison unavailable. Visit{' '}
+            <Link href="/compare" className="font-bold text-emerald-800 underline">
+              /compare
+            </Link>
+            .
+          </div>
         </div>
-      </SiteShell>
+      </ModelDetailShell>
     );
   }
 
@@ -154,15 +142,11 @@ export default async function ComparePage({
     },
     {
       q: `Which is faster, ${modelA.name} or ${modelB.name}?`,
-      a: `${modelA.name} has a throughput of ${fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)} compared to ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)} for ${modelB.name}.`,
+      a: `${modelA.name} runs at ${fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)} versus ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)} for ${modelB.name}.`,
     },
     {
       q: `Which has a higher benchmark score, ${modelA.name} or ${modelB.name}?`,
-      a: `${modelA.name} has a composite score of ${fmtScore(modelA.score)} (Coding: ${modelA.co ?? 'N/A'}, Reasoning: ${modelA.re ?? 'N/A'}) versus ${fmtScore(modelB.score)} for ${modelB.name} (Coding: ${modelB.co ?? 'N/A'}, Reasoning: ${modelB.re ?? 'N/A'}).`,
-    },
-    {
-      q: `What are the context windows for ${modelA.name} and ${modelB.name}?`,
-      a: `${modelA.name} supports a ${modelA.contextWindow ?? 'N/A'} context window, compared to ${modelB.contextWindow ?? 'N/A'} for ${modelB.name}.`,
+      a: `${modelA.name} posts a composite score of ${fmtScore(modelA.score)} (Coding: ${modelA.co ?? 'N/A'}, Reasoning: ${modelA.re ?? 'N/A'}) versus ${fmtScore(modelB.score)} for ${modelB.name} (Coding: ${modelB.co ?? 'N/A'}, Reasoning: ${modelB.re ?? 'N/A'}).`,
     },
   ];
 
@@ -170,70 +154,53 @@ export default async function ComparePage({
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebPage',
-        '@id': `${canonicalUrl}#webpage`,
+        '@type': 'TechArticle',
+        '@id': `${canonicalUrl}#article`,
         url: canonicalUrl,
-        name: `${buildSearchTitle(modelA, modelB)} | PromptBill`,
+        headline: `${modelA.name} vs ${modelB.name}: API Pricing, Speed & Benchmark Comparison`,
         description: buildSearchDescription(modelA, modelB),
         inLanguage: 'en-US',
-        breadcrumb: {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
-            { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://promptbill.online/compare' },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: `${modelA.name} vs ${modelB.name}`,
-              item: canonicalUrl,
-            },
-          ],
+        author: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: 'https://promptbill.online',
         },
+        publisher: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: 'https://promptbill.online',
+        },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-facts="true"]'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
+          { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://promptbill.online/compare' },
+          { '@type': 'ListItem', position: 3, name: `${modelA.name} vs ${modelB.name}`, item: canonicalUrl },
+        ],
       },
       {
         '@type': 'FAQPage',
         mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
           name: item.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.a,
-          },
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
         })),
       },
     ],
   };
 
   return (
-    <SiteShell
-      title={`${modelA.name} vs ${modelB.name} — Pricing, Speed & Benchmarks`}
-      subtitle={`promptbill.online/compare/${modelA.slug}-vs-${modelB.slug}`}
-    >
+    <ModelDetailShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <article className="space-y-6">
-        <CompareSlugInteractive
-          modelA={modelA}
-          modelB={modelB}
-          allModels={ALL_MODELS}
-        />
-
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            Quick Comparison FAQ
-          </h2>
-          <div className="divide-y divide-slate-200 text-xs sm:text-sm">
-            {faqItems.map((item) => (
-              <div key={item.q} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                <h3 className="font-bold text-slate-900">{item.q}</h3>
-                <p className="text-slate-700 leading-relaxed">{item.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </article>
-    </SiteShell>
+      <CompareDetailWorkspace modelA={modelA} modelB={modelB} allModels={ALL_MODELS} />
+    </ModelDetailShell>
   );
 }
