@@ -1,6 +1,29 @@
 {
   "pinnedPairs": [
-    "gpt-6-2-astra-pro-vs-gpt-6-2-sol-pro",
-    "gpt-6-2-astra-pro-vs-claude-fable-5-2"
+    "gpt-6-2-astra-vs-gpt-6-1-sol",
+    "gpt-6-2-astra-vs-gpt-6-sol",
+    "kimi-k3-vs-deepseek-v4-1-flash",
+    "gpt-6-2-astra-vs-deepseek-v4-1-flash",
+    "gemini-4-neon-vs-gemini-4-hydrogen",
+    "claude-haiku-5-5-vs-gemini-4-hydrogen",
+    "gpt-6-2-astra-vs-claude-opus-5-5",
+    "claude-haiku-5-5-vs-qwen-3-7-flash",
+    "grok-4-6-vs-kimi-k2-7-code",
+    "kimi-k3-vs-kimi-k2-7-code",
+    "gpt-6-2-astra-vs-qwen4-max",
+    "claude-sonnet-5-5-vs-qwen-3-7-flash",
+    "gpt-5-4-nano-vs-gpt-6-2-sol-pro",
+    "gpt-5-4-nano-vs-gpt-6-luna-pro",
+    "claude-opus-5-5-vs-qwen-3-7-flash",
+    "gpt-6-2-astra-vs-gpt-6-2-astra-pro",
+    "claude-haiku-5-5-vs-gemini-4-neon",
+    "gpt-6-2-sol-vs-deepseek-v4-1-flash-1017",
+    "gpt-6-2-sol-vs-claude-sonnet-5-5",
+    "gemini-4-hydrogen-vs-grok-4-6",
+    "gemini-4-neon-vs-grok-4-3",
+    "gpt-6-2-sol-vs-gemini-4-hydrogen",
+    "gpt-6-2-astra-vs-gemini-4-hydrogen",
+    "claude-sonnet-5-5-vs-gemini-4-hydrogen",
+    "claude-sonnet-5-5-vs-grok-4-6"
   ]
 }
