@@ -11,6 +11,7 @@ import { ShareChartAction } from '@/components/models/ShareChartAction';
 import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { FixedSideRail } from '@/components/models/FixedSideRail';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
+import { formatTokenPrice } from '@/lib/formatPrice';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -21,10 +22,7 @@ export function generateStaticParams() {
 }
 
 function fmtMoney(val: number | null): string {
-  if (val === null || !Number.isFinite(val)) return 'N/A';
-  if (val === 0) return '$0.00';
-  if (val < 0.01) return `$${val.toFixed(4)}`;
-  return `$${val.toFixed(2)}`;
+  return formatTokenPrice(val);
 }
 
 function fmtNum(val: number | null, suffix = ''): string {
@@ -517,7 +515,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Side Navigation */}
         <FixedSideRail>
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
@@ -556,10 +553,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </FixedSideRail>
 
-        {/* Wide, responsive right content area */}
         <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[264px]">
           <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:pr-8 lg:pl-6 lg:py-8">
-            {/* 1. Overview Section */}
             <section id="overview" className="scroll-mt-24 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
                 <div className="min-w-0 space-y-3.5">
@@ -619,7 +614,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 )}
               </div>
 
-              {/* Key KPI Strip */}
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
                   <div className="text-xs font-medium text-stone-500">Input / 1M</div>
@@ -664,12 +658,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </div>
             </section>
 
-            {/* 2. Interactive Visual Charts & Live Token Stream Simulation */}
             <section id="benchmarks-charts" className="min-w-0 scroll-mt-24">
               <ModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
-            {/* 3. Interactive 30-Day API Cost Calculator */}
             <section id="cost-calculator" className="min-w-0 scroll-mt-24">
               <ModelCalculatorPanel
                 modelName={model.name}
@@ -681,7 +673,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
               />
             </section>
 
-            {/* 4. Hosting Endpoints */}
             {model.hostingEndpoints.length > 0 && (
               <section
                 id="hosting-endpoints"
@@ -757,7 +748,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {/* 5. Category Benchmarks */}
             {capabilityItems.length > 0 && (
               <section
                 id="capability-breakdown"
@@ -796,7 +786,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {/* 6. Technical Specifications & Limits */}
             <section
               id="specifications"
               className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
@@ -856,7 +845,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </dl>
             </section>
 
-            {/* 7. Head-to-Head Peer Comparisons */}
             {peers.length > 0 && (
               <section
                 id="peer-comparisons"
@@ -892,7 +880,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {/* 8. Model FAQ + GEO Summary + Copy Answer Controls */}
             <ModelFaqSection
               modelName={model.name}
               modelSlug={model.slug}

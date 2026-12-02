@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ShareChartAction } from "@/components/models/ShareChartAction";
+import { formatTokenPrice } from "@/lib/formatPrice";
 
 export type ChartModelPoint = {
   slug: string;
@@ -38,9 +39,7 @@ const WORKLOAD_PRESETS: WorkloadPreset[] = [
 
 function fmtMoney(val: number): string {
   if (!Number.isFinite(val) || val <= 0) return "$0.00";
-  if (val < 0.01) return `$${val.toFixed(4)}`;
-  if (val < 10) return `$${val.toFixed(2)}`;
-  return `$${Math.round(val).toLocaleString()}`;
+  return formatTokenPrice(val, { compactLarge: true });
 }
 
 function fmtSec(sec: number): string {
@@ -48,10 +47,6 @@ function fmtSec(sec: number): string {
   return `${sec.toFixed(2)}s`;
 }
 
-/**
- * Guarantees the target model (`primarySlug`) is NEVER omitted when slicing
- * top-N peers by speed, cost, or benchmark score.
- */
 function ensurePrimaryIncluded<T extends { slug: string }>(
   items: T[],
   primarySlug: string,
@@ -86,7 +81,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     [uniqueModels, primarySlug]
   );
 
-  // 1. Pareto Efficiency Map (always includes primarySlug)
   const paretoPoints = useMemo(() => {
     const valid = uniqueModels.filter(
       (m) => Number.isFinite(m.score) && m.score > 0 && (m.inputPer1M > 0 || m.outputPer1M > 0)
@@ -102,7 +96,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     });
   }, [uniqueModels, primarySlug]);
 
-  // 2. 30-Day Spend Across Peer Models (always includes primarySlug)
   const spendBars = useMemo(() => {
     const avgTokensPerReq = 1200;
     const totalRatio = activeWorkload.inRatio + activeWorkload.outRatio;
@@ -129,9 +122,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     );
   }, [uniqueModels, activeWorkload, dailyReqs, primarySlug]);
 
-  // 3. End-to-End UX Latency: Time to Complete 240-Token Reply
-  // Always retains `primarySlug` alongside up to 7 fastest peers even when `primarySlug`
-  // has higher total latency (e.g., 9.44s TTFT + 3.29s gen = 12.73s).
   const latencyBars = useMemo(() => {
     const TARGET_TOKENS = 240;
 
@@ -176,7 +166,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     [spendBars]
   );
 
-  // 4. Live 240-Token Stream Race (uses the exact same guaranteed `latencyBars` list)
   const raceDurationSec = useMemo(() => {
     if (latencyBars.length === 0) return 5;
     return Math.min(20, Math.max(4, Math.max(...latencyBars.map((b) => b.totalSec)) + 0.5));
@@ -225,9 +214,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
 
   return (
     <div className="space-y-6">
-      {/* Row 1: Pareto Efficiency Map + 30-Day Spend Across Peer Models */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        {/* Card A: Pareto Efficiency Map */}
         <div
           id="pareto-efficiency-chart"
           className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
@@ -315,7 +302,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
           )}
         </div>
 
-        {/* Card B: 30-Day Spend Across Peer Models */}
         <div
           id="peer-spend-chart"
           className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
@@ -412,9 +398,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         </div>
       </div>
 
-      {/* Row 2: End-to-End UX Latency + Live 240-Token Stream Race */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        {/* Card C: Time to Complete 240-Token Reply */}
         <div
           id="ux-latency-chart"
           className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
@@ -516,7 +500,6 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
           )}
         </div>
 
-        {/* Card D: Live 240-Token Stream Race */}
         <div
           id="live-token-race"
           className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
