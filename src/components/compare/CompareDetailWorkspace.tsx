@@ -21,6 +21,10 @@ import {
   ArrowLeftRight,
   Search,
   Sparkles,
+  BookOpen,
+  Scale,
+  Layers,
+  CheckCircle2,
 } from "lucide-react";
 
 interface CompareDetailWorkspaceProps {
@@ -34,6 +38,7 @@ type TaskScenarioId = "coding" | "rag" | "reasoning" | "extraction";
 interface TaskScenario {
   id: TaskScenarioId;
   title: string;
+  workloadSummary: string;
   prompt: string;
   sampleTokens: string[];
   inputTokens: number;
@@ -44,6 +49,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "coding",
     title: "Code & Diff Review",
+    workloadSummary: "4,800 input tokens (repo diff + AST context) and 900 output tokens (patch + unit tests).",
     prompt: "Audit Next.js route caching & race conditions in token billing pipeline.",
     sampleTokens: [
       "Analyzing ",
@@ -72,6 +78,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "rag",
     title: "RAG Grounded Answer",
+    workloadSummary: "7,200 input tokens (retrieved documentation chunks) and 520 output tokens (cited answer).",
     prompt: "Synthesize API rate limits, cache TTL, and fallback routing from 6 docs.",
     sampleTokens: [
       "Cross-checking ",
@@ -100,6 +107,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "reasoning",
     title: "Multi-Step Reasoning",
+    workloadSummary: "3,400 input tokens (problem specification) and 1,600 output tokens (chain-of-thought + final proof).",
     prompt: "Compare blended cost per 1,000 quality-adjusted tasks across traffic spikes.",
     sampleTokens: [
       "Evaluating ",
@@ -126,6 +134,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "extraction",
     title: "Structured JSON Extraction",
+    workloadSummary: "2,600 input tokens (unstructured invoice text) and 380 output tokens (strict JSON schema).",
     prompt: "Extract schema-validated pricing tiers, context limits, and latency notes.",
     sampleTokens: [
       "{ ",
@@ -149,23 +158,58 @@ type WorkloadPresetId = "rag" | "coding" | "scale" | "extract";
 const WORKLOAD_PRESETS: readonly {
   id: WorkloadPresetId;
   label: string;
+  description: string;
   callsPerDay: number;
   inputTokens: number;
   outputTokens: number;
   cacheHit: number;
 }[] = [
-  { id: "rag", label: "Chat / RAG (4:1)", callsPerDay: 5000, inputTokens: 6400, outputTokens: 1600, cacheHit: 35 },
-  { id: "coding", label: "Code & Agents (6:1)", callsPerDay: 2500, inputTokens: 9000, outputTokens: 1500, cacheHit: 25 },
-  { id: "scale", label: "High Volume (10k/d)", callsPerDay: 10000, inputTokens: 4000, outputTokens: 800, cacheHit: 40 },
-  { id: "extract", label: "Extraction (12:1)", callsPerDay: 8000, inputTokens: 6000, outputTokens: 500, cacheHit: 15 },
+  {
+    id: "rag",
+    label: "Chat / RAG (4:1)",
+    description: "5,000 daily requests · 6,400 input tokens · 1,600 output tokens · 35% prompt cache hit rate",
+    callsPerDay: 5000,
+    inputTokens: 6400,
+    outputTokens: 1600,
+    cacheHit: 35,
+  },
+  {
+    id: "coding",
+    label: "Code & Agents (6:1)",
+    description: "2,500 daily requests · 9,000 input tokens · 1,500 output tokens · 25% prompt cache hit rate",
+    callsPerDay: 2500,
+    inputTokens: 9000,
+    outputTokens: 1500,
+    cacheHit: 25,
+  },
+  {
+    id: "scale",
+    label: "High Volume (10k/d)",
+    description: "10,000 daily requests · 4,000 input tokens · 800 output tokens · 40% prompt cache hit rate",
+    callsPerDay: 10000,
+    inputTokens: 4000,
+    outputTokens: 800,
+    cacheHit: 40,
+  },
+  {
+    id: "extract",
+    label: "Extraction (12:1)",
+    description: "8,000 daily requests · 6,000 input tokens · 500 output tokens · 15% prompt cache hit rate",
+    callsPerDay: 8000,
+    inputTokens: 6000,
+    outputTokens: 500,
+    cacheHit: 15,
+  },
 ];
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Verdict & Summary" },
-  { id: "live-arena", label: "Live Race & Cost" },
+  { id: "overview", label: "Quick Answer" },
+  { id: "winners", label: "Category Winners" },
+  { id: "analysis", label: "Deep-Dive Analysis" },
+  { id: "live-arena", label: "Simulators & Race" },
   { id: "benchmarks", label: "Benchmarks" },
   { id: "specs", label: "Specs & Pricing" },
-  { id: "peers", label: "Related & Peers" },
+  { id: "peers", label: "Related & FAQ" },
 ];
 
 function fmtScore(val: number | null | undefined): string {
@@ -179,6 +223,18 @@ function fmtSpeed(val: number | null | undefined, isNonGen?: boolean): string {
 
 function fmtMetric(val: number | null | undefined): string {
   return typeof val === "number" && Number.isFinite(val) ? String(val) : "N/A";
+}
+
+function parseContextNum(ctx: string | null | undefined): number | null {
+  if (!ctx) return null;
+  const m = ctx.match(/([\d.]+)\s*([kKmM])?/);
+  if (!m) return null;
+  const num = Number(m[1]);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const unit = (m[2] || "").toLowerCase();
+  if (unit === "m") return num * 1_000_000;
+  if (unit === "k") return num * 1_000;
+  return num;
 }
 
 function buildCanonicalSlug(aSlug: string, bSlug: string, models: CatalogModel[]): string {
@@ -212,11 +268,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const [outputTokensPerCall, setOutputTokensPerCall] = useState<number>(1600);
   const [cacheHitPercent, setCacheHitPercent] = useState<number>(35);
 
-  // Quick model swapper state
   const [swapTarget, setSwapTarget] = useState<"A" | "B">("B");
   const [swapQuery, setSwapQuery] = useState<string>("");
 
-  // Live race state
   const [scenarioId, setScenarioId] = useState<TaskScenarioId>("coding");
   const [isRacing, setIsRacing] = useState<boolean>(false);
   const [progressA, setProgressA] = useState<number>(0);
@@ -271,64 +325,250 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       ? Number((modelB.score / outB).toFixed(1))
       : null;
 
-  const speedA = !modelA.isNonGenerative ? (effA.tokPerSec ?? modelA.tokPerSec ?? 65) : 120;
-  const speedB = !modelB.isNonGenerative ? (effB.tokPerSec ?? modelB.tokPerSec ?? 65) : 120;
+  const rawSpeedA = !modelA.isNonGenerative ? (effA.tokPerSec ?? modelA.tokPerSec) : null;
+  const rawSpeedB = !modelB.isNonGenerative ? (effB.tokPerSec ?? modelB.tokPerSec) : null;
 
-  // One Clear Answer across dimensions
-  const dimensions = useMemo(() => {
-    const overallWinner =
-      typeof modelA.score === "number" && typeof modelB.score === "number" && modelA.score !== modelB.score
-        ? modelA.score > modelB.score
+  const raceSpeedA = typeof rawSpeedA === "number" && rawSpeedA > 0 ? rawSpeedA : 65;
+  const raceSpeedB = typeof rawSpeedB === "number" && rawSpeedB > 0 ? rawSpeedB : 65;
+
+  const ctxNumA = parseContextNum(modelA.contextWindow);
+  const ctxNumB = parseContextNum(modelB.contextWindow);
+
+  // Evidence-backed multi-dimensional winner analysis with proof
+  const analysis = useMemo(() => {
+    const scoreA = typeof modelA.score === "number" ? modelA.score : null;
+    const scoreB = typeof modelB.score === "number" ? modelB.score : null;
+
+    const qualityWinner =
+      scoreA !== null && scoreB !== null && scoreA !== scoreB
+        ? scoreA > scoreB
           ? modelA
           : modelB
-        : modelA;
+        : scoreA !== null
+        ? modelA
+        : scoreB !== null
+        ? modelB
+        : null;
 
-    const valueWinner =
-      valA !== null && valB !== null && valA !== valB
-        ? valA > valB
-          ? modelA
-          : modelB
-        : blendA !== null && blendB !== null && blendA !== blendB
+    const qualityRunnerUp =
+      qualityWinner?.slug === modelA.slug ? modelB : qualityWinner?.slug === modelB.slug ? modelA : null;
+
+    const scoreGap =
+      scoreA !== null && scoreB !== null ? Math.abs(scoreA - scoreB).toFixed(1) : null;
+
+    const qualityProof =
+      qualityWinner && qualityRunnerUp && scoreGap && Number(scoreGap) > 0
+        ? `${qualityWinner.name} leads by +${scoreGap} composite points (${fmtScore(
+            qualityWinner.score
+          )} vs ${fmtScore(qualityRunnerUp.score)})${
+            typeof qualityWinner.elo === "number" && typeof qualityRunnerUp.elo === "number"
+              ? ` and posts an Elo of ${qualityWinner.elo.toFixed(0)} vs ${qualityRunnerUp.elo.toFixed(0)}`
+              : ""
+          }.`
+        : scoreA !== null && scoreB !== null
+        ? `Both models tie on composite benchmark score at ${fmtScore(scoreA)} points.`
+        : `Composite benchmark score is ${fmtScore(scoreA)} for ${modelA.name} and ${fmtScore(scoreB)} for ${modelB.name}.`;
+
+    // Cost / Value Winner
+    const costWinner =
+      blendA !== null && blendB !== null && Math.abs(blendA - blendB) >= 0.0001
         ? blendA < blendB
           ? modelA
           : modelB
-        : modelA;
-
-    const speedWinner =
-      !modelA.isNonGenerative && !modelB.isNonGenerative && modelA.tokPerSec && modelB.tokPerSec && modelA.tokPerSec !== modelB.tokPerSec
-        ? modelA.tokPerSec > modelB.tokPerSec
+        : valA !== null && valB !== null && valA !== valB
+        ? valA > valB
           ? modelA
           : modelB
-        : modelA;
+        : null;
+
+    const costRunnerUp =
+      costWinner?.slug === modelA.slug ? modelB : costWinner?.slug === modelB.slug ? modelA : null;
+
+    const winBlend = costWinner?.slug === modelA.slug ? blendA : blendB;
+    const loseBlend = costWinner?.slug === modelA.slug ? blendB : blendA;
+    const pctCheaper =
+      winBlend !== null && loseBlend !== null && loseBlend > 0 && winBlend < loseBlend
+        ? Math.round(((loseBlend - winBlend) / loseBlend) * 100)
+        : null;
+
+    const costProof =
+      costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
+        ? `${costWinner.name} costs ${formatCurrency(winBlend)}/1M on a 3:1 blended basis versus ${formatCurrency(
+            loseBlend
+          )}/1M for ${costRunnerUp.name}${
+            pctCheaper ? ` (${pctCheaper}% lower token spend)` : ""
+          }, yielding ${
+            costWinner.slug === modelA.slug
+              ? valA !== null
+                ? `${valA.toFixed(1)} pts/$`
+                : "N/A"
+              : valB !== null
+              ? `${valB.toFixed(1)} pts/$`
+              : "N/A"
+          } output value.`
+        : `3:1 blended API pricing is ${blendA !== null ? formatCurrency(blendA) : "N/A"}/1M for ${
+            modelA.name
+          } and ${blendB !== null ? formatCurrency(blendB) : "N/A"}/1M for ${modelB.name}.`;
+
+    // Speed Winner
+    const speedWinner =
+      typeof rawSpeedA === "number" && typeof rawSpeedB === "number" && rawSpeedA !== rawSpeedB
+        ? rawSpeedA > rawSpeedB
+          ? modelA
+          : modelB
+        : typeof rawSpeedA === "number"
+        ? modelA
+        : typeof rawSpeedB === "number"
+        ? modelB
+        : null;
+
+    const speedRunnerUp =
+      speedWinner?.slug === modelA.slug ? modelB : speedWinner?.slug === modelB.slug ? modelA : null;
+
+    const winTps = speedWinner?.slug === modelA.slug ? rawSpeedA : rawSpeedB;
+    const loseTps = speedWinner?.slug === modelA.slug ? rawSpeedB : rawSpeedA;
+    const speedPctFaster =
+      typeof winTps === "number" && typeof loseTps === "number" && loseTps > 0 && winTps > loseTps
+        ? Math.round(((winTps - loseTps) / loseTps) * 100)
+        : null;
+
+    const speedProof =
+      speedWinner && speedRunnerUp && typeof winTps === "number" && typeof loseTps === "number"
+        ? `${speedWinner.name} generates ${winTps} tok/s compared to ${loseTps} tok/s for ${
+            speedRunnerUp.name
+          }${speedPctFaster ? ` (${speedPctFaster}% higher output throughput)` : ""}, cutting time-to-complete for long responses.`
+        : `Measured throughput is ${fmtSpeed(rawSpeedA, modelA.isNonGenerative)} for ${
+            modelA.name
+          } versus ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} for ${modelB.name}.`;
+
+    // Coding & Reasoning Edge
+    const coA = typeof modelA.co === "number" ? modelA.co : null;
+    const coB = typeof modelB.co === "number" ? modelB.co : null;
+    const reA = typeof modelA.re === "number" ? modelA.re : null;
+    const reB = typeof modelB.re === "number" ? modelB.re : null;
+
+    const techScoreA = (coA ?? 0) + (reA ?? 0);
+    const techScoreB = (coB ?? 0) + (reB ?? 0);
 
     const codingWinner =
-      typeof modelA.co === "number" && typeof modelB.co === "number" && modelA.co !== modelB.co
-        ? modelA.co > modelB.co
+      (coA !== null || reA !== null || coB !== null || reB !== null) && techScoreA !== techScoreB
+        ? techScoreA > techScoreB
           ? modelA
           : modelB
-        : overallWinner;
+        : qualityWinner;
 
-    const primaryPick =
-      effA.monthlyTotalCost !== null &&
-      effB.monthlyTotalCost !== null &&
-      overallWinner.slug !== valueWinner.slug
-        ? `${overallWinner.name} leads capability (${fmtScore(overallWinner.score)}), while ${valueWinner.name} leads cost efficiency.`
-        : `${overallWinner.name} is the clear overall pick here with a ${fmtScore(overallWinner.score)} benchmark score and ${
-            blendA !== null && blendB !== null
-              ? `${formatCurrency(Math.min(blendA, blendB))} lowest 3:1 blended rate`
-              : "competitive API pricing"
-          }.`;
+    const codingProof =
+      coA !== null || coB !== null || reA !== null || reB !== null
+        ? `${modelA.name} scores ${fmtMetric(coA)} in Coding (CO) and ${fmtMetric(
+            reA
+          )} in Reasoning (RE), compared to ${fmtMetric(coB)} (CO) and ${fmtMetric(reB)} (RE) for ${
+            modelB.name
+          }.`
+        : `Domain sub-scores for Coding (CO) and Reasoning (RE) are currently ${fmtMetric(
+            coA
+          )}/${fmtMetric(reA)} vs ${fmtMetric(coB)}/${fmtMetric(reB)}.`;
+
+    // Context Window Edge
+    const contextWinner =
+      ctxNumA !== null && ctxNumB !== null && ctxNumA !== ctxNumB
+        ? ctxNumA > ctxNumB
+          ? modelA
+          : modelB
+        : null;
+
+    const contextProof =
+      modelA.contextWindow || modelB.contextWindow
+        ? `${modelA.name} supports ${modelA.contextWindow ?? "N/A"} context (${
+            modelA.maxOutputTokens ?? "N/A"
+          } max output) versus ${modelB.contextWindow ?? "N/A"} context (${
+            modelB.maxOutputTokens ?? "N/A"
+          } max output) for ${modelB.name}.`
+        : "Context window specifications are listed in the technical table below.";
+
+    // Direct Answer headline + paragraph for SEO & GEO extraction
+    let directAnswerHeadline = "";
+    let directAnswerBody = "";
+
+    if (qualityWinner && costWinner && qualityWinner.slug === costWinner.slug) {
+      const other = qualityWinner.slug === modelA.slug ? modelB : modelA;
+      directAnswerHeadline = `Choose ${qualityWinner.name} for both higher benchmark accuracy and lower token cost.`;
+      directAnswerBody = `In a direct head-to-head comparison between ${modelA.name} (${provA.name}) and ${
+        modelB.name
+      } (${provB.name}), ${qualityWinner.name} wins on both raw intelligence (${fmtScore(
+        qualityWinner.score
+      )} vs ${fmtScore(other.score)}) and 3:1 blended API cost (${
+        winBlend !== null ? formatCurrency(winBlend) : "N/A"
+      }/1M vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M). Unless you specifically require ${
+        other.name
+      }'s provider ecosystem or context limit (${other.contextWindow ?? "N/A"}), ${
+        qualityWinner.name
+      } delivers stronger quality per dollar.`;
+    } else if (qualityWinner && costWinner) {
+      directAnswerHeadline = `Choose ${qualityWinner.name} for maximum accuracy (${fmtScore(
+        qualityWinner.score
+      )} score), or ${costWinner.name} to cut API spend${pctCheaper ? ` by ${pctCheaper}%` : ""}.`;
+      directAnswerBody = `Comparing ${modelA.name} (${provA.name}) against ${modelB.name} (${
+        provB.name
+      }) comes down to an accuracy-versus-budget trade-off: ${qualityWinner.name} leads overall benchmark capability (${fmtScore(
+        qualityWinner.score
+      )} vs ${fmtScore(qualityRunnerUp?.score)}), whereas ${costWinner.name} reduces 3:1 blended token cost to ${
+        winBlend !== null ? formatCurrency(winBlend) : "N/A"
+      }/1M (compared to ${
+        loseBlend !== null ? formatCurrency(loseBlend) : "N/A"
+      }/1M). Use ${qualityWinner.name} for complex multi-step reasoning and agentic tasks, and route high-volume production traffic to ${
+        costWinner.name
+      }.`;
+    } else {
+      directAnswerHeadline = `${modelA.name} vs ${modelB.name}: Compare verified API pricing, throughput, and benchmark trade-offs.`;
+      directAnswerBody = `${modelA.name} (${provA.name}) is priced at ${
+        typeof inA === "number" ? formatCurrency(inA) : "N/A"
+      } input and ${typeof outA === "number" ? formatCurrency(outA) : "N/A"} output per 1M tokens (${fmtSpeed(
+        rawSpeedA,
+        modelA.isNonGenerative
+      )}), while ${modelB.name} (${provB.name}) is priced at ${
+        typeof inB === "number" ? formatCurrency(inB) : "N/A"
+      } input and ${typeof outB === "number" ? formatCurrency(outB) : "N/A"} output per 1M tokens (${fmtSpeed(
+        rawSpeedB,
+        modelB.isNonGenerative
+      )}).`;
+    }
 
     return {
-      primaryPick,
-      overallWinner,
-      valueWinner,
+      directAnswerHeadline,
+      directAnswerBody,
+      qualityWinner,
+      qualityProof,
+      costWinner,
+      costProof,
       speedWinner,
+      speedProof,
       codingWinner,
+      codingProof,
+      contextWinner,
+      contextProof,
+      pctCheaper,
+      scoreGap,
     };
-  }, [modelA, modelB, valA, valB, blendA, blendB, effA.monthlyTotalCost, effB.monthlyTotalCost]);
+  }, [
+    modelA,
+    modelB,
+    provA.name,
+    provB.name,
+    inA,
+    outA,
+    inB,
+    outB,
+    blendA,
+    blendB,
+    valA,
+    valB,
+    rawSpeedA,
+    rawSpeedB,
+    ctxNumA,
+    ctxNumB,
+  ]);
 
-  // Live Race loop
+  // Live Race animation loop
   useEffect(() => {
     if (!isRacing) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -336,13 +576,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     }
 
     startTimeRef.current = performance.now() - elapsedMs;
-    const totalTokens = scenario.sampleTokens.length;
-
-    // Speed ratio mapped to visual race duration (faster tok/s completes sooner)
-    const maxSpd = Math.max(speedA, speedB, 20);
+    const maxSpd = Math.max(raceSpeedA, raceSpeedB, 20);
     const baseDurationMs = 3600;
-    const durationA = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(speedA, 20))));
-    const durationB = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(speedB, 20))));
+    const durationA = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(raceSpeedA, 20))));
+    const durationB = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(raceSpeedB, 20))));
 
     const tick = (now: number) => {
       const dt = now - (startTimeRef.current ?? now);
@@ -364,7 +601,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isRacing, scenario, speedA, speedB, elapsedMs]);
+  }, [isRacing, scenario, raceSpeedA, raceSpeedB, elapsedMs]);
 
   const startRace = () => {
     setProgressA(0);
@@ -424,14 +661,70 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   };
 
   const benchmarkDims = [
-    { key: "co", label: "Coding", code: "CO", a: modelA.co, b: modelB.co },
-    { key: "re", label: "Reasoning", code: "RE", a: modelA.re, b: modelB.re },
-    { key: "ag", label: "Agentic", code: "AG", a: modelA.ag, b: modelB.ag },
-    { key: "ma", label: "Math", code: "MA", a: modelA.ma, b: modelB.ma },
-    { key: "mm", label: "Multimodal", code: "MM", a: modelA.mm, b: modelB.mm },
-    { key: "kn", label: "Knowledge", code: "KN", a: modelA.kn, b: modelB.kn },
-    { key: "ml", label: "Multilingual", code: "ML", a: modelA.ml, b: modelB.ml },
-    { key: "if", label: "Instruction Following", code: "IF", a: modelA.if, b: modelB.if },
+    {
+      key: "co",
+      label: "Coding & Software Engineering",
+      code: "CO",
+      meaning: "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
+      a: modelA.co,
+      b: modelB.co,
+    },
+    {
+      key: "re",
+      label: "Multi-Step Reasoning",
+      code: "RE",
+      meaning: "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
+      a: modelA.re,
+      b: modelB.re,
+    },
+    {
+      key: "ag",
+      label: "Agentic & Tool Calling",
+      code: "AG",
+      meaning: "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
+      a: modelA.ag,
+      b: modelB.ag,
+    },
+    {
+      key: "ma",
+      label: "Quantitative & Math",
+      code: "MA",
+      meaning: "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
+      a: modelA.ma,
+      b: modelB.ma,
+    },
+    {
+      key: "mm",
+      label: "Multimodal Understanding",
+      code: "MM",
+      meaning: "Document layout parsing, chart interpretation, and visual-text reasoning.",
+      a: modelA.mm,
+      b: modelB.mm,
+    },
+    {
+      key: "kn",
+      label: "World & Domain Knowledge",
+      code: "KN",
+      meaning: "Factual recall across science, medicine, law, finance, and technical domains.",
+      a: modelA.kn,
+      b: modelB.kn,
+    },
+    {
+      key: "ml",
+      label: "Multilingual Fluency",
+      code: "ML",
+      meaning: "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
+      a: modelA.ml,
+      b: modelB.ml,
+    },
+    {
+      key: "if",
+      label: "Instruction Following",
+      code: "IF",
+      meaning: "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
+      a: modelA.if,
+      b: modelB.if,
+    },
   ];
 
   const relatedMatchups = useMemo(() => {
@@ -450,9 +743,16 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     return list;
   }, [allModels, modelA, modelB.slug]);
 
-  const specRows: { label: string; a: string; b: string; win: "A" | "B" | "none" }[] = [
+  const specRows: {
+    label: string;
+    meaning: string;
+    a: string;
+    b: string;
+    win: "A" | "B" | "none";
+  }[] = [
     {
       label: "Composite Benchmark Score",
+      meaning: "Weighted aggregate accuracy across coding, reasoning, knowledge, and agent evaluations (higher is better).",
       a: fmtScore(modelA.score),
       b: fmtScore(modelB.score),
       win:
@@ -463,31 +763,50 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           : "none",
     },
     {
-      label: "Value (Score / $ Output)",
+      label: "Efficiency Value (Score / $ Output)",
+      meaning: "Composite benchmark points earned per $1.00 of output token spend (higher means better intelligence per dollar).",
       a: valA !== null ? `${valA.toFixed(1)} pts/$` : "N/A",
       b: valB !== null ? `${valB.toFixed(1)} pts/$` : "N/A",
       win: valA !== null && valB !== null && valA !== valB ? (valA > valB ? "A" : "B") : "none",
     },
     {
-      label: "Input / 1M Tokens",
+      label: "Input Token Rate (per 1M)",
+      meaning: "Cost per 1,000,000 uncached prompt tokens sent to the model API (lower is cheaper).",
       a: typeof inA === "number" ? formatCurrency(inA) : "N/A",
       b: typeof inB === "number" ? formatCurrency(inB) : "N/A",
       win: typeof inA === "number" && typeof inB === "number" && inA !== inB ? (inA < inB ? "A" : "B") : "none",
     },
     {
-      label: "Output / 1M Tokens",
+      label: "Output Token Rate (per 1M)",
+      meaning: "Cost per 1,000,000 generated completion and reasoning tokens (lower is cheaper).",
       a: typeof outA === "number" ? formatCurrency(outA) : "N/A",
       b: typeof outB === "number" ? formatCurrency(outB) : "N/A",
       win: typeof outA === "number" && typeof outB === "number" && outA !== outB ? (outA < outB ? "A" : "B") : "none",
     },
     {
-      label: "3:1 Blended / 1M Tokens",
+      label: "3:1 Blended Rate (per 1M)",
+      meaning: "Industry-standard weighted average assuming 3 input tokens for every 1 output token: (3 × Input + Output) ÷ 4.",
       a: blendA !== null ? formatCurrency(blendA) : "N/A",
       b: blendB !== null ? formatCurrency(blendB) : "N/A",
       win: blendA !== null && blendB !== null && blendA !== blendB ? (blendA < blendB ? "A" : "B") : "none",
     },
     {
-      label: "Throughput",
+      label: "Cached Input Rate (per 1M)",
+      meaning: "Discounted price per 1,000,000 repeated system/context tokens served from prefix cache.",
+      a: typeof modelA.cachedInputPer1M === "number" ? formatCurrency(modelA.cachedInputPer1M) : "N/A",
+      b: typeof modelB.cachedInputPer1M === "number" ? formatCurrency(modelB.cachedInputPer1M) : "N/A",
+      win:
+        typeof modelA.cachedInputPer1M === "number" &&
+        typeof modelB.cachedInputPer1M === "number" &&
+        modelA.cachedInputPer1M !== modelB.cachedInputPer1M
+          ? modelA.cachedInputPer1M < modelB.cachedInputPer1M
+            ? "A"
+            : "B"
+          : "none",
+    },
+    {
+      label: "Output Throughput (tok/s)",
+      meaning: "Sustained generation speed in tokens per second once streaming begins (higher feels more responsive).",
       a: fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative),
       b: fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative),
       win:
@@ -503,17 +822,44 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     },
     {
       label: "Context Window",
+      meaning: "Maximum combined prompt + completion tokens allowed in a single API call.",
       a: modelA.contextWindow ?? "N/A",
       b: modelB.contextWindow ?? "N/A",
-      win: "none",
+      win:
+        ctxNumA !== null && ctxNumB !== null && ctxNumA !== ctxNumB
+          ? ctxNumA > ctxNumB
+            ? "A"
+            : "B"
+          : "none",
     },
     {
       label: "Max Output Tokens",
+      meaning: "Hard ceiling on generated tokens returned in one response.",
       a: modelA.maxOutputTokens ?? "N/A",
       b: modelB.maxOutputTokens ?? "N/A",
       win: "none",
     },
+    {
+      label: "Active Routing Endpoint",
+      meaning: "Selected API host used for the pricing and throughput figures shown above.",
+      a: effA.host,
+      b: effB.host,
+      win: "none",
+    },
   ];
+
+  const monthlyDiff =
+    effA.monthlyTotalCost !== null && effB.monthlyTotalCost !== null
+      ? Math.abs(effA.monthlyTotalCost - effB.monthlyTotalCost)
+      : null;
+  const cheaperMonthlyModel =
+    effA.monthlyTotalCost !== null &&
+    effB.monthlyTotalCost !== null &&
+    Math.abs(effA.monthlyTotalCost - effB.monthlyTotalCost) >= 0.01
+      ? effA.monthlyTotalCost < effB.monthlyTotalCost
+        ? modelA
+        : modelB
+      : null;
 
   return (
     <div className="min-h-screen bg-[#fffbf5] text-stone-900">
@@ -547,13 +893,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   href={`/models/${modelA.slug}`}
                   className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
-                  {modelA.name} Page →
+                  {modelA.name} Specs →
                 </Link>
                 <Link
                   href={`/models/${modelB.slug}`}
                   className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
-                  {modelB.name} Page →
+                  {modelB.name} Specs →
                 </Link>
               </div>
             </div>
@@ -563,7 +909,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         {/* Main Content Column */}
         <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
           <div className="mx-auto max-w-5xl space-y-8">
-            {/* 1. VERDICT & SUMMARY */}
+            {/* 1. QUICK ANSWER & EXECUTIVE OVERVIEW */}
             <section
               id="overview"
               data-geo-facts="true"
@@ -580,76 +926,73 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
-                  {modelA.name} vs {modelB.name}
+                  {modelA.name} vs {modelB.name}: Which Should You Choose?
                 </h1>
 
-                {/* One Clear Primary Answer */}
-                <div className="rounded-2xl border border-amber-300/90 bg-amber-50/70 p-4 sm:p-5 space-y-1.5">
+                {/* SEO & GEO Optimized Direct Answer Block */}
+                <div className="rounded-2xl border border-amber-300/90 bg-amber-50/70 p-4 sm:p-6 space-y-2.5">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Clear Bottom-Line Verdict</span>
+                    <span>
+                      Quick Answer: {modelA.name} vs {modelB.name}
+                    </span>
                   </div>
-                  <p className="text-sm sm:text-base font-semibold text-stone-950 leading-relaxed">
-                    {dimensions.primaryPick}
+                  <h2 className="text-base sm:text-lg font-extrabold text-stone-950 leading-snug">
+                    {analysis.directAnswerHeadline}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                    {analysis.directAnswerBody}
                   </p>
                 </div>
               </div>
 
-              {/* Multi-Dimensional Clear Winners */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                    <Trophy className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Overall Score</span>
-                  </div>
-                  <div className="text-sm font-extrabold text-stone-900">
-                    {dimensions.overallWinner.name}
-                  </div>
-                  <div className="font-mono text-xs text-stone-600">
-                    {fmtScore(modelA.score)} vs {fmtScore(modelB.score)}
+              {/* 6-Tile KPI Strip matching /models/[slug] */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">Composite Score</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                    {fmtScore(modelA.score)} <span className="text-stone-400">vs</span> {fmtScore(modelB.score)}
                   </div>
                 </div>
-
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                    <DollarSign className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Best Cost / Value</span>
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">Input / 1M</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                    {typeof inA === "number" ? formatCurrency(inA) : "N/A"}{" "}
+                    <span className="text-stone-400">vs</span>{" "}
+                    {typeof inB === "number" ? formatCurrency(inB) : "N/A"}
                   </div>
-                  <div className="text-sm font-extrabold text-stone-900">
-                    {dimensions.valueWinner.name}
+                </div>
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">Output / 1M</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                    {typeof outA === "number" ? formatCurrency(outA) : "N/A"}{" "}
+                    <span className="text-stone-400">vs</span>{" "}
+                    {typeof outB === "number" ? formatCurrency(outB) : "N/A"}
                   </div>
-                  <div className="font-mono text-xs text-stone-600">
-                    3:1 Blend: {blendA !== null ? formatCurrency(blendA) : "N/A"} vs{" "}
+                </div>
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">3:1 Blended / 1M</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-emerald-900">
+                    {blendA !== null ? formatCurrency(blendA) : "N/A"}{" "}
+                    <span className="text-stone-400">vs</span>{" "}
                     {blendB !== null ? formatCurrency(blendB) : "N/A"}
                   </div>
                 </div>
-
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                    <Gauge className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Fastest Speed</span>
-                  </div>
-                  <div className="text-sm font-extrabold text-stone-900">
-                    {dimensions.speedWinner.name}
-                  </div>
-                  <div className="font-mono text-xs text-stone-600">
-                    {fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)} vs{" "}
-                    {fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">Throughput</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                    {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}{" "}
+                    <span className="text-stone-400">vs</span>{" "}
+                    {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
                   </div>
                 </div>
-
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                    <Code2 className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Coding Edge</span>
-                  </div>
-                  <div className="text-sm font-extrabold text-stone-900">
-                    {dimensions.codingWinner.name}
-                  </div>
-                  <div className="font-mono text-xs text-stone-600">
-                    CO: {fmtMetric(modelA.co)} vs {fmtMetric(modelB.co)}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
+                  <div className="text-[11px] font-semibold text-stone-500">Context Window</div>
+                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                    {modelA.contextWindow ?? "N/A"} <span className="text-stone-400">vs</span>{" "}
+                    {modelB.contextWindow ?? "N/A"}
                   </div>
                 </div>
               </div>
@@ -665,7 +1008,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     type="button"
                     onClick={() => setSwapTarget("A")}
                     className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                      swapTarget === "A" ? "bg-stone-900 text-white" : "bg-white text-stone-700 border border-stone-200"
+                      swapTarget === "A"
+                        ? "bg-stone-900 text-white"
+                        : "bg-white text-stone-700 border border-stone-200"
                     }`}
                   >
                     {modelA.name}
@@ -674,7 +1019,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     type="button"
                     onClick={() => setSwapTarget("B")}
                     className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                      swapTarget === "B" ? "bg-stone-900 text-white" : "bg-white text-stone-700 border border-stone-200"
+                      swapTarget === "B"
+                        ? "bg-stone-900 text-white"
+                        : "bg-white text-stone-700 border border-stone-200"
                     }`}
                   >
                     {modelB.name}
@@ -709,7 +1056,146 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
 
-            {/* 2. LIVE VISUALIZATION RACE & 30-DAY COST SIMULATOR */}
+            {/* 2. MULTI-DIMENSIONAL WINNERS WITH PROOF */}
+            <section
+              id="winners"
+              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+            >
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                  Multi-Dimensional Verdict &amp; Proof
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                  Category Winners Breakdown ({modelA.name} vs {modelB.name})
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  Each winner below is verified directly against composite benchmark evaluations, official/routed per-1M token pricing, and measured generation speed.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                      <Trophy className="w-4 h-4 text-emerald-700" />
+                      Overall Benchmark Winner
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                      {analysis.qualityWinner ? analysis.qualityWinner.name : "Comparable"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                    <strong>Proof:</strong> {analysis.qualityProof}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                      <DollarSign className="w-4 h-4 text-emerald-700" />
+                      Cost &amp; Token Value Winner
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                      {analysis.costWinner ? analysis.costWinner.name : "Comparable"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                    <strong>Proof:</strong> {analysis.costProof}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                      <Gauge className="w-4 h-4 text-emerald-700" />
+                      Latency &amp; Throughput Winner
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                      {analysis.speedWinner ? analysis.speedWinner.name : "Comparable"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                    <strong>Proof:</strong> {analysis.speedProof}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
+                      <Code2 className="w-4 h-4 text-emerald-700" />
+                      Coding &amp; Reasoning Winner
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                      {analysis.codingWinner ? analysis.codingWinner.name : "Comparable"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                    <strong>Proof:</strong> {analysis.codingProof}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* 3. DETAILED EDITORIAL & TECHNICAL ANALYSIS */}
+            <section
+              id="analysis"
+              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+            >
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-emerald-800" />
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    In-Depth Evaluation
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                    Detailed Analysis: {modelA.name} vs {modelB.name}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs sm:text-sm text-stone-800 leading-relaxed">
+                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
+                    <Scale className="w-4 h-4 text-emerald-800" />
+                    1. Token Economics &amp; Scaling Cost
+                  </h3>
+                  <p>
+                    {analysis.costProof} In production workloads where prompt-to-completion ratios exceed 3:1 (such as RAG pipelines, document review, and multi-turn agents), input token efficiency and prompt caching discounts dominate monthly infrastructure spend. {analysis.contextProof}
+                  </p>
+                </article>
+
+                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-emerald-800" />
+                    2. Reasoning, Coding &amp; Agent Reliability
+                  </h3>
+                  <p>
+                    {analysis.qualityProof} {analysis.codingProof} Higher coding and agentic scores translate directly into fewer retry loops, cleaner JSON schema compliance, and lower total token waste when orchestrating autonomous multi-step tool calls.
+                  </p>
+                </article>
+
+                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-800" />
+                    3. Deployment &amp; Workload Fit
+                  </h3>
+                  <p>
+                    <strong>When to deploy {modelA.name}:</strong>{" "}
+                    {modelA.bestFor ||
+                      `Best suited when you prioritize ${provA.name}'s ecosystem, ${fmtScore(
+                        modelA.score
+                      )} benchmark accuracy, and ${modelA.contextWindow ?? "standard"} context capacity.`}{" "}
+                    <strong>When to deploy {modelB.name}:</strong>{" "}
+                    {modelB.bestFor ||
+                      `Best suited when you prioritize ${provB.name}'s API routing, ${fmtScore(
+                        modelB.score
+                      )} benchmark performance, and ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} throughput.`}
+                  </p>
+                </article>
+              </div>
+            </section>
+
+            {/* 4. INTERACTIVE SIMULATORS & LIVE STREAMING RACE */}
             <section
               id="live-arena"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
@@ -717,13 +1203,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                    Interactive Simulation
+                    Interactive Simulators
                   </div>
-                  <h2 className="text-xl font-extrabold text-stone-950">
-                    Live Token Streaming Race
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                    Live Throughput Race &amp; 30-Day API Spend Simulator
                   </h2>
-                  <p className="text-xs text-stone-600 mt-0.5">
-                    Choose a task below and run a live side-by-side output race calibrated to each model&apos;s throughput and token rates.
+                  <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                    Simulate real-time token generation speed and calculate 30-day API bills for {modelA.name} vs {modelB.name} across realistic production traffic profiles.
                   </p>
                 </div>
 
@@ -748,31 +1234,33 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               {/* Scenario Selector */}
-              <div className="flex flex-wrap gap-2">
-                {TASK_SCENARIOS.map((sc) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => {
-                      setScenarioId(sc.id);
-                      resetRace();
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                      scenarioId === sc.id
-                        ? "bg-stone-900 text-white"
-                        : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                    }`}
-                  >
-                    {sc.title}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {TASK_SCENARIOS.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => {
+                        setScenarioId(sc.id);
+                        resetRace();
+                      }}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                        scenarioId === sc.id
+                          ? "bg-stone-900 text-white"
+                          : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                      }`}
+                    >
+                      {sc.title}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-stone-600">
+                  <strong>Simulated Activity ({scenario.title}):</strong> {scenario.workloadSummary}
+                </p>
               </div>
 
               <div className="rounded-2xl bg-[#fffbf5] border border-stone-200/80 px-4 py-3 text-xs text-stone-700">
-                <span className="font-bold text-stone-900">Prompt:</span> {scenario.prompt}{" "}
-                <span className="font-mono text-stone-500">
-                  ({scenario.inputTokens.toLocaleString()} in / {scenario.outputTokens.toLocaleString()} out tokens)
-                </span>
+                <span className="font-bold text-stone-900">Benchmark Task Prompt:</span> {scenario.prompt}
               </div>
 
               {/* Dual Live Lanes */}
@@ -781,7 +1269,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-extrabold text-stone-900">{modelA.name}</span>
                     <span className="font-mono text-xs font-bold text-emerald-800">
-                      {fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)}
+                      {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
@@ -796,10 +1284,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </div>
                   <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
                     <span>
-                      Est. tokens: {Math.round(progressA * scenario.outputTokens)} / {scenario.outputTokens}
+                      Output: {Math.round(progressA * scenario.outputTokens)} / {scenario.outputTokens} tokens
                     </span>
                     <span>
-                      Req cost: {liveEstCostA !== null ? formatCurrency(liveEstCostA) : "N/A"}
+                      Est. req cost: {liveEstCostA !== null ? formatCurrency(liveEstCostA) : "N/A"}
                     </span>
                   </div>
                 </div>
@@ -808,7 +1296,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-extrabold text-stone-900">{modelB.name}</span>
                     <span className="font-mono text-xs font-bold text-stone-800">
-                      {fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)}
+                      {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
@@ -823,21 +1311,26 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </div>
                   <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
                     <span>
-                      Est. tokens: {Math.round(progressB * scenario.outputTokens)} / {scenario.outputTokens}
+                      Output: {Math.round(progressB * scenario.outputTokens)} / {scenario.outputTokens} tokens
                     </span>
                     <span>
-                      Req cost: {liveEstCostB !== null ? formatCurrency(liveEstCostB) : "N/A"}
+                      Est. req cost: {liveEstCostB !== null ? formatCurrency(liveEstCostB) : "N/A"}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* 30-Day Workload Calculator inside Live Arena */}
+              {/* 30-Day Workload Calculator with SEO/GEO Explanatory Copy */}
               <div className="pt-5 border-t border-stone-100 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-extrabold text-stone-900">
-                    30-Day Monthly Spend Calculator
-                  </h3>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
+                      30-Day Production API Cost Simulator ({modelA.name} vs {modelB.name})
+                    </h3>
+                    <p className="text-xs text-stone-600 mt-0.5">
+                      {WORKLOAD_PRESETS.find((p) => p.id === activePreset)?.description}
+                    </p>
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {WORKLOAD_PRESETS.map((p) => (
                       <button
@@ -880,7 +1373,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </label>
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
-                      <span>Input / Call</span>
+                      <span>Input Tokens / Call</span>
                       <span className="font-mono">{inputTokensPerCall.toLocaleString()}</span>
                     </div>
                     <input
@@ -895,7 +1388,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </label>
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
-                      <span>Output / Call</span>
+                      <span>Output Tokens / Call</span>
                       <span className="font-mono">{outputTokensPerCall.toLocaleString()}</span>
                     </div>
                     <input
@@ -910,7 +1403,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </label>
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
-                      <span>Cache Hit %</span>
+                      <span>Prompt Cache Hit %</span>
                       <span className="font-mono">{cacheHitPercent}%</span>
                     </div>
                     <input
@@ -925,37 +1418,50 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </label>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
-                    <div className="text-xs font-bold text-stone-600">{modelA.name} (30-Day)</div>
+                    <div className="text-xs font-bold text-stone-600">{modelA.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
                       {effA.monthlyTotalCost !== null ? formatCurrency(effA.monthlyTotalCost) : "N/A"}
                     </div>
-                    <div className="text-[11px] text-stone-500 mt-0.5">via {effA.host}</div>
+                    <div className="text-[11px] text-stone-500 mt-0.5">routed via {effA.host}</div>
                   </div>
                   <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
-                    <div className="text-xs font-bold text-stone-600">{modelB.name} (30-Day)</div>
+                    <div className="text-xs font-bold text-stone-600">{modelB.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
                       {effB.monthlyTotalCost !== null ? formatCurrency(effB.monthlyTotalCost) : "N/A"}
                     </div>
-                    <div className="text-[11px] text-stone-500 mt-0.5">via {effB.host}</div>
+                    <div className="text-[11px] text-stone-500 mt-0.5">routed via {effB.host}</div>
+                  </div>
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4">
+                    <div className="text-xs font-bold text-amber-950">30-Day Cost Summary</div>
+                    <p className="mt-1 text-xs font-semibold text-stone-900 leading-relaxed">
+                      {cheaperMonthlyModel && monthlyDiff !== null
+                        ? `At ${callsPerDay.toLocaleString()} requests/day (${inputTokensPerCall.toLocaleString()} in / ${outputTokensPerCall.toLocaleString()} out, ${cacheHitPercent}% cache), ${
+                            cheaperMonthlyModel.name
+                          } saves ${formatCurrency(monthlyDiff)} per month.`
+                        : `Both models incur comparable monthly spend at ${callsPerDay.toLocaleString()} requests/day.`}
+                    </p>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 3. BENCHMARKS */}
+            {/* 5. BENCHMARKS WITH CLEAR METRIC DEFINITIONS */}
             <section
               id="benchmarks"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                  Task Capabilities
+                  Evaluated Capabilities
                 </div>
-                <h2 className="text-xl font-extrabold text-stone-950">
-                  Benchmark Breakdown
+                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                  Domain Benchmark Comparison (What Each Score Measures)
                 </h2>
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  Every domain metric below is normalized on a 0–100 scale so engineering teams can see where {modelA.name} or {modelB.name} holds an advantage.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -970,15 +1476,24 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     <div key={d.key} className="rounded-2xl border border-stone-200/80 p-4 space-y-2.5">
                       <div className="flex items-center justify-between text-xs font-bold text-stone-900">
                         <span>
-                          {d.label} <span className="font-mono text-stone-400">({d.code})</span>
+                          {d.label} <span className="font-mono text-stone-500">({d.code})</span>
                         </span>
-                        <span className="font-mono text-stone-700">
+                        <span className="font-mono text-stone-800">
                           {vA ?? "N/A"} vs {vB ?? "N/A"}
                         </span>
                       </div>
-                      <div className="space-y-1.5">
+                      <p className="text-[11px] text-stone-600 leading-relaxed">{d.meaning}</p>
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-stone-700">
+                          <span>{modelA.name}</span>
+                          <span>{vA ?? "N/A"}</span>
+                        </div>
                         <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
                           <div className="h-full rounded-full bg-emerald-700" style={{ width: `${wA}%` }} />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] font-mono text-stone-700">
+                          <span>{modelB.name}</span>
+                          <span>{vB ?? "N/A"}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
                           <div className="h-full rounded-full bg-stone-700" style={{ width: `${wB}%` }} />
@@ -990,48 +1505,67 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
 
-            {/* 4. SPECS & PRICING */}
+            {/* 6. SPECS & PRICING TABLE WITH CLEAR DEFINITIONS */}
             <section
               id="specs"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                  Technical Matrix
+                  Technical &amp; Billing Matrix
                 </div>
-                <h2 className="text-xl font-extrabold text-stone-950">
-                  Specifications &amp; API Rates
+                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                  Full Specifications, Pricing &amp; Metric Definitions
                 </h2>
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  Each row below defines the exact billing or performance metric alongside verified values for {modelA.name} and {modelB.name}.
+                </p>
               </div>
 
               <div className="overflow-x-auto rounded-2xl border border-stone-200">
                 <table className="w-full text-left border-collapse">
+                  <caption className="sr-only">
+                    Detailed comparison of {modelA.name} and {modelB.name} specifications, API token pricing, and metric definitions.
+                  </caption>
                   <thead>
                     <tr className="border-b border-stone-200 bg-[#fffbf5] text-xs font-bold text-stone-900">
-                      <th className="py-3.5 px-4">Metric</th>
-                      <th className="py-3.5 px-4">{modelA.name}</th>
-                      <th className="py-3.5 px-4">{modelB.name}</th>
+                      <th scope="col" className="py-3.5 px-4">Metric &amp; Definition</th>
+                      <th scope="col" className="py-3.5 px-4">{modelA.name}</th>
+                      <th scope="col" className="py-3.5 px-4">{modelB.name}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm font-mono">
+                  <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm">
                     {specRows.map((r) => (
                       <tr key={r.label}>
-                        <th className="py-3 px-4 font-sans font-semibold text-stone-800 text-left">
-                          {r.label}
+                        <th scope="row" className="py-3.5 px-4 font-sans text-left align-top">
+                          <div className="font-bold text-stone-900">{r.label}</div>
+                          <div className="mt-0.5 text-[11px] font-normal text-stone-600 leading-snug max-w-md">
+                            {r.meaning}
+                          </div>
                         </th>
                         <td
-                          className={`py-3 px-4 ${
+                          className={`py-3.5 px-4 font-mono align-top ${
                             r.win === "A" ? "bg-emerald-50/70 font-bold text-emerald-950" : "text-stone-900"
                           }`}
                         >
                           {r.a}
+                          {r.win === "A" ? (
+                            <span className="ml-2 inline-block rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
+                              Better
+                            </span>
+                          ) : null}
                         </td>
                         <td
-                          className={`py-3 px-4 ${
+                          className={`py-3.5 px-4 font-mono align-top ${
                             r.win === "B" ? "bg-emerald-50/70 font-bold text-emerald-950" : "text-stone-900"
                           }`}
                         >
                           {r.b}
+                          {r.win === "B" ? (
+                            <span className="ml-2 inline-block rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
+                              Better
+                            </span>
+                          ) : null}
                         </td>
                       </tr>
                     ))}
@@ -1040,7 +1574,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
 
-            {/* 5. RELATED & PEERS */}
+            {/* 7. RELATED COMPARISONS & PROVIDER HUBS */}
             <section
               id="peers"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"

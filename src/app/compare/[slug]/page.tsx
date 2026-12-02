@@ -60,8 +60,8 @@ function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
     combined.includes('sol') ||
     combined.includes('hydrogen');
   return hasHigh
-    ? `${modelA.name} vs ${modelB.name} (High / API Price & Speed)`
-    : `${modelA.name} vs ${modelB.name} — API Pricing, Speed & Benchmarks`;
+    ? `${modelA.name} vs ${modelB.name} (High / API Price, Speed & Winner)`
+    : `${modelA.name} vs ${modelB.name}: Which Is Better? (API Price & Benchmarks)`;
 }
 
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -137,16 +137,35 @@ export default async function ComparePage({
 
   const faqItems = [
     {
+      q: `Which is better, ${modelA.name} or ${modelB.name}?`,
+      a: `${modelA.name} (${provA.name}) posts a composite score of ${fmtScore(modelA.score)} at ${fmtBlended3to1(
+        modelA
+      )}/1M 3:1 blended pricing, while ${modelB.name} (${provB.name}) scores ${fmtScore(
+        modelB.score
+      )} at ${fmtBlended3to1(modelB)}/1M 3:1 blended pricing. Choose ${
+        (modelA.score ?? 0) >= (modelB.score ?? 0) ? modelA.name : modelB.name
+      } for higher benchmark capability, or the lower-cost option when optimizing high-volume API spend.`,
+    },
+    {
       q: `How does ${modelA.name} compare to ${modelB.name} in API pricing?`,
-      a: `${modelA.name} (${provA.name}) lists ${fmtRate(modelA.inputPer1M)} input and ${fmtRate(modelA.outputPer1M)} output per 1M tokens (${fmtBlended3to1(modelA)} 3:1 blended), while ${modelB.name} (${provB.name}) lists ${fmtRate(modelB.inputPer1M)} input and ${fmtRate(modelB.outputPer1M)} output per 1M tokens (${fmtBlended3to1(modelB)} 3:1 blended).`,
+      a: `${modelA.name} lists ${fmtRate(modelA.inputPer1M)} input and ${fmtRate(
+        modelA.outputPer1M
+      )} output per 1M tokens (${fmtBlended3to1(modelA)} 3:1 blended), while ${modelB.name} lists ${fmtRate(
+        modelB.inputPer1M
+      )} input and ${fmtRate(modelB.outputPer1M)} output per 1M tokens (${fmtBlended3to1(modelB)} 3:1 blended).`,
     },
     {
       q: `Which is faster, ${modelA.name} or ${modelB.name}?`,
-      a: `${modelA.name} runs at ${fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)} versus ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)} for ${modelB.name}.`,
+      a: `${modelA.name} generates ${fmtSpeed(
+        modelA.tokPerSec,
+        modelA.isNonGenerative
+      )} compared to ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)} for ${modelB.name}.`,
     },
     {
-      q: `Which has a higher benchmark score, ${modelA.name} or ${modelB.name}?`,
-      a: `${modelA.name} posts a composite score of ${fmtScore(modelA.score)} (Coding: ${modelA.co ?? 'N/A'}, Reasoning: ${modelA.re ?? 'N/A'}) versus ${fmtScore(modelB.score)} for ${modelB.name} (Coding: ${modelB.co ?? 'N/A'}, Reasoning: ${modelB.re ?? 'N/A'}).`,
+      q: `Which has a higher coding and reasoning benchmark score?`,
+      a: `${modelA.name} scores ${modelA.co ?? 'N/A'} in Coding (CO) and ${
+        modelA.re ?? 'N/A'
+      } in Reasoning (RE), versus ${modelB.co ?? 'N/A'} (CO) and ${modelB.re ?? 'N/A'} (RE) for ${modelB.name}.`,
     },
   ];
 
@@ -157,7 +176,7 @@ export default async function ComparePage({
         '@type': 'TechArticle',
         '@id': `${canonicalUrl}#article`,
         url: canonicalUrl,
-        headline: `${modelA.name} vs ${modelB.name}: API Pricing, Speed & Benchmark Comparison`,
+        headline: `${modelA.name} vs ${modelB.name}: Which Is Better? API Pricing, Speed & Benchmarks`,
         description: buildSearchDescription(modelA, modelB),
         inLanguage: 'en-US',
         author: {
@@ -173,6 +192,20 @@ export default async function ComparePage({
         speakable: {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-facts="true"]'],
+        },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${canonicalUrl}#simulator`,
+        name: `${modelA.name} vs ${modelB.name} API Cost & Throughput Simulator`,
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        url: canonicalUrl,
+        description: `Interactive 30-day API cost calculator and live throughput simulator comparing ${modelA.name} and ${modelB.name}.`,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
         },
       },
       {
@@ -201,6 +234,27 @@ export default async function ComparePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <CompareDetailWorkspace modelA={modelA} modelB={modelB} allModels={ALL_MODELS} />
+
+      <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8">
+        <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              Structured Answers
+            </div>
+            <h2 className="text-xl font-extrabold text-stone-950">
+              Frequently Asked Questions: {modelA.name} vs {modelB.name}
+            </h2>
+          </div>
+          <div className="divide-y divide-stone-200/80 text-xs sm:text-sm">
+            {faqItems.map((item) => (
+              <div key={item.q} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
+                <h3 className="font-bold text-stone-950">{item.q}</h3>
+                <p className="text-stone-700 leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </ModelDetailShell>
   );
 }
