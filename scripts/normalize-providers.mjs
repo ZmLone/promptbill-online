@@ -1,27 +1,76 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
 
-const modelsPath = path.resolve('src/data/models.json');
-const raw = fs.readFileSync(modelsPath, 'utf-8');
-const models = JSON.parse(raw);
+const ALIAS_MAP = {
+  qwen: { name: "Qwen", slug: "qwen" },
+  "alibaba / qwen": { name: "Qwen", slug: "qwen" },
+  "qwen / alibaba": { name: "Qwen", slug: "qwen" },
+  "alibaba-qwen": { name: "Qwen", slug: "qwen" },
+  "qwen-alibaba": { name: "Qwen", slug: "qwen" },
+  alibaba: { name: "Qwen", slug: "qwen" },
+  "alibaba cloud": { name: "Qwen", slug: "qwen" },
 
-let changed = 0;
-const updated = models.map((m) => {
-  const orig = String(m.provider || '').trim();
-  let nextProvider = orig;
-  if (/^mistral/i.test(orig)) nextProvider = 'Mistral';
-  if (/^qwen/i.test(orig)) nextProvider = 'Qwen';
+  google: { name: "Google", slug: "google" },
+  "google gemini": { name: "Google", slug: "google" },
+  "google-gemini": { name: "Google", slug: "google" },
+  "google deepmind": { name: "Google", slug: "google" },
+  gemini: { name: "Google", slug: "google" },
 
-  if (nextProvider !== orig) {
-    changed += 1;
-    return {
-      ...m,
-      provider: nextProvider,
-      providerSlug: nextProvider.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    };
+  mistral: { name: "Mistral AI", slug: "mistral-ai" },
+  "mistral ai": { name: "Mistral AI", slug: "mistral-ai" },
+  "mistral-ai": { name: "Mistral AI", slug: "mistral-ai" },
+
+  meta: { name: "Meta", slug: "meta" },
+  "meta ai": { name: "Meta", slug: "meta" },
+  "meta llama": { name: "Meta", slug: "meta" },
+
+  deepseek: { name: "DeepSeek", slug: "deepseek" },
+  "deepseek ai": { name: "DeepSeek", slug: "deepseek" },
+
+  openai: { name: "OpenAI", slug: "openai" },
+  anthropic: { name: "Anthropic", slug: "anthropic" },
+  xai: { name: "xAI", slug: "xai" },
+  cohere: { name: "Cohere", slug: "cohere" },
+  "moonshot ai": { name: "Moonshot AI", slug: "moonshot-ai" },
+  moonshot: { name: "Moonshot AI", slug: "moonshot-ai" },
+  "liquid ai": { name: "Liquid AI", slug: "liquid-ai" },
+};
+
+function canonicalize(raw) {
+  const cleaned = String(raw || "").trim();
+  const lower = cleaned.toLowerCase().replace(/\s+/g, " ");
+  if (ALIAS_MAP[lower]) return ALIAS_MAP[lower];
+  for (const part of lower.split(/[\/|+,]+/).map((s) => s.trim())) {
+    if (ALIAS_MAP[part]) return ALIAS_MAP[part];
   }
-  return m;
-});
+  return {
+    name: cleaned || "Unknown Provider",
+    slug: (cleaned || "unknown-provider").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+  };
+}
 
-fs.writeFileSync(modelsPath, JSON.stringify(updated, null, 2) + '\n', 'utf-8');
-console.log(`Normalized provider names on ${changed} model(s) in src/data/models.json`);
+const targetPath = path.resolve(process.cwd(), "src/data/models.json");
+if (!fs.existsSync(targetPath)) {
+  console.error("Could not find src/data/models.json");
+  process.exit(1);
+}
+
+const rawData = JSON.parse(fs.readFileSync(targetPath, "utf8"));
+const list = Array.isArray(rawData) ? rawData : Array.isArray(rawData.models) ? rawData.models : null;
+if (!list) {
+  console.error("Unsupported models.json structure");
+  process.exit(1);
+}
+
+let updatedCount = 0;
+for (const item of list) {
+  const next = canonicalize(item.provider);
+  if (item.provider !== next.name || item.providerSlug !== next.slug) {
+    item.provider = next.name;
+    item.providerSlug = next.slug;
+    updatedCount += 1;
+  }
+}
+
+fs.writeFileSync(targetPath, JSON.stringify(rawData, null, 2) + "\n", "utf8");
+console.log(`Normalized ${updatedCount} model entries in src/data/models.json`);

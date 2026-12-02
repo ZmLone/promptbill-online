@@ -4,6 +4,7 @@ export type CanonicalProvider = {
 };
 
 const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
+  // Qwen / Alibaba variants
   qwen: { name: "Qwen", slug: "qwen" },
   "alibaba / qwen": { name: "Qwen", slug: "qwen" },
   "qwen / alibaba": { name: "Qwen", slug: "qwen" },
@@ -12,26 +13,35 @@ const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
   alibaba: { name: "Qwen", slug: "qwen" },
   "alibaba cloud": { name: "Qwen", slug: "qwen" },
 
+  // Google / Gemini variants
   google: { name: "Google", slug: "google" },
   "google gemini": { name: "Google", slug: "google" },
   "google-gemini": { name: "Google", slug: "google" },
   "google deepmind": { name: "Google", slug: "google" },
   gemini: { name: "Google", slug: "google" },
 
+  // Mistral variants -> canonical "Mistral AI" (or unify Mistral & Mistral AI into one single entry)
   mistral: { name: "Mistral AI", slug: "mistral-ai" },
   "mistral ai": { name: "Mistral AI", slug: "mistral-ai" },
   "mistral-ai": { name: "Mistral AI", slug: "mistral-ai" },
 
+  // Meta variants
   meta: { name: "Meta", slug: "meta" },
   "meta ai": { name: "Meta", slug: "meta" },
   "meta llama": { name: "Meta", slug: "meta" },
 
+  // DeepSeek variants
   deepseek: { name: "DeepSeek", slug: "deepseek" },
   "deepseek ai": { name: "DeepSeek", slug: "deepseek" },
 
+  // OpenAI, Anthropic, xAI, Cohere, Moonshot AI, Liquid AI
   openai: { name: "OpenAI", slug: "openai" },
   anthropic: { name: "Anthropic", slug: "anthropic" },
   xai: { name: "xAI", slug: "xai" },
+  cohere: { name: "Cohere", slug: "cohere" },
+  "moonshot ai": { name: "Moonshot AI", slug: "moonshot-ai" },
+  moonshot: { name: "Moonshot AI", slug: "moonshot-ai" },
+  "liquid ai": { name: "Liquid AI", slug: "liquid-ai" },
 };
 
 export function toSlug(input: string): string {
