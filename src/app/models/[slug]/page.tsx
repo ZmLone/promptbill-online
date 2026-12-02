@@ -9,6 +9,7 @@ import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
 import { ModelFaqSection } from '@/components/models/ModelFaqSection';
+import { FixedSideRail } from '@/components/models/FixedSideRail';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 
 type PageProps = {
@@ -308,9 +309,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Breadcrumb & quick action bar directly under the pinned header */}
+        {/* Breadcrumb & quick action bar directly under the fixed header */}
         <div className="w-full border-b border-stone-200/80 bg-[#fffbf5]/95">
-          <div className="flex w-full items-center justify-between px-4 py-2.5 sm:px-6 lg:pl-64 lg:pr-8 xl:pl-72">
+          <div className="flex w-full items-center justify-between px-4 py-2.5 sm:px-6 lg:pl-[264px] lg:pr-6">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-2 text-xs font-medium text-stone-500"
@@ -346,8 +347,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* Side navigation anchored directly below the sticky header while only right content scrolls */}
-        <aside className="w-full px-4 pt-4 sm:px-6 lg:fixed lg:top-[68px] lg:left-4 lg:bottom-4 lg:z-20 lg:w-56 lg:overflow-y-auto lg:px-0 lg:pt-0 xl:w-60">
+        {/* Side navigation anchored directly below the header while only right content scrolls */}
+        <FixedSideRail>
           <div className="space-y-3.5">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white/95 p-3.5 shadow-xs lg:block">
               <ProviderBrandBadge
@@ -383,10 +384,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </div>
             </div>
           </div>
-        </aside>
+        </FixedSideRail>
 
         {/* Scrollable Right Content Column */}
-        <div className="min-w-0 w-full space-y-12 px-4 py-6 sm:px-6 lg:pl-64 lg:pr-8 lg:py-8 xl:pl-72">
+        <div className="min-w-0 w-full space-y-12 px-4 py-6 sm:px-6 lg:pl-[264px] lg:pr-6 lg:py-8">
           {/* 1. Overview Section */}
           <section id="overview" className="scroll-mt-24 space-y-6">
             <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
