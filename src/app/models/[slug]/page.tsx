@@ -248,7 +248,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     const validTps =
       typeof rawTps === 'number' && Number.isFinite(rawTps) && rawTps > 0 ? rawTps : null;
 
-    const record = m as Record<string, unknown>;
+    const record = m as unknown as Record<string, unknown>;
     const topLevelTtft =
       typeof record.ttftMs === 'number' && Number.isFinite(record.ttftMs) && record.ttftMs > 0
         ? record.ttftMs
