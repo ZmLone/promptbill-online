@@ -5,7 +5,7 @@ import {
   REDIS_HISTORY_KEY,
   REDIS_META_KEY,
   type StoredModelHistory,
-} from '../../../../lib/openrouterHistory';
+} from '@/lib/openrouterHistory';
 
 export const dynamic = 'force-dynamic';
 
