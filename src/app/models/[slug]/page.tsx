@@ -12,6 +12,7 @@ import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { FixedSideRail } from '@/components/models/FixedSideRail';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { formatTokenPrice } from '@/lib/formatPrice';
+import { normalizeProvider, humanizeInlineTagsInText } from '@/lib/taxonomy';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -46,7 +47,7 @@ function sanitizePublicNote(rawNote?: string | null): string | null {
   if (internalPatterns.some((rx) => rx.test(trimmed))) {
     return null;
   }
-  return trimmed;
+  return humanizeInlineTagsInText(trimmed);
 }
 
 type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
@@ -152,13 +153,15 @@ function buildModelOverviewCopy(
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const model = getModelBySlug(slug);
-  if (!model) {
+  const rawModel = getModelBySlug(slug);
+  if (!rawModel) {
     return {
       title: 'Model Not Found — PromptBill',
       robots: { index: false, follow: false },
     };
   }
+  const canonProv = normalizeProvider(rawModel.provider);
+  const model = { ...rawModel, provider: canonProv.name, providerSlug: canonProv.slug };
   const inPrice = fmtMoney(model.inputPer1M);
   const outPrice = fmtMoney(model.outputPer1M);
   const scorePart = model.score !== null ? `, ${model.score} benchmark score` : '';
@@ -219,8 +222,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ModelDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const model = getModelBySlug(slug);
-  if (!model) notFound();
+  const rawModel = getModelBySlug(slug);
+  if (!rawModel) notFound();
+
+  const canonProv = normalizeProvider(rawModel.provider);
+  const model = {
+    ...rawModel,
+    provider: canonProv.name,
+    providerSlug: canonProv.slug,
+    bestFor: rawModel.bestFor ? humanizeInlineTagsInText(rawModel.bestFor) : rawModel.bestFor,
+    notes: rawModel.notes ? humanizeInlineTagsInText(rawModel.notes) : rawModel.notes,
+  };
 
   const allModels = getAllCatalogModels();
   const isNonGen = Boolean(model.isNonGenerative);
@@ -235,6 +247,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     .slice(0, 8);
 
   const toChartPoint = (m: typeof model) => {
+    const pNorm = normalizeProvider(m.provider);
     const firstValidTpsEp = m.hostingEndpoints?.find(
       (e) => typeof e.tokPerSec === 'number' && Number.isFinite(e.tokPerSec) && e.tokPerSec > 0
     );
@@ -265,7 +278,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     return {
       slug: m.slug,
       name: m.name,
-      provider: m.provider,
+      provider: pNorm.name,
       score: Number(m.score ?? 0),
       inputPer1M: Number(m.inputPer1M ?? 0),
       outputPer1M: Number(m.outputPer1M ?? 0),
@@ -370,7 +383,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         peers.length > 0
           ? `Closest benchmark peers to ${model.name} include ${peers
               .slice(0, 4)
-              .map((p) => `${p.name} (${p.provider}, ${fmtMoney(p.outputPer1M)}/1M output)`)
+              .map((p) => `${p.name} (${normalizeProvider(p.provider).name}, ${fmtMoney(p.outputPer1M)}/1M output)`)
               .join(', ')}.`
           : `Compare ${model.name} against other catalog models on PromptBill.`,
     },
@@ -869,7 +882,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                         <div className="font-bold text-stone-900 group-hover:text-amber-900">
                           {model.name} vs. {peer.name}
                         </div>
-                        <div className="mt-1 text-stone-500">{peer.provider}</div>
+                        <div className="mt-1 text-stone-500">{normalizeProvider(peer.provider).name}</div>
                       </div>
                       <div className="mt-3 flex items-center justify-between border-t border-stone-200/70 pt-2.5 font-mono text-[11px] text-stone-600">
                         <span>Score {fmtNum(peer.score)}</span>
