@@ -157,14 +157,10 @@ export function stripIngestionArtifacts(text: string): string {
     .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, "")
     .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, "")
     .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, "")
-    .replace(/^[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, "")
+    .replace(/(?:^|\s)[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, " ")
     .replace(/^[)\];,.\s]+/, "")
     .replace(/\.{2,}$/g, ".")
     .trim();
-
-  if (/^[a-z0-9]+(?:-[a-z0-9]+){1,}\)\s*[;,.]?/i.test(out)) {
-    out = out.replace(/^[a-z0-9]+(?:-[a-z0-9]+){1,}\)\s*[;,.]?\s*/i, "").trim();
-  }
 
   return out.replace(/^[)\];,.\s]+/, "").trim();
 }

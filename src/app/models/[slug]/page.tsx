@@ -12,7 +12,8 @@ import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { FixedSideRail } from '@/components/models/FixedSideRail';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { formatTokenPrice } from '@/lib/formatPrice';
-import { normalizeProvider, humanizeInlineTagsInText } from '@/lib/taxonomy';
+import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
+import { cleanModelCopy } from '@/lib/cleanText';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -32,22 +33,7 @@ function fmtNum(val: number | null, suffix = ''): string {
 }
 
 function sanitizePublicNote(rawNote?: string | null): string | null {
-  if (!rawNote) return null;
-  const trimmed = rawNote.trim();
-  if (!trimmed) return null;
-  const internalPatterns = [
-    /discovered via openrouter/i,
-    /review official api pricing/i,
-    /before publishing/i,
-    /added manually via promptbill admin/i,
-    /synced from openrouter/i,
-    /imported via/i,
-    /pending review/i,
-  ];
-  if (internalPatterns.some((rx) => rx.test(trimmed))) {
-    return null;
-  }
-  return humanizeInlineTagsInText(trimmed);
+  return cleanModelCopy(rawNote);
 }
 
 type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
@@ -99,7 +85,8 @@ function buildModelOverviewCopy(
   } by ${model.provider}, ${rankPhrase}.`;
 
   if (cleanNote) {
-    sentence1 = cleanNote.endsWith('.') ? cleanNote : `${cleanNote}.`;
+    const normalizedNote = cleanNote.endsWith('.') ? cleanNote : `${cleanNote}.`;
+    sentence1 = humanizeInlineTagsInText(normalizedNote);
   } else if (topDomains.length > 0 && model.bestFor) {
     sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} optimized for ${model.bestFor.toLowerCase()}, ${rankPhrase} and leading performance in ${topDomains.join(' and ')}.`;
   } else if (topDomains.length > 0) {
@@ -148,7 +135,9 @@ function buildModelOverviewCopy(
       ? `It supports ${capacityParts.join(', ')}, and ${pricingClause}.`
       : `${pricingClause}.`;
 
-  return `${sentence1} ${sentence2}`;
+  const combined = `${sentence1} ${sentence2}`.trim();
+  const cleaned = stripIngestionArtifacts(combined);
+  return cleaned.length > 0 ? cleaned : combined.replace(/^[)\];,.\s]+/, '').trim();
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
