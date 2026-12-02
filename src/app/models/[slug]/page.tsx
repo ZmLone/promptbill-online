@@ -670,6 +670,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 outputPer1M={model.outputPer1M}
                 batchDiscount={model.batchDiscount}
                 tokPerSec={primaryTps}
+                isNonGenerative={isNonGen}
               />
             </section>
 

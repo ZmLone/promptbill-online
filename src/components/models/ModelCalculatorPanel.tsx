@@ -1,23 +1,22 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ShareChartAction } from "./ShareChartAction";
+import { ShareChartAction } from "@/components/models/ShareChartAction";
+import { formatTokenPrice } from "@/lib/formatPrice";
 
-interface ModelCalculatorPanelProps {
+type ModelCalculatorPanelProps = {
   modelName: string;
   inputPer1M: number | null;
   cachedInputPer1M: number | null;
   outputPer1M: number | null;
   batchDiscount: number | null;
   tokPerSec: number | null;
-}
+  isNonGenerative?: boolean;
+};
 
-function fmtUsd(val: number): string {
-  if (!Number.isFinite(val)) return "$0.00";
-  if (val === 0) return "$0.00";
-  if (val < 0.01) return `$${val.toFixed(4)}`;
-  if (val < 100) return `$${val.toFixed(2)}`;
-  return `$${val.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+function fmtSpend(val: number): string {
+  if (!Number.isFinite(val) || val <= 0) return "$0.00";
+  return formatTokenPrice(val, { compactLarge: true });
 }
 
 export function ModelCalculatorPanel({
@@ -27,203 +26,263 @@ export function ModelCalculatorPanel({
   outputPer1M,
   batchDiscount,
   tokPerSec,
+  isNonGenerative = false,
 }: ModelCalculatorPanelProps) {
-  const [dailyCalls, setDailyCalls] = useState<number>(5000);
-  const [inputTokens, setInputTokens] = useState<number>(3000);
-  const [outputTokens, setOutputTokens] = useState<number>(800);
-  const [cacheHitPct, setCacheHitPct] = useState<number>(20);
-  const [batchSharePct, setBatchSharePct] = useState<number>(0);
+  const [dailyCalls, setDailyCalls] = useState<number>(10000);
+  const [inputTokensPerCall, setInputTokensPerCall] = useState<number>(1200);
+  const [outputTokensPerCall, setOutputTokensPerCall] = useState<number>(800);
+  const [cacheHitRatePct, setCacheHitRatePct] = useState<number>(20);
+  const [useBatchApi, setUseBatchApi] = useState<boolean>(false);
 
-  const calc = useMemo(() => {
+  const effectiveOutputTokens = isNonGenerative ? 0 : outputTokensPerCall;
+
+  const breakdown = useMemo(() => {
     const inRate = inputPer1M ?? 0;
-    const cachedRate = cachedInputPer1M ?? inRate * 0.25;
-    const outRate = outputPer1M ?? 0;
-    const batchMult = batchDiscount && batchDiscount > 0 ? Math.max(0.1, 1 - batchDiscount) : 0.5;
+    const outRate = isNonGenerative ? 0 : (outputPer1M ?? 0);
+    const cachedRate = cachedInputPer1M ?? inRate * 0.5;
+    const discountMultiplier =
+      useBatchApi && batchDiscount && batchDiscount > 0 && batchDiscount < 1
+        ? 1 - batchDiscount
+        : 1;
 
     const monthlyCalls = dailyCalls * 30;
-    const totalInTokens = monthlyCalls * inputTokens;
-    const totalOutTokens = monthlyCalls * outputTokens;
+    const totalInputTokens30d = monthlyCalls * inputTokensPerCall;
+    const totalOutputTokens30d = monthlyCalls * effectiveOutputTokens;
 
-    const cacheFraction = Math.min(1, Math.max(0, cacheHitPct / 100));
-    const batchFraction = Math.min(1, Math.max(0, batchSharePct / 100));
+    const cacheFraction = Math.min(1, Math.max(0, cacheHitRatePct / 100));
+    const cachedInputTokens30d = totalInputTokens30d * cacheFraction;
+    const uncachedInputTokens30d = totalInputTokens30d - cachedInputTokens30d;
 
-    const cachedInTokens = totalInTokens * cacheFraction;
-    const uncachedInTokens = totalInTokens - cachedInTokens;
+    const inputSpend30d =
+      ((uncachedInputTokens30d / 1_000_000) * inRate +
+        (cachedInputTokens30d / 1_000_000) * cachedRate) *
+      discountMultiplier;
 
-    const rawInputCost =
-      (uncachedInTokens / 1_000_000) * inRate + (cachedInTokens / 1_000_000) * cachedRate;
-    const rawOutputCost = (totalOutTokens / 1_000_000) * outRate;
+    const outputSpend30d =
+      ((totalOutputTokens30d / 1_000_000) * outRate) * discountMultiplier;
 
-    const discountedFraction = batchFraction * (1 - batchMult);
-    const monthlyCost = (rawInputCost + rawOutputCost) * (1 - discountedFraction);
-    const dailyCost = monthlyCost / 30;
-    const perCallCost = monthlyCalls > 0 ? monthlyCost / monthlyCalls : 0;
+    const totalSpend30d = inputSpend30d + outputSpend30d;
+    const costPer1kCalls = monthlyCalls > 0 ? (totalSpend30d / monthlyCalls) * 1000 : 0;
+
+    const estGenSecPerCall =
+      !isNonGenerative && tokPerSec && tokPerSec > 0 && effectiveOutputTokens > 0
+        ? effectiveOutputTokens / tokPerSec
+        : null;
 
     return {
       monthlyCalls,
-      totalInTokens,
-      totalOutTokens,
-      dailyCost,
-      monthlyCost,
-      perCallCost,
-      hasPricing: inputPer1M !== null || outputPer1M !== null,
+      totalInputTokens30d,
+      totalOutputTokens30d,
+      inputSpend30d,
+      outputSpend30d,
+      totalSpend30d,
+      costPer1kCalls,
+      estGenSecPerCall,
     };
-  }, [dailyCalls, inputTokens, outputTokens, cacheHitPct, batchSharePct, inputPer1M, cachedInputPer1M, outputPer1M, batchDiscount]);
+  }, [
+    inputPer1M,
+    outputPer1M,
+    cachedInputPer1M,
+    batchDiscount,
+    useBatchApi,
+    dailyCalls,
+    inputTokensPerCall,
+    effectiveOutputTokens,
+    cacheHitRatePct,
+    tokPerSec,
+    isNonGenerative,
+  ]);
 
   return (
     <div
-      id="calculator-panel-card"
+      id="cost-calculator-card"
       className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-5">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
             Interactive Spend Estimator
-          </span>
-          <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+          </div>
+          <h2 className="mt-0.5 text-xl font-bold text-stone-900">
             30-Day API Cost Calculator — {modelName}
           </h2>
           <p className="mt-1 text-xs text-stone-500">
-            Adjust daily volume, token lengths, prompt caching hit rate, and batch share.
+            {isNonGenerative
+              ? "Single-pass model: output token generation is disabled ($0 output tokens per call)."
+              : "Adjust daily request volume, input/output token counts, prompt cache hit rate, and batch tier."}
           </p>
         </div>
+
         <ShareChartAction
-          targetId="calculator-panel-card"
-          fileName={`${modelName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-30day-estimate`}
+          targetId="cost-calculator-card"
+          fileName={`${modelName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-30day-cost`}
           shareTitle={`${modelName} 30-Day API Cost Estimate`}
-          shareText={`Estimated 30-day API cost for ${modelName}: ${fmtUsd(calc.monthlyCost)}/mo (${dailyCalls.toLocaleString()} calls/day)`}
+          shareText={`Estimated 30-day API cost for ${modelName}: ${fmtSpend(breakdown.totalSpend30d)} (${dailyCalls.toLocaleString()} calls/day) on PromptBill:`}
         />
       </div>
 
-      {!calc.hasPricing ? (
-        <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs text-stone-600">
-          Token pricing for {modelName} is currently marked N/A in the catalog.
-        </div>
-      ) : (
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
-            <label className="block space-y-1.5 text-xs">
-              <div className="flex justify-between font-semibold text-stone-700">
-                <span>Requests per Day</span>
-                <span className="font-mono text-stone-900">{dailyCalls.toLocaleString()}</span>
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="calc-daily-calls" className="font-semibold text-stone-700">
+                Daily API Calls
+              </label>
+              <span className="font-mono font-bold text-stone-900">
+                {dailyCalls.toLocaleString()} / day ({breakdown.monthlyCalls.toLocaleString()} / mo)
+              </span>
+            </div>
+            <input
+              id="calc-daily-calls"
+              type="range"
+              min={500}
+              max={250000}
+              step={500}
+              value={dailyCalls}
+              onChange={(e) => setDailyCalls(Number(e.target.value))}
+              className="h-1.5 w-full cursor-pointer accent-amber-600"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="calc-input-tokens" className="font-semibold text-stone-700">
+                Input Tokens / Call
+              </label>
+              <span className="font-mono font-bold text-stone-900">
+                {inputTokensPerCall.toLocaleString()} tokens
+              </span>
+            </div>
+            <input
+              id="calc-input-tokens"
+              type="range"
+              min={100}
+              max={32000}
+              step={100}
+              value={inputTokensPerCall}
+              onChange={(e) => setInputTokensPerCall(Number(e.target.value))}
+              className="h-1.5 w-full cursor-pointer accent-amber-600"
+            />
+          </div>
+
+          {isNonGenerative ? (
+            <div className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-stone-800">Output Tokens / Call</span>
+                <span className="rounded-md bg-stone-200/90 px-2 py-0.5 font-mono text-[11px] font-bold text-stone-700">
+                  0 tokens · Single-Pass
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-stone-500">
+                Slider disabled because {modelName} executes in a single pass without streaming output tokens.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <label htmlFor="calc-output-tokens" className="font-semibold text-stone-700">
+                  Output Tokens / Call
+                </label>
+                <span className="font-mono font-bold text-stone-900">
+                  {outputTokensPerCall.toLocaleString()} tokens
+                </span>
               </div>
               <input
+                id="calc-output-tokens"
                 type="range"
-                min={100}
-                max={200000}
-                step={100}
-                value={dailyCalls}
-                onChange={(e) => setDailyCalls(Number(e.target.value))}
-                className="w-full accent-amber-700"
+                min={50}
+                max={8000}
+                step={50}
+                value={outputTokensPerCall}
+                onChange={(e) => setOutputTokensPerCall(Number(e.target.value))}
+                className="h-1.5 w-full cursor-pointer accent-amber-600"
               />
-            </label>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold text-stone-700">
-                  <span>Input Tokens / Call</span>
-                  <span className="font-mono text-stone-900">{inputTokens.toLocaleString()}</span>
-                </div>
-                <input
-                  type="range"
-                  min={100}
-                  max={64000}
-                  step={100}
-                  value={inputTokens}
-                  onChange={(e) => setInputTokens(Number(e.target.value))}
-                  className="w-full accent-amber-700"
-                />
-              </label>
-
-              <label className="block space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold text-stone-700">
-                  <span>Output Tokens / Call</span>
-                  <span className="font-mono text-stone-900">{outputTokens.toLocaleString()}</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={16000}
-                  step={50}
-                  value={outputTokens}
-                  onChange={(e) => setOutputTokens(Number(e.target.value))}
-                  className="w-full accent-amber-700"
-                />
-              </label>
             </div>
+          )}
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold text-stone-700">
-                  <span>Prompt Cache Hit Rate</span>
-                  <span className="font-mono text-stone-900">{cacheHitPct}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={95}
-                  step={5}
-                  value={cacheHitPct}
-                  onChange={(e) => setCacheHitPct(Number(e.target.value))}
-                  className="w-full accent-amber-700"
-                />
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="calc-cache-rate" className="font-semibold text-stone-700">
+                Prompt Cache Hit Rate
               </label>
-
-              <label className="block space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold text-stone-700">
-                  <span>Batch API Share</span>
-                  <span className="font-mono text-stone-900">{batchSharePct}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={5}
-                  value={batchSharePct}
-                  onChange={(e) => setBatchSharePct(Number(e.target.value))}
-                  className="w-full accent-amber-700"
-                />
-              </label>
+              <span className="font-mono font-bold text-emerald-700">{cacheHitRatePct}%</span>
             </div>
+            <input
+              id="calc-cache-rate"
+              type="range"
+              min={0}
+              max={90}
+              step={5}
+              value={cacheHitRatePct}
+              onChange={(e) => setCacheHitRatePct(Number(e.target.value))}
+              className="h-1.5 w-full cursor-pointer accent-emerald-600"
+            />
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5 lg:col-span-5">
-            <div className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
-                Estimated 30-Day Spend
-              </div>
-              <div className="font-mono text-3xl font-extrabold text-stone-900">
-                {fmtUsd(calc.monthlyCost)}
-              </div>
+          {batchDiscount !== null && batchDiscount > 0 && (
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-xs">
+              <span className="font-semibold text-stone-800">
+                Apply Batch API Discount ({Math.round(batchDiscount * 100)}% off)
+              </span>
+              <input
+                type="checkbox"
+                checked={useBatchApi}
+                onChange={(e) => setUseBatchApi(e.target.checked)}
+                className="h-4 w-4 accent-amber-600"
+              />
+            </label>
+          )}
+        </div>
 
-              <div className="space-y-2 border-t border-amber-200/60 pt-3 text-xs">
+        <div className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-stone-50/80 p-5 lg:col-span-5">
+          <div>
+            <div className="text-xs font-semibold text-stone-500">Estimated 30-Day Spend</div>
+            <div className="mt-1 font-mono text-4xl font-extrabold text-stone-900">
+              {fmtSpend(breakdown.totalSpend30d)}
+            </div>
+            <div className="mt-1 font-mono text-xs text-stone-500">
+              {fmtSpend(breakdown.costPer1kCalls)} per 1,000 calls
+            </div>
+
+            <div className="mt-5 space-y-2.5 border-t border-stone-200 pt-4 text-xs">
+              <div className="flex justify-between">
+                <span className="text-stone-600">Input Token Spend (30d)</span>
+                <span className="font-mono font-semibold text-stone-900">
+                  {fmtSpend(breakdown.inputSpend30d)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-stone-600">Output Token Spend (30d)</span>
+                <span className="font-mono font-semibold text-stone-900">
+                  {isNonGenerative ? "$0.00 (Single-pass)" : fmtSpend(breakdown.outputSpend30d)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-stone-600">Monthly Input Volume</span>
+                <span className="font-mono text-stone-700">
+                  {(breakdown.totalInputTokens30d / 1_000_000).toFixed(2)}M tok
+                </span>
+              </div>
+              {!isNonGenerative && (
                 <div className="flex justify-between">
-                  <span className="text-stone-600">Daily Spend</span>
-                  <span className="font-mono font-bold text-stone-900">{fmtUsd(calc.dailyCost)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-stone-600">Cost per Call</span>
-                  <span className="font-mono font-bold text-stone-900">{fmtUsd(calc.perCallCost)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-stone-600">Monthly Volume</span>
-                  <span className="font-mono text-stone-800">
-                    {((calc.totalInTokens + calc.totalOutTokens) / 1_000_000).toFixed(1)}M tok
+                  <span className="text-stone-600">Monthly Output Volume</span>
+                  <span className="font-mono text-stone-700">
+                    {(breakdown.totalOutputTokens30d / 1_000_000).toFixed(2)}M tok
                   </span>
                 </div>
-                {tokPerSec && tokPerSec > 0 ? (
-                  <div className="flex justify-between">
-                    <span className="text-stone-600">Est. Gen Time / Call</span>
-                    <span className="font-mono text-stone-800">
-                      {(outputTokens / tokPerSec).toFixed(2)}s
-                    </span>
-                  </div>
-                ) : null}
-              </div>
+              )}
+              {breakdown.estGenSecPerCall !== null && (
+                <div className="flex justify-between">
+                  <span className="text-stone-600">Est. Generation Time / Call</span>
+                  <span className="font-mono text-stone-700">
+                    {breakdown.estGenSecPerCall.toFixed(2)}s
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
