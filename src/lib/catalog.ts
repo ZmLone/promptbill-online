@@ -1,4 +1,5 @@
 import modelsJson from '../data/models.json';
+import featuredPairsJson from '../data/featured-compare-pairs.json';
 import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
 import { normalizeProvider, humanizeInlineTagsInText } from './taxonomy';
 
@@ -391,11 +392,6 @@ function blendedCostSortKey(m: CatalogModel): number {
   return Number.POSITIVE_INFINITY;
 }
 
-/**
- * Computes deterministic canonical benchmark ranks (1..N) across non-archived models
- * that have a valid numeric benchmark score, with tie-breakers on lower 3:1 blended price
- * and alphabetical slug. Models without a score receive rank = null.
- */
 export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel[] {
   const scoredActive = models
     .filter((m) => !m.archived && typeof m.score === 'number' && Number.isFinite(m.score))
@@ -419,7 +415,6 @@ export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel
 }
 
 const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
-
 const normalizedRecords = rawRecords.map(normalizeRecord);
 
 export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(normalizedRecords).sort((a, b) => {
@@ -445,10 +440,11 @@ export function getModelsByProvider(providerSlug: string): CatalogModel[] {
   const fallbackSlug = toSlug(providerSlug);
   return ALL_MODELS.filter(
     (m) =>
-      m.providerSlug === providerSlug ||
-      m.providerSlug === canonicalSlug ||
-      m.providerSlug === fallbackSlug ||
-      normalizeProvider(m.provider).slug === canonicalSlug
+      !m.archived &&
+      (m.providerSlug === providerSlug ||
+        m.providerSlug === canonicalSlug ||
+        m.providerSlug === fallbackSlug ||
+        normalizeProvider(m.provider).slug === canonicalSlug)
   );
 }
 
@@ -459,6 +455,7 @@ export function getModelsByProviderSlug(providerSlug: string): CatalogModel[] {
 export function getAllProviderSlugs(): ProviderSummary[] {
   const map = new Map<string, ProviderSummary>();
   for (const m of ALL_MODELS) {
+    if (m.archived) continue;
     const canon = normalizeProvider(m.provider);
     const key = canon.slug || m.providerSlug;
     if (!key) continue;
@@ -478,21 +475,148 @@ export function getAllProviderSlugs(): ProviderSummary[] {
   );
 }
 
-export function getAutoComparisonPairs(limit = 160): ComparisonPair[] {
+function blendedCostForPair(m: CatalogModel): number | null {
+  if (
+    typeof m.inputPer1M === 'number' &&
+    Number.isFinite(m.inputPer1M) &&
+    typeof m.outputPer1M === 'number' &&
+    Number.isFinite(m.outputPer1M)
+  ) {
+    return (3 * m.inputPer1M + m.outputPer1M) / 4;
+  }
+  return null;
+}
+
+export function isEligibleForAutoCompare(m: CatalogModel): boolean {
+  if (!m || m.archived) return false;
+  if (!m.slug || !m.slug.trim()) return false;
+  const blob = `${m.tier || ''} ${m.notes || ''} ${m.bestFor || ''}`.toLowerCase();
+  if (/\b(deprecated|retired|end[- ]of[- ]life|discontinued|legacy[- ]archived)\b/.test(blob)) {
+    return false;
+  }
+  return true;
+}
+
+function isSameModality(a: CatalogModel, b: CatalogModel): boolean {
+  return Boolean(a.isNonGenerative) === Boolean(b.isNonGenerative);
+}
+
+export function getPinnedComparisonSlugs(): string[] {
+  const raw = Array.isArray((featuredPairsJson as { pinnedPairs?: unknown }).pinnedPairs)
+    ? ((featuredPairsJson as { pinnedPairs: unknown[] }).pinnedPairs)
+    : [];
+  return raw
+    .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+    .map((s) => s.trim().toLowerCase());
+}
+
+export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
+  const eligible = ALL_MODELS.filter(isEligibleForAutoCompare);
+  if (eligible.length < 2) return [];
+
+  const seenKeys = new Set<string>();
   const pairs: ComparisonPair[] = [];
-  for (let i = 0; i < ALL_MODELS.length; i++) {
-    for (let j = i + 1; j < ALL_MODELS.length; j++) {
-      const a = ALL_MODELS[i];
-      const b = ALL_MODELS[j];
-      pairs.push({
-        slug: `${a.slug}-vs-${b.slug}`,
-        modelA: a,
-        modelB: b,
-      });
-      if (pairs.length >= limit) return pairs;
+
+  const addPair = (a: CatalogModel, b: CatalogModel) => {
+    if (a.slug === b.slug) return;
+    if (!isEligibleForAutoCompare(a) || !isEligibleForAutoCompare(b)) return;
+    if (!isSameModality(a, b)) return;
+
+    const key = [a.slug, b.slug].sort().join('::');
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+
+    const rankA = a.rank ?? 999999;
+    const rankB = b.rank ?? 999999;
+    const [first, second] =
+      rankA !== rankB
+        ? rankA < rankB
+          ? [a, b]
+          : [b, a]
+        : [a.slug, b.slug].sort()[0] === a.slug
+        ? [a, b]
+        : [b, a];
+
+    pairs.push({
+      slug: `${first.slug}-vs-${second.slug}`,
+      modelA: first,
+      modelB: second,
+    });
+  };
+
+  for (const pinnedSlug of getPinnedComparisonSlugs()) {
+    const parsed = parseComparisonSlug(pinnedSlug);
+    if (parsed) addPair(parsed.modelA, parsed.modelB);
+  }
+
+  const topPool = eligible.filter((m) => !m.isNonGenerative).slice(0, 22);
+  for (let i = 0; i < topPool.length && pairs.length < limit; i++) {
+    for (let j = i + 1; j < topPool.length && pairs.length < limit; j++) {
+      addPair(topPool[i], topPool[j]);
     }
   }
-  return pairs;
+
+  const byProvider = new Map<string, CatalogModel[]>();
+  for (const m of eligible) {
+    const arr = byProvider.get(m.providerSlug) || [];
+    arr.push(m);
+    byProvider.set(m.providerSlug, arr);
+  }
+  for (const [, group] of byProvider) {
+    for (let i = 0; i < group.length && pairs.length < limit; i++) {
+      for (let j = i + 1; j < group.length && pairs.length < limit; j++) {
+        const sameFamily =
+          group[i].family &&
+          group[j].family &&
+          group[i].family!.toLowerCase() === group[j].family!.toLowerCase();
+        if (sameFamily || j <= i + 3) {
+          addPair(group[i], group[j]);
+        }
+      }
+    }
+  }
+
+  for (const m of eligible) {
+    if (pairs.length >= limit) break;
+
+    if (typeof m.score === 'number' && Number.isFinite(m.score)) {
+      const byScore = eligible
+        .filter(
+          (other) =>
+            other.slug !== m.slug &&
+            isSameModality(m, other) &&
+            typeof other.score === 'number' &&
+            Number.isFinite(other.score)
+        )
+        .sort(
+          (x, y) =>
+            Math.abs((x.score ?? 0) - (m.score ?? 0)) -
+            Math.abs((y.score ?? 0) - (m.score ?? 0))
+        )
+        .slice(0, 3);
+      for (const n of byScore) addPair(m, n);
+    }
+
+    const costM = blendedCostForPair(m);
+    if (costM !== null) {
+      const byCost = eligible
+        .filter(
+          (other) =>
+            other.slug !== m.slug &&
+            isSameModality(m, other) &&
+            blendedCostForPair(other) !== null
+        )
+        .sort(
+          (x, y) =>
+            Math.abs((blendedCostForPair(x) ?? Infinity) - costM) -
+            Math.abs((blendedCostForPair(y) ?? Infinity) - costM)
+        )
+        .slice(0, 3);
+      for (const n of byCost) addPair(m, n);
+    }
+  }
+
+  return pairs.slice(0, limit);
 }
 
 export function parseComparisonSlug(
@@ -522,4 +646,61 @@ export function parseComparisonSlug(
   }
 
   return null;
+}
+
+export interface ProviderMatchup {
+  slug: string;
+  providerASlug: string;
+  providerBSlug: string;
+  providerAName: string;
+  providerBName: string;
+}
+
+export function getProviderMatchups(): ProviderMatchup[] {
+  const providers = getAllProviderSlugs().filter((p) => p.modelCount >= 1);
+  const prioritySlugs = [
+    'openai-vs-anthropic',
+    'google-vs-openai',
+    'deepseek-vs-openai',
+    'anthropic-vs-google',
+    'deepseek-vs-anthropic',
+    'mistral-vs-openai',
+    'qwen-vs-openai',
+    'xai-vs-openai',
+  ];
+
+  const bySlug = new Map(providers.map((p) => [p.providerSlug, p]));
+  const result: ProviderMatchup[] = [];
+  const seen = new Set<string>();
+
+  const pushMatchup = (aSlug: string, bSlug: string) => {
+    if (aSlug === bSlug) return;
+    const pA = bySlug.get(aSlug);
+    const pB = bySlug.get(bSlug);
+    if (!pA || !pB) return;
+    const key = [aSlug, bSlug].sort().join('::');
+    if (seen.has(key)) return;
+    seen.add(key);
+    result.push({
+      slug: `${aSlug}-vs-${bSlug}`,
+      providerASlug: aSlug,
+      providerBSlug: bSlug,
+      providerAName: pA.providerName,
+      providerBName: pB.providerName,
+    });
+  };
+
+  for (const s of prioritySlugs) {
+    const [a, b] = s.split('-vs-');
+    if (a && b) pushMatchup(a, b);
+  }
+
+  const topProvs = providers.slice(0, 6);
+  for (let i = 0; i < topProvs.length && result.length < 15; i++) {
+    for (let j = i + 1; j < topProvs.length && result.length < 15; j++) {
+      pushMatchup(topProvs[i].providerSlug, topProvs[j].providerSlug);
+    }
+  }
+
+  return result;
 }
