@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
+import { normalizeProvider } from '../lib/taxonomy';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 
 function fmtPrice(v: unknown): string {
@@ -16,6 +17,21 @@ function fmtPrice(v: unknown): string {
 
 function fmtScore(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : 'N/A';
+}
+
+function toCanonicalPairSlug(slugA: string, slugB: string, models: Array<{ slug?: unknown; rank?: unknown }>): string {
+  const rankMap = new Map<string, number>();
+  for (const m of models) {
+    if (m.slug && typeof m.rank === 'number' && Number.isFinite(m.rank)) {
+      rankMap.set(String(m.slug), m.rank);
+    }
+  }
+  const rA = rankMap.get(slugA) ?? 999999;
+  const rB = rankMap.get(slugB) ?? 999999;
+  if (rA !== rB) {
+    return rA < rB ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
+  }
+  return [slugA, slugB].sort()[0] === slugA ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -99,6 +115,7 @@ export function DynamicCompareClient({
             : null;
         return {
           ...m,
+          provider: normalizeProvider(m.provider).name,
           inputPer1M: eff.inputPer1M ?? m.inputPer1M,
           outputPer1M: eff.outputPer1M ?? m.outputPer1M,
           tokPerSec: cleanSpeed,
@@ -158,16 +175,16 @@ export function DynamicCompareClient({
   const providers = useMemo(() => {
     const set = new Set<string>();
     for (const m of sortedCatalog) {
-      if (m.provider) set.add(String(m.provider));
+      if (m.provider) set.add(normalizeProvider(m.provider).name);
     }
-    return Array.from(set);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [sortedCatalog]);
 
   const groupedMatchups = useMemo(() => {
     const filteredModels =
       providerTab === 'ALL'
         ? sortedCatalog
-        : sortedCatalog.filter((m) => String(m.provider) === providerTab);
+        : sortedCatalog.filter((m) => normalizeProvider(m.provider).name === providerTab);
 
     return filteredModels.slice(0, 12).map((primary) => {
       const opponents = sortedCatalog
@@ -212,6 +229,11 @@ export function DynamicCompareClient({
     return nums.length > 0 ? Math.min(...nums) : null;
   }, [comparedModels]);
 
+  const dedicatedCanonicalHref =
+    modelA && modelB && String(modelA.slug) !== String(modelB.slug)
+      ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), models)}`
+      : null;
+
   return (
     <section className="space-y-10 pb-16" aria-label="Head-to-Head and Multi-Model LLM Comparison">
       <form
@@ -251,7 +273,7 @@ export function DynamicCompareClient({
             >
               {sortedCatalog.map((m) => (
                 <option key={m.slug} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
+                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
                 </option>
               ))}
             </select>
@@ -269,7 +291,7 @@ export function DynamicCompareClient({
             >
               {sortedCatalog.map((m) => (
                 <option key={m.slug} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
+                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
                 </option>
               ))}
             </select>
@@ -356,7 +378,12 @@ export function DynamicCompareClient({
                       </Link>
                     </div>
                     <div className="text-[11px] font-semibold normal-case text-slate-500 mt-0.5">
-                      {m.provider}
+                      <Link
+                        href={`/providers/${normalizeProvider(m.provider).slug}`}
+                        className="hover:text-emerald-800 hover:underline"
+                      >
+                        {m.provider} API Pricing
+                      </Link>
                     </div>
                   </th>
                 ))}
@@ -506,9 +533,9 @@ export function DynamicCompareClient({
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-slate-900">Popular &amp; Trending Matchups</h2>
-          {modelA && modelB ? (
+          {dedicatedCanonicalHref && modelA && modelB ? (
             <Link
-              href={`/compare/${modelA.slug}-vs-${modelB.slug}`}
+              href={dedicatedCanonicalHref}
               className="text-xs font-bold text-emerald-800 hover:underline"
             >
               Open dedicated page: {modelA.name} vs {modelB.name} →
@@ -517,34 +544,37 @@ export function DynamicCompareClient({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {popularMatchups.map(({ a, b }) => (
-            <div
-              key={`${a.slug}-${b.slug}`}
-              className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 flex flex-col justify-between gap-3"
-            >
-              <div className="space-y-1">
-                <Link
-                  href={`/compare/${a.slug}-vs-${b.slug}`}
-                  className="text-sm font-bold text-slate-900 hover:text-emerald-800"
-                >
-                  {a.name} vs. {b.name}
-                </Link>
-                <div className="text-[11px] font-mono text-slate-600">
-                  Score {fmtScore(a.score)} vs {fmtScore(b.score)} · {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setModelASlug(String(a.slug));
-                  setModelBSlug(String(b.slug));
-                }}
-                className="text-left text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
+          {popularMatchups.map(({ a, b }) => {
+            const pairHref = `/compare/${toCanonicalPairSlug(String(a.slug), String(b.slug), models)}`;
+            return (
+              <div
+                key={`${a.slug}-${b.slug}`}
+                className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 flex flex-col justify-between gap-3"
               >
-                Load into comparator above ↑
-              </button>
-            </div>
-          ))}
+                <div className="space-y-1">
+                  <Link
+                    href={pairHref}
+                    className="text-sm font-bold text-slate-900 hover:text-emerald-800"
+                  >
+                    {a.name} vs. {b.name}
+                  </Link>
+                  <div className="text-[11px] font-mono text-slate-600">
+                    Score {fmtScore(a.score)} vs {fmtScore(b.score)} · {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModelASlug(String(a.slug));
+                    setModelBSlug(String(b.slug));
+                  }}
+                  className="text-left text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
+                >
+                  Load into comparator above ↑
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -603,19 +633,26 @@ export function DynamicCompareClient({
                 </span>
               </div>
               <ul className="space-y-1.5 text-xs">
-                {opponents.map((opp) => (
-                  <li key={opp.slug} className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/compare/${primary.slug}-vs-${opp.slug}`}
-                      className="font-semibold text-slate-700 hover:text-emerald-800"
-                    >
-                      {primary.name} vs. {opp.name}
-                    </Link>
-                    <span className="font-mono text-[11px] text-slate-500 shrink-0">
-                      {fmtScore(primary.score)} vs {fmtScore(opp.score)}
-                    </span>
-                  </li>
-                ))}
+                {opponents.map((opp) => {
+                  const pairHref = `/compare/${toCanonicalPairSlug(
+                    String(primary.slug),
+                    String(opp.slug),
+                    models
+                  )}`;
+                  return (
+                    <li key={opp.slug} className="flex items-center justify-between gap-2">
+                      <Link
+                        href={pairHref}
+                        className="font-semibold text-slate-700 hover:text-emerald-800"
+                      >
+                        {primary.name} vs. {opp.name}
+                      </Link>
+                      <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                        {fmtScore(primary.score)} vs {fmtScore(opp.score)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

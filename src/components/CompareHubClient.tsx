@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import posthog from 'posthog-js';
 import { ALL_MODELS, getAutoComparisonPairs } from '../lib/catalog';
+import { normalizeProvider } from '../lib/taxonomy';
 import { ArrowRight, Flame, Code2, Sparkles, Filter } from 'lucide-react';
 
 export type CatalogModelItem = (typeof ALL_MODELS)[number];
@@ -134,20 +135,23 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
 
   const isPairVisibleByFilter = (pair: ComparisonPairItem): boolean => {
     const q = directorySearch.trim().toLowerCase();
+    const provA = normalizeProvider(pair.modelA.provider).name.toLowerCase();
+    const provB = normalizeProvider(pair.modelB.provider).name.toLowerCase();
+
     const matchesSearch =
       !q ||
       pair.modelA.name.toLowerCase().includes(q) ||
       pair.modelB.name.toLowerCase().includes(q) ||
-      pair.modelA.provider.toLowerCase().includes(q) ||
-      pair.modelB.provider.toLowerCase().includes(q);
+      provA.includes(q) ||
+      provB.includes(q);
 
     if (!matchesSearch) return false;
     if (providerFilter === 'All') return true;
 
     const pLower = providerFilter.toLowerCase();
     return (
-      pair.modelA.provider.toLowerCase().includes(pLower) ||
-      pair.modelB.provider.toLowerCase().includes(pLower) ||
+      provA.includes(pLower) ||
+      provB.includes(pLower) ||
       pair.modelA.name.toLowerCase().includes(pLower) ||
       pair.modelB.name.toLowerCase().includes(pLower)
     );
@@ -206,7 +210,7 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
             >
               {models.map((m) => (
                 <option key={m.id} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
+                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
                 </option>
               ))}
             </select>
@@ -222,7 +226,7 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
             >
               {models.map((m) => (
                 <option key={m.id} value={m.slug}>
-                  {m.name} ({m.provider} · Score {fmtScore(m.score)})
+                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
                 </option>
               ))}
             </select>
