@@ -4,7 +4,6 @@ export type CanonicalProvider = {
 };
 
 const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
-  // Qwen / Alibaba variants
   qwen: { name: "Qwen", slug: "qwen" },
   "alibaba / qwen": { name: "Qwen", slug: "qwen" },
   "qwen / alibaba": { name: "Qwen", slug: "qwen" },
@@ -13,28 +12,23 @@ const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
   alibaba: { name: "Qwen", slug: "qwen" },
   "alibaba cloud": { name: "Qwen", slug: "qwen" },
 
-  // Google / Gemini variants
   google: { name: "Google", slug: "google" },
   "google gemini": { name: "Google", slug: "google" },
   "google-gemini": { name: "Google", slug: "google" },
   "google deepmind": { name: "Google", slug: "google" },
   gemini: { name: "Google", slug: "google" },
 
-  // Mistral variants -> canonical "Mistral AI"
   mistral: { name: "Mistral AI", slug: "mistral-ai" },
   "mistral ai": { name: "Mistral AI", slug: "mistral-ai" },
   "mistral-ai": { name: "Mistral AI", slug: "mistral-ai" },
 
-  // Meta variants
   meta: { name: "Meta", slug: "meta" },
   "meta ai": { name: "Meta", slug: "meta" },
   "meta llama": { name: "Meta", slug: "meta" },
 
-  // DeepSeek variants
   deepseek: { name: "DeepSeek", slug: "deepseek" },
   "deepseek ai": { name: "DeepSeek", slug: "deepseek" },
 
-  // OpenAI, Anthropic, xAI, Cohere, Moonshot AI, Liquid AI
   openai: { name: "OpenAI", slug: "openai" },
   anthropic: { name: "Anthropic", slug: "anthropic" },
   xai: { name: "xAI", slug: "xai" },
@@ -153,4 +147,16 @@ export function humanizeInlineTagsInText(text: string): string {
     if (formatted.length === 2) return `${formatted[0]} and ${formatted[1]}`;
     return `${formatted.slice(0, -1).join(", ")}, and ${formatted[formatted.length - 1]}`;
   });
+}
+
+export function stripIngestionArtifacts(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/Discovered via OpenRouter(?:\s*\([^)]*\))?[^.;]*[.;]?/gi, "")
+    .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?/gi, "")
+    .replace(/Added manually via PromptBill Admin[^.;]*[.;]?/gi, "")
+    .replace(/Synced from OpenRouter[^.;]*[.;]?/gi, "")
+    .replace(/^[a-z0-9-]+-[a-z0-9-]+\)\s*[;,.]?\s*/i, "")
+    .replace(/^[^a-zA-Z0-9]+/, "")
+    .trim();
 }
