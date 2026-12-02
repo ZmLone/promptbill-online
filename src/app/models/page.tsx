@@ -9,6 +9,13 @@ import { formatCurrency } from '../../lib/pricingEngine';
 import { normalizeProvider } from '../../lib/taxonomy';
 import { clampMetaDescription } from '../../lib/seo';
 
+const DEFAULT_OG_IMAGE = {
+  url: 'https://promptbill.online/api/og?title=AI%20Models%20Directory%20%26%20Workload%20Matcher&subtitle=API%20Token%20Pricing%2C%20Benchmarks%20%26%20Score%2F%24',
+  width: 1200,
+  height: 630,
+  alt: 'PromptBill AI Models Directory & Workload Matcher',
+};
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getActiveModels(): any[] {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,7 +29,7 @@ function resolveLatestSyncDate(models: unknown[]): string {
     if (m.pricingProvenance?.lastVerified) dates.push(String(m.pricingProvenance.lastVerified));
     if (m.benchmarkProvenance?.lastVerified) dates.push(String(m.benchmarkProvenance.lastVerified));
   }
-  dates.sort();
+  dates.sort((a, b) => a.localeCompare(b));
   if (dates.length > 0) return dates[dates.length - 1].slice(0, 10);
   return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
 }
@@ -66,11 +73,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'PromptBill',
       type: 'website',
       locale: 'en_US',
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
+      images: [DEFAULT_OG_IMAGE.url],
     },
     robots: {
       index: true,

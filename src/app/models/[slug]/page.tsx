@@ -32,6 +32,12 @@ function fmtNum(val: number | null, suffix = ''): string {
   return `${val}${suffix}`;
 }
 
+function sanitizeDisplayField(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = stripIngestionArtifacts(cleanModelCopy(humanizeInlineTagsInText(raw)) ?? '');
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
 
 function buildModelOverviewCopy(
@@ -75,7 +81,7 @@ function buildModelOverviewCopy(
       ? `ranking #${model.rank} in the PromptBill directory`
       : 'indexed with verified API telemetry in the PromptBill catalog';
 
-  const rawBestFor = cleanModelCopy(model.bestFor);
+  const rawBestFor = sanitizeDisplayField(model.bestFor);
   const cleanBestFor = rawBestFor ? rawBestFor.replace(/[.,;:\s]+$/g, '').trim() : null;
   const modelNoun = isNonGen ? 'single-pass AI model' : 'language model';
 
@@ -153,6 +159,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
   const title = `${model.name} API Pricing, Benchmarks & Cost Calculator (${model.provider}) — PromptBill`;
   const description = `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`;
+  const ogImageUrl = `https://promptbill.online/api/og?title=${encodeURIComponent(
+    `${model.name} (${model.provider})`
+  )}&subtitle=${encodeURIComponent(`${inPrice} In / ${outPrice} Out per 1M tokens`)}`;
 
   return {
     title,
@@ -193,6 +202,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: 'PromptBill',
       locale: 'en_US',
       type: 'article',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${model.name} API Pricing & Benchmarks — PromptBill`,
+        },
+      ],
       ...(model.pricingProvenance?.lastVerified
         ? { modifiedTime: model.pricingProvenance.lastVerified }
         : {}),
@@ -201,6 +218,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImageUrl],
     },
   };
 }
@@ -215,8 +233,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ...rawModel,
     provider: canonProv.name,
     providerSlug: canonProv.slug,
-    bestFor: rawModel.bestFor ? humanizeInlineTagsInText(rawModel.bestFor) : rawModel.bestFor,
-    notes: rawModel.notes ? humanizeInlineTagsInText(rawModel.notes) : rawModel.notes,
+    bestFor: sanitizeDisplayField(rawModel.bestFor),
+    notes: sanitizeDisplayField(rawModel.notes),
   };
 
   const allModels = getAllCatalogModels();
