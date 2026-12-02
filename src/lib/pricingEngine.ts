@@ -39,6 +39,20 @@ export interface LLMModel {
   hostingEndpoints?: HostingEndpoint[];
 }
 
+export type PricingSourceMode = 'official' | 'router_best';
+
+export interface ResolvedModelPricing {
+  sourceMode: PricingSourceMode;
+  endpointHost: string | null;
+  endpointType: string | null;
+  inputPer1M: number | null;
+  cachedInputPer1M: number | null;
+  cacheWritePer1M: number | null;
+  outputPer1M: number | null;
+  batchDiscount: number | null;
+  isFallbackFromRouter: boolean;
+}
+
 export type InputUnitMode = 'tokens' | 'words' | 'characters';
 
 export interface CostInputs {
@@ -92,6 +106,126 @@ function nullableFiniteNonNeg(value: unknown): number | null {
 
 function roundMoney(value: number): number {
   return Math.round(value * 10000) / 10000;
+}
+
+/**
+ * Resolves either Official API pricing (default) or lowest-blended Router/Endpoint pricing
+ * so official catalog rates are never silently overwritten by router endpoints without explicit selection.
+ */
+export function resolveModelPricing(
+  model: Pick<
+    LLMModel,
+    | 'provider'
+    | 'inputPer1M'
+    | 'cachedInputPer1M'
+    | 'cacheWritePer1M'
+    | 'outputPer1M'
+    | 'batchDiscount'
+    | 'hostingEndpoints'
+  >,
+  mode: PricingSourceMode = 'official'
+): ResolvedModelPricing {
+  const endpoints = Array.isArray(model.hostingEndpoints) ? model.hostingEndpoints : [];
+  const officialEp = endpoints.find((ep) => ep && ep.providerType === 'Official API');
+  const routerEndpoints = endpoints.filter(
+    (ep) =>
+      ep &&
+      ep.providerType !== 'Official API' &&
+      nullableFiniteNonNeg(ep.inputPer1M) !== null &&
+      nullableFiniteNonNeg(ep.outputPer1M) !== null
+  );
+
+  if (mode === 'router_best' && routerEndpoints.length > 0) {
+    const sorted = [...routerEndpoints].sort((a, b) => {
+      const aBlend =
+        computeBlendedPrice(a.inputPer1M, a.outputPer1M, 3, 1) ?? Number.POSITIVE_INFINITY;
+      const bBlend =
+        computeBlendedPrice(b.inputPer1M, b.outputPer1M, 3, 1) ?? Number.POSITIVE_INFINITY;
+      return aBlend - bBlend;
+    });
+    const best = sorted[0];
+    return {
+      sourceMode: 'router_best',
+      endpointHost: best.host,
+      endpointType: best.providerType || 'Router',
+      inputPer1M: nullableFiniteNonNeg(best.inputPer1M),
+      cachedInputPer1M: nullableFiniteNonNeg(best.cachedInputPer1M),
+      cacheWritePer1M: nullableFiniteNonNeg(best.cacheWritePer1M),
+      outputPer1M: nullableFiniteNonNeg(best.outputPer1M),
+      batchDiscount: nullableFiniteNonNeg(best.batchDiscount),
+      isFallbackFromRouter: false,
+    };
+  }
+
+  if (officialEp) {
+    return {
+      sourceMode: 'official',
+      endpointHost: officialEp.host,
+      endpointType: 'Official API',
+      inputPer1M: nullableFiniteNonNeg(officialEp.inputPer1M) ?? nullableFiniteNonNeg(model.inputPer1M),
+      cachedInputPer1M:
+        nullableFiniteNonNeg(officialEp.cachedInputPer1M) ??
+        nullableFiniteNonNeg(model.cachedInputPer1M),
+      cacheWritePer1M:
+        nullableFiniteNonNeg(officialEp.cacheWritePer1M) ??
+        nullableFiniteNonNeg(model.cacheWritePer1M),
+      outputPer1M:
+        nullableFiniteNonNeg(officialEp.outputPer1M) ?? nullableFiniteNonNeg(model.outputPer1M),
+      batchDiscount:
+        nullableFiniteNonNeg(officialEp.batchDiscount) ?? nullableFiniteNonNeg(model.batchDiscount),
+      isFallbackFromRouter: false,
+    };
+  }
+
+  const topIn = nullableFiniteNonNeg(model.inputPer1M);
+  const topOut = nullableFiniteNonNeg(model.outputPer1M);
+  if (topIn !== null || topOut !== null) {
+    return {
+      sourceMode: 'official',
+      endpointHost: model.provider || null,
+      endpointType: 'Official API',
+      inputPer1M: topIn,
+      cachedInputPer1M: nullableFiniteNonNeg(model.cachedInputPer1M),
+      cacheWritePer1M: nullableFiniteNonNeg(model.cacheWritePer1M),
+      outputPer1M: topOut,
+      batchDiscount: nullableFiniteNonNeg(model.batchDiscount),
+      isFallbackFromRouter: false,
+    };
+  }
+
+  if (routerEndpoints.length > 0) {
+    const sorted = [...routerEndpoints].sort((a, b) => {
+      const aBlend =
+        computeBlendedPrice(a.inputPer1M, a.outputPer1M, 3, 1) ?? Number.POSITIVE_INFINITY;
+      const bBlend =
+        computeBlendedPrice(b.inputPer1M, b.outputPer1M, 3, 1) ?? Number.POSITIVE_INFINITY;
+      return aBlend - bBlend;
+    });
+    const best = sorted[0];
+    return {
+      sourceMode: 'official',
+      endpointHost: best.host,
+      endpointType: best.providerType || 'Router',
+      inputPer1M: nullableFiniteNonNeg(best.inputPer1M),
+      cachedInputPer1M: nullableFiniteNonNeg(best.cachedInputPer1M),
+      cacheWritePer1M: nullableFiniteNonNeg(best.cacheWritePer1M),
+      outputPer1M: nullableFiniteNonNeg(best.outputPer1M),
+      batchDiscount: nullableFiniteNonNeg(best.batchDiscount),
+      isFallbackFromRouter: true,
+    };
+  }
+
+  return {
+    sourceMode: 'official',
+    endpointHost: null,
+    endpointType: null,
+    inputPer1M: null,
+    cachedInputPer1M: nullableFiniteNonNeg(model.cachedInputPer1M),
+    cacheWritePer1M: nullableFiniteNonNeg(model.cacheWritePer1M),
+    outputPer1M: null,
+    batchDiscount: nullableFiniteNonNeg(model.batchDiscount),
+    isFallbackFromRouter: false,
+  };
 }
 
 export function computeBlendedPrice(
@@ -343,7 +477,6 @@ export function formatCurrency(amount: number | null | undefined): string {
     return `$${amount.toFixed(4)}`;
   }
 
-  // Preserve 3rd or 4th decimal digit whenever significant (e.g., $0.042, $0.0315)
   if (rounded4 < 10 && Math.abs(rounded4 * 100 - Math.round(rounded4 * 100)) > 1e-6) {
     const fixed4 = amount.toFixed(4);
     const trimmed = fixed4.replace(/0+$/, '');

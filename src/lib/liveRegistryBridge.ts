@@ -111,6 +111,23 @@ export interface PriceableModelShape {
     note: string;
     sourceUrl?: string | null;
   }>;
+  hostingEndpoints?: Array<{
+    host: string;
+    providerType: 'Official API' | 'Router' | 'Inference Cloud';
+    inputPer1M: number | null;
+    cachedInputPer1M: number | null;
+    cacheWritePer1M: number | null;
+    outputPer1M: number | null;
+    batchDiscount: number | null;
+    tokPerSec?: number | null;
+    latencyMs?: number | null;
+    notes?: string | null;
+    currency?: string;
+    pricingUnit?: string;
+    sourceUrl?: string | null;
+    lastVerified?: string | null;
+    evidenceStatus?: 'Verified' | 'Estimated' | 'Unavailable';
+  }>;
 }
 
 const LIVE_RECORDS = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
@@ -174,6 +191,10 @@ function positiveSpeedOrUndefined(val: unknown): number | null | undefined {
   return null;
 }
 
+/**
+ * Applies registry data while keeping Official API pricing separate from Router endpoints:
+ * Official API endpoint rates (or top-level model rates) take precedence over router/cloud endpoints.
+ */
 export function applyLiveRegistryPricing<T extends PriceableModelShape>(model: T): T {
   const live = findLiveRecord(model);
   if (!live) return model;

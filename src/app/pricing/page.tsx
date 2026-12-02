@@ -4,6 +4,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { formatTokenPrice } from '../../lib/formatPrice';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'LLM API Token Pricing — Input, Cached & Output Rates per 1M | PromptBill';
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 function fmtRate(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+  return formatTokenPrice(val);
 }
 
 export default function Page() {
@@ -107,7 +108,7 @@ export default function Page() {
             LLM API Token Pricing
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Normalized per-1M input, cached read, output, and blended token rates across official APIs and cloud inference endpoints.
+            Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
             <span>{ALL_MODELS.length} Models</span>
@@ -124,7 +125,7 @@ export default function Page() {
             Blended LLM Token Pricing Methodology
           </h2>
           <p className="leading-relaxed">
-            Blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
+            Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
             <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
               Methodology
             </Link>

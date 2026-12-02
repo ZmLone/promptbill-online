@@ -3,15 +3,18 @@
 import React, { useMemo, useState } from "react";
 import { ShareChartAction } from "@/components/models/ShareChartAction";
 import { formatTokenPrice } from "@/lib/formatPrice";
+import { resolveModelPricing, type HostingEndpoint, type PricingSourceMode } from "@/lib/pricingEngine";
 
 type ModelCalculatorPanelProps = {
   modelName: string;
+  providerName?: string;
   inputPer1M: number | null;
   cachedInputPer1M: number | null;
   outputPer1M: number | null;
   batchDiscount: number | null;
   tokPerSec: number | null;
   isNonGenerative?: boolean;
+  hostingEndpoints?: HostingEndpoint[];
 };
 
 function fmtSpend(val: number): string {
@@ -21,28 +24,66 @@ function fmtSpend(val: number): string {
 
 export function ModelCalculatorPanel({
   modelName,
+  providerName = "",
   inputPer1M,
   cachedInputPer1M,
   outputPer1M,
   batchDiscount,
   tokPerSec,
   isNonGenerative = false,
+  hostingEndpoints = [],
 }: ModelCalculatorPanelProps) {
+  const [sourceMode, setSourceMode] = useState<PricingSourceMode>("official");
   const [dailyCalls, setDailyCalls] = useState<number>(10000);
   const [inputTokensPerCall, setInputTokensPerCall] = useState<number>(1200);
   const [outputTokensPerCall, setOutputTokensPerCall] = useState<number>(800);
   const [cacheHitRatePct, setCacheHitRatePct] = useState<number>(20);
   const [useBatchApi, setUseBatchApi] = useState<boolean>(false);
 
+  const hasRouterEndpoints = useMemo(
+    () =>
+      Array.isArray(hostingEndpoints) &&
+      hostingEndpoints.some(
+        (ep) =>
+          ep &&
+          ep.providerType !== "Official API" &&
+          typeof ep.inputPer1M === "number" &&
+          Number.isFinite(ep.inputPer1M) &&
+          typeof ep.outputPer1M === "number" &&
+          Number.isFinite(ep.outputPer1M)
+      ),
+    [hostingEndpoints]
+  );
+
+  const resolvedPricing = useMemo(
+    () =>
+      resolveModelPricing(
+        {
+          provider: providerName,
+          inputPer1M,
+          cachedInputPer1M,
+          outputPer1M,
+          batchDiscount,
+          hostingEndpoints,
+        },
+        sourceMode
+      ),
+    [providerName, inputPer1M, cachedInputPer1M, outputPer1M, batchDiscount, hostingEndpoints, sourceMode]
+  );
+
   const effectiveOutputTokens = isNonGenerative ? 0 : outputTokensPerCall;
+  const activeInputPer1M = resolvedPricing.inputPer1M;
+  const activeCachedInputPer1M = resolvedPricing.cachedInputPer1M;
+  const activeOutputPer1M = resolvedPricing.outputPer1M;
+  const activeBatchDiscount = resolvedPricing.batchDiscount;
 
   const breakdown = useMemo(() => {
-    const inRate = inputPer1M ?? 0;
-    const outRate = isNonGenerative ? 0 : (outputPer1M ?? 0);
-    const cachedRate = cachedInputPer1M ?? inRate * 0.5;
+    const inRate = activeInputPer1M ?? 0;
+    const outRate = isNonGenerative ? 0 : (activeOutputPer1M ?? 0);
+    const cachedRate = activeCachedInputPer1M ?? inRate * 0.5;
     const discountMultiplier =
-      useBatchApi && batchDiscount && batchDiscount > 0 && batchDiscount < 1
-        ? 1 - batchDiscount
+      useBatchApi && activeBatchDiscount && activeBatchDiscount > 0 && activeBatchDiscount < 1
+        ? 1 - activeBatchDiscount
         : 1;
 
     const monthlyCalls = dailyCalls * 30;
@@ -80,10 +121,10 @@ export function ModelCalculatorPanel({
       estGenSecPerCall,
     };
   }, [
-    inputPer1M,
-    outputPer1M,
-    cachedInputPer1M,
-    batchDiscount,
+    activeInputPer1M,
+    activeOutputPer1M,
+    activeCachedInputPer1M,
+    activeBatchDiscount,
     useBatchApi,
     dailyCalls,
     inputTokensPerCall,
@@ -101,7 +142,8 @@ export function ModelCalculatorPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-5">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-            Interactive Spend Estimator
+            Interactive Spend Estimator ·{" "}
+            {sourceMode === "official" ? "Official API Rates" : `Router Rate (${resolvedPricing.endpointHost || "Endpoint"})`}
           </div>
           <h2 className="mt-0.5 text-xl font-bold text-stone-900">
             30-Day API Cost Calculator — {modelName}
@@ -109,8 +151,34 @@ export function ModelCalculatorPanel({
           <p className="mt-1 text-xs text-stone-500">
             {isNonGenerative
               ? "Single-pass model: output token generation is disabled ($0 output tokens per call)."
-              : "Adjust daily request volume, input/output token counts, prompt cache hit rate, and batch tier."}
+              : "Defaults to Official API token pricing; toggle to compare router/endpoint rates when available."}
           </p>
+          {hasRouterEndpoints && (
+            <div className="mt-3 inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setSourceMode("official")}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  sourceMode === "official"
+                    ? "bg-white text-stone-900 shadow-2xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Official API
+              </button>
+              <button
+                type="button"
+                onClick={() => setSourceMode("router_best")}
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  sourceMode === "router_best"
+                    ? "bg-white text-stone-900 shadow-2xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Best Router Endpoint
+              </button>
+            </div>
+          )}
         </div>
 
         <ShareChartAction
@@ -219,10 +287,10 @@ export function ModelCalculatorPanel({
             />
           </div>
 
-          {batchDiscount !== null && batchDiscount > 0 && (
+          {activeBatchDiscount !== null && activeBatchDiscount > 0 && (
             <label className="flex cursor-pointer items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-xs">
               <span className="font-semibold text-stone-800">
-                Apply Batch API Discount ({Math.round(batchDiscount * 100)}% off)
+                Apply Batch API Discount ({Math.round(activeBatchDiscount * 100)}% off)
               </span>
               <input
                 type="checkbox"
