@@ -80,28 +80,30 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
         })}
       </div>
 
-      {/* Desktop vertical rail attached to the header */}
-      <ul className="hidden space-y-1 lg:block">
-        {items.map((item) => {
-          const isActive = activeId === item.id;
-          return (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                onClick={(e) => handleClick(e, item.id)}
-                aria-current={isActive ? "true" : undefined}
-                className={`block rounded-xl border px-3 py-2 text-[13px] transition-all ${
-                  isActive
-                    ? "border-amber-300/90 bg-amber-100/95 font-bold text-amber-950 shadow-2xs"
-                    : "border-transparent font-medium text-stone-600 hover:bg-stone-200/60 hover:text-stone-900"
-                }`}
-              >
-                {item.label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Desktop vertical rail inside left panel */}
+      <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-1.5 shadow-2xs lg:block">
+        <ul className="space-y-0.5">
+          {items.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={(e) => handleClick(e, item.id)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`block rounded-xl px-3 py-2 text-[13px] transition-all ${
+                    isActive
+                      ? "bg-amber-100/90 font-bold text-amber-950"
+                      : "font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }
