@@ -20,54 +20,6 @@ export function generateStaticParams() {
   return getAllCatalogModels().map((m) => ({ slug: m.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const model = getModelBySlug(slug);
-  if (!model) {
-    return { title: 'Model Not Found — PromptBill' };
-  }
-  const inPrice = model.inputPer1M !== null ? `$${model.inputPer1M}` : 'N/A';
-  const outPrice = model.outputPer1M !== null ? `$${model.outputPer1M}` : 'N/A';
-  const title = `${model.name} API Pricing, Benchmarks & Cost Calculator (${model.provider}) — PromptBill`;
-  const description = `${model.name} (${model.provider}) costs ${inPrice} input / ${outPrice} output per 1M tokens${
-    model.contextWindow ? ` with ${model.contextWindow} context` : ''
-  }. Compare benchmarks, latency, endpoints, and 30-day API spend.`;
-
-  return {
-    title,
-    description,
-    keywords: [
-      model.name,
-      `${model.name} API pricing`,
-      `${model.name} benchmark`,
-      `${model.provider} models`,
-      'LLM API pricing',
-      'token cost calculator',
-    ],
-    robots: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-    alternates: {
-      canonical: `https://promptbill.online/models/${model.slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `https://promptbill.online/models/${model.slug}`,
-      siteName: 'PromptBill',
-      type: 'article',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
-  };
-}
-
 function fmtMoney(val: number | null): string {
   if (val === null || !Number.isFinite(val)) return 'N/A';
   if (val === 0) return '$0.00';
@@ -78,6 +30,73 @@ function fmtMoney(val: number | null): string {
 function fmtNum(val: number | null, suffix = ''): string {
   if (val === null || !Number.isFinite(val)) return 'N/A';
   return `${val}${suffix}`;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const model = getModelBySlug(slug);
+  if (!model) {
+    return {
+      title: 'Model Not Found — PromptBill',
+      robots: { index: false, follow: false },
+    };
+  }
+  const inPrice = fmtMoney(model.inputPer1M);
+  const outPrice = fmtMoney(model.outputPer1M);
+  const scorePart = model.score !== null ? `, ${model.score} benchmark score` : '';
+  const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
+  const title = `${model.name} API Pricing, Benchmarks & Cost Calculator (${model.provider}) — PromptBill`;
+  const description = `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      model.name,
+      `${model.name} API pricing`,
+      `${model.name} token cost`,
+      `${model.name} benchmark`,
+      `${model.name} context window`,
+      `${model.provider} API pricing`,
+      `${model.provider} models`,
+      'LLM API pricing comparison',
+      'AI token cost calculator',
+    ],
+    authors: [{ name: 'PromptBill Research', url: 'https://promptbill.online' }],
+    creator: 'PromptBill',
+    publisher: 'PromptBill',
+    category: 'Technology',
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
+    alternates: {
+      canonical: `https://promptbill.online/models/${model.slug}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `https://promptbill.online/models/${model.slug}`,
+      siteName: 'PromptBill',
+      locale: 'en_US',
+      type: 'article',
+      ...(model.pricingProvenance?.lastVerified
+        ? { modifiedTime: model.pricingProvenance.lastVerified }
+        : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  };
 }
 
 export default async function ModelDetailPage({ params }: PageProps) {
@@ -139,6 +158,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ? (model.score / model.outputPer1M).toFixed(1)
       : 'N/A';
 
+  const blended3to1 =
+    model.inputPer1M !== null && model.outputPer1M !== null
+      ? fmtMoney((3 * model.inputPer1M + model.outputPer1M) / 4)
+      : 'N/A';
+
   const capabilityItems = [
     { label: 'Agentic (AG)', value: model.ag },
     { label: 'Coding (CO)', value: model.co },
@@ -156,11 +180,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ? `~${primaryTps} tok/s throughput`
     : 'Throughput telemetry N/A';
 
-  const geoSummaryText = `${model.name} (${model.provider}) is priced at ${fmtMoney(
+  const geoSummaryText = `${model.name} (${model.provider}) costs ${fmtMoney(
     model.inputPer1M
-  )} input and ${fmtMoney(model.outputPer1M)} output per 1M tokens, with a benchmark score of ${fmtNum(
+  )} per 1M input tokens and ${fmtMoney(
+    model.outputPer1M
+  )} per 1M output tokens (3:1 blended ${blended3to1}/1M), with a composite benchmark score of ${fmtNum(
     model.score
-  )}${scorePerDollar !== 'N/A' ? ` (${scorePerDollar} Score/$)` : ''}, ${
+  )}${scorePerDollar !== 'N/A' ? ` (${scorePerDollar} Score/$ efficiency)` : ''}, ${
     model.contextWindow || 'standard'
   } context window, and ${speedSummary}.`;
 
@@ -170,6 +196,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
       answer: `${model.name} by ${model.provider} is priced at ${fmtMoney(
         model.inputPer1M
       )} per 1M input tokens and ${fmtMoney(model.outputPer1M)} per 1M output tokens${
+        blended3to1 !== 'N/A' ? ` (${blended3to1} per 1M tokens at a 3:1 input-to-output ratio)` : ''
+      }${
         model.cachedInputPer1M !== null
           ? `, with cached input at ${fmtMoney(model.cachedInputPer1M)} per 1M tokens`
           : ''
@@ -201,7 +229,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         peers.length > 0
           ? `Closest benchmark peers to ${model.name} include ${peers
               .slice(0, 4)
-              .map((p) => `${p.name} (${p.provider})`)
+              .map((p) => `${p.name} (${p.provider}, ${fmtMoney(p.outputPer1M)}/1M output)`)
               .join(', ')}.`
           : `Compare ${model.name} against other catalog models on PromptBill.`,
     },
@@ -222,14 +250,22 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { id: 'faq', label: 'FAQ' },
   ];
 
+  const lastVerifiedIso = model.pricingProvenance?.lastVerified || '2026-12-01T00:00:00Z';
+
   const softwareJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
+    '@id': `https://promptbill.online/models/${model.slug}#model`,
     name: model.name,
     applicationCategory: 'AI Language Model API',
     operatingSystem: 'Cloud API',
     url: `https://promptbill.online/models/${model.slug}`,
-    author: { '@type': 'Organization', name: model.provider },
+    dateModified: lastVerifiedIso,
+    author: {
+      '@type': 'Organization',
+      name: model.provider,
+      url: `https://promptbill.online/providers/${model.providerSlug}`,
+    },
     description:
       model.notes ||
       model.bestFor ||
@@ -240,6 +276,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
             '@type': 'Offer',
             priceCurrency: 'USD',
             price: model.outputPer1M,
+            priceValidUntil: '2027-12-31',
+            availability: 'https://schema.org/InStock',
             description: `${fmtMoney(model.inputPer1M)} input / ${fmtMoney(
               model.outputPer1M
             )} output per 1M tokens`,
@@ -250,13 +288,39 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ...(model.score !== null
         ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
         : []),
+      ...(scorePerDollar !== 'N/A'
+        ? [{ '@type': 'PropertyValue', name: 'Value Efficiency (Score/$)', value: scorePerDollar }]
+        : []),
       ...(model.contextWindow
         ? [{ '@type': 'PropertyValue', name: 'Context Window', value: model.contextWindow }]
         : []),
       ...(primaryTps !== null
         ? [{ '@type': 'PropertyValue', name: 'Throughput (tok/s)', value: String(primaryTps) }]
         : []),
+      ...(model.family
+        ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
+        : []),
     ],
+  };
+
+  const techArticleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
+    description: geoSummaryText,
+    dateModified: lastVerifiedIso,
+    mainEntityOfPage: `https://promptbill.online/models/${model.slug}`,
+    about: { '@id': `https://promptbill.online/models/${model.slug}#model` },
+    author: {
+      '@type': 'Organization',
+      name: 'PromptBill',
+      url: 'https://promptbill.online',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'PromptBill',
+      url: 'https://promptbill.online',
+    },
   };
 
   const faqJsonLd = {
@@ -302,6 +366,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
         />
         <script
           type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(techArticleJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
         <script
@@ -309,7 +377,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Left Side Navigation (always visible alongside the header on desktop) */}
+        {/* Fixed Left Side Navigation */}
         <FixedSideRail>
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
@@ -348,51 +416,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </FixedSideRail>
 
-        {/* Scrollable Unhighlighted Content Area (everything right of the fixed sidebar & below the header) */}
-        <div className="min-w-0 w-full bg-[#fffbf5] lg:fixed lg:top-[64px] lg:bottom-0 lg:left-[248px] lg:right-0 lg:z-10 lg:overflow-y-auto">
-          {/* Top bar inside scrollable right pane with breadcrumb & quick actions */}
-          <div className="sticky top-0 z-10 w-full border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-xs">
-            <div className="flex w-full items-center justify-between px-4 py-2.5 sm:px-6">
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-2 text-xs font-medium text-stone-500"
-              >
-                <Link href="/models" className="transition-colors hover:text-stone-900">
-                  Models
-                </Link>
-                <span>/</span>
-                <Link
-                  href={`/providers/${model.providerSlug}`}
-                  className="transition-colors hover:text-stone-900"
-                >
-                  {model.provider}
-                </Link>
-                <span>/</span>
-                <span className="font-semibold text-stone-900">{model.name}</span>
-              </nav>
-
-              <div className="flex items-center gap-2.5 text-xs font-semibold">
-                <Link
-                  href="/models"
-                  className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-stone-700 transition-colors hover:bg-stone-50"
-                >
-                  All Models
-                </Link>
-                <Link
-                  href={`/compare?models=${model.slug}`}
-                  className="rounded-lg bg-stone-900 px-3.5 py-1.5 text-white transition-colors hover:bg-stone-800"
-                >
-                  Compare
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="w-full space-y-12 px-4 py-6 sm:px-6 lg:py-8">
+        {/* Scrollable Right Content Area (bounded cleanly between left-[248px] and right-0 with zero right-side clipping) */}
+        <main className="box-border min-w-0 bg-[#fffbf5] overflow-x-hidden lg:fixed lg:top-[64px] lg:bottom-0 lg:left-[248px] lg:right-0 lg:z-10 lg:overflow-y-auto">
+          <article className="mx-auto w-full max-w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {/* 1. Overview Section */}
-            <section id="overview" className="scroll-mt-20 space-y-6">
+            <section id="overview" className="scroll-mt-8 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
-                <div className="space-y-3.5">
+                <div className="min-w-0 space-y-3.5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <ProviderBrandBadge
                       provider={model.provider}
@@ -441,15 +471,18 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
                       Last Verified
                     </span>
-                    <span className="font-mono font-semibold text-stone-900">
+                    <time
+                      dateTime={model.pricingProvenance.lastVerified}
+                      className="font-mono font-semibold text-stone-900"
+                    >
                       {model.pricingProvenance.lastVerified}
-                    </span>
+                    </time>
                   </div>
                 )}
               </div>
 
               {/* Key KPI Strip */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 2xl:grid-cols-6">
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
                   <div className="text-xs font-medium text-stone-500">Input / 1M</div>
                   <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
@@ -494,12 +527,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
             </section>
 
             {/* 2. Interactive Visual Charts & Live Token Stream Simulation */}
-            <section id="benchmarks-charts" className="scroll-mt-20">
+            <section id="benchmarks-charts" className="min-w-0 scroll-mt-8">
               <ModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
             {/* 3. Interactive 30-Day API Cost Calculator */}
-            <section id="cost-calculator" className="scroll-mt-20">
+            <section id="cost-calculator" className="min-w-0 scroll-mt-8">
               <ModelCalculatorPanel
                 modelName={model.name}
                 inputPer1M={model.inputPer1M}
@@ -514,7 +547,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {model.hostingEndpoints.length > 0 && (
               <section
                 id="hosting-endpoints"
-                className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -590,7 +623,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {capabilityItems.length > 0 && (
               <section
                 id="capability-breakdown"
-                className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold text-stone-900">Domain Benchmark Breakdown</h2>
@@ -628,7 +661,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {/* 6. Technical Specifications & Limits */}
             <section
               id="specifications"
-              className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+              className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
             >
               <h2 className="text-lg font-bold text-stone-900">
                 Technical Specifications &amp; Rate Limits
@@ -689,7 +722,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {peers.length > 0 && (
               <section
                 id="peer-comparisons"
-                className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <h2 className="text-lg font-bold text-stone-900">
                   Compare {model.name} vs. Peer Models
@@ -729,8 +762,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
               summaryText={geoSummaryText}
               faqs={faqItems}
             />
-          </div>
-        </div>
+          </article>
+        </main>
       </div>
     </ModelDetailShell>
   );
