@@ -6,7 +6,7 @@ import { SiteShell } from "@/components/SiteShell";
 export function ModelDetailShell({ children }: { children: React.ReactNode }) {
   return (
     <SiteShell hidePageHeader={true}>
-      <div className="-mx-4 -my-6 sm:-mx-6 sm:-my-10 lg:-mx-8">
+      <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -my-6 w-screen sm:-my-10">
         {children}
       </div>
     </SiteShell>

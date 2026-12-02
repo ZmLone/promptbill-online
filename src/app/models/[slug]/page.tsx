@@ -308,9 +308,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Sub-bar with breadcrumb & quick actions below SiteShell header */}
-        <div className="w-full border-b border-stone-200/80 bg-[#fffbf5]/90">
-          <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-4 py-2.5 sm:px-8 lg:px-12">
+        {/* Full-bleed sub-bar with breadcrumb & quick actions */}
+        <div className="w-full border-b border-stone-200/80 bg-[#fffbf5]/95">
+          <div className="flex w-full items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-2 text-xs font-medium text-stone-500"
@@ -346,18 +346,18 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* Full-width workspace layout with left section rail + expansive right content canvas */}
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 py-8 sm:px-8 lg:flex-row lg:items-start lg:gap-12 lg:px-12 lg:py-10">
-          {/* Left Sticky Section Rail */}
-          <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-56 xl:w-64">
-            <div className="space-y-5">
-              <div className="hidden rounded-2xl border border-stone-200/90 bg-white/90 p-4 shadow-xs lg:block">
+        {/* Full-bleed edge-to-edge layout: fixed left sidebar near left edge + wide main canvas */}
+        <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {/* Fixed Left Navigation Rail on Desktop (tight to left edge, stays fixed while scrolling) */}
+          <aside className="mb-6 w-full lg:fixed lg:top-24 lg:left-5 lg:z-20 lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:w-52 lg:overflow-y-auto xl:w-56">
+            <div className="space-y-4">
+              <div className="hidden rounded-2xl border border-stone-200/90 bg-white/95 p-3.5 shadow-xs lg:block">
                 <ProviderBrandBadge
                   provider={model.provider}
                   providerSlug={model.providerSlug}
                   size="sm"
                 />
-                <div className="mt-3 text-sm font-extrabold text-stone-900">{model.name}</div>
+                <div className="mt-2.5 text-sm font-extrabold text-stone-900">{model.name}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
                   <span>{model.rank ? `Rank #${model.rank}` : 'Catalog Model'}</span>
                   <span>·</span>
@@ -367,18 +367,18 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
               <ModelStickyNav items={navItems} />
 
-              <div className="hidden rounded-2xl border border-stone-200/80 bg-stone-50/90 p-4 text-xs text-stone-600 lg:block">
+              <div className="hidden rounded-2xl border border-stone-200/80 bg-stone-50/95 p-3.5 text-xs text-stone-600 lg:block">
                 <div className="font-bold text-stone-900">Quick Actions</div>
-                <div className="mt-2.5 flex flex-col gap-2">
+                <div className="mt-2 flex flex-col gap-1.5">
                   <Link
                     href={`/compare?models=${model.slug}`}
-                    className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-center font-semibold text-stone-800 transition-colors hover:bg-stone-100"
+                    className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-center font-semibold text-stone-800 transition-colors hover:bg-stone-100"
                   >
                     Open Side-by-Side Compare
                   </Link>
                   <Link
                     href={`/providers/${model.providerSlug}`}
-                    className="rounded-lg px-3 py-1.5 text-center font-medium text-amber-800 hover:underline"
+                    className="rounded-lg px-2 py-1 text-center font-medium text-amber-800 hover:underline"
                   >
                     More by {model.provider} →
                   </Link>
@@ -387,8 +387,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
             </div>
           </aside>
 
-          {/* Main Content Canvas */}
-          <div className="min-w-0 flex-1 space-y-12">
+          {/* Wide Right Content Canvas offset cleanly from the fixed left rail */}
+          <div className="min-w-0 w-full space-y-12 lg:pl-60 xl:pl-64">
             {/* 1. Overview Section */}
             <section id="overview" className="scroll-mt-24 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
@@ -429,7 +429,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     {model.name}
                   </h1>
 
-                  <p className="max-w-3xl text-base leading-relaxed text-stone-600">
+                  <p className="max-w-4xl text-base leading-relaxed text-stone-600">
                     {model.notes ||
                       model.bestFor ||
                       `${model.name} API pricing, benchmark evaluation, context capacity, and latency telemetry from ${model.provider}.`}
