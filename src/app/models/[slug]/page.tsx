@@ -32,6 +32,128 @@ function fmtNum(val: number | null, suffix = ''): string {
   return `${val}${suffix}`;
 }
 
+function sanitizePublicNote(rawNote?: string | null): string | null {
+  if (!rawNote) return null;
+  const trimmed = rawNote.trim();
+  if (!trimmed) return null;
+  const internalPatterns = [
+    /discovered via openrouter/i,
+    /review official api pricing/i,
+    /before publishing/i,
+    /added manually via promptbill admin/i,
+    /synced from openrouter/i,
+    /imported via/i,
+    /pending review/i,
+  ];
+  if (internalPatterns.some((rx) => rx.test(trimmed))) {
+    return null;
+  }
+  return trimmed;
+}
+
+type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
+
+function buildModelOverviewCopy(
+  model: CatalogModelItem,
+  opts: {
+    isNonGen: boolean;
+    primaryTps: number | null;
+    scorePerDollar: string;
+    blended3to1: string;
+  }
+): string {
+  const { isNonGen, primaryTps, scorePerDollar, blended3to1 } = opts;
+  const cleanNote = sanitizePublicNote(model.notes);
+
+  // Identify top benchmark domains for concrete capability insight
+  const domainScores = [
+    { name: 'agentic workflows', val: model.ag },
+    { name: 'code generation', val: model.co },
+    { name: 'multi-step reasoning', val: model.re },
+    { name: 'multimodal understanding', val: model.mm },
+    { name: 'knowledge recall', val: model.kn },
+    { name: 'multilingual tasks', val: model.ml },
+    { name: 'instruction following', val: model.if },
+    { name: 'mathematical reasoning', val: model.ma },
+  ]
+    .filter((d): d is { name: string; val: number } => typeof d.val === 'number' && Number.isFinite(d.val))
+    .sort((a, b) => b.val - a.val);
+
+  const topDomains = domainScores.slice(0, 2).map((d) => `${d.name} (${d.val})`);
+
+  const tierOrLicense = model.licenseLabel
+    ? `${model.licenseLabel.toLowerCase()} `
+    : model.tier
+    ? `${model.tier.toLowerCase()}-tier `
+    : '';
+
+  const rankPhrase =
+    model.rank !== null && model.score !== null
+      ? `ranking #${model.rank} overall with a ${model.score} composite benchmark score`
+      : model.score !== null
+      ? `achieving a ${model.score} composite benchmark score`
+      : model.rank !== null
+      ? `ranking #${model.rank} in the PromptBill directory`
+      : 'indexed with verified API telemetry in the PromptBill catalog';
+
+  let sentence1 = `${model.name} is a ${tierOrLicense}${
+    isNonGen ? 'single-pass AI model' : 'language model'
+  } by ${model.provider}, ${rankPhrase}.`;
+
+  if (cleanNote) {
+    sentence1 = cleanNote.endsWith('.') ? cleanNote : `${cleanNote}.`;
+  } else if (topDomains.length > 0 && model.bestFor) {
+    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} optimized for ${model.bestFor.toLowerCase()}, ${rankPhrase} and leading performance in ${topDomains.join(' and ')}.`;
+  } else if (topDomains.length > 0) {
+    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider}, ${rankPhrase} with standout results in ${topDomains.join(' and ')}.`;
+  } else if (model.bestFor) {
+    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} built for ${model.bestFor.toLowerCase()}, ${rankPhrase}.`;
+  }
+
+  // Sentence 2: Actionable API economics, context/output capacity, and throughput/endpoints
+  const pricingClause =
+    model.inputPer1M !== null && model.outputPer1M !== null
+      ? `API usage costs ${fmtMoney(model.inputPer1M)} per 1M input tokens and ${fmtMoney(
+          model.outputPer1M
+        )} per 1M output tokens${
+          blended3to1 !== 'N/A' ? ` (${blended3to1}/1M at a 3:1 blended ratio` : ''
+        }${
+          blended3to1 !== 'N/A' && scorePerDollar !== 'N/A'
+            ? `, ${scorePerDollar} Score/$ value)`
+            : blended3to1 !== 'N/A'
+            ? ')'
+            : ''
+        }${
+          model.cachedInputPer1M !== null
+            ? ` with ${fmtMoney(model.cachedInputPer1M)}/1M prompt caching`
+            : ''
+        }`
+      : 'API pricing details are tracked below';
+
+  const capacityParts: string[] = [];
+  if (model.contextWindow) {
+    capacityParts.push(`a ${model.contextWindow} context window`);
+  }
+  if (!isNonGen && model.maxOutputTokens) {
+    capacityParts.push(`up to ${model.maxOutputTokens} output tokens`);
+  }
+  if (isNonGen) {
+    capacityParts.push('single-pass non-generative execution');
+  } else if (primaryTps !== null) {
+    capacityParts.push(`~${primaryTps} tok/s throughput`);
+  }
+  if (model.hostingEndpoints.length > 1) {
+    capacityParts.push(`${model.hostingEndpoints.length} hosting endpoints`);
+  }
+
+  const sentence2 =
+    capacityParts.length > 0
+      ? `It supports ${capacityParts.join(', ')}, and ${pricingClause}.`
+      : `${pricingClause}.`;
+
+  return `${sentence1} ${sentence2}`;
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const model = getModelBySlug(slug);
@@ -163,6 +285,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ? fmtMoney((3 * model.inputPer1M + model.outputPer1M) / 4)
       : 'N/A';
 
+  const overviewDescription = buildModelOverviewCopy(model, {
+    isNonGen,
+    primaryTps,
+    scorePerDollar,
+    blended3to1,
+  });
+
   const capabilityItems = [
     { label: 'Agentic (AG)', value: model.ag },
     { label: 'Coding (CO)', value: model.co },
@@ -266,10 +395,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
       name: model.provider,
       url: `https://promptbill.online/providers/${model.providerSlug}`,
     },
-    description:
-      model.notes ||
-      model.bestFor ||
-      `${model.name} by ${model.provider} — API pricing, benchmark scores, and throughput analysis.`,
+    description: overviewDescription,
     ...(model.inputPer1M !== null && model.outputPer1M !== null
       ? {
           offers: {
@@ -377,7 +503,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Side Navigation matching image_5005ac.png — always visible during scroll */}
+        {/* Fixed Side Navigation */}
         <FixedSideRail>
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
@@ -416,7 +542,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </FixedSideRail>
 
-        {/* Wide, responsive right content area scrolling with the single browser scrollbar */}
+        {/* Wide, responsive right content area */}
         <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[264px]">
           <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:pr-8 lg:pl-6 lg:py-8">
             {/* 1. Overview Section */}
@@ -460,9 +586,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   </h1>
 
                   <p className="max-w-4xl text-base leading-relaxed text-stone-600">
-                    {model.notes ||
-                      model.bestFor ||
-                      `${model.name} API pricing, benchmark evaluation, context capacity, and latency telemetry from ${model.provider}.`}
+                    {overviewDescription}
                   </p>
                 </div>
 
