@@ -150,13 +150,21 @@ export function humanizeInlineTagsInText(text: string): string {
 }
 
 export function stripIngestionArtifacts(text: string): string {
-  if (!text) return text;
-  return text
-    .replace(/Discovered via OpenRouter(?:\s*\([^)]*\))?[^.;]*[.;]?/gi, "")
-    .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?/gi, "")
-    .replace(/Added manually via PromptBill Admin[^.;]*[.;]?/gi, "")
-    .replace(/Synced from OpenRouter[^.;]*[.;]?/gi, "")
-    .replace(/^[a-z0-9-]+-[a-z0-9-]+\)\s*[;,.]?\s*/i, "")
-    .replace(/^[^a-zA-Z0-9]+/, "")
+  if (!text) return "";
+  let out = text
+    .replace(/Discovered via OpenRouter\s*\([^)]*\)\s*[;,.]?\s*/gi, "")
+    .replace(/Discovered via OpenRouter[^.;]*[.;]?\s*/gi, "")
+    .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, "")
+    .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, "")
+    .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, "")
+    .replace(/^[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, "")
+    .replace(/^[)\];,.\s]+/, "")
+    .replace(/\.{2,}$/g, ".")
     .trim();
+
+  if (/^[a-z0-9]+(?:-[a-z0-9]+){1,}\)\s*[;,.]?/i.test(out)) {
+    out = out.replace(/^[a-z0-9]+(?:-[a-z0-9]+){1,}\)\s*[;,.]?\s*/i, "").trim();
+  }
+
+  return out.replace(/^[)\];,.\s]+/, "").trim();
 }
