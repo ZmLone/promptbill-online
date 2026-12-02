@@ -377,17 +377,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Left Side Navigation */}
+        {/* Fixed Left Side Navigation (single page scroll — no separate inner scrollbar) */}
         <FixedSideRail>
-          <div className="space-y-3">
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
+          <div className="space-y-2.5">
+            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3 shadow-2xs lg:block">
               <ProviderBrandBadge
                 provider={model.provider}
                 providerSlug={model.providerSlug}
                 size="sm"
               />
-              <div className="mt-2 text-sm font-extrabold text-stone-900">{model.name}</div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
+              <div className="mt-1.5 text-sm font-extrabold text-stone-900">{model.name}</div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
                 <span>{model.rank ? `Rank #${model.rank}` : 'Catalog Model'}</span>
                 <span>·</span>
                 <span className="font-semibold text-emerald-700">{model.evidence}</span>
@@ -396,7 +396,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ModelStickyNav items={navItems} />
 
-            <div className="hidden rounded-2xl border border-stone-200/80 bg-stone-50 p-3.5 text-xs text-stone-600 lg:block">
+            <div className="hidden rounded-2xl border border-stone-200/80 bg-stone-50 p-3 text-xs text-stone-600 lg:block">
               <div className="font-bold text-stone-900">Quick Actions</div>
               <div className="mt-2 flex flex-col gap-1.5">
                 <Link
@@ -416,11 +416,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </FixedSideRail>
 
-        {/* Scrollable Right Content Area (bounded cleanly between left-[248px] and right-0 with zero right-side clipping) */}
-        <main className="box-border min-w-0 bg-[#fffbf5] overflow-x-hidden lg:fixed lg:top-[64px] lg:bottom-0 lg:left-[248px] lg:right-0 lg:z-10 lg:overflow-y-auto">
-          <article className="mx-auto w-full max-w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* Right Content Area in normal document flow (uses the single main browser scrollbar, zero right clipping) */}
+        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[248px]">
+          <article className="w-full max-w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {/* 1. Overview Section */}
-            <section id="overview" className="scroll-mt-8 space-y-6">
+            <section id="overview" className="scroll-mt-24 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
                 <div className="min-w-0 space-y-3.5">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -527,12 +527,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
             </section>
 
             {/* 2. Interactive Visual Charts & Live Token Stream Simulation */}
-            <section id="benchmarks-charts" className="min-w-0 scroll-mt-8">
+            <section id="benchmarks-charts" className="min-w-0 scroll-mt-24">
               <ModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
             {/* 3. Interactive 30-Day API Cost Calculator */}
-            <section id="cost-calculator" className="min-w-0 scroll-mt-8">
+            <section id="cost-calculator" className="min-w-0 scroll-mt-24">
               <ModelCalculatorPanel
                 modelName={model.name}
                 inputPer1M={model.inputPer1M}
@@ -547,7 +547,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {model.hostingEndpoints.length > 0 && (
               <section
                 id="hosting-endpoints"
-                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -623,7 +623,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {capabilityItems.length > 0 && (
               <section
                 id="capability-breakdown"
-                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold text-stone-900">Domain Benchmark Breakdown</h2>
@@ -661,7 +661,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {/* 6. Technical Specifications & Limits */}
             <section
               id="specifications"
-              className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+              className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
             >
               <h2 className="text-lg font-bold text-stone-900">
                 Technical Specifications &amp; Rate Limits
@@ -722,7 +722,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {peers.length > 0 && (
               <section
                 id="peer-comparisons"
-                className="min-w-0 scroll-mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <h2 className="text-lg font-bold text-stone-900">
                   Compare {model.name} vs. Peer Models
