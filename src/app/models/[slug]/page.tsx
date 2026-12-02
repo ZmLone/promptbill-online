@@ -8,6 +8,7 @@ import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
+import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 
 type PageProps = {
@@ -147,6 +148,20 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { label: 'Instruction (IF)', value: model.if },
     { label: 'Math (MA)', value: model.ma },
   ].filter((c) => c.value !== null);
+
+  const speedSummary = isNonGen
+    ? 'Single-pass non-generative execution'
+    : primaryTps !== null
+    ? `~${primaryTps} tok/s throughput`
+    : 'Throughput telemetry N/A';
+
+  const geoSummaryText = `${model.name} (${model.provider}) is priced at ${fmtMoney(
+    model.inputPer1M
+  )} input and ${fmtMoney(model.outputPer1M)} output per 1M tokens, with a benchmark score of ${fmtNum(
+    model.score
+  )}${scorePerDollar !== 'N/A' ? ` (${scorePerDollar} Score/$)` : ''}, ${
+    model.contextWindow || 'standard'
+  } context window, and ${speedSummary}.`;
 
   const faqItems = [
     {
@@ -706,23 +721,14 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {/* 8. Model FAQ (SEO + GEO) */}
-            <section
-              id="faq"
-              className="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-            >
-              <h2 className="text-lg font-bold text-stone-900">
-                Frequently Asked Questions — {model.name}
-              </h2>
-              <div className="mt-5 divide-y divide-stone-100">
-                {faqItems.map((item) => (
-                  <div key={item.question} className="py-4 first:pt-0 last:pb-0">
-                    <h3 className="text-sm font-bold text-stone-900">{item.question}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{item.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            {/* 8. Model FAQ + GEO Summary + Copy Answer Controls */}
+            <ModelFaqSection
+              modelName={model.name}
+              modelSlug={model.slug}
+              provider={model.provider}
+              summaryText={geoSummaryText}
+              faqs={faqItems}
+            />
           </div>
         </div>
       </div>
