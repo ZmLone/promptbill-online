@@ -7,6 +7,7 @@ export interface PricePoint {
   inputPer1M: number;
   outputPer1M: number;
   source: 'archive' | 'openrouter-live' | 'catalog';
+  host?: string;
 }
 
 export interface StoredModelHistory {
@@ -87,10 +88,6 @@ const CANONICAL_PROVIDERS: Record<string, string> = {
   minimax: 'MiniMax',
 };
 
-/**
- * Normalizes provider strings so tilde prefixes (~anthropic, ~x ai) and
- * slug variants (mistralai, meta-llama, x-ai) always map to a single canonical name.
- */
 export function formatProviderName(rawProvider: string): string {
   const cleaned = rawProvider
     .replace(/^[~]+/, '')
@@ -226,7 +223,7 @@ function roundRate(val: number): number {
   return Math.round(val * 10000) / 10000;
 }
 
-function normalizeSlugKey(raw: string): string {
+export function normalizeSlugKey(raw: string): string {
   return raw
     .toLowerCase()
     .replace(/^[^/]+\//, '')
@@ -262,6 +259,7 @@ function extractCatalogModelPoints(m: CatalogModel): PricePoint[] {
         inputPer1M: roundRate(inVal),
         outputPer1M: roundRate(outVal),
         source: src,
+        ...(typeof obj.host === 'string' && obj.host ? { host: obj.host } : {}),
       });
     }
   }
@@ -271,7 +269,7 @@ function extractCatalogModelPoints(m: CatalogModel): PricePoint[] {
     verifiedDate &&
     typeof m.inputPer1M === 'number' &&
     Number.isFinite(m.inputPer1M) &&
-    m.inputPer1M > 0 &&
+    m.inputPer1M >= 0 &&
     typeof m.outputPer1M === 'number' &&
     Number.isFinite(m.outputPer1M) &&
     !pointMap.has(verifiedDate)
@@ -365,7 +363,7 @@ export async function fetchOpenRouterLiveModels(): Promise<
 
     results.push({
       id: item.id,
-      slug: rawModelSlug.toLowerCase().replace(/[^a-z0-9.-]+/g, '-'),
+      slug: normalizeSlugKey(rawModelSlug),
       name: cleanName,
       provider,
       createdDate,
@@ -398,6 +396,17 @@ export function mergeLiveWithStoredHistory(
   let changesDetected = 0;
   let newModelsAdded = 0;
 
+  for (const [k, prevRec] of Object.entries(storedMap)) {
+    if (prevRec && Array.isArray(prevRec.points) && prevRec.points.length > 0) {
+      updatedMap[k] = {
+        ...prevRec,
+        slug: normalizeSlugKey(prevRec.slug || prevRec.id),
+        provider: formatProviderName(prevRec.provider),
+        points: [...prevRec.points],
+      };
+    }
+  }
+
   for (const live of liveModels) {
     const normalizedProvider = formatProviderName(live.provider);
     const seed = findArchiveSeed(live.id, live.name, normalizedProvider);
@@ -422,6 +431,7 @@ export function mergeLiveWithStoredHistory(
         inputPer1M: live.inputPer1M,
         outputPer1M: live.outputPer1M,
         source: 'openrouter-live',
+        host: 'OpenRouter',
       });
     }
 
@@ -451,11 +461,12 @@ export function mergeLiveWithStoredHistory(
       inputPer1M: live.inputPer1M,
       outputPer1M: live.outputPer1M,
       source: 'openrouter-live',
+      host: 'OpenRouter',
     });
 
     updatedMap[live.id] = {
       id: live.id,
-      slug: live.slug,
+      slug: normalizeSlugKey(live.slug || live.id),
       name: live.name,
       provider: normalizedProvider,
       points: Array.from(pointByDate.values())
@@ -473,25 +484,34 @@ export function toModelHistoryRecords(
 ): ModelHistoryRecord[] {
   const mergedBySlug = new Map<string, StoredModelHistory>();
 
-  // 1. Load stored OpenRouter / Redis history entries first
   for (const item of Object.values(storedMap)) {
     if (!item || !Array.isArray(item.points) || item.points.length === 0) continue;
     const key = normalizeSlugKey(item.slug || item.id);
+    if (!key) continue;
+    const existing = mergedBySlug.get(key);
+    const pointByDate = new Map<string, PricePoint>();
+    if (existing) {
+      for (const pt of existing.points) pointByDate.set(pt.date, pt);
+    }
+    for (const pt of item.points) pointByDate.set(pt.date, pt);
+
     mergedBySlug.set(key, {
-      id: item.id,
-      slug: item.slug,
-      name: item.name,
-      provider: formatProviderName(item.provider),
-      points: [...item.points],
+      id: existing?.id || item.id,
+      slug: key,
+      name: existing?.name || item.name,
+      provider: formatProviderName(existing?.provider || item.provider),
+      points: Array.from(pointByDate.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-365),
     });
   }
 
-  // 2. Merge catalog & manual admin priceHistory snapshots so admin edits always appear
   for (const m of fallbackCatalog) {
     const catPoints = extractCatalogModelPoints(m);
     if (catPoints.length === 0) continue;
 
     const key = normalizeSlugKey(m.slug || m.id);
+    if (!key) continue;
     const existing = mergedBySlug.get(key);
 
     if (existing) {
@@ -500,11 +520,11 @@ export function toModelHistoryRecords(
         pointByDate.set(pt.date, pt);
       }
       for (const cpt of catPoints) {
-        // Admin/catalog snapshots take precedence for that date so manual updates reflect immediately
         pointByDate.set(cpt.date, cpt);
       }
       mergedBySlug.set(key, {
         ...existing,
+        slug: key,
         name: m.name || existing.name,
         provider: formatProviderName(m.provider || existing.provider),
         points: Array.from(pointByDate.values())
@@ -514,7 +534,7 @@ export function toModelHistoryRecords(
     } else {
       mergedBySlug.set(key, {
         id: m.id,
-        slug: m.slug,
+        slug: key,
         name: m.name,
         provider: formatProviderName(m.provider || 'Other'),
         points: catPoints,

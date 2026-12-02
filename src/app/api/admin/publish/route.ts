@@ -1,4 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  REDIS_HISTORY_KEY,
+  REDIS_META_KEY,
+  formatProviderName,
+  normalizeSlugKey,
+  type PricePoint,
+  type StoredModelHistory,
+} from '../../../../lib/openrouterHistory';
 
 const GITHUB_OWNER = 'ZmLone';
 const GITHUB_REPO = 'promptbill-online';
@@ -15,6 +23,161 @@ interface ExistingNewsArticle {
   slug?: string;
   publishedAt?: string;
   [key: string]: unknown;
+}
+
+function getRedisWriteConfig() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return { url, token };
+}
+
+function getRedisReadConfig() {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.KV_REST_API_READ_ONLY_TOKEN;
+  return { url, token };
+}
+
+async function redisGet<T>(key: string): Promise<T | null> {
+  const { url, token } = getRedisReadConfig();
+  if (!url || !token) return null;
+
+  try {
+    const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { result?: string | null };
+    if (!data.result) return null;
+    return JSON.parse(data.result) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function redisSet(key: string, value: unknown): Promise<boolean> {
+  const { url, token } = getRedisWriteConfig();
+  if (!url || !token) return false;
+
+  try {
+    const res = await fetch(`${url}/set/${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(JSON.stringify(value)),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function syncPublishedModelsToRedisHistory(models: unknown[]): Promise<boolean> {
+  const { url, token } = getRedisWriteConfig();
+  if (!url || !token) return false;
+
+  const existingMap = (await redisGet<Record<string, StoredModelHistory>>(REDIS_HISTORY_KEY)) ?? {};
+  const nextMap: Record<string, StoredModelHistory> = { ...existingMap };
+  const byNormSlug = new Map<string, string>();
+  for (const [key, rec] of Object.entries(nextMap)) {
+    if (rec) {
+      byNormSlug.set(normalizeSlugKey(rec.slug || rec.id || key), key);
+    }
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  let syncedCount = 0;
+
+  for (const raw of models) {
+    if (!raw || typeof raw !== 'object') continue;
+    const m = raw as Record<string, unknown>;
+    const slug = normalizeSlugKey(String(m.slug || m.id || ''));
+    if (!slug) continue;
+
+    const rawHistory = Array.isArray(m.priceHistory) ? m.priceHistory : [];
+    const pointsFromCatalog: PricePoint[] = [];
+
+    for (const h of rawHistory) {
+      if (!h || typeof h !== 'object') continue;
+      const entry = h as Record<string, unknown>;
+      const date =
+        typeof entry.date === 'string'
+          ? entry.date.slice(0, 10)
+          : typeof entry.timestamp === 'string'
+          ? entry.timestamp.slice(0, 10)
+          : '';
+      const inVal = Number(entry.inputPer1M);
+      const outVal = Number(entry.outputPer1M);
+      if (!date || !Number.isFinite(inVal) || !Number.isFinite(outVal)) continue;
+
+      const src =
+        entry.source === 'archive' ||
+        entry.source === 'openrouter-live' ||
+        entry.source === 'catalog'
+          ? entry.source
+          : 'catalog';
+
+      pointsFromCatalog.push({
+        date,
+        inputPer1M: Math.round(inVal * 10000) / 10000,
+        outputPer1M: Math.round(outVal * 10000) / 10000,
+        source: src,
+        ...(typeof entry.host === 'string' && entry.host ? { host: entry.host } : {}),
+      });
+    }
+
+    const currIn = typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) ? m.inputPer1M : null;
+    const currOut = typeof m.outputPer1M === 'number' && Number.isFinite(m.outputPer1M) ? m.outputPer1M : null;
+
+    if (pointsFromCatalog.length === 0 && currIn !== null && currOut !== null) {
+      pointsFromCatalog.push({
+        date: todayIso,
+        inputPer1M: Math.round(currIn * 10000) / 10000,
+        outputPer1M: Math.round(currOut * 10000) / 10000,
+        source: 'catalog',
+      });
+    }
+
+    if (pointsFromCatalog.length === 0) continue;
+
+    const targetKey = byNormSlug.get(slug) || String(m.id || slug);
+    const prevRec = nextMap[targetKey];
+    const pointByDate = new Map<string, PricePoint>();
+    if (prevRec && Array.isArray(prevRec.points)) {
+      for (const pt of prevRec.points) pointByDate.set(pt.date, pt);
+    }
+    for (const pt of pointsFromCatalog) {
+      pointByDate.set(pt.date, pt);
+    }
+
+    nextMap[targetKey] = {
+      id: prevRec?.id || String(m.id || slug),
+      slug,
+      name: String(m.name || prevRec?.name || slug),
+      provider: formatProviderName(String(m.provider || prevRec?.provider || 'Other')),
+      points: Array.from(pointByDate.values())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-365),
+    };
+    byNormSlug.set(slug, targetKey);
+    syncedCount += 1;
+  }
+
+  const ok = await redisSet(REDIS_HISTORY_KEY, nextMap);
+  if (ok) {
+    await redisSet(REDIS_META_KEY, {
+      lastSyncedAt: new Date().toISOString(),
+      trackedModels: Object.keys(nextMap).length,
+      adminSyncedModels: syncedCount,
+      persistedToRedis: true,
+    });
+  }
+  return ok;
 }
 
 async function getFileSha(token: string, filePath: string): Promise<string | null> {
@@ -136,10 +299,11 @@ export async function POST(req: NextRequest) {
   }
 
   const updatedFiles: string[] = [];
+  let redisHistorySynced = false;
 
   try {
     if (typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()) {
-      JSON.parse(payload.modelsJsonContent);
+      const parsedModels = JSON.parse(payload.modelsJsonContent);
       await putFileToGitHub(
         githubToken,
         'src/data/models.json',
@@ -147,6 +311,10 @@ export async function POST(req: NextRequest) {
         'chore(admin): publish approved catalog models.json'
       );
       updatedFiles.push('src/data/models.json');
+
+      if (Array.isArray(parsedModels)) {
+        redisHistorySynced = await syncPublishedModelsToRedisHistory(parsedModels);
+      }
     }
 
     if (typeof payload.pendingJsonContent === 'string' && payload.pendingJsonContent.trim()) {
@@ -219,7 +387,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       updatedFiles,
-      message: `Committed ${updatedFiles.join(', ')} to ZmLone/promptbill-online (main). Vercel will rebuild automatically.`,
+      redisHistorySynced,
+      message: `Committed ${updatedFiles.join(', ')} to ZmLone/promptbill-online (main)${
+        redisHistorySynced ? ' and synced Redis price history' : ''
+      }. Vercel will rebuild automatically.`,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'GitHub publish error';

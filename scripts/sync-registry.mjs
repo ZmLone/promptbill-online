@@ -18,6 +18,8 @@ const MAJOR_PREFIXES = [
   'mistralai/',
   'cohere/',
   'moonshotai/',
+  'minimax/',
+  'z-ai/',
 ];
 
 const IGNORED_VARIANT_SUFFIXES = [
@@ -48,7 +50,7 @@ function inferProviderDisplay(remoteId) {
   const map = {
     anthropic: 'Anthropic',
     openai: 'OpenAI',
-    google: 'Google Gemini',
+    google: 'Google',
     deepseek: 'DeepSeek',
     qwen: 'Qwen',
     'x-ai': 'xAI',
@@ -56,13 +58,15 @@ function inferProviderDisplay(remoteId) {
     mistralai: 'Mistral',
     cohere: 'Cohere',
     moonshotai: 'Moonshot AI',
+    minimax: 'MiniMax',
+    'z-ai': 'Z.ai',
   };
   return map[prefix] || (prefix || null);
 }
 
 function cleanDisplayName(rawName) {
   return String(rawName || '')
-    .replace(/^[A-Za-z0-9\s.-]+:\s*/, '')
+    .replace(/^[~]*[A-Za-z0-9\s.-]+:\s*/, '')
     .trim();
 }
 
@@ -98,6 +102,9 @@ function readExistingQueue() {
       return { updatedAt: null, items: [] };
     }
     const parsed = JSON.parse(fs.readFileSync(PENDING_QUEUE_PATH, 'utf8'));
+    if (Array.isArray(parsed)) {
+      return { updatedAt: null, items: parsed };
+    }
     if (parsed && Array.isArray(parsed.items)) {
       return parsed;
     }
@@ -243,8 +250,8 @@ async function run() {
         const priceChanged =
           prevIn === null ||
           prevOut === null ||
-          Math.abs(remoteIn - prevIn) > 0.01 ||
-          Math.abs(remoteOut - prevOut) > 0.01;
+          Math.abs(remoteIn - prevIn) > 0.0001 ||
+          Math.abs(remoteOut - prevOut) > 0.0001;
 
         if (priceChanged) {
           const queueId = `price:${model.slug || model.id}`;
@@ -419,7 +426,19 @@ async function run() {
         conditions: null,
         notes: bmSpeed !== null ? 'Imported from benchmark feed; review before publishing.' : 'No speed measurement recorded.',
       },
-      priceHistory: [],
+      priceHistory:
+        routerIn !== null && routerOut !== null
+          ? [
+              {
+                date: checkedAtIso.slice(0, 10),
+                timestamp: checkedAtIso,
+                inputPer1M: routerIn,
+                outputPer1M: routerOut,
+                source: 'openrouter-live',
+                host: 'OpenRouter',
+              },
+            ]
+          : [],
       hostingEndpoints:
         routerIn !== null && routerOut !== null
           ? [
@@ -458,7 +477,7 @@ async function run() {
       draftModel,
     });
     summary.stagedNewModels.push(`${cleanName} (${rm.id})`);
-    if (summary.stagedNewModels.length >= 20) break;
+    if (summary.stagedNewModels.length >= 25) break;
   }
 
   for (const oldItem of existingQueue.items) {

@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { formatProviderName, normalizeSlugKey } from './openrouterHistory';
 
 export type PriceMetricKey = 'input' | 'output';
 
@@ -7,6 +8,7 @@ export interface HistoricalPricePoint {
   inputPer1M: number;
   outputPer1M: number;
   source: 'archive' | 'catalog' | 'live-snapshot';
+  host?: string;
 }
 
 export interface ModelHistoryRecord {
@@ -186,7 +188,7 @@ function readModelPriceHistory(m: CatalogModel): HistoricalPricePoint[] {
   const out: HistoricalPricePoint[] = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
-    const obj = item as Record<string, unknown>;
+    const obj = entryAsRecord(item);
     const date =
       typeof obj.date === 'string'
         ? obj.date.slice(0, 10)
@@ -200,10 +202,20 @@ function readModelPriceHistory(m: CatalogModel): HistoricalPricePoint[] {
       date,
       inputPer1M,
       outputPer1M,
-      source: obj.source === 'archive' ? 'archive' : obj.source === 'openrouter-live' ? 'live-snapshot' : 'catalog',
+      source:
+        obj.source === 'archive'
+          ? 'archive'
+          : obj.source === 'openrouter-live'
+          ? 'live-snapshot'
+          : 'catalog',
+      ...(typeof obj.host === 'string' && obj.host ? { host: obj.host } : {}),
     });
   }
   return out;
+}
+
+function entryAsRecord(val: unknown): Record<string, unknown> {
+  return val as Record<string, unknown>;
 }
 
 export function buildAllProviderHistory(
@@ -214,7 +226,7 @@ export function buildAllProviderHistory(
     models
       .map((m) => m.pricingProvenance?.lastVerified?.slice(0, 10) ?? '')
       .filter(Boolean)
-      .sort((a, b) => b.localeCompare(a))[0] ?? '2026-11-28';
+      .sort((a, b) => b.localeCompare(a))[0] ?? '2026-12-01';
 
   const records: ModelHistoryRecord[] = [];
   const usedSlugs = new Set<string>();
@@ -229,17 +241,22 @@ export function buildAllProviderHistory(
         ? m.outputPer1M
         : null;
 
-    if (currIn === null && currOut === null) return;
+    const recordedPts = readModelPriceHistory(m);
+    const normSlug = normalizeSlugKey(m.slug || m.id);
+    const storedPoints = extraSnapshots[m.slug] ?? extraSnapshots[normSlug] ?? [];
 
-    const validIn = currIn ?? 0;
-    const validOut = currOut ?? 0;
+    if (currIn === null && currOut === null && recordedPts.length === 0 && storedPoints.length === 0) {
+      return;
+    }
+
+    const canonicalProvider = formatProviderName(m.provider || 'Other');
     const verifiedDate = m.pricingProvenance?.lastVerified
       ? m.pricingProvenance.lastVerified.slice(0, 10)
       : latestCatalogDate;
 
     const archiveMatch = ARCHIVED_SERIES.find(
       (seed) =>
-        seed.provider.toLowerCase() === (m.provider ?? '').toLowerCase() &&
+        seed.provider.toLowerCase() === canonicalProvider.toLowerCase() &&
         seed.matchPattern.test(`${m.slug} ${m.name}`)
     );
 
@@ -258,25 +275,27 @@ export function buildAllProviderHistory(
       }
     }
 
-    for (const mp of readModelPriceHistory(m)) {
-      pointMap.set(mp.date, mp);
-    }
-
-    const storedPoints = extraSnapshots[m.slug] ?? [];
     for (const sp of storedPoints) {
       pointMap.set(sp.date, sp);
     }
 
-    pointMap.set(verifiedDate, {
-      date: verifiedDate,
-      inputPer1M: validIn,
-      outputPer1M: validOut,
-      source: 'catalog',
-    });
+    for (const mp of recordedPts) {
+      pointMap.set(mp.date, mp);
+    }
+
+    if (currIn !== null && currOut !== null && !pointMap.has(verifiedDate)) {
+      pointMap.set(verifiedDate, {
+        date: verifiedDate,
+        inputPer1M: currIn,
+        outputPer1M: currOut,
+        source: 'catalog',
+      });
+    }
 
     const points = Array.from(pointMap.values()).sort((a, b) =>
       a.date.localeCompare(b.date)
     );
+    if (points.length === 0) return;
 
     const first = points[0];
     const last = points[points.length - 1];
@@ -286,11 +305,12 @@ export function buildAllProviderHistory(
         : 0;
 
     usedSlugs.add(m.slug);
+    usedSlugs.add(normSlug);
     records.push({
       id: m.id,
       slug: m.slug,
       name: m.name,
-      provider: m.provider || 'Other',
+      provider: canonicalProvider,
       color: PALETTE[idx % PALETTE.length],
       points,
       startPrice: first.inputPer1M,

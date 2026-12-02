@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { formatProviderName } from './openrouterHistory';
 
 export type PriceEventType = 'price-cut' | 'launch-snapshot' | 'verification-audit';
 
@@ -86,6 +87,13 @@ function computePctDelta(prev: number | null, curr: number | null): number | nul
   return ((curr - prev) / prev) * 100;
 }
 
+function fmtUsd(val: number): string {
+  const abs = Math.abs(val);
+  if (abs === 0) return '$0.00';
+  if (abs < 0.01) return `$${val.toFixed(4)}`;
+  return `$${val.toFixed(2)}`;
+}
+
 export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEvent[] {
   const bySlug = new Map<string, CatalogModel>();
   for (const m of models) {
@@ -95,7 +103,6 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
   const events: PriceHistoryEvent[] = [];
   const seededSlugs = new Set<string>();
 
-  // 1. Emit chronological events from recorded model.priceHistory snapshots first
   for (const m of models) {
     const rawHistory = (m as unknown as { priceHistory?: unknown }).priceHistory;
     if (!Array.isArray(rawHistory) || rawHistory.length === 0) continue;
@@ -112,20 +119,23 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
         inputPer1M: Number(p.inputPer1M),
         outputPer1M: Number(p.outputPer1M),
         source: typeof p.source === 'string' ? p.source : 'catalog',
+        host: typeof p.host === 'string' && p.host ? p.host : undefined,
+        note: typeof p.note === 'string' && p.note ? p.note : undefined,
       }))
       .filter((p) => p.date && Number.isFinite(p.inputPer1M) && Number.isFinite(p.outputPer1M))
       .sort((a, b) => a.date.localeCompare(b.date));
 
     if (validPts.length === 0) continue;
     seededSlugs.add(m.slug);
+    const providerDisplay = formatProviderName(m.provider);
 
     for (let i = 0; i < validPts.length; i++) {
       const curr = validPts[i];
       const prev = i > 0 ? validPts[i - 1] : null;
       const inDelta = prev ? computePctDelta(prev.inputPer1M, curr.inputPer1M) : null;
       const outDelta = prev ? computePctDelta(prev.outputPer1M, curr.outputPer1M) : null;
-      const prevBlended = prev ? prev.inputPer1M * 0.8 + prev.outputPer1M * 0.2 : null;
-      const currBlended = curr.inputPer1M * 0.8 + curr.outputPer1M * 0.2;
+      const prevBlended = prev ? prev.inputPer1M * 0.75 + prev.outputPer1M * 0.25 : null;
+      const currBlended = curr.inputPer1M * 0.75 + curr.outputPer1M * 0.25;
       const blendedDelta = prevBlended !== null ? computePctDelta(prevBlended, currBlended) : null;
 
       const isRateRevision =
@@ -133,12 +143,14 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
         (Math.abs(curr.inputPer1M - prev.inputPer1M) > 0.0001 ||
           Math.abs(curr.outputPer1M - prev.outputPer1M) > 0.0001);
 
+      const endpointLabel = curr.host ? ` via ${curr.host}` : '';
+
       events.push({
         id: `${m.slug}-${curr.date}-${i}`,
         date: curr.date,
         modelSlug: m.slug,
         modelName: m.name,
-        provider: m.provider,
+        provider: providerDisplay,
         eventType: isRateRevision ? 'price-cut' : 'launch-snapshot',
         previousInputPer1M: prev ? prev.inputPer1M : null,
         currentInputPer1M: curr.inputPer1M,
@@ -149,9 +161,15 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
         blendedDeltaPct: blendedDelta,
         provenance: m.pricingProvenance?.status ?? 'Verified',
         sourceUrl: m.pricingProvenance?.sourceUrl ?? null,
-        note: isRateRevision
-          ? `Rate updated from $${prev!.inputPer1M}/$${prev!.outputPer1M} to $${curr.inputPer1M}/$${curr.outputPer1M} per 1M (${curr.source}).`
-          : `Recorded baseline rate snapshot at $${curr.inputPer1M} / $${curr.outputPer1M} per 1M tokens.`,
+        note:
+          curr.note ||
+          (isRateRevision
+            ? `Rate updated${endpointLabel} from ${fmtUsd(prev!.inputPer1M)}/${fmtUsd(
+                prev!.outputPer1M
+              )} to ${fmtUsd(curr.inputPer1M)}/${fmtUsd(curr.outputPer1M)} per 1M (${curr.source}).`
+            : `Recorded baseline rate snapshot${endpointLabel} at ${fmtUsd(curr.inputPer1M)} / ${fmtUsd(
+                curr.outputPer1M
+              )} per 1M tokens.`),
       });
     }
   }
@@ -170,10 +188,10 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
 
     const prevBlended =
       seed.previousInputPer1M !== null && seed.previousOutputPer1M !== null
-        ? seed.previousInputPer1M * 0.8 + seed.previousOutputPer1M * 0.2
+        ? seed.previousInputPer1M * 0.75 + seed.previousOutputPer1M * 0.25
         : null;
     const currBlended =
-      currIn !== null && currOut !== null ? currIn * 0.8 + currOut * 0.2 : null;
+      currIn !== null && currOut !== null ? currIn * 0.75 + currOut * 0.25 : null;
     const blendedDelta = computePctDelta(prevBlended, currBlended);
 
     events.push({
@@ -181,7 +199,7 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
       date: seed.date,
       modelSlug: m.slug,
       modelName: m.name,
-      provider: m.provider,
+      provider: formatProviderName(m.provider),
       eventType: seed.eventType,
       previousInputPer1M: seed.previousInputPer1M,
       currentInputPer1M: currIn,
@@ -210,7 +228,7 @@ export function buildPriceHistoryEvents(models: CatalogModel[]): PriceHistoryEve
       date: dateStr,
       modelSlug: m.slug,
       modelName: m.name,
-      provider: m.provider,
+      provider: formatProviderName(m.provider),
       eventType: 'verification-audit',
       previousInputPer1M: null,
       currentInputPer1M: currIn,
