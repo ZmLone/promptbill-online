@@ -65,7 +65,6 @@ function buildModelOverviewCopy(
   const { isNonGen, primaryTps, scorePerDollar, blended3to1 } = opts;
   const cleanNote = sanitizePublicNote(model.notes);
 
-  // Identify top benchmark domains for concrete capability insight
   const domainScores = [
     { name: 'agentic workflows', val: model.ag },
     { name: 'code generation', val: model.co },
@@ -110,7 +109,6 @@ function buildModelOverviewCopy(
     sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} built for ${model.bestFor.toLowerCase()}, ${rankPhrase}.`;
   }
 
-  // Sentence 2: Actionable API economics, context/output capacity, and throughput/endpoints
   const pricingClause =
     model.inputPer1M !== null && model.outputPer1M !== null
       ? `API usage costs ${fmtMoney(model.inputPer1M)} per 1M input tokens and ${fmtMoney(
@@ -239,12 +237,28 @@ export default async function ModelDetailPage({ params }: PageProps) {
     .slice(0, 8);
 
   const toChartPoint = (m: typeof model) => {
-    const ep = m.hostingEndpoints?.[0];
+    const firstValidTpsEp = m.hostingEndpoints?.find(
+      (e) => typeof e.tokPerSec === 'number' && Number.isFinite(e.tokPerSec) && e.tokPerSec > 0
+    );
+    const firstValidLatencyEp = m.hostingEndpoints?.find(
+      (e) => typeof e.latencyMs === 'number' && Number.isFinite(e.latencyMs) && e.latencyMs > 0
+    );
     const mNonGen = Boolean(m.isNonGenerative);
-    const rawTps = mNonGen ? null : (m.tokPerSec ?? ep?.tokPerSec ?? null);
+    const rawTps = mNonGen ? null : (m.tokPerSec ?? firstValidTpsEp?.tokPerSec ?? null);
     const validTps =
       typeof rawTps === 'number' && Number.isFinite(rawTps) && rawTps > 0 ? rawTps : null;
-    const rawLatency = ep?.latencyMs ?? null;
+
+    const record = m as Record<string, unknown>;
+    const topLevelTtft =
+      typeof record.ttftMs === 'number' && Number.isFinite(record.ttftMs) && record.ttftMs > 0
+        ? record.ttftMs
+        : typeof record.latencyMs === 'number' &&
+          Number.isFinite(record.latencyMs) &&
+          record.latencyMs > 0
+        ? record.latencyMs
+        : null;
+
+    const rawLatency = topLevelTtft ?? firstValidLatencyEp?.latencyMs ?? null;
     const validLatency =
       typeof rawLatency === 'number' && Number.isFinite(rawLatency) && rawLatency > 0
         ? rawLatency
