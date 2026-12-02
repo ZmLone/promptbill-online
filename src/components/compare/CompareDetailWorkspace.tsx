@@ -9,7 +9,6 @@ import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
 import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
-import { ProviderBrandBadge } from "@/components/models/ProviderBrandBadge";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
 import {
   Play,
@@ -30,6 +29,154 @@ interface CompareDetailWorkspaceProps {
   modelA: CatalogModel;
   modelB: CatalogModel;
   allModels: CatalogModel[];
+}
+
+function ProviderMark({
+  provider,
+  providerSlug,
+  size = "md",
+}: {
+  provider: string;
+  providerSlug?: string;
+  size?: "sm" | "md";
+}) {
+  const key = `${providerSlug || ""} ${provider || ""}`.toLowerCase();
+  const boxCls = size === "sm" ? "h-5 w-5 rounded-md" : "h-6 w-6 rounded-lg";
+  const textCls = size === "sm" ? "text-[10px]" : "text-[11px]";
+
+  if (key.includes("openai")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-stone-950 text-white`}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2">
+            <circle cx="12" cy="12" r="7.5" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("anthropic") || key.includes("claude")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-[#d97757] text-white`}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+            <path d="M12 3l2.2 6.4L20.5 11l-6.3 1.6L12 19l-2.2-6.4L3.5 11l6.3-1.6L12 3z" />
+          </svg>
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("google") || key.includes("gemini")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-blue-600 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          G
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("deepseek")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-indigo-700 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          D
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("mistral")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-orange-600 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          M
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("qwen") || key.includes("alibaba")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-violet-700 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          Q
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("meta") || key.includes("llama")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-sky-700 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          ∞
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  if (key.includes("xai") || key.includes("grok")) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-zinc-900 text-white font-mono font-extrabold text-[11px]`}
+          aria-hidden="true"
+        >
+          X
+        </span>
+        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+      </span>
+    );
+  }
+
+  const monogram = (provider || "AI")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 2)
+    .toUpperCase() || "AI";
+
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-emerald-900 text-emerald-100 font-mono font-extrabold text-[10px]`}
+        aria-hidden="true"
+      >
+        {monogram}
+      </span>
+      <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
+    </span>
+  );
 }
 
 type TaskScenarioId = "coding" | "rag" | "reasoning" | "extraction";
@@ -210,7 +357,7 @@ const WORKLOAD_PRESETS: readonly {
 ];
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview & Answer" },
+  { id: "overview", label: "Overview" },
   { id: "winners", label: "Category Winners" },
   { id: "analysis", label: "Detailed Analysis" },
   { id: "live-arena", label: "Simulators & Race" },
@@ -499,55 +646,60 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           } max output) for ${modelB.name}.`
         : "Context window specifications are listed in the technical table below.";
 
-    let directAnswerHeadline = "";
-    let directAnswerBody = "";
+    // Elaborate, helpful, SEO & GEO-ready answer without a label header
+    let elaborateLead = "";
+    let elaborateDetail = "";
 
     if (qualityWinner && costWinner && qualityWinner.slug === costWinner.slug) {
       const other = qualityWinner.slug === modelA.slug ? modelB : modelA;
-      directAnswerHeadline = `${qualityWinner.name} leads both benchmark accuracy and blended token cost.`;
-      directAnswerBody = `Comparing ${modelA.name} (${provA.name}) and ${modelB.name} (${
-        provB.name
-      }), ${qualityWinner.name} posts a higher composite score (${fmtScore(
+      elaborateLead = `${qualityWinner.name} is the stronger overall choice over ${other.name} for most production workloads, combining higher benchmark accuracy (${fmtScore(
         qualityWinner.score
-      )} vs ${fmtScore(other.score)}) alongside a lower 3:1 blended token rate (${
+      )} vs ${fmtScore(other.score)}) with lower 3:1 blended token pricing (${
         winBlend !== null ? formatCurrency(winBlend) : "N/A"
-      }/1M vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M). Choose ${
-        other.name
-      } only when you need its specific context window (${other.contextWindow ?? "N/A"}) or workflow fit.`;
+      }/1M vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M).`;
+      elaborateDetail = `Because ${qualityWinner.name} outperforms ${other.name} on quality while costing less per blended million tokens, you get better output reliability without paying a price premium. Consider ${other.name} (${
+        other.contextWindow ?? "N/A"
+      } context, ${fmtSpeed(
+        other.slug === modelA.slug ? rawSpeedA : rawSpeedB,
+        other.slug === modelA.slug ? modelA.isNonGenerative : modelB.isNonGenerative
+      )}) primarily when you need its specific context window, latency profile, or existing provider integration.`;
     } else if (qualityWinner && costWinner) {
-      directAnswerHeadline = `${qualityWinner.name} leads accuracy (${fmtScore(
+      elaborateLead = `Pick ${qualityWinner.name} when accuracy, complex reasoning, or coding reliability matters most (${fmtScore(
         qualityWinner.score
-      )}), while ${costWinner.name} is cheaper on tokens${
-        pctCheaper ? ` by ${pctCheaper}%` : ""
-      }.`;
-      directAnswerBody = `For ${modelA.name} (${provA.name}) vs ${modelB.name} (${
-        provB.name
-      }), ${qualityWinner.name} delivers stronger overall benchmark performance (${fmtScore(
-        qualityWinner.score
-      )} vs ${fmtScore(qualityRunnerUp?.score)}), while ${costWinner.name} lowers 3:1 blended pricing to ${
+      )} score), and pick ${costWinner.name} when controlling API cost at scale is your priority (${
         winBlend !== null ? formatCurrency(winBlend) : "N/A"
-      }/1M versus ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M. Use ${
+      }/1M 3:1 blended vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M${
+        pctCheaper ? `, saving ${pctCheaper}% on token rates` : ""
+      }).`;
+      elaborateDetail = `In real-world deployments comparing ${modelA.name} (${provA.name}) and ${
+        modelB.name
+      } (${provB.name}), teams often pair both: send high-stakes planning, debugging, and agentic tool calls to ${
         qualityWinner.name
-      } for demanding reasoning and agentic tasks, and ${costWinner.name} for high-volume traffic.`;
+      }, while routing high-frequency lookups, summarization, and cost-sensitive traffic to ${
+        costWinner.name
+      }. Throughput stands at ${fmtSpeed(rawSpeedA, modelA.isNonGenerative)} for ${
+        modelA.name
+      } and ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} for ${modelB.name}, with context windows of ${
+        modelA.contextWindow ?? "N/A"
+      } and ${modelB.contextWindow ?? "N/A"}.`;
     } else {
-      directAnswerHeadline = `${modelA.name} vs ${modelB.name}: API pricing, speed, and benchmark comparison.`;
-      directAnswerBody = `${modelA.name} (${provA.name}) lists ${
+      elaborateLead = `${modelA.name} (${provA.name}) and ${modelB.name} (${provB.name}) offer distinct cost, speed, and capability profiles across API workloads.`;
+      elaborateDetail = `${modelA.name} prices at ${
         typeof inA === "number" ? formatCurrency(inA) : "N/A"
-      } input and ${
-        typeof outA === "number" ? formatCurrency(outA) : "N/A"
-      } output per 1M tokens (${fmtSpeed(
+      } input and ${typeof outA === "number" ? formatCurrency(outA) : "N/A"} output per 1M tokens (${fmtSpeed(
         rawSpeedA,
         modelA.isNonGenerative
-      )}), while ${modelB.name} (${provB.name}) lists ${
+      )}), while ${modelB.name} prices at ${
         typeof inB === "number" ? formatCurrency(inB) : "N/A"
-      } input and ${
-        typeof outB === "number" ? formatCurrency(outB) : "N/A"
-      } output per 1M tokens (${fmtSpeed(rawSpeedB, modelB.isNonGenerative)}).`;
+      } input and ${typeof outB === "number" ? formatCurrency(outB) : "N/A"} output per 1M tokens (${fmtSpeed(
+        rawSpeedB,
+        modelB.isNonGenerative
+      )}).`;
     }
 
     return {
-      directAnswerHeadline,
-      directAnswerBody,
+      elaborateLead,
+      elaborateDetail,
       qualityWinner,
       qualityProof,
       costWinner,
@@ -911,13 +1063,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2.5">
               <div className="flex items-center justify-between gap-1">
-                <ProviderBrandBadge provider={provA.name} providerSlug={provA.slug} size="sm" />
-                <span className="font-mono text-[10px] font-bold text-stone-400">VS</span>
-                {sameProvider ? (
-                  <span className="text-[11px] font-bold text-stone-700">{provB.name}</span>
-                ) : (
-                  <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="sm" />
-                )}
+                <ProviderMark provider={provA.name} providerSlug={provA.slug} size="sm" />
+                {!sameProvider ? (
+                  <>
+                    <span className="font-mono text-[10px] font-bold text-stone-400">/</span>
+                    <ProviderMark provider={provB.name} providerSlug={provB.slug} size="sm" />
+                  </>
+                ) : null}
               </div>
               <div className="text-xs font-extrabold text-stone-900 leading-snug">
                 {modelA.name} vs {modelB.name}
@@ -955,7 +1107,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         {/* Main Content Column */}
         <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
           <div className="mx-auto max-w-5xl space-y-8">
-            {/* 1. OVERVIEW & DIRECT ANSWER */}
+            {/* 1. OVERVIEW & ELABORATE ANSWER */}
             <section
               id="overview"
               data-geo-facts="true"
@@ -963,11 +1115,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <ProviderBrandBadge provider={provA.name} providerSlug={provA.slug} size="md" />
+                  <ProviderMark provider={provA.name} providerSlug={provA.slug} size="md" />
                   {!sameProvider ? (
                     <>
                       <span className="font-mono text-xs font-bold text-stone-400">/</span>
-                      <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="md" />
+                      <ProviderMark provider={provB.name} providerSlug={provB.slug} size="md" />
                     </>
                   ) : null}
                   <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
@@ -982,16 +1134,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   {modelA.name} vs {modelB.name}
                 </h1>
 
-                {/* Clean Editorial Direct Answer Card */}
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-4 sm:p-5 space-y-2 border-l-4 border-l-emerald-700">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900">
-                    Direct Recommendation
-                  </div>
-                  <h2 className="text-base sm:text-lg font-bold text-stone-950 leading-snug">
-                    {analysis.directAnswerHeadline}
-                  </h2>
+                {/* Unlabeled, clean, elaborate answer block for users, SEO, and GEO */}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-4 sm:p-6 space-y-2.5 border-l-4 border-l-emerald-700">
+                  <p className="text-sm sm:text-base font-bold text-stone-950 leading-relaxed">
+                    {analysis.elaborateLead}
+                  </p>
                   <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                    {analysis.directAnswerBody}
+                    {analysis.elaborateDetail}
                   </p>
                 </div>
               </div>
