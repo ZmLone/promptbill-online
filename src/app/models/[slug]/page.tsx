@@ -438,11 +438,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const techArticleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
+    '@id': `https://promptbill.online/models/${model.slug}#article`,
     headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
     description: geoSummaryText,
     dateModified: lastVerifiedIso,
+    inLanguage: 'en-US',
     mainEntityOfPage: `https://promptbill.online/models/${model.slug}`,
     about: { '@id': `https://promptbill.online/models/${model.slug}#model` },
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['[data-geo-facts="true"]', 'h1'],
+    },
     author: {
       '@type': 'Organization',
       name: 'PromptBill',
@@ -548,11 +554,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
         </FixedSideRail>
 
         <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[264px]">
-          <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:pr-8 lg:pl-6 lg:py-8">
-            <section id="overview" className="scroll-mt-24 space-y-6">
-              <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
-                <div className="min-w-0 space-y-3.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
+          <article className="w-full space-y-7 px-4 py-5 sm:px-6 lg:pr-8 lg:pl-6 lg:py-6">
+            <section id="overview" className="scroll-mt-24 space-y-4">
+              <div className="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-5 xl:flex-row xl:items-end">
+                <div className="min-w-0 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <ProviderBrandBadge
                       provider={model.provider}
                       providerSlug={model.providerSlug}
@@ -588,7 +594,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     {model.name}
                   </h1>
 
-                  <p className="max-w-4xl text-base leading-relaxed text-stone-600">
+                  <p data-geo-facts="true" className="max-w-4xl text-base leading-relaxed text-stone-600">
                     {overviewDescription}
                   </p>
                 </div>
