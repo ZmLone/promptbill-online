@@ -1,185 +1,61 @@
-import type { Metadata } from 'next';
-import { SiteShell } from '../../components/SiteShell';
-import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
-import { ALL_MODELS } from '../../lib/catalog';
-import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
-import { formatCurrency } from '../../lib/pricingEngine';
-import { clampMetaDescription } from '../../lib/seo';
-
-const PAGE_TITLE = 'AI Models Directory & Workload Matcher';
-const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Search and filter LLMs by task, benchmark score, API token price (USD/1M), context window, license, and output speed (tok/s).'
-);
+import React from "react";
+import type { Metadata } from "next";
+import { getAllCatalogModels } from "@/lib/catalog";
+import { normalizeProvider } from "@/lib/taxonomy";
+import { ModelsDirectoryClient } from "@/components/models/ModelsDirectoryClient";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  keywords: [
-    'LLM models directory',
-    'which LLM is right for my job',
-    'LLM API pricing per 1M tokens',
-    'compare AI models',
-    'open weight vs closed LLM',
-    'PromptBill models',
-  ],
+  title: "AI Models Directory — API Pricing, Benchmarks & Context Windows | PromptBill",
+  description:
+    "Browse and compare verified API pricing, benchmark scores, context windows, and throughput across OpenAI, Anthropic, Google, DeepSeek, Qwen, Meta, and Mistral AI models.",
   alternates: {
-    canonical: 'https://promptbill.online/models',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/models',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-    'max-video-preview': -1,
+    canonical: "https://promptbill.online/models",
   },
 };
 
-function resolveLatestSyncDate(): string {
-  const dates: string[] = [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  for (const m of ALL_MODELS as any[]) {
-    if (m.pricingProvenance?.lastVerified) dates.push(String(m.pricingProvenance.lastVerified));
-    if (m.benchmarkProvenance?.lastVerified) dates.push(String(m.benchmarkProvenance.lastVerified));
-  }
-  dates.sort();
-  if (dates.length > 0) return dates[dates.length - 1].slice(0, 10);
-  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
-}
+export default function ModelsDirectoryPage() {
+  const rawModels = getAllCatalogModels();
 
-export default function ModelsPage() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeModels = (ALL_MODELS as any[]).filter((m) => !m.archived);
-  const lastVerifiedIso = resolveLatestSyncDate();
-
-  const faqItems = [
-    {
-      question: 'How do I choose the right LLM for my workload on PromptBill?',
-      answer:
-        'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
-    },
-    {
-      question: 'Can I filter models by provider, license, and pricing on the Models page?',
-      answer:
-        'Yes. The Models directory supports instant keyword search, provider chips and dropdowns, Closed vs. Open Weight license filtering, Verified vs. Estimated provenance filtering, and pagination.',
-    },
-  ];
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'CollectionPage',
-        '@id': 'https://promptbill.online/models#webpage',
-        url: 'https://promptbill.online/models',
-        name: FULL_TITLE,
-        description: PAGE_DESC,
-        dateModified: lastVerifiedIso,
-        inLanguage: 'en-US',
-        speakable: {
-          '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]'],
-        },
-        isPartOf: {
-          '@type': 'WebSite',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
-        breadcrumb: {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Home',
-              item: 'https://promptbill.online',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Models',
-              item: 'https://promptbill.online/models',
-            },
-          ],
-        },
-      },
-      {
-        '@type': 'SoftwareApplication',
-        '@id': 'https://promptbill.online/models#task-matcher',
-        name: 'PromptBill LLM Workload Matcher & Models Directory',
-        url: 'https://promptbill.online/models',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-      },
-      {
-        '@type': 'ItemList',
-        '@id': 'https://promptbill.online/models#itemlist',
-        name: 'Tracked Large Language Models on PromptBill',
-        numberOfItems: activeModels.length,
-        itemListElement: activeModels.map((m, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: m.name,
-          url: `https://promptbill.online/models/${m.slug}`,
-          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${typeof m.inputPer1M === 'number' ? formatCurrency(m.inputPer1M) : 'N/A'}/${typeof m.outputPer1M === 'number' ? (m.outputPer1M === 0 ? 'Free ($0)' : formatCurrency(m.outputPer1M)) : 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': 'https://promptbill.online/models#faq',
-        mainEntity: faqItems.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer,
-          },
-        })),
-      },
-    ],
-  };
+  const models = rawModels.map((m) => {
+    const canon = normalizeProvider(m.provider);
+    return {
+      slug: m.slug,
+      name: m.name,
+      provider: canon.name,
+      providerSlug: canon.slug,
+      rank: m.rank,
+      score: m.score,
+      inputPer1M: m.inputPer1M,
+      outputPer1M: m.outputPer1M,
+      cachedInputPer1M: m.cachedInputPer1M,
+      contextWindow: m.contextWindow,
+      tokPerSec: m.tokPerSec,
+      isNonGenerative: Boolean(m.isNonGenerative),
+      evidence: m.evidence,
+      licenseLabel: m.licenseLabel,
+      tier: m.tier,
+      bestFor: m.bestFor,
+      notes: m.notes,
+      tags: (m as unknown as { tags?: string[] | string | null }).tags ?? null,
+      hostingEndpointsCount: m.hostingEndpoints?.length ?? 0,
+    };
+  });
 
   return (
-    <SiteShell
-      title="Models Directory & Workload Matcher"
-      subtitle="promptbill.online/models · Searchable Catalog, API Pricing, Benchmarks & Task Finder"
-    >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <ModelsDirectoryClient models={activeModels} />
+    <main className="min-h-screen w-full bg-[#fffbf5] text-stone-900">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <header className="space-y-2 border-b border-stone-200/80 pb-6">
+          <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+            AI Models Directory
+          </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">
+            Compare live API token pricing, composite benchmark scores, context windows, and
+            inference throughput across {models.length} indexed models.
+          </p>
+        </header>
 
-      <section aria-labelledby="models-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
-        <h2 id="models-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
-          Directory &amp; Workload Matcher FAQ
-        </h2>
-        <dl className="divide-y divide-slate-200 border-y border-slate-200">
-          {faqItems.map((item) => (
-            <div key={item.question} className="py-4 space-y-1.5">
-              <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
-              <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">{item.answer}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </SiteShell>
+        <ModelsDirectoryClient models={models} pageSize={24} />
+      </div>
+    </main>
   );
 }

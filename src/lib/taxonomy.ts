@@ -96,9 +96,11 @@ const TAG_LABEL_OVERRIDES: Record<string, string> = {
   classifier: "Classifier",
 };
 
+const STOPWORDS = new Set(["and", "or", "with", "for", "the", "a", "an", "in", "on", "to", "of"]);
+
 export function formatSingleTag(rawTag: string): string {
   const normalized = rawTag.trim().toLowerCase().replace(/^#+/, "");
-  if (!normalized) return "";
+  if (!normalized || STOPWORDS.has(normalized)) return "";
   if (TAG_LABEL_OVERRIDES[normalized]) {
     return TAG_LABEL_OVERRIDES[normalized];
   }
@@ -132,21 +134,32 @@ export function parseAndFormatTags(
   return formatted;
 }
 
+/**
+ * Only converts raw comma-separated tag lists (e.g. "reasoning,coding,long-context")
+ * into natural lowercase prose lists ("reasoning, coding, and long context").
+ * Never alters normal English prose sentences or injects "and And" / mid-sentence Title Case.
+ */
 export function humanizeInlineTagsInText(text: string): string {
   if (!text) return text;
   const knownTagTokens = Object.keys(TAG_LABEL_OVERRIDES).join("|");
-  const rawTagSequenceRx = new RegExp(
-    `\\b(?:${knownTagTokens})(?:\\s*,\\s*(?:${knownTagTokens}|[a-z0-9_-]+)){1,}\\b`,
+  // Strictly match comma-separated known tag slugs (at least 2 known tags, NO spaces except around commas)
+  const strictTagListRx = new RegExp(
+    `(?<![a-z0-9_-])(?:${knownTagTokens})(?:\\s*,\\s*(?:${knownTagTokens})){1,}(?![a-z0-9_-])`,
     "gi"
   );
 
-  return text.replace(rawTagSequenceRx, (match) => {
-    const formatted = parseAndFormatTags(match);
-    if (formatted.length === 0) return match;
-    if (formatted.length === 1) return formatted[0];
-    if (formatted.length === 2) return `${formatted[0]} and ${formatted[1]}`;
-    return `${formatted.slice(0, -1).join(", ")}, and ${formatted[formatted.length - 1]}`;
-  });
+  return text
+    .replace(strictTagListRx, (match) => {
+      const formatted = parseAndFormatTags(match).map((t) =>
+        t === "RAG" ? "RAG" : t.toLowerCase()
+      );
+      if (formatted.length === 0) return match;
+      if (formatted.length === 1) return formatted[0];
+      if (formatted.length === 2) return `${formatted[0]} and ${formatted[1]}`;
+      return `${formatted.slice(0, -1).join(", ")}, and ${formatted[formatted.length - 1]}`;
+    })
+    // Repair any already-stored "and And" duplication just in case
+    .replace(/\band\s+and\b/gi, "and");
 }
 
 export function stripIngestionArtifacts(text: string): string {
@@ -158,6 +171,7 @@ export function stripIngestionArtifacts(text: string): string {
     .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, "")
     .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, "")
     .replace(/(?:^|\s)[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, " ")
+    .replace(/\band\s+and\b/gi, "and")
     .replace(/^[#)\];,.\s]+/, "")
     .replace(/\.{2,}$/g, ".")
     .trim();
