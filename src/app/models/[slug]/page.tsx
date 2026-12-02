@@ -32,10 +32,6 @@ function fmtNum(val: number | null, suffix = ''): string {
   return `${val}${suffix}`;
 }
 
-function sanitizePublicNote(rawNote?: string | null): string | null {
-  return cleanModelCopy(rawNote);
-}
-
 type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
 
 function buildModelOverviewCopy(
@@ -48,7 +44,6 @@ function buildModelOverviewCopy(
   }
 ): string {
   const { isNonGen, primaryTps, scorePerDollar, blended3to1 } = opts;
-  const cleanNote = sanitizePublicNote(model.notes);
 
   const domainScores = [
     { name: 'agentic workflows', val: model.ag },
@@ -80,19 +75,16 @@ function buildModelOverviewCopy(
       ? `ranking #${model.rank} in the PromptBill directory`
       : 'indexed with verified API telemetry in the PromptBill catalog';
 
-  let sentence1 = `${model.name} is a ${tierOrLicense}${
-    isNonGen ? 'single-pass AI model' : 'language model'
-  } by ${model.provider}, ${rankPhrase}.`;
+  const cleanBestFor = cleanModelCopy(model.bestFor);
+  const modelNoun = isNonGen ? 'single-pass AI model' : 'language model';
 
-  if (cleanNote) {
-    const normalizedNote = cleanNote.endsWith('.') ? cleanNote : `${cleanNote}.`;
-    sentence1 = humanizeInlineTagsInText(normalizedNote);
-  } else if (topDomains.length > 0 && model.bestFor) {
-    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} optimized for ${model.bestFor.toLowerCase()}, ${rankPhrase} and leading performance in ${topDomains.join(' and ')}.`;
+  let sentence1 = `${model.name} is a ${tierOrLicense}${modelNoun} by ${model.provider}, ${rankPhrase}.`;
+  if (topDomains.length > 0 && cleanBestFor) {
+    sentence1 = `${model.name} is a ${tierOrLicense}${modelNoun} by ${model.provider} built for ${cleanBestFor.toLowerCase()}, ${rankPhrase} with standout results in ${topDomains.join(' and ')}.`;
   } else if (topDomains.length > 0) {
-    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider}, ${rankPhrase} with standout results in ${topDomains.join(' and ')}.`;
-  } else if (model.bestFor) {
-    sentence1 = `${model.name} is a ${tierOrLicense}model by ${model.provider} built for ${model.bestFor.toLowerCase()}, ${rankPhrase}.`;
+    sentence1 = `${model.name} is a ${tierOrLicense}${modelNoun} by ${model.provider}, ${rankPhrase} with standout results in ${topDomains.join(' and ')}.`;
+  } else if (cleanBestFor) {
+    sentence1 = `${model.name} is a ${tierOrLicense}${modelNoun} by ${model.provider} built for ${cleanBestFor.toLowerCase()}, ${rankPhrase}.`;
   }
 
   const pricingClause =
@@ -137,7 +129,7 @@ function buildModelOverviewCopy(
 
   const combined = `${sentence1} ${sentence2}`.trim();
   const cleaned = stripIngestionArtifacts(combined);
-  return cleaned.length > 0 ? cleaned : combined.replace(/^[)\];,.\s]+/, '').trim();
+  return cleaned.length > 0 ? cleaned : combined.replace(/^[#)\];,.\s]+/, '').trim();
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

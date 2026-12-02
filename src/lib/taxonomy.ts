@@ -151,16 +151,16 @@ export function humanizeInlineTagsInText(text: string): string {
 
 export function stripIngestionArtifacts(text: string): string {
   if (!text) return "";
-  let out = text
+  const out = text
     .replace(/Discovered via OpenRouter\s*\([^)]*\)\s*[;,.]?\s*/gi, "")
     .replace(/Discovered via OpenRouter[^.;]*[.;]?\s*/gi, "")
     .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, "")
     .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, "")
     .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, "")
     .replace(/(?:^|\s)[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, " ")
-    .replace(/^[)\];,.\s]+/, "")
+    .replace(/^[#)\];,.\s]+/, "")
     .replace(/\.{2,}$/g, ".")
     .trim();
 
-  return out.replace(/^[)\];,.\s]+/, "").trim();
+  return out.replace(/^[#)\];,.\s]+/, "").trim();
 }
