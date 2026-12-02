@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
         destination: '/',
         permanent: true,
       },
+      {
+        source: '/models/gpt-6-1-sol',
+        destination: '/models/gpt-6-2-sol',
+        permanent: true,
+      },
     ];
   },
   async headers() {

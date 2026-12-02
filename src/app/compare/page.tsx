@@ -10,38 +10,54 @@ const PAGE_DESC = clampMetaDescription(
   'Compare LLMs side by side across benchmark scores, Score/$ value, API token pricing (USD/1M), latency (TTFT), and speed (tok/s).'
 );
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  keywords: [
-    'LLM comparison A vs B',
-    'head to head AI model comparison',
-    'LLM API pricing comparison',
-    'benchmark score vs API price',
-    'PromptBill compare',
-  ],
-  alternates: {
-    canonical: 'https://promptbill.online/compare',
-  },
-  openGraph: {
-    title: FULL_TITLE,
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const resolved = await searchParams;
+  const hasQueryParams = Boolean(resolved?.models || resolved?.a || resolved?.b);
+
+  return {
+    title: PAGE_TITLE,
     description: PAGE_DESC,
-    url: 'https://promptbill.online/compare',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-  },
-};
+    keywords: [
+      'LLM comparison A vs B',
+      'head to head AI model comparison',
+      'LLM API pricing comparison',
+      'benchmark score vs API price',
+      'PromptBill compare',
+    ],
+    alternates: {
+      canonical: 'https://promptbill.online/compare',
+    },
+    openGraph: {
+      title: FULL_TITLE,
+      description: PAGE_DESC,
+      url: 'https://promptbill.online/compare',
+      siteName: 'PromptBill',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: FULL_TITLE,
+      description: PAGE_DESC,
+    },
+    robots: hasQueryParams
+      ? {
+          index: false,
+          follow: true,
+          'max-snippet': -1,
+          'max-image-preview': 'large',
+        }
+      : {
+          index: true,
+          follow: true,
+          'max-snippet': -1,
+          'max-image-preview': 'large',
+        },
+  };
+}
 
 export default async function ComparePage({
   searchParams,
