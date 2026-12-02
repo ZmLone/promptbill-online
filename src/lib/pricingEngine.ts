@@ -94,6 +94,21 @@ function roundMoney(value: number): number {
   return Math.round(value * 10000) / 10000;
 }
 
+export function computeBlendedPrice(
+  inputPer1M: number | null | undefined,
+  outputPer1M: number | null | undefined,
+  inputWeight = 3,
+  outputWeight = 1
+): number | null {
+  const safeIn = nullableFiniteNonNeg(inputPer1M);
+  const safeOut = nullableFiniteNonNeg(outputPer1M);
+  if (safeIn === null || safeOut === null) return null;
+  const totalWeight = inputWeight + outputWeight;
+  if (totalWeight <= 0) return null;
+  const blended = (inputWeight * safeIn + outputWeight * safeOut) / totalWeight;
+  return roundMoney(blended);
+}
+
 export function unitValueToTokens(value: number, unit: InputUnitMode): number {
   const safe = sanitizeFiniteNonNeg(value, 0);
   if (unit === 'words') return Math.round(safe * 1.3333);
@@ -320,8 +335,23 @@ export function calculateModelCost(model: LLMModel, inputs: CostInputs): CostBre
 export function formatCurrency(amount: number | null | undefined): string {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'N/A';
   if (amount === 0) return '$0.00';
-  if (amount < 0.01) return `$${amount.toFixed(4)}`;
-  if (amount < 100) return `$${amount.toFixed(2)}`;
+
+  const abs = Math.abs(amount);
+  const rounded4 = Math.round(abs * 10000) / 10000;
+
+  if (rounded4 < 0.01) {
+    return `$${amount.toFixed(4)}`;
+  }
+
+  // Preserve 3rd or 4th decimal digit whenever significant (e.g., $0.042, $0.0315)
+  if (rounded4 < 10 && Math.abs(rounded4 * 100 - Math.round(rounded4 * 100)) > 1e-6) {
+    const fixed4 = amount.toFixed(4);
+    const trimmed = fixed4.replace(/0+$/, '');
+    const decimals = trimmed.split('.')[1]?.length ?? 0;
+    return decimals <= 2 ? `$${amount.toFixed(2)}` : `$${trimmed}`;
+  }
+
+  if (abs < 100) return `$${amount.toFixed(2)}`;
   return `$${amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

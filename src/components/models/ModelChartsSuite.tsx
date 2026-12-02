@@ -5,6 +5,7 @@ import {
   buildXShareIntentUrl,
   exportSocialChartPng,
 } from '@/lib/chartExport';
+import { computeBlendedPrice, formatCurrency } from '@/lib/pricingEngine';
 
 export interface BenchmarkModelPoint {
   slug: string;
@@ -30,7 +31,10 @@ interface PositionedPoint extends BenchmarkModelPoint {
 }
 
 function calcBlended(inputPer1M: number, outputPer1M: number, inRatio = 3, outRatio = 1) {
-  return (inputPer1M * inRatio + outputPer1M * outRatio) / (inRatio + outRatio);
+  return (
+    computeBlendedPrice(inputPer1M, outputPer1M, inRatio, outRatio) ??
+    (inputPer1M * inRatio + outputPer1M * outRatio) / (inRatio + outRatio)
+  );
 }
 
 function calcTotalResponseSec(ttftMs: number, throughputTokSec: number, tokens = 500) {
@@ -101,8 +105,9 @@ export function ModelChartsSuite({
     const prices = enriched.map((d) => d.blendedPrice);
     const scores = enriched.map((d) => d.score);
 
-    const minPrice = Math.max(0.05, Math.min(...prices) * 0.72);
-    const maxPrice = Math.max(1, Math.max(...prices) * 1.14);
+    const rawMinPrice = Math.min(...prices);
+    const minPrice = Math.max(0, rawMinPrice * 0.72);
+    const maxPrice = Math.max(0.05, Math.max(...prices) * 1.14);
     const minScore = Math.max(50, Math.floor(Math.min(...scores) - 3));
     const maxScore = Math.min(100, Math.ceil(Math.max(...scores) + 2));
 
@@ -118,7 +123,7 @@ export function ModelChartsSuite({
     }
 
     const toX = (price: number) =>
-      pad.left + ((price - minPrice) / Math.max(0.01, maxPrice - minPrice)) * plotW;
+      pad.left + ((price - minPrice) / Math.max(0.001, maxPrice - minPrice)) * plotW;
     const toY = (score: number) =>
       pad.top + plotH - ((score - minScore) / Math.max(0.5, maxScore - minScore)) * plotH;
 
@@ -628,9 +633,9 @@ export async function routeRequest(prompt: string) {
     frontierLayout.points.find((p) => p.isCurrent) ??
     frontierLayout.points[0];
 
-  const shareText = `${currentModel.name} costs $${frontierLayout.currentBlended.toFixed(
-    2
-  )}/1M blended tokens (${currentModel.score} benchmark score, ${
+  const currentBlendedFormatted = formatCurrency(frontierLayout.currentBlended);
+
+  const shareText = `${currentModel.name} costs ${currentBlendedFormatted}/1M blended tokens (${currentModel.score} benchmark score, ${
     currentModel.ttftMs
   }ms TTFT). Compare live API pricing & latency on PromptBill:`;
 
@@ -664,12 +669,8 @@ export async function routeRequest(prompt: string) {
                 try {
                   await exportSocialChartPng({
                     title: `${currentModel.name} — Price vs. Benchmark Frontier`,
-                    subtitle: `Blended 3:1 Price ($${frontierLayout.currentBlended.toFixed(
-                      2
-                    )}/1M) vs. Category Peers`,
-                    metricBadge: `Score ${currentModel.score} · $${frontierLayout.currentBlended.toFixed(
-                      2
-                    )}/1M`,
+                    subtitle: `Blended 3:1 Price (${currentBlendedFormatted}/1M) vs. Category Peers`,
+                    metricBadge: `Score ${currentModel.score} · ${currentBlendedFormatted}/1M`,
                     svgElement: frontierSvgRef.current,
                     filename: `${currentModel.slug}-frontier-chart.png`,
                   });
@@ -718,13 +719,13 @@ export async function routeRequest(prompt: string) {
               <span>
                 In/Out:{' '}
                 <strong className="text-slate-950">
-                  ${activePoint.inputPer1M.toFixed(2)} / ${activePoint.outputPer1M.toFixed(2)}
+                  {formatCurrency(activePoint.inputPer1M)} / {formatCurrency(activePoint.outputPer1M)}
                 </strong>
               </span>
               <span>
                 Blended:{' '}
                 <strong className="text-emerald-700">
-                  ${activePoint.blendedPrice.toFixed(2)}/1M
+                  {formatCurrency(activePoint.blendedPrice)}/1M
                 </strong>
               </span>
               <span>
@@ -813,7 +814,7 @@ export async function routeRequest(prompt: string) {
                   fontSize="11"
                   fontFamily="ui-monospace, monospace"
                 >
-                  ${t.val.toFixed(2)}
+                  {formatCurrency(t.val)}
                 </text>
               </g>
             ))}
@@ -900,7 +901,7 @@ export async function routeRequest(prompt: string) {
         <figcaption className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600 leading-relaxed">
           <strong>Key Takeaway:</strong> {currentModel.name} scores{' '}
           <strong>{currentModel.score}</strong> at a 3:1 blended price of{' '}
-          <strong>${frontierLayout.currentBlended.toFixed(2)}/1M tokens</strong>. Hover any point to inspect exact input/output rates, TTFT, and throughput.
+          <strong>{currentBlendedFormatted}/1M tokens</strong>. Hover any point to inspect exact input/output rates, TTFT, and throughput.
         </figcaption>
       </figure>
 
@@ -1089,7 +1090,7 @@ export async function routeRequest(prompt: string) {
                 className="h-2.5 w-2.5 rounded-full"
               />
               <span className={s.model.isCurrent ? 'font-bold text-slate-950' : 'text-slate-600'}>
-                {s.model.name} (${s.model.inputPer1M}/${s.model.outputPer1M})
+                {s.model.name} ({formatCurrency(s.model.inputPer1M)}/{formatCurrency(s.model.outputPer1M)})
               </span>
             </div>
           ))}
@@ -1193,7 +1194,7 @@ export async function routeRequest(prompt: string) {
                             fontWeight="700"
                             fontFamily="ui-monospace, monospace"
                           >
-                            ${Math.round(v).toLocaleString()}
+                            {formatCurrency(v)}
                           </text>
                         ) : null}
                       </g>
@@ -1225,7 +1226,7 @@ export async function routeRequest(prompt: string) {
                   </td>
                   {s.values.map((v, idx) => (
                     <td key={idx} className="px-3.5 py-2 text-slate-800">
-                      ${v.toFixed(2)}/mo
+                      {formatCurrency(v)}/mo
                     </td>
                   ))}
                 </tr>

@@ -3,6 +3,7 @@ import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
+import { formatCurrency } from '../../lib/pricingEngine';
 import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'AI Models Directory & Workload Matcher';
@@ -137,7 +138,7 @@ export default function ModelsPage() {
           position: idx + 1,
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
-          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${typeof m.inputPer1M === 'number' ? `$${m.inputPer1M}` : 'N/A'}/${typeof m.outputPer1M === 'number' ? (m.outputPer1M === 0 ? 'Free ($0)' : `$${m.outputPer1M}`) : 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
+          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${typeof m.inputPer1M === 'number' ? formatCurrency(m.inputPer1M) : 'N/A'}/${typeof m.outputPer1M === 'number' ? (m.outputPer1M === 0 ? 'Free ($0)' : formatCurrency(m.outputPer1M)) : 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
         })),
       },
       {

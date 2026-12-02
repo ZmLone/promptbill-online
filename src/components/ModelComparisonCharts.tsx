@@ -4,14 +4,13 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Share2 } from 'lucide-react';
 import type { CatalogModel } from '@/lib/catalog';
-import { formatCurrency } from '@/lib/pricingEngine';
+import { computeBlendedPrice, formatCurrency } from '@/lib/pricingEngine';
 
 type BarMetricTab = 'score' | 'cost10k' | 'latency';
 
 function getBlendedPrice(m: CatalogModel): number | null {
-  if (typeof m.inputPer1M === 'number' && typeof m.outputPer1M === 'number') {
-    return (3 * m.inputPer1M + m.outputPer1M) / 4;
-  }
+  const blended = computeBlendedPrice(m.inputPer1M, m.outputPer1M, 3, 1);
+  if (blended !== null) return blended;
   if (typeof m.outputPer1M === 'number') return m.outputPer1M;
   if (typeof m.inputPer1M === 'number') return m.inputPer1M;
   return null;
@@ -316,7 +315,7 @@ export function ModelComparisonCharts({
         ctx.fillStyle = '#64748b';
         ctx.font = '500 12px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`$${val.toFixed(2)}`, gx, plotY + plotH + 22);
+        ctx.fillText(formatCurrency(val), gx, plotY + plotH + 22);
       }
 
       ctx.textAlign = 'left';
@@ -599,7 +598,7 @@ export function ModelComparisonCharts({
                       textAnchor="middle"
                       className="fill-slate-500 font-mono text-[10px]"
                     >
-                      ${val.toFixed(2)}
+                      {formatCurrency(val)}
                     </text>
                   </g>
                 );

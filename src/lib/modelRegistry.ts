@@ -1,6 +1,7 @@
 import modelsJson from '../data/models.json';
 import { ALL_MODELS } from './catalog';
 import { type LiveModelRecord } from './liveRegistryBridge';
+import { computeBlendedPrice, formatCurrency } from './pricingEngine';
 
 export interface RegistrySnapshot {
   version: string;
@@ -61,10 +62,8 @@ export function computeDerivedMetrics(
   outputPer1M: number | null,
   tokPerSec: number | null
 ) {
-  const blendedPricePer1M =
-    inputPer1M !== null && outputPer1M !== null
-      ? Number(((inputPer1M + outputPer1M) / 2).toFixed(4))
-      : null;
+  // Standardized 3:1 input-to-output blended price: (3 * input + 1 * output) / 4
+  const blendedPricePer1M = computeBlendedPrice(inputPer1M, outputPer1M, 3, 1);
   const valueRatio =
     score !== null && outputPer1M !== null && outputPer1M > 0
       ? Number((score / outputPer1M).toFixed(2))
@@ -98,13 +97,13 @@ export function buildDynamicSeoCopy(monthYear = REGISTRY_SNAPSHOT.generatedMonth
   return {
     monthYear,
     codingLeaderLine: topScore
-      ? `Highest listed score (${monthYear}, Estimated): ${topScore.name} (Score ${topScore.score.toFixed(1)}) at $${topScore.inputPer1M.toFixed(2)}/$${topScore.outputPer1M.toFixed(2)} per 1M tokens.`
+      ? `Highest listed score (${monthYear}, Estimated): ${topScore.name} (Score ${topScore.score.toFixed(1)}) at ${formatCurrency(topScore.inputPer1M)}/${formatCurrency(topScore.outputPer1M)} per 1M tokens.`
       : `Model benchmark scores for ${monthYear} are listed per model where available.`,
     valueLeaderLine: topValue
-      ? `Highest listed Score/$ ratio (Estimated): ${topValue.name} (${(topValue.score / topValue.outputPer1M).toFixed(1)} Score/$) at $${topValue.inputPer1M.toFixed(2)}/$${topValue.outputPer1M.toFixed(2)} per 1M tokens.`
+      ? `Highest listed Score/$ ratio (Estimated): ${topValue.name} (${(topValue.score / topValue.outputPer1M).toFixed(1)} Score/$) at ${formatCurrency(topValue.inputPer1M)}/${formatCurrency(topValue.outputPer1M)} per 1M tokens.`
       : `Cost-per-score ratios are computed only where both score and output price are available.`,
     speedLeaderLine: fastestModel
-      ? `Highest listed throughput (Estimated): ${fastestModel.name} at ${fastestModel.tokPerSec} tok/s ($${fastestModel.inputPer1M.toFixed(2)}/$${fastestModel.outputPer1M.toFixed(2)} per 1M tokens).`
+      ? `Highest listed throughput (Estimated): ${fastestModel.name} at ${fastestModel.tokPerSec} tok/s (${formatCurrency(fastestModel.inputPer1M)}/${formatCurrency(fastestModel.outputPer1M)} per 1M tokens).`
       : `Output speed measurements are shown where available.`,
   };
 }

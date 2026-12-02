@@ -10,7 +10,7 @@ import { ModelComparisonCharts } from '../../../components/ModelComparisonCharts
 import { ModelChartsSuite, type BenchmarkModelPoint } from '@/components/models/ModelChartsSuite';
 import { ModelLogo } from '../../../components/ModelLogo';
 import { REGISTRY_SNAPSHOT, computeDerivedMetrics } from '../../../lib/modelRegistry';
-import { formatCurrency } from '../../../lib/pricingEngine';
+import { computeBlendedPrice, formatCurrency } from '../../../lib/pricingEngine';
 import { getLatencyTier } from '../../../lib/endpointPricing';
 import { clampMetaDescription, clampPageTitle } from '../../../lib/seo';
 
@@ -347,18 +347,16 @@ export default async function ModelDetailPage({
                       seller: { '@type': 'Organization', name: ep.host },
                       priceCurrency: 'USD',
                       price:
-                        ep.inputPer1M !== null && ep.outputPer1M !== null
-                          ? Number(((ep.inputPer1M + ep.outputPer1M) / 2).toFixed(4))
-                          : Number((ep.inputPer1M ?? ep.outputPer1M ?? 0).toFixed(4)),
+                        computeBlendedPrice(ep.inputPer1M, ep.outputPer1M, 3, 1) ??
+                        Number((ep.inputPer1M ?? ep.outputPer1M ?? 0).toFixed(4)),
                       description: `${ep.host} (${ep.providerType}): Input ${formatCurrency(ep.inputPer1M)} / Output ${formatCurrency(ep.outputPer1M)} per 1M tokens${ep.latencyMs ? `, ~${ep.latencyMs}ms TTFT` : ''}${ep.tokPerSec ? `, ~${ep.tokPerSec} tok/s` : ''}`,
                     }))
                   : {
                       '@type': 'Offer',
                       priceCurrency: 'USD',
                       price:
-                        model.inputPer1M !== null && model.outputPer1M !== null
-                          ? Number(((model.inputPer1M + model.outputPer1M) / 2).toFixed(4))
-                          : Number((model.inputPer1M ?? model.outputPer1M ?? 0).toFixed(4)),
+                        computeBlendedPrice(model.inputPer1M, model.outputPer1M, 3, 1) ??
+                        Number((model.inputPer1M ?? model.outputPer1M ?? 0).toFixed(4)),
                       description: `Input ${formatCurrency(model.inputPer1M)} / Output ${formatCurrency(model.outputPer1M)} per 1M tokens (${model.pricingProvenance.status})`,
                     },
             }
