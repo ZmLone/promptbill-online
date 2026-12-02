@@ -13,10 +13,9 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
   useEffect(() => {
     if (!items.length) return;
 
-    const HEADER_OFFSET = 110;
+    const HEADER_OFFSET = 104;
 
     const computeActive = () => {
-      // If scrolled near the bottom of the document, activate the last item (e.g. FAQ)
       const scrollBottom = window.innerHeight + window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
       if (docHeight - scrollBottom < 60) {
@@ -28,8 +27,7 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
       for (const item of items) {
         const el = document.getElementById(item.id);
         if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= HEADER_OFFSET) {
+        if (el.getBoundingClientRect().top <= HEADER_OFFSET) {
           current = item.id;
         } else {
           break;
@@ -72,7 +70,7 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
               onClick={(e) => handleClick(e, item.id)}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isActive
-                  ? "border-amber-300 bg-amber-100/90 text-amber-950"
+                  ? "border-amber-300 bg-amber-100 text-amber-950"
                   : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50 hover:text-stone-900"
               }`}
             >
@@ -82,7 +80,7 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
         })}
       </div>
 
-      {/* Desktop vertical rail */}
+      {/* Desktop vertical rail attached to the header */}
       <ul className="hidden space-y-1 lg:block">
         {items.map((item) => {
           const isActive = activeId === item.id;
@@ -92,10 +90,10 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
                 href={`#${item.id}`}
                 onClick={(e) => handleClick(e, item.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={`block rounded-xl border px-3.5 py-2 text-[13px] transition-all ${
+                className={`block rounded-xl border px-3 py-2 text-[13px] transition-all ${
                   isActive
-                    ? "border-amber-300/90 bg-amber-100/90 font-bold text-amber-950 shadow-2xs"
-                    : "border-transparent font-medium text-stone-600 hover:bg-stone-200/50 hover:text-stone-900"
+                    ? "border-amber-300/90 bg-amber-100/95 font-bold text-amber-950 shadow-2xs"
+                    : "border-transparent font-medium text-stone-600 hover:bg-stone-200/60 hover:text-stone-900"
                 }`}
               >
                 {item.label}

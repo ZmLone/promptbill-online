@@ -377,10 +377,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
-        {/* Fixed Left Side Navigation (single page scroll — no separate inner scrollbar) */}
+        {/* Fixed Side Navigation attached directly to the header */}
         <FixedSideRail>
-          <div className="space-y-2.5">
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3 shadow-2xs lg:block">
+          <div className="space-y-3">
+            <div className="hidden border-b border-stone-200/80 pb-3 lg:block">
               <ProviderBrandBadge
                 provider={model.provider}
                 providerSlug={model.providerSlug}
@@ -396,8 +396,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ModelStickyNav items={navItems} />
 
-            <div className="hidden rounded-2xl border border-stone-200/80 bg-stone-50 p-3 text-xs text-stone-600 lg:block">
-              <div className="font-bold text-stone-900">Quick Actions</div>
+            <div className="hidden border-t border-stone-200/80 pt-3 text-xs text-stone-600 lg:block">
+              <div className="px-1 font-bold text-stone-900">Quick Actions</div>
               <div className="mt-2 flex flex-col gap-1.5">
                 <Link
                   href={`/compare?models=${model.slug}`}
@@ -416,9 +416,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
           </div>
         </FixedSideRail>
 
-        {/* Right Content Area in normal document flow (uses the single main browser scrollbar, zero right clipping) */}
-        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[248px]">
-          <article className="w-full max-w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* Wide, responsive right content area */}
+        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[228px]">
+          <article className="w-full space-y-12 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {/* 1. Overview Section */}
             <section id="overview" className="scroll-mt-24 space-y-6">
               <div className="flex flex-col justify-between gap-6 border-b border-stone-200/80 pb-8 xl:flex-row xl:items-end">
@@ -482,7 +482,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </div>
 
               {/* Key KPI Strip */}
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 2xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
                   <div className="text-xs font-medium text-stone-500">Input / 1M</div>
                   <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
