@@ -14,7 +14,7 @@ export function cleanModelCopy(raw?: string | null): string | null {
 
   const humanized = humanizeInlineTagsInText(stripped)
     .replace(/^[#)\];,.\s]+/, "")
-    .replace(/\.{2,}$/g, ".")
+    .replace(/[.,;:\s]+$/g, "")
     .trim();
 
   return humanized.length > 0 ? humanized : null;

@@ -148,7 +148,11 @@ export function LeaderboardClient() {
         avgPrice: blendedPrice(m),
       }))
       .sort((a, b) => {
-        if (sortBy === 'score') return compareNullable(a.model.score, b.model.score, sortAsc);
+        if (sortBy === 'score') {
+          const cmp = compareNullable(a.model.score, b.model.score, sortAsc);
+          if (cmp !== 0) return cmp;
+          return (a.model.rank ?? Number.MAX_SAFE_INTEGER) - (b.model.rank ?? Number.MAX_SAFE_INTEGER);
+        }
         if (sortBy === 'value') return compareNullable(a.scorePerDollar, b.scorePerDollar, sortAsc);
         if (sortBy === 'price') return compareNullable(a.avgPrice, b.avgPrice, sortAsc);
         if (sortBy === 'elo') return compareNullable(a.model.elo, b.model.elo, sortAsc);

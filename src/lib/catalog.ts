@@ -72,6 +72,7 @@ export interface CatalogModel {
   tier: string | null;
   bestFor: string | null;
   notes: string | null;
+  archived?: boolean;
   pricingProvenance: FieldProvenance;
   benchmarkProvenance: FieldProvenance;
   speedProvenance: FieldProvenance;
@@ -158,9 +159,14 @@ function cleanCatalogText(val: unknown): string | null {
     .replace(/Discovered via OpenRouter[^.]*\.?/gi, '')
     .replace(/review official API pricing and benchmarks before publishing\.?/gi, '')
     .replace(/Added manually via PromptBill Admin\.?/gi, '')
+    .replace(/[,;]+$/g, '')
     .trim();
   if (!cleaned) return null;
-  return humanizeInlineTagsInText(cleaned);
+  const humanized = humanizeInlineTagsInText(cleaned)
+    .replace(/[,;]+$/g, '')
+    .replace(/\.{2,}$/g, '.')
+    .trim();
+  return humanized.length > 0 ? humanized : null;
 }
 
 function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
@@ -337,6 +343,7 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     tier: nonEmptyStringOrNull(rec.tier),
     bestFor: cleanBestFor,
     notes: cleanNotes,
+    archived: Boolean((rec as { archived?: unknown }).archived),
     pricingProvenance,
     benchmarkProvenance,
     speedProvenance,
@@ -372,16 +379,55 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
   };
 }
 
+function blendedCostSortKey(m: CatalogModel): number {
+  if (
+    typeof m.inputPer1M === 'number' &&
+    Number.isFinite(m.inputPer1M) &&
+    typeof m.outputPer1M === 'number' &&
+    Number.isFinite(m.outputPer1M)
+  ) {
+    return (3 * m.inputPer1M + m.outputPer1M) / 4;
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Computes deterministic canonical benchmark ranks (1..N) across non-archived models
+ * that have a valid numeric benchmark score, with tie-breakers on lower 3:1 blended price
+ * and alphabetical slug. Models without a score receive rank = null.
+ */
+export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel[] {
+  const scoredActive = models
+    .filter((m) => !m.archived && typeof m.score === 'number' && Number.isFinite(m.score))
+    .sort((a, b) => {
+      const scoreDiff = (b.score ?? -Infinity) - (a.score ?? -Infinity);
+      if (scoreDiff !== 0) return scoreDiff;
+      const costDiff = blendedCostSortKey(a) - blendedCostSortKey(b);
+      if (costDiff !== 0) return costDiff;
+      return a.slug.localeCompare(b.slug);
+    });
+
+  const rankById = new Map<string, number>();
+  scoredActive.forEach((m, idx) => {
+    rankById.set(m.id, idx + 1);
+  });
+
+  return models.map((m) => ({
+    ...m,
+    rank: rankById.get(m.id) ?? null,
+  }));
+}
+
 const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
 
-export const ALL_MODELS: CatalogModel[] = rawRecords
-  .map(normalizeRecord)
-  .sort((a, b) => {
-    if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
-    if (a.rank !== null) return -1;
-    if (b.rank !== null) return 1;
-    return a.name.localeCompare(b.name);
-  });
+const normalizedRecords = rawRecords.map(normalizeRecord);
+
+export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(normalizedRecords).sort((a, b) => {
+  if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
+  if (a.rank !== null) return -1;
+  if (b.rank !== null) return 1;
+  return a.name.localeCompare(b.name);
+});
 
 export function getAllCatalogModels(): CatalogModel[] {
   return ALL_MODELS;

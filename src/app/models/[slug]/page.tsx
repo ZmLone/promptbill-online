@@ -75,7 +75,8 @@ function buildModelOverviewCopy(
       ? `ranking #${model.rank} in the PromptBill directory`
       : 'indexed with verified API telemetry in the PromptBill catalog';
 
-  const cleanBestFor = cleanModelCopy(model.bestFor);
+  const rawBestFor = cleanModelCopy(model.bestFor);
+  const cleanBestFor = rawBestFor ? rawBestFor.replace(/[.,;:\s]+$/g, '').trim() : null;
   const modelNoun = isNonGen ? 'single-pass AI model' : 'language model';
 
   let sentence1 = `${model.name} is a ${tierOrLicense}${modelNoun} by ${model.provider}, ${rankPhrase}.`;
@@ -128,8 +129,11 @@ function buildModelOverviewCopy(
       : `${pricingClause}.`;
 
   const combined = `${sentence1} ${sentence2}`.trim();
-  const cleaned = stripIngestionArtifacts(combined);
-  return cleaned.length > 0 ? cleaned : combined.replace(/^[#)\];,.\s]+/, '').trim();
+  const cleaned = stripIngestionArtifacts(combined)
+    .replace(/\.,\s*/g, ', ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned.length > 0 ? cleaned : combined.replace(/^[#)\];,.\s]+/, '').replace(/\.,\s*/g, ', ').trim();
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
