@@ -1,5 +1,6 @@
 import modelsJson from '../data/models.json';
 import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
+import { normalizeProvider, humanizeInlineTagsInText } from './taxonomy';
 
 export type { FieldProvenance };
 
@@ -150,10 +151,27 @@ function nonEmptyStringOrNull(val: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function cleanCatalogText(val: unknown): string | null {
+  const raw = nonEmptyStringOrNull(val);
+  if (!raw) return null;
+  const cleaned = raw
+    .replace(/Discovered via OpenRouter[^.]*\.?/gi, '')
+    .replace(/review official API pricing and benchmarks before publishing\.?/gi, '')
+    .replace(/Added manually via PromptBill Admin\.?/gi, '')
+    .trim();
+  if (!cleaned) return null;
+  return humanizeInlineTagsInText(cleaned);
+}
+
 function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
   const slug = toSlug(rec.slug || rec.id || rec.name);
-  const provider = nonEmptyStringOrNull(rec.provider) || 'Unknown Provider';
-  const providerSlug = toSlug(rec.providerSlug || provider);
+  const rawProvider = nonEmptyStringOrNull(rec.provider) || 'Unknown Provider';
+  const canonicalProvider = normalizeProvider(rawProvider);
+  const provider = canonicalProvider.name;
+  const providerSlug = canonicalProvider.slug;
+
+  const cleanBestFor = cleanCatalogText(rec.bestFor);
+  const cleanNotes = cleanCatalogText(rec.notes);
 
   const rawEndpoints = Array.isArray(rec.hostingEndpoints) ? rec.hostingEndpoints : [];
   const hostingEndpoints: CatalogHostingEndpoint[] = rawEndpoints
@@ -176,7 +194,7 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
           (ep as { speedTokensPerSec?: unknown }).speedTokensPerSec
       ),
       latencyMs: positiveFiniteOrNull(ep.latencyMs),
-      notes: nonEmptyStringOrNull(ep.notes),
+      notes: cleanCatalogText(ep.notes),
       currency: nonEmptyStringOrNull(ep.currency) || 'USD',
       pricingUnit: nonEmptyStringOrNull(ep.pricingUnit) || 'per 1M tokens',
       sourceUrl: nonEmptyStringOrNull(ep.sourceUrl),
@@ -218,8 +236,8 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     name: rec.name,
     family: rec.family,
     tier: rec.tier,
-    bestFor: rec.bestFor,
-    notes: rec.notes,
+    bestFor: cleanBestFor,
+    notes: cleanNotes,
     maxOutputTokens: rec.maxOutputTokens,
     outputPer1M,
     tokPerSec: rawTokPerSec,
@@ -317,8 +335,8 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     tpdLimit: nonEmptyStringOrNull(rec.tpdLimit),
     batchDiscount,
     tier: nonEmptyStringOrNull(rec.tier),
-    bestFor: nonEmptyStringOrNull(rec.bestFor),
-    notes: nonEmptyStringOrNull(rec.notes),
+    bestFor: cleanBestFor,
+    notes: cleanNotes,
     pricingProvenance,
     benchmarkProvenance,
     speedProvenance,
@@ -329,7 +347,7 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
             date: h.date,
             inputPer1M: h.inputPer1M,
             outputPer1M: h.outputPer1M,
-            note: nonEmptyStringOrNull(h.note) || 'Recorded price change',
+            note: cleanCatalogText(h.note) || 'Recorded price change',
             sourceUrl: nonEmptyStringOrNull(h.sourceUrl),
           }))
       : [],
@@ -337,14 +355,21 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
   };
 
   const merged = applyLiveRegistryPricing(baseModel);
+  const reCanon = normalizeProvider(merged.provider);
   if (merged.isNonGenerative) {
     return {
       ...merged,
+      provider: reCanon.name,
+      providerSlug: reCanon.slug,
       tokPerSec: null,
       speedTokensPerSec: null,
     };
   }
-  return merged;
+  return {
+    ...merged,
+    provider: reCanon.name,
+    providerSlug: reCanon.slug,
+  };
 }
 
 const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
@@ -370,9 +395,14 @@ export function getModelBySlug(slug: string): CatalogModel | undefined {
 }
 
 export function getModelsByProvider(providerSlug: string): CatalogModel[] {
-  const normalized = toSlug(providerSlug);
+  const canonicalSlug = normalizeProvider(providerSlug).slug;
+  const fallbackSlug = toSlug(providerSlug);
   return ALL_MODELS.filter(
-    (m) => m.providerSlug === providerSlug || m.providerSlug === normalized || toSlug(m.provider) === normalized
+    (m) =>
+      m.providerSlug === providerSlug ||
+      m.providerSlug === canonicalSlug ||
+      m.providerSlug === fallbackSlug ||
+      normalizeProvider(m.provider).slug === canonicalSlug
   );
 }
 
@@ -383,19 +413,23 @@ export function getModelsByProviderSlug(providerSlug: string): CatalogModel[] {
 export function getAllProviderSlugs(): ProviderSummary[] {
   const map = new Map<string, ProviderSummary>();
   for (const m of ALL_MODELS) {
-    if (!m.providerSlug) continue;
-    const existing = map.get(m.providerSlug);
+    const canon = normalizeProvider(m.provider);
+    const key = canon.slug || m.providerSlug;
+    if (!key) continue;
+    const existing = map.get(key);
     if (existing) {
       existing.modelCount += 1;
     } else {
-      map.set(m.providerSlug, {
-        providerSlug: m.providerSlug,
-        providerName: m.provider,
+      map.set(key, {
+        providerSlug: key,
+        providerName: canon.name,
         modelCount: 1,
       });
     }
   }
-  return Array.from(map.values());
+  return Array.from(map.values()).sort(
+    (a, b) => b.modelCount - a.modelCount || a.providerName.localeCompare(b.providerName)
+  );
 }
 
 export function getAutoComparisonPairs(limit = 160): ComparisonPair[] {

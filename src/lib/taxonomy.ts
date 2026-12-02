@@ -20,7 +20,7 @@ const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
   "google deepmind": { name: "Google", slug: "google" },
   gemini: { name: "Google", slug: "google" },
 
-  // Mistral variants -> canonical "Mistral AI" (or unify Mistral & Mistral AI into one single entry)
+  // Mistral variants -> canonical "Mistral AI"
   mistral: { name: "Mistral AI", slug: "mistral-ai" },
   "mistral ai": { name: "Mistral AI", slug: "mistral-ai" },
   "mistral-ai": { name: "Mistral AI", slug: "mistral-ai" },
