@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
@@ -68,12 +69,12 @@ export default function ModelsPage() {
     {
       question: 'How do I choose the right LLM for my workload on PromptBill?',
       answer:
-        'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload matcher on promptbill.online/models to rank top-fitting models with reasons and trade-offs.',
+        'Enter your task, required context length (such as 256K or 1M tokens), output budget per 1M tokens, or hosting preference in the workload command bar on promptbill.online/models to rank top-fitting models with live pricing and speed comparisons.',
     },
     {
-      question: 'Can I filter models by provider, license, and pricing on the Models page?',
+      question: 'Can I filter models by provider, license, pricing mode, and context window on the Models page?',
       answer:
-        'Yes. The Models directory supports instant keyword search, provider chips and dropdowns, Closed vs. Open Weight license filtering, Verified vs. Estimated provenance filtering, and pagination.',
+        'Yes. The Models directory supports instant keyword search, one-click workload presets, a searchable provider multi-select dropdown, Open Weight, Verified Only, 1M+ Context, Prompt Caching, and Input-Only quick toggles, plus dynamic 1M Token, 3:1 Blended, and 10K Calls/Day pricing modes.',
     },
   ];
 
@@ -138,7 +139,17 @@ export default function ModelsPage() {
           position: idx + 1,
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
-          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${typeof m.inputPer1M === 'number' ? formatCurrency(m.inputPer1M) : 'N/A'}/${typeof m.outputPer1M === 'number' ? (m.outputPer1M === 0 ? 'Free ($0)' : formatCurrency(m.outputPer1M)) : 'N/A'} per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${m.tokPerSec ?? 'N/A'} tok/s`,
+          description: `${m.provider} · Score: ${m.score ?? 'N/A'} · API Price: ${
+            typeof m.inputPer1M === 'number' ? formatCurrency(m.inputPer1M) : 'N/A'
+          }/${
+            typeof m.outputPer1M === 'number'
+              ? m.outputPer1M === 0
+                ? 'Free ($0)'
+                : formatCurrency(m.outputPer1M)
+              : 'N/A'
+          } per 1M tokens · Context: ${m.contextWindow ?? 'N/A'} · Speed: ${
+            m.isNonGenerative ? 'Single-pass' : m.tokPerSec ? `${m.tokPerSec} tok/s` : 'N/A'
+          }`,
         })),
       },
       {
@@ -157,17 +168,19 @@ export default function ModelsPage() {
   };
 
   return (
-    <SiteShell
-      title="Models Directory & Workload Matcher"
-      subtitle="promptbill.online/models · Searchable Catalog, API Pricing, Benchmarks & Task Finder"
-    >
+    <SiteShell hidePageHeader={true}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ModelsDirectoryClient models={activeModels} />
+      <Suspense fallback={null}>
+        <ModelsDirectoryClient models={activeModels} lastVerifiedDate={lastVerifiedIso} />
+      </Suspense>
 
-      <section aria-labelledby="models-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
+      <section
+        aria-labelledby="models-faq-heading"
+        className="mt-10 border-t border-slate-200 pt-8 space-y-4"
+      >
         <h2 id="models-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
           Directory &amp; Workload Matcher FAQ
         </h2>

@@ -4,55 +4,55 @@ export type CanonicalProvider = {
 };
 
 const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
-  qwen: { name: "Qwen", slug: "qwen" },
-  "alibaba / qwen": { name: "Qwen", slug: "qwen" },
-  "qwen / alibaba": { name: "Qwen", slug: "qwen" },
-  "alibaba-qwen": { name: "Qwen", slug: "qwen" },
-  "qwen-alibaba": { name: "Qwen", slug: "qwen" },
-  alibaba: { name: "Qwen", slug: "qwen" },
-  "alibaba cloud": { name: "Qwen", slug: "qwen" },
+  qwen: { name: 'Qwen', slug: 'qwen' },
+  'alibaba / qwen': { name: 'Qwen', slug: 'qwen' },
+  'qwen / alibaba': { name: 'Qwen', slug: 'qwen' },
+  'alibaba-qwen': { name: 'Qwen', slug: 'qwen' },
+  'qwen-alibaba': { name: 'Qwen', slug: 'qwen' },
+  alibaba: { name: 'Qwen', slug: 'qwen' },
+  'alibaba cloud': { name: 'Qwen', slug: 'qwen' },
 
-  google: { name: "Google", slug: "google" },
-  "google gemini": { name: "Google", slug: "google" },
-  "google-gemini": { name: "Google", slug: "google" },
-  "google deepmind": { name: "Google", slug: "google" },
-  gemini: { name: "Google", slug: "google" },
+  google: { name: 'Google', slug: 'google' },
+  'google gemini': { name: 'Google', slug: 'google' },
+  'google-gemini': { name: 'Google', slug: 'google' },
+  'google deepmind': { name: 'Google', slug: 'google' },
+  gemini: { name: 'Google', slug: 'google' },
 
-  mistral: { name: "Mistral AI", slug: "mistral-ai" },
-  "mistral ai": { name: "Mistral AI", slug: "mistral-ai" },
-  "mistral-ai": { name: "Mistral AI", slug: "mistral-ai" },
+  mistral: { name: 'Mistral AI', slug: 'mistral-ai' },
+  'mistral ai': { name: 'Mistral AI', slug: 'mistral-ai' },
+  'mistral-ai': { name: 'Mistral AI', slug: 'mistral-ai' },
 
-  meta: { name: "Meta", slug: "meta" },
-  "meta ai": { name: "Meta", slug: "meta" },
-  "meta llama": { name: "Meta", slug: "meta" },
+  meta: { name: 'Meta', slug: 'meta' },
+  'meta ai': { name: 'Meta', slug: 'meta' },
+  'meta llama': { name: 'Meta', slug: 'meta' },
 
-  deepseek: { name: "DeepSeek", slug: "deepseek" },
-  "deepseek ai": { name: "DeepSeek", slug: "deepseek" },
+  deepseek: { name: 'DeepSeek', slug: 'deepseek' },
+  'deepseek ai': { name: 'DeepSeek', slug: 'deepseek' },
 
-  openai: { name: "OpenAI", slug: "openai" },
-  anthropic: { name: "Anthropic", slug: "anthropic" },
-  xai: { name: "xAI", slug: "xai" },
-  cohere: { name: "Cohere", slug: "cohere" },
-  "moonshot ai": { name: "Moonshot AI", slug: "moonshot-ai" },
-  moonshot: { name: "Moonshot AI", slug: "moonshot-ai" },
-  "liquid ai": { name: "Liquid AI", slug: "liquid-ai" },
+  openai: { name: 'OpenAI', slug: 'openai' },
+  anthropic: { name: 'Anthropic', slug: 'anthropic' },
+  xai: { name: 'xAI', slug: 'xai' },
+  cohere: { name: 'Cohere', slug: 'cohere' },
+  'moonshot ai': { name: 'Moonshot AI', slug: 'moonshot-ai' },
+  moonshot: { name: 'Moonshot AI', slug: 'moonshot-ai' },
+  'liquid ai': { name: 'Liquid AI', slug: 'liquid-ai' },
 };
 
 export function toSlug(input: string): string {
-  return input
+  return String(input || '')
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 export function normalizeProvider(rawProvider?: string | null): CanonicalProvider {
-  const cleaned = (rawProvider ?? "").trim();
+  const cleaned = (rawProvider ?? '').trim();
   if (!cleaned) {
-    return { name: "Unknown Provider", slug: "unknown-provider" };
+    return { name: 'Unknown Provider', slug: 'unknown-provider' };
   }
 
-  const lower = cleaned.toLowerCase().replace(/\s+/g, " ");
+  const lower = cleaned.toLowerCase().replace(/\s+/g, ' ');
   if (PROVIDER_ALIAS_MAP[lower]) {
     return PROVIDER_ALIAS_MAP[lower];
   }
@@ -70,43 +70,50 @@ export function normalizeProvider(rawProvider?: string | null): CanonicalProvide
 
   return {
     name: cleaned,
-    slug: toSlug(cleaned) || "unknown-provider",
+    slug: toSlug(cleaned) || 'unknown-provider',
   };
 }
 
 const TAG_LABEL_OVERRIDES: Record<string, string> = {
-  "long-context": "Long Context",
-  long_context: "Long Context",
-  longcontext: "Long Context",
-  reasoning: "Reasoning",
-  coding: "Coding",
-  code: "Coding",
-  agentic: "Agentic",
-  agents: "Agentic",
-  multimodal: "Multimodal",
-  vision: "Vision",
-  math: "Math",
-  mathematics: "Math",
-  instruction: "Instruction Following",
-  "instruction-following": "Instruction Following",
-  multilingual: "Multilingual",
-  rag: "RAG",
-  embedding: "Embeddings",
-  embeddings: "Embeddings",
-  classifier: "Classifier",
+  'long-context': 'Long Context',
+  long_context: 'Long Context',
+  longcontext: 'Long Context',
+  'frontier-reasoning': 'Frontier Reasoning',
+  'frontier reasoning': 'Frontier Reasoning',
+  reasoning: 'Reasoning',
+  coding: 'Coding',
+  code: 'Coding',
+  'agentic-coding': 'Agentic Coding',
+  agentic: 'Agentic',
+  agents: 'Agentic',
+  multimodal: 'Multimodal',
+  vision: 'Vision',
+  math: 'Math',
+  mathematics: 'Math',
+  instruction: 'Instruction Following',
+  'instruction-following': 'Instruction Following',
+  multilingual: 'Multilingual',
+  rag: 'RAG',
+  embedding: 'Embeddings',
+  embeddings: 'Embeddings',
+  classifier: 'Classifier',
+  cybersecurity: 'Cybersecurity',
+  engineering: 'Engineering',
+  'tool-use': 'Tool Use',
+  'function-calling': 'Function Calling',
 };
 
-const STOPWORDS = new Set(["and", "or", "with", "for", "the", "a", "an", "in", "on", "to", "of"]);
+const STOPWORDS = new Set(['and', 'or', 'with', 'for', 'the', 'a', 'an', 'in', 'on', 'to', 'of']);
 
 export function formatSingleTag(rawTag: string): string {
-  const normalized = rawTag.trim().toLowerCase().replace(/^#+/, "");
-  if (!normalized || STOPWORDS.has(normalized)) return "";
+  const normalized = rawTag.trim().toLowerCase().replace(/^#+/, '');
+  if (!normalized || STOPWORDS.has(normalized)) return '';
   if (TAG_LABEL_OVERRIDES[normalized]) {
     return TAG_LABEL_OVERRIDES[normalized];
   }
   return normalized
-    .replace(/[-_]+/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
@@ -135,46 +142,50 @@ export function parseAndFormatTags(
 }
 
 /**
- * Only converts raw comma-separated tag lists (e.g. "reasoning,coding,long-context")
- * into natural lowercase prose lists ("reasoning, coding, and long context").
- * Never alters normal English prose sentences or injects "and And" / mid-sentence Title Case.
+ * Detects whether a text string is strictly a raw CSV tag list
+ * (e.g., "Cybersecurity,Engineering,Long-Context,Frontier Reasoning" or "reasoning,coding,multimodal")
+ * versus a natural prose sentence.
+ */
+export function extractRawTagList(text?: string | null): string[] | null {
+  if (!text) return null;
+  const trimmed = text.trim();
+  if (!trimmed || !trimmed.includes(',')) return null;
+  // Prose sentences end with a period or contain conjunctions/prepositions as standalone words
+  if (/[.!?]$/.test(trimmed)) return null;
+  const parts = trimmed.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2 || parts.length > 8) return null;
+  // Every segment in a raw tag list should be short (1-3 words, <= 28 chars, no sentence verbs/articles)
+  const validTagSegments = parts.every(
+    (p) =>
+      p.length <= 28 &&
+      p.split(/\s+/).length <= 3 &&
+      !/\b(with|for|that|which|from|into|using|based|designed|built|and|or)\b/i.test(p)
+  );
+  if (!validTagSegments) return null;
+  const formatted = parseAndFormatTags(parts);
+  return formatted.length >= 2 ? formatted : null;
+}
+
+/**
+ * Leaves normal prose sentences completely untouched (preventing "and And" or mid-sentence Title Case),
+ * while cleaning up any legacy "and And" duplication if already present in data.
  */
 export function humanizeInlineTagsInText(text: string): string {
   if (!text) return text;
-  const knownTagTokens = Object.keys(TAG_LABEL_OVERRIDES).join("|");
-  // Strictly match comma-separated known tag slugs (at least 2 known tags, NO spaces except around commas)
-  const strictTagListRx = new RegExp(
-    `(?<![a-z0-9_-])(?:${knownTagTokens})(?:\\s*,\\s*(?:${knownTagTokens})){1,}(?![a-z0-9_-])`,
-    "gi"
-  );
-
-  return text
-    .replace(strictTagListRx, (match) => {
-      const formatted = parseAndFormatTags(match).map((t) =>
-        t === "RAG" ? "RAG" : t.toLowerCase()
-      );
-      if (formatted.length === 0) return match;
-      if (formatted.length === 1) return formatted[0];
-      if (formatted.length === 2) return `${formatted[0]} and ${formatted[1]}`;
-      return `${formatted.slice(0, -1).join(", ")}, and ${formatted[formatted.length - 1]}`;
-    })
-    // Repair any already-stored "and And" duplication just in case
-    .replace(/\band\s+and\b/gi, "and");
+  return text.replace(/\band\s+and\b/gi, 'and').trim();
 }
 
 export function stripIngestionArtifacts(text: string): string {
-  if (!text) return "";
-  const out = text
-    .replace(/Discovered via OpenRouter\s*\([^)]*\)\s*[;,.]?\s*/gi, "")
-    .replace(/Discovered via OpenRouter[^.;]*[.;]?\s*/gi, "")
-    .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, "")
-    .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, "")
-    .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, "")
-    .replace(/(?:^|\s)[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, " ")
-    .replace(/\band\s+and\b/gi, "and")
-    .replace(/^[#)\];,.\s]+/, "")
-    .replace(/\.{2,}$/g, ".")
+  if (!text) return '';
+  return text
+    .replace(/Discovered via OpenRouter\s*\([^)]*\)\s*[;,.]?\s*/gi, '')
+    .replace(/Discovered via OpenRouter[^.;]*[.;]?\s*/gi, '')
+    .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, '')
+    .replace(/Added manually via PromptBill Admin[^.;]*[.;]?\s*/gi, '')
+    .replace(/review official API pricing and benchmarks before publishing[^.;]*[.;]?\s*/gi, '')
+    .replace(/(?:^|\s)[a-z0-9]+(?:[.-][a-z0-9]+)+\)\s*[;,.]+\s*/gi, ' ')
+    .replace(/\band\s+and\b/gi, 'and')
+    .replace(/^[#)\];,.\s]+/, '')
+    .replace(/\.{2,}$/g, '.')
     .trim();
-
-  return out.replace(/^[#)\];,.\s]+/, "").trim();
 }
