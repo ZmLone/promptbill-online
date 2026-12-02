@@ -20,7 +20,6 @@ import {
   Code2,
   ArrowLeftRight,
   Search,
-  Sparkles,
   BookOpen,
   Scale,
   Layers,
@@ -49,7 +48,8 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "coding",
     title: "Code & Diff Review",
-    workloadSummary: "4,800 input tokens (repo diff + AST context) and 900 output tokens (patch + unit tests).",
+    workloadSummary:
+      "4,800 input tokens (repo diff + AST context) and 900 output tokens (patch + unit tests).",
     prompt: "Audit Next.js route caching & race conditions in token billing pipeline.",
     sampleTokens: [
       "Analyzing ",
@@ -78,7 +78,8 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "rag",
     title: "RAG Grounded Answer",
-    workloadSummary: "7,200 input tokens (retrieved documentation chunks) and 520 output tokens (cited answer).",
+    workloadSummary:
+      "7,200 input tokens (retrieved documentation chunks) and 520 output tokens (cited answer).",
     prompt: "Synthesize API rate limits, cache TTL, and fallback routing from 6 docs.",
     sampleTokens: [
       "Cross-checking ",
@@ -107,7 +108,8 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "reasoning",
     title: "Multi-Step Reasoning",
-    workloadSummary: "3,400 input tokens (problem specification) and 1,600 output tokens (chain-of-thought + final proof).",
+    workloadSummary:
+      "3,400 input tokens (problem specification) and 1,600 output tokens (chain-of-thought + final proof).",
     prompt: "Compare blended cost per 1,000 quality-adjusted tasks across traffic spikes.",
     sampleTokens: [
       "Evaluating ",
@@ -134,7 +136,8 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
   {
     id: "extraction",
     title: "Structured JSON Extraction",
-    workloadSummary: "2,600 input tokens (unstructured invoice text) and 380 output tokens (strict JSON schema).",
+    workloadSummary:
+      "2,600 input tokens (unstructured invoice text) and 380 output tokens (strict JSON schema).",
     prompt: "Extract schema-validated pricing tiers, context limits, and latency notes.",
     sampleTokens: [
       "{ ",
@@ -167,7 +170,8 @@ const WORKLOAD_PRESETS: readonly {
   {
     id: "rag",
     label: "Chat / RAG (4:1)",
-    description: "5,000 daily requests · 6,400 input tokens · 1,600 output tokens · 35% prompt cache hit rate",
+    description:
+      "5,000 daily requests · 6,400 input tokens · 1,600 output tokens · 35% prompt cache hit rate",
     callsPerDay: 5000,
     inputTokens: 6400,
     outputTokens: 1600,
@@ -176,7 +180,8 @@ const WORKLOAD_PRESETS: readonly {
   {
     id: "coding",
     label: "Code & Agents (6:1)",
-    description: "2,500 daily requests · 9,000 input tokens · 1,500 output tokens · 25% prompt cache hit rate",
+    description:
+      "2,500 daily requests · 9,000 input tokens · 1,500 output tokens · 25% prompt cache hit rate",
     callsPerDay: 2500,
     inputTokens: 9000,
     outputTokens: 1500,
@@ -185,7 +190,8 @@ const WORKLOAD_PRESETS: readonly {
   {
     id: "scale",
     label: "High Volume (10k/d)",
-    description: "10,000 daily requests · 4,000 input tokens · 800 output tokens · 40% prompt cache hit rate",
+    description:
+      "10,000 daily requests · 4,000 input tokens · 800 output tokens · 40% prompt cache hit rate",
     callsPerDay: 10000,
     inputTokens: 4000,
     outputTokens: 800,
@@ -194,7 +200,8 @@ const WORKLOAD_PRESETS: readonly {
   {
     id: "extract",
     label: "Extraction (12:1)",
-    description: "8,000 daily requests · 6,000 input tokens · 500 output tokens · 15% prompt cache hit rate",
+    description:
+      "8,000 daily requests · 6,000 input tokens · 500 output tokens · 15% prompt cache hit rate",
     callsPerDay: 8000,
     inputTokens: 6000,
     outputTokens: 500,
@@ -203,9 +210,9 @@ const WORKLOAD_PRESETS: readonly {
 ];
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Quick Answer" },
+  { id: "overview", label: "Overview & Answer" },
   { id: "winners", label: "Category Winners" },
-  { id: "analysis", label: "Deep-Dive Analysis" },
+  { id: "analysis", label: "Detailed Analysis" },
   { id: "live-arena", label: "Simulators & Race" },
   { id: "benchmarks", label: "Benchmarks" },
   { id: "specs", label: "Specs & Pricing" },
@@ -260,6 +267,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const router = useRouter();
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
+  const sameProvider = provA.slug === provB.slug;
 
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>("cheapest");
   const [activePreset, setActivePreset] = useState<WorkloadPresetId>("rag");
@@ -334,7 +342,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const ctxNumA = parseContextNum(modelA.contextWindow);
   const ctxNumB = parseContextNum(modelB.contextWindow);
 
-  // Evidence-backed multi-dimensional winner analysis with proof
   const analysis = useMemo(() => {
     const scoreA = typeof modelA.score === "number" ? modelA.score : null;
     const scoreB = typeof modelB.score === "number" ? modelB.score : null;
@@ -351,7 +358,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         : null;
 
     const qualityRunnerUp =
-      qualityWinner?.slug === modelA.slug ? modelB : qualityWinner?.slug === modelB.slug ? modelA : null;
+      qualityWinner?.slug === modelA.slug
+        ? modelB
+        : qualityWinner?.slug === modelB.slug
+        ? modelA
+        : null;
 
     const scoreGap =
       scoreA !== null && scoreB !== null ? Math.abs(scoreA - scoreB).toFixed(1) : null;
@@ -362,14 +373,17 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             qualityWinner.score
           )} vs ${fmtScore(qualityRunnerUp.score)})${
             typeof qualityWinner.elo === "number" && typeof qualityRunnerUp.elo === "number"
-              ? ` and posts an Elo of ${qualityWinner.elo.toFixed(0)} vs ${qualityRunnerUp.elo.toFixed(0)}`
+              ? ` and posts an Elo of ${qualityWinner.elo.toFixed(0)} vs ${qualityRunnerUp.elo.toFixed(
+                  0
+                )}`
               : ""
           }.`
         : scoreA !== null && scoreB !== null
         ? `Both models tie on composite benchmark score at ${fmtScore(scoreA)} points.`
-        : `Composite benchmark score is ${fmtScore(scoreA)} for ${modelA.name} and ${fmtScore(scoreB)} for ${modelB.name}.`;
+        : `Composite benchmark score is ${fmtScore(scoreA)} for ${modelA.name} and ${fmtScore(
+            scoreB
+          )} for ${modelB.name}.`;
 
-    // Cost / Value Winner
     const costWinner =
       blendA !== null && blendB !== null && Math.abs(blendA - blendB) >= 0.0001
         ? blendA < blendB
@@ -382,7 +396,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         : null;
 
     const costRunnerUp =
-      costWinner?.slug === modelA.slug ? modelB : costWinner?.slug === modelB.slug ? modelA : null;
+      costWinner?.slug === modelA.slug
+        ? modelB
+        : costWinner?.slug === modelB.slug
+        ? modelA
+        : null;
 
     const winBlend = costWinner?.slug === modelA.slug ? blendA : blendB;
     const loseBlend = costWinner?.slug === modelA.slug ? blendB : blendA;
@@ -410,7 +428,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             modelA.name
           } and ${blendB !== null ? formatCurrency(blendB) : "N/A"}/1M for ${modelB.name}.`;
 
-    // Speed Winner
     const speedWinner =
       typeof rawSpeedA === "number" && typeof rawSpeedB === "number" && rawSpeedA !== rawSpeedB
         ? rawSpeedA > rawSpeedB
@@ -423,7 +440,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         : null;
 
     const speedRunnerUp =
-      speedWinner?.slug === modelA.slug ? modelB : speedWinner?.slug === modelB.slug ? modelA : null;
+      speedWinner?.slug === modelA.slug
+        ? modelB
+        : speedWinner?.slug === modelB.slug
+        ? modelA
+        : null;
 
     const winTps = speedWinner?.slug === modelA.slug ? rawSpeedA : rawSpeedB;
     const loseTps = speedWinner?.slug === modelA.slug ? rawSpeedB : rawSpeedA;
@@ -436,12 +457,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       speedWinner && speedRunnerUp && typeof winTps === "number" && typeof loseTps === "number"
         ? `${speedWinner.name} generates ${winTps} tok/s compared to ${loseTps} tok/s for ${
             speedRunnerUp.name
-          }${speedPctFaster ? ` (${speedPctFaster}% higher output throughput)` : ""}, cutting time-to-complete for long responses.`
+          }${
+            speedPctFaster ? ` (${speedPctFaster}% higher output throughput)` : ""
+          }, cutting response time on longer generations.`
         : `Measured throughput is ${fmtSpeed(rawSpeedA, modelA.isNonGenerative)} for ${
             modelA.name
           } versus ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} for ${modelB.name}.`;
 
-    // Coding & Reasoning Edge
     const coA = typeof modelA.co === "number" ? modelA.co : null;
     const coB = typeof modelB.co === "number" ? modelB.co : null;
     const reA = typeof modelA.re === "number" ? modelA.re : null;
@@ -464,17 +486,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           )} in Reasoning (RE), compared to ${fmtMetric(coB)} (CO) and ${fmtMetric(reB)} (RE) for ${
             modelB.name
           }.`
-        : `Domain sub-scores for Coding (CO) and Reasoning (RE) are currently ${fmtMetric(
+        : `Domain sub-scores for Coding (CO) and Reasoning (RE) are ${fmtMetric(
             coA
           )}/${fmtMetric(reA)} vs ${fmtMetric(coB)}/${fmtMetric(reB)}.`;
-
-    // Context Window Edge
-    const contextWinner =
-      ctxNumA !== null && ctxNumB !== null && ctxNumA !== ctxNumB
-        ? ctxNumA > ctxNumB
-          ? modelA
-          : modelB
-        : null;
 
     const contextProof =
       modelA.contextWindow || modelB.contextWindow
@@ -485,52 +499,50 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           } max output) for ${modelB.name}.`
         : "Context window specifications are listed in the technical table below.";
 
-    // Direct Answer headline + paragraph for SEO & GEO extraction
     let directAnswerHeadline = "";
     let directAnswerBody = "";
 
     if (qualityWinner && costWinner && qualityWinner.slug === costWinner.slug) {
       const other = qualityWinner.slug === modelA.slug ? modelB : modelA;
-      directAnswerHeadline = `Choose ${qualityWinner.name} for both higher benchmark accuracy and lower token cost.`;
-      directAnswerBody = `In a direct head-to-head comparison between ${modelA.name} (${provA.name}) and ${
-        modelB.name
-      } (${provB.name}), ${qualityWinner.name} wins on both raw intelligence (${fmtScore(
-        qualityWinner.score
-      )} vs ${fmtScore(other.score)}) and 3:1 blended API cost (${
-        winBlend !== null ? formatCurrency(winBlend) : "N/A"
-      }/1M vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M). Unless you specifically require ${
-        other.name
-      }'s provider ecosystem or context limit (${other.contextWindow ?? "N/A"}), ${
-        qualityWinner.name
-      } delivers stronger quality per dollar.`;
-    } else if (qualityWinner && costWinner) {
-      directAnswerHeadline = `Choose ${qualityWinner.name} for maximum accuracy (${fmtScore(
-        qualityWinner.score
-      )} score), or ${costWinner.name} to cut API spend${pctCheaper ? ` by ${pctCheaper}%` : ""}.`;
-      directAnswerBody = `Comparing ${modelA.name} (${provA.name}) against ${modelB.name} (${
+      directAnswerHeadline = `${qualityWinner.name} leads both benchmark accuracy and blended token cost.`;
+      directAnswerBody = `Comparing ${modelA.name} (${provA.name}) and ${modelB.name} (${
         provB.name
-      }) comes down to an accuracy-versus-budget trade-off: ${qualityWinner.name} leads overall benchmark capability (${fmtScore(
+      }), ${qualityWinner.name} posts a higher composite score (${fmtScore(
         qualityWinner.score
-      )} vs ${fmtScore(qualityRunnerUp?.score)}), whereas ${costWinner.name} reduces 3:1 blended token cost to ${
+      )} vs ${fmtScore(other.score)}) alongside a lower 3:1 blended token rate (${
         winBlend !== null ? formatCurrency(winBlend) : "N/A"
-      }/1M (compared to ${
-        loseBlend !== null ? formatCurrency(loseBlend) : "N/A"
-      }/1M). Use ${qualityWinner.name} for complex multi-step reasoning and agentic tasks, and route high-volume production traffic to ${
-        costWinner.name
+      }/1M vs ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M). Choose ${
+        other.name
+      } only when you need its specific context window (${other.contextWindow ?? "N/A"}) or workflow fit.`;
+    } else if (qualityWinner && costWinner) {
+      directAnswerHeadline = `${qualityWinner.name} leads accuracy (${fmtScore(
+        qualityWinner.score
+      )}), while ${costWinner.name} is cheaper on tokens${
+        pctCheaper ? ` by ${pctCheaper}%` : ""
       }.`;
+      directAnswerBody = `For ${modelA.name} (${provA.name}) vs ${modelB.name} (${
+        provB.name
+      }), ${qualityWinner.name} delivers stronger overall benchmark performance (${fmtScore(
+        qualityWinner.score
+      )} vs ${fmtScore(qualityRunnerUp?.score)}), while ${costWinner.name} lowers 3:1 blended pricing to ${
+        winBlend !== null ? formatCurrency(winBlend) : "N/A"
+      }/1M versus ${loseBlend !== null ? formatCurrency(loseBlend) : "N/A"}/1M. Use ${
+        qualityWinner.name
+      } for demanding reasoning and agentic tasks, and ${costWinner.name} for high-volume traffic.`;
     } else {
-      directAnswerHeadline = `${modelA.name} vs ${modelB.name}: Compare verified API pricing, throughput, and benchmark trade-offs.`;
-      directAnswerBody = `${modelA.name} (${provA.name}) is priced at ${
+      directAnswerHeadline = `${modelA.name} vs ${modelB.name}: API pricing, speed, and benchmark comparison.`;
+      directAnswerBody = `${modelA.name} (${provA.name}) lists ${
         typeof inA === "number" ? formatCurrency(inA) : "N/A"
-      } input and ${typeof outA === "number" ? formatCurrency(outA) : "N/A"} output per 1M tokens (${fmtSpeed(
+      } input and ${
+        typeof outA === "number" ? formatCurrency(outA) : "N/A"
+      } output per 1M tokens (${fmtSpeed(
         rawSpeedA,
         modelA.isNonGenerative
-      )}), while ${modelB.name} (${provB.name}) is priced at ${
+      )}), while ${modelB.name} (${provB.name}) lists ${
         typeof inB === "number" ? formatCurrency(inB) : "N/A"
-      } input and ${typeof outB === "number" ? formatCurrency(outB) : "N/A"} output per 1M tokens (${fmtSpeed(
-        rawSpeedB,
-        modelB.isNonGenerative
-      )}).`;
+      } input and ${
+        typeof outB === "number" ? formatCurrency(outB) : "N/A"
+      } output per 1M tokens (${fmtSpeed(rawSpeedB, modelB.isNonGenerative)}).`;
     }
 
     return {
@@ -544,7 +556,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       speedProof,
       codingWinner,
       codingProof,
-      contextWinner,
       contextProof,
       pctCheaper,
       scoreGap,
@@ -564,11 +575,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     valB,
     rawSpeedA,
     rawSpeedB,
-    ctxNumA,
-    ctxNumB,
   ]);
 
-  // Live Race animation loop
   useEffect(() => {
     if (!isRacing) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -665,7 +673,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "co",
       label: "Coding & Software Engineering",
       code: "CO",
-      meaning: "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
+      meaning:
+        "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
       a: modelA.co,
       b: modelB.co,
     },
@@ -673,7 +682,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "re",
       label: "Multi-Step Reasoning",
       code: "RE",
-      meaning: "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
+      meaning:
+        "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
       a: modelA.re,
       b: modelB.re,
     },
@@ -681,7 +691,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "ag",
       label: "Agentic & Tool Calling",
       code: "AG",
-      meaning: "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
+      meaning:
+        "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
       a: modelA.ag,
       b: modelB.ag,
     },
@@ -689,7 +700,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "ma",
       label: "Quantitative & Math",
       code: "MA",
-      meaning: "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
+      meaning:
+        "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
       a: modelA.ma,
       b: modelB.ma,
     },
@@ -697,7 +709,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "mm",
       label: "Multimodal Understanding",
       code: "MM",
-      meaning: "Document layout parsing, chart interpretation, and visual-text reasoning.",
+      meaning:
+        "Document layout parsing, chart interpretation, and visual-text reasoning.",
       a: modelA.mm,
       b: modelB.mm,
     },
@@ -705,7 +718,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "kn",
       label: "World & Domain Knowledge",
       code: "KN",
-      meaning: "Factual recall across science, medicine, law, finance, and technical domains.",
+      meaning:
+        "Factual recall across science, medicine, law, finance, and technical domains.",
       a: modelA.kn,
       b: modelB.kn,
     },
@@ -713,7 +727,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "ml",
       label: "Multilingual Fluency",
       code: "ML",
-      meaning: "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
+      meaning:
+        "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
       a: modelA.ml,
       b: modelB.ml,
     },
@@ -721,7 +736,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       key: "if",
       label: "Instruction Following",
       code: "IF",
-      meaning: "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
+      meaning:
+        "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
       a: modelA.if,
       b: modelB.if,
     },
@@ -752,11 +768,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   }[] = [
     {
       label: "Composite Benchmark Score",
-      meaning: "Weighted aggregate accuracy across coding, reasoning, knowledge, and agent evaluations (higher is better).",
+      meaning:
+        "Weighted aggregate accuracy across coding, reasoning, knowledge, and agent evaluations (higher is better).",
       a: fmtScore(modelA.score),
       b: fmtScore(modelB.score),
       win:
-        typeof modelA.score === "number" && typeof modelB.score === "number" && modelA.score !== modelB.score
+        typeof modelA.score === "number" &&
+        typeof modelB.score === "number" &&
+        modelA.score !== modelB.score
           ? modelA.score > modelB.score
             ? "A"
             : "B"
@@ -764,37 +783,58 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     },
     {
       label: "Efficiency Value (Score / $ Output)",
-      meaning: "Composite benchmark points earned per $1.00 of output token spend (higher means better intelligence per dollar).",
+      meaning:
+        "Composite benchmark points earned per $1.00 of output token spend (higher means better intelligence per dollar).",
       a: valA !== null ? `${valA.toFixed(1)} pts/$` : "N/A",
       b: valB !== null ? `${valB.toFixed(1)} pts/$` : "N/A",
       win: valA !== null && valB !== null && valA !== valB ? (valA > valB ? "A" : "B") : "none",
     },
     {
       label: "Input Token Rate (per 1M)",
-      meaning: "Cost per 1,000,000 uncached prompt tokens sent to the model API (lower is cheaper).",
+      meaning:
+        "Cost per 1,000,000 uncached prompt tokens sent to the model API (lower is cheaper).",
       a: typeof inA === "number" ? formatCurrency(inA) : "N/A",
       b: typeof inB === "number" ? formatCurrency(inB) : "N/A",
-      win: typeof inA === "number" && typeof inB === "number" && inA !== inB ? (inA < inB ? "A" : "B") : "none",
+      win:
+        typeof inA === "number" && typeof inB === "number" && inA !== inB
+          ? inA < inB
+            ? "A"
+            : "B"
+          : "none",
     },
     {
       label: "Output Token Rate (per 1M)",
-      meaning: "Cost per 1,000,000 generated completion and reasoning tokens (lower is cheaper).",
+      meaning:
+        "Cost per 1,000,000 generated completion and reasoning tokens (lower is cheaper).",
       a: typeof outA === "number" ? formatCurrency(outA) : "N/A",
       b: typeof outB === "number" ? formatCurrency(outB) : "N/A",
-      win: typeof outA === "number" && typeof outB === "number" && outA !== outB ? (outA < outB ? "A" : "B") : "none",
+      win:
+        typeof outA === "number" && typeof outB === "number" && outA !== outB
+          ? outA < outB
+            ? "A"
+            : "B"
+          : "none",
     },
     {
       label: "3:1 Blended Rate (per 1M)",
-      meaning: "Industry-standard weighted average assuming 3 input tokens for every 1 output token: (3 × Input + Output) ÷ 4.",
+      meaning:
+        "Weighted average assuming 3 input tokens per 1 output token: (3 × Input + Output) ÷ 4.",
       a: blendA !== null ? formatCurrency(blendA) : "N/A",
       b: blendB !== null ? formatCurrency(blendB) : "N/A",
       win: blendA !== null && blendB !== null && blendA !== blendB ? (blendA < blendB ? "A" : "B") : "none",
     },
     {
       label: "Cached Input Rate (per 1M)",
-      meaning: "Discounted price per 1,000,000 repeated system/context tokens served from prefix cache.",
-      a: typeof modelA.cachedInputPer1M === "number" ? formatCurrency(modelA.cachedInputPer1M) : "N/A",
-      b: typeof modelB.cachedInputPer1M === "number" ? formatCurrency(modelB.cachedInputPer1M) : "N/A",
+      meaning:
+        "Discounted rate per 1,000,000 repeated context tokens served from prompt cache.",
+      a:
+        typeof modelA.cachedInputPer1M === "number"
+          ? formatCurrency(modelA.cachedInputPer1M)
+          : "N/A",
+      b:
+        typeof modelB.cachedInputPer1M === "number"
+          ? formatCurrency(modelB.cachedInputPer1M)
+          : "N/A",
       win:
         typeof modelA.cachedInputPer1M === "number" &&
         typeof modelB.cachedInputPer1M === "number" &&
@@ -806,7 +846,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     },
     {
       label: "Output Throughput (tok/s)",
-      meaning: "Sustained generation speed in tokens per second once streaming begins (higher feels more responsive).",
+      meaning:
+        "Sustained generation speed in tokens per second once streaming starts (higher is faster).",
       a: fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative),
       b: fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative),
       win:
@@ -822,7 +863,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     },
     {
       label: "Context Window",
-      meaning: "Maximum combined prompt + completion tokens allowed in a single API call.",
+      meaning:
+        "Maximum combined prompt and completion tokens supported in a single request.",
       a: modelA.contextWindow ?? "N/A",
       b: modelB.contextWindow ?? "N/A",
       win:
@@ -834,14 +876,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     },
     {
       label: "Max Output Tokens",
-      meaning: "Hard ceiling on generated tokens returned in one response.",
+      meaning: "Hard limit on generated tokens returned per response.",
       a: modelA.maxOutputTokens ?? "N/A",
       b: modelB.maxOutputTokens ?? "N/A",
       win: "none",
     },
     {
-      label: "Active Routing Endpoint",
-      meaning: "Selected API host used for the pricing and throughput figures shown above.",
+      label: "Selected Endpoint",
+      meaning: "Active routing endpoint used for token pricing and speed figures.",
       a: effA.host,
       b: effB.host,
       win: "none",
@@ -868,10 +910,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         <FixedSideRail>
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-1">
                 <ProviderBrandBadge provider={provA.name} providerSlug={provA.slug} size="sm" />
                 <span className="font-mono text-[10px] font-bold text-stone-400">VS</span>
-                <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="sm" />
+                {sameProvider ? (
+                  <span className="text-[11px] font-bold text-stone-700">{provB.name}</span>
+                ) : (
+                  <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="sm" />
+                )}
               </div>
               <div className="text-xs font-extrabold text-stone-900 leading-snug">
                 {modelA.name} vs {modelB.name}
@@ -909,40 +955,42 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         {/* Main Content Column */}
         <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
           <div className="mx-auto max-w-5xl space-y-8">
-            {/* 1. QUICK ANSWER & EXECUTIVE OVERVIEW */}
+            {/* 1. OVERVIEW & DIRECT ANSWER */}
             <section
               id="overview"
               data-geo-facts="true"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <ProviderBrandBadge provider={provA.name} providerSlug={provA.slug} size="md" />
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-950">
-                    VS
+                  {!sameProvider ? (
+                    <>
+                      <span className="font-mono text-xs font-bold text-stone-400">/</span>
+                      <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="md" />
+                    </>
+                  ) : null}
+                  <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
+                    Head-to-Head Comparison
                   </span>
-                  <ProviderBrandBadge provider={provB.name} providerSlug={provB.slug} size="md" />
                 </div>
                 <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
               </div>
 
               <div className="space-y-4">
                 <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
-                  {modelA.name} vs {modelB.name}: Which Should You Choose?
+                  {modelA.name} vs {modelB.name}
                 </h1>
 
-                {/* SEO & GEO Optimized Direct Answer Block */}
-                <div className="rounded-2xl border border-amber-300/90 bg-amber-50/70 p-4 sm:p-6 space-y-2.5">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>
-                      Quick Answer: {modelA.name} vs {modelB.name}
-                    </span>
+                {/* Clean Editorial Direct Answer Card */}
+                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-4 sm:p-5 space-y-2 border-l-4 border-l-emerald-700">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                    Direct Recommendation
                   </div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-stone-950 leading-snug">
+                  <h2 className="text-base sm:text-lg font-bold text-stone-950 leading-snug">
                     {analysis.directAnswerHeadline}
                   </h2>
-                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
                     {analysis.directAnswerBody}
                   </p>
                 </div>
@@ -951,47 +999,49 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               {/* 6-Tile KPI Strip matching /models/[slug] */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Composite Score</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
-                    {fmtScore(modelA.score)} <span className="text-stone-400">vs</span> {fmtScore(modelB.score)}
+                  <div className="text-[11px] font-semibold text-stone-500">Benchmark Score</div>
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
+                    {fmtScore(modelA.score)}{" "}
+                    <span className="font-normal text-stone-400">vs</span> {fmtScore(modelB.score)}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">Input / 1M</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {typeof inA === "number" ? formatCurrency(inA) : "N/A"}{" "}
-                    <span className="text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-400">vs</span>{" "}
                     {typeof inB === "number" ? formatCurrency(inB) : "N/A"}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">Output / 1M</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {typeof outA === "number" ? formatCurrency(outA) : "N/A"}{" "}
-                    <span className="text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-400">vs</span>{" "}
                     {typeof outB === "number" ? formatCurrency(outB) : "N/A"}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">3:1 Blended / 1M</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-emerald-900">
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-emerald-900">
                     {blendA !== null ? formatCurrency(blendA) : "N/A"}{" "}
-                    <span className="text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-400">vs</span>{" "}
                     {blendB !== null ? formatCurrency(blendB) : "N/A"}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">Throughput</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}{" "}
-                    <span className="text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-400">vs</span>{" "}
                     {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">Context Window</div>
-                  <div className="mt-1 font-mono text-sm font-extrabold text-stone-950">
-                    {modelA.contextWindow ?? "N/A"} <span className="text-stone-400">vs</span>{" "}
+                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
+                    {modelA.contextWindow ?? "N/A"}{" "}
+                    <span className="font-normal text-stone-400">vs</span>{" "}
                     {modelB.contextWindow ?? "N/A"}
                   </div>
                 </div>
@@ -1063,13 +1113,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                  Multi-Dimensional Verdict &amp; Proof
+                  Category Winners &amp; Proof
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
-                  Category Winners Breakdown ({modelA.name} vs {modelB.name})
+                  Dimension-by-Dimension Breakdown
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                  Each winner below is verified directly against composite benchmark evaluations, official/routed per-1M token pricing, and measured generation speed.
+                  Each winner below is backed by benchmark scores, 3:1 blended token pricing, and measured throughput.
                 </p>
               </div>
 
@@ -1085,7 +1135,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-                    <strong>Proof:</strong> {analysis.qualityProof}
+                    <strong>Evidence:</strong> {analysis.qualityProof}
                   </p>
                 </div>
 
@@ -1100,7 +1150,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-                    <strong>Proof:</strong> {analysis.costProof}
+                    <strong>Evidence:</strong> {analysis.costProof}
                   </p>
                 </div>
 
@@ -1108,14 +1158,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <Gauge className="w-4 h-4 text-emerald-700" />
-                      Latency &amp; Throughput Winner
+                      Throughput &amp; Speed Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
                       {analysis.speedWinner ? analysis.speedWinner.name : "Comparable"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-                    <strong>Proof:</strong> {analysis.speedProof}
+                    <strong>Evidence:</strong> {analysis.speedProof}
                   </p>
                 </div>
 
@@ -1130,7 +1180,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
-                    <strong>Proof:</strong> {analysis.codingProof}
+                    <strong>Evidence:</strong> {analysis.codingProof}
                   </p>
                 </div>
               </div>
@@ -1189,7 +1239,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     {modelB.bestFor ||
                       `Best suited when you prioritize ${provB.name}'s API routing, ${fmtScore(
                         modelB.score
-                      )} benchmark performance, and ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} throughput.`}
+                      )} benchmark performance, and ${fmtSpeed(
+                        rawSpeedB,
+                        modelB.isNonGenerative
+                      )} throughput.`}
                   </p>
                 </article>
               </div>
@@ -1213,11 +1266,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={startRace}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{isRacing ? "Running..." : "Run Live Race"}</span>
@@ -1225,7 +1278,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={resetRace}
-                    className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -1233,7 +1286,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </div>
               </div>
 
-              {/* Scenario Selector */}
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-2">
                   {TASK_SCENARIOS.map((sc) => (
@@ -1260,10 +1312,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="rounded-2xl bg-[#fffbf5] border border-stone-200/80 px-4 py-3 text-xs text-stone-700">
-                <span className="font-bold text-stone-900">Benchmark Task Prompt:</span> {scenario.prompt}
+                <span className="font-bold text-stone-900">Benchmark Task Prompt:</span>{" "}
+                {scenario.prompt}
               </div>
 
-              {/* Dual Live Lanes */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-stone-200 p-4 space-y-3 bg-white">
                   <div className="flex items-center justify-between">
@@ -1284,7 +1336,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </div>
                   <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
                     <span>
-                      Output: {Math.round(progressA * scenario.outputTokens)} / {scenario.outputTokens} tokens
+                      Output: {Math.round(progressA * scenario.outputTokens)} /{" "}
+                      {scenario.outputTokens} tokens
                     </span>
                     <span>
                       Est. req cost: {liveEstCostA !== null ? formatCurrency(liveEstCostA) : "N/A"}
@@ -1311,7 +1364,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </div>
                   <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
                     <span>
-                      Output: {Math.round(progressB * scenario.outputTokens)} / {scenario.outputTokens} tokens
+                      Output: {Math.round(progressB * scenario.outputTokens)} /{" "}
+                      {scenario.outputTokens} tokens
                     </span>
                     <span>
                       Est. req cost: {liveEstCostB !== null ? formatCurrency(liveEstCostB) : "N/A"}
@@ -1320,7 +1374,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </div>
               </div>
 
-              {/* 30-Day Workload Calculator with SEO/GEO Explanatory Copy */}
+              {/* 30-Day Workload Calculator */}
               <div className="pt-5 border-t border-stone-100 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -1422,19 +1476,23 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
                     <div className="text-xs font-bold text-stone-600">{modelA.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
-                      {effA.monthlyTotalCost !== null ? formatCurrency(effA.monthlyTotalCost) : "N/A"}
+                      {effA.monthlyTotalCost !== null
+                        ? formatCurrency(effA.monthlyTotalCost)
+                        : "N/A"}
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">routed via {effA.host}</div>
                   </div>
                   <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
                     <div className="text-xs font-bold text-stone-600">{modelB.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
-                      {effB.monthlyTotalCost !== null ? formatCurrency(effB.monthlyTotalCost) : "N/A"}
+                      {effB.monthlyTotalCost !== null
+                        ? formatCurrency(effB.monthlyTotalCost)
+                        : "N/A"}
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">routed via {effB.host}</div>
                   </div>
-                  <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4">
-                    <div className="text-xs font-bold text-amber-950">30-Day Cost Summary</div>
+                  <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 border-l-4 border-l-emerald-700">
+                    <div className="text-xs font-bold text-emerald-950">30-Day Cost Summary</div>
                     <p className="mt-1 text-xs font-semibold text-stone-900 leading-relaxed">
                       {cheaperMonthlyModel && monthlyDiff !== null
                         ? `At ${callsPerDay.toLocaleString()} requests/day (${inputTokensPerCall.toLocaleString()} in / ${outputTokensPerCall.toLocaleString()} out, ${cacheHitPercent}% cache), ${
@@ -1447,7 +1505,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
 
-            {/* 5. BENCHMARKS WITH CLEAR METRIC DEFINITIONS */}
+            {/* 5. BENCHMARKS */}
             <section
               id="benchmarks"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
@@ -1473,7 +1531,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   const wB = vB !== null ? Math.min(100, Math.max(4, (vB / maxD) * 100)) : 0;
 
                   return (
-                    <div key={d.key} className="rounded-2xl border border-stone-200/80 p-4 space-y-2.5">
+                    <div
+                      key={d.key}
+                      className="rounded-2xl border border-stone-200/80 p-4 space-y-2.5"
+                    >
                       <div className="flex items-center justify-between text-xs font-bold text-stone-900">
                         <span>
                           {d.label} <span className="font-mono text-stone-500">({d.code})</span>
@@ -1489,14 +1550,20 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                           <span>{vA ?? "N/A"}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
-                          <div className="h-full rounded-full bg-emerald-700" style={{ width: `${wA}%` }} />
+                          <div
+                            className="h-full rounded-full bg-emerald-700"
+                            style={{ width: `${wA}%` }}
+                          />
                         </div>
                         <div className="flex items-center justify-between text-[11px] font-mono text-stone-700">
                           <span>{modelB.name}</span>
                           <span>{vB ?? "N/A"}</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
-                          <div className="h-full rounded-full bg-stone-700" style={{ width: `${wB}%` }} />
+                          <div
+                            className="h-full rounded-full bg-stone-700"
+                            style={{ width: `${wB}%` }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1505,7 +1572,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
 
-            {/* 6. SPECS & PRICING TABLE WITH CLEAR DEFINITIONS */}
+            {/* 6. SPECS & PRICING TABLE */}
             <section
               id="specs"
               className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
@@ -1529,9 +1596,15 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </caption>
                   <thead>
                     <tr className="border-b border-stone-200 bg-[#fffbf5] text-xs font-bold text-stone-900">
-                      <th scope="col" className="py-3.5 px-4">Metric &amp; Definition</th>
-                      <th scope="col" className="py-3.5 px-4">{modelA.name}</th>
-                      <th scope="col" className="py-3.5 px-4">{modelB.name}</th>
+                      <th scope="col" className="py-3.5 px-4">
+                        Metric &amp; Definition
+                      </th>
+                      <th scope="col" className="py-3.5 px-4">
+                        {modelA.name}
+                      </th>
+                      <th scope="col" className="py-3.5 px-4">
+                        {modelB.name}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm">
@@ -1545,7 +1618,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         </th>
                         <td
                           className={`py-3.5 px-4 font-mono align-top ${
-                            r.win === "A" ? "bg-emerald-50/70 font-bold text-emerald-950" : "text-stone-900"
+                            r.win === "A"
+                              ? "bg-emerald-50/70 font-bold text-emerald-950"
+                              : "text-stone-900"
                           }`}
                         >
                           {r.a}
@@ -1557,7 +1632,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         </td>
                         <td
                           className={`py-3.5 px-4 font-mono align-top ${
-                            r.win === "B" ? "bg-emerald-50/70 font-bold text-emerald-950" : "text-stone-900"
+                            r.win === "B"
+                              ? "bg-emerald-50/70 font-bold text-emerald-950"
+                              : "text-stone-900"
                           }`}
                         >
                           {r.b}
@@ -1608,12 +1685,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 >
                   {provA.name} API Pricing
                 </Link>
-                <Link
-                  href={`/providers/${provB.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
-                >
-                  {provB.name} API Pricing
-                </Link>
+                {!sameProvider ? (
+                  <Link
+                    href={`/providers/${provB.slug}`}
+                    className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  >
+                    {provB.name} API Pricing
+                  </Link>
+                ) : null}
                 <Link
                   href="/pricing"
                   className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
