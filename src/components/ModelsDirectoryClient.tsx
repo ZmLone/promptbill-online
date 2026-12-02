@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Check,
   X,
-  ArrowUpRight,
   RotateCcw,
   LayoutGrid,
   Table as TableIcon,
@@ -43,31 +42,26 @@ const PAGE_SIZES = [25, 50, 100] as const;
 const WORKLOAD_PRESETS: {
   key: PresetKey;
   label: string;
-  shortLabel: string;
   description: string;
 }[] = [
   {
     key: 'rag',
     label: 'RAG & Support (High Cache / Low Cost)',
-    shortLabel: 'RAG & Support',
     description: 'Models with prompt caching or low output cost (≤ $2.00/1M), ranked by Score/$.',
   },
   {
     key: 'agentic',
     label: 'Agentic Coding (High Reasoning + Tool Use)',
-    shortLabel: 'Agentic Coding',
     description: 'Top coding & reasoning models ranked by benchmark capability.',
   },
   {
     key: 'volume',
     label: 'High-Volume Extraction (<$0.20/1M & Fast)',
-    shortLabel: 'High-Volume Extraction',
     description: 'Ultra-low-cost models under $0.20/1M output ranked by speed & efficiency.',
   },
   {
     key: 'long_context',
     label: 'Long Context (1M+ Window)',
-    shortLabel: 'Long Context (1M+)',
     description: 'Models supporting 1,000,000+ token context windows.',
   },
 ];
@@ -209,7 +203,6 @@ export function ModelsDirectoryClient({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const providerDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  // Initialize state from URL query parameters
   const [search, setSearch] = useState<string>(() => searchParams.get('q') || '');
   const [selectedProviders, setSelectedProviders] = useState<string[]>(() => {
     const raw = searchParams.get('provider');
@@ -255,22 +248,23 @@ export function ModelsDirectoryClient({
     return Number.isFinite(pg) && pg >= 1 ? Math.floor(pg) : 1;
   });
 
-  // UI interactive states
   const [providerMenuOpen, setProviderMenuOpen] = useState(false);
   const [providerSearch, setProviderSearch] = useState('');
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
   const [drawerSlug, setDrawerSlug] = useState<string | null>(null);
 
-  // Drawer mini 30-day calculator inputs
   const [drawerInTokens, setDrawerInTokens] = useState<number>(2000);
   const [drawerOutTokens, setDrawerOutTokens] = useState<number>(500);
   const [drawerCallsPerDay, setDrawerCallsPerDay] = useState<number>(10000);
   const [drawerCacheHit, setDrawerCacheHit] = useState<number>(30);
 
-  // Keyboard shortcut "/" to focus search bar & "Escape" to close popovers/drawer
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
         e.preventDefault();
         searchInputRef.current?.focus();
       } else if (e.key === 'Escape') {
@@ -282,7 +276,6 @@ export function ModelsDirectoryClient({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Close provider dropdown on outside click
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
       if (
@@ -298,7 +291,6 @@ export function ModelsDirectoryClient({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [providerMenuOpen]);
 
-  // Sync filter state to URL query parameters
   useEffect(() => {
     const params = new URLSearchParams();
     if (search.trim()) params.set('q', search.trim());
@@ -340,7 +332,6 @@ export function ModelsDirectoryClient({
     searchParams,
   ]);
 
-  // Enrich and normalize all catalog models once
   const enrichedModels = useMemo<EnrichedModel[]>(() => {
     return models.map((m) => {
       const canon = normalizeProvider(m.provider);
@@ -381,7 +372,6 @@ export function ModelsDirectoryClient({
 
       const blendedPer1M = computeBlendedPrice(inputPer1M, outputPer1M, 3, 1);
 
-      // Est. 10K calls/day = 300,000 calls/month @ 1,500 input + 500 output tokens (450M in + 150M out)
       const monthly10kCost =
         inputPer1M !== null && outputPer1M !== null
           ? (450_000_000 * inputPer1M + 150_000_000 * outputPer1M) / 1_000_000
@@ -443,7 +433,6 @@ export function ModelsDirectoryClient({
         if (anyLat) latencyMs = anyLat.latencyMs;
       }
 
-      // Clean descriptions vs raw CSV tag lists
       const rawDesc = stripIngestionArtifacts(String(m.bestFor || m.notes || ''));
       const csvTags = extractRawTagList(rawDesc);
       const tagPills = csvTags || [];
@@ -513,7 +502,6 @@ export function ModelsDirectoryClient({
     });
   }, [models]);
 
-  // Canonical deduplicated provider list for the searchable multi-select dropdown
   const canonicalProviders = useMemo(() => {
     const map = new Map<string, { slug: string; name: string; count: number }>();
     for (const m of enrichedModels) {
@@ -541,7 +529,6 @@ export function ModelsDirectoryClient({
     );
   }, [canonicalProviders, providerSearch]);
 
-  // Apply preset + toolbar filters + search + sort
   const filteredSortedModels = useMemo(() => {
     const q = search.trim().toLowerCase();
     const queryTokens = q ? q.split(/\s+/).filter(Boolean) : [];
@@ -556,7 +543,6 @@ export function ModelsDirectoryClient({
       if (onlyPromptCaching && !m.hasPromptCaching) return false;
       if (onlyInputOnly && !m.isInputOnly) return false;
 
-      // Preset filter rules
       if (activePreset === 'rag') {
         const affordable = m.outputPer1M !== null && m.outputPer1M <= 2.0;
         if (!m.hasPromptCaching && !affordable) return false;
@@ -602,7 +588,6 @@ export function ModelsDirectoryClient({
       if (sortBy === 'context') {
         return b.contextTokens - a.contextTokens;
       }
-      // Default: Benchmark Score (tie-break by rank)
       const scoreDiff = (b.score ?? -Infinity) - (a.score ?? -Infinity);
       if (scoreDiff !== 0) return scoreDiff;
       return (a.rank ?? 9999) - (b.rank ?? 9999);
@@ -710,7 +695,6 @@ export function ModelsDirectoryClient({
     [drawerSlug, enrichedModels]
   );
 
-  // Compute 30-day spend inside slide-over quick-preview drawer
   const drawer30DayEstimate = useMemo(() => {
     if (!drawerModel || drawerModel.inputPer1M === null || drawerModel.outputPer1M === null) {
       return null;
@@ -736,7 +720,6 @@ export function ModelsDirectoryClient({
 
   return (
     <div className="space-y-6 pb-20">
-      {/* 1. Compact Interactive Hero & Live Workload Command Bar */}
       <section
         aria-label="AI Models Directory and Workload Command Bar"
         className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-xs space-y-4"
@@ -771,7 +754,6 @@ export function ModelsDirectoryClient({
           </div>
         </div>
 
-        {/* Single-Row Command Input */}
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
@@ -811,7 +793,6 @@ export function ModelsDirectoryClient({
           )}
         </div>
 
-        {/* 4 One-Click Workload Preset Pills */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
             <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
@@ -840,15 +821,12 @@ export function ModelsDirectoryClient({
         </div>
       </section>
 
-      {/* 2. Streamlined Sticky Filter & Pricing Mode Toolbar */}
       <section
         aria-label="Directory Filters and Pricing Controls"
         className="sticky top-[59px] z-20 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 shadow-xs space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Left Group: Provider Multi-Select Dropdown + Quick Toggle Pills */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Searchable Provider Multi-Select Dropdown */}
             <div ref={providerDropdownRef} className="relative">
               <button
                 type="button"
@@ -941,7 +919,6 @@ export function ModelsDirectoryClient({
               ) : null}
             </div>
 
-            {/* 5 Quick Toggle Pills */}
             <button
               type="button"
               aria-pressed={onlyOpenWeight}
@@ -1023,9 +1000,7 @@ export function ModelsDirectoryClient({
             </button>
           </div>
 
-          {/* Right Group: Global Pricing Mode Switcher, Sort, View, Per Page */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Global Pricing Mode Switcher */}
             <div
               role="group"
               aria-label="Global Pricing Display Mode"
@@ -1069,7 +1044,6 @@ export function ModelsDirectoryClient({
               </button>
             </div>
 
-            {/* Sort Dropdown */}
             <select
               value={sortBy}
               onChange={(e) => {
@@ -1086,7 +1060,6 @@ export function ModelsDirectoryClient({
               <option value="context">Sort: Context Window</option>
             </select>
 
-            {/* View Toggle (Table default on desktop | Cards) */}
             <div
               role="group"
               aria-label="Directory layout view"
@@ -1120,7 +1093,6 @@ export function ModelsDirectoryClient({
               </button>
             </div>
 
-            {/* Single Per Page Selector */}
             <select
               value={perPage}
               onChange={(e) => {
@@ -1139,7 +1111,6 @@ export function ModelsDirectoryClient({
           </div>
         </div>
 
-        {/* Active Filter Summary Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
           <div className="flex flex-wrap items-center gap-2">
             <span>
@@ -1180,7 +1151,6 @@ export function ModelsDirectoryClient({
         </div>
       </section>
 
-      {/* 3. Single Active View Mount (Table OR Cards — NEVER both in the DOM) */}
       {visibleModels.length === 0 ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center space-y-3">
           <p className="text-sm font-bold text-slate-900">
@@ -1238,7 +1208,6 @@ export function ModelsDirectoryClient({
                         : 'hover:bg-slate-50/90'
                     }`}
                   >
-                    {/* 1. Compare Checkbox + Model & Provider */}
                     <td className="py-3.5 pl-4 pr-3 align-top">
                       <div className="flex items-start gap-3">
                         <input
@@ -1304,7 +1273,6 @@ export function ModelsDirectoryClient({
                       </div>
                     </td>
 
-                    {/* 2. Benchmark Score (numeric + inline progress bar) */}
                     <td className="py-3.5 px-3 align-top whitespace-nowrap">
                       {m.score !== null ? (
                         <div className="w-24 space-y-1">
@@ -1323,7 +1291,6 @@ export function ModelsDirectoryClient({
                       )}
                     </td>
 
-                    {/* 3. Score/$ Value */}
                     <td className="py-3.5 px-3 align-top whitespace-nowrap">
                       {m.isInputOnly ? (
                         <span className="inline-flex items-center rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-900 ring-1 ring-violet-200">
@@ -1338,7 +1305,6 @@ export function ModelsDirectoryClient({
                       )}
                     </td>
 
-                    {/* 4. API Pricing (Dynamic) */}
                     <td className="py-3.5 px-3 align-top whitespace-nowrap">
                       {pricingMode === 'blended' ? (
                         <div className="font-mono text-xs sm:text-sm font-bold text-slate-950">
@@ -1377,7 +1343,6 @@ export function ModelsDirectoryClient({
                       </div>
                     </td>
 
-                    {/* 5. Context Window */}
                     <td className="py-3.5 px-3 align-top whitespace-nowrap">
                       {m.contextWindow ? (
                         <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
@@ -1388,7 +1353,6 @@ export function ModelsDirectoryClient({
                       )}
                     </td>
 
-                    {/* 6. Latency & Speed (strictly separated; never renders contextWindow) */}
                     <td className="py-3.5 pl-3 pr-4 align-top whitespace-nowrap">
                       {m.isNonGenerative ? (
                         <span className="inline-flex items-center rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200/80">
@@ -1427,7 +1391,6 @@ export function ModelsDirectoryClient({
           </table>
         </div>
       ) : (
-        /* Cards View (Mounted ONLY when viewMode === 'cards') */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleModels.map((m) => {
             const isSelectedForCompare = compareSlugs.includes(m.slug);
@@ -1467,13 +1430,11 @@ export function ModelsDirectoryClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {m.score !== null ? (
-                        <span className="rounded-lg bg-emerald-50 px-2 py-0.5 font-mono text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-200">
-                          {m.score.toFixed(1)}
-                        </span>
-                      ) : null}
-                    </div>
+                    {m.score !== null ? (
+                      <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 font-mono text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-200">
+                        {m.score.toFixed(1)}
+                      </span>
+                    ) : null}
                   </div>
 
                   {m.cleanProse ? (
@@ -1538,7 +1499,6 @@ export function ModelsDirectoryClient({
         </div>
       )}
 
-      {/* Pagination Bar */}
       <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="text-slate-600">
           Page <strong className="text-slate-950">{safePage}</strong> of{' '}
@@ -1565,24 +1525,6 @@ export function ModelsDirectoryClient({
         </div>
       </div>
 
-      {/* GEO Facts Footer Block (Speakable CSS target preserved from page.tsx) */}
-      <section
-        data-geo-facts="true"
-        className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 text-xs text-slate-600 space-y-3 leading-relaxed"
-      >
-        <h2 className="text-sm font-extrabold text-slate-950">
-          PromptBill Directory Metrics &amp; Pricing Normalization
-        </h2>
-        <p>
-          All rates on <strong className="text-slate-900">promptbill.online/models</strong> are
-          normalized in USD per 1,000,000 tokens. <strong className="text-slate-900">3:1 Blended</strong>{' '}
-          weights 75% input tokens and 25% output tokens, and{' '}
-          <strong className="text-slate-900">Est. 10K Calls/Day</strong> models 300,000 monthly
-          requests at 1,500 input and 500 output tokens per call.
-        </p>
-      </section>
-
-      {/* 4A. Sticky Multi-Model Compare Tray (2-4 selected models) */}
       {selectedCompareModels.length >= 2 ? (
         <div
           role="region"
@@ -1632,7 +1574,6 @@ export function ModelsDirectoryClient({
         </div>
       ) : null}
 
-      {/* 4B. Slide-Over Quick-Preview Drawer */}
       {drawerModel ? (
         <div
           role="dialog"
@@ -1645,7 +1586,6 @@ export function ModelsDirectoryClient({
             onClick={(e) => e.stopPropagation()}
             className="h-full w-full max-w-xl overflow-y-auto bg-white p-5 sm:p-7 shadow-2xl border-l border-slate-200 space-y-6"
           >
-            {/* Drawer Header */}
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-start gap-3">
                 <ProviderMonogram provider={drawerModel.provider} />
@@ -1675,7 +1615,6 @@ export function ModelsDirectoryClient({
               </button>
             </div>
 
-            {/* Key Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
               <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                 <div className="font-sans text-[10px] font-bold uppercase text-slate-500">
@@ -1719,7 +1658,6 @@ export function ModelsDirectoryClient({
               </div>
             </div>
 
-            {/* Mini 30-Day Spend Calculator */}
             <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-950">
@@ -1810,7 +1748,6 @@ export function ModelsDirectoryClient({
               )}
             </div>
 
-            {/* Full Endpoint Pricing Table */}
             <div className="space-y-2.5">
               <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700">
                 <Layers className="h-3.5 w-3.5 text-emerald-700" />
@@ -1858,7 +1795,6 @@ export function ModelsDirectoryClient({
               )}
             </div>
 
-            {/* Primary Drawer Actions */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
               <button
                 type="button"

@@ -141,20 +141,13 @@ export function parseAndFormatTags(
   return formatted;
 }
 
-/**
- * Detects whether a text string is strictly a raw CSV tag list
- * (e.g., "Cybersecurity,Engineering,Long-Context,Frontier Reasoning" or "reasoning,coding,multimodal")
- * versus a natural prose sentence.
- */
 export function extractRawTagList(text?: string | null): string[] | null {
   if (!text) return null;
   const trimmed = text.trim();
   if (!trimmed || !trimmed.includes(',')) return null;
-  // Prose sentences end with a period or contain conjunctions/prepositions as standalone words
   if (/[.!?]$/.test(trimmed)) return null;
   const parts = trimmed.split(',').map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2 || parts.length > 8) return null;
-  // Every segment in a raw tag list should be short (1-3 words, <= 28 chars, no sentence verbs/articles)
   const validTagSegments = parts.every(
     (p) =>
       p.length <= 28 &&
@@ -166,10 +159,6 @@ export function extractRawTagList(text?: string | null): string[] | null {
   return formatted.length >= 2 ? formatted : null;
 }
 
-/**
- * Leaves normal prose sentences completely untouched (preventing "and And" or mid-sentence Title Case),
- * while cleaning up any legacy "and And" duplication if already present in data.
- */
 export function humanizeInlineTagsInText(text: string): string {
   if (!text) return text;
   return text.replace(/\band\s+and\b/gi, 'and').trim();
