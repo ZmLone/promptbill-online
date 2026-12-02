@@ -33,6 +33,7 @@ export interface EndpointModelView {
   score?: number | null;
   speedTokensPerSec?: number | null;
   tokPerSec?: number | null;
+  isNonGenerative?: boolean;
   latencyMs?: number | null;
   notes?: string | null;
   hostingEndpoints?: CatalogHostingEndpoint[];
@@ -47,6 +48,7 @@ export interface EndpointQuote {
   breakdown: EndpointCostBreakdown;
   latencyMs: number | null;
   tokPerSec: number | null;
+  isNonGenerative: boolean;
   latencyTier: 'Ultra-Low (<120ms)' | 'Fast (<175ms)' | 'Standard' | null;
   estimatedGenerationSec: number | null;
 }
@@ -66,11 +68,20 @@ export function getEndpointKey(ep: CatalogHostingEndpoint, index: number): strin
   return `${index}::${ep.host}`;
 }
 
+function validPositiveSpeed(val: number | null | undefined, nonGen: boolean): number | null {
+  if (nonGen) return null;
+  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return null;
+  return val;
+}
+
 export function buildModelForEndpoint(
   model: ModelEntry,
   ep?: CatalogHostingEndpoint
 ): EndpointModelView {
+  const nonGen = Boolean(model.isNonGenerative);
+
   if (!ep) {
+    const cleanSpeed = validPositiveSpeed(model.tokPerSec, nonGen);
     return {
       id: model.id,
       slug: model.slug,
@@ -88,21 +99,23 @@ export function buildModelForEndpoint(
       contextWindow: model.contextWindow,
       qualityScore: model.qualityScore,
       score: model.score,
-      speedTokensPerSec: model.speedTokensPerSec,
-      tokPerSec: model.tokPerSec,
+      speedTokensPerSec: cleanSpeed,
+      tokPerSec: cleanSpeed,
+      isNonGenerative: nonGen,
       latencyMs: null,
       notes: model.notes,
       hostingEndpoints: model.hostingEndpoints,
     };
   }
 
-  const epSpeed =
+  const rawEpSpeed =
     ep.tokPerSec !== null && ep.tokPerSec !== undefined
       ? ep.tokPerSec
       : model.tokPerSec;
+  const epSpeed = validPositiveSpeed(rawEpSpeed, nonGen);
 
   const epLatency =
-    ep.latencyMs !== null && ep.latencyMs !== undefined
+    typeof ep.latencyMs === 'number' && Number.isFinite(ep.latencyMs) && ep.latencyMs > 0
       ? ep.latencyMs
       : null;
 
@@ -134,6 +147,7 @@ export function buildModelForEndpoint(
     score: model.score,
     speedTokensPerSec: epSpeed,
     tokPerSec: epSpeed,
+    isNonGenerative: nonGen,
     latencyMs: epLatency,
     notes: ep.notes ?? model.notes,
     hostingEndpoints: model.hostingEndpoints,
@@ -148,8 +162,8 @@ function runModelCost(
     modelView as Parameters<typeof calculateModelCost>[0],
     {
       inputTokensPerCall: calcInput.inputTokensPerCall,
-      outputTokensPerCall: calcInput.outputTokensPerCall,
-      reasoningTokensPerCall: calcInput.reasoningTokensPerCall ?? 0,
+      outputTokensPerCall: modelView.isNonGenerative ? 0 : calcInput.outputTokensPerCall,
+      reasoningTokensPerCall: modelView.isNonGenerative ? 0 : (calcInput.reasoningTokensPerCall ?? 0),
       callsPerDay: calcInput.callsPerDay,
       cacheHitPercent: calcInput.cacheHitPercent,
       cacheWriteSharePercent: calcInput.cacheWriteSharePercent ?? 0,
@@ -162,12 +176,18 @@ function runModelCost(
 function computeEstimatedGenSec(
   outputTokens: number,
   tokPerSec: number | null,
-  latencyMs: number | null
+  latencyMs: number | null,
+  isNonGenerative: boolean
 ): number | null {
+  if (isNonGenerative) {
+    return typeof latencyMs === 'number' && Number.isFinite(latencyMs) && latencyMs > 0
+      ? Number((latencyMs / 1000).toFixed(2))
+      : null;
+  }
   if (typeof tokPerSec !== 'number' || !Number.isFinite(tokPerSec) || tokPerSec <= 0) {
     return null;
   }
-  const ttftSec = typeof latencyMs === 'number' && Number.isFinite(latencyMs) ? latencyMs / 1000 : 0;
+  const ttftSec = typeof latencyMs === 'number' && Number.isFinite(latencyMs) && latencyMs > 0 ? latencyMs / 1000 : 0;
   return Number((ttftSec + Math.max(0, outputTokens) / tokPerSec).toFixed(2));
 }
 
@@ -181,6 +201,7 @@ export function evaluateModelEndpoints(
   cheapestQuote: EndpointQuote;
   fastestQuote: EndpointQuote;
 } {
+  const nonGen = Boolean(model.isNonGenerative);
   const endpoints = Array.isArray(model.hostingEndpoints) ? model.hostingEndpoints : [];
   const firstPartyIdx = (() => {
     const idx = endpoints.findIndex((ep) => ep.providerType === 'Official API');
@@ -211,8 +232,14 @@ export function evaluateModelEndpoints(
               breakdown: runModelCost(fallbackModel, calcInput),
               latencyMs: null,
               tokPerSec: tps,
+              isNonGenerative: nonGen,
               latencyTier: null,
-              estimatedGenerationSec: computeEstimatedGenSec(calcInput.outputTokensPerCall, tps, null),
+              estimatedGenerationSec: computeEstimatedGenSec(
+                calcInput.outputTokensPerCall,
+                tps,
+                null,
+                nonGen
+              ),
             };
           })(),
         ]
@@ -227,8 +254,14 @@ export function evaluateModelEndpoints(
             breakdown: runModelCost(modelView, calcInput),
             latencyMs: lat,
             tokPerSec: tps,
+            isNonGenerative: nonGen,
             latencyTier: getLatencyTier(lat),
-            estimatedGenerationSec: computeEstimatedGenSec(calcInput.outputTokensPerCall, tps, lat),
+            estimatedGenerationSec: computeEstimatedGenSec(
+              calcInput.outputTokensPerCall,
+              tps,
+              lat,
+              nonGen
+            ),
           };
         });
 
@@ -251,7 +284,7 @@ export function evaluateModelEndpoints(
         });
 
   const withSpeed = quotes.filter(
-    (q) => typeof q.tokPerSec === 'number' && Number.isFinite(q.tokPerSec) && q.tokPerSec > 0
+    (q) => !q.isNonGenerative && typeof q.tokPerSec === 'number' && Number.isFinite(q.tokPerSec) && q.tokPerSec > 0
   );
   const fastestQuote =
     withSpeed.length === 0
@@ -284,6 +317,7 @@ export function getEffectiveModelRates(
   cacheWritePer1M: number | null;
   batchDiscount: number | null;
   tokPerSec: number | null;
+  isNonGenerative: boolean;
   latencyMs: number | null;
   latencyTier: 'Ultra-Low (<120ms)' | 'Fast (<175ms)' | 'Standard' | null;
   monthlyTotalCost: number | null;
@@ -333,6 +367,7 @@ export function getEffectiveModelRates(
     cacheWritePer1M: chosen.modelView.cacheWritePer1M ?? null,
     batchDiscount: chosen.modelView.batchDiscount ?? null,
     tokPerSec: chosen.tokPerSec ?? null,
+    isNonGenerative: chosen.isNonGenerative,
     latencyMs: chosen.latencyMs ?? null,
     latencyTier: chosen.latencyTier,
     monthlyTotalCost: chosenCost,

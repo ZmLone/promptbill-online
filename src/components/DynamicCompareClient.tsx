@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -8,7 +8,10 @@ import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpo
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 
 function fmtPrice(v: unknown): string {
-  return typeof v === 'number' && Number.isFinite(v) ? `$${v.toFixed(2)}` : 'N/A';
+  if (typeof v !== 'number' || !Number.isFinite(v)) return 'N/A';
+  if (v === 0) return '$0.00';
+  if (v < 0.01) return `$${v.toFixed(4)}`;
+  return `$${v.toFixed(2)}`;
 }
 
 function fmtScore(v: unknown): string {
@@ -89,11 +92,17 @@ export function DynamicCompareClient({
       .filter(Boolean)
       .map((m) => {
         const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
+        const isNonGen = Boolean(m.isNonGenerative || eff.isNonGenerative);
+        const cleanSpeed =
+          !isNonGen && typeof (eff.tokPerSec ?? m.tokPerSec) === 'number' && (eff.tokPerSec ?? m.tokPerSec) > 0
+            ? (eff.tokPerSec ?? m.tokPerSec)
+            : null;
         return {
           ...m,
           inputPer1M: eff.inputPer1M ?? m.inputPer1M,
           outputPer1M: eff.outputPer1M ?? m.outputPer1M,
-          tokPerSec: eff.tokPerSec ?? m.tokPerSec,
+          tokPerSec: cleanSpeed,
+          isNonGenerative: isNonGen,
           _activeLatencyMs: eff.latencyMs,
           _activeHost: eff.host,
           _activeProviderType: eff.providerType,
@@ -135,7 +144,6 @@ export function DynamicCompareClient({
     setExtraSlugs((prev) => prev.filter((s) => s !== slug));
   }
 
-  // Popular & Trending Matchups (pairs of top models)
   const popularMatchups = useMemo(() => {
     const top = sortedCatalog.slice(0, 8);
     const pairs: Array<{ a: typeof top[number]; b: typeof top[number] }> = [];
@@ -155,7 +163,6 @@ export function DynamicCompareClient({
     return Array.from(set);
   }, [sortedCatalog]);
 
-  // Head-to-Head matchup links grouped by provider
   const groupedMatchups = useMemo(() => {
     const filteredModels =
       providerTab === 'ALL'
@@ -193,7 +200,7 @@ export function DynamicCompareClient({
 
   const bestSpeedVal = useMemo(() => {
     const nums = comparedModels
-      .map((m) => (typeof m.tokPerSec === 'number' ? m.tokPerSec : -Infinity))
+      .map((m) => (!m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0 ? m.tokPerSec : -Infinity))
       .filter((n) => Number.isFinite(n));
     return nums.length > 0 ? Math.max(...nums) : null;
   }, [comparedModels]);
@@ -207,7 +214,6 @@ export function DynamicCompareClient({
 
   return (
     <section className="space-y-10 pb-16" aria-label="Head-to-Head and Multi-Model LLM Comparison">
-      {/* 1. Classic Model A vs Model B Selector + Compare Now */}
       <form
         onSubmit={handleCompareNow}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"
@@ -279,7 +285,6 @@ export function DynamicCompareClient({
           </div>
         </div>
 
-        {/* Optional Extra Models Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-slate-500">Additional models:</span>
@@ -331,7 +336,6 @@ export function DynamicCompareClient({
         </div>
       </form>
 
-      {/* 2. Side-by-Side Comparison Table */}
       {comparedModels.length > 0 ? (
         <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-xs">
           <table className="w-full text-left border-collapse">
@@ -446,6 +450,7 @@ export function DynamicCompareClient({
                 {comparedModels.map((m) => {
                   const isFastest =
                     bestSpeedVal !== null &&
+                    !m.isNonGenerative &&
                     typeof m.tokPerSec === 'number' &&
                     m.tokPerSec === bestSpeedVal;
                   return (
@@ -457,7 +462,11 @@ export function DynamicCompareClient({
                     >
                       <div>
                         {typeof m._activeLatencyMs === 'number' ? `<${m._activeLatencyMs}ms · ` : ''}
-                        {typeof m.tokPerSec === 'number' ? `~${m.tokPerSec} tok/s` : '—'}{' '}
+                        {m.isNonGenerative
+                          ? 'N/A (Single-pass)'
+                          : typeof m.tokPerSec === 'number' && m.tokPerSec > 0
+                          ? `~${m.tokPerSec} tok/s`
+                          : '—'}{' '}
                         {isFastest ? (
                           <span className="ml-2 rounded-full bg-sky-700 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
                             Fastest
@@ -494,7 +503,6 @@ export function DynamicCompareClient({
         </div>
       ) : null}
 
-      {/* 3. Popular & Trending Matchups */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-slate-900">Popular &amp; Trending Matchups</h2>
@@ -540,7 +548,6 @@ export function DynamicCompareClient({
         </div>
       </div>
 
-      {/* 4. All Head-to-Head Model Matchups Directory */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

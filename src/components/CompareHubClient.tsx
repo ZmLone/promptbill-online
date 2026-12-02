@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
@@ -20,11 +20,17 @@ function fmtScore(val: number | null): string {
 }
 
 function fmtPrice(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  if (val === 0) return '$0.00';
+  if (val < 0.01) return `$${val.toFixed(4)}`;
+  return `$${val.toFixed(2)}`;
 }
 
-function fmtSpeed(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `${val} tok/s` : 'N/A';
+function fmtSpeed(m: { tokPerSec: number | null; isNonGenerative?: boolean }): string {
+  if (m.isNonGenerative) return 'Single-pass';
+  return typeof m.tokPerSec === 'number' && Number.isFinite(m.tokPerSec) && m.tokPerSec > 0
+    ? `${m.tokPerSec} tok/s`
+    : 'N/A';
 }
 
 function buildCanonicalPairSlug(
@@ -172,11 +178,11 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
         <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-700">
           <span>
             {fmtPrice(pair.modelA.inputPer1M)}/{fmtPrice(pair.modelA.outputPer1M)} (
-            {fmtSpeed(pair.modelA.tokPerSec)})
+            {fmtSpeed(pair.modelA)})
           </span>
           <span>
             {fmtPrice(pair.modelB.inputPer1M)}/{fmtPrice(pair.modelB.outputPer1M)} (
-            {fmtSpeed(pair.modelB.tokPerSec)})
+            {fmtSpeed(pair.modelB)})
           </span>
         </div>
       </Link>

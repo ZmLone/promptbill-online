@@ -65,6 +65,7 @@ export interface LiveModelRecord {
   maxOutputTokens?: string | null;
   tokPerSec?: number | null;
   speedTokensPerSec?: number | null;
+  isNonGenerative?: boolean | null;
   ag?: number | null;
   co?: number | null;
   re?: number | null;
@@ -100,6 +101,7 @@ export interface PriceableModelShape {
   score?: number | null;
   elo?: number | null;
   tokPerSec?: number | null;
+  isNonGenerative?: boolean;
   contextWindow?: string | null;
   evidence?: ProvenanceStatus | string | null;
   priceHistory?: Array<{
@@ -165,6 +167,13 @@ function validNumberOrUndefined(val: unknown): number | null | undefined {
   return undefined;
 }
 
+function positiveSpeedOrUndefined(val: unknown): number | null | undefined {
+  if (val === undefined) return undefined;
+  if (val === null) return null;
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0) return val;
+  return null;
+}
+
 export function applyLiveRegistryPricing<T extends PriceableModelShape>(model: T): T {
   const live = findLiveRecord(model);
   if (!live) return model;
@@ -202,12 +211,20 @@ export function applyLiveRegistryPricing<T extends PriceableModelShape>(model: T
     validNumberOrUndefined(live.qualityScore) ??
     model.score ??
     null;
-  const resolvedSpeed =
-    validNumberOrUndefined(officialEp?.tokPerSec) ??
-    validNumberOrUndefined(live.tokPerSec) ??
-    validNumberOrUndefined(live.speedTokensPerSec) ??
-    model.tokPerSec ??
-    null;
+
+  const isNonGen =
+    model.isNonGenerative === true ||
+    live.isNonGenerative === true ||
+    /\b(d1\.3|decision|classifier|rerank|embedding|moderation|single[- ]?pass)\b/i.test(
+      `${live.slug ?? ''} ${live.name ?? ''} ${live.bestFor ?? ''} ${live.notes ?? ''}`
+    );
+
+  const resolvedSpeed = isNonGen
+    ? null
+    : positiveSpeedOrUndefined(officialEp?.tokPerSec) ??
+      positiveSpeedOrUndefined(live.tokPerSec) ??
+      positiveSpeedOrUndefined(live.speedTokensPerSec) ??
+      (typeof model.tokPerSec === 'number' && model.tokPerSec > 0 ? model.tokPerSec : null);
 
   return {
     ...model,

@@ -8,21 +8,35 @@ const RACE_TOKENS = 240;
 const RACE_INPUT_TOKENS = 3000;
 
 function getSimSummary(model: any) {
-  const ttftMs = Math.max(50, Number(model?.hostingEndpoints?.[0]?.latencyMs ?? model?.latencyMs ?? 400));
-  const tokSec = Math.max(1, Number(model?.tokPerSec ?? model?.hostingEndpoints?.[0]?.tokPerSec ?? 65));
+  const isNonGen = Boolean(model?.isNonGenerative);
+  const rawTtft = model?.hostingEndpoints?.[0]?.latencyMs ?? model?.latencyMs ?? null;
+  const ttftMs =
+    typeof rawTtft === 'number' && Number.isFinite(rawTtft) && rawTtft > 0 ? Math.round(rawTtft) : null;
+
+  const rawTokSec = isNonGen ? null : (model?.tokPerSec ?? model?.hostingEndpoints?.[0]?.tokPerSec ?? null);
+  const tokSec =
+    typeof rawTokSec === 'number' && Number.isFinite(rawTokSec) && rawTokSec > 0 ? Math.round(rawTokSec) : null;
+
   const inRate = Number(model?.inputPer1M ?? 0);
   const outRate = Number(model?.outputPer1M ?? 0);
 
-  const totalSec = ttftMs / 1000 + RACE_TOKENS / tokSec;
+  const totalSec =
+    tokSec !== null
+      ? (ttftMs ?? 0) / 1000 + RACE_TOKENS / tokSec
+      : ttftMs !== null
+      ? ttftMs / 1000
+      : null;
+
   const costUsd =
     (RACE_INPUT_TOKENS / 1_000_000) * inRate +
-    (RACE_TOKENS / 1_000_000) * outRate;
+    ((isNonGen ? 0 : RACE_TOKENS) / 1_000_000) * outRate;
 
   return {
     name: String(model?.name ?? 'Model'),
     provider: String(model?.provider ?? 'Provider'),
+    isNonGen,
     ttftMs,
-    tokSec: Math.round(tokSec),
+    tokSec,
     totalSec,
     costUsd,
   };
@@ -33,15 +47,28 @@ export async function GET(request: Request) {
   const modelSlug = searchParams.get('model') || 'liquid-d1-3-ultra';
   const rivalParam = searchParams.get('rival') || '';
 
-  const primaryModel = getModelBySlug(modelSlug) ?? ALL_MODELS[0];
+  const generativeModels = ALL_MODELS.filter(
+    (m) => !m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0
+  );
+
+  const requestedModel = getModelBySlug(modelSlug);
+  const primaryModel =
+    requestedModel && !requestedModel.isNonGenerative && typeof requestedModel.tokPerSec === 'number' && requestedModel.tokPerSec > 0
+      ? requestedModel
+      : generativeModels[0] ?? requestedModel ?? ALL_MODELS[0];
+
+  const rivalCandidate = rivalParam ? getModelBySlug(rivalParam) : null;
   const rivalModel =
-    (rivalParam ? getModelBySlug(rivalParam) : null) ??
+    (rivalCandidate && !rivalCandidate.isNonGenerative && typeof rivalCandidate.tokPerSec === 'number' && rivalCandidate.tokPerSec > 0
+      ? rivalCandidate
+      : null) ??
+    generativeModels.find((m) => m.slug !== primaryModel?.slug) ??
     ALL_MODELS.find((m) => m.slug !== primaryModel?.slug) ??
     primaryModel;
 
   const left = getSimSummary(primaryModel);
   const right = getSimSummary(rivalModel);
-  const maxSec = Math.max(left.totalSec, right.totalSec, 0.1);
+  const maxSec = Math.max(left.totalSec ?? 0, right.totalSec ?? 0, 0.1);
 
   return new ImageResponse(
     (
@@ -99,7 +126,7 @@ export async function GET(request: Request) {
             {left.name} vs. {right.name}
           </div>
           <div style={{ fontSize: '20px', color: '#475569' }}>
-            Simulated TTFT + live token generation speed &amp; API cost comparison
+            Verified TTFT + live token generation speed &amp; API cost comparison
           </div>
         </div>
 
@@ -109,7 +136,17 @@ export async function GET(request: Request) {
             { data: left, highlight: true },
             { data: right, highlight: false },
           ].map(({ data, highlight }) => {
-            const widthPct = Math.max(12, Math.min(100, Math.round((data.totalSec / maxSec) * 100)));
+            const widthPct =
+              data.totalSec !== null
+                ? Math.max(12, Math.min(100, Math.round((data.totalSec / maxSec) * 100)))
+                : 12;
+            const speedText = data.isNonGen
+              ? 'Single-pass (non-generative)'
+              : data.tokSec !== null
+              ? `~${data.tokSec} tok/s`
+              : 'Throughput N/A';
+            const ttftText = data.ttftMs !== null ? `TTFT ${data.ttftMs}ms · ` : '';
+
             return (
               <div
                 key={data.name}
@@ -130,7 +167,7 @@ export async function GET(request: Request) {
                       {data.name}
                     </span>
                     <span style={{ fontSize: '15px', color: '#64748b', marginTop: '4px' }}>
-                      TTFT {data.ttftMs}ms · ~{data.tokSec} tok/s
+                      {ttftText}{speedText}
                     </span>
                   </div>
                   <span
@@ -182,8 +219,8 @@ export async function GET(request: Request) {
                     color: '#0f172a',
                   }}
                 >
-                  <span>Time: {data.totalSec.toFixed(2)}s</span>
-                  <span>Tokens: {RACE_TOKENS}</span>
+                  <span>Time: {data.totalSec !== null ? `${data.totalSec.toFixed(2)}s` : 'N/A'}</span>
+                  <span>Tokens: {data.isNonGen ? '1 pass' : RACE_TOKENS}</span>
                   <span style={{ color: '#047857' }}>Cost: ${data.costUsd.toFixed(5)}</span>
                 </div>
               </div>

@@ -55,6 +55,7 @@ export interface CatalogModel {
   maxOutputTokens: string | null;
   tokPerSec: number | null;
   speedTokensPerSec: number | null;
+  isNonGenerative: boolean;
   ag: number | null;
   co: number | null;
   re: number | null;
@@ -91,6 +92,40 @@ export interface ProviderSummary {
   modelCount: number;
 }
 
+export function isNonGenerativeModel(rec: {
+  slug?: string | null;
+  id?: string | null;
+  name?: string | null;
+  family?: string | null;
+  tier?: string | null;
+  bestFor?: string | null;
+  notes?: string | null;
+  maxOutputTokens?: string | null;
+  outputPer1M?: number | null;
+  tokPerSec?: number | null;
+  isNonGenerative?: boolean | null;
+}): boolean {
+  if (rec.isNonGenerative === true) return true;
+  const maxOut = String(rec.maxOutputTokens ?? '').trim().toLowerCase();
+  if (maxOut === '0' || maxOut === '0 tokens' || maxOut === 'n/a (classifier)' || maxOut === 'single-pass') {
+    return true;
+  }
+  const blob = [rec.slug, rec.id, rec.name, rec.family, rec.tier, rec.bestFor, rec.notes]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  const hasClassifierKeyword =
+    /\b(decision|classifier|classification|rerank|reranker|embedding|embeddings|moderation|reward[- ]?model|guard|detector|scoring[- ]?model|single[- ]?pass)\b/.test(
+      blob
+    ) || /\bd1\.3\b/.test(blob);
+
+  if (hasClassifierKeyword && (rec.outputPer1M === 0 || rec.outputPer1M === null || rec.tokPerSec === null)) {
+    return true;
+  }
+  return false;
+}
+
 function toSlug(raw: string): string {
   return String(raw || '')
     .toLowerCase()
@@ -101,6 +136,11 @@ function toSlug(raw: string): string {
 
 function finiteNonNegOrNull(val: unknown): number | null {
   if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) return null;
+  return val;
+}
+
+function positiveFiniteOrNull(val: unknown): number | null {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return null;
   return val;
 }
 
@@ -131,8 +171,11 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
       cacheWritePer1M: finiteNonNegOrNull(ep.cacheWritePer1M),
       outputPer1M: finiteNonNegOrNull(ep.outputPer1M),
       batchDiscount: finiteNonNegOrNull(ep.batchDiscount),
-      tokPerSec: finiteNonNegOrNull((ep as { tokPerSec?: unknown; speedTokensPerSec?: unknown }).tokPerSec ?? (ep as { speedTokensPerSec?: unknown }).speedTokensPerSec),
-      latencyMs: finiteNonNegOrNull(ep.latencyMs),
+      tokPerSec: positiveFiniteOrNull(
+        (ep as { tokPerSec?: unknown; speedTokensPerSec?: unknown }).tokPerSec ??
+          (ep as { speedTokensPerSec?: unknown }).speedTokensPerSec
+      ),
+      latencyMs: positiveFiniteOrNull(ep.latencyMs),
       notes: nonEmptyStringOrNull(ep.notes),
       currency: nonEmptyStringOrNull(ep.currency) || 'USD',
       pricingUnit: nonEmptyStringOrNull(ep.pricingUnit) || 'per 1M tokens',
@@ -164,7 +207,29 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     : finiteNonNegOrNull(rec.batchDiscount);
 
   const score = finiteNonNegOrNull(rec.score) ?? finiteNonNegOrNull(rec.qualityScore);
-  const tokPerSec = finiteNonNegOrNull(rec.tokPerSec) ?? finiteNonNegOrNull(rec.speedTokensPerSec);
+  const rawTokPerSec =
+    positiveFiniteOrNull(officialEndpoint?.tokPerSec) ??
+    positiveFiniteOrNull(rec.tokPerSec) ??
+    positiveFiniteOrNull(rec.speedTokensPerSec);
+
+  const nonGen = isNonGenerativeModel({
+    slug,
+    id: rec.id,
+    name: rec.name,
+    family: rec.family,
+    tier: rec.tier,
+    bestFor: rec.bestFor,
+    notes: rec.notes,
+    maxOutputTokens: rec.maxOutputTokens,
+    outputPer1M,
+    tokPerSec: rawTokPerSec,
+  });
+
+  const tokPerSec = nonGen ? null : rawTokPerSec;
+  const sanitizedEndpoints = nonGen
+    ? hostingEndpoints.map((ep) => ({ ...ep, tokPerSec: null }))
+    : hostingEndpoints;
+
   const elo = finiteNonNegOrNull(rec.elo);
 
   const pricingProvenance: FieldProvenance = rec.pricingProvenance ?? {
@@ -186,12 +251,16 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
   };
 
   const speedProvenance: FieldProvenance = rec.speedProvenance ?? {
-    status: tokPerSec !== null ? 'Estimated' : 'Unavailable',
+    status: nonGen ? 'Unavailable' : tokPerSec !== null ? 'Estimated' : 'Unavailable',
     sourceUrl: null,
     lastVerified: null,
     hardwareOrProvider: officialEndpoint?.host ?? null,
     conditions: null,
-    notes: tokPerSec !== null ? 'Speed value without measured test log.' : 'No speed measurement recorded.',
+    notes: nonGen
+      ? 'Non-generative single-pass model; autoregressive token throughput is not applicable.'
+      : tokPerSec !== null
+      ? 'Speed value without measured test log.'
+      : 'No speed measurement recorded.',
   };
 
   const evidenceStatus: 'Verified' | 'Estimated' | 'Unavailable' =
@@ -234,6 +303,7 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     maxOutputTokens: nonEmptyStringOrNull(rec.maxOutputTokens),
     tokPerSec,
     speedTokensPerSec: tokPerSec,
+    isNonGenerative: nonGen,
     ag: finiteNonNegOrNull(rec.ag),
     co: finiteNonNegOrNull(rec.co),
     re: finiteNonNegOrNull(rec.re),
@@ -263,10 +333,18 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
             sourceUrl: nonEmptyStringOrNull(h.sourceUrl),
           }))
       : [],
-    hostingEndpoints,
+    hostingEndpoints: sanitizedEndpoints,
   };
 
-  return applyLiveRegistryPricing(baseModel);
+  const merged = applyLiveRegistryPricing(baseModel);
+  if (merged.isNonGenerative) {
+    return {
+      ...merged,
+      tokPerSec: null,
+      speedTokensPerSec: null,
+    };
+  }
+  return merged;
 }
 
 const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
