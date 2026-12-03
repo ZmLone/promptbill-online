@@ -35,22 +35,16 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.ico?v=2', sizes: '48x48' },
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon-48x48.png?v=2', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
     ],
-    shortcut: ['/favicon.ico'],
+    shortcut: ['/favicon.ico?v=2'],
     apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-    other: [
-      {
-        rel: 'mask-icon',
-        url: '/icon.svg',
-        color: '#111214',
-      },
+      { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
     ],
   },
   appleWebApp: {
@@ -69,9 +63,9 @@ export const metadata: Metadata = {
     description: DEFAULT_DESC,
     images: [
       {
-        url: `${BASE_URL}/logo.png`,
-        width: 1024,
-        height: 1024,
+        url: `${BASE_URL}/logo.png?v=2`,
+        width: 512,
+        height: 512,
         alt: 'PromptBill Logo',
       },
     ],
@@ -80,7 +74,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images: [`${BASE_URL}/logo.png`],
+    images: [`${BASE_URL}/logo.png?v=2`],
   },
   robots: {
     index: true,
@@ -109,10 +103,10 @@ const BRAND_ORGANIZATION_JSONLD = {
       logo: {
         '@type': 'ImageObject',
         '@id': `${BASE_URL}/#logo`,
-        url: `${BASE_URL}/logo.png`,
-        contentUrl: `${BASE_URL}/logo.png`,
-        width: 1024,
-        height: 1024,
+        url: `${BASE_URL}/icon-512.png?v=2`,
+        contentUrl: `${BASE_URL}/icon-512.png?v=2`,
+        width: 512,
+        height: 512,
         caption: 'PromptBill',
       },
       image: {
