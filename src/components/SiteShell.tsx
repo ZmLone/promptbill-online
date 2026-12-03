@@ -445,40 +445,64 @@ export function SiteShell({
               <div>All token rates normalized per 1,000,000 tokens (USD).</div>
             </div>
 
-            <span style={{ display: 'inline-block', textAlign: 'center', fontFamily: 'system-ui,sans-serif', lineHeight: 1 }}>
+            <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://tools.launchllama.co/products/promptbill-online"
+                href="https://twelve.tools"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ display: 'block', lineHeight: 0 }}
+                className="inline-flex items-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-opacity hover:opacity-90"
               >
                 <img
-                  src="https://tools.launchllama.co/featured-badge.png?v=2"
-                  alt="Launch Llama Tools"
-                  width={200}
-                  height={52}
-                  style={{ display: 'block', border: 0 }}
+                  src="https://twelve.tools/badge0-white.svg"
+                  alt="Featured on Twelve Tools"
+                  width={148}
+                  height={40}
+                  className="block h-[42px] w-auto"
                 />
               </a>
-              <a
-                href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
-                target="_blank"
-                rel="noopener noreferrer"
+
+              <span
                 style={{
-                  display: 'block',
-                  marginTop: '-2px',
-                  paddingTop: 0,
-                  fontSize: '7px',
-                  fontWeight: 600,
-                  color: '#888',
-                  textDecoration: 'none',
+                  display: 'inline-block',
+                  textAlign: 'center',
+                  fontFamily: 'system-ui,sans-serif',
                   lineHeight: 1,
-                  letterSpacing: '0.02em',
                 }}
               >
-                Launch your MCP
-              </a>
-            </span>
+                <a
+                  href="https://tools.launchllama.co/products/promptbill-online"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'block', lineHeight: 0 }}
+                >
+                  <img
+                    src="https://tools.launchllama.co/featured-badge.png?v=2"
+                    alt="Launch Llama Tools"
+                    width={200}
+                    height={52}
+                    style={{ display: 'block', border: 0 }}
+                  />
+                </a>
+                <a
+                  href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'block',
+                    marginTop: '-2px',
+                    paddingTop: 0,
+                    fontSize: '7px',
+                    fontWeight: 600,
+                    color: '#888',
+                    textDecoration: 'none',
+                    lineHeight: 1,
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  Launch your MCP
+                </a>
+              </span>
+            </div>
           </div>
         </div>
       </footer>
