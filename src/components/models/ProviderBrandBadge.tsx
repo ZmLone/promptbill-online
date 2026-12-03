@@ -1,55 +1,108 @@
+"use client";
+
 import React from "react";
+import { ModelIcon } from "@lobehub/icons";
 
 interface ProviderBrandBadgeProps {
   provider: string;
   providerSlug?: string;
+  modelSlug?: string;
+  modelName?: string;
   size?: "sm" | "md" | "lg";
 }
 
-const PROVIDER_STYLES: Record<string, { bg: string; text: string; ring: string; code: string }> = {
-  openai: { bg: "bg-emerald-950", text: "text-emerald-300", ring: "ring-emerald-700/40", code: "OA" },
-  anthropic: { bg: "bg-amber-950", text: "text-amber-200", ring: "ring-amber-700/40", code: "AN" },
-  google: { bg: "bg-blue-950", text: "text-blue-200", ring: "ring-blue-700/40", code: "GG" },
-  deepseek: { bg: "bg-indigo-950", text: "text-indigo-200", ring: "ring-indigo-700/40", code: "DS" },
-  meta: { bg: "bg-sky-950", text: "text-sky-200", ring: "ring-sky-700/40", code: "MT" },
-  mistral: { bg: "bg-orange-950", text: "text-orange-200", ring: "ring-orange-700/40", code: "MI" },
-  qwen: { bg: "bg-violet-950", text: "text-violet-200", ring: "ring-violet-700/40", code: "QW" },
-  xai: { bg: "bg-zinc-900", text: "text-zinc-100", ring: "ring-zinc-700/40", code: "XA" },
-  liquid: { bg: "bg-teal-950", text: "text-teal-200", ring: "ring-teal-700/40", code: "LQ" },
-  "liquid-ai": { bg: "bg-teal-950", text: "text-teal-200", ring: "ring-teal-700/40", code: "LQ" },
-};
+const KNOWN_ICON_MODELS = new Set([
+  "openai",
+  "claude",
+  "gemini",
+  "deepseek",
+  "meta",
+  "mistral",
+  "qwen",
+  "xai",
+  "cohere",
+  "aws",
+  "microsoft",
+  "liquid",
+]);
+
+function normalizeIconLookup(
+  provider: string,
+  providerSlug?: string,
+  modelSlug?: string,
+  modelName?: string
+): string {
+  const raw = `${providerSlug || ""} ${provider || ""}`.toLowerCase().trim();
+
+  if (raw.includes("openai")) return "openai";
+  if (raw.includes("anthropic") || raw.includes("claude")) return "claude";
+  if (raw.includes("google") || raw.includes("gemini") || raw.includes("deepmind")) return "gemini";
+  if (raw.includes("deepseek")) return "deepseek";
+  if (raw.includes("meta") || raw.includes("llama")) return "meta";
+  if (raw.includes("mistral") || raw.includes("codestral")) return "mistral";
+  if (raw.includes("qwen") || raw.includes("alibaba")) return "qwen";
+  if (raw.includes("xai") || raw.includes("x-ai") || raw.includes("grok")) return "xai";
+  if (raw.includes("cohere")) return "cohere";
+  if (raw.includes("amazon") || raw.includes("aws")) return "aws";
+  if (raw.includes("microsoft")) return "microsoft";
+  if (raw.includes("liquid")) return "liquid";
+
+  const modelHint = `${modelSlug || ""} ${modelName || ""}`.toLowerCase().trim();
+  if (
+    modelHint.startsWith("gpt-") ||
+    modelHint.startsWith("o1") ||
+    modelHint.startsWith("o3") ||
+    modelHint.startsWith("o4")
+  ) {
+    return "openai";
+  }
+  if (modelHint.startsWith("claude")) return "claude";
+  if (modelHint.startsWith("gemini") || modelHint.startsWith("gemma")) return "gemini";
+  if (modelHint.startsWith("deepseek")) return "deepseek";
+  if (modelHint.startsWith("llama")) return "meta";
+  if (
+    modelHint.startsWith("mistral") ||
+    modelHint.startsWith("mixtral") ||
+    modelHint.startsWith("codestral")
+  ) {
+    return "mistral";
+  }
+  if (modelHint.startsWith("qwen")) return "qwen";
+  if (modelHint.startsWith("grok")) return "xai";
+
+  return (providerSlug || provider || modelSlug || "ai")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 export function ProviderBrandBadge({
   provider,
   providerSlug,
+  modelSlug,
+  modelName,
   size = "md",
 }: ProviderBrandBadgeProps) {
-  const key = (providerSlug || provider || "").toLowerCase().trim();
-  const matched =
-    PROVIDER_STYLES[key] ||
-    Object.entries(PROVIDER_STYLES).find(([k]) => key.includes(k))?.[1] || {
-      bg: "bg-stone-900",
-      text: "text-stone-100",
-      ring: "ring-stone-700/40",
-      code: (provider || "AI").slice(0, 2).toUpperCase(),
-    };
-
-  const dims =
-    size === "sm"
-      ? "h-6 w-6 text-[10px]"
-      : size === "lg"
-      ? "h-9 w-9 text-xs"
-      : "h-7 w-7 text-[11px]";
+  const px = size === "sm" ? 16 : size === "lg" ? 24 : 20;
+  const lookup = normalizeIconLookup(provider, providerSlug, modelSlug, modelName);
+  const fallbackCode = (provider || "AI").trim().slice(0, 2).toUpperCase();
+  const hasKnownIcon = KNOWN_ICON_MODELS.has(lookup);
 
   return (
     <span className="inline-flex items-center gap-2">
-      <span
-        className={`inline-flex ${dims} shrink-0 items-center justify-center rounded-lg font-mono font-extrabold ring-1 ${matched.bg} ${matched.text} ${matched.ring}`}
-        aria-hidden="true"
-      >
-        {matched.code}
+      <span className="inline-flex shrink-0 items-center justify-center rounded-lg bg-white p-1 ring-1 ring-stone-200/90 shadow-2xs">
+        {hasKnownIcon ? (
+          <ModelIcon model={lookup} size={px} type="mono" />
+        ) : (
+          <span className="inline-flex h-5 w-5 items-center justify-center font-mono text-[10px] font-extrabold text-stone-800">
+            {fallbackCode}
+          </span>
+        )}
       </span>
       <span className="text-xs font-bold text-stone-800">{provider}</span>
     </span>
   );
 }
+
+export default ProviderBrandBadge;
