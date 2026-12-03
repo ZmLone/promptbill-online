@@ -447,6 +447,21 @@ export function SiteShell({
 
             <div className="flex flex-wrap items-center gap-3">
               <a
+                href="https://www.showmysites.com"
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center transition-opacity hover:opacity-90"
+              >
+                <img
+                  src="https://www.showmysites.com/static/backlink/blue_border.webp"
+                  alt="ShowMySites Badge"
+                  width={200}
+                  height={60}
+                  className="block h-[42px] w-auto"
+                />
+              </a>
+
+              <a
                 href="https://twelve.tools"
                 target="_blank"
                 rel="noopener noreferrer"
