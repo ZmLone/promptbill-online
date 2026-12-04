@@ -336,19 +336,19 @@ export default function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
         />
 
-        {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura */}
-        <section className="relative isolate pt-1 sm:pt-4 space-y-8">
+        {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura & Above-the-Fold Telemetry */}
+        <section className="relative isolate -mt-1 sm:-mt-3 space-y-5">
           {/* Visible Mint-Green Radial Glow Behind Headline, Search, Buttons & Mini Table */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 -z-10 h-[440px] w-[96%] max-w-[820px] rounded-full blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full blur-2xl"
             style={{
               background:
                 'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.52) 0%, rgba(167, 243, 208, 0.34) 44%, rgba(251, 251, 253, 0) 74%)',
             }}
           />
 
-          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-4">
+          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
@@ -356,16 +356,16 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-slate-950 leading-[1.08]">
+            <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-slate-950 leading-[1.06]">
               LLM API pricing, multi-endpoint
               <br className="hidden sm:inline" /> rates &amp; token cost math.
             </h1>
 
-            <p className="max-w-2xl text-[15px] sm:text-[17px] text-slate-700 leading-relaxed">
+            <p className="max-w-2xl text-[14.5px] sm:text-[16px] text-slate-700 leading-snug">
               Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
-            <div className="w-full pt-1">
+            <div className="w-full pt-0.5">
               <HeroSearchAndPreview
                 totalModels={freshness.totalModels}
                 searchItems={heroSearchItems}
@@ -374,11 +374,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Open Architectural Telemetry Strip */}
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-y border-slate-200 py-5 list-none m-0 p-0">
+          {/* Open Architectural Telemetry Strip — Compact Vertical Rhythm to Fit Above the Fold */}
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-8 border-y border-slate-200 py-3.5 list-none m-0 p-0">
             <li>
               <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
                 {freshness.totalModels}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -388,7 +388,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Verified Rate Cards</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-emerald-900">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-emerald-900 leading-tight">
                 {freshness.verifiedPricingCount}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -398,7 +398,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Hosting Endpoints</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
                 {totalEndpoints}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -408,7 +408,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Last Catalog Sync</div>
-              <div className="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-slate-950 leading-tight">
                 {syncDateIso}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
