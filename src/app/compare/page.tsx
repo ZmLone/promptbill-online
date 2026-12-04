@@ -137,10 +137,7 @@ export default async function ComparePage({
   };
 
   return (
-    <SiteShell
-      title="Head-to-Head LLM Comparisons (A vs B)"
-      subtitle="promptbill.online/compare · Official API Pricing, Benchmarks & Speed"
-    >
+    <SiteShell hidePageHeader>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
