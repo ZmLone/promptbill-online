@@ -8,10 +8,14 @@ import { FileLock2, ArrowUpRight } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Privacy Policy for PromptBill (promptbill.online), covering analytics, advertising disclosures, contact submissions, and data handling.',
+    'Privacy Policy for PromptBill (promptbill.online), covering Google advertising disclosures, cookies, GDPR/UK/EEA and CCPA/CPRA rights, and contact handling.',
+  alternates: {
+    canonical: '/privacy-policy',
+  },
 };
 
-const EFFECTIVE_DATE = 'November 25, 2026';
+const EFFECTIVE_DATE = 'December 4, 2026';
+const PRIVACY_EMAIL = 'privacy@promptbill.online';
 
 export default function PrivacyPolicyPage() {
   return (
@@ -19,7 +23,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       subtitle="promptbill.online · Data & Privacy Disclosures"
     >
-      <div className="space-y-6">
+      <div className="space-y-6" data-ad-exclusion="privacy-policy">
         <BreadcrumbSchema items={[{ name: 'Privacy Policy', href: '/privacy-policy' }]} />
 
         <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
@@ -57,17 +61,58 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Analytics, Cookies &amp; Advertising</h3>
             <p>
-              PromptBill uses analytics tools (such as Vercel Analytics / Speed Insights and PostHog) to understand aggregate site performance and traffic patterns, and may display advertising via Google AdSense where configured.
+              Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to <code>promptbill.online</code> or other websites.
             </p>
             <p className="text-slate-600">
-              Third-party analytics and advertising providers may set or read cookies, local storage items, or browser signals in accordance with their own privacy policies. You can manage cookies and site data directly through your browser settings or use browser privacy controls.
+              Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet. PromptBill also uses analytics tools (such as Vercel Analytics / Speed Insights and PostHog) to understand aggregate site performance and traffic patterns.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+              <li>
+                Learn more about{' '}
+                <a
+                  href="https://google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+                >
+                  How Google uses information from sites or apps that use our services
+                </a>
+                .
+              </li>
+              <li>
+                Manage ad personalization via{' '}
+                <a
+                  href="https://google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+                >
+                  Google Ads Settings
+                </a>
+                .
+              </li>
+              <li>
+                Opt out of participating third-party ad network cookies through the{' '}
+                <a
+                  href="https://aboutads.info"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+                >
+                  Digital Advertising Alliance opt-out
+                </a>
+                .
+              </li>
+            </ul>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Ad scripts and popups are excluded from rendering on this Privacy Policy page so you can read these disclosures without interruption.
             </p>
           </section>
 
           <section className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">3. How We Use Information</h3>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
-              <li>Respond to messages, bug reports, broken link reports, and pricing feedback sent through the contact form.</li>
+              <li>Respond to messages, bug reports, broken link reports, and pricing feedback sent through the contact form or email.</li>
               <li>Maintain site security, prevent abuse or spam, and diagnose rendering or routing issues.</li>
               <li>Improve pricing tables, calculators, and documentation across <code>promptbill.online</code>.</li>
             </ul>
@@ -77,16 +122,59 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">4. Data Retention &amp; Security</h3>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">4. Regional Privacy Rights (GDPR &amp; CCPA/CPRA)</h3>
+            <div className="space-y-3 text-slate-600">
+              <div>
+                <h4 className="font-semibold text-slate-900">GDPR / UK / EEA Users</h4>
+                <p className="mt-1">
+                  If you are in the European Economic Area (EEA), the United Kingdom, or Switzerland, we process personal data only when we have a valid legal basis: <strong>consent</strong> for advertising and non-essential cookies, <strong>legitimate interest</strong> for site security, abuse prevention, and aggregate performance telemetry, and steps necessary to respond to your direct inquiry. You have the right to access, rectify, erase, or restrict processing of your personal data, and the right to withdraw cookie consent at any time via your browser settings or the ad opt-out links above.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-slate-900">CCPA / CPRA (California Residents)</h4>
+                <p className="mt-1">
+                  Under the California Consumer Privacy Act as amended by the California Privacy Rights Act (CCPA/CPRA), PromptBill never sells contact form submissions. However, allowing third-party advertising cookies or analytics tags to operate may constitute &ldquo;sharing&rdquo; for cross-context behavioral advertising under California law. California residents have the right to know what personal information is collected, request deletion or correction, not be discriminated against for exercising privacy rights, and opt out of cross-context behavioral advertising or &ldquo;sharing&rdquo; using the{' '}
+                  <a
+                    href="https://google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+                  >
+                    Google Ads Settings
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://aboutads.info"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+                  >
+                    Digital Advertising Alliance opt-out
+                  </a>{' '}
+                  links above, or by enabling browser privacy signals such as Global Privacy Control (GPC).
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">5. Data Retention &amp; Security</h3>
             <p className="text-slate-600">
               We take reasonable technical measures—such as HTTPS transport, security headers, and access controls—to protect transmitted data. Contact inquiries are retained only as long as reasonably needed to handle your request, resolve follow-ups, or maintain operational records. No internet transmission or storage system can be guaranteed 100% immune to risk.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">5. Your Choices &amp; Contact</h3>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Your Choices &amp; Contact</h3>
             <p className="text-slate-600">
-              To ask a question about this policy, request removal of a contact message you submitted, or report a privacy or security concern, reach out via the{' '}
+              To ask a question about this policy, exercise GDPR or CCPA/CPRA rights, request removal of a contact message you submitted, or report a privacy or security concern, email{' '}
+              <a
+                href={`mailto:${PRIVACY_EMAIL}`}
+                className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+              >
+                {PRIVACY_EMAIL}
+              </a>{' '}
+              or reach out via the{' '}
               <Link href="/contact" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
                 Contact page
               </Link>
@@ -96,13 +184,21 @@ export default function PrivacyPolicyPage() {
 
           <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <span>Last updated: {EFFECTIVE_DATE}</span>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
-            >
-              <span>Go to Contact Form</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/terms"
+                className="font-semibold text-slate-700 hover:underline"
+              >
+                Terms of Use
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
+              >
+                <span>Go to Contact Form</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         </article>
       </div>
