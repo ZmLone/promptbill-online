@@ -87,6 +87,7 @@ export function SiteShell({
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isPrivacyPolicyPage = pathname === '/privacy-policy';
 
   useEffect(() => {
     router.prefetch('/');
@@ -102,7 +103,10 @@ export function SiteShell({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden">
+    <div
+      data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
+      className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden"
+    >
       <GlobalModelLogoHydrator />
       <header
         className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
@@ -431,6 +435,11 @@ export function SiteShell({
                 <li>
                   <Link href="/privacy-policy" prefetch={true} className="inline-flex py-1 hover:text-slate-950">
                     Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" prefetch={true} className="inline-flex py-1 hover:text-slate-950">
+                    Terms of Use
                   </Link>
                 </li>
               </ul>
