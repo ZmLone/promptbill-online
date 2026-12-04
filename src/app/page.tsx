@@ -10,6 +10,11 @@ import { SiteShell } from '../components/SiteShell';
 import { HomeInteractiveHub } from '../components/HomeInteractiveHub';
 import { ProviderLogo } from '../components/ProviderLogo';
 import {
+  HeroSearchAndPreview,
+  type HeroSearchItem,
+  type HeroPreviewRow,
+} from '../components/HeroSearchAndPreview';
+import {
   Table2,
   Trophy,
   Scale,
@@ -129,6 +134,12 @@ const CURATED_HUBS = [
   },
 ];
 
+const HERO_PILL_STYLES = [
+  { pillBg: 'bg-purple-100/90', pillText: 'text-purple-900' },
+  { pillBg: 'bg-amber-100/90', pillText: 'text-amber-950' },
+  { pillBg: 'bg-sky-100/90', pillText: 'text-sky-900' },
+];
+
 export default function HomePage() {
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
@@ -168,6 +179,62 @@ export default function HomePage() {
       }
     }
     return picked;
+  })();
+
+  const heroSearchItems: HeroSearchItem[] = ALL_MODELS.filter((m) => !m.archived).map((m) => {
+    const eff = getEffectiveModelRates(m, 'cheapest');
+    return {
+      id: m.id,
+      slug: m.slug,
+      name: m.name,
+      provider: m.provider,
+      hosts: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.map((e) => e.host) : [],
+      inputPer1M: fmtRate(eff.inputPer1M),
+      outputPer1M: fmtRate(eff.outputPer1M),
+    };
+  });
+
+  const heroPreviewRows: HeroPreviewRow[] = (() => {
+    const preferredHeroSlugs = [
+      'gpt-4o',
+      'claude-3-5-sonnet',
+      'llama-3-1-70b',
+      'gpt-6-2-astra',
+      'claude-sonnet-5-5',
+      'gemini-4-argon',
+    ];
+    const picked: typeof ALL_MODELS = [];
+    for (const slug of preferredHeroSlugs) {
+      const found = ALL_MODELS.find(
+        (m) => !m.archived && (m.slug === slug || m.slug.includes(slug))
+      );
+      if (found && !picked.some((p) => p.id === found.id)) {
+        picked.push(found);
+      }
+      if (picked.length >= 3) break;
+    }
+    if (picked.length < 3) {
+      for (const m of snapshotModels) {
+        if (!picked.some((p) => p.id === m.id)) {
+          picked.push(m);
+        }
+        if (picked.length >= 3) break;
+      }
+    }
+    return picked.slice(0, 3).map((m, idx) => {
+      const eff = getEffectiveModelRates(m, 'cheapest');
+      const style = HERO_PILL_STYLES[idx % HERO_PILL_STYLES.length];
+      return {
+        id: m.id,
+        slug: m.slug,
+        name: m.name,
+        provider: m.provider,
+        inputPer1M: fmtRate(eff.inputPer1M),
+        outputPer1M: fmtRate(eff.outputPer1M),
+        pillBg: style.pillBg,
+        pillText: style.pillText,
+      };
+    });
   })();
 
   const topBenchmarkLeaders = [...ALL_MODELS]
@@ -269,9 +336,15 @@ export default function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
         />
 
-        {/* Hero — Open Editorial Layout */}
-        <section className="pt-2 sm:pt-6 space-y-10">
-          <div className="max-w-4xl space-y-5">
+        {/* Hero — Centered Editorial Layout with Mint Ambient Glow */}
+        <section className="relative pt-2 sm:pt-6 space-y-10">
+          {/* Soft Mint Radial Glow Behind Centerpiece */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-24 -translate-x-1/2 -z-10 h-[360px] w-[92%] max-w-[760px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.22)_0%,rgba(52,211,153,0.10)_45%,rgba(251,251,253,0)_74%)] blur-2xl"
+          />
+
+          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
@@ -280,33 +353,20 @@ export default function HomePage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-slate-950 leading-[1.08]">
-              LLM API pricing, multi-endpoint rates &amp; token cost math.
+              LLM API pricing, multi-endpoint
+              <br className="hidden sm:inline" /> rates &amp; token cost math.
             </h1>
 
             <p className="max-w-2xl text-base sm:text-lg text-slate-700 leading-relaxed">
               Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/pricing"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
-              >
-                <span>Explore Token Rates</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/leaderboard"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
-              >
-                Benchmark Leaderboard
-              </Link>
-              <Link
-                href="/compare"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 transition-colors"
-              >
-                Compare Models →
-              </Link>
+            <div className="w-full pt-1">
+              <HeroSearchAndPreview
+                totalModels={freshness.totalModels}
+                searchItems={heroSearchItems}
+                previewRows={heroPreviewRows}
+              />
             </div>
           </div>
 
