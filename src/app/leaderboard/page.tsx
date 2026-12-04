@@ -288,10 +288,7 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <SiteShell
-      title="LLM Leaderboard Rankings, API Pricing & Speed"
-      subtitle="promptbill.online/leaderboard · Evidence-Aware Rankings, Pricing & Throughput"
-    >
+    <SiteShell hidePageHeader>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
