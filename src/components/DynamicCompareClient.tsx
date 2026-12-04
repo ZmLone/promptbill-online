@@ -175,9 +175,7 @@ export function DynamicCompareClient({
       .map((slug) => models.find((m) => String(m.slug) === slug))
       .filter(Boolean)
       .map((m) => {
-        const modeForRates: EndpointSelectionMode =
-          endpointMode === 'first_party' ? 'official' : 'cheapest';
-        const eff = getEffectiveModelRates(m as ModelEntry, modeForRates);
+        const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
         const isNonGen = Boolean(m.isNonGenerative || eff.isNonGenerative);
         const rawSpeed = eff.tokPerSec ?? m.tokPerSec;
         const cleanSpeed =
@@ -308,9 +306,9 @@ export function DynamicCompareClient({
               </button>
               <button
                 type="button"
-                onClick={() => setEndpointMode('first_party' as EndpointSelectionMode)}
+                onClick={() => setEndpointMode('official')}
                 className={`h-full rounded-md px-3 transition-colors cursor-pointer whitespace-nowrap ${
-                  (endpointMode as string) === 'first_party' || endpointMode === 'official'
+                  endpointMode === 'official'
                     ? 'bg-white font-semibold text-slate-950 shadow-2xs border border-slate-200/80'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
