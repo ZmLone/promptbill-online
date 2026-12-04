@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,6 +13,12 @@ import {
   Zap,
   Maximize2,
   Building2,
+  Search,
+  ChevronDown,
+  ArrowUpRight,
+  Sparkles,
+  Check,
+  X,
 } from 'lucide-react';
 import type { ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
@@ -51,6 +57,18 @@ function fmtContext(ctx: unknown): string {
   return 'N/A';
 }
 
+function computeBlended3to1(input: unknown, output: unknown): number | null {
+  if (
+    typeof input === 'number' &&
+    Number.isFinite(input) &&
+    typeof output === 'number' &&
+    Number.isFinite(output)
+  ) {
+    return (3 * input + output) / 4;
+  }
+  return null;
+}
+
 function toCanonicalPairSlug(
   slugA: string,
   slugB: string,
@@ -68,6 +86,180 @@ function toCanonicalPairSlug(
     return rA < rB ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
   }
   return [slugA, slugB].sort()[0] === slugA ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
+}
+
+interface SearchableModelSelectProps {
+  id: string;
+  label?: string;
+  value: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  models: any[];
+  onChange: (slug: string) => void;
+  placeholder?: string;
+  compact?: boolean;
+}
+
+function SearchableModelSelect({
+  id,
+  label,
+  value,
+  models,
+  onChange,
+  placeholder = 'Search model or provider...',
+  compact = false,
+}: SearchableModelSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selectedModel = useMemo(
+    () => models.find((m) => String(m.slug) === value),
+    [models, value]
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return models;
+    return models.filter((m) => {
+      const prov = normalizeProvider(m.provider).name.toLowerCase();
+      return (
+        String(m.name || '').toLowerCase().includes(q) ||
+        prov.includes(q) ||
+        String(m.slug || '').toLowerCase().includes(q)
+      );
+    });
+  }, [models, query]);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+
+  const displayLabel = selectedModel
+    ? `${selectedModel.name} (${normalizeProvider(selectedModel.provider).name} · Score ${fmtScore(
+        selectedModel.score
+      )})`
+    : 'Select a model...';
+
+  return (
+    <div ref={containerRef} className="relative space-y-1">
+      {label ? (
+        <label htmlFor={id} className="block text-[11px] font-semibold text-slate-600">
+          {label}
+        </label>
+      ) : null}
+
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`${
+          compact ? 'h-8 px-2.5 text-xs' : 'h-10 px-3 text-xs'
+        } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
+      >
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open ? (
+        <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden min-w-[260px]">
+          <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 bg-slate-50/70">
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setOpen(false);
+                if (e.key === 'Enter' && filtered.length > 0) {
+                  e.preventDefault();
+                  onChange(String(filtered[0].slug));
+                  setOpen(false);
+                }
+              }}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
+          </div>
+
+          <ul
+            role="listbox"
+            className="max-h-64 overflow-y-auto divide-y divide-slate-50 py-1 text-xs"
+          >
+            {filtered.length === 0 ? (
+              <li className="px-3 py-4 text-center text-slate-500">
+                No models matching &ldquo;{query}&rdquo;
+              </li>
+            ) : (
+              filtered.map((m) => {
+                const slug = String(m.slug);
+                const isSelected = slug === value;
+                const provName = normalizeProvider(m.provider).name;
+                return (
+                  <li key={slug} role="option" aria-selected={isSelected}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(slug);
+                        setOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-50/80 font-semibold text-emerald-950'
+                          : 'text-slate-800 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-slate-900">{m.name}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {provName} · Score {fmtScore(m.score)} · {fmtPrice(m.inputPer1M)}/
+                          {fmtPrice(m.outputPer1M)}
+                        </div>
+                      </div>
+                      {isSelected ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function ScoreRing({
@@ -206,12 +398,15 @@ export function DynamicCompareClient({
         const cleanSpeed =
           !isNonGen && typeof rawSpeed === 'number' && rawSpeed > 0 ? rawSpeed : null;
         const providerInfo = normalizeProvider(m.provider);
+        const inputRate = eff.inputPer1M ?? m.inputPer1M;
+        const outputRate = eff.outputPer1M ?? m.outputPer1M;
         return {
           ...m,
           providerName: providerInfo.name,
           providerSlug: providerInfo.slug,
-          inputPer1M: eff.inputPer1M ?? m.inputPer1M,
-          outputPer1M: eff.outputPer1M ?? m.outputPer1M,
+          inputPer1M: inputRate,
+          outputPer1M: outputRate,
+          blendedPer1M: computeBlended3to1(inputRate, outputRate),
           tokPerSec: cleanSpeed,
           isNonGenerative: isNonGen,
           _activeLatencyMs: eff.latencyMs ?? m.latencyMs ?? null,
@@ -221,12 +416,12 @@ export function DynamicCompareClient({
   }, [activeSlugs, models, endpointMode]);
 
   const modelA = useMemo(
-    () => models.find((m) => String(m.slug) === modelASlug) || comparedModels[0],
+    () => comparedModels[0] || models.find((m) => String(m.slug) === modelASlug),
     [models, modelASlug, comparedModels]
   );
 
   const modelB = useMemo(
-    () => models.find((m) => String(m.slug) === modelBSlug) || comparedModels[1],
+    () => comparedModels[1] || models.find((m) => String(m.slug) === modelBSlug),
     [models, modelBSlug, comparedModels]
   );
 
@@ -310,19 +505,52 @@ export function DynamicCompareClient({
       ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), models)}`
       : null;
 
+  const geoVerdict = useMemo(() => {
+    if (!modelA || !modelB || String(modelA.slug) === String(modelB.slug)) return null;
+    const scoreA = typeof modelA.score === 'number' ? modelA.score : null;
+    const scoreB = typeof modelB.score === 'number' ? modelB.score : null;
+    const scoreLeader =
+      scoreA !== null && scoreB !== null
+        ? scoreA >= scoreB
+          ? modelA
+          : modelB
+        : modelA;
+    const scoreRunnerUp = scoreLeader.slug === modelA.slug ? modelB : modelA;
+
+    const blendA = modelA.blendedPer1M;
+    const blendB = modelB.blendedPer1M;
+    const cheaperModel =
+      blendA !== null && blendB !== null
+        ? blendA <= blendB
+          ? modelA
+          : modelB
+        : null;
+
+    return {
+      scoreLeader,
+      scoreRunnerUp,
+      cheaperModel,
+      modeLabel: endpointMode === 'official' ? 'First-Party Official API' : 'Cheapest Endpoint',
+    };
+  }, [modelA, modelB, endpointMode]);
+
   const cardModels = comparedModels.slice(0, 2);
 
   return (
-    <section className="space-y-6 pb-14" aria-label="Head-to-Head LLM Comparisons">
-      {/* Page Kicker & Title */}
+    <section className="space-y-6 pb-14" aria-label="Side-by-Side LLM API Pricing & Benchmark Comparison">
+      {/* SEO & GEO Optimized Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="space-y-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-800">
             PROMPTBILL.ONLINE/COMPARE · OFFICIAL API PRICING, BENCHMARKS &amp; SPEED
           </p>
           <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950 leading-tight">
-            Head-to-Head LLM Comparisons (A vs B)
+            Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
           </h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            Evaluate token costs per 1M tokens, benchmark accuracy, latency, and throughput across{' '}
+            {models.length}+ AI models—or open the full head-to-head breakdown for any pair.
+          </p>
         </div>
         <Link
           href="/leaderboard"
@@ -332,34 +560,21 @@ export function DynamicCompareClient({
         </Link>
       </div>
 
-      {/* Selector & Mode Toolbar */}
+      {/* Selector & Mode Toolbar with Searchable Dropdowns */}
       <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5 flex-1">
-            <div className="space-y-1">
-              <label
-                htmlFor="pb-select-model-a"
-                className="block text-[11px] font-semibold text-slate-600"
-              >
-                Select Model A
-              </label>
-              <select
-                id="pb-select-model-a"
-                value={modelASlug}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setModelASlug(next);
-                  handleCompareUrlSync(next, modelBSlug, extraSlugs);
-                }}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:border-slate-400 focus:outline-none"
-              >
-                {sortedCatalog.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SearchableModelSelect
+              id="pb-select-model-a"
+              label="Select Model A"
+              value={modelASlug}
+              models={sortedCatalog}
+              placeholder="Search Model A by name or provider..."
+              onChange={(next) => {
+                setModelASlug(next);
+                handleCompareUrlSync(next, modelBSlug, extraSlugs);
+              }}
+            />
 
             <button
               type="button"
@@ -371,30 +586,17 @@ export function DynamicCompareClient({
               <ArrowLeftRight className="w-4 h-4" />
             </button>
 
-            <div className="space-y-1">
-              <label
-                htmlFor="pb-select-model-b"
-                className="block text-[11px] font-semibold text-slate-600"
-              >
-                Select Model B
-              </label>
-              <select
-                id="pb-select-model-b"
-                value={modelBSlug}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setModelBSlug(next);
-                  handleCompareUrlSync(modelASlug, next, extraSlugs);
-                }}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:border-slate-400 focus:outline-none"
-              >
-                {sortedCatalog.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SearchableModelSelect
+              id="pb-select-model-b"
+              label="Select Model B"
+              value={modelBSlug}
+              models={sortedCatalog}
+              placeholder="Search Model B by name or provider..."
+              onChange={(next) => {
+                setModelBSlug(next);
+                handleCompareUrlSync(modelASlug, next, extraSlugs);
+              }}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -433,24 +635,25 @@ export function DynamicCompareClient({
                   </span>
                 );
               })}
+              {extraSlugs.length === 0 ? (
+                <span className="text-slate-500">Search and add up to 4 extra models:</span>
+              ) : null}
             </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={pickerSlug}
-                onChange={(e) => setPickerSlug(e.target.value)}
-                aria-label="Choose additional model"
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
-              >
-                {sortedCatalog.map((m) => (
-                  <option key={m.slug} value={m.slug}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+            <div className="flex items-center gap-2 min-w-[260px]">
+              <div className="flex-1">
+                <SearchableModelSelect
+                  id="pb-select-extra-model"
+                  value={pickerSlug}
+                  models={sortedCatalog}
+                  placeholder="Search additional model..."
+                  compact
+                  onChange={(next) => setPickerSlug(next)}
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => handleAddExtraModel(pickerSlug)}
-                className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 Add
               </button>
@@ -667,6 +870,53 @@ export function DynamicCompareClient({
         </table>
       </div>
 
+      {/* GEO Summary & Detailed Comparison CTA Banner */}
+      {dedicatedCanonicalHref && modelA && modelB && geoVerdict ? (
+        <article
+          aria-label={`${modelA.name} vs ${modelB.name} Detailed Comparison & Analysis`}
+          className="rounded-xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {modelA.name} vs {modelB.name} · {geoVerdict.modeLabel} Verdict
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">
+              <strong>{geoVerdict.scoreLeader.name}</strong> leads on benchmark accuracy (
+              {fmtScore(geoVerdict.scoreLeader.score)} vs {fmtScore(geoVerdict.scoreRunnerUp.score)})
+              {geoVerdict.cheaperModel
+                ? `, while ${geoVerdict.cheaperModel.name} offers ${
+                    geoVerdict.cheaperModel.blendedPer1M ===
+                    (geoVerdict.cheaperModel.slug === modelA.slug
+                      ? modelB.blendedPer1M
+                      : modelA.blendedPer1M)
+                      ? 'equal'
+                      : 'lower'
+                  } 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(
+                    modelB.blendedPer1M
+                  )}/1M).`
+                : '.'}
+            </p>
+            <p className="text-xs text-slate-600">
+              Open the full head-to-head report for category winners, workload spend simulators,
+              latency race benchmarks, and specification tables.
+            </p>
+          </div>
+
+          <Link
+            href={dedicatedCanonicalHref}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-900 transition-colors shadow-2xs"
+          >
+            <span>
+              Detailed Comparison: {modelA.name} vs {modelB.name}
+            </span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </article>
+      ) : null}
+
       {/* Popular & Trending Matchups */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -676,7 +926,7 @@ export function DynamicCompareClient({
               href={dedicatedCanonicalHref}
               className="text-xs font-semibold text-emerald-800 hover:underline"
             >
-              Open dedicated page: {modelA.name} vs {modelB.name} →
+              Open detailed comparison: {modelA.name} vs {modelB.name} →
             </Link>
           ) : null}
         </div>
@@ -705,17 +955,25 @@ export function DynamicCompareClient({
                     {fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModelASlug(String(a.slug));
-                    setModelBSlug(String(b.slug));
-                    handleCompareUrlSync(String(a.slug), String(b.slug), extraSlugs);
-                  }}
-                  className="text-left text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
-                >
-                  Load into comparator above ↑
-                </button>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModelASlug(String(a.slug));
+                      setModelBSlug(String(b.slug));
+                      handleCompareUrlSync(String(a.slug), String(b.slug), extraSlugs);
+                    }}
+                    className="text-left text-xs font-semibold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer"
+                  >
+                    Load above ↑
+                  </button>
+                  <Link
+                    href={pairHref}
+                    className="text-xs font-semibold text-emerald-800 hover:underline"
+                  >
+                    Detailed Comparison →
+                  </Link>
+                </div>
               </div>
             );
           })}
