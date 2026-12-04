@@ -135,9 +135,9 @@ const CURATED_HUBS = [
 ];
 
 const HERO_PILL_STYLES = [
-  { pillBg: 'bg-purple-100/90', pillText: 'text-purple-900' },
-  { pillBg: 'bg-amber-100/90', pillText: 'text-amber-950' },
-  { pillBg: 'bg-sky-100/90', pillText: 'text-sky-900' },
+  { pillBg: 'bg-purple-200/80', pillText: 'text-purple-950' },
+  { pillBg: 'bg-amber-200/80', pillText: 'text-amber-950' },
+  { pillBg: 'bg-sky-200/80', pillText: 'text-sky-950' },
 ];
 
 export default function HomePage() {
@@ -199,8 +199,8 @@ export default function HomePage() {
       'gpt-4o',
       'claude-3-5-sonnet',
       'llama-3-1-70b',
-      'gpt-6-2-astra',
       'claude-sonnet-5-5',
+      'gpt-6-2-astra',
       'gemini-4-argon',
     ];
     const picked: typeof ALL_MODELS = [];
@@ -336,15 +336,19 @@ export default function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
         />
 
-        {/* Hero — Centered Editorial Layout with Mint Ambient Glow */}
-        <section className="relative pt-2 sm:pt-6 space-y-10">
-          {/* Soft Mint Radial Glow Behind Centerpiece */}
+        {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura */}
+        <section className="relative isolate pt-1 sm:pt-4 space-y-8">
+          {/* Visible Mint-Green Radial Glow Behind Headline, Search, Buttons & Mini Table */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-24 -translate-x-1/2 -z-10 h-[360px] w-[92%] max-w-[760px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.22)_0%,rgba(52,211,153,0.10)_45%,rgba(251,251,253,0)_74%)] blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 -z-10 h-[440px] w-[96%] max-w-[820px] rounded-full blur-2xl"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.52) 0%, rgba(167, 243, 208, 0.34) 44%, rgba(251, 251, 253, 0) 74%)',
+            }}
           />
 
-          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-5">
+          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-4">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
@@ -357,7 +361,7 @@ export default function HomePage() {
               <br className="hidden sm:inline" /> rates &amp; token cost math.
             </h1>
 
-            <p className="max-w-2xl text-base sm:text-lg text-slate-700 leading-relaxed">
+            <p className="max-w-2xl text-[15px] sm:text-[17px] text-slate-700 leading-relaxed">
               Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
@@ -371,7 +375,7 @@ export default function HomePage() {
           </div>
 
           {/* Open Architectural Telemetry Strip */}
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-y border-slate-200 py-6 list-none m-0 p-0">
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-y border-slate-200 py-5 list-none m-0 p-0">
             <li>
               <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
               <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-slate-950">

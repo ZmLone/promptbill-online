@@ -114,13 +114,13 @@ export function HeroSearchAndPreview({
   return (
     <div className="w-full flex flex-col items-center">
       {/* Centered ⌘K Search Input */}
-      <div ref={containerRef} className="relative w-full max-w-[460px] mx-auto z-20">
+      <div ref={containerRef} className="relative w-full max-w-[490px] mx-auto z-20">
         <div
           onClick={() => {
             inputRef.current?.focus();
             setOpen(true);
           }}
-          className="flex items-center justify-between gap-2.5 h-[44px] w-full rounded-xl border border-slate-200/95 bg-white px-3.5 shadow-[0_6px_22px_-6px_rgba(15,23,42,0.08)] focus-within:border-emerald-500/70 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all cursor-text"
+          className="flex items-center justify-between gap-2.5 h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.08)] focus-within:border-emerald-500/70 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all cursor-text"
         >
           <Search className="h-4 w-4 text-slate-400 shrink-0" />
           <input
@@ -207,57 +207,57 @@ export function HeroSearchAndPreview({
       </div>
 
       {/* Three Action Buttons */}
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-5">
+      <div className="flex flex-wrap items-center justify-center gap-3.5 pt-5">
         <Link
           href="/pricing"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
+          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-2 text-[13.5px] font-semibold text-white shadow-xs hover:bg-slate-800 transition-colors"
         >
           <span>Explore Token Rates</span>
           <ArrowUpRight className="h-4 w-4" />
         </Link>
         <Link
           href="/leaderboard"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
+          className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-slate-300 bg-white/90 px-5 py-2 text-[13.5px] font-semibold text-slate-900 hover:bg-white transition-colors"
         >
           Benchmark Leaderboard
         </Link>
         <Link
           href="/compare"
-          className="inline-flex min-h-[44px] items-center justify-center rounded-full px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 transition-colors"
+          className="inline-flex min-h-[42px] items-center justify-center rounded-full px-3 py-2 text-[13.5px] font-semibold text-slate-800 hover:text-slate-950 transition-colors"
         >
           Compare Models →
         </Link>
       </div>
 
-      {/* Floating Mini Rate Preview Table Card */}
-      <div className="mt-7 w-full max-w-[440px] mx-auto rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-sm shadow-[0_14px_36px_-12px_rgba(15,23,42,0.12)] overflow-hidden text-left">
+      {/* Floating Mini Rate Preview Table Card — Frosted Glass, No Horizontal Clipping */}
+      <div className="mt-6 w-full max-w-[490px] mx-auto rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-md shadow-[0_14px_34px_-12px_rgba(15,23,42,0.12)] overflow-x-auto text-left">
         <table className="w-full border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-700">
-              <th scope="col" className="py-2.5 pl-4 pr-2 text-left">
+            <tr className="border-b border-slate-200/70 text-[11px] font-bold text-slate-800">
+              <th scope="col" className="py-2.5 pl-4 pr-2 text-left whitespace-nowrap">
                 Model
               </th>
-              <th scope="col" className="py-2.5 px-2 text-left">
+              <th scope="col" className="py-2.5 px-2 text-left whitespace-nowrap">
                 Provider
               </th>
-              <th scope="col" className="py-2.5 px-2 text-right">
+              <th scope="col" className="py-2.5 px-2 text-right whitespace-nowrap">
                 Input/1M
               </th>
-              <th scope="col" className="py-2.5 pl-2 pr-4 text-right">
+              <th scope="col" className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
                 Output/1M
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-200/60">
             {previewRows.map((row) => (
               <tr
                 key={row.id}
-                className="hover:bg-slate-50/80 transition-colors"
+                className="hover:bg-white/60 transition-colors"
               >
-                <td className="py-2 pl-4 pr-2">
+                <td className="py-2 pl-4 pr-2 whitespace-nowrap">
                   <Link
                     href={`/models/${row.slug}`}
-                    className="flex items-center gap-2 font-semibold text-slate-900 hover:text-emerald-900 truncate max-w-[145px]"
+                    className="inline-flex items-center gap-2 font-semibold text-slate-900 hover:text-emerald-900"
                   >
                     <ProviderLogo
                       provider={row.provider}
@@ -265,21 +265,21 @@ export function HeroSearchAndPreview({
                       modelSlug={row.slug}
                       size="xs"
                     />
-                    <span className="truncate">{row.name}</span>
+                    <span className="truncate max-w-[140px]">{row.name}</span>
                   </Link>
                 </td>
-                <td className="py-2 px-2">
+                <td className="py-2 px-2 whitespace-nowrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${row.pillBg} ${row.pillText} max-w-[135px]`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${row.pillBg} ${row.pillText}`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current opacity-75 shrink-0" />
-                    <span className="truncate">{row.name}</span>
+                    <span className="truncate max-w-[125px]">{row.name}</span>
                   </span>
                 </td>
-                <td className="py-2 px-2 text-right font-mono font-semibold text-slate-900">
+                <td className="py-2 px-2 text-right font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                   {row.inputPer1M}
                 </td>
-                <td className="py-2 pl-2 pr-4 text-right font-mono font-semibold text-slate-900">
+                <td className="py-2 pl-2 pr-4 text-right font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                   {row.outputPer1M}
                 </td>
               </tr>
