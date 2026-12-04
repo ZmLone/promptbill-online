@@ -88,6 +88,110 @@ function toCanonicalPairSlug(
   return [slugA, slugB].sort()[0] === slugA ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
 }
 
+function normalizeSearchText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function compactSearchText(raw: string): string {
+  return raw.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function isSubsequence(needle: string, haystack: string): boolean {
+  if (!needle) return true;
+  let i = 0;
+  for (let j = 0; j < haystack.length && i < needle.length; j++) {
+    if (needle[i] === haystack[j]) i++;
+  }
+  return i === needle.length;
+}
+
+function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
+  if (Math.abs(a.length - b.length) > maxDist) return false;
+  const dp = Array.from({ length: b.length + 1 }, (_, idx) => idx);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = i - 1;
+    dp[0] = i;
+    let rowMin = dp[0];
+    for (let j = 1; j <= b.length; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+      if (dp[j] < rowMin) rowMin = dp[j];
+    }
+    if (rowMin > maxDist) return false;
+  }
+  return dp[b.length] <= maxDist;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function scoreModelMatch(model: any, rawQuery: string): number {
+  const normQuery = normalizeSearchText(rawQuery);
+  const compactQuery = compactSearchText(rawQuery);
+  if (!normQuery && !compactQuery) return 1;
+
+  const name = String(model.name || '');
+  const provider = normalizeProvider(model.provider).name;
+  const family = String(model.family || '');
+  const slug = String(model.slug || '');
+
+  const normName = normalizeSearchText(name);
+  const compactName = compactSearchText(name);
+  const normFull = normalizeSearchText(`${name} ${provider} ${family} ${slug}`);
+  const compactFull = compactSearchText(`${name}${provider}${family}${slug}`);
+  const words = normFull.split(' ').filter(Boolean);
+
+  if (compactName === compactQuery || normName === normQuery) return 1000;
+  if (compactName.startsWith(compactQuery) || normName.startsWith(normQuery)) return 850;
+  if (compactQuery.length >= 2 && compactName.includes(compactQuery)) return 720;
+  if (normFull.includes(normQuery)) return 650;
+  if (compactQuery.length >= 2 && compactFull.includes(compactQuery)) return 600;
+
+  const tokens = normQuery.split(' ').filter(Boolean);
+  if (tokens.length > 0) {
+    let matchedTokens = 0;
+    let tokenBonus = 0;
+
+    for (const tok of tokens) {
+      const tokCompact = compactSearchText(tok);
+      if (words.some((w) => w.startsWith(tok))) {
+        matchedTokens++;
+        tokenBonus += 45;
+      } else if (normFull.includes(tok) || (tokCompact && compactFull.includes(tokCompact))) {
+        matchedTokens++;
+        tokenBonus += 30;
+      } else if (
+        tok.length >= 4 &&
+        words.some((w) => editDistanceWithin(tok, w, tok.length >= 6 ? 2 : 1))
+      ) {
+        matchedTokens++;
+        tokenBonus += 15;
+      }
+    }
+
+    if (matchedTokens === tokens.length) {
+      return 420 + tokenBonus;
+    }
+  }
+
+  if (compactQuery.length >= 3 && isSubsequence(compactQuery, compactName)) {
+    return 250 - Math.max(0, compactName.length - compactQuery.length);
+  }
+
+  if (
+    compactQuery.length >= 4 &&
+    words.some((w) => editDistanceWithin(compactQuery, w, compactQuery.length >= 6 ? 2 : 1))
+  ) {
+    return 180;
+  }
+
+  return 0;
+}
+
 interface SearchableModelSelectProps {
   id: string;
   label?: string;
@@ -105,7 +209,7 @@ function SearchableModelSelect({
   value,
   models,
   onChange,
-  placeholder = 'Search model or provider...',
+  placeholder = 'Search any model (e.g. gpt 6.2, fable, deepseek)...',
   compact = false,
 }: SearchableModelSelectProps) {
   const [open, setOpen] = useState(false);
@@ -119,16 +223,16 @@ function SearchableModelSelect({
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return models;
-    return models.filter((m) => {
-      const prov = normalizeProvider(m.provider).name.toLowerCase();
-      return (
-        String(m.name || '').toLowerCase().includes(q) ||
-        prov.includes(q) ||
-        String(m.slug || '').toLowerCase().includes(q)
-      );
-    });
+    const trimmed = query.trim();
+    if (!trimmed) return models;
+    return models
+      .map((m) => ({ model: m, matchScore: scoreModelMatch(m, trimmed) }))
+      .filter((entry) => entry.matchScore > 0)
+      .sort((a, b) => {
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        return (b.model.score ?? -1) - (a.model.score ?? -1);
+      })
+      .map((entry) => entry.model);
   }, [models, query]);
 
   useEffect(() => {
@@ -537,7 +641,10 @@ export function DynamicCompareClient({
   const cardModels = comparedModels.slice(0, 2);
 
   return (
-    <section className="space-y-6 pb-14" aria-label="Side-by-Side LLM API Pricing & Benchmark Comparison">
+    <section
+      className="space-y-6 pb-14"
+      aria-label="Side-by-Side LLM API Pricing & Benchmark Comparison"
+    >
       {/* SEO & GEO Optimized Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="space-y-1">
@@ -560,7 +667,7 @@ export function DynamicCompareClient({
         </Link>
       </div>
 
-      {/* Selector & Mode Toolbar with Searchable Dropdowns */}
+      {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
       <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5 flex-1">
@@ -569,7 +676,7 @@ export function DynamicCompareClient({
               label="Select Model A"
               value={modelASlug}
               models={sortedCatalog}
-              placeholder="Search Model A by name or provider..."
+              placeholder="Type any model or provider (e.g. gpt 6.2, claude, gemini)..."
               onChange={(next) => {
                 setModelASlug(next);
                 handleCompareUrlSync(next, modelBSlug, extraSlugs);
@@ -591,7 +698,7 @@ export function DynamicCompareClient({
               label="Select Model B"
               value={modelBSlug}
               models={sortedCatalog}
-              placeholder="Search Model B by name or provider..."
+              placeholder="Type any model or provider (e.g. fable, deepseek, qwen)..."
               onChange={(next) => {
                 setModelBSlug(next);
                 handleCompareUrlSync(modelASlug, next, extraSlugs);
@@ -645,7 +752,7 @@ export function DynamicCompareClient({
                   id="pb-select-extra-model"
                   value={pickerSlug}
                   models={sortedCatalog}
-                  placeholder="Search additional model..."
+                  placeholder="Type any model..."
                   compact
                   onChange={(next) => setPickerSlug(next)}
                 />
