@@ -184,8 +184,6 @@ export default function PromptBillHome() {
   }
 
   const applyPreset = (preset: (typeof presets)[number]) => {
-      preset_id: preset.id,
-    });
     setActivePresetId(preset.id);
     setInputs({
       inputTokensPerCall: preset.inputTokensPerCall,
@@ -216,8 +214,6 @@ export default function PromptBillHome() {
   };
 
   const handleSelectModelFromMatrix = (id: string) => {
-      model_id: id,
-    });
     setSelectedModelId(id);
     setActiveTab('calculator');
   };
