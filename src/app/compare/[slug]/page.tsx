@@ -202,8 +202,14 @@ export default async function ComparePage({
       );
     }
   }
-  const tpsA = !modelA.isNonGenerative && typeof modelA.tokPerSec === 'number' && modelA.tokPerSec > 0 ? modelA.tokPerSec : null;
-  const tpsB = !modelB.isNonGenerative && typeof modelB.tokPerSec === 'number' && modelB.tokPerSec > 0 ? modelB.tokPerSec : null;
+  const tpsA =
+    !modelA.isNonGenerative && typeof modelA.tokPerSec === 'number' && modelA.tokPerSec > 0
+      ? modelA.tokPerSec
+      : null;
+  const tpsB =
+    !modelB.isNonGenerative && typeof modelB.tokPerSec === 'number' && modelB.tokPerSec > 0
+      ? modelB.tokPerSec
+      : null;
   if (tpsA !== null && tpsB !== null && tpsA !== tpsB) {
     const fastModel = tpsA > tpsB ? modelA : modelB;
     const fastTps = tpsA > tpsB ? tpsA : tpsB;
@@ -278,12 +284,14 @@ export default async function ComparePage({
         inLanguage: 'en-US',
         about: [
           {
-            '@type': 'SoftwareApplication',
+            '@type': 'Thing',
+            '@id': `https://promptbill.online/models/${modelA.slug}#model`,
             name: modelA.name,
             url: `https://promptbill.online/models/${modelA.slug}`,
           },
           {
-            '@type': 'SoftwareApplication',
+            '@type': 'Thing',
+            '@id': `https://promptbill.online/models/${modelB.slug}#model`,
             name: modelB.name,
             url: `https://promptbill.online/models/${modelB.slug}`,
           },
@@ -328,7 +336,6 @@ export default async function ComparePage({
       <CompareDetailWorkspace modelA={modelA} modelB={modelB} allModels={ALL_MODELS} />
 
       <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
-        {/* Answer-First GEO Summary & Semantic Comparison Matrix */}
         <section
           aria-labelledby="compare-geo-summary-heading"
           className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
@@ -359,7 +366,7 @@ export default async function ComparePage({
 
           <div className="overflow-x-auto rounded-2xl border border-stone-200">
             <table className="min-w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
-              <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-stone-600">
+              <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     Metric
@@ -391,7 +398,6 @@ export default async function ComparePage({
           </div>
         </section>
 
-        {/* Visible Page-Specific FAQs */}
         <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
