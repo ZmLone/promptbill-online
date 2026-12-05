@@ -1,5 +1,10 @@
 import modelsJson from '../data/models.json';
-import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
+import type {
+  ModelIconKey,
+  ModelModalities,
+  ModelModality,
+  ModelPricingUnit,
+} from './modelTypes';
 
 export type ProvenanceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 
@@ -49,6 +54,9 @@ export interface LiveModelRecord {
   modality?: ModelModality;
   modalities?: ModelModalities;
   pricingUnit?: ModelPricingUnit;
+  logoUrl?: string | null;
+  iconKey?: ModelIconKey | null;
+  featured?: boolean;
   provider?: string;
   providerSlug?: string;
   family?: string | null;

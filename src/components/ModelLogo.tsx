@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { IconType } from '@lobehub/icons/es/types';
 import Ai21Icon from '@lobehub/icons/es/Ai21';
 import AnthropicIcon from '@lobehub/icons/es/Anthropic';
@@ -37,47 +37,11 @@ import StabilityIcon from '@lobehub/icons/es/Stability';
 import TogetherIcon from '@lobehub/icons/es/Together';
 import XaiIcon from '@lobehub/icons/es/XAI';
 import ZhipuIcon from '@lobehub/icons/es/Zhipu';
-
-type BrandIconKey =
-  | 'openai'
-  | 'anthropic'
-  | 'gemini'
-  | 'google'
-  | 'meta'
-  | 'xai'
-  | 'deepseek'
-  | 'mistral'
-  | 'qwen'
-  | 'cohere'
-  | 'perplexity'
-  | 'bfl'
-  | 'stability'
-  | 'runway'
-  | 'luma'
-  | 'kling'
-  | 'minimax'
-  | 'moonshot'
-  | 'zhipu'
-  | 'together'
-  | 'groq'
-  | 'fireworks'
-  | 'openrouter'
-  | 'bedrock'
-  | 'aws'
-  | 'azure'
-  | 'microsoft'
-  | 'nvidia'
-  | 'huggingface'
-  | 'cerebras'
-  | 'liquid'
-  | 'bytedance'
-  | 'ai21'
-  | 'jina'
-  | 'replicate';
+import { resolveModelIconKey, type ModelIconKey } from '../lib/modelTypes';
 
 type BrandIcon = IconType & { colorPrimary?: string };
 
-const BRAND_ICONS: Record<BrandIconKey, { component: BrandIcon; label: string }> = {
+const BRAND_ICONS: Record<ModelIconKey, { component: BrandIcon; label: string }> = {
   openai: { component: OpenAIIcon, label: 'OpenAI' },
   anthropic: { component: AnthropicIcon, label: 'Anthropic' },
   gemini: { component: GeminiIcon, label: 'Google Gemini' },
@@ -115,68 +79,16 @@ const BRAND_ICONS: Record<BrandIconKey, { component: BrandIcon; label: string }>
   replicate: { component: ReplicateIcon, label: 'Replicate' },
 };
 
-const PROVIDER_RULES: Array<{ key: BrandIconKey; pattern: RegExp }> = [
-  { key: 'openrouter', pattern: /\bopen\s*router\b/ },
-  { key: 'anthropic', pattern: /\banthropic\b/ },
-  { key: 'openai', pattern: /\bopen\s*ai\b/ },
-  { key: 'gemini', pattern: /\bgemini\b/ },
-  { key: 'google', pattern: /\bgoogle|deep\s*mind\b/ },
-  { key: 'deepseek', pattern: /\bdeep\s*seek\b/ },
-  { key: 'qwen', pattern: /\bqwen|alibaba\b/ },
-  { key: 'xai', pattern: /\bx\s*ai|grok\b/ },
-  { key: 'meta', pattern: /\bmeta|llama\b/ },
-  { key: 'mistral', pattern: /\bmistral\b/ },
-  { key: 'cohere', pattern: /\bcohere\b/ },
-  { key: 'perplexity', pattern: /\bperplexity\b/ },
-  { key: 'bfl', pattern: /\bblack forest labs|bfl|flux\b/ },
-  { key: 'stability', pattern: /\bstability(?: ai)?\b/ },
-  { key: 'runway', pattern: /\brunway\b/ },
-  { key: 'luma', pattern: /\bluma\b|dream machine/ },
-  { key: 'kling', pattern: /\bkling\b/ },
-  { key: 'minimax', pattern: /\bmini\s*max\b|hailuo/ },
-  { key: 'moonshot', pattern: /\bmoonshot|kimi\b/ },
-  { key: 'zhipu', pattern: /\bzhipu|glm\b/ },
-  { key: 'together', pattern: /\btogether\b/ },
-  { key: 'groq', pattern: /\bgroq\b/ },
-  { key: 'fireworks', pattern: /\bfireworks\b/ },
-  { key: 'bedrock', pattern: /\bbedrock\b/ },
-  { key: 'aws', pattern: /\bamazon|aws\b/ },
-  { key: 'azure', pattern: /\bazure\b/ },
-  { key: 'microsoft', pattern: /\bmicrosoft\b/ },
-  { key: 'nvidia', pattern: /\bnvidia|nemotron\b/ },
-  { key: 'huggingface', pattern: /\bhugging\s*face\b/ },
-  { key: 'cerebras', pattern: /\bcerebras\b/ },
-  { key: 'liquid', pattern: /\bliquid\b/ },
-  { key: 'bytedance', pattern: /\bbyte\s*dance|doubao\b/ },
-  { key: 'ai21', pattern: /\bai\s*21|jamba\b/ },
-  { key: 'jina', pattern: /\bjina\b/ },
-  { key: 'replicate', pattern: /\breplicate\b/ },
-];
-
-function normalizeIdentity(value: string): string {
-  return value.toLowerCase().replace(/[-_./:]+/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 function findBrandIcon(
   provider?: string | null,
   providerSlug?: string | null,
   modelId?: string | null,
   name?: string | null,
-  slug?: string | null
-): { key: BrandIconKey; label: string } | null {
-  const providerIdentity = normalizeIdentity(`${provider ?? ''} ${providerSlug ?? ''}`);
-  const modelIdentity = normalizeIdentity(`${modelId ?? ''} ${slug ?? ''} ${name ?? ''}`);
-  for (const rule of PROVIDER_RULES) {
-    if (providerIdentity && rule.pattern.test(providerIdentity)) {
-      return { key: rule.key, label: BRAND_ICONS[rule.key].label };
-    }
-  }
-  for (const rule of PROVIDER_RULES) {
-    if (rule.pattern.test(modelIdentity)) {
-      return { key: rule.key, label: BRAND_ICONS[rule.key].label };
-    }
-  }
-  return null;
+  slug?: string | null,
+  iconKey?: ModelIconKey | null
+): { key: ModelIconKey; label: string } | null {
+  const key = resolveModelIconKey({ provider, providerSlug, modelId, name, slug, iconKey });
+  return key ? { key, label: BRAND_ICONS[key].label } : null;
 }
 
 function getMonogram(provider: string): string {
@@ -192,8 +104,10 @@ export interface ModelLogoProps {
   provider?: string | null;
   providerSlug?: string | null;
   modelId?: string | null;
+  id?: string | null;
   slug?: string | null;
   logoUrl?: string | null;
+  iconKey?: ModelIconKey | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   showBadge?: boolean;
   className?: string;
@@ -215,10 +129,13 @@ export function resolveProviderKey(
   name?: string | null,
   slug?: string | null,
   providerSlug?: string | null,
-  modelId?: string | null
+  modelId?: string | null,
+  id?: string | null,
+  iconKey?: ModelIconKey | null
 ): string {
   return (
-    findBrandIcon(provider, providerSlug, modelId, name, slug)?.key ?? 'unknown'
+    findBrandIcon(provider, providerSlug, `${modelId ?? ''} ${id ?? ''}`, name, slug, iconKey)?.key ??
+    'unknown'
   );
 }
 
@@ -227,25 +144,34 @@ export function ModelLogo({
   provider = '',
   providerSlug,
   modelId,
+  id,
   slug,
   logoUrl = null,
+  iconKey,
   size = 'md',
   showBadge = false,
   className = '',
 }: ModelLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => setImgFailed(false), [logoUrl]);
   const brand = useMemo(
-    () => findBrandIcon(provider, providerSlug, modelId, name, slug),
-    [provider, providerSlug, modelId, name, slug]
+    () => findBrandIcon(provider, providerSlug, `${modelId ?? ''} ${id ?? ''}`, name, slug, iconKey),
+    [provider, providerSlug, modelId, id, name, slug, iconKey]
   );
   const dims = SIZE_MAP[size];
   const rawProvider = provider ?? '';
   const rawName = name ?? '';
   const displayName = brand?.label ?? (rawProvider.trim() || rawName.trim() || 'AI');
   const Icon = brand ? BRAND_ICONS[brand.key].component : null;
+  const logoNeedsSelection = !Icon && !(logoUrl && !imgFailed);
 
   return (
-    <span className="inline-flex items-center gap-1.5 shrink-0" data-model-logo="true">
+    <span
+      className="inline-flex items-center gap-1.5 shrink-0"
+      data-model-logo="true"
+      data-brand-key={brand?.key ?? 'unknown'}
+      data-logo-state={logoUrl && !imgFailed ? 'custom' : Icon ? 'icon' : 'monogram'}
+    >
       <span
         role="img"
         aria-label={`${displayName} logo`}
@@ -281,6 +207,14 @@ export function ModelLogo({
       {showBadge ? (
         <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200/80">
           {displayName}
+        </span>
+      ) : null}
+      {logoNeedsSelection ? (
+        <span
+          title="Assign a logo URL or choose a known icon in the admin catalog editor."
+          className="inline-flex items-center rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-amber-800 ring-1 ring-amber-200"
+        >
+          Logo needs selection
         </span>
       ) : null}
     </span>

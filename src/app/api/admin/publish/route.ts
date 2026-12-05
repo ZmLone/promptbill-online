@@ -7,6 +7,7 @@ import {
   type PricePoint,
   type StoredModelHistory,
 } from '../../../../lib/openrouterHistory';
+import { normalizeModelIconKey } from '../../../../lib/modelTypes';
 
 const GITHUB_OWNER = 'ZmLone';
 const GITHUB_REPO = 'promptbill-online';
@@ -17,6 +18,7 @@ interface PublishRequestBody {
   modelsJsonContent?: string;
   pendingJsonContent?: string;
   newsJsonContent?: string;
+  siteDataJsonContents?: Record<string, unknown>;
 }
 
 interface PendingRegistryPayload {
@@ -39,6 +41,17 @@ const CATALOG_PRICING_UNITS = new Set([
   'per_minute',
   'per_1m_chars',
 ]);
+const SITE_DATA_PATHS: Record<string, string> = {
+  'pending-models.json': 'src/data/pending-models.json',
+  'presets.json': 'src/data/presets.json',
+  'deals.json': 'src/data/deals.json',
+  'news.json': 'src/data/news.json',
+  'priceChangelog.json': 'src/data/priceChangelog.json',
+  'releases.json': 'src/data/releases.json',
+  'leaderboard.json': 'src/data/leaderboard.json',
+  'featured-compare-pairs.json': 'src/data/featured-compare-pairs.json',
+  'blog.json': 'src/data/blog.json',
+};
 
 function normalizePublishedModel(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -65,11 +78,43 @@ function normalizePublishedModel(value: unknown): Record<string, unknown> {
       ? [primary]
       : ['text'];
   const pricingUnit = String(model.pricingUnit || '').toLowerCase().replace(/[\s-]+/g, '_');
+  const nullableBenchmark = (input: unknown): number | null => {
+    if (input === null || input === undefined || input === '') return null;
+    const parsed = typeof input === 'number' ? input : Number(String(input));
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const subBenchmarks =
+    model.subBenchmarks && typeof model.subBenchmarks === 'object' && !Array.isArray(model.subBenchmarks)
+      ? Object.fromEntries(
+          Object.entries(model.subBenchmarks as Record<string, unknown>).map(([key, score]) => [
+            key,
+            nullableBenchmark(score),
+          ])
+        )
+      : model.subBenchmarks ?? null;
   return {
     ...model,
     modality: normalizedModalities[0],
     modalities: normalizedModalities,
     pricingUnit: CATALOG_PRICING_UNITS.has(pricingUnit) ? pricingUnit : 'per_1m_tokens',
+    score: nullableBenchmark(model.score),
+    qualityScore: nullableBenchmark(model.qualityScore),
+    ag: nullableBenchmark(model.ag),
+    co: nullableBenchmark(model.co),
+    re: nullableBenchmark(model.re),
+    mm: nullableBenchmark(model.mm),
+    kn: nullableBenchmark(model.kn),
+    ml: nullableBenchmark(model.ml),
+    if: nullableBenchmark(model.if),
+    ma: nullableBenchmark(model.ma),
+    contextWindow: model.contextWindow === '' ? null : model.contextWindow ?? null,
+    tokPerSec: nullableBenchmark(model.tokPerSec),
+    tokensPerSecond: nullableBenchmark(model.tokensPerSecond),
+    speedTokensPerSecond: nullableBenchmark(model.speedTokensPerSecond),
+    subBenchmarks,
+    logoUrl: typeof model.logoUrl === 'string' ? model.logoUrl.trim() || null : null,
+    iconKey: normalizeModelIconKey(model.iconKey),
+    featured: model.featured === true,
   };
 }
 
@@ -373,6 +418,7 @@ export async function POST(req: NextRequest) {
   let publishedModels: Record<string, unknown>[] | null = null;
   let publishedPending: PendingRegistryPayload | null = null;
   let publishedNews: unknown = null;
+  const publishedSiteData = new Map<string, unknown>();
   try {
     if (typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()) {
       const parsed = JSON.parse(payload.modelsJsonContent);
@@ -386,6 +432,36 @@ export async function POST(req: NextRequest) {
     }
     if (typeof payload.newsJsonContent === 'string' && payload.newsJsonContent.trim()) {
       publishedNews = JSON.parse(payload.newsJsonContent);
+      if (!Array.isArray(publishedNews)) {
+        return NextResponse.json({ ok: false, error: 'News data must be a JSON array.' }, { status: 400 });
+      }
+    }
+    if (payload.siteDataJsonContents !== undefined) {
+      if (
+        !payload.siteDataJsonContents ||
+        typeof payload.siteDataJsonContents !== 'object' ||
+        Array.isArray(payload.siteDataJsonContents)
+      ) {
+        return NextResponse.json({ ok: false, error: 'Site data payload must be a filename-to-JSON map.' }, { status: 400 });
+      }
+      for (const [filename, content] of Object.entries(payload.siteDataJsonContents)) {
+        if (!SITE_DATA_PATHS[filename]) {
+          throw new Error(`Unsupported site data file: ${filename}`);
+        }
+        if (typeof content !== 'string' || !content.trim()) {
+          throw new Error(`Site data file ${filename} must contain JSON text.`);
+        }
+        const parsed = JSON.parse(content);
+        publishedSiteData.set(
+          filename,
+          filename === 'pending-models.json'
+            ? normalizePendingRegistry(parsed)
+            : parsed
+        );
+        if (filename !== 'pending-models.json' && !Array.isArray(parsed)) {
+          throw new Error(`${filename} must contain a JSON array.`);
+        }
+      }
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Invalid JSON payload.';
@@ -419,53 +495,60 @@ export async function POST(req: NextRequest) {
       updatedFiles.push('src/data/pending-registry.json');
     }
 
-    if (publishedNews !== null) {
-      const parsedIncoming = publishedNews;
-      const stagedArticles = Array.isArray(parsedIncoming)
-        ? (parsedIncoming as ExistingNewsArticle[])
-        : [];
-
-      if (stagedArticles.length > 0) {
-        const existingArticles = await fetchExistingNewsArticles(githubToken);
-        const existingBySlug = new Map<string, ExistingNewsArticle>();
-        for (const art of existingArticles) {
-          if (art?.slug) existingBySlug.set(String(art.slug), art);
-        }
-
-        const merged: ExistingNewsArticle[] = [];
-        const seenSlugs = new Set<string>();
-
-        for (const item of stagedArticles) {
-          if (!item?.slug) continue;
-          const slug = String(item.slug);
-          const prev = existingBySlug.get(slug);
-          merged.push({
-            ...prev,
-            ...item,
-            publishedAt:
-              (prev?.publishedAt as string | undefined) ||
-              (item.publishedAt as string | undefined) ||
-              new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          });
-          seenSlugs.add(slug);
-        }
-
-        for (const prev of existingArticles) {
-          const slug = prev?.slug ? String(prev.slug) : '';
-          if (slug && !seenSlugs.has(slug)) {
-            merged.push(prev);
-          }
-        }
-
-        await putFileToGitHub(
-          githubToken,
-          'src/data/news.json',
-          JSON.stringify(merged, null, 2) + '\n',
-          'feat(news): publish staged news updates from PromptBill admin'
-        );
-        updatedFiles.push('src/data/news.json');
+    const directNews = publishedSiteData.get('news.json');
+    const stagedArticles = Array.isArray(publishedNews)
+      ? (publishedNews as ExistingNewsArticle[])
+      : [];
+    if (directNews !== undefined || stagedArticles.length > 0) {
+      const baseArticles = Array.isArray(directNews)
+        ? (directNews as ExistingNewsArticle[])
+        : await fetchExistingNewsArticles(githubToken);
+      const existingBySlug = new Map<string, ExistingNewsArticle>();
+      for (const article of baseArticles) {
+        if (article?.slug) existingBySlug.set(String(article.slug), article);
       }
+      const merged: ExistingNewsArticle[] = [];
+      const seenSlugs = new Set<string>();
+      for (const item of stagedArticles) {
+        if (!item?.slug) continue;
+        const slug = String(item.slug);
+        const previous = existingBySlug.get(slug);
+        merged.push({
+          ...previous,
+          ...item,
+          publishedAt:
+            previous?.publishedAt ||
+            item.publishedAt ||
+            new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+        seenSlugs.add(slug);
+      }
+      for (const article of baseArticles) {
+        const slug = article?.slug ? String(article.slug) : '';
+        if (slug && !seenSlugs.has(slug)) merged.push(article);
+      }
+      const newsToWrite = stagedArticles.length > 0 ? merged : baseArticles;
+      await putFileToGitHub(
+        githubToken,
+        SITE_DATA_PATHS['news.json'],
+        JSON.stringify(newsToWrite, null, 2) + '\n',
+        'chore(admin): publish news data from PromptBill admin'
+      );
+      updatedFiles.push(SITE_DATA_PATHS['news.json']);
+    }
+
+    for (const [filename, value] of publishedSiteData) {
+      if (filename === 'news.json') continue;
+      const targetPath = SITE_DATA_PATHS[filename];
+      if (!targetPath) throw new Error(`Unsupported site data file: ${filename}`);
+      await putFileToGitHub(
+        githubToken,
+        targetPath,
+        JSON.stringify(value, null, 2) + '\n',
+        `chore(admin): publish ${filename}`
+      );
+      updatedFiles.push(targetPath);
     }
 
     if (updatedFiles.length === 0) {

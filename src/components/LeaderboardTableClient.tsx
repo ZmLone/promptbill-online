@@ -49,57 +49,57 @@ const LEADERBOARD_THEMES: Record<
   }
 > = {
   text: {
-    page: 'bg-gradient-to-b from-emerald-50/35 via-transparent to-transparent',
-    header: 'border-emerald-200 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950',
-    accent: 'text-emerald-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-emerald-800',
     activeTab: 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-100',
-    orb: 'bg-emerald-400/20',
-    eyebrow: 'text-emerald-200',
+    orb: 'bg-emerald-400/15',
+    eyebrow: 'text-emerald-800',
     statCard: 'border-emerald-200 shadow-emerald-950/5',
   },
   image: {
-    page: 'bg-gradient-to-b from-fuchsia-50/45 via-transparent to-transparent',
-    header: 'border-fuchsia-200 bg-gradient-to-br from-violet-950 via-fuchsia-950 to-indigo-950',
-    accent: 'text-fuchsia-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-fuchsia-800',
     activeTab: 'bg-fuchsia-300 text-violet-950 ring-1 ring-fuchsia-100',
-    orb: 'bg-fuchsia-400/25',
-    eyebrow: 'text-fuchsia-200',
+    orb: 'bg-fuchsia-400/15',
+    eyebrow: 'text-fuchsia-800',
     statCard: 'border-fuchsia-200 shadow-fuchsia-950/5',
   },
   video: {
-    page: 'bg-gradient-to-b from-indigo-50/45 via-transparent to-transparent',
-    header: 'border-indigo-300 bg-gradient-to-br from-slate-950 via-black to-indigo-950',
-    accent: 'text-indigo-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-indigo-800',
     activeTab: 'bg-indigo-300 text-slate-950 ring-1 ring-indigo-100',
-    orb: 'bg-indigo-400/25',
-    eyebrow: 'text-indigo-200',
+    orb: 'bg-indigo-400/15',
+    eyebrow: 'text-indigo-800',
     statCard: 'border-indigo-200 shadow-indigo-950/5',
   },
   audio: {
-    page: 'bg-gradient-to-b from-cyan-50/45 via-transparent to-transparent',
-    header: 'border-cyan-200 bg-gradient-to-br from-cyan-950 via-teal-950 to-slate-950',
-    accent: 'text-cyan-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-cyan-800',
     activeTab: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-100',
-    orb: 'bg-cyan-400/25',
-    eyebrow: 'text-cyan-200',
+    orb: 'bg-cyan-400/15',
+    eyebrow: 'text-cyan-800',
     statCard: 'border-cyan-200 shadow-cyan-950/5',
   },
   embedding: {
-    page: 'bg-gradient-to-b from-amber-50/45 via-transparent to-transparent',
-    header: 'border-amber-200 bg-gradient-to-br from-amber-950 via-slate-900 to-emerald-950',
-    accent: 'text-amber-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-amber-800',
     activeTab: 'bg-amber-300 text-slate-950 ring-1 ring-amber-100',
-    orb: 'bg-amber-400/25',
-    eyebrow: 'text-amber-200',
+    orb: 'bg-amber-400/15',
+    eyebrow: 'text-amber-800',
     statCard: 'border-amber-200 shadow-amber-950/5',
   },
   all: {
-    page: 'bg-gradient-to-b from-slate-50/50 via-transparent to-transparent',
-    header: 'border-slate-300 bg-gradient-to-br from-slate-950 via-slate-800 to-indigo-950',
-    accent: 'text-slate-200',
+    page: 'bg-transparent',
+    header: 'border-transparent bg-transparent text-slate-950',
+    accent: 'text-slate-600',
     activeTab: 'bg-white text-slate-950 ring-1 ring-slate-200',
-    orb: 'bg-slate-300/20',
-    eyebrow: 'text-slate-300',
+    orb: 'bg-slate-300/15',
+    eyebrow: 'text-slate-600',
     statCard: 'border-slate-200 shadow-slate-950/5',
   },
 };
@@ -898,7 +898,7 @@ export function LeaderboardTableClient({
       <header
         data-modality={modalityFilter}
         data-geo-summary="true"
-        className={`relative isolate flex flex-col lg:flex-row lg:items-start justify-between gap-4 overflow-hidden rounded-3xl border px-5 py-5 sm:px-7 sm:py-7 transition-colors duration-500 ${theme.header}`}
+        className={`leaderboard-modality-hero relative isolate flex flex-col lg:flex-row lg:items-start justify-between gap-4 overflow-hidden rounded-3xl border px-5 py-5 sm:px-7 sm:py-7 transition-colors duration-500 ${theme.header}`}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
@@ -951,7 +951,7 @@ export function LeaderboardTableClient({
           <p className={`text-[11px] font-bold uppercase tracking-[0.06em] ${theme.eyebrow}`}>
             PROMPTBILL.ONLINE/LEADERBOARD · {MODALITY_LABELS[modalityFilter]} CATALOG
           </p>
-          <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-white leading-[1.15]">
+          <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
             {modalityFilter === 'text'
               ? 'Text Model Leaderboard'
               : modalityFilter === 'all'
@@ -976,11 +976,11 @@ export function LeaderboardTableClient({
 
         <div className="relative z-10 flex flex-col lg:items-end gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-white uppercase shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/15 bg-white/65 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase shadow-2xs">
+              <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
               DATA LAST VERIFIED: {formattedVerifiedDate}
             </span>
-            <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs">
+            <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
               {verifiedCount} of {modalityModels.length} Active Models Verified
             </span>
           </div>

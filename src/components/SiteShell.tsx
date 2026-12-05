@@ -108,7 +108,7 @@ export function SiteShell({
       className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden"
     >
       <header
-        className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
+        className="sticky top-0 z-30 border-b border-slate-200/45 bg-white/45 backdrop-blur-xl"
         onMouseLeave={() => setMoreOpen(false)}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -275,7 +275,7 @@ export function SiteShell({
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-12 sm:space-y-16 px-4 py-6 sm:py-10 sm:px-6 lg:px-8">
+      <main data-open-canvas="true" className="mx-auto w-full max-w-7xl flex-1 space-y-12 sm:space-y-16 px-4 py-6 sm:py-10 sm:px-6 lg:px-8">
         {!hidePageHeader && title ? (
           <div className="border-b border-slate-200/80 pb-4 sm:pb-6">
             {subtitle ? (
@@ -293,7 +293,7 @@ export function SiteShell({
 
       <footer
         aria-label="Site footer"
-        className="border-t border-slate-200/80 bg-white py-12 text-xs text-slate-600"
+        className="border-t border-slate-200/45 bg-white/30 py-12 text-xs text-slate-600 backdrop-blur-sm"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">

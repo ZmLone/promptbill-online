@@ -254,7 +254,10 @@ export default function PromptBillHome() {
       : 'Not available';
 
   return (
-    <div className="min-h-screen bg-[#080b12] text-slate-100">
+    <div
+      data-open-canvas="true"
+      className="promptbill-home-canvas min-h-screen bg-[#080b12] text-slate-100"
+    >
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#080b12]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <a href="#" aria-label="PromptBill Home" className="flex min-h-[44px] items-center gap-2.5 pr-2">

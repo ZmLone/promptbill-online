@@ -2,8 +2,18 @@ import React from 'react';
 import type { Metadata } from 'next';
 import modelsJson from '../../data/models.json';
 import pendingJson from '../../data/pending-registry.json';
+import pendingModelsJson from '../../data/pending-models.json';
+import presetsJson from '../../data/presets.json';
+import dealsJson from '../../data/deals.json';
+import newsJson from '../../data/news.json';
+import priceChangelogJson from '../../data/priceChangelog.json';
+import releasesJson from '../../data/releases.json';
+import leaderboardJson from '../../data/leaderboard.json';
+import featuredComparePairsJson from '../../data/featured-compare-pairs.json';
+import blogJson from '../../data/blog.json';
 import { SiteShell } from '../../components/SiteShell';
 import { AdminRegistryClient, type PendingQueuePayload } from '../../components/AdminRegistryClient';
+import type { AdminSiteData } from '../../components/admin/AdminSiteDataEditor';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,13 +42,28 @@ export default function AdminRegistryPage() {
         items: rawPending.items,
       }
     : { updatedAt: null, items: [] };
+  const initialSiteData: AdminSiteData = {
+    'pending-models.json': pendingModelsJson,
+    'presets.json': presetsJson,
+    'deals.json': dealsJson,
+    'news.json': newsJson,
+    'priceChangelog.json': priceChangelogJson,
+    'releases.json': releasesJson,
+    'leaderboard.json': leaderboardJson,
+    'featured-compare-pairs.json': featuredComparePairsJson,
+    'blog.json': blogJson,
+  };
 
   return (
     <SiteShell
       title="PromptBill Admin — Approve Models, Prices & Benchmarks"
       subtitle="Review GitHub-staged updates, edit scores/prices if needed, and publish to promptbill.online"
     >
-      <AdminRegistryClient initialModels={initialModels} initialPending={initialPending} />
+      <AdminRegistryClient
+        initialModels={initialModels}
+        initialPending={initialPending}
+        initialSiteData={initialSiteData}
+      />
     </SiteShell>
   );
 }

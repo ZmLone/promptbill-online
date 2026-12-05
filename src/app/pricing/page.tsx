@@ -158,7 +158,7 @@ export default function Page() {
         <PricingSectionNav active="llm-pricing" />
         <PricingHighlights models={activeModels} />
 
-        <header className="text-center max-w-2xl mx-auto space-y-3">
+        <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · LLM API Token Rates
           </p>

@@ -6,9 +6,11 @@ import {
   normalizeModelModality,
   normalizeModelModalities,
   normalizeModelPricingUnit,
+  normalizeModelIconKey,
   type ModelModality,
   type ModelModalities,
   type ModelPricingUnit,
+  type ModelIconKey,
 } from './modelTypes';
 
 export type { FieldProvenance };
@@ -47,6 +49,9 @@ export interface CatalogModel {
   modality: ModelModality;
   modalities: ModelModalities;
   pricingUnit: ModelPricingUnit;
+  logoUrl: string | null;
+  iconKey: ModelIconKey | null;
+  featured: boolean;
   provider: string;
   providerSlug: string;
   family: string | null;
@@ -318,6 +323,9 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     modality: normalizeModelModality(rec.modality),
     modalities: normalizeModelModalities(rec.modalities, rec.modality),
     pricingUnit: normalizeModelPricingUnit(rec.pricingUnit),
+    logoUrl: typeof rec.logoUrl === 'string' ? rec.logoUrl.trim() || null : null,
+    iconKey: normalizeModelIconKey(rec.iconKey),
+    featured: rec.featured === true,
     provider,
     providerSlug,
     family: nonEmptyStringOrNull(rec.family),

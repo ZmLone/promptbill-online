@@ -39,7 +39,7 @@ export default function Page() {
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
         <PricingSectionNav active="video-models" />
         <PricingHighlights models={videoModels} />
-        <header className="mx-auto max-w-3xl space-y-3 text-center">
+        <header data-pricing-hero="true" className="mx-auto max-w-3xl space-y-3 text-center">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Video Model Catalog
           </p>
