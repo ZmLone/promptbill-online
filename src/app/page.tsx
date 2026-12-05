@@ -9,6 +9,7 @@ import { clampMetaDescription } from '../lib/seo';
 import { SiteShell } from '../components/SiteShell';
 import { HomeInteractiveHub } from '../components/HomeInteractiveHub';
 import { ProviderLogo } from '../components/ProviderLogo';
+import { JsonLd } from '../components/JsonLd';
 import {
   HeroSearchAndPreview,
   type HeroSearchItem,
@@ -29,6 +30,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+const HOME_URL = 'https://promptbill.online';
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
@@ -40,12 +42,12 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   alternates: {
-    canonical: 'https://promptbill.online',
+    canonical: HOME_URL,
   },
   openGraph: {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    url: 'https://promptbill.online',
+    url: HOME_URL,
     siteName: 'PromptBill',
     type: 'website',
   },
@@ -141,13 +143,14 @@ const HERO_PILL_STYLES = [
 ];
 
 export default function HomePage() {
+  const activeModels = ALL_MODELS.filter((m) => !m.archived);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
   const syncDateIso = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
-    : new Date().toISOString().slice(0, 10);
+    : '2026-12-05';
 
-  const totalEndpoints = ALL_MODELS.reduce(
+  const totalEndpoints = activeModels.reduce(
     (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
     0
   );
@@ -165,13 +168,13 @@ export default function HomePage() {
       'gemini-4-hydrogen',
       'qwen-3-7-flash',
     ];
-    const picked: typeof ALL_MODELS = [];
+    const picked: typeof activeModels = [];
     for (const slug of preferredSlugs) {
-      const found = ALL_MODELS.find((m) => m.slug === slug);
+      const found = activeModels.find((m) => m.slug === slug);
       if (found) picked.push(found);
     }
     if (picked.length < 10) {
-      for (const m of ALL_MODELS) {
+      for (const m of activeModels) {
         if (!picked.some((p) => p.slug === m.slug)) {
           picked.push(m);
         }
@@ -181,7 +184,7 @@ export default function HomePage() {
     return picked;
   })();
 
-  const heroSearchItems: HeroSearchItem[] = ALL_MODELS.filter((m) => !m.archived).map((m) => {
+  const heroSearchItems: HeroSearchItem[] = activeModels.map((m) => {
     const eff = getEffectiveModelRates(m, 'cheapest');
     return {
       id: m.id,
@@ -203,11 +206,9 @@ export default function HomePage() {
       'gpt-6-2-astra',
       'gemini-4-argon',
     ];
-    const picked: typeof ALL_MODELS = [];
+    const picked: typeof activeModels = [];
     for (const slug of preferredHeroSlugs) {
-      const found = ALL_MODELS.find(
-        (m) => !m.archived && (m.slug === slug || m.slug.includes(slug))
-      );
+      const found = activeModels.find((m) => m.slug === slug || m.slug.includes(slug));
       if (found && !picked.some((p) => p.id === found.id)) {
         picked.push(found);
       }
@@ -237,12 +238,12 @@ export default function HomePage() {
     });
   })();
 
-  const topBenchmarkLeaders = [...ALL_MODELS]
+  const topBenchmarkLeaders = [...activeModels]
     .filter((m) => typeof m.score === 'number')
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 3);
 
-  const topValueLeaders = [...ALL_MODELS]
+  const topValueLeaders = [...activeModels]
     .filter(
       (m) =>
         typeof m.score === 'number' &&
@@ -252,7 +253,7 @@ export default function HomePage() {
     .sort((a, b) => (b.score ?? 0) / (b.outputPer1M ?? 1) - (a.score ?? 0) / (a.outputPer1M ?? 1))
     .slice(0, 3);
 
-  const topSpeedLeaders = [...ALL_MODELS]
+  const topSpeedLeaders = [...activeModels]
     .map((m) => ({
       model: m,
       effective: getEffectiveModelRates(m, 'cheapest'),
@@ -265,35 +266,18 @@ export default function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebSite',
-        '@id': 'https://promptbill.online/#website',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-        inLanguage: 'en-US',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: 'https://promptbill.online/models?q={search_term_string}',
-          'query-input': 'required name=search_term_string',
-        },
-      },
-      {
-        '@type': 'Organization',
-        '@id': 'https://promptbill.online/#organization',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-      },
-      {
         '@type': 'WebApplication',
+        '@id': `${HOME_URL}/#webapp`,
         name: 'PromptBill',
-        url: 'https://promptbill.online',
+        url: HOME_URL,
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
         dateModified: syncDateIso,
         description: HOME_DESCRIPTION,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
+        publisher: { '@id': `${HOME_URL}/#organization` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-summary="true"]'],
         },
       },
       {
@@ -331,14 +315,10 @@ export default function HomePage() {
   return (
     <SiteShell hidePageHeader>
       <div className="space-y-16 sm:space-y-24">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
-        />
+        <JsonLd data={structuredGraph} />
 
         {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura & Above-the-Fold Telemetry */}
         <section className="relative isolate -mt-1 sm:-mt-3 space-y-5">
-          {/* Visible Mint-Green Radial Glow Behind Headline, Search, Buttons & Mini Table */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full blur-2xl"
@@ -361,7 +341,10 @@ export default function HomePage() {
               <br className="hidden sm:inline" /> rates &amp; token cost math.
             </h1>
 
-            <p className="max-w-2xl text-[14.5px] sm:text-[16px] text-slate-700 leading-snug">
+            <p
+              data-geo-summary="true"
+              className="max-w-2xl text-[14.5px] sm:text-[16px] text-slate-700 leading-snug"
+            >
               Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
@@ -374,7 +357,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Open Architectural Telemetry Strip — Compact Vertical Rhythm to Fit Above the Fold */}
           <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-8 border-y border-slate-200 py-3.5 list-none m-0 p-0">
             <li>
               <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
@@ -421,7 +403,7 @@ export default function HomePage() {
         </section>
 
         {/* Interactive Timeline & Calculator */}
-        <HomeInteractiveHub models={ALL_MODELS} />
+        <HomeInteractiveHub models={activeModels} />
 
         {/* Live Catalog Snapshot */}
         <section aria-labelledby="catalog-snapshot-heading" className="space-y-4">
@@ -451,7 +433,7 @@ export default function HomePage() {
                 href="/pricing"
                 className="text-emerald-900 hover:text-emerald-950 underline underline-offset-4"
               >
-                All {ALL_MODELS.length} Models →
+                All {activeModels.length} Models →
               </Link>
             </div>
           </div>
