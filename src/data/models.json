@@ -22219,8 +22219,8 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "score": null,
-    "qualityScore": null,
+    "score": 29.7,
+    "qualityScore": 29.7,
     "interval": null,
     "elo": null,
     "inputPer1M": 0.15,
@@ -22232,16 +22232,16 @@
     "longContextThresholdTokens": null,
     "contextWindow": "128K",
     "maxOutputTokens": null,
-    "tokPerSec": null,
-    "speedTokensPerSec": null,
+    "tokPerSec": 33,
+    "speedTokensPerSec": 33,
     "ag": null,
-    "co": null,
+    "co": 22.6,
     "re": null,
     "mm": null,
-    "kn": null,
-    "ml": null,
-    "if": null,
-    "ma": null,
+    "kn": 31.6,
+    "ml": 30.7,
+    "if": 28.7,
+    "ma": 28.5,
     "rpmLimit": null,
     "tpmLimit": null,
     "tpdLimit": null,
@@ -22252,24 +22252,24 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
-      "notes": "No benchmark score recorded."
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
-      "notes": "No speed measurement recorded."
+      "notes": "Speed imported via PromptBill Admin Bulk Importer"
     },
     "priceHistory": [
       {
@@ -22296,11 +22296,11 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
+    "lifecycleStatus": "Deprecated",
     "archived": false,
     "successorSlug": "gpt-4o-mini"
   },
@@ -22327,8 +22327,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "8K",
     "maxOutputTokens": null,
-    "tokPerSec": null,
-    "speedTokensPerSec": null,
+    "tokPerSec": 54,
+    "speedTokensPerSec": 54,
     "ag": null,
     "co": null,
     "re": null,
@@ -22347,7 +22347,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -22359,12 +22359,12 @@
       "notes": "No benchmark score recorded."
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
-      "notes": "No speed measurement recorded."
+      "notes": "Speed imported via PromptBill Admin Bulk Importer"
     },
     "priceHistory": [
       {
@@ -22391,11 +22391,11 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
+    "lifecycleStatus": "Superseded",
     "archived": false,
     "successorSlug": "gemma-3-27b-it"
   },
@@ -22409,8 +22409,8 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "score": null,
-    "qualityScore": null,
+    "score": 31.5,
+    "qualityScore": 31.5,
     "interval": null,
     "elo": null,
     "inputPer1M": 2.5,
@@ -22422,16 +22422,16 @@
     "longContextThresholdTokens": null,
     "contextWindow": "128K",
     "maxOutputTokens": null,
-    "tokPerSec": null,
-    "speedTokensPerSec": null,
+    "tokPerSec": 160,
+    "speedTokensPerSec": 160,
     "ag": null,
-    "co": null,
-    "re": null,
+    "co": 25.1,
+    "re": 22,
     "mm": null,
     "kn": null,
     "ml": null,
-    "if": null,
-    "ma": null,
+    "if": 30.5,
+    "ma": 29.2,
     "rpmLimit": null,
     "tpmLimit": null,
     "tpdLimit": null,
@@ -22442,24 +22442,24 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
-      "notes": "No benchmark score recorded."
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
-      "notes": "No speed measurement recorded."
+      "notes": "Speed imported via PromptBill Admin Bulk Importer"
     },
     "priceHistory": [
       {
@@ -22486,12 +22486,13 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
-    "archived": false
+    "lifecycleStatus": "Deprecated",
+    "archived": false,
+    "successorSlug": "gpt-6-luna"
   },
   {
     "id": "gpt-4o-2024-05-13",
@@ -22503,8 +22504,8 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "score": null,
-    "qualityScore": null,
+    "score": 31.5,
+    "qualityScore": 31.5,
     "interval": null,
     "elo": null,
     "inputPer1M": 5,
@@ -22536,16 +22537,16 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
-      "notes": "No benchmark score recorded."
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Unavailable",
@@ -22580,11 +22581,11 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
+    "lifecycleStatus": "Retired",
     "archived": false,
     "successorSlug": "gpt-4o-2024-11-20"
   },
@@ -22598,12 +22599,12 @@
     "family": null,
     "license": "Apache 2.0",
     "evidence": "Verified",
-    "score": null,
-    "qualityScore": null,
+    "score": 41.1,
+    "qualityScore": 41.1,
     "interval": null,
     "elo": null,
     "inputPer1M": 2,
-    "cachedInputPer1M": null,
+    "cachedInputPer1M": 0.2,
     "cacheWritePer1M": null,
     "outputPer1M": 6,
     "longContextMultiplierInput": null,
@@ -22611,8 +22612,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "66K",
     "maxOutputTokens": null,
-    "tokPerSec": null,
-    "speedTokensPerSec": null,
+    "tokPerSec": 121,
+    "speedTokensPerSec": 121,
     "ag": null,
     "co": null,
     "re": null,
@@ -22631,24 +22632,24 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
-      "notes": "No benchmark score recorded."
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
-      "notes": "No speed measurement recorded."
+      "notes": "Speed imported via PromptBill Admin Bulk Importer"
     },
     "priceHistory": [
       {
@@ -22675,11 +22676,11 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
+    "lifecycleStatus": "Deprecated",
     "archived": false
   },
   {
@@ -22697,7 +22698,7 @@
     "interval": null,
     "elo": null,
     "inputPer1M": 2,
-    "cachedInputPer1M": null,
+    "cachedInputPer1M": 0.2,
     "cacheWritePer1M": null,
     "outputPer1M": 6,
     "longContextMultiplierInput": null,
@@ -22705,8 +22706,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "128K",
     "maxOutputTokens": null,
-    "tokPerSec": null,
-    "speedTokensPerSec": null,
+    "tokPerSec": 91,
+    "speedTokensPerSec": 91,
     "ag": null,
     "co": null,
     "re": null,
@@ -22725,7 +22726,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -22737,12 +22738,12 @@
       "notes": "No benchmark score recorded."
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
-      "notes": "No speed measurement recorded."
+      "notes": "Speed imported via PromptBill Admin Bulk Importer"
     },
     "priceHistory": [
       {
@@ -22769,12 +22770,13 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Pending Approval",
-    "archived": false
+    "lifecycleStatus": "Superseded",
+    "archived": false,
+    "successorSlug": "mistral-large-4-0"
   },
   {
     "id": "gpt-3-5-turbo-0613",
@@ -22790,7 +22792,7 @@
     "qualityScore": null,
     "interval": null,
     "elo": null,
-    "inputPer1M": 1,
+    "inputPer1M": 1.5,
     "cachedInputPer1M": null,
     "cacheWritePer1M": null,
     "outputPer1M": 2,
@@ -22819,7 +22821,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -22846,6 +22848,14 @@
         "outputPer1M": 2,
         "source": "catalog",
         "host": "OpenAI API"
+      },
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T12:18:24.996Z",
+        "inputPer1M": 1.5,
+        "outputPer1M": 2,
+        "source": "catalog",
+        "host": "OpenAI API"
       }
     ],
     "hostingEndpoints": [
@@ -22863,7 +22873,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -22914,7 +22924,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -22958,7 +22968,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23009,7 +23019,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-01T20:48:23.340Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23053,13 +23063,13 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-01T20:48:05.450Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Deprecated",
+    "lifecycleStatus": "Retired",
     "archived": false,
-    "successorSlug": "gpt-4o"
+    "successorSlug": "gpt-5-6-sol"
   },
   {
     "id": "minimax-m4",
@@ -23069,10 +23079,10 @@
     "provider": "MiniMax",
     "providerSlug": "minimax",
     "family": null,
-    "license": null,
+    "license": "Proprietary",
     "evidence": "Verified",
-    "score": null,
-    "qualityScore": null,
+    "score": 47,
+    "qualityScore": 47,
     "interval": null,
     "elo": null,
     "inputPer1M": 0.8,
@@ -23084,8 +23094,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
     "maxOutputTokens": null,
-    "tokPerSec": 90,
-    "speedTokensPerSec": 90,
+    "tokPerSec": 149,
+    "speedTokensPerSec": 149,
     "ag": null,
     "co": null,
     "re": null,
@@ -23104,21 +23114,21 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
-      "notes": "No benchmark score recorded."
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23148,7 +23158,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://platform.minimax.io/docs/pricing/overview",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23165,7 +23175,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/minimax/minimax-m4",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23195,8 +23205,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1.0M",
     "maxOutputTokens": null,
-    "tokPerSec": 59,
-    "speedTokensPerSec": 59,
+    "tokPerSec": 94,
+    "speedTokensPerSec": 94,
     "ag": null,
     "co": null,
     "re": null,
@@ -23215,7 +23225,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23223,13 +23233,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23259,7 +23269,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23276,7 +23286,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.4",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23306,8 +23316,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1.0M",
     "maxOutputTokens": null,
-    "tokPerSec": 103,
-    "speedTokensPerSec": 103,
+    "tokPerSec": 104,
+    "speedTokensPerSec": 104,
     "ag": null,
     "co": null,
     "re": null,
@@ -23326,7 +23336,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23340,7 +23350,7 @@
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23370,7 +23380,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23387,7 +23397,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.3-flashx-legal",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23415,14 +23425,14 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "1M",
+    "contextWindow": "1.0M",
     "maxOutputTokens": null,
     "tokPerSec": 117,
     "speedTokensPerSec": 117,
-    "ag": 63.8,
+    "ag": 63.6,
     "co": 77.7,
-    "re": 61.7,
-    "mm": 62.9,
+    "re": 61.6,
+    "mm": 62.8,
     "kn": 62.2,
     "ml": null,
     "if": null,
@@ -23437,7 +23447,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T21:30:56.729Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23445,13 +23455,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T21:30:56.729Z",
-      "notes": "Imported via PromptBill Admin Bulk Importer"
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T21:30:56.729Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23468,7 +23478,7 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "MiniMax",
+        "host": "MiniMax API",
         "providerType": "Inference Cloud",
         "inputPer1M": 0.15,
         "outputPer1M": 0.6,
@@ -23477,28 +23487,28 @@
         "batchDiscount": null,
         "latencyMs": null,
         "tokPerSec": null,
-        "notes": "Official MiniMax API (90% cache discount; Priority tier 1.5x)",
+        "notes": "Official MiniMax API",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://platform.minimax.io/docs/pricing/overview",
-        "lastVerified": "2026-12-04T21:30:53.890Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 0.075,
-        "outputPer1M": 0.3,
-        "cachedInputPer1M": null,
+        "inputPer1M": 0.135,
+        "outputPer1M": 0.54,
+        "cachedInputPer1M": 0.0135,
         "cacheWritePer1M": null,
         "batchDiscount": null,
         "latencyMs": null,
         "tokPerSec": null,
-        "notes": "OpenRouter (minimax/minimax-m3.1-flash)",
+        "notes": "Lowest OpenRouter rate (Inferact vLLM); standard $0.15/$0.60",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/minimax/minimax-m3.1-flash",
-        "lastVerified": "2026-12-04T21:30:53.890Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23528,8 +23538,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
     "maxOutputTokens": null,
-    "tokPerSec": 96,
-    "speedTokensPerSec": 96,
+    "tokPerSec": 84,
+    "speedTokensPerSec": 84,
     "ag": null,
     "co": null,
     "re": null,
@@ -23548,7 +23558,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23562,7 +23572,7 @@
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23592,7 +23602,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.3-prime",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23622,8 +23632,8 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1.0M",
     "maxOutputTokens": null,
-    "tokPerSec": 82,
-    "speedTokensPerSec": 82,
+    "tokPerSec": 99,
+    "speedTokensPerSec": 99,
     "ag": null,
     "co": null,
     "re": null,
@@ -23642,7 +23652,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23656,7 +23666,7 @@
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23686,7 +23696,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23703,7 +23713,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.3-flashx",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23720,8 +23730,8 @@
     "family": null,
     "license": "MIT",
     "evidence": "Verified",
-    "score": 28,
-    "qualityScore": 28,
+    "score": 57.8,
+    "qualityScore": 57.8,
     "interval": null,
     "elo": null,
     "inputPer1M": 0.15,
@@ -23753,7 +23763,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23761,13 +23771,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23797,7 +23807,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23814,7 +23824,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.3-flash",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23831,8 +23841,8 @@
     "family": null,
     "license": "GLM-5.3 License",
     "evidence": "Verified",
-    "score": 32,
-    "qualityScore": 32,
+    "score": 63.4,
+    "qualityScore": 63.4,
     "interval": null,
     "elo": null,
     "inputPer1M": 0.0697,
@@ -23844,15 +23854,15 @@
     "longContextThresholdTokens": null,
     "contextWindow": "1.0M",
     "maxOutputTokens": null,
-    "tokPerSec": 84,
-    "speedTokensPerSec": 84,
-    "ag": 66.2,
-    "co": 63.1,
+    "tokPerSec": 82,
+    "speedTokensPerSec": 82,
+    "ag": 66.1,
+    "co": 63,
     "re": 60.7,
     "mm": 63.6,
-    "kn": 60.3,
+    "kn": 60.2,
     "ml": null,
-    "if": 60,
+    "if": 59.9,
     "ma": 59.6,
     "rpmLimit": null,
     "tpmLimit": null,
@@ -23864,7 +23874,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23872,13 +23882,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -23908,7 +23918,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -23925,7 +23935,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/z-ai/glm-5.3",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23946,14 +23956,14 @@
     "qualityScore": 58.8,
     "interval": null,
     "elo": null,
-    "inputPer1M": 0.007,
-    "cachedInputPer1M": 0.26,
+    "inputPer1M": 0.0069,
+    "cachedInputPer1M": 0.13,
     "cacheWritePer1M": null,
-    "outputPer1M": 5.8,
+    "outputPer1M": 2.61,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "1000000",
+    "contextWindow": "1.0M",
     "maxOutputTokens": null,
     "tokPerSec": 82,
     "speedTokensPerSec": 82,
@@ -23961,10 +23971,10 @@
     "co": 61,
     "re": 52.4,
     "mm": 59.5,
-    "kn": null,
+    "kn": 55.7,
     "ml": null,
-    "if": null,
-    "ma": null,
+    "if": 54.9,
+    "ma": 57,
     "rpmLimit": null,
     "tpmLimit": null,
     "tpdLimit": null,
@@ -23975,7 +23985,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T09:37:38.325Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -23983,13 +23993,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T09:37:38.325Z",
-      "notes": "Imported via PromptBill Admin Bulk Importer"
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T09:37:38.325Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -24000,6 +24010,14 @@
         "timestamp": "2026-12-04T09:37:38.325Z",
         "inputPer1M": 0.007,
         "outputPer1M": 5.8,
+        "source": "catalog",
+        "host": "Z.ai API"
+      },
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T12:18:24.996Z",
+        "inputPer1M": 0.0069,
+        "outputPer1M": 2.61,
         "source": "catalog",
         "host": "Z.ai API"
       }
@@ -24019,14 +24037,14 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 0.007,
-        "outputPer1M": 5.8,
+        "inputPer1M": 0.0069,
+        "outputPer1M": 2.61,
         "cachedInputPer1M": 0.13,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -24035,13 +24053,14 @@
         "notes": "Current OpenRouter rate (17 providers)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-04T09:37:26.345Z",
+        "sourceUrl": "https://openrouter.ai/compare/z-ai/glm-5.1/z-ai/glm-5.2",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Active",
-    "archived": false
+    "lifecycleStatus": "Superseded",
+    "archived": false,
+    "successorSlug": "glm-5-3"
   },
   {
     "id": "minimax-m3",
@@ -24053,8 +24072,8 @@
     "family": null,
     "license": "MiniMax Community License",
     "evidence": "Verified",
-    "score": 55,
-    "qualityScore": 55,
+    "score": 51.8,
+    "qualityScore": 51.8,
     "interval": null,
     "elo": null,
     "inputPer1M": 0.3,
@@ -24086,7 +24105,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -24094,13 +24113,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:13:53.903Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -24130,7 +24149,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://www.developersdigest.tech/blog/minimax-m2-5-m2-7-retirement-m3-migration",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -24147,7 +24166,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/minimax/minimax-m3",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -24164,26 +24183,26 @@
     "family": null,
     "license": "MIT",
     "evidence": "Verified",
-    "score": 51.6,
-    "qualityScore": 51.6,
+    "score": 51.5,
+    "qualityScore": 51.5,
     "interval": null,
     "elo": null,
-    "inputPer1M": 1.4,
-    "cachedInputPer1M": 0.26,
+    "inputPer1M": 0.9,
+    "cachedInputPer1M": 0.09,
     "cacheWritePer1M": null,
-    "outputPer1M": 4.4,
+    "outputPer1M": 2.9,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "202752",
+    "contextWindow": "205K",
     "maxOutputTokens": null,
-    "tokPerSec": 73,
-    "speedTokensPerSec": 73,
-    "ag": 52.4,
+    "tokPerSec": 84,
+    "speedTokensPerSec": 84,
+    "ag": 52.3,
     "co": 51.1,
-    "re": 48.4,
-    "mm": 54.4,
-    "kn": 47,
+    "re": 48.5,
+    "mm": 54.5,
+    "kn": 46.9,
     "ml": null,
     "if": 45.8,
     "ma": 47,
@@ -24197,7 +24216,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T09:37:38.325Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -24205,13 +24224,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T09:37:38.325Z",
-      "notes": "Imported via PromptBill Admin Bulk Importer"
+      "lastVerified": "2026-12-05T12:18:24.996Z",
+      "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-04T09:37:38.325Z",
+      "lastVerified": "2026-12-05T12:18:24.996Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -24222,6 +24241,14 @@
         "timestamp": "2026-12-04T09:37:38.325Z",
         "inputPer1M": 1.4,
         "outputPer1M": 4.4,
+        "source": "catalog",
+        "host": "Z.ai API"
+      },
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T12:18:24.996Z",
+        "inputPer1M": 0.9,
+        "outputPer1M": 2.9,
         "source": "catalog",
         "host": "Z.ai API"
       }
@@ -24241,14 +24268,14 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://docs.z.ai/guides/overview/pricing",
-        "lastVerified": "2026-12-04T08:13:48.462Z",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       },
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 1.4,
-        "outputPer1M": 4.4,
+        "inputPer1M": 0.9,
+        "outputPer1M": 2.9,
         "cachedInputPer1M": 0.09,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -24257,13 +24284,14 @@
         "notes": "OpenRouter rate (6 providers)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-04T09:37:26.345Z",
+        "sourceUrl": "https://openrouter.ai/compare/z-ai/glm-5.1/z-ai/glm-5.2",
+        "lastVerified": "2026-12-05T12:18:21.970Z",
         "evidenceStatus": "Verified"
       }
     ],
-    "lifecycleStatus": "Active",
-    "archived": false
+    "lifecycleStatus": "Superseded",
+    "archived": false,
+    "successorSlug": "glm-5-2"
   },
   {
     "id": "glm-5v-turbo",
