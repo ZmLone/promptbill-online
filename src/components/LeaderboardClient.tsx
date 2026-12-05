@@ -223,9 +223,6 @@ export function LeaderboardClient() {
       : 'PromptBill — https://promptbill.online';
     try {
       await navigator.clipboard.writeText(summary);
-        chart_mode: chartMode,
-        model_slug: selectedModel?.slug,
-      });
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2000);
     } catch {
