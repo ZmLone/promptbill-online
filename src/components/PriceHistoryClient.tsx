@@ -9,6 +9,7 @@ import {
   type ModelHistoryRecord,
   type PriceMetricKey,
 } from '../lib/openrouterHistory';
+import { ProviderLogo } from './ProviderLogo';
 
 function fmtRate(val: number | null | undefined): string {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
@@ -517,6 +518,13 @@ export function PriceHistoryClient({
                           aria-hidden="true"
                           className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: row.color }}
+                        />
+                        <ProviderLogo
+                          provider={row.provider}
+                          modelId={row.id}
+                          modelSlug={row.slug}
+                          modelName={row.name}
+                          size="sm"
                         />
                         <div>
                           <Link

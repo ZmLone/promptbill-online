@@ -25,6 +25,7 @@ import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpo
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
+import { ProviderLogo } from './ProviderLogo';
 
 function fmtPrice(v: unknown): string {
   if (typeof v !== 'number' || !Number.isFinite(v)) return 'N/A';
@@ -824,6 +825,14 @@ export function DynamicCompareClient({
               key={m.slug}
               className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4 sm:gap-5"
             >
+              <ProviderLogo
+                provider={m.providerName}
+                providerSlug={m.providerSlug}
+                modelId={m.id}
+                modelName={m.name}
+                modelSlug={m.slug}
+                size="md"
+              />
               <ScoreRing score={m.score} isTopScore={isTop} />
               <div className="min-w-0 flex-1 space-y-1">
                 <Link
@@ -860,9 +869,14 @@ export function DynamicCompareClient({
               {comparedModels.map((m) => (
                 <th key={m.slug} className="py-3.5 px-4 sm:px-5 min-w-[180px]">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[9px] font-bold text-white">
-                      {m.providerName.slice(0, 1)}
-                    </span>
+                    <ProviderLogo
+                      provider={m.providerName}
+                      providerSlug={m.providerSlug}
+                      modelId={m.id}
+                      modelName={m.name}
+                      modelSlug={m.slug}
+                      size="xs"
+                    />
                     <Link
                       href={`/models/${m.slug}`}
                       className="text-xs sm:text-sm font-bold text-slate-950 hover:text-emerald-800"

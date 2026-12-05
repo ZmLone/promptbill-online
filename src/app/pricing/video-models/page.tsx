@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { modelSupportsModality, pricingUnitLabel } from '../../../lib/modelTypes';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { PricingHighlights } from '../../../components/PricingHighlights';
 import { SiteShell } from '../../../components/SiteShell';
+import { ProviderLogo } from '../../../components/ProviderLogo';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'Video Model API Pricing — Native Billing Units | PromptBill';
@@ -36,6 +38,7 @@ export default function Page() {
     <SiteShell hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
         <PricingSectionNav active="video-models" />
+        <PricingHighlights models={videoModels} />
         <header className="mx-auto max-w-3xl space-y-3 text-center">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Video Model Catalog
@@ -73,7 +76,19 @@ export default function Page() {
                       {model.name}
                     </Link>
                   </th>
-                  <td className="px-4 py-3 font-sans text-xs text-slate-700">{model.provider}</td>
+                  <td className="px-4 py-3 font-sans text-xs text-slate-700">
+                    <span className="inline-flex items-center gap-2">
+                      <ProviderLogo
+                        provider={model.provider}
+                        providerSlug={model.providerSlug}
+                        modelId={model.id}
+                        modelName={model.name}
+                        modelSlug={model.slug}
+                        size="sm"
+                      />
+                      {model.provider}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-right tabular-nums">{fmtRate(model.inputPer1M)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{fmtRate(model.outputPer1M)}</td>
                   <td className="px-4 py-3 text-right font-sans text-xs text-slate-700">

@@ -191,6 +191,7 @@ export default function HomePage() {
       slug: m.slug,
       name: m.name,
       provider: m.provider,
+      providerSlug: m.providerSlug,
       hosts: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.map((e) => e.host) : [],
       inputPer1M: fmtRate(eff.inputPer1M),
       outputPer1M: fmtRate(eff.outputPer1M),
@@ -230,6 +231,7 @@ export default function HomePage() {
         slug: m.slug,
         name: m.name,
         provider: m.provider,
+        providerSlug: m.providerSlug,
         inputPer1M: fmtRate(eff.inputPer1M),
         outputPer1M: fmtRate(eff.outputPer1M),
         pillBg: style.pillBg,
@@ -466,6 +468,8 @@ export default function HomePage() {
                         <div className="flex items-center gap-2.5">
                           <ProviderLogo
                             provider={m.provider}
+                            providerSlug={m.providerSlug}
+                            modelId={m.id}
                             modelName={m.name}
                             modelSlug={m.slug}
                             size="sm"
@@ -582,6 +586,8 @@ export default function HomePage() {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
                         modelName={m.name}
                         modelSlug={m.slug}
                         size="sm"
@@ -620,6 +626,8 @@ export default function HomePage() {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
                         modelName={m.name}
                         modelSlug={m.slug}
                         size="sm"
@@ -658,6 +666,8 @@ export default function HomePage() {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
                         modelName={m.name}
                         modelSlug={m.slug}
                         size="sm"

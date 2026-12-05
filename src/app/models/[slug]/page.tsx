@@ -542,6 +542,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
               <ProviderBrandBadge
                 provider={model.provider}
                 providerSlug={model.providerSlug}
+                modelId={model.id}
+                modelSlug={model.slug}
+                modelName={model.name}
                 size="sm"
               />
               <div className="mt-2 text-sm font-extrabold text-stone-900">{model.name}</div>
@@ -583,6 +586,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     <ProviderBrandBadge
                       provider={model.provider}
                       providerSlug={model.providerSlug}
+                      modelId={model.id}
+                      modelSlug={model.slug}
+                      modelName={model.name}
                       size="md"
                     />
                     {model.rank !== null && (

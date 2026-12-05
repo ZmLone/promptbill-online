@@ -3,6 +3,8 @@ import { ModelLogo } from './ModelLogo';
 
 export interface ProviderLogoProps {
   provider: string;
+  providerSlug?: string;
+  modelId?: string;
   modelName?: string;
   modelSlug?: string;
   logoUrl?: string | null;
@@ -13,6 +15,8 @@ export interface ProviderLogoProps {
 
 export function ProviderLogo({
   provider,
+  providerSlug,
+  modelId,
   modelName = '',
   modelSlug = '',
   logoUrl = null,
@@ -23,6 +27,8 @@ export function ProviderLogo({
   return (
     <ModelLogo
       provider={provider}
+      providerSlug={providerSlug}
+      modelId={modelId}
       name={modelName}
       slug={modelSlug}
       logoUrl={logoUrl}

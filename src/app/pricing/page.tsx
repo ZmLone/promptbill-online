@@ -4,6 +4,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { PricingHighlights } from '../../components/PricingHighlights';
 import { JsonLd } from '../../components/JsonLd';
 import { formatTokenPrice } from '../../lib/formatPrice';
 import { modelSupportsModality } from '../../lib/modelTypes';
@@ -155,6 +156,7 @@ export default function Page() {
         <JsonLd data={jsonLd} />
 
         <PricingSectionNav active="llm-pricing" />
+        <PricingHighlights models={activeModels} />
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">

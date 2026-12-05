@@ -41,6 +41,7 @@ import {
   type ModelModality,
   type ModelPricingUnit,
 } from '../lib/modelTypes';
+import { ProviderLogo } from './ProviderLogo';
 
 type SortField = 'score' | 'value' | 'price_asc' | 'speed' | 'context';
 type ViewMode = 'table' | 'cards';
@@ -81,6 +82,7 @@ interface EnrichedModel {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   raw: any;
   slug: string;
+  id: string;
   name: string;
   provider: string;
   providerSlug: string;
@@ -168,37 +170,28 @@ function detectNonGenerative(
   );
 }
 
-function ProviderMonogram({ provider }: { provider: string }) {
-  const initials = provider
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-
-  const palette: Record<string, string> = {
-    OpenAI: 'bg-emerald-950 text-emerald-100 border-emerald-800',
-    Anthropic: 'bg-amber-950 text-amber-100 border-amber-800',
-    Google: 'bg-sky-950 text-sky-100 border-sky-800',
-    Qwen: 'bg-violet-950 text-violet-100 border-violet-800',
-    DeepSeek: 'bg-blue-950 text-blue-100 border-blue-800',
-    Meta: 'bg-indigo-950 text-indigo-100 border-indigo-800',
-    'Mistral AI': 'bg-orange-950 text-orange-100 border-orange-800',
-    xAI: 'bg-slate-900 text-slate-100 border-slate-700',
-    Cohere: 'bg-teal-950 text-teal-100 border-teal-800',
-    'Moonshot AI': 'bg-zinc-900 text-zinc-100 border-zinc-700',
-    'Liquid AI': 'bg-cyan-950 text-cyan-100 border-cyan-800',
-  };
-
-  const cls = palette[provider] || 'bg-slate-800 text-white border-slate-700';
-
+function ProviderMonogram({
+  provider,
+  providerSlug,
+  modelId,
+  modelSlug,
+  modelName,
+}: {
+  provider: string;
+  providerSlug?: string;
+  modelId?: string;
+  modelSlug?: string;
+  modelName?: string;
+}) {
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border font-mono text-[10px] font-bold tracking-tight ${cls}`}
-    >
-      {initials || 'AI'}
-    </span>
+    <ProviderLogo
+      provider={provider}
+      providerSlug={providerSlug}
+      modelId={modelId}
+      modelSlug={modelSlug}
+      modelName={modelName}
+      size="sm"
+    />
   );
 }
 
@@ -489,6 +482,7 @@ export function ModelsDirectoryClient({
 
       return {
         raw: m,
+        id: String(m.id || m.slug),
         slug: String(m.slug),
         name: String(m.name),
         provider: canon.name,
@@ -978,7 +972,7 @@ export function ModelsDirectoryClient({
                             className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs hover:bg-slate-50 rounded-lg"
                           >
                             <span className="flex items-center gap-2 min-w-0">
-                              <ProviderMonogram provider={prov.name} />
+                              <ProviderMonogram provider={prov.name} providerSlug={prov.slug} />
                               <span className="font-semibold text-slate-900 truncate">
                                 {prov.name}
                               </span>
@@ -1305,7 +1299,13 @@ export function ModelsDirectoryClient({
                           aria-label={`Select ${m.name} for side-by-side comparison`}
                           className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer"
                         />
-                        <ProviderMonogram provider={m.provider} />
+                        <ProviderMonogram
+                          provider={m.provider}
+                          providerSlug={m.providerSlug}
+                          modelId={m.id}
+                          modelSlug={m.slug}
+                          modelName={m.name}
+                        />
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Link
@@ -1509,7 +1509,13 @@ export function ModelsDirectoryClient({
                         aria-label={`Select ${m.name} for comparison`}
                         className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-800 cursor-pointer"
                       />
-                      <ProviderMonogram provider={m.provider} />
+                      <ProviderMonogram
+                        provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
+                        modelSlug={m.slug}
+                        modelName={m.name}
+                      />
                       <div className="min-w-0">
                         <Link
                           href={`/models/${m.slug}`}
@@ -1691,7 +1697,13 @@ export function ModelsDirectoryClient({
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-start gap-3">
-                <ProviderMonogram provider={drawerModel.provider} />
+                <ProviderMonogram
+                  provider={drawerModel.provider}
+                  providerSlug={drawerModel.providerSlug}
+                  modelId={drawerModel.id}
+                  modelSlug={drawerModel.slug}
+                  modelName={drawerModel.name}
+                />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg sm:text-xl font-extrabold text-slate-950">

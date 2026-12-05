@@ -563,6 +563,8 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
                 </span>
                 <ProviderLogo
                   provider={item.model.provider}
+                  providerSlug={item.model.providerSlug}
+                  modelId={item.model.id}
                   modelName={item.model.name}
                   modelSlug={item.model.slug}
                   size="sm"
@@ -665,6 +667,8 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
                         <div className="flex items-center gap-3">
                           <ProviderLogo
                             provider={m.provider}
+                            providerSlug={m.providerSlug}
+                            modelId={m.id}
                             modelName={m.name}
                             modelSlug={m.slug}
                             size="sm"

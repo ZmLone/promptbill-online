@@ -17,6 +17,7 @@ import {
 import { ALL_MODELS, type ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
+import { ProviderLogo } from './ProviderLogo';
 import {
   modelSupportsModality,
   pricingUnitLabel,
@@ -44,6 +45,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: string;
     orb: string;
     eyebrow: string;
+    statCard: string;
   }
 > = {
   text: {
@@ -53,6 +55,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-100',
     orb: 'bg-emerald-400/20',
     eyebrow: 'text-emerald-200',
+    statCard: 'border-emerald-200 shadow-emerald-950/5',
   },
   image: {
     page: 'bg-gradient-to-b from-fuchsia-50/45 via-transparent to-transparent',
@@ -61,6 +64,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-fuchsia-300 text-violet-950 ring-1 ring-fuchsia-100',
     orb: 'bg-fuchsia-400/25',
     eyebrow: 'text-fuchsia-200',
+    statCard: 'border-fuchsia-200 shadow-fuchsia-950/5',
   },
   video: {
     page: 'bg-gradient-to-b from-indigo-50/45 via-transparent to-transparent',
@@ -69,6 +73,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-indigo-300 text-slate-950 ring-1 ring-indigo-100',
     orb: 'bg-indigo-400/25',
     eyebrow: 'text-indigo-200',
+    statCard: 'border-indigo-200 shadow-indigo-950/5',
   },
   audio: {
     page: 'bg-gradient-to-b from-cyan-50/45 via-transparent to-transparent',
@@ -77,6 +82,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-100',
     orb: 'bg-cyan-400/25',
     eyebrow: 'text-cyan-200',
+    statCard: 'border-cyan-200 shadow-cyan-950/5',
   },
   embedding: {
     page: 'bg-gradient-to-b from-amber-50/45 via-transparent to-transparent',
@@ -85,6 +91,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-amber-300 text-slate-950 ring-1 ring-amber-100',
     orb: 'bg-amber-400/25',
     eyebrow: 'text-amber-200',
+    statCard: 'border-amber-200 shadow-amber-950/5',
   },
   all: {
     page: 'bg-gradient-to-b from-slate-50/50 via-transparent to-transparent',
@@ -93,6 +100,7 @@ const LEADERBOARD_THEMES: Record<
     activeTab: 'bg-white text-slate-950 ring-1 ring-slate-200',
     orb: 'bg-slate-300/20',
     eyebrow: 'text-slate-300',
+    statCard: 'border-slate-200 shadow-slate-950/5',
   },
 };
 
@@ -228,9 +236,11 @@ function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
 }
 
 interface EnrichedModel {
+  id?: string;
   slug: string;
   name: string;
   provider: string;
+  providerSlug?: string;
   family?: string | null;
   score?: number | null;
   modality: ModelModality;
@@ -470,6 +480,12 @@ export function LeaderboardTableClient({
   // Fixed desktop column bar when scrolled past table header
   const tableTopRef = useRef<HTMLDivElement | null>(null);
   const [showFloatingHeader, setShowFloatingHeader] = useState<boolean>(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-modality', modalityFilter);
+    return () => root.removeAttribute('data-modality');
+  }, [modalityFilter]);
 
   useEffect(() => {
     function syncViewport() {
@@ -805,6 +821,7 @@ export function LeaderboardTableClient({
 
   return (
     <section
+      data-modality={modalityFilter}
       className={`relative isolate space-y-6 pb-28 md:pb-16 ${theme.page}`}
       aria-label="LLM Benchmark, Pricing and Throughput Leaderboard"
     >
@@ -879,6 +896,7 @@ export function LeaderboardTableClient({
 
       {/* 1. Hero Header matching screenshot */}
       <header
+        data-modality={modalityFilter}
         data-geo-summary="true"
         className={`relative isolate flex flex-col lg:flex-row lg:items-start justify-between gap-4 overflow-hidden rounded-3xl border px-5 py-5 sm:px-7 sm:py-7 transition-colors duration-500 ${theme.header}`}
       >
@@ -886,6 +904,17 @@ export function LeaderboardTableClient({
           <div
             className={`absolute -right-14 -top-20 h-64 w-64 rounded-full blur-3xl transition-colors duration-700 ${theme.orb} animate-pulse`}
           />
+          {modalityFilter === 'text' ? (
+            <div
+              className="absolute inset-0 opacity-[0.12]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(167,243,208,.42) 1px, transparent 1px), linear-gradient(90deg, rgba(167,243,208,.42) 1px, transparent 1px)',
+                backgroundSize: '32px 32px',
+                maskImage: 'linear-gradient(90deg, transparent, black)',
+              }}
+            />
+          ) : null}
           {modalityFilter === 'image' || modalityFilter === 'embedding' ? (
             <div
               className="absolute inset-y-0 right-0 w-1/2 opacity-15"
@@ -897,7 +926,7 @@ export function LeaderboardTableClient({
             />
           ) : null}
           {modalityFilter === 'video' ? (
-            <div className="absolute right-8 top-6 flex h-24 gap-2 opacity-30">
+            <div className="leaderboard-video-filmstrip absolute right-8 top-6 flex h-24 gap-2 opacity-30">
               {Array.from({ length: 5 }, (_, index) => (
                 <span
                   key={index}
@@ -987,7 +1016,7 @@ export function LeaderboardTableClient({
       {showTextMetrics ? (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {highlights.byScore ? (
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5">
+          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1026,7 +1055,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.byValue ? (
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5">
+          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1065,7 +1094,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.bySpeed ? (
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5">
+          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1112,7 +1141,7 @@ export function LeaderboardTableClient({
           ].map((metric) => (
             <div
               key={metric.label}
-              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs"
+              className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs ${theme.statCard}`}
             >
               <div className="text-2xl font-extrabold tabular-nums text-slate-950">
                 {metric.value}
@@ -1544,16 +1573,26 @@ export function LeaderboardTableClient({
                         </td>
 
                         <td className="py-4 px-4">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Link
-                              href={`/models/${m.slug}`}
-                              className="text-sm font-bold text-slate-950 group-hover/row:text-emerald-800 transition-colors"
-                            >
-                              {m.name}
-                            </Link>
+                          <div className="flex items-start gap-2.5">
+                            <ProviderLogo
+                              provider={m.provider}
+                              providerSlug={m.providerSlug}
+                              modelId={m.id}
+                              modelName={m.name}
+                              modelSlug={m.slug}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  href={`/models/${m.slug}`}
+                                  className="text-sm font-bold text-slate-950 group-hover/row:text-emerald-800 transition-colors"
+                                >
+                                  {m.name}
+                                </Link>
 
-                            {visibleCols.badges ? (
-                              <>
+                                {visibleCols.badges ? (
+                                  <>
                                 <span className="relative inline-flex items-center group/ev">
                                   <span
                                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold cursor-help ${
@@ -1610,10 +1649,12 @@ export function LeaderboardTableClient({
                                     </span>
                                   </span>
                                 </span>
-                              </>
-                            ) : null}
+                                  </>
+                                ) : null}
+                              </div>
+                              <div className="text-xs text-slate-500 mt-0.5">{m.provider}</div>
+                            </div>
                           </div>
-                          <div className="text-xs text-slate-500 mt-0.5">{m.provider}</div>
                         </td>
 
                         <td className="py-4 px-4">

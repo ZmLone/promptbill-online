@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
-import { GlobalModelLogoHydrator } from '@/components/GlobalModelLogoHydrator';
 import { JsonLd } from '@/components/JsonLd';
 import { clampMetaDescription } from '@/lib/seo';
 
@@ -166,7 +165,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
-        <GlobalModelLogoHydrator />
         {children}
       </body>
     </html>

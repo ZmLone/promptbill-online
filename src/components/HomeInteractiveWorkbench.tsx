@@ -684,6 +684,8 @@ export function HomeInteractiveWorkbench({
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
                   <ProviderLogo
                     provider={selectedModel.provider}
+                    providerSlug={selectedModel.providerSlug}
+                    modelId={selectedModel.id}
                     modelName={selectedModel.name}
                     modelSlug={selectedModel.slug}
                     size="sm"
@@ -883,6 +885,8 @@ export function HomeInteractiveWorkbench({
               <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
                 <ProviderLogo
                   provider={selectedModel.provider}
+                  providerSlug={selectedModel.providerSlug}
+                  modelId={selectedModel.id}
                   modelName={selectedModel.name}
                   modelSlug={selectedModel.slug}
                   size="sm"

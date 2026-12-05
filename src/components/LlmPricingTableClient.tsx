@@ -7,6 +7,7 @@ import {
   evaluateModelEndpoints,
   type EndpointSelectionMode,
 } from '../lib/endpointPricing';
+import { ProviderLogo } from './ProviderLogo';
 
 type TierKey = 'all' | 'frontier' | 'workhorse' | 'economy' | 'open';
 type SortKey = 'blended' | 'input' | 'output' | 'cached';
@@ -303,12 +304,22 @@ export function LlmPricingTableClient({
                     className={`h-14 align-middle ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}
                   >
                     <th scope="row" className="py-3 px-4 font-sans font-normal text-left">
-                      <Link
-                        href={`/models/${m.slug}`}
-                        className="font-semibold text-slate-950 hover:underline underline-offset-2"
-                      >
-                        {m.name}
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <ProviderLogo
+                          provider={m.provider}
+                          providerSlug={m.providerSlug}
+                          modelId={m.id}
+                          modelName={m.name}
+                          modelSlug={m.slug}
+                          size="sm"
+                        />
+                        <Link
+                          href={`/models/${m.slug}`}
+                          className="font-semibold text-slate-950 hover:underline underline-offset-2"
+                        >
+                          {m.name}
+                        </Link>
+                      </div>
                       <div className="text-xs text-slate-600">
                         {m.provider} ·{' '}
                         <span className={statusRaw === 'Verified' ? 'text-emerald-800' : 'text-amber-800'}>

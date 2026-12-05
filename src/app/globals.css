@@ -5,3 +5,152 @@
     scroll-behavior: auto;
   }
 }
+
+:root[data-modality] {
+  transition: background-color 400ms ease;
+}
+
+:root[data-modality="text"] {
+  background-color: #f0fdf4;
+}
+
+:root[data-modality="image"] {
+  background-color: #fdf4ff;
+}
+
+:root[data-modality="video"] {
+  background-color: #eef2ff;
+}
+
+:root[data-modality="audio"] {
+  background-color: #ecfeff;
+}
+
+:root[data-modality="embedding"] {
+  background-color: #fffbeb;
+}
+
+:root[data-modality="all"] {
+  background-color: #f8fafc;
+}
+
+:root[data-modality="text"] [data-site-shell] {
+  background-color: #f7fcf8;
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+:root[data-modality="image"] [data-site-shell] {
+  background-color: #fdf9ff;
+  background-image:
+    linear-gradient(135deg, rgba(217, 70, 239, 0.035) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(217, 70, 239, 0.035) 25%, transparent 25%);
+  background-size: 36px 36px;
+}
+
+:root[data-modality="video"] [data-site-shell] {
+  background-color: #f7f8ff;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 54px,
+    rgba(99, 102, 241, 0.04) 55px,
+    rgba(99, 102, 241, 0.04) 56px
+  );
+}
+
+:root[data-modality="audio"] [data-site-shell] {
+  background-color: #f5fdff;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 17px,
+    rgba(6, 182, 212, 0.035) 18px,
+    transparent 19px
+  );
+}
+
+:root[data-modality="embedding"] [data-site-shell] {
+  background-color: #fffcf4;
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:root[data-modality="all"] [data-site-shell] {
+  background-color: #fafbfc;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.07) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+}
+
+:root[data-pricing-route] [data-site-shell] {
+  transition: background-color 350ms ease, background-image 350ms ease;
+}
+
+:root[data-pricing-route="llm-pricing"] [data-site-shell] {
+  background-color: #f5fcf8;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.08) 0.8px, transparent 0.8px);
+  background-size: 20px 20px;
+}
+
+:root[data-pricing-route="cheapest-models"] [data-site-shell] {
+  background-color: #f9fdf1;
+  background-image: linear-gradient(135deg, rgba(132, 204, 22, 0.06) 25%, transparent 25%);
+  background-size: 26px 26px;
+}
+
+:root[data-pricing-route="image-models"] [data-site-shell] {
+  background-color: #fdf7ff;
+  background-image: radial-gradient(rgba(217, 70, 239, 0.09) 0.8px, transparent 0.8px);
+  background-size: 18px 18px;
+}
+
+:root[data-pricing-route="video-models"] [data-site-shell] {
+  background-color: #f6f7ff;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 70px,
+    rgba(99, 102, 241, 0.045) 71px,
+    transparent 72px
+  );
+}
+
+:root[data-pricing-route="ai-subscriptions"] [data-site-shell] {
+  background-color: #f3fcfd;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 23px,
+    rgba(6, 182, 212, 0.045) 24px,
+    transparent 25px
+  );
+}
+
+:root[data-pricing-route="price-history"] [data-site-shell] {
+  background-color: #fffaf0;
+  background-image: linear-gradient(rgba(245, 158, 11, 0.045) 1px, transparent 1px);
+  background-size: 100% 24px;
+}
+
+.leaderboard-video-filmstrip {
+  animation: leaderboard-filmstrip 16s linear infinite;
+}
+
+@keyframes leaderboard-filmstrip {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-video-filmstrip {
+    animation: none;
+  }
+}

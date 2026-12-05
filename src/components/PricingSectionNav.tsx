@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { useEffect } from 'react';
 
 export type PricingRouteKey =
   | 'llm-pricing'
@@ -19,9 +22,25 @@ const NAV_LINKS: Array<{ key: PricingRouteKey; label: string; href: string }> = 
 ];
 
 export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-pricing-route', active);
+    return () => root.removeAttribute('data-pricing-route');
+  }, [active]);
+
+  const activeColors: Record<PricingRouteKey, string> = {
+    'llm-pricing': 'border-emerald-500 text-emerald-800',
+    'cheapest-models': 'border-lime-500 text-lime-800',
+    'image-models': 'border-fuchsia-500 text-fuchsia-800',
+    'video-models': 'border-indigo-500 text-indigo-800',
+    'ai-subscriptions': 'border-cyan-500 text-cyan-800',
+    'price-history': 'border-amber-500 text-amber-800',
+  };
+
   return (
     <nav
       aria-label="Pricing sections"
+      data-pricing-route={active}
       className="flex justify-center border-b border-slate-200 pb-3"
     >
       <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4">
@@ -34,7 +53,7 @@ export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
               aria-current={isCurrent ? 'page' : undefined}
               className={`h-9 inline-flex items-center px-3 text-sm transition-colors border-b-2 -mb-[13px] ${
                 isCurrent
-                  ? 'border-slate-950 font-semibold text-slate-950'
+                  ? `${activeColors[item.key]} font-semibold`
                   : 'border-transparent font-medium text-slate-600 hover:text-slate-950'
               }`}
             >

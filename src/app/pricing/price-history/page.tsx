@@ -12,6 +12,8 @@ import {
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { PriceHistoryClient } from '../../../components/PriceHistoryClient';
+import { PricingHighlights } from '../../../components/PricingHighlights';
+import { modelSupportsModality } from '../../../lib/modelTypes';
 
 export const revalidate = 3600;
 
@@ -134,6 +136,12 @@ export default async function Page() {
   const latestDate =
     initialRecords[0]?.lastUpdated ?? new Date().toISOString().slice(0, 10);
   const providerSummaries = buildProviderGeoSummaries(initialRecords);
+  const trackedTextModels = ALL_MODELS.filter(
+    (model) =>
+      !model.archived &&
+      modelSupportsModality(model, 'text') &&
+      model.pricingUnit === 'per_1m_tokens'
+  );
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -209,6 +217,7 @@ export default async function Page() {
         />
 
         <PricingSectionNav active="price-history" />
+        <PricingHighlights models={trackedTextModels} />
 
         {/* Centered SEO & GEO-Optimized Page Intro Heading & Summary */}
         <header className="text-center max-w-3xl mx-auto space-y-2.5 pt-2">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
 import { SiteShell } from './SiteShell';
+import { ProviderLogo } from './ProviderLogo';
 import { Search, ArrowUpDown, Calculator, Share2, Check, Sparkles } from 'lucide-react';
 import {
   modelSupportsModality,
@@ -701,6 +702,14 @@ export function LeaderboardClient() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
+                      <ProviderLogo
+                        provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
+                        modelName={m.name}
+                        modelSlug={m.slug}
+                        size="sm"
+                      />
                       <span className="font-mono text-xs font-bold text-slate-500">
                         {m.rank !== null ? `#${m.rank}` : 'N/A'}
                       </span>
@@ -848,6 +857,14 @@ export function LeaderboardClient() {
                   >
                     <th scope="row" className="py-3.5 px-3.5 font-normal text-left">
                       <div className="flex items-center gap-2 flex-wrap">
+                        <ProviderLogo
+                          provider={m.provider}
+                          providerSlug={m.providerSlug}
+                          modelId={m.id}
+                          modelName={m.name}
+                          modelSlug={m.slug}
+                          size="sm"
+                        />
                         <span className="font-mono text-xs text-slate-500">
                           {m.rank !== null ? `#${m.rank}` : 'N/A'}
                         </span>
@@ -917,7 +934,10 @@ export function LeaderboardClient() {
                   href={`/providers/${p.providerSlug}`}
                   className="rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-800 hover:bg-slate-200"
                 >
-                  {p.providerName}
+                  <span className="inline-flex items-center gap-1.5">
+                    <ProviderLogo provider={p.providerName} size="xs" />
+                    {p.providerName}
+                  </span>
                 </Link>
               ))}
             </div>

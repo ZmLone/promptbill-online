@@ -11,6 +11,7 @@ export interface HeroSearchItem {
   slug: string;
   name: string;
   provider: string;
+  providerSlug?: string;
   hosts: string[];
   inputPer1M: string;
   outputPer1M: string;
@@ -21,6 +22,7 @@ export interface HeroPreviewRow {
   slug: string;
   name: string;
   provider: string;
+  providerSlug?: string;
   inputPer1M: string;
   outputPer1M: string;
   pillBg: string;
@@ -160,6 +162,8 @@ export function HeroSearchAndPreview({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <ProviderLogo
                           provider={item.provider}
+                          providerSlug={item.providerSlug}
+                          modelId={item.id}
                           modelName={item.name}
                           modelSlug={item.slug}
                           size="xs"
@@ -261,6 +265,8 @@ export function HeroSearchAndPreview({
                   >
                     <ProviderLogo
                       provider={row.provider}
+                      providerSlug={row.providerSlug}
+                      modelId={row.id}
                       modelName={row.name}
                       modelSlug={row.slug}
                       size="xs"

@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
 import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
+import { ProviderLogo } from "@/components/ProviderLogo";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
 import {
   Play,
@@ -40,142 +41,13 @@ function ProviderMark({
   providerSlug?: string;
   size?: "sm" | "md";
 }) {
-  const key = `${providerSlug || ""} ${provider || ""}`.toLowerCase();
-  const boxCls = size === "sm" ? "h-5 w-5 rounded-md" : "h-6 w-6 rounded-lg";
-  const textCls = size === "sm" ? "text-[10px]" : "text-[11px]";
-
-  if (key.includes("openai")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-stone-950 text-white`}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2">
-            <circle cx="12" cy="12" r="7.5" />
-            <circle cx="12" cy="12" r="2.5" />
-          </svg>
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("anthropic") || key.includes("claude")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-[#d97757] text-white`}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-            <path d="M12 3l2.2 6.4L20.5 11l-6.3 1.6L12 19l-2.2-6.4L3.5 11l6.3-1.6L12 3z" />
-          </svg>
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("google") || key.includes("gemini")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-blue-600 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          G
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("deepseek")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-indigo-700 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          D
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("mistral")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-orange-600 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          M
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("qwen") || key.includes("alibaba")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-violet-700 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          Q
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("meta") || key.includes("llama")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-sky-700 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          ∞
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  if (key.includes("xai") || key.includes("grok")) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-zinc-900 text-white font-mono font-extrabold text-[11px]`}
-          aria-hidden="true"
-        >
-          X
-        </span>
-        <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-      </span>
-    );
-  }
-
-  const monogram = (provider || "AI")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .slice(0, 2)
-    .toUpperCase() || "AI";
-
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span
-        className={`inline-flex ${boxCls} shrink-0 items-center justify-center bg-emerald-900 text-emerald-100 font-mono font-extrabold text-[10px]`}
-        aria-hidden="true"
-      >
-        {monogram}
-      </span>
-      <span className={`${textCls} font-bold text-stone-800`}>{provider}</span>
-    </span>
+    <ProviderLogo
+      provider={provider}
+      providerSlug={providerSlug}
+      size={size}
+      showBadge
+    />
   );
 }
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ALL_MODELS, getAutoComparisonPairs } from '../lib/catalog';
 import { normalizeProvider } from '../lib/taxonomy';
 import { ArrowRight, Flame, Code2, Sparkles, Filter } from 'lucide-react';
+import { ProviderLogo } from './ProviderLogo';
 
 export type CatalogModelItem = (typeof ALL_MODELS)[number];
 export type ComparisonPairItem = ReturnType<typeof getAutoComparisonPairs>[number];
@@ -172,8 +173,30 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
         className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 hover:border-emerald-600 hover:bg-emerald-50/40 transition-colors flex flex-col justify-between gap-2.5"
       >
         <div className="space-y-1">
-          <div className="font-bold text-sm text-slate-900 group-hover:text-emerald-900">
-            {pair.modelA.name} vs. {pair.modelB.name}
+          <div className="flex items-center gap-2">
+            <ProviderLogo
+              provider={pair.modelA.provider}
+              providerSlug={pair.modelA.providerSlug}
+              modelId={pair.modelA.id}
+              modelName={pair.modelA.name}
+              modelSlug={pair.modelA.slug}
+              size="xs"
+            />
+            <span className="font-bold text-sm text-slate-900 group-hover:text-emerald-900">
+              {pair.modelA.name}
+            </span>
+            <span className="text-xs text-slate-500">vs.</span>
+            <ProviderLogo
+              provider={pair.modelB.provider}
+              providerSlug={pair.modelB.providerSlug}
+              modelId={pair.modelB.id}
+              modelName={pair.modelB.name}
+              modelSlug={pair.modelB.slug}
+              size="xs"
+            />
+            <span className="font-bold text-sm text-slate-900 group-hover:text-emerald-900">
+              {pair.modelB.name}
+            </span>
           </div>
           <div className="font-mono text-xs font-semibold text-emerald-800">
             Score {fmtScore(pair.modelA.score)} vs {fmtScore(pair.modelB.score)}

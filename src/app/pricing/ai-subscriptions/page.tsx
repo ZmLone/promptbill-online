@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { PricingHighlights } from '../../../components/PricingHighlights';
+import { ProviderLogo } from '../../../components/ProviderLogo';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
@@ -132,6 +134,7 @@ export default function Page() {
         />
 
         <PricingSectionNav active="ai-subscriptions" />
+        <PricingHighlights models={tokenTextModels} />
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
@@ -175,7 +178,12 @@ export default function Page() {
                   <th scope="row" className="py-3 px-4 font-sans font-semibold text-left text-slate-950">
                     {row.plan}
                   </th>
-                  <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.provider}</td>
+                  <td className="py-3 px-4 font-sans text-xs text-slate-700">
+                    <span className="inline-flex items-center gap-2">
+                      <ProviderLogo provider={row.provider} modelName={row.plan} size="sm" />
+                      {row.provider}
+                    </span>
+                  </td>
                   <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.workloadFit}</td>
                   <td className="py-3 px-4 font-sans text-xs text-slate-700">
                     {averageBlendedRate !== null && averageBlendedRate > 0

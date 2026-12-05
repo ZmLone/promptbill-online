@@ -223,6 +223,8 @@ export function NewModelTimeline({
                     <div className="flex items-center gap-2">
                       <ProviderLogo
                         provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
                         modelName={m.name}
                         modelSlug={m.slug}
                         size="sm"
@@ -253,6 +255,8 @@ export function NewModelTimeline({
         <div className="flex items-start sm:items-center gap-4 min-w-0">
           <ProviderLogo
             provider={focusedModel.provider}
+            providerSlug={focusedModel.providerSlug}
+            modelId={focusedModel.id}
             modelName={focusedModel.name}
             modelSlug={focusedModel.slug}
             size="lg"

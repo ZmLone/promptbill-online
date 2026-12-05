@@ -5,6 +5,7 @@ import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
+import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
@@ -118,6 +119,7 @@ export default function Page() {
         />
 
         <PricingSectionNav active="cheapest-models" />
+        <PricingHighlights models={economyModels} />
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">

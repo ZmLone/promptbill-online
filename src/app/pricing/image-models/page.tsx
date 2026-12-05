@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { PricingHighlights } from '../../../components/PricingHighlights';
+import { ProviderLogo } from '../../../components/ProviderLogo';
 import { modelSupportsModality, pricingUnitLabel } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
@@ -95,6 +97,7 @@ export default function Page() {
         />
 
         <PricingSectionNav active="image-models" />
+        <PricingHighlights models={visionModels} />
 
         <header className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
@@ -136,7 +139,19 @@ export default function Page() {
                       {m.name}
                     </Link>
                   </th>
-                  <td className="py-3 px-4 font-sans text-xs text-slate-700">{m.provider}</td>
+                  <td className="py-3 px-4 font-sans text-xs text-slate-700">
+                    <span className="inline-flex items-center gap-2">
+                      <ProviderLogo
+                        provider={m.provider}
+                        providerSlug={m.providerSlug}
+                        modelId={m.id}
+                        modelName={m.name}
+                        modelSlug={m.slug}
+                        size="sm"
+                      />
+                      {m.provider}
+                    </span>
+                  </td>
                   <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
                     <div>{fmtRate(m.inputPer1M)}</div>
                     <div className="text-[10px] text-slate-500">{pricingUnitLabel(m.pricingUnit)}</div>
