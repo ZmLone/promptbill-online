@@ -265,9 +265,6 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
       selectedForCompare[1],
       models
     );
-      model_a_slug: selectedForCompare[0],
-      model_b_slug: selectedForCompare[1],
-    });
     router.push(`/compare/${canonicalSlug}`);
   };
 
