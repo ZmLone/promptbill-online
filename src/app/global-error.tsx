@@ -2,7 +2,6 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import posthog from 'posthog-js';
 
 export default function GlobalError({
   error,
@@ -12,7 +11,6 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    posthog.captureException(error);
   }, [error]);
 
   return (

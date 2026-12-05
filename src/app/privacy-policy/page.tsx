@@ -57,7 +57,6 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Analytics, Cookies &amp; Advertising</h3>
             <p>
-              PromptBill uses analytics tools (such as Vercel Analytics / Speed Insights and PostHog) to understand aggregate site performance and traffic patterns, and may display advertising via Google AdSense where configured.
             </p>
             <p className="text-slate-600">
               Third-party analytics and advertising providers may set or read cookies, local storage items, or browser signals in accordance with their own privacy policies. You can manage cookies and site data directly through your browser settings or use browser privacy controls.

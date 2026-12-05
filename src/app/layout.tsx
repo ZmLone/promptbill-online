@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { GlobalModelLogoHydrator } from '@/components/GlobalModelLogoHydrator';
+import { JsonLd } from '@/components/JsonLd';
 import { clampMetaDescription } from '@/lib/seo';
 
 const inter = Inter({
@@ -23,6 +25,7 @@ const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const DEFAULT_DESC = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || 'G-6RGR9C2389';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -35,22 +38,16 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.ico?v=2', sizes: '48x48' },
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon-48x48.png?v=2', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
     ],
-    shortcut: ['/favicon.ico'],
+    shortcut: ['/favicon.ico?v=2'],
     apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-    other: [
-      {
-        rel: 'mask-icon',
-        url: '/icon.svg',
-        color: '#111214',
-      },
+      { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
     ],
   },
   appleWebApp: {
@@ -69,9 +66,9 @@ export const metadata: Metadata = {
     description: DEFAULT_DESC,
     images: [
       {
-        url: `${BASE_URL}/logo.png`,
-        width: 1024,
-        height: 1024,
+        url: `${BASE_URL}/logo.png?v=2`,
+        width: 512,
+        height: 512,
         alt: 'PromptBill Logo',
       },
     ],
@@ -80,7 +77,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images: [`${BASE_URL}/logo.png`],
+    images: [`${BASE_URL}/logo.png?v=2`],
   },
   robots: {
     index: true,
@@ -106,28 +103,42 @@ const BRAND_ORGANIZATION_JSONLD = {
       name: 'PromptBill',
       alternateName: 'promptbill.online',
       url: BASE_URL,
+      description: DEFAULT_DESC,
       logo: {
         '@type': 'ImageObject',
         '@id': `${BASE_URL}/#logo`,
-        url: `${BASE_URL}/logo.png`,
-        contentUrl: `${BASE_URL}/logo.png`,
-        width: 1024,
-        height: 1024,
+        url: `${BASE_URL}/icon-512.png?v=2`,
+        contentUrl: `${BASE_URL}/icon-512.png?v=2`,
+        width: 512,
+        height: 512,
         caption: 'PromptBill',
       },
       image: {
         '@id': `${BASE_URL}/#logo`,
       },
+      sameAs: [
+        'https://github.com/ZmLone/promptbill-online',
+        'https://dev.to',
+      ],
     },
     {
       '@type': 'WebSite',
       '@id': `${BASE_URL}/#website`,
       url: BASE_URL,
       name: 'PromptBill',
+      description: DEFAULT_DESC,
       publisher: {
         '@id': `${BASE_URL}/#organization`,
       },
       inLanguage: 'en-US',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${BASE_URL}/models?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
   ],
 };
@@ -139,11 +150,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(BRAND_ORGANIZATION_JSONLD) }}
+      <head>
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+          strategy="afterInteractive"
         />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_ID}');
+          `}
+        </Script>
+      </head>
+      <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
+        <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <GlobalModelLogoHydrator />
         {children}
       </body>

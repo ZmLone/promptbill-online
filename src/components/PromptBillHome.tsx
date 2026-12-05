@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import posthog from 'posthog-js';
 import modelsJson from '../data/models.json';
 import presetsJson from '../data/presets.json';
 import {
@@ -185,7 +184,6 @@ export default function PromptBillHome() {
   }
 
   const applyPreset = (preset: (typeof presets)[number]) => {
-    posthog.capture('calculator_preset_applied', {
       preset_id: preset.id,
     });
     setActivePresetId(preset.id);
@@ -206,7 +204,6 @@ export default function PromptBillHome() {
   };
 
   const handleApplyPromptTokens = (tokens: number) => {
-    posthog.capture('token_estimate_applied');
     setActivePresetId('custom');
     setUnitMode('tokens');
     setInputs((prev) => ({ ...prev, inputTokensPerCall: tokens }));
@@ -215,12 +212,10 @@ export default function PromptBillHome() {
 
   const handleCheckoutStart = () => {
     if (process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL) {
-      posthog.capture('checkout_started', { product: 'promptbill_pro' });
     }
   };
 
   const handleSelectModelFromMatrix = (id: string) => {
-    posthog.capture('matrix_model_selected', {
       model_id: id,
     });
     setSelectedModelId(id);
