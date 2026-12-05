@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { GlobalModelLogoHydrator } from '@/components/GlobalModelLogoHydrator';
+import { JsonLd } from '@/components/JsonLd';
 import { clampMetaDescription } from '@/lib/seo';
 
 const inter = Inter({
@@ -100,6 +101,7 @@ const BRAND_ORGANIZATION_JSONLD = {
       name: 'PromptBill',
       alternateName: 'promptbill.online',
       url: BASE_URL,
+      description: DEFAULT_DESC,
       logo: {
         '@type': 'ImageObject',
         '@id': `${BASE_URL}/#logo`,
@@ -112,16 +114,29 @@ const BRAND_ORGANIZATION_JSONLD = {
       image: {
         '@id': `${BASE_URL}/#logo`,
       },
+      sameAs: [
+        'https://github.com/ZmLone/promptbill-online',
+        'https://dev.to',
+      ],
     },
     {
       '@type': 'WebSite',
       '@id': `${BASE_URL}/#website`,
       url: BASE_URL,
       name: 'PromptBill',
+      description: DEFAULT_DESC,
       publisher: {
         '@id': `${BASE_URL}/#organization`,
       },
       inLanguage: 'en-US',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${BASE_URL}/models?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
   ],
 };
@@ -134,10 +149,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(BRAND_ORGANIZATION_JSONLD) }}
-        />
+        <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <GlobalModelLogoHydrator />
         {children}
       </body>
