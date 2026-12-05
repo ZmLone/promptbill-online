@@ -31,6 +31,16 @@ import {
   humanizeInlineTagsInText,
   stripIngestionArtifacts,
 } from '../lib/taxonomy';
+import {
+  modelSupportsModality,
+  normalizeModelModality,
+  normalizeModelModalities,
+  normalizeModelPricingUnit,
+  pricingUnitLabel,
+  type ModelModalities,
+  type ModelModality,
+  type ModelPricingUnit,
+} from '../lib/modelTypes';
 
 type SortField = 'score' | 'value' | 'price_asc' | 'speed' | 'context';
 type ViewMode = 'table' | 'cards';
@@ -74,6 +84,9 @@ interface EnrichedModel {
   name: string;
   provider: string;
   providerSlug: string;
+  modality: ModelModality;
+  modalities: ModelModalities;
+  pricingUnit: ModelPricingUnit;
   rank: number | null;
   score: number | null;
   inputPer1M: number | null;
@@ -204,6 +217,7 @@ export function ModelsDirectoryClient({
   const providerDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [search, setSearch] = useState<string>(() => searchParams.get('q') || '');
+  const [modalityFilter, setModalityFilter] = useState<ModelModality | 'all'>('text');
   const [selectedProviders, setSelectedProviders] = useState<string[]>(() => {
     const raw = searchParams.get('provider');
     return raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
@@ -356,6 +370,9 @@ export function ModelsDirectoryClient({
           : typeof m.qualityScore === 'number' && Number.isFinite(m.qualityScore)
           ? m.qualityScore
           : null;
+      const modality = normalizeModelModality(m.modality);
+      const modalities = normalizeModelModalities(m.modalities, modality);
+      const pricingUnit = normalizeModelPricingUnit(m.pricingUnit);
 
       const rawTps =
         typeof m.tokPerSec === 'number' && Number.isFinite(m.tokPerSec) && m.tokPerSec > 0
@@ -370,15 +387,22 @@ export function ModelsDirectoryClient({
       const tokPerSec = isNonGenerative ? null : rawTps;
       const isInputOnly = inputPer1M !== null && outputPer1M === 0;
 
-      const blendedPer1M = computeBlendedPrice(inputPer1M, outputPer1M, 3, 1);
+      const tokenPriced = pricingUnit === 'per_1m_tokens';
+      const blendedPer1M = tokenPriced
+        ? computeBlendedPrice(inputPer1M, outputPer1M, 3, 1)
+        : null;
 
       const monthly10kCost =
-        inputPer1M !== null && outputPer1M !== null
+        tokenPriced && inputPer1M !== null && outputPer1M !== null
           ? (450_000_000 * inputPer1M + 150_000_000 * outputPer1M) / 1_000_000
           : null;
 
       const scorePerDollar =
-        score !== null && outputPer1M !== null && outputPer1M > 0
+        modality === 'text' &&
+        tokenPriced &&
+        score !== null &&
+        outputPer1M !== null &&
+        outputPer1M > 0
           ? Number((score / outputPer1M).toFixed(1))
           : null;
 
@@ -469,6 +493,9 @@ export function ModelsDirectoryClient({
         name: String(m.name),
         provider: canon.name,
         providerSlug: canon.slug,
+        modality,
+        modalities,
+        pricingUnit,
         rank: typeof m.rank === 'number' ? m.rank : null,
         score,
         inputPer1M,
@@ -521,6 +548,20 @@ export function ModelsDirectoryClient({
     );
   }, [enrichedModels]);
 
+  const modalityCounts = useMemo(() => {
+    const counts: Record<ModelModality, number> = {
+      text: 0,
+      image: 0,
+      video: 0,
+      audio: 0,
+      embedding: 0,
+    };
+    for (const model of enrichedModels) {
+      for (const modality of model.modalities) counts[modality] += 1;
+    }
+    return counts;
+  }, [enrichedModels]);
+
   const filteredDropdownProviders = useMemo(() => {
     const q = providerSearch.trim().toLowerCase();
     if (!q) return canonicalProviders;
@@ -537,6 +578,7 @@ export function ModelsDirectoryClient({
       if (selectedProviders.length > 0 && !selectedProviders.includes(m.providerSlug)) {
         return false;
       }
+      if (modalityFilter !== 'all' && !modelSupportsModality(m, modalityFilter)) return false;
       if (onlyOpenWeight && m.licenseType !== 'Open Weight') return false;
       if (onlyVerified && m.provenanceStatus !== 'Verified') return false;
       if (only1MContext && !m.isLongContext1M) return false;
@@ -596,6 +638,7 @@ export function ModelsDirectoryClient({
     enrichedModels,
     search,
     selectedProviders,
+    modalityFilter,
     onlyOpenWeight,
     onlyVerified,
     only1MContext,
@@ -660,6 +703,7 @@ export function ModelsDirectoryClient({
 
   const resetAllFilters = useCallback(() => {
     setSearch('');
+    setModalityFilter('text');
     setSelectedProviders([]);
     setActivePreset('none');
     setOnlyOpenWeight(false);
@@ -675,6 +719,7 @@ export function ModelsDirectoryClient({
   const hasActiveFilters =
     Boolean(search.trim()) ||
     selectedProviders.length > 0 ||
+    modalityFilter !== 'text' ||
     activePreset !== 'none' ||
     onlyOpenWeight ||
     onlyVerified ||
@@ -696,7 +741,12 @@ export function ModelsDirectoryClient({
   );
 
   const drawer30DayEstimate = useMemo(() => {
-    if (!drawerModel || drawerModel.inputPer1M === null || drawerModel.outputPer1M === null) {
+    if (
+      !drawerModel ||
+      drawerModel.pricingUnit !== 'per_1m_tokens' ||
+      drawerModel.inputPer1M === null ||
+      drawerModel.outputPer1M === null
+    ) {
       return null;
     }
     const monthlyCalls = Math.max(0, drawerCallsPerDay) * 30;
@@ -825,6 +875,43 @@ export function ModelsDirectoryClient({
         aria-label="Directory Filters and Pricing Controls"
         className="sticky top-[59px] z-20 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 shadow-xs space-y-3"
       >
+        <div
+          role="tablist"
+          aria-label="Filter models by modality"
+          className="flex gap-2 overflow-x-auto"
+        >
+          {([
+            ['text', 'Text LLMs'],
+            ['image', 'Image'],
+            ['video', 'Video'],
+            ['audio', 'Audio'],
+            ['embedding', 'Embeddings'],
+            ['all', 'All Models'],
+          ] as const).map(([modality, label]) => {
+            const count =
+              modality === 'all' ? enrichedModels.length : modalityCounts[modality];
+            const active = modalityFilter === modality;
+            return (
+              <button
+                key={modality}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setModalityFilter(modality);
+                  setPage(1);
+                }}
+                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-slate-950 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {label} ({count})
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div ref={providerDropdownRef} className="relative">
@@ -1177,10 +1264,10 @@ export function ModelsDirectoryClient({
                 <th className="py-3.5 px-3">Score/$ Value</th>
                 <th className="py-3.5 px-3">
                   {pricingMode === 'blended'
-                    ? '3:1 Blended (1M)'
+                    ? '3:1 Blended'
                     : pricingMode === 'monthly10k'
                     ? 'Est. 10K Calls/Day'
-                    : 'API Pricing (1M)'}
+                    : 'API Pricing'}
                 </th>
                 <th className="py-3.5 px-3">Context Window</th>
                 <th className="py-3.5 pl-3 pr-4">Latency &amp; Speed</th>
@@ -1287,7 +1374,9 @@ export function ModelsDirectoryClient({
                           </div>
                         </div>
                       ) : (
-                        <span className="font-mono text-xs text-slate-400">N/A</span>
+                        <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200">
+                          Unbenchmarked
+                        </span>
                       )}
                     </td>
 
@@ -1322,9 +1411,14 @@ export function ModelsDirectoryClient({
                         </div>
                       ) : (
                         <div className="font-mono text-xs sm:text-sm font-bold text-slate-950">
-                          {fmtPrice(m.inputPer1M)}{' '}
-                          <span className="font-normal text-slate-400">/</span>{' '}
-                          {fmtPrice(m.outputPer1M)}
+                          <div>
+                            {fmtPrice(m.inputPer1M)}{' '}
+                            <span className="font-normal text-slate-400">/</span>{' '}
+                            {fmtPrice(m.outputPer1M)}
+                          </div>
+                          <div className="mt-0.5 font-sans text-[10px] font-normal text-slate-500">
+                            Input / Output · {pricingUnitLabel(m.pricingUnit)}
+                          </div>
                         </div>
                       )}
 
@@ -1434,7 +1528,11 @@ export function ModelsDirectoryClient({
                       <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 font-mono text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-200">
                         {m.score.toFixed(1)}
                       </span>
-                    ) : null}
+                    ) : (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200">
+                        Unbenchmarked
+                      </span>
+                    )}
                   </div>
 
                   {m.cleanProse ? (
@@ -1473,6 +1571,11 @@ export function ModelsDirectoryClient({
                         ? fmtPrice(m.monthly10kCost)
                         : `${fmtPrice(m.inputPer1M)}/${fmtPrice(m.outputPer1M)}`}
                     </div>
+                    {pricingMode === '1m' ? (
+                      <div className="font-sans text-[9px] text-slate-500">
+                        {pricingUnitLabel(m.pricingUnit)}
+                      </div>
+                    ) : null}
                   </div>
                   <div>
                     <div className="font-sans text-[10px] font-semibold uppercase text-slate-400">
@@ -1621,7 +1724,11 @@ export function ModelsDirectoryClient({
                   Benchmark
                 </div>
                 <div className="mt-1 text-base font-extrabold text-slate-950">
-                  {drawerModel.score !== null ? drawerModel.score.toFixed(1) : 'N/A'}
+                  {drawerModel.score !== null ? (
+                    drawerModel.score.toFixed(1)
+                  ) : (
+                    <span className="font-sans text-xs text-amber-800">Unbenchmarked</span>
+                  )}
                 </div>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
@@ -1743,7 +1850,9 @@ export function ModelsDirectoryClient({
                 </div>
               ) : (
                 <p className="text-xs text-slate-500">
-                  Pricing unavailable for automated 30-day estimation.
+                  {drawerModel.pricingUnit === 'per_1m_tokens'
+                    ? 'Pricing unavailable for automated 30-day estimation.'
+                    : 'This estimator applies only to token-billed models.'}
                 </p>
               )}
             </div>
@@ -1760,8 +1869,8 @@ export function ModelsDirectoryClient({
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
                         <th className="py-2.5 px-3">Host</th>
-                        <th className="py-2.5 px-3">Input / 1M</th>
-                        <th className="py-2.5 px-3">Output / 1M</th>
+                        <th className="py-2.5 px-3">Input ({pricingUnitLabel(drawerModel.pricingUnit)})</th>
+                        <th className="py-2.5 px-3">Output ({pricingUnitLabel(drawerModel.pricingUnit)})</th>
                         <th className="py-2.5 px-3">Speed</th>
                       </tr>
                     </thead>
@@ -1790,7 +1899,7 @@ export function ModelsDirectoryClient({
               ) : (
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 font-mono text-xs text-slate-800">
                   Official API Rate: {fmtPrice(drawerModel.inputPer1M)} Input /{' '}
-                  {fmtPrice(drawerModel.outputPer1M)} Output per 1M tokens
+                  {fmtPrice(drawerModel.outputPer1M)} Output · {pricingUnitLabel(drawerModel.pricingUnit)}
                 </div>
               )}
             </div>

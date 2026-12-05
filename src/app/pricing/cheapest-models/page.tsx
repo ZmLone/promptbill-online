@@ -5,6 +5,7 @@ import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
+import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
 const PAGE_TITLE = 'Cheapest LLM APIs — Lowest Cost per 1M Tokens';
@@ -43,7 +44,13 @@ function fmtRate(val: number | null): string {
 
 export default function Page() {
   const economyModels = ALL_MODELS.filter(
-    (m) => typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M) && m.inputPer1M < 0.5
+    (m) =>
+      !m.archived &&
+      modelSupportsModality(m, 'text') &&
+      m.pricingUnit === 'per_1m_tokens' &&
+      typeof m.inputPer1M === 'number' &&
+      Number.isFinite(m.inputPer1M) &&
+      m.inputPer1M < 0.5
   );
 
   const faqItems = [
@@ -129,7 +136,7 @@ export default function Page() {
           </div>
         </header>
 
-        <LlmPricingTableClient models={ALL_MODELS} defaultTier="economy" hideTierPills />
+        <LlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
 
         <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
           <h2 className="text-base font-bold text-slate-950">Frequently Asked Questions</h2>

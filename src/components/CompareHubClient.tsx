@@ -68,6 +68,12 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
   const [modelBSlug, setModelBSlug] = useState<string>(defaultB);
   const [providerFilter, setProviderFilter] = useState<string>('All');
   const [directorySearch, setDirectorySearch] = useState<string>('');
+  const selectedModelA = models.find((model) => model.slug === modelASlug);
+  const selectedModelB = models.find((model) => model.slug === modelBSlug);
+  const differentModalities =
+    selectedModelA !== undefined &&
+    selectedModelB !== undefined &&
+    selectedModelA.modality !== selectedModelB.modality;
 
   const handleCompareNow = (e: React.FormEvent) => {
     e.preventDefault();
@@ -238,6 +244,15 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
             </button>
           </div>
         </form>
+        {differentModalities ? (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+          >
+            These models use different modalities ({selectedModelA?.modality} and{' '}
+            {selectedModelB?.modality}); their benchmark scores will not be compared.
+          </p>
+        ) : null}
       </div>
 
       <section

@@ -5,6 +5,7 @@ export type PricingRouteKey =
   | 'llm-pricing'
   | 'cheapest-models'
   | 'image-models'
+  | 'video-models'
   | 'ai-subscriptions'
   | 'price-history';
 
@@ -12,6 +13,7 @@ const NAV_LINKS: Array<{ key: PricingRouteKey; label: string; href: string }> = 
   { key: 'llm-pricing', label: 'LLM Pricing', href: '/pricing' },
   { key: 'cheapest-models', label: 'Cheapest Models', href: '/pricing/cheapest-models' },
   { key: 'image-models', label: 'Image Models', href: '/pricing/image-models' },
+  { key: 'video-models', label: 'Video Models', href: '/pricing/video-models' },
   { key: 'ai-subscriptions', label: 'AI Subscriptions', href: '/pricing/ai-subscriptions' },
   { key: 'price-history', label: 'Price History', href: '/pricing/price-history' },
 ];

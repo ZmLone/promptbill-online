@@ -2,6 +2,14 @@ import modelsJson from '../data/models.json';
 import featuredPairsJson from '../data/featured-compare-pairs.json';
 import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
 import { normalizeProvider, humanizeInlineTagsInText } from './taxonomy';
+import {
+  normalizeModelModality,
+  normalizeModelModalities,
+  normalizeModelPricingUnit,
+  type ModelModality,
+  type ModelModalities,
+  type ModelPricingUnit,
+} from './modelTypes';
 
 export type { FieldProvenance };
 
@@ -36,6 +44,9 @@ export interface CatalogModel {
   slug: string;
   rank: number | null;
   name: string;
+  modality: ModelModality;
+  modalities: ModelModalities;
+  pricingUnit: ModelPricingUnit;
   provider: string;
   providerSlug: string;
   family: string | null;
@@ -56,6 +67,7 @@ export interface CatalogModel {
   contextWindow: string | null;
   maxOutputTokens: string | null;
   tokPerSec: number | null;
+  tokensPerSecond: number | null;
   speedTokensPerSec: number | null;
   isNonGenerative: boolean;
   ag: number | null;
@@ -66,6 +78,7 @@ export interface CatalogModel {
   ml: number | null;
   if: number | null;
   ma: number | null;
+  subBenchmarks: Record<string, number | null> | null;
   rpmLimit: string | null;
   tpmLimit: string | null;
   tpdLimit: string | null;
@@ -302,6 +315,9 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     slug,
     rank: finiteNonNegOrNull(rec.rank),
     name: nonEmptyStringOrNull(rec.name) || slug || `Model ${index + 1}`,
+    modality: normalizeModelModality(rec.modality),
+    modalities: normalizeModelModalities(rec.modalities, rec.modality),
+    pricingUnit: normalizeModelPricingUnit(rec.pricingUnit),
     provider,
     providerSlug,
     family: nonEmptyStringOrNull(rec.family),
@@ -327,6 +343,7 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     contextWindow: nonEmptyStringOrNull(rec.contextWindow),
     maxOutputTokens: nonEmptyStringOrNull(rec.maxOutputTokens),
     tokPerSec,
+    tokensPerSecond: nonGen ? null : positiveFiniteOrNull(rec.tokensPerSecond) ?? tokPerSec,
     speedTokensPerSec: tokPerSec,
     isNonGenerative: nonGen,
     ag: finiteNonNegOrNull(rec.ag),
@@ -337,6 +354,16 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     ml: finiteNonNegOrNull(rec.ml),
     if: finiteNonNegOrNull(rec.if),
     ma: finiteNonNegOrNull(rec.ma),
+    subBenchmarks:
+      rec.subBenchmarks && typeof rec.subBenchmarks === 'object'
+        ? Object.entries(rec.subBenchmarks).reduce<Record<string, number | null>>(
+            (subBenchmarks, [key, value]) => {
+              subBenchmarks[key] = finiteNonNegOrNull(value);
+              return subBenchmarks;
+            },
+            {}
+          )
+        : null,
     rpmLimit: nonEmptyStringOrNull(rec.rpmLimit),
     tpmLimit: nonEmptyStringOrNull(rec.tpmLimit),
     tpdLimit: nonEmptyStringOrNull(rec.tpdLimit),

@@ -19,10 +19,82 @@ interface PublishRequestBody {
   newsJsonContent?: string;
 }
 
+interface PendingRegistryPayload {
+  updatedAt?: string | null;
+  items: Record<string, unknown>[];
+  [key: string]: unknown;
+}
+
 interface ExistingNewsArticle {
   slug?: string;
   publishedAt?: string;
   [key: string]: unknown;
+}
+
+const CATALOG_MODALITIES = new Set(['text', 'image', 'video', 'audio', 'embedding']);
+const CATALOG_PRICING_UNITS = new Set([
+  'per_1m_tokens',
+  'per_image',
+  'per_second',
+  'per_minute',
+  'per_1m_chars',
+]);
+
+function normalizePublishedModel(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Every model in catalog data must be an object.');
+  }
+  const model = value as Record<string, unknown>;
+  const primary = String(model.modality || '').toLowerCase();
+  const source = Array.isArray(model.modalities) && model.modalities.length > 0
+    ? model.modalities
+    : typeof model.modality === 'string'
+    ? [model.modality]
+    : ['text'];
+  const modalities = Array.from(
+    new Set(
+      source
+        .map((item) => String(item).toLowerCase())
+        .filter((item) => CATALOG_MODALITIES.has(item))
+    )
+  );
+  const normalizedModalities =
+    modalities.length > 0
+      ? modalities
+      : CATALOG_MODALITIES.has(primary)
+      ? [primary]
+      : ['text'];
+  const pricingUnit = String(model.pricingUnit || '').toLowerCase().replace(/[\s-]+/g, '_');
+  return {
+    ...model,
+    modality: normalizedModalities[0],
+    modalities: normalizedModalities,
+    pricingUnit: CATALOG_PRICING_UNITS.has(pricingUnit) ? pricingUnit : 'per_1m_tokens',
+  };
+}
+
+function normalizePendingRegistry(value: unknown): PendingRegistryPayload {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Pending registry must be an object with an items array.');
+  }
+  const pending = value as Record<string, unknown>;
+  if (!Array.isArray(pending.items)) {
+    throw new Error('Pending registry must include an items array.');
+  }
+  return {
+    ...pending,
+    updatedAt: typeof pending.updatedAt === 'string' ? pending.updatedAt : new Date().toISOString(),
+    items: pending.items.map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        throw new Error('Pending registry items must be objects.');
+      }
+      const record = item as Record<string, unknown>;
+      return {
+        ...record,
+        ...(record.draftModel ? { draftModel: normalizePublishedModel(record.draftModel) } : {}),
+      };
+    }),
+  };
 }
 
 function getRedisWriteConfig() {
@@ -298,38 +370,57 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Invalid admin password.' }, { status: 401 });
   }
 
+  let publishedModels: Record<string, unknown>[] | null = null;
+  let publishedPending: PendingRegistryPayload | null = null;
+  let publishedNews: unknown = null;
+  try {
+    if (typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()) {
+      const parsed = JSON.parse(payload.modelsJsonContent);
+      if (!Array.isArray(parsed)) {
+        return NextResponse.json({ ok: false, error: 'Models data must be a JSON array.' }, { status: 400 });
+      }
+      publishedModels = parsed.map(normalizePublishedModel);
+    }
+    if (typeof payload.pendingJsonContent === 'string' && payload.pendingJsonContent.trim()) {
+      publishedPending = normalizePendingRegistry(JSON.parse(payload.pendingJsonContent));
+    }
+    if (typeof payload.newsJsonContent === 'string' && payload.newsJsonContent.trim()) {
+      publishedNews = JSON.parse(payload.newsJsonContent);
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid JSON payload.';
+    return NextResponse.json({ ok: false, error: message }, { status: 400 });
+  }
+
   const updatedFiles: string[] = [];
   let redisHistorySynced = false;
 
   try {
-    if (typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()) {
-      const parsedModels = JSON.parse(payload.modelsJsonContent);
+    if (publishedModels) {
+      const content = JSON.stringify(publishedModels, null, 2) + '\n';
       await putFileToGitHub(
         githubToken,
         'src/data/models.json',
-        payload.modelsJsonContent,
+        content,
         'chore(admin): publish approved catalog models.json'
       );
       updatedFiles.push('src/data/models.json');
 
-      if (Array.isArray(parsedModels)) {
-        redisHistorySynced = await syncPublishedModelsToRedisHistory(parsedModels);
-      }
+      redisHistorySynced = await syncPublishedModelsToRedisHistory(publishedModels);
     }
 
-    if (typeof payload.pendingJsonContent === 'string' && payload.pendingJsonContent.trim()) {
-      JSON.parse(payload.pendingJsonContent);
+    if (publishedPending) {
       await putFileToGitHub(
         githubToken,
         'src/data/pending-registry.json',
-        payload.pendingJsonContent,
+        JSON.stringify(publishedPending, null, 2) + '\n',
         'chore(admin): sync pending queue pending.json'
       );
       updatedFiles.push('src/data/pending-registry.json');
     }
 
-    if (typeof payload.newsJsonContent === 'string' && payload.newsJsonContent.trim()) {
-      const parsedIncoming = JSON.parse(payload.newsJsonContent);
+    if (publishedNews !== null) {
+      const parsedIncoming = publishedNews;
       const stagedArticles = Array.isArray(parsedIncoming)
         ? (parsedIncoming as ExistingNewsArticle[])
         : [];

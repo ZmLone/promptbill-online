@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { ALL_MODELS } from '../../../lib/catalog';
+import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'AI Subscriptions Pricing — ChatGPT Plus, Claude Pro, Google AI Pro & Perplexity Pro | PromptBill';
@@ -34,7 +36,6 @@ const PLANS = [
     billing: 'Monthly',
     price: '$20.00',
     workloadFit: 'Interactive frontier chat, reasoning, image tools & web sessions',
-    apiBreakEven: '~2M–4M blended API tokens/mo',
   },
   {
     id: 'claude-pro',
@@ -43,7 +44,6 @@ const PLANS = [
     billing: 'Monthly',
     price: '$20.00',
     workloadFit: 'Long-document analysis, coding workspaces & interactive drafting',
-    apiBreakEven: '~1.5M–3.5M blended API tokens/mo',
   },
   {
     id: 'google-ai-pro',
@@ -52,7 +52,6 @@ const PLANS = [
     billing: 'Monthly',
     price: '$19.99',
     workloadFit: 'Gemini web workflows, large-context uploads & Workspace tools',
-    apiBreakEven: '~2M–5M blended API tokens/mo',
   },
   {
     id: 'perplexity-pro',
@@ -61,11 +60,31 @@ const PLANS = [
     billing: 'Monthly',
     price: '$20.00',
     workloadFit: 'Cited live web search, multi-model routing & research queries',
-    apiBreakEven: 'Search-augmented query workloads',
   },
 ];
 
 export default function Page() {
+  const tokenTextModels = ALL_MODELS.filter(
+    (model) =>
+      !model.archived &&
+      modelSupportsModality(model, 'text') &&
+      model.pricingUnit === 'per_1m_tokens'
+  );
+  const blendedRates = tokenTextModels.flatMap((model) => {
+    const inputRate = model.inputPer1M;
+    const outputRate = model.outputPer1M;
+    return typeof inputRate === 'number' &&
+      Number.isFinite(inputRate) &&
+      typeof outputRate === 'number' &&
+      Number.isFinite(outputRate)
+      ? [(3 * inputRate + outputRate) / 4]
+      : [];
+  });
+  const averageBlendedRate =
+    blendedRates.length > 0
+      ? blendedRates.reduce((total, rate) => total + rate, 0) / blendedRates.length
+      : null;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -128,6 +147,11 @@ export default function Page() {
             <span>{PLANS.length} Major Plans</span>
             <span>$19.99–$20.00 / mo</span>
             <span>Flat Monthly Billing</span>
+            <span>{tokenTextModels.length} Text Token API Models</span>
+            <span>
+              Average blended API rate:{' '}
+              {averageBlendedRate !== null ? `$${averageBlendedRate.toFixed(2)} / 1M tokens` : 'N/A'}
+            </span>
           </div>
         </header>
 
@@ -138,7 +162,7 @@ export default function Page() {
                 <th scope="col" className="py-3 px-4">Plan</th>
                 <th scope="col" className="py-3 px-4">Provider</th>
                 <th scope="col" className="py-3 px-4">Primary Use Case</th>
-                <th scope="col" className="py-3 px-4">API Token Reference</th>
+                <th scope="col" className="py-3 px-4">Estimated API Break-Even</th>
                 <th scope="col" className="py-3 px-4 text-right">Monthly Price</th>
               </tr>
             </thead>
@@ -153,7 +177,11 @@ export default function Page() {
                   </th>
                   <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.provider}</td>
                   <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.workloadFit}</td>
-                  <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.apiBreakEven}</td>
+                  <td className="py-3 px-4 font-sans text-xs text-slate-700">
+                    {averageBlendedRate !== null && averageBlendedRate > 0
+                      ? `~${((Number(row.price.replace('$', '')) / averageBlendedRate)).toFixed(1)}M tokens/mo at average catalog rate`
+                      : 'Catalog token pricing unavailable'}
+                  </td>
                   <td className="py-3 px-4 text-right font-semibold text-slate-950 tabular-nums">
                     {row.price}
                   </td>

@@ -415,6 +415,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
   const sameProvider = provA.slug === provB.slug;
+  const sameModality = modelA.modality === modelB.modality;
 
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>("cheapest");
   const [activePreset, setActivePreset] = useState<WorkloadPresetId>("rag");
@@ -467,16 +468,32 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const outB = effB.outputPer1M ?? modelB.outputPer1M;
 
   const blendA =
-    typeof inA === "number" && typeof outA === "number" ? (3 * inA + outA) / 4 : null;
+    modelA.pricingUnit === "per_1m_tokens" &&
+    typeof inA === "number" &&
+    typeof outA === "number"
+      ? (3 * inA + outA) / 4
+      : null;
   const blendB =
-    typeof inB === "number" && typeof outB === "number" ? (3 * inB + outB) / 4 : null;
+    modelB.pricingUnit === "per_1m_tokens" &&
+    typeof inB === "number" &&
+    typeof outB === "number"
+      ? (3 * inB + outB) / 4
+      : null;
 
   const valA =
-    typeof modelA.score === "number" && typeof outA === "number" && outA > 0
+    sameModality &&
+    modelA.pricingUnit === "per_1m_tokens" &&
+    typeof modelA.score === "number" &&
+    typeof outA === "number" &&
+    outA > 0
       ? Number((modelA.score / outA).toFixed(1))
       : null;
   const valB =
-    typeof modelB.score === "number" && typeof outB === "number" && outB > 0
+    sameModality &&
+    modelB.pricingUnit === "per_1m_tokens" &&
+    typeof modelB.score === "number" &&
+    typeof outB === "number" &&
+    outB > 0
       ? Number((modelB.score / outB).toFixed(1))
       : null;
 
@@ -490,8 +507,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const ctxNumB = parseContextNum(modelB.contextWindow);
 
   const analysis = useMemo(() => {
-    const scoreA = typeof modelA.score === "number" ? modelA.score : null;
-    const scoreB = typeof modelB.score === "number" ? modelB.score : null;
+    const scoreA =
+      sameModality && typeof modelA.score === "number" ? modelA.score : null;
+    const scoreB =
+      sameModality && typeof modelB.score === "number" ? modelB.score : null;
 
     const qualityWinner =
       scoreA !== null && scoreB !== null && scoreA !== scoreB
@@ -514,8 +533,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     const scoreGap =
       scoreA !== null && scoreB !== null ? Math.abs(scoreA - scoreB).toFixed(1) : null;
 
-    const qualityProof =
-      qualityWinner && qualityRunnerUp && scoreGap && Number(scoreGap) > 0
+    const qualityProof = !sameModality
+      ? `Benchmark scores are not compared across different modalities (${modelA.modality} and ${modelB.modality}).`
+      : qualityWinner && qualityRunnerUp && scoreGap && Number(scoreGap) > 0
         ? `${qualityWinner.name} leads by +${scoreGap} composite points (${fmtScore(
             qualityWinner.score
           )} vs ${fmtScore(qualityRunnerUp.score)})${
@@ -611,23 +631,26 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             modelA.name
           } versus ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} for ${modelB.name}.`;
 
-    const coA = typeof modelA.co === "number" ? modelA.co : null;
-    const coB = typeof modelB.co === "number" ? modelB.co : null;
-    const reA = typeof modelA.re === "number" ? modelA.re : null;
-    const reB = typeof modelB.re === "number" ? modelB.re : null;
+    const coA = sameModality && typeof modelA.co === "number" ? modelA.co : null;
+    const coB = sameModality && typeof modelB.co === "number" ? modelB.co : null;
+    const reA = sameModality && typeof modelA.re === "number" ? modelA.re : null;
+    const reB = sameModality && typeof modelB.re === "number" ? modelB.re : null;
 
     const techScoreA = (coA ?? 0) + (reA ?? 0);
     const techScoreB = (coB ?? 0) + (reB ?? 0);
 
-    const codingWinner =
+    const codingWinner = !sameModality
+      ? null
+      :
       (coA !== null || reA !== null || coB !== null || reB !== null) && techScoreA !== techScoreB
         ? techScoreA > techScoreB
           ? modelA
           : modelB
         : qualityWinner;
 
-    const codingProof =
-      coA !== null || coB !== null || reA !== null || reB !== null
+    const codingProof = !sameModality
+      ? "Domain benchmark scores are not compared across different modalities."
+      : coA !== null || coB !== null || reA !== null || reB !== null
         ? `${modelA.name} scores ${fmtMetric(coA)} in Coding (CO) and ${fmtMetric(
             reA
           )} in Reasoning (RE), compared to ${fmtMetric(coB)} (CO) and ${fmtMetric(reB)} (RE) for ${
@@ -715,6 +738,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   }, [
     modelA,
     modelB,
+    sameModality,
     provA.name,
     provB.name,
     inA,
@@ -827,8 +851,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "CO",
       meaning:
         "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
-      a: modelA.co,
-      b: modelB.co,
+      a: sameModality ? modelA.co : null,
+      b: sameModality ? modelB.co : null,
     },
     {
       key: "re",
@@ -836,8 +860,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "RE",
       meaning:
         "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
-      a: modelA.re,
-      b: modelB.re,
+      a: sameModality ? modelA.re : null,
+      b: sameModality ? modelB.re : null,
     },
     {
       key: "ag",
@@ -845,8 +869,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "AG",
       meaning:
         "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
-      a: modelA.ag,
-      b: modelB.ag,
+      a: sameModality ? modelA.ag : null,
+      b: sameModality ? modelB.ag : null,
     },
     {
       key: "ma",
@@ -854,8 +878,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MA",
       meaning:
         "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
-      a: modelA.ma,
-      b: modelB.ma,
+      a: sameModality ? modelA.ma : null,
+      b: sameModality ? modelB.ma : null,
     },
     {
       key: "mm",
@@ -863,8 +887,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MM",
       meaning:
         "Document layout parsing, chart interpretation, and visual-text reasoning.",
-      a: modelA.mm,
-      b: modelB.mm,
+      a: sameModality ? modelA.mm : null,
+      b: sameModality ? modelB.mm : null,
     },
     {
       key: "kn",
@@ -872,8 +896,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "KN",
       meaning:
         "Factual recall across science, medicine, law, finance, and technical domains.",
-      a: modelA.kn,
-      b: modelB.kn,
+      a: sameModality ? modelA.kn : null,
+      b: sameModality ? modelB.kn : null,
     },
     {
       key: "ml",
@@ -881,8 +905,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "ML",
       meaning:
         "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
-      a: modelA.ml,
-      b: modelB.ml,
+      a: sameModality ? modelA.ml : null,
+      b: sameModality ? modelB.ml : null,
     },
     {
       key: "if",
@@ -890,8 +914,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "IF",
       meaning:
         "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
-      a: modelA.if,
-      b: modelB.if,
+      a: sameModality ? modelA.if : null,
+      b: sameModality ? modelB.if : null,
     },
   ];
 
@@ -922,9 +946,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       label: "Composite Benchmark Score",
       meaning:
         "Weighted aggregate accuracy across coding, reasoning, knowledge, and agent evaluations (higher is better).",
-      a: fmtScore(modelA.score),
-      b: fmtScore(modelB.score),
+      a: sameModality ? fmtScore(modelA.score) : "Not comparable",
+      b: sameModality ? fmtScore(modelB.score) : "Not comparable",
       win:
+        sameModality &&
         typeof modelA.score === "number" &&
         typeof modelB.score === "number" &&
         modelA.score !== modelB.score
@@ -1107,6 +1132,17 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         {/* Main Content Column */}
         <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
           <div className="mx-auto max-w-5xl space-y-8">
+            {!sameModality ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+              >
+                <strong>Different modalities:</strong> {modelA.name} is {modelA.modality} and{' '}
+                {modelB.name} is {modelB.modality}. Benchmark scores and domain metrics are not
+                compared across modalities.
+              </div>
+            ) : null}
+
             {/* 1. OVERVIEW & ELABORATE ANSWER */}
             <section
               id="overview"
@@ -1150,8 +1186,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
                   <div className="text-[11px] font-semibold text-stone-500">Benchmark Score</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {fmtScore(modelA.score)}{" "}
-                    <span className="font-normal text-stone-400">vs</span> {fmtScore(modelB.score)}
+                    {sameModality
+                      ? `${fmtScore(modelA.score)} vs ${fmtScore(modelB.score)}`
+                      : "Not comparable"}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
@@ -1280,7 +1317,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Overall Benchmark Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {analysis.qualityWinner ? analysis.qualityWinner.name : "Comparable"}
+                      {!sameModality
+                        ? "Not comparable"
+                        : analysis.qualityWinner
+                        ? analysis.qualityWinner.name
+                        : "Pending"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1325,7 +1366,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Coding &amp; Reasoning Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {analysis.codingWinner ? analysis.codingWinner.name : "Comparable"}
+                      {!sameModality
+                        ? "Not comparable"
+                        : analysis.codingWinner
+                        ? analysis.codingWinner.name
+                        : "Pending"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1667,7 +1712,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   Domain Benchmark Comparison (What Each Score Measures)
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                  Every domain metric below is normalized on a 0–100 scale so engineering teams can see where {modelA.name} or {modelB.name} holds an advantage.
+                  {sameModality
+                    ? `Every domain metric below is normalized on a 0–100 scale so engineering teams can see where ${modelA.name} or ${modelB.name} holds an advantage.`
+                    : "Domain benchmark scores are omitted because these models use different modalities."}
                 </p>
               </div>
 

@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { modelSupportsModality, type ModelModalities, type ModelModality, type ModelPricingUnit } from './modelTypes';
 
 export type PriceMetricKey = 'input' | 'output';
 
@@ -23,6 +24,9 @@ export interface ModelHistoryRecord {
   slug: string;
   name: string;
   provider: string;
+  modality: ModelModality;
+  modalities: ModelModalities;
+  pricingUnit: ModelPricingUnit;
   color: string;
   points: PricePoint[];
   startPrice: number;
@@ -282,6 +286,25 @@ function extractCatalogModelPoints(m: CatalogModel): PricePoint[] {
     });
   }
 
+  if (
+    m.pricingUnit === 'per_1m_tokens' &&
+    modelSupportsModality(m, 'text') &&
+    typeof m.inputPer1M === 'number' &&
+    Number.isFinite(m.inputPer1M) &&
+    m.inputPer1M >= 0 &&
+    typeof m.outputPer1M === 'number' &&
+    Number.isFinite(m.outputPer1M) &&
+    m.outputPer1M >= 0
+  ) {
+    const currentDate = new Date().toISOString().slice(0, 10);
+    pointMap.set(currentDate, {
+      date: currentDate,
+      inputPer1M: roundRate(m.inputPer1M),
+      outputPer1M: roundRate(m.outputPer1M),
+      source: 'catalog',
+    });
+  }
+
   return Array.from(pointMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -507,6 +530,13 @@ export function toModelHistoryRecords(
   }
 
   for (const m of fallbackCatalog) {
+    if (
+      m.archived ||
+      !modelSupportsModality(m, 'text') ||
+      m.pricingUnit !== 'per_1m_tokens'
+    ) {
+      continue;
+    }
     const catPoints = extractCatalogModelPoints(m);
     if (catPoints.length === 0) continue;
 
@@ -542,7 +572,18 @@ export function toModelHistoryRecords(
     }
   }
 
-  const entries = Array.from(mergedBySlug.values());
+  const catalogBySlug = new Map(
+    fallbackCatalog.map((model) => [normalizeSlugKey(model.slug || model.id), model])
+  );
+  const entries = Array.from(mergedBySlug.values()).filter((item) => {
+    const currentModel = catalogBySlug.get(normalizeSlugKey(item.slug || item.id));
+    return Boolean(
+      currentModel &&
+        !currentModel.archived &&
+        modelSupportsModality(currentModel, 'text') &&
+        currentModel.pricingUnit === 'per_1m_tokens'
+    );
+  });
 
   return entries
     .filter((item) => Array.isArray(item.points) && item.points.length > 0)
@@ -572,6 +613,11 @@ export function toModelHistoryRecords(
         slug: item.slug,
         name: item.name,
         provider: canonicalProvider,
+        modality: catalogBySlug.get(normalizeSlugKey(item.slug || item.id))?.modality ?? 'text',
+        modalities:
+          catalogBySlug.get(normalizeSlugKey(item.slug || item.id))?.modalities ?? ['text'],
+        pricingUnit:
+          catalogBySlug.get(normalizeSlugKey(item.slug || item.id))?.pricingUnit ?? 'per_1m_tokens',
         color: PALETTE[idx % PALETTE.length],
         points: sortedPts,
         startPrice: first.inputPer1M,

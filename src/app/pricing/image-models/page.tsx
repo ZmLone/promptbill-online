@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { modelSupportsModality, pricingUnitLabel } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'Image & Vision Model API Pricing — Token & Per-Image Rates | PromptBill';
@@ -32,8 +33,8 @@ function fmtRate(val: number | null): string {
 }
 
 export default function Page() {
-  const visionModels = ALL_MODELS.filter((m) =>
-    /vision|image|flux|gpt-4o|gpt-5|gpt-6|claude|gemini/i.test(`${m.name} ${m.slug}`)
+  const visionModels = ALL_MODELS.filter(
+    (m) => !m.archived && modelSupportsModality(m, 'image')
   );
 
   const jsonLd = {
@@ -106,9 +107,9 @@ export default function Page() {
             Multimodal and vision-capable models with normalized token rates and per-image rate status.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
-            <span>{visionModels.length} Multimodal Models</span>
-            <span>Per-1M Token Rates</span>
-            <span>Per-Image Rate: N/A Where Untracked</span>
+            <span>{visionModels.length} Image-Capable Models</span>
+            <span>Prices use each model&apos;s catalog unit</span>
+            <span>Video models: <Link href="/pricing/video-models" className="underline">Video Pricing</Link></span>
           </div>
         </header>
 
@@ -118,8 +119,8 @@ export default function Page() {
               <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">
                 <th scope="col" className="py-3 px-4">Model</th>
                 <th scope="col" className="py-3 px-4">Provider</th>
-                <th scope="col" className="py-3 px-4 text-right">Input / 1M</th>
-                <th scope="col" className="py-3 px-4 text-right">Output / 1M</th>
+                <th scope="col" className="py-3 px-4 text-right">Input Price</th>
+                <th scope="col" className="py-3 px-4 text-right">Output Price</th>
                 <th scope="col" className="py-3 px-4 text-right">Context</th>
                 <th scope="col" className="py-3 px-4 text-right">Per-Image Rate</th>
               </tr>
@@ -137,15 +138,19 @@ export default function Page() {
                   </th>
                   <td className="py-3 px-4 font-sans text-xs text-slate-700">{m.provider}</td>
                   <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
-                    {fmtRate(m.inputPer1M)}
+                    <div>{fmtRate(m.inputPer1M)}</div>
+                    <div className="text-[10px] text-slate-500">{pricingUnitLabel(m.pricingUnit)}</div>
                   </td>
                   <td className="py-3 px-4 text-right text-slate-950 tabular-nums">
-                    {fmtRate(m.outputPer1M)}
+                    <div>{fmtRate(m.outputPer1M)}</div>
+                    <div className="text-[10px] text-slate-500">{pricingUnitLabel(m.pricingUnit)}</div>
                   </td>
                   <td className="py-3 px-4 text-right text-slate-800 tabular-nums">
                     {m.contextWindow ?? 'N/A'}
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-600 tabular-nums">N/A</td>
+                  <td className="py-3 px-4 text-right text-slate-600 tabular-nums">
+                    {m.pricingUnit === 'per_image' ? fmtRate(m.outputPer1M ?? m.inputPer1M) : 'N/A'}
+                  </td>
                 </tr>
               ))}
             </tbody>

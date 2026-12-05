@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllCatalogModels, getModelBySlug } from '@/lib/catalog';
+import { getAllCatalogModels, getModelBySlug, type CatalogModel } from '@/lib/catalog';
 import { ModelCalculatorPanel } from '@/components/models/ModelCalculatorPanel';
 import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
@@ -15,6 +15,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
+import { pricingUnitLabel } from '@/lib/modelTypes';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -241,16 +242,20 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const allModels = getAllCatalogModels();
   const isNonGen = Boolean(model.isNonGenerative);
 
-  const peers = allModels
-    .filter((m) => m.slug !== model.slug && m.score !== null)
-    .sort(
-      (a, b) =>
-        Math.abs((a.score ?? 0) - (model.score ?? 0)) -
-        Math.abs((b.score ?? 0) - (model.score ?? 0))
-    )
-    .slice(0, 8);
+  const peers =
+    model.score === null
+      ? []
+      : allModels
+          .filter((m) => m.slug !== model.slug && m.score !== null)
+          .sort(
+            (a, b) =>
+              Math.abs(a.score! - model.score!) - Math.abs(b.score! - model.score!)
+          )
+          .slice(0, 8);
 
-  const toChartPoint = (m: typeof model) => {
+  const toChartPoint = (
+    m: CatalogModel & { score: number; inputPer1M: number; outputPer1M: number }
+  ) => {
     const pNorm = normalizeProvider(m.provider);
     const firstValidTpsEp = m.hostingEndpoints?.find(
       (e) => typeof e.tokPerSec === 'number' && Number.isFinite(e.tokPerSec) && e.tokPerSec > 0
@@ -283,9 +288,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
       slug: m.slug,
       name: m.name,
       provider: pNorm.name,
-      score: Number(m.score ?? 0),
-      inputPer1M: Number(m.inputPer1M ?? 0),
-      outputPer1M: Number(m.outputPer1M ?? 0),
+      score: m.score,
+      inputPer1M: m.inputPer1M,
+      outputPer1M: m.outputPer1M,
       throughputTokSec: validTps,
       ttftMs: validLatency,
       isNonGenerative: mNonGen,
@@ -294,7 +299,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
     };
   };
 
-  const chartModels = [model, ...peers].map(toChartPoint);
+  const chartModels = [model, ...peers]
+    .filter(
+      (m): m is CatalogModel & { score: number; inputPer1M: number; outputPer1M: number } =>
+        m.score !== null && m.inputPer1M !== null && m.outputPer1M !== null
+    )
+    .map(toChartPoint);
 
   const primaryTps =
     !isNonGen &&
@@ -305,7 +315,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : null;
 
   const scorePerDollar =
-    model.score !== null && model.outputPer1M !== null && model.outputPer1M > 0
+    model.modality === 'text' &&
+    model.pricingUnit === 'per_1m_tokens' &&
+    model.score !== null &&
+    model.outputPer1M !== null &&
+    model.outputPer1M > 0
       ? (model.score / model.outputPer1M).toFixed(1)
       : 'N/A';
 
@@ -621,15 +635,25 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 )}
               </div>
 
+              {model.score === null ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                  <strong>Benchmarks Pending:</strong> no composite benchmark score is available for this model yet.
+                </div>
+              ) : null}
+
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Input / 1M</div>
+                  <div className="text-xs font-medium text-stone-500">
+                    Input ({pricingUnitLabel(model.pricingUnit)})
+                  </div>
                   <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
                     {fmtMoney(model.inputPer1M)}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Output / 1M</div>
+                  <div className="text-xs font-medium text-stone-500">
+                    Output ({pricingUnitLabel(model.pricingUnit)})
+                  </div>
                   <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
                     {fmtMoney(model.outputPer1M)}
                   </div>
@@ -637,7 +661,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
                   <div className="text-xs font-medium text-stone-500">Benchmark Score</div>
                   <div className="mt-1 font-mono text-2xl font-bold text-amber-700">
-                    {fmtNum(model.score)}
+                    {model.score === null ? 'Unbenchmarked' : fmtNum(model.score)}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">

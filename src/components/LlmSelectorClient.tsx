@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ALL_MODELS } from '../lib/catalog';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
+import { modelSupportsModality, normalizeModelPricingUnit } from '../lib/modelTypes';
 import {
   Award,
   TrendingUp,
@@ -65,6 +66,15 @@ function compareNullableNum(a: number | null, b: number | null, desc = true): nu
 export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) => {
   const router = useRouter();
   const hasUserInteracted = useRef<boolean>(false);
+  const tokenBilledTextModels = useMemo(
+    () =>
+      models.filter(
+        (model) =>
+          modelSupportsModality(model, 'text') &&
+          normalizeModelPricingUnit(model.pricingUnit) === 'per_1m_tokens'
+      ),
+    [models]
+  );
 
   const [goal, setGoal] = useState<TaskGoal>('all');
   const [maxOutputPrice, setMaxOutputPrice] = useState<number>(40);
@@ -142,7 +152,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
 
   const enrichedModels = useMemo(() => {
     const callsPerDay = monthlyCallsPreset > 0 ? monthlyCallsPreset / 30 : 0;
-    return models
+    return tokenBilledTextModels
       .filter((m) => {
         if (m.outputPer1M !== null && m.outputPer1M > maxOutputPrice) return false;
         if (m.score !== null && m.score < minScore) return false;
@@ -187,7 +197,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
           estMonthlyCost: calc.hasPricingData ? calc.monthlyTotalCost : null,
         };
       });
-  }, [models, goal, maxOutputPrice, minScore, openWeightOnly, monthlyCallsPreset]);
+  }, [tokenBilledTextModels, goal, maxOutputPrice, minScore, openWeightOnly, monthlyCallsPreset]);
 
   const sortedResults = useMemo(() => {
     const arr = [...enrichedModels];

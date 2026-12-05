@@ -6,6 +6,11 @@ import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catal
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
 import { SiteShell } from './SiteShell';
 import { Search, ArrowUpDown, Calculator, Share2, Check, Sparkles } from 'lucide-react';
+import {
+  modelSupportsModality,
+  pricingUnitLabel,
+  type ModelModality,
+} from '../lib/modelTypes';
 
 type SortKey = 'score' | 'value' | 'price' | 'elo' | 'tokPerSec';
 
@@ -25,6 +30,7 @@ function compareNullable(a: number | null, b: number | null, ascending: boolean)
 }
 
 function computeScorePerDollar(m: CatalogModel): number | null {
+  if (!modelSupportsModality(m, 'text') || m.pricingUnit !== 'per_1m_tokens') return null;
   if (typeof m.score !== 'number' || !Number.isFinite(m.score)) return null;
   if (typeof m.outputPer1M !== 'number' || !Number.isFinite(m.outputPer1M) || m.outputPer1M <= 0) {
     return null;
@@ -33,6 +39,7 @@ function computeScorePerDollar(m: CatalogModel): number | null {
 }
 
 function blendedPrice(m: CatalogModel): number | null {
+  if (m.pricingUnit !== 'per_1m_tokens') return null;
   if (
     typeof m.inputPer1M !== 'number' ||
     !Number.isFinite(m.inputPer1M) ||
@@ -46,12 +53,16 @@ function blendedPrice(m: CatalogModel): number | null {
 
 export function LeaderboardClient() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [modalityFilter, setModalityFilter] = useState<ModelModality | 'all'>('text');
   const [licenseFilter, setLicenseFilter] = useState<'All' | 'Open' | 'Closed' | 'Unavailable'>('All');
   const [evidenceFilter, setEvidenceFilter] = useState<'All' | 'Verified' | 'Estimated' | 'Unavailable'>('All');
   const [sortBy, setSortBy] = useState<SortKey>('score');
   const [sortAsc, setSortAsc] = useState(false);
 
-  const defaultModelId = ALL_MODELS[0]?.id ?? '';
+  const tokenModels = ALL_MODELS.filter(
+    (model) => modelSupportsModality(model, 'text') && model.pricingUnit === 'per_1m_tokens'
+  );
+  const defaultModelId = tokenModels[0]?.id ?? '';
   const [selectedModelId, setSelectedModelId] = useState<string>(defaultModelId);
   const [dailyRequests, setDailyRequests] = useState<number>(5000);
   const [inputTokensPerReq, setInputTokensPerReq] = useState<number>(1500);
@@ -67,7 +78,7 @@ export function LeaderboardClient() {
   const providers = useMemo(() => getAllProviderSlugs(), []);
 
   const selectedModel = useMemo(
-    () => ALL_MODELS.find((m) => m.id === selectedModelId) ?? ALL_MODELS[0],
+    () => tokenModels.find((m) => m.id === selectedModelId) ?? tokenModels[0],
     [selectedModelId]
   );
 
@@ -130,6 +141,7 @@ export function LeaderboardClient() {
     const q = searchQuery.trim().toLowerCase();
     return ALL_MODELS
       .filter((m) => {
+        if (modalityFilter !== 'all' && !modelSupportsModality(m, modalityFilter)) return false;
         if (q) {
           const hay = [m.name, m.provider, m.bestFor ?? '', m.family ?? ''].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
@@ -143,7 +155,10 @@ export function LeaderboardClient() {
       })
       .map((m) => ({
         model: m,
-        scorePerDollar: computeScorePerDollar(m),
+        scorePerDollar:
+          modelSupportsModality(m, 'text') && m.pricingUnit === 'per_1m_tokens'
+            ? computeScorePerDollar(m)
+            : null,
         avgPrice: blendedPrice(m),
       }))
       .sort((a, b) => {
@@ -157,11 +172,13 @@ export function LeaderboardClient() {
         if (sortBy === 'elo') return compareNullable(a.model.elo, b.model.elo, sortAsc);
         return compareNullable(a.model.tokPerSec, b.model.tokPerSec, sortAsc);
       });
-  }, [searchQuery, licenseFilter, evidenceFilter, sortBy, sortAsc]);
+  }, [searchQuery, modalityFilter, licenseFilter, evidenceFilter, sortBy, sortAsc]);
 
   const chartPoints = useMemo(() => {
+    if (modalityFilter === 'all') return [];
     const eligible = ALL_MODELS.filter(
       (m): m is CatalogModel & { score: number } =>
+        modelSupportsModality(m, modalityFilter) &&
         typeof m.score === 'number' &&
         Number.isFinite(m.score) &&
         (chartMode === 'price'
@@ -201,7 +218,7 @@ export function LeaderboardClient() {
       const cy = padTop + (1 - normY) * plotH;
       return { model: m, rawX, rawY, cx, cy };
     });
-  }, [chartMode]);
+  }, [chartMode, modalityFilter]);
 
   const activePoint = useMemo(() => {
     if (hoveredModelId) {
@@ -278,7 +295,7 @@ export function LeaderboardClient() {
                 onChange={(e) => setSelectedModelId(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                {ALL_MODELS.map((m) => (
+                {tokenModels.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)})
                   </option>
@@ -578,6 +595,42 @@ export function LeaderboardClient() {
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
+          <div
+            role="tablist"
+            aria-label="Filter models by modality"
+            className="flex gap-2 overflow-x-auto"
+          >
+            {([
+              ['text', 'Text LLMs'],
+              ['image', 'Image'],
+              ['video', 'Video'],
+              ['audio', 'Audio'],
+              ['embedding', 'Embeddings'],
+              ['all', 'All Models'],
+            ] as const).map(([modality, label]) => {
+              const count =
+                modality === 'all'
+                  ? ALL_MODELS.length
+                  : ALL_MODELS.filter((model) => modelSupportsModality(model, modality)).length;
+              const active = modalityFilter === modality;
+              return (
+                <button
+                  key={modality}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setModalityFilter(modality)}
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${
+                    active
+                      ? 'bg-emerald-800 text-white'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="relative w-full lg:w-72">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -669,16 +722,24 @@ export function LeaderboardClient() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono text-lg font-bold text-slate-900">
-                      {fmtNum(m.score, 1)}
-                    </div>
+                    {m.score === null ? (
+                      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-900">
+                        Unbenchmarked
+                      </span>
+                    ) : (
+                      <div className="font-mono text-lg font-bold text-slate-900">
+                        {fmtNum(m.score, 1)}
+                      </div>
+                    )}
                     <div className="text-[10px] uppercase tracking-wider text-slate-500">Score</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 rounded-lg bg-white border border-slate-200 p-2.5 text-center font-mono text-xs">
                   <div>
-                    <div className="text-[10px] font-sans text-slate-500">In / Out ($/1M)</div>
+                    <div className="text-[10px] font-sans text-slate-500">
+                      In / Out ({pricingUnitLabel(m.pricingUnit)})
+                    </div>
                     <div className="font-bold text-slate-900 mt-0.5">
                       {fmtPrice(m.inputPer1M)}/{fmtPrice(m.outputPer1M)}
                     </div>
@@ -743,7 +804,8 @@ export function LeaderboardClient() {
                       onClick={() => toggleSort('price')}
                       className="inline-flex items-center gap-1 hover:text-slate-950"
                     >
-                      API Price (In / Out) <ArrowUpDown className="w-3.5 h-3.5" />
+                      API Price (In / Out {pricingUnitLabel(rows[0]?.model.pricingUnit ?? 'per_1m_tokens')}){' '}
+                      <ArrowUpDown className="w-3.5 h-3.5" />
                     </button>
                   </th>
                   <th scope="col" className="py-3 px-3">
@@ -810,7 +872,13 @@ export function LeaderboardClient() {
                       </div>
                     </th>
                     <td className="py-3.5 px-3 font-mono font-bold text-slate-900">
-                      {fmtNum(m.score, 1)}
+                      {m.score === null ? (
+                        <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-900">
+                          Unbenchmarked
+                        </span>
+                      ) : (
+                        fmtNum(m.score, 1)
+                      )}
                     </td>
                     <td className="py-3.5 px-3 font-mono font-semibold text-emerald-700">
                       {fmtNum(scorePerDollar, 1)}

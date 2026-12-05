@@ -20,6 +20,7 @@ export interface PendingQueueItem {
   summary: string;
   currentValues?: Record<string, unknown>;
   proposedValues?: Record<string, unknown>;
+  adminEdits?: Partial<EditableOverrides>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   draftModel?: Record<string, any>;
 }
@@ -56,6 +57,8 @@ interface LiveEditState {
   contextWindow: string;
   license: string;
   bestFor: string;
+  modalities: string[];
+  pricingUnit: PricingUnit;
   lifecycleStatus: string;
   successorSlug: string;
   archived: boolean;
@@ -87,6 +90,8 @@ interface NewManualModelState {
   tokPerSec: string;
   rpmLimit: string;
   bestFor: string;
+  modalities: string[];
+  pricingUnit: PricingUnit;
   notes: string;
   verified: boolean;
   hostingEndpoints: EditableEndpointFormRow[];
@@ -99,6 +104,78 @@ interface BulkImportPatch {
   matchedName: string | null;
   fields: Record<string, string | number>;
   endpoints: HostingEndpoint[];
+}
+
+type Modality = 'text' | 'image' | 'video' | 'audio' | 'embedding';
+type PricingUnit =
+  | 'per_1m_tokens'
+  | 'per_image'
+  | 'per_second'
+  | 'per_minute'
+  | 'per_1m_chars';
+
+const MODALITY_OPTIONS: { value: Modality; label: string }[] = [
+  { value: 'text', label: 'Text' },
+  { value: 'image', label: 'Image' },
+  { value: 'video', label: 'Video' },
+  { value: 'audio', label: 'Audio' },
+  { value: 'embedding', label: 'Embedding' },
+];
+
+const PRICING_UNIT_OPTIONS: { value: PricingUnit; label: string }[] = [
+  { value: 'per_1m_tokens', label: 'Per 1M tokens' },
+  { value: 'per_image', label: 'Per image' },
+  { value: 'per_second', label: 'Per second' },
+  { value: 'per_minute', label: 'Per minute' },
+  { value: 'per_1m_chars', label: 'Per 1M characters' },
+];
+
+function normalizeModalities(value: unknown, primary?: unknown): Modality[] {
+  const rawValues = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+    ? value.split(/[,\s]+/)
+    : [];
+  const valid = rawValues
+    .map((item) => String(item).toLowerCase())
+    .filter((item): item is Modality =>
+      MODALITY_OPTIONS.some((option) => option.value === item)
+    );
+  const primaryValue = String(primary || '').toLowerCase();
+  const fallback = MODALITY_OPTIONS.some((option) => option.value === primaryValue)
+    ? [primaryValue as Modality]
+    : ['text' as Modality];
+  return Array.from(new Set(valid.length > 0 ? valid : fallback));
+}
+
+function normalizePricingUnit(value: unknown): PricingUnit {
+  const normalized = String(value || '').toLowerCase().replace(/[\s-]+/g, '_');
+  if (normalized === 'per_image') return 'per_image';
+  if (normalized === 'per_second') return 'per_second';
+  if (normalized === 'per_minute') return 'per_minute';
+  if (normalized === 'per_1m_chars' || normalized === 'per_1m_characters') return 'per_1m_chars';
+  return 'per_1m_tokens';
+}
+
+function pricingAmountLabel(unit: PricingUnit, direction: 'Input' | 'Output'): string {
+  const unitLabel: Record<PricingUnit, string> = {
+    per_1m_tokens: '1M tokens',
+    per_image: 'image',
+    per_second: 'second',
+    per_minute: 'minute',
+    per_1m_chars: '1M chars',
+  };
+  return `${direction} / ${unitLabel[unit]}`;
+}
+
+function normalizeModelForExport(model: Record<string, any>) {
+  const modalities = normalizeModalities(model.modalities, model.modality);
+  return {
+    ...model,
+    modality: modalities[0],
+    modalities,
+    pricingUnit: normalizePricingUnit(model.pricingUnit),
+  };
 }
 
 function slugify(raw: string): string {
@@ -223,6 +300,11 @@ const COLUMN_ALIASES: Record<string, string> = {
   batch: 'batchDiscount',
   lifecyclestatus: 'lifecycleStatus',
   lifecycle: 'lifecycleStatus',
+  modalities: 'modalities',
+  modality: 'modalities',
+  pricingunit: 'pricingUnit',
+  verified: 'verified',
+  evidence: 'verified',
   successorslug: 'successorSlug',
   successor: 'successorSlug',
   ag: 'ag',
@@ -624,6 +706,11 @@ export function AdminRegistryClient({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
   const [showArchived, setShowArchived] = useState<boolean>(false);
+  const [selectedCatalogSlugs, setSelectedCatalogSlugs] = useState<string[]>([]);
+  const [bulkCatalogVerification, setBulkCatalogVerification] = useState<
+    '' | 'Verified' | 'Estimated' | 'Unavailable'
+  >('');
+  const [bulkCatalogLifecycle, setBulkCatalogLifecycle] = useState<string>('');
 
   const [overrides, setOverrides] = useState<Record<string, EditableOverrides>>({});
   const [dismissedCount, setDismissedCount] = useState<number>(0);
@@ -655,6 +742,8 @@ export function AdminRegistryClient({
     contextWindow: '',
     license: '',
     bestFor: '',
+    modalities: ['text'],
+    pricingUnit: 'per_1m_tokens',
     lifecycleStatus: 'Active',
     successorSlug: '',
     archived: false,
@@ -686,6 +775,8 @@ export function AdminRegistryClient({
     tokPerSec: '',
     rpmLimit: '',
     bestFor: '',
+    modalities: ['text'],
+    pricingUnit: 'per_1m_tokens',
     notes: '',
     verified: true,
     hostingEndpoints: [],
@@ -699,12 +790,19 @@ export function AdminRegistryClient({
       const raw = window.localStorage.getItem(ADMIN_DRAFT_STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw);
-        if (saved.hasUnpublishedChanges === true) {
+        if (saved.hasUnpublishedChanges === true || typeof saved.editingLiveSlug === 'string') {
           if (Array.isArray(saved.models) && saved.models.length > 0) setModels(saved.models);
           if (Array.isArray(saved.pendingItems)) setPendingItems(saved.pendingItems);
           if (saved.overrides && typeof saved.overrides === 'object') setOverrides(saved.overrides);
           if (typeof saved.dismissedCount === 'number') setDismissedCount(saved.dismissedCount);
           if (Array.isArray(saved.newsItems)) setNewsItems(saved.newsItems);
+          if (Array.isArray(saved.selectedCatalogSlugs)) {
+            setSelectedCatalogSlugs(saved.selectedCatalogSlugs);
+          }
+          if (typeof saved.editingLiveSlug === 'string') setEditingLiveSlug(saved.editingLiveSlug);
+          if (saved.liveEditForm && typeof saved.liveEditForm === 'object') {
+            setLiveEditForm((current) => ({ ...current, ...saved.liveEditForm }));
+          }
           setHasUnpublishedChanges(true);
         } else {
           window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
@@ -720,7 +818,12 @@ export function AdminRegistryClient({
   React.useEffect(() => {
     if (!unlocked || !draftRestored) return;
     try {
-      if (!hasUnpublishedChanges && newsItems.length === 0 && dismissedCount === 0) {
+      if (
+        !hasUnpublishedChanges &&
+        newsItems.length === 0 &&
+        dismissedCount === 0 &&
+        !editingLiveSlug
+      ) {
         window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         return;
       }
@@ -732,6 +835,9 @@ export function AdminRegistryClient({
           overrides,
           dismissedCount,
           newsItems,
+          selectedCatalogSlugs,
+          editingLiveSlug,
+          liveEditForm,
           hasUnpublishedChanges,
         })
       );
@@ -747,6 +853,9 @@ export function AdminRegistryClient({
     overrides,
     dismissedCount,
     newsItems,
+    selectedCatalogSlugs,
+    editingLiveSlug,
+    liveEditForm,
   ]);
 
   const allProviders = useMemo(() => {
@@ -992,7 +1101,30 @@ export function AdminRegistryClient({
         if (!entry) return m;
         const { fields: patch, endpoints: incomingEndpoints } = entry;
 
-        const next = { ...m, ...patch };
+        const next = { ...m };
+        const { modalities: modalityPatch, pricingUnit: unitPatch, verified: verifiedPatch, ...modelPatch } =
+          patch;
+        Object.assign(next, modelPatch);
+        if (modalityPatch !== undefined) {
+          const modalities = normalizeModalities(modalityPatch);
+          next.modalities = modalities;
+          next.modality = modalities[0];
+        }
+        if (unitPatch !== undefined) {
+          const pricingUnit = normalizePricingUnit(unitPatch);
+          next.pricingUnit = pricingUnit;
+          next.pricingProvenance = {
+            ...(m.pricingProvenance || {}),
+            pricingUnit,
+          };
+          if (Array.isArray(m.hostingEndpoints)) {
+            next.hostingEndpoints = m.hostingEndpoints.map((endpoint: HostingEndpoint) => ({
+              ...endpoint,
+              pricingUnit,
+            }));
+          }
+        }
+        if (patch.lifecycleStatus !== undefined) next.lifecycleStatus = String(patch.lifecycleStatus);
         if (patch.score !== undefined) {
           next.score = Number(patch.score);
           next.qualityScore = Number(patch.score);
@@ -1037,8 +1169,8 @@ export function AdminRegistryClient({
         const endpoints =
           incomingEndpoints.length > 0
             ? incomingEndpoints
-            : Array.isArray(m.hostingEndpoints)
-            ? [...m.hostingEndpoints]
+            : Array.isArray(next.hostingEndpoints)
+            ? [...next.hostingEndpoints]
             : [];
 
         if (
@@ -1078,6 +1210,7 @@ export function AdminRegistryClient({
 
         next.hostingEndpoints = endpoints;
         if (
+          next.pricingUnit === 'per_1m_tokens' &&
           typeof next.inputPer1M === 'number' &&
           typeof next.outputPer1M === 'number' &&
           (patch.inputPer1M !== undefined || patch.outputPer1M !== undefined)
@@ -1091,7 +1224,15 @@ export function AdminRegistryClient({
             host: `${m.provider || 'Official'} API`,
           });
         }
-        if (bulkMarkVerified) next.evidence = 'Verified';
+        const importedVerification = String(verifiedPatch || '').toLowerCase();
+        next.evidence =
+          importedVerification === 'true' || importedVerification === 'verified'
+            ? 'Verified'
+            : importedVerification === 'unavailable'
+            ? 'Unavailable'
+            : importedVerification === 'false' || importedVerification === 'estimated'
+            ? 'Estimated'
+            : status;
         return next;
       })
     );
@@ -1128,7 +1269,14 @@ export function AdminRegistryClient({
   }
 
   function getItemEdits(item: PendingQueueItem): EditableOverrides {
-    if (overrides[item.queueId]) return overrides[item.queueId];
+    return {
+      ...getItemEditsDefaults(item),
+      ...(item.adminEdits || {}),
+      ...(overrides[item.queueId] || {}),
+    };
+  }
+
+  function getItemEditsDefaults(item: PendingQueueItem): EditableOverrides {
     const draft = item.draftModel || {};
     const proposed = item.proposedValues || {};
     return {
@@ -1183,10 +1331,17 @@ export function AdminRegistryClient({
 
   function updateItemEdit(queueId: string, patch: Partial<EditableOverrides>, item: PendingQueueItem) {
     const current = getItemEdits(item);
+    const nextEdits = { ...current, ...patch };
     setOverrides((prev) => ({
       ...prev,
-      [queueId]: { ...current, ...patch },
+      [queueId]: nextEdits,
     }));
+    setPendingItems((prev) =>
+      prev.map((pending) =>
+        pending.queueId === queueId ? { ...pending, adminEdits: nextEdits } : pending
+      )
+    );
+    setHasUnpublishedChanges(true);
   }
 
   function parseOptionalNum(raw: string): number | null {
@@ -1359,6 +1514,8 @@ export function AdminRegistryClient({
         const rOut = parseOptionalNum(edits.routerOutput);
         const batchDisc = parseOptionalDiscount(edits.batchDiscount);
         const ctxVal = edits.contextWindow.trim() || item.draftModel.contextWindow || null;
+        const modalities = normalizeModalities(item.draftModel.modalities, item.draftModel.modality);
+        const pricingUnit = normalizePricingUnit(item.draftModel.pricingUnit);
 
         const endpoints: HostingEndpoint[] = [];
         if (offIn !== null && offOut !== null) {
@@ -1373,7 +1530,7 @@ export function AdminRegistryClient({
             latencyMs: null,
             notes: 'Approved via PromptBill Admin',
             currency: 'USD',
-            pricingUnit: 'per 1M tokens',
+            pricingUnit,
             sourceUrl: item.sourceUrl || null,
             lastVerified: nowIso,
             evidenceStatus: provStatus,
@@ -1391,7 +1548,7 @@ export function AdminRegistryClient({
             latencyMs: null,
             notes: 'Synced from OpenRouter & approved via Admin',
             currency: 'USD',
-            pricingUnit: 'per 1M tokens',
+            pricingUnit,
             sourceUrl: item.sourceUrl || 'https://openrouter.ai/api/v1/models',
             lastVerified: nowIso,
             evidenceStatus: 'Verified',
@@ -1410,6 +1567,9 @@ export function AdminRegistryClient({
           evidence: provStatus,
           lifecycleStatus: 'Active',
           archived: false,
+          modality: modalities[0],
+          modalities,
+          pricingUnit,
           score: scoreVal,
           qualityScore: scoreVal,
           tokPerSec: speedVal,
@@ -1425,7 +1585,7 @@ export function AdminRegistryClient({
             sourceUrl: item.sourceUrl || 'https://openrouter.ai/api/v1/models',
             lastVerified: nowIso,
             currency: 'USD',
-            pricingUnit: 'per 1M tokens',
+            pricingUnit,
             notes: 'Approved via PromptBill Admin',
           },
           benchmarkProvenance: {
@@ -1443,7 +1603,9 @@ export function AdminRegistryClient({
             notes: speedVal !== null ? 'Approved via PromptBill Admin' : 'No speed measurement recorded.',
           },
           priceHistory:
-            (offIn ?? rIn) !== null && (offOut ?? rOut) !== null
+            pricingUnit === 'per_1m_tokens' &&
+            (offIn ?? rIn) !== null &&
+            (offOut ?? rOut) !== null
               ? appendPriceHistorySnapshot(item.draftModel.priceHistory, {
                   date: nowIso.slice(0, 10),
                   timestamp: nowIso,
@@ -1622,6 +1784,8 @@ export function AdminRegistryClient({
       contextWindow: m.contextWindow ? String(m.contextWindow) : '',
       license: m.licenseLabel ? String(m.licenseLabel) : m.license ? String(m.license) : '',
       bestFor: m.bestFor ? String(m.bestFor) : '',
+      modalities: normalizeModalities(m.modalities, m.modality),
+      pricingUnit: normalizePricingUnit(m.pricingUnit),
       lifecycleStatus: m.lifecycleStatus ? String(m.lifecycleStatus) : 'Active',
       successorSlug: m.successorSlug ? String(m.successorSlug) : '',
       archived: Boolean(m.archived),
@@ -1688,7 +1852,7 @@ export function AdminRegistryClient({
         const normalizedEndpoints: HostingEndpoint[] = [];
         for (const row of liveEditForm.hostingEndpoints) {
           const ep = normalizeEndpointForSave(row, nowIso, status);
-          if (ep) normalizedEndpoints.push(ep);
+          if (ep) normalizedEndpoints.push({ ...ep, pricingUnit: liveEditForm.pricingUnit });
         }
 
         const offIdx = normalizedEndpoints.findIndex((ep) => ep.providerType === 'Official API');
@@ -1697,6 +1861,7 @@ export function AdminRegistryClient({
             ...normalizedEndpoints[offIdx],
             ...(inVal !== null ? { inputPer1M: inVal } : {}),
             ...(outVal !== null ? { outputPer1M: outVal } : {}),
+            pricingUnit: liveEditForm.pricingUnit,
             ...(cachedInVal !== null ? { cachedInputPer1M: cachedInVal } : {}),
             ...(cacheWrVal !== null ? { cacheWritePer1M: cacheWrVal } : {}),
             ...(batchVal !== null ? { batchDiscount: batchVal } : {}),
@@ -1715,7 +1880,7 @@ export function AdminRegistryClient({
             latencyMs: null,
             notes: 'Updated via PromptBill Admin',
             currency: 'USD',
-            pricingUnit: 'per 1M tokens',
+            pricingUnit: liveEditForm.pricingUnit,
             sourceUrl: m.pricingProvenance?.sourceUrl || null,
             lastVerified: nowIso,
             evidenceStatus: status,
@@ -1725,6 +1890,9 @@ export function AdminRegistryClient({
         return {
           ...m,
           evidence: status,
+          modality: normalizeModalities(liveEditForm.modalities)[0],
+          modalities: normalizeModalities(liveEditForm.modalities),
+          pricingUnit: liveEditForm.pricingUnit,
           score: scoreVal,
           qualityScore: scoreVal,
           tokPerSec: speedVal,
@@ -1754,6 +1922,7 @@ export function AdminRegistryClient({
             ...(m.pricingProvenance || {}),
             status: inVal !== null && outVal !== null ? status : 'Unavailable',
             lastVerified: nowIso,
+            pricingUnit: liveEditForm.pricingUnit,
           },
           benchmarkProvenance: {
             ...(m.benchmarkProvenance || {}),
@@ -1766,7 +1935,7 @@ export function AdminRegistryClient({
             lastVerified: speedVal !== null ? nowIso : null,
           },
           priceHistory:
-            inVal !== null && outVal !== null
+            liveEditForm.pricingUnit === 'per_1m_tokens' && inVal !== null && outVal !== null
               ? appendPriceHistorySnapshot(m.priceHistory, {
                   date: nowIso.slice(0, 10),
                   timestamp: nowIso,
@@ -1810,7 +1979,7 @@ export function AdminRegistryClient({
     const customEndpoints: HostingEndpoint[] = [];
     for (const row of manualForm.hostingEndpoints) {
       const ep = normalizeEndpointForSave(row, nowIso, status);
-      if (ep) customEndpoints.push(ep);
+      if (ep) customEndpoints.push({ ...ep, pricingUnit: manualForm.pricingUnit });
     }
 
     const hasOfficialEp = customEndpoints.some((ep) => ep.providerType === 'Official API');
@@ -1829,7 +1998,7 @@ export function AdminRegistryClient({
             latencyMs: null,
             notes: 'Added via PromptBill Admin',
             currency: 'USD',
-            pricingUnit: 'per 1M tokens',
+            pricingUnit: manualForm.pricingUnit,
             sourceUrl: null,
             lastVerified: nowIso,
             evidenceStatus: status,
@@ -1851,6 +2020,9 @@ export function AdminRegistryClient({
       evidence: status,
       lifecycleStatus: 'Active',
       archived: false,
+      modality: normalizeModalities(manualForm.modalities)[0],
+      modalities: normalizeModalities(manualForm.modalities),
+      pricingUnit: manualForm.pricingUnit,
       score: scoreVal,
       qualityScore: scoreVal,
       interval: null,
@@ -1886,7 +2058,7 @@ export function AdminRegistryClient({
         sourceUrl: null,
         lastVerified: nowIso,
         currency: 'USD',
-        pricingUnit: 'per 1M tokens',
+        pricingUnit: manualForm.pricingUnit,
         notes: 'Added via PromptBill Admin',
       },
       benchmarkProvenance: {
@@ -1904,7 +2076,7 @@ export function AdminRegistryClient({
         notes: speedVal !== null ? 'Added via PromptBill Admin' : 'No speed measurement recorded.',
       },
       priceHistory:
-        inVal !== null && outVal !== null
+        manualForm.pricingUnit === 'per_1m_tokens' && inVal !== null && outVal !== null
           ? appendPriceHistorySnapshot([], {
               date: nowIso.slice(0, 10),
               timestamp: nowIso,
@@ -1945,6 +2117,8 @@ export function AdminRegistryClient({
       tokPerSec: '',
       rpmLimit: '',
       bestFor: '',
+      modalities: ['text'],
+      pricingUnit: 'per_1m_tokens',
       notes: '',
       verified: true,
       hostingEndpoints: [],
@@ -1956,16 +2130,8 @@ export function AdminRegistryClient({
     setPublishing(true);
     setPublishBanner(null);
 
-    const modelsJsonContent = JSON.stringify(models, null, 2) + '\n';
-    const pendingJsonContent =
-      JSON.stringify(
-        {
-          updatedAt: new Date().toISOString(),
-          items: pendingItems,
-        },
-        null,
-        2
-      ) + '\n';
+    const modelsJsonContent = getModelsJsonContent();
+    const pendingJsonContent = getPendingJsonContent();
     const newsJsonContent = JSON.stringify(newsItems, null, 2) + '\n';
 
     try {
@@ -1983,6 +2149,7 @@ export function AdminRegistryClient({
       if (res.ok && data.ok) {
         setHasUnpublishedChanges(false);
         setDismissedCount(0);
+        setOverrides({});
         try {
           window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         } catch {
@@ -2013,6 +2180,29 @@ export function AdminRegistryClient({
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  function getModelsJsonContent(): string {
+    return JSON.stringify(models.map((model) => normalizeModelForExport(model)), null, 2) + '\n';
+  }
+
+  function getPendingJsonContent(): string {
+    const items = pendingItems.map((item) => ({
+      ...item,
+      ...(item.draftModel
+        ? { draftModel: normalizeModelForExport(item.draftModel) }
+        : {}),
+    }));
+    return (
+      JSON.stringify(
+        {
+          updatedAt: new Date().toISOString(),
+          items,
+        },
+        null,
+        2
+      ) + '\n'
+    );
   }
 
   const filteredPending = useMemo(() => {
@@ -2049,6 +2239,46 @@ export function AdminRegistryClient({
       return true;
     });
   }, [models, showArchived, providerFilter, searchQuery]);
+
+  function applyBulkCatalogEdit() {
+    if (selectedCatalogSlugs.length === 0 || (!bulkCatalogVerification && !bulkCatalogLifecycle)) return;
+    const selected = new Set(selectedCatalogSlugs);
+    setModels((prev) =>
+      prev.map((model) => {
+        if (!selected.has(String(model.slug))) return model;
+        const next = { ...model };
+        if (bulkCatalogVerification) {
+          next.evidence = bulkCatalogVerification;
+          next.pricingProvenance = {
+            ...(model.pricingProvenance || {}),
+            status: bulkCatalogVerification,
+          };
+          next.benchmarkProvenance = {
+            ...(model.benchmarkProvenance || {}),
+            status: bulkCatalogVerification,
+          };
+          next.speedProvenance = {
+            ...(model.speedProvenance || {}),
+            status: bulkCatalogVerification,
+          };
+          if (Array.isArray(model.hostingEndpoints)) {
+            next.hostingEndpoints = model.hostingEndpoints.map((endpoint: HostingEndpoint) => ({
+              ...endpoint,
+              evidenceStatus: bulkCatalogVerification,
+            }));
+          }
+        }
+        if (bulkCatalogLifecycle) next.lifecycleStatus = bulkCatalogLifecycle;
+        return next;
+      })
+    );
+    setHasUnpublishedChanges(true);
+    setStatusLog((prev) => [
+      `Bulk-edited ${selectedCatalogSlugs.length} catalog model(s)`,
+      ...prev,
+    ]);
+    setSelectedCatalogSlugs([]);
+  }
 
   const counts = useMemo(
     () => ({
@@ -2230,90 +2460,17 @@ export function AdminRegistryClient({
           </button>
           <button
             type="button"
-            onClick={() => downloadJsonFile('models.json', JSON.stringify(models, null, 2) + '\n')}
+            onClick={() => downloadJsonFile('models.json', getModelsJsonContent())}
             className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
           >
-            Download models.json
+            Download JSON Data
           </button>
           <button
             type="button"
-            onClick={() => {
-              const nowIso = new Date().toISOString();
-              const normalizedPendingArray = pendingItems.map((item, index) => {
-                const draft = item.draftModel || {};
-                const cur = item.currentValues || {};
-                const prop = item.proposedValues || {};
-                const resolvedSlug = String(
-                  draft.slug || item.modelSlug || slugify(item.modelName || item.modelId)
-                );
-                const resolvedId = String(draft.id || item.modelId || resolvedSlug);
-                const inputRate =
-                  draft.inputPer1M ??
-                  prop.routerInputPer1M ??
-                  prop.inputPer1M ??
-                  cur.routerInputPer1M ??
-                  cur.inputPer1M ??
-                  null;
-                const outputRate =
-                  draft.outputPer1M ??
-                  prop.routerOutputPer1M ??
-                  prop.outputPer1M ??
-                  cur.routerOutputPer1M ??
-                  cur.outputPer1M ??
-                  null;
-                const scoreVal = draft.score ?? prop.score ?? cur.score ?? null;
-                const speedVal = draft.tokPerSec ?? prop.tokPerSec ?? cur.tokPerSec ?? null;
-
-                return {
-                  ...draft,
-                  id: resolvedId,
-                  slug: resolvedSlug,
-                  rank: typeof draft.rank === 'number' ? draft.rank : index + 1,
-                  name: String(draft.name || item.modelName || resolvedSlug),
-                  provider: String(draft.provider || item.provider || 'Unknown'),
-                  providerSlug: String(
-                    draft.providerSlug || slugify(String(draft.provider || item.provider || 'unknown'))
-                  ),
-                  license: draft.license ?? null,
-                  evidence: draft.evidence || 'Estimated',
-                  lifecycleStatus:
-                    item.type === 'new_model'
-                      ? 'Pending Approval'
-                      : draft.lifecycleStatus || 'Active',
-                  archived: Boolean(draft.archived),
-                  score: scoreVal,
-                  qualityScore: scoreVal,
-                  tokPerSec: speedVal,
-                  speedTokensPerSec: speedVal,
-                  inputPer1M: inputRate,
-                  outputPer1M: outputRate,
-                  cachedInputPer1M: draft.cachedInputPer1M ?? null,
-                  cacheWritePer1M: draft.cacheWritePer1M ?? null,
-                  batchDiscount: draft.batchDiscount ?? null,
-                  contextWindow: draft.contextWindow ?? null,
-                  hostingEndpoints: Array.isArray(draft.hostingEndpoints)
-                    ? draft.hostingEndpoints
-                    : [],
-                  pendingMeta: {
-                    queueId: item.queueId,
-                    type: item.type,
-                    detectedAt: item.detectedAt || nowIso,
-                    summary: item.summary,
-                    sourceUrl: item.sourceUrl || null,
-                    currentValues: cur,
-                    proposedValues: prop,
-                  },
-                };
-              });
-
-              downloadJsonFile(
-                'pending.json',
-                JSON.stringify(normalizedPendingArray, null, 2) + '\n'
-              );
-            }}
+            onClick={() => downloadJsonFile('pending-registry.json', getPendingJsonContent())}
             className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
           >
-            Download pending.json
+            Download Pending JSON Data
           </button>
           <button
             type="button"
@@ -2633,9 +2790,58 @@ export function AdminRegistryClient({
             </label>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700 block">Pricing Unit</span>
+              <select
+                value={manualForm.pricingUnit}
+                onChange={(e) =>
+                  setManualForm({
+                    ...manualForm,
+                    pricingUnit: normalizePricingUnit(e.target.value),
+                  })
+                }
+                className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5"
+              >
+                {PRICING_UNIT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <fieldset className="sm:col-span-2">
+              <legend className="font-semibold text-slate-700 mb-1">Modalities</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {MODALITY_OPTIONS.map((option) => (
+                  <label key={option.value} className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={manualForm.modalities.includes(option.value)}
+                      onChange={(e) =>
+                        setManualForm((prev) => {
+                          const modalities = e.target.checked
+                            ? [...prev.modalities, option.value]
+                            : prev.modalities.filter((value) => value !== option.value);
+                          return {
+                            ...prev,
+                            modalities: modalities.length > 0 ? modalities : [option.value],
+                          };
+                        })
+                      }
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700 block">Official In / 1M ($)</span>
+              <span className="font-semibold text-slate-700 block">
+                {pricingAmountLabel(manualForm.pricingUnit, 'Input')} ($)
+              </span>
               <input
                 type="number"
                 step="any"
@@ -2646,7 +2852,9 @@ export function AdminRegistryClient({
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700 block">Official Out / 1M ($)</span>
+              <span className="font-semibold text-slate-700 block">
+                {pricingAmountLabel(manualForm.pricingUnit, 'Output')} ($)
+              </span>
               <input
                 type="number"
                 step="any"
@@ -2816,10 +3024,81 @@ export function AdminRegistryClient({
         </form>
       ) : activeTab === 'catalog' ? (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs">
+            <label className="inline-flex items-center gap-2 font-semibold text-slate-800">
+              <input
+                type="checkbox"
+                checked={
+                  filteredCatalog.length > 0 &&
+                  filteredCatalog.every((model) => selectedCatalogSlugs.includes(String(model.slug)))
+                }
+                onChange={(e) =>
+                  setSelectedCatalogSlugs((prev) => {
+                    const visible = new Set(filteredCatalog.map((model) => String(model.slug)));
+                    return e.target.checked
+                      ? Array.from(new Set([...prev, ...visible]))
+                      : prev.filter((slug) => !visible.has(slug));
+                  })
+                }
+              />
+              Select visible ({filteredCatalog.length})
+            </label>
+            <span className="font-semibold text-slate-600">
+              {selectedCatalogSlugs.length} selected
+            </span>
+            <select
+              aria-label="Bulk verification status"
+              value={bulkCatalogVerification}
+              onChange={(e) =>
+                setBulkCatalogVerification(
+                  e.target.value as '' | 'Verified' | 'Estimated' | 'Unavailable'
+                )
+              }
+              className="min-h-[34px] rounded border border-slate-300 bg-white px-2.5"
+            >
+              <option value="">Keep verification</option>
+              <option value="Verified">Mark Verified</option>
+              <option value="Estimated">Mark Estimated</option>
+              <option value="Unavailable">Mark Unavailable</option>
+            </select>
+            <select
+              aria-label="Bulk lifecycle status"
+              value={bulkCatalogLifecycle}
+              onChange={(e) => setBulkCatalogLifecycle(e.target.value)}
+              className="min-h-[34px] rounded border border-slate-300 bg-white px-2.5"
+            >
+              <option value="">Keep lifecycle</option>
+              <option value="Active">Active</option>
+              <option value="Preview">Preview</option>
+              <option value="Deprecated">Deprecated</option>
+              <option value="Legacy">Legacy</option>
+            </select>
+            <button
+              type="button"
+              disabled={
+                selectedCatalogSlugs.length === 0 ||
+                (!bulkCatalogVerification && !bulkCatalogLifecycle)
+              }
+              onClick={applyBulkCatalogEdit}
+              className="min-h-[34px] rounded bg-emerald-800 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            >
+              Apply to Selected
+            </button>
+            {selectedCatalogSlugs.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setSelectedCatalogSlugs([])}
+                className="min-h-[34px] rounded border border-slate-300 px-3 py-1.5 font-semibold text-slate-700"
+              >
+                Clear Selection
+              </button>
+            ) : null}
+          </div>
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-100 font-semibold text-slate-800">
+                  <th className="py-2.5 px-3" aria-label="Select models" />
                   <th className="py-2.5 px-3">Model</th>
                   <th className="py-2.5 px-3">Lifecycle</th>
                   <th className="py-2.5 px-3">Score</th>
@@ -2837,8 +3116,32 @@ export function AdminRegistryClient({
                   return (
                     <React.Fragment key={m.slug}>
                       <tr className={m.archived ? 'bg-slate-50 text-slate-500' : 'bg-white'}>
+                        <td className="py-2.5 px-3">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${m.name}`}
+                            checked={selectedCatalogSlugs.includes(String(m.slug))}
+                            onChange={(e) =>
+                              setSelectedCatalogSlugs((prev) =>
+                                e.target.checked
+                                  ? Array.from(new Set([...prev, String(m.slug)]))
+                                  : prev.filter((slug) => slug !== String(m.slug))
+                              )
+                            }
+                          />
+                        </td>
                         <td className="py-2.5 px-3 font-semibold text-slate-900">
                           {m.name} <span className="font-normal text-slate-500">({m.provider})</span>
+                          <span className="block pt-1 text-[10px] font-normal text-slate-500">
+                            {normalizeModalities(m.modalities, m.modality)
+                              .map((modality) =>
+                                MODALITY_OPTIONS.find((option) => option.value === modality)?.label
+                              )
+                              .join(', ')}{' '}
+                            · {PRICING_UNIT_OPTIONS.find(
+                              (option) => option.value === normalizePricingUnit(m.pricingUnit)
+                            )?.label}
+                          </span>
                           {epCount > 0 ? (
                             <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
                               {epCount} ep
@@ -2911,16 +3214,64 @@ export function AdminRegistryClient({
 
                       {isEditing ? (
                         <tr className="bg-slate-50/90">
-                          <td colSpan={8} className="p-4">
+                          <td colSpan={9} className="p-4">
                             <div className="space-y-3 text-xs">
                               <div className="font-bold text-slate-900">
                                 Editing {m.name} ({m.slug})
                               </div>
 
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label className="space-y-1">
+                                  <span className="text-slate-600 font-medium block">Pricing Unit</span>
+                                  <select
+                                    value={liveEditForm.pricingUnit}
+                                    onChange={(e) =>
+                                      setLiveEditForm({
+                                        ...liveEditForm,
+                                        pricingUnit: normalizePricingUnit(e.target.value),
+                                      })
+                                    }
+                                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
+                                  >
+                                    {PRICING_UNIT_OPTIONS.map((option) => (
+                                      <option key={option.value} value={option.value}>
+                                        {option.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <fieldset className="sm:col-span-2">
+                                  <legend className="text-slate-600 font-medium mb-1">Modalities</legend>
+                                  <div className="flex flex-wrap gap-x-4 gap-y-2">
+                                    {MODALITY_OPTIONS.map((option) => (
+                                      <label key={option.value} className="inline-flex items-center gap-1.5">
+                                        <input
+                                          type="checkbox"
+                                          checked={liveEditForm.modalities.includes(option.value)}
+                                          onChange={(e) =>
+                                            setLiveEditForm((prev) => {
+                                              const modalities = e.target.checked
+                                                ? [...prev.modalities, option.value]
+                                                : prev.modalities.filter((value) => value !== option.value);
+                                              return {
+                                                ...prev,
+                                                modalities:
+                                                  modalities.length > 0 ? modalities : [option.value],
+                                              };
+                                            })
+                                          }
+                                        />
+                                        {option.label}
+                                      </label>
+                                    ))}
+                                  </div>
+                                </fieldset>
+                              </div>
+
                               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                                 <label className="space-y-1">
                                   <span className="text-slate-600 font-medium block">
-                                    Official In / 1M
+                                    {pricingAmountLabel(liveEditForm.pricingUnit, 'Input')}
                                   </span>
                                   <input
                                     type="number"
@@ -2934,7 +3285,7 @@ export function AdminRegistryClient({
                                 </label>
                                 <label className="space-y-1">
                                   <span className="text-slate-600 font-medium block">
-                                    Official Out / 1M
+                                    {pricingAmountLabel(liveEditForm.pricingUnit, 'Output')}
                                   </span>
                                   <input
                                     type="number"

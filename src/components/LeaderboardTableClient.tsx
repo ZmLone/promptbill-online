@@ -17,15 +17,93 @@ import {
 import { ALL_MODELS, type ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
+import {
+  modelSupportsModality,
+  pricingUnitLabel,
+  type ModelModalities,
+  type ModelModality,
+  type ModelPricingUnit,
+} from '../lib/modelTypes';
 
 type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo';
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 type LicenseStatus = 'Closed' | 'Open Weight';
 type TaskFilter = 'ALL' | 'Coding' | 'Reasoning' | 'Long Context' | 'Budget' | 'Real-Time';
+type LeaderboardThemeKey = ModelModality | 'all';
 
 const DESKTOP_PAGE_SIZES = [15, 25, 50, 100] as const;
 const MOBILE_PAGE_SIZE = 7;
+
+const LEADERBOARD_THEMES: Record<
+  LeaderboardThemeKey,
+  {
+    page: string;
+    header: string;
+    accent: string;
+    activeTab: string;
+    orb: string;
+    eyebrow: string;
+  }
+> = {
+  text: {
+    page: 'bg-gradient-to-b from-emerald-50/35 via-transparent to-transparent',
+    header: 'border-emerald-200 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950',
+    accent: 'text-emerald-200',
+    activeTab: 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-100',
+    orb: 'bg-emerald-400/20',
+    eyebrow: 'text-emerald-200',
+  },
+  image: {
+    page: 'bg-gradient-to-b from-fuchsia-50/45 via-transparent to-transparent',
+    header: 'border-fuchsia-200 bg-gradient-to-br from-violet-950 via-fuchsia-950 to-indigo-950',
+    accent: 'text-fuchsia-200',
+    activeTab: 'bg-fuchsia-300 text-violet-950 ring-1 ring-fuchsia-100',
+    orb: 'bg-fuchsia-400/25',
+    eyebrow: 'text-fuchsia-200',
+  },
+  video: {
+    page: 'bg-gradient-to-b from-indigo-50/45 via-transparent to-transparent',
+    header: 'border-indigo-300 bg-gradient-to-br from-slate-950 via-black to-indigo-950',
+    accent: 'text-indigo-200',
+    activeTab: 'bg-indigo-300 text-slate-950 ring-1 ring-indigo-100',
+    orb: 'bg-indigo-400/25',
+    eyebrow: 'text-indigo-200',
+  },
+  audio: {
+    page: 'bg-gradient-to-b from-cyan-50/45 via-transparent to-transparent',
+    header: 'border-cyan-200 bg-gradient-to-br from-cyan-950 via-teal-950 to-slate-950',
+    accent: 'text-cyan-200',
+    activeTab: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-100',
+    orb: 'bg-cyan-400/25',
+    eyebrow: 'text-cyan-200',
+  },
+  embedding: {
+    page: 'bg-gradient-to-b from-amber-50/45 via-transparent to-transparent',
+    header: 'border-amber-200 bg-gradient-to-br from-amber-950 via-slate-900 to-emerald-950',
+    accent: 'text-amber-200',
+    activeTab: 'bg-amber-300 text-slate-950 ring-1 ring-amber-100',
+    orb: 'bg-amber-400/25',
+    eyebrow: 'text-amber-200',
+  },
+  all: {
+    page: 'bg-gradient-to-b from-slate-50/50 via-transparent to-transparent',
+    header: 'border-slate-300 bg-gradient-to-br from-slate-950 via-slate-800 to-indigo-950',
+    accent: 'text-slate-200',
+    activeTab: 'bg-white text-slate-950 ring-1 ring-slate-200',
+    orb: 'bg-slate-300/20',
+    eyebrow: 'text-slate-300',
+  },
+};
+
+const MODALITY_LABELS: Record<LeaderboardThemeKey, string> = {
+  text: 'Text',
+  image: 'Image',
+  video: 'Video',
+  audio: 'Audio',
+  embedding: 'Embeddings',
+  all: 'All Models',
+};
 
 function sanitizeBlurb(raw: string | null | undefined): string {
   if (!raw) return '';
@@ -83,8 +161,11 @@ function normalizeEvidence(m: {
 
 function computeScorePerDollar(
   score: number | null | undefined,
-  outputPer1M: number | null | undefined
+  outputPer1M: number | null | undefined,
+  modality: ModelModality,
+  pricingUnit: ModelPricingUnit
 ): number | null {
+  if (modality !== 'text' || pricingUnit !== 'per_1m_tokens') return null;
   if (typeof score !== 'number' || typeof outputPer1M !== 'number' || outputPer1M <= 0) return null;
   return Number((score / outputPer1M).toFixed(1));
 }
@@ -152,6 +233,9 @@ interface EnrichedModel {
   provider: string;
   family?: string | null;
   score?: number | null;
+  modality: ModelModality;
+  modalities: ModelModalities;
+  pricingUnit: ModelPricingUnit;
   inputPer1M?: number | null;
   outputPer1M?: number | null;
   tokPerSec?: number | null;
@@ -359,6 +443,7 @@ export function LeaderboardTableClient({
 }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [modalityFilter, setModalityFilter] = useState<ModelModality | 'all'>('text');
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
   const [evidenceFilter, setEvidenceFilter] = useState<'ALL' | EvidenceStatus>('ALL');
   const [licenseFilter, setLicenseFilter] = useState<'ALL' | LicenseStatus>('ALL');
@@ -428,11 +513,19 @@ export function LeaderboardTableClient({
         const evidenceNorm = normalizeEvidence(m);
         const licenseNorm = normalizeLicense(m.license);
         const lifecycleNorm = normalizeLifecycle(m);
-        const scorePerDollar = computeScorePerDollar(m.score, effOutput);
+        const scorePerDollar = computeScorePerDollar(
+          m.score,
+          effOutput,
+          m.modality,
+          m.pricingUnit
+        );
         const cleanSummary = sanitizeBlurb(m.bestFor || m.notes);
         const contextTokens = parseContextTokens(m.contextWindow);
         return {
           ...m,
+          modality: m.modality,
+          modalities: m.modalities,
+          pricingUnit: m.pricingUnit,
           inputPer1M: effInput,
           outputPer1M: effOutput,
           tokPerSec: effSpeed,
@@ -500,6 +593,20 @@ export function LeaderboardTableClient({
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [enrichedModels]);
 
+  const modalityCounts = useMemo(() => {
+    const counts: Record<ModelModality, number> = {
+      text: 0,
+      image: 0,
+      video: 0,
+      audio: 0,
+      embedding: 0,
+    };
+    for (const model of enrichedModels) {
+      for (const modality of model.modalities) counts[modality] += 1;
+    }
+    return counts;
+  }, [enrichedModels]);
+
   const hasAnyElo = useMemo(
     () => enrichedModels.some((m) => typeof m.elo === 'number' && Number.isFinite(m.elo)),
     [enrichedModels]
@@ -530,6 +637,7 @@ export function LeaderboardTableClient({
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
+    modalityFilter !== 'text' ||
     providerFilter !== 'ALL' ||
     evidenceFilter !== 'ALL' ||
     licenseFilter !== 'ALL' ||
@@ -538,6 +646,7 @@ export function LeaderboardTableClient({
 
   function resetAllFilters() {
     setSearchQuery('');
+    setModalityFilter('text');
     setProviderFilter('ALL');
     setEvidenceFilter('ALL');
     setLicenseFilter('ALL');
@@ -561,6 +670,7 @@ export function LeaderboardTableClient({
 
     const scored = enrichedModels
       .filter((m) => {
+        if (modalityFilter !== 'all' && !modelSupportsModality(m, modalityFilter)) return false;
         if (providerFilter !== 'ALL' && m.provider !== providerFilter) return false;
         if (evidenceFilter !== 'ALL' && m.evidenceNorm !== evidenceFilter) return false;
         if (licenseFilter !== 'ALL' && m.licenseNorm !== licenseFilter) return false;
@@ -638,6 +748,7 @@ export function LeaderboardTableClient({
   }, [
     enrichedModels,
     searchQuery,
+    modalityFilter,
     providerFilter,
     evidenceFilter,
     licenseFilter,
@@ -659,16 +770,28 @@ export function LeaderboardTableClient({
     }));
   }, [filteredAndSorted, safePage, effectivePageSize]);
 
+  const modalityModels = useMemo(
+    () =>
+      modalityFilter === 'all'
+        ? enrichedModels
+        : enrichedModels.filter((model) => modelSupportsModality(model, modalityFilter)),
+    [enrichedModels, modalityFilter]
+  );
+
   const highlights = useMemo(() => {
-    const byScore = [...enrichedModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))[0];
-    const byValue = [...enrichedModels].sort(
+    const byScore = [...modalityModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))[0];
+    const byValue = [...modalityModels].sort(
       (a, b) => (b.scorePerDollar ?? -1) - (a.scorePerDollar ?? -1)
     )[0];
-    const bySpeed = [...enrichedModels].sort(
+    const bySpeed = [...modalityModels].sort(
       (a, b) => (b.tokPerSec ?? -1) - (a.tokPerSec ?? -1)
     )[0];
     return { byScore, byValue, bySpeed };
-  }, [enrichedModels]);
+  }, [modalityModels]);
+
+  const theme = LEADERBOARD_THEMES[modalityFilter];
+  const showTextMetrics = modalityFilter === 'text' || modalityFilter === 'all';
+  const benchmarkedModelCount = modalityModels.filter((model) => model.score !== null).length;
 
   function handleSortToggle(nextKey: SortKey) {
     setCurrentPage(1);
@@ -682,7 +805,7 @@ export function LeaderboardTableClient({
 
   return (
     <section
-      className="space-y-6 pb-28 md:pb-16"
+      className={`relative isolate space-y-6 pb-28 md:pb-16 ${theme.page}`}
       aria-label="LLM Benchmark, Pricing and Throughput Leaderboard"
     >
       {/* Fixed Top Column Bar on Scroll */}
@@ -705,13 +828,17 @@ export function LeaderboardTableClient({
                 </button>
               </div>
               <div className="col-span-1">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('value')}
-                  className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
-                >
-                  Score/$
-                </button>
+                {showTextMetrics ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSortToggle('value')}
+                    className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
+                  >
+                    Score/$
+                  </button>
+                ) : (
+                  'Native unit'
+                )}
               </div>
               <div className="col-span-1 text-right">
                 <button
@@ -719,7 +846,7 @@ export function LeaderboardTableClient({
                   onClick={() => handleSortToggle('inputPrice')}
                   className="hover:text-slate-950 cursor-pointer"
                 >
-                  Input / 1M
+                  Input Price
                 </button>
               </div>
               <div className="col-span-1 text-right">
@@ -728,17 +855,21 @@ export function LeaderboardTableClient({
                   onClick={() => handleSortToggle('outputPrice')}
                   className="hover:text-slate-950 cursor-pointer"
                 >
-                  Output / 1M
+                  Output Price
                 </button>
               </div>
               <div className="col-span-1 text-right">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('speed')}
-                  className="hover:text-slate-950 cursor-pointer"
-                >
-                  Speed
-                </button>
+                {showTextMetrics ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSortToggle('speed')}
+                    className="hover:text-slate-950 cursor-pointer"
+                  >
+                    Speed
+                  </button>
+                ) : (
+                  'Modality'
+                )}
               </div>
               <div className="col-span-1 text-right">Action</div>
             </div>
@@ -749,27 +880,79 @@ export function LeaderboardTableClient({
       {/* 1. Hero Header matching screenshot */}
       <header
         data-geo-summary="true"
-        className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pt-1"
+        className={`relative isolate flex flex-col lg:flex-row lg:items-start justify-between gap-4 overflow-hidden rounded-3xl border px-5 py-5 sm:px-7 sm:py-7 transition-colors duration-500 ${theme.header}`}
       >
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">
-            PROMPTBILL.ONLINE/LEADERBOARD · EVIDENCE-AWARE RANKINGS, PRICING &amp; SPEED
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className={`absolute -right-14 -top-20 h-64 w-64 rounded-full blur-3xl transition-colors duration-700 ${theme.orb} animate-pulse`}
+          />
+          {modalityFilter === 'image' || modalityFilter === 'embedding' ? (
+            <div
+              className="absolute inset-y-0 right-0 w-1/2 opacity-15"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.55) 1px, transparent 1px)',
+                backgroundSize: '24px 24px',
+              }}
+            />
+          ) : null}
+          {modalityFilter === 'video' ? (
+            <div className="absolute right-8 top-6 flex h-24 gap-2 opacity-30">
+              {Array.from({ length: 5 }, (_, index) => (
+                <span
+                  key={index}
+                  className="h-full w-4 rounded-md border border-indigo-100 bg-indigo-300/10"
+                />
+              ))}
+            </div>
+          ) : null}
+          {modalityFilter === 'audio' ? (
+            <div className="absolute right-8 top-1/2 flex -translate-y-1/2 items-center gap-1 opacity-45">
+              {[18, 30, 42, 24, 54, 34, 20, 46, 28, 38, 16].map((height, index) => (
+                <span
+                  key={index}
+                  className="w-1.5 rounded-full bg-cyan-200 animate-pulse"
+                  style={{ height, animationDelay: `${index * 90}ms` }}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <div className="relative z-10 space-y-1.5">
+          <p className={`text-[11px] font-bold uppercase tracking-[0.06em] ${theme.eyebrow}`}>
+            PROMPTBILL.ONLINE/LEADERBOARD · {MODALITY_LABELS[modalityFilter]} CATALOG
           </p>
-          <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
-            LLM Leaderboard Rankings,
+          <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-white leading-[1.15]">
+            {modalityFilter === 'text'
+              ? 'Text Model Leaderboard'
+              : modalityFilter === 'all'
+              ? 'AI Model Leaderboard'
+              : `${MODALITY_LABELS[modalityFilter]} Model Leaderboard`}
             <br />
-            API Pricing &amp; Speed
+            {modalityFilter === 'video'
+              ? 'Video Capabilities & Native Rates'
+              : modalityFilter === 'image'
+              ? 'Vision Capabilities & Native Rates'
+              : modalityFilter === 'audio'
+              ? 'Audio Capabilities & Native Rates'
+              : modalityFilter === 'embedding'
+              ? 'Embedding Models & Native Rates'
+              : 'Benchmarks, Pricing & Speed'}
           </h1>
+          <p className={`max-w-2xl text-xs sm:text-sm ${theme.accent}`}>
+            Filtered by supported modalities. Prices include each model&apos;s native billing unit;
+            missing benchmark scores remain unbenchmarked.
+          </p>
         </div>
 
-        <div className="flex flex-col lg:items-end gap-3 shrink-0">
+        <div className="relative z-10 flex flex-col lg:items-end gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-white uppercase shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-white uppercase shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
               DATA LAST VERIFIED: {formattedVerifiedDate}
             </span>
-            <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
-              {verifiedCount} of {enrichedModels.length} Active Models Verified
+            <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs">
+              {verifiedCount} of {modalityModels.length} Active Models Verified
             </span>
           </div>
 
@@ -801,6 +984,7 @@ export function LeaderboardTableClient({
       </header>
 
       {/* 2. Three KPI Highlight Cards with Sparklines */}
+      {showTextMetrics ? (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {highlights.byScore ? (
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5">
@@ -919,6 +1103,27 @@ export function LeaderboardTableClient({
           </div>
         ) : null}
       </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { label: 'Models in this modality', value: modalityModels.length },
+            { label: 'With benchmark scores', value: benchmarkedModelCount },
+            { label: 'Unbenchmarked', value: modalityModels.length - benchmarkedModelCount },
+          ].map((metric) => (
+            <div
+              key={metric.label}
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs"
+            >
+              <div className="text-2xl font-extrabold tabular-nums text-slate-950">
+                {metric.value}
+              </div>
+              <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {metric.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Compare Queue Banner when models are selected */}
       {selectedSlugs.length > 0 ? (
@@ -978,6 +1183,42 @@ export function LeaderboardTableClient({
         className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-visible"
       >
         {/* Filter Bar */}
+        <div
+          role="tablist"
+          aria-label="Filter models by modality"
+          className="flex gap-2 overflow-x-auto border-b border-slate-200/80 px-4 py-3"
+        >
+          {([
+            ['text', 'Text LLMs'],
+            ['image', 'Image'],
+            ['video', 'Video'],
+            ['audio', 'Audio'],
+            ['embedding', 'Embeddings'],
+            ['all', 'All Models'],
+          ] as const).map(([modality, label]) => {
+            const count = modality === 'all' ? enrichedModels.length : modalityCounts[modality];
+            const active = modalityFilter === modality;
+            return (
+              <button
+                key={modality}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setModalityFilter(modality);
+                  setCurrentPage(1);
+                }}
+                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? theme.activeTab
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {label} ({count})
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 px-4 py-3.5">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             {/* Intelligent Search Box */}
@@ -1220,16 +1461,18 @@ export function LeaderboardTableClient({
                         <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
                       </button>
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleSortToggle('value')}
-                        className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
-                      >
-                        <span>Score/$ Efficiency</span>
-                      </button>
-                    </th>
-                    {visibleCols.context ? (
+                    {showTextMetrics ? (
+                      <th className="py-3.5 px-4 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleSortToggle('value')}
+                          className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
+                        >
+                          <span>Score/$ Efficiency</span>
+                        </button>
+                      </th>
+                    ) : null}
+                    {visibleCols.context && showTextMetrics ? (
                       <th className="py-3.5 px-4 whitespace-nowrap">Context</th>
                     ) : null}
                     <th className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -1238,7 +1481,7 @@ export function LeaderboardTableClient({
                         onClick={() => handleSortToggle('inputPrice')}
                         className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
                       >
-                        <span>Input Price / 1M</span>
+                        <span>Input Price</span>
                       </button>
                     </th>
                     <th className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -1247,7 +1490,7 @@ export function LeaderboardTableClient({
                         onClick={() => handleSortToggle('outputPrice')}
                         className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
                       >
-                        <span>Output Price / 1M</span>
+                        <span>Output Price</span>
                       </button>
                     </th>
                     {visibleCols.elo && hasAnyElo ? (
@@ -1261,15 +1504,17 @@ export function LeaderboardTableClient({
                         </button>
                       </th>
                     ) : null}
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleSortToggle('speed')}
-                        className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
-                      >
-                        <span>Speed (tok/s)</span>
-                      </button>
-                    </th>
+                    {showTextMetrics ? (
+                      <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleSortToggle('speed')}
+                          className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                        >
+                          <span>Speed (tok/s)</span>
+                        </button>
+                      </th>
+                    ) : null}
                     <th className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
@@ -1385,32 +1630,42 @@ export function LeaderboardTableClient({
                               </span>
                             </div>
                           ) : (
-                            <span className="font-mono text-xs text-slate-400">—</span>
-                          )}
-                        </td>
-
-                        <td className="py-4 px-4 whitespace-nowrap">
-                          {m.scorePerDollar !== null ? (
-                            <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/70">
-                              {m.scorePerDollar.toFixed(1)} pts/$
+                            <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-900 ring-1 ring-amber-200">
+                              Unbenchmarked
                             </span>
-                          ) : (
-                            <span className="font-mono text-xs text-slate-400">—</span>
                           )}
                         </td>
 
-                        {visibleCols.context ? (
+                        {showTextMetrics ? (
+                          <td className="py-4 px-4 whitespace-nowrap">
+                            {m.scorePerDollar !== null ? (
+                              <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/70">
+                                {m.scorePerDollar.toFixed(1)} pts/$
+                              </span>
+                            ) : (
+                              <span className="font-mono text-xs text-slate-400">—</span>
+                            )}
+                          </td>
+                        ) : null}
+
+                        {visibleCols.context && showTextMetrics ? (
                           <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
                             {m.contextWindow || '—'}
                           </td>
                         ) : null}
 
                         <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
-                          {formatPrice(m.inputPer1M)}
+                          <div>{formatPrice(m.inputPer1M)}</div>
+                          <div className="font-sans text-[9px] font-normal text-slate-500">
+                            {pricingUnitLabel(m.pricingUnit)}
+                          </div>
                         </td>
 
                         <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
                           <div>{formatPrice(m.outputPer1M)}</div>
+                          <div className="font-sans text-[9px] font-normal text-slate-500">
+                            {pricingUnitLabel(m.pricingUnit)}
+                          </div>
                           {m.isCheapestThirdParty && m.savingsPercent > 0 ? (
                             <div className="font-sans text-[10px] font-semibold text-emerald-700">
                               -{m.savingsPercent}% via {m.activeHost}
@@ -1424,9 +1679,11 @@ export function LeaderboardTableClient({
                           </td>
                         ) : null}
 
-                        <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
-                          {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : '—'}
-                        </td>
+                        {showTextMetrics ? (
+                          <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                            {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : '—'}
+                          </td>
+                        ) : null}
 
                         <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                           <button
@@ -1484,7 +1741,13 @@ export function LeaderboardTableClient({
 
                       <div className="text-right shrink-0">
                         <div className="font-mono text-base font-extrabold text-slate-950">
-                          {typeof m.score === 'number' ? m.score.toFixed(1) : '—'}
+                          {typeof m.score === 'number' ? (
+                            m.score.toFixed(1)
+                          ) : (
+                            <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-900">
+                              Unbenchmarked
+                            </span>
+                          )}
                         </div>
                         <div className="text-[10px] font-semibold text-slate-400 uppercase">
                           Score
@@ -1500,7 +1763,9 @@ export function LeaderboardTableClient({
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-500">In / Out 1M</div>
+                        <div className="text-[10px] text-slate-500">
+                          In / Out ({pricingUnitLabel(m.pricingUnit)})
+                        </div>
                         <div className="font-mono font-bold text-slate-900 mt-0.5">
                           {formatPrice(m.inputPer1M)} / {formatPrice(m.outputPer1M)}
                         </div>

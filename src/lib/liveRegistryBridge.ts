@@ -1,4 +1,5 @@
 import modelsJson from '../data/models.json';
+import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
 
 export type ProvenanceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 
@@ -45,6 +46,9 @@ export interface LiveModelRecord {
   slug?: string;
   rank?: number | null;
   name: string;
+  modality?: ModelModality;
+  modalities?: ModelModalities;
+  pricingUnit?: ModelPricingUnit;
   provider?: string;
   providerSlug?: string;
   family?: string | null;
@@ -64,6 +68,7 @@ export interface LiveModelRecord {
   contextWindow?: string | null;
   maxOutputTokens?: string | null;
   tokPerSec?: number | null;
+  tokensPerSecond?: number | null;
   speedTokensPerSec?: number | null;
   isNonGenerative?: boolean | null;
   ag?: number | null;
@@ -74,6 +79,7 @@ export interface LiveModelRecord {
   ml?: number | null;
   if?: number | null;
   ma?: number | null;
+  subBenchmarks?: Record<string, number | null> | null;
   rpmLimit?: string | null;
   tpmLimit?: string | null;
   tpdLimit?: string | null;
@@ -92,6 +98,8 @@ export interface PriceableModelShape {
   id?: string;
   slug?: string;
   name?: string;
+  modality?: ModelModality;
+  pricingUnit?: ModelPricingUnit;
   inputPer1M: number | null;
   outputPer1M: number | null;
   cachedInputPer1M?: number | null;
@@ -256,8 +264,14 @@ export function applyLiveRegistryPricing<T extends PriceableModelShape>(model: T
     batchDiscount: resolvedBatch,
     ...(live.rank !== undefined ? { rank: validNumberOrUndefined(live.rank) ?? null } : {}),
     score: resolvedScore,
+    ...(live.modality ? { modality: live.modality } : {}),
+    ...(live.modalities ? { modalities: live.modalities } : {}),
+    ...(live.pricingUnit ? { pricingUnit: live.pricingUnit } : {}),
     ...(live.elo !== undefined ? { elo: validNumberOrUndefined(live.elo) ?? null } : {}),
     tokPerSec: resolvedSpeed,
+    ...(live.tokensPerSecond !== undefined
+      ? { tokensPerSecond: positiveSpeedOrUndefined(live.tokensPerSecond) ?? null }
+      : {}),
     ...(live.contextWindow !== undefined ? { contextWindow: live.contextWindow } : {}),
     ...(live.evidence ? { evidence: live.evidence } : {}),
     ...(Array.isArray(live.priceHistory)

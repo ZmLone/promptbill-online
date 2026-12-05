@@ -1,3 +1,5 @@
+import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
+
 export interface HostingEndpoint {
   host: string;
   providerType?: 'Official API' | 'Router' | 'Inference Cloud' | string;
@@ -20,6 +22,9 @@ export interface LLMModel {
   slug?: string;
   name: string;
   provider: string;
+  modality?: ModelModality;
+  modalities?: ModelModalities;
+  pricingUnit?: ModelPricingUnit;
   family?: string | null;
   inputPer1M: number | null;
   cachedInputPer1M: number | null;
@@ -34,6 +39,8 @@ export interface LLMModel {
   score?: number | null;
   speedTokensPerSec?: number | null;
   tokPerSec?: number | null;
+  tokensPerSecond?: number | null;
+  subBenchmarks?: Record<string, number | null> | null;
   tier?: string | null;
   notes?: string | null;
   hostingEndpoints?: HostingEndpoint[];

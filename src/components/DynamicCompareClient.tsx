@@ -23,6 +23,7 @@ import {
 import type { ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
+import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 
 function fmtPrice(v: unknown): string {
@@ -504,13 +505,17 @@ export function DynamicCompareClient({
         const providerInfo = normalizeProvider(m.provider);
         const inputRate = eff.inputPer1M ?? m.inputPer1M;
         const outputRate = eff.outputPer1M ?? m.outputPer1M;
+        const pricingUnit = m.pricingUnit ?? 'per_1m_tokens';
         return {
           ...m,
+          modality: normalizeModelModality(m.modality),
+          pricingUnit,
           providerName: providerInfo.name,
           providerSlug: providerInfo.slug,
           inputPer1M: inputRate,
           outputPer1M: outputRate,
-          blendedPer1M: computeBlended3to1(inputRate, outputRate),
+          blendedPer1M:
+            pricingUnit === 'per_1m_tokens' ? computeBlended3to1(inputRate, outputRate) : null,
           tokPerSec: cleanSpeed,
           isNonGenerative: isNonGen,
           _activeLatencyMs: eff.latencyMs ?? m.latencyMs ?? null,
@@ -529,12 +534,19 @@ export function DynamicCompareClient({
     [models, modelBSlug, comparedModels]
   );
 
+  const comparedModalities = useMemo(
+    () => new Set(comparedModels.map((m) => normalizeModelModality(m.modality))),
+    [comparedModels]
+  );
+  const benchmarkComparisonAvailable = comparedModalities.size <= 1;
+
   const topScoreVal = useMemo(() => {
+    if (!benchmarkComparisonAvailable || comparedModels.length < 2) return null;
     const scores = comparedModels
       .map((m) => (typeof m.score === 'number' && Number.isFinite(m.score) ? m.score : null))
       .filter((n): n is number => n !== null);
     return scores.length > 0 ? Math.max(...scores) : null;
-  }, [comparedModels]);
+  }, [comparedModels, benchmarkComparisonAvailable]);
 
   function handleCompareUrlSync(nextA: string, nextB: string, nextExtra: string[]) {
     const list = Array.from(new Set([nextA, nextB, ...nextExtra].filter(Boolean)));
@@ -573,6 +585,9 @@ export function DynamicCompareClient({
     const pairs: Array<{ a: (typeof top)[number]; b: (typeof top)[number] }> = [];
     for (let i = 0; i < top.length && pairs.length < 6; i++) {
       for (let j = i + 1; j < top.length && pairs.length < 6; j++) {
+        if (normalizeModelModality(top[i].modality) !== normalizeModelModality(top[j].modality)) {
+          continue;
+        }
         pairs.push({ a: top[i], b: top[j] });
       }
     }
@@ -595,7 +610,11 @@ export function DynamicCompareClient({
 
     return filteredModels.slice(0, 12).map((primary) => {
       const opponents = sortedCatalog
-        .filter((other) => String(other.slug) !== String(primary.slug))
+          .filter(
+            (other) =>
+              String(other.slug) !== String(primary.slug) &&
+              normalizeModelModality(other.modality) === normalizeModelModality(primary.modality)
+          )
         .slice(0, 4);
       return {
         primary,
@@ -611,20 +630,31 @@ export function DynamicCompareClient({
 
   const geoVerdict = useMemo(() => {
     if (!modelA || !modelB || String(modelA.slug) === String(modelB.slug)) return null;
-    const scoreA = typeof modelA.score === 'number' ? modelA.score : null;
-    const scoreB = typeof modelB.score === 'number' ? modelB.score : null;
+    const pairHasSameModality =
+      normalizeModelModality(modelA.modality) === normalizeModelModality(modelB.modality);
+    const scoreA =
+      pairHasSameModality && typeof modelA.score === 'number' ? modelA.score : null;
+    const scoreB =
+      pairHasSameModality && typeof modelB.score === 'number' ? modelB.score : null;
     const scoreLeader =
       scoreA !== null && scoreB !== null
         ? scoreA >= scoreB
           ? modelA
           : modelB
-        : modelA;
-    const scoreRunnerUp = scoreLeader.slug === modelA.slug ? modelB : modelA;
+        : null;
+    const scoreRunnerUp = scoreLeader
+      ? scoreLeader.slug === modelA.slug
+        ? modelB
+        : modelA
+      : null;
 
     const blendA = modelA.blendedPer1M;
     const blendB = modelB.blendedPer1M;
     const cheaperModel =
-      blendA !== null && blendB !== null
+      modelA.pricingUnit === 'per_1m_tokens' &&
+      modelB.pricingUnit === 'per_1m_tokens' &&
+      blendA !== null &&
+      blendB !== null
         ? blendA <= blendB
           ? modelA
           : modelB
@@ -634,6 +664,7 @@ export function DynamicCompareClient({
       scoreLeader,
       scoreRunnerUp,
       cheaperModel,
+      pairHasSameModality,
       modeLabel: endpointMode === 'official' ? 'First-Party Official API' : 'Cheapest Endpoint',
     };
   }, [modelA, modelB, endpointMode]);
@@ -769,6 +800,18 @@ export function DynamicCompareClient({
         ) : null}
       </div>
 
+      {!benchmarkComparisonAvailable ? (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950"
+        >
+          <strong>Different modalities:</strong> The selected models span{' '}
+          {Array.from(comparedModalities).join(', ')} modalities. Their benchmark scores are shown
+          individually, but score rankings and benchmark-based winner claims are disabled because
+          these benchmarks are not directly comparable.
+        </div>
+      ) : null}
+
       {/* Two Summary Cards with Circular Score Gauges */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {cardModels.map((m) => {
@@ -793,8 +836,12 @@ export function DynamicCompareClient({
                   API Cost Summary
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-0.5 font-mono text-sm sm:text-[15px] font-bold text-slate-950">
-                  <span>{fmtPrice(m.inputPer1M)} / 1M tokens input</span>
-                  <span>{fmtPrice(m.outputPer1M)} / 1M tokens output</span>
+                  <span>
+                    {fmtPrice(m.inputPer1M)} input · {pricingUnitLabel(m.pricingUnit)}
+                  </span>
+                  <span>
+                    {fmtPrice(m.outputPer1M)} output · {pricingUnitLabel(m.pricingUnit)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -876,7 +923,7 @@ export function DynamicCompareClient({
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
                   <ArrowDownToLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>Input Cost / 1M</span>
+                  <span>Input Cost</span>
                 </span>
               </td>
               {comparedModels.map((m) => (
@@ -884,7 +931,7 @@ export function DynamicCompareClient({
                   key={m.slug}
                   className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
                 >
-                  {fmtPrice(m.inputPer1M)}
+                  {fmtPrice(m.inputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
                 </td>
               ))}
             </tr>
@@ -893,7 +940,7 @@ export function DynamicCompareClient({
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
                   <ArrowUpFromLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>Output Cost / 1M</span>
+                  <span>Output Cost</span>
                 </span>
               </td>
               {comparedModels.map((m) => (
@@ -901,7 +948,7 @@ export function DynamicCompareClient({
                   key={m.slug}
                   className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
                 >
-                  {fmtPrice(m.outputPer1M)}
+                  {fmtPrice(m.outputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
                 </td>
               ))}
             </tr>
@@ -991,10 +1038,18 @@ export function DynamicCompareClient({
               </span>
             </div>
             <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">
-              <strong>{geoVerdict.scoreLeader.name}</strong> leads on benchmark accuracy (
-              {fmtScore(geoVerdict.scoreLeader.score)} vs {fmtScore(geoVerdict.scoreRunnerUp.score)})
+              {!geoVerdict.pairHasSameModality ? (
+                <>Benchmark results are not directly comparable across {modelA.modality} and {modelB.modality} modalities.</>
+              ) : geoVerdict.scoreLeader && geoVerdict.scoreRunnerUp ? (
+                <>
+                  <strong>{geoVerdict.scoreLeader.name}</strong> leads on benchmark accuracy (
+                  {fmtScore(geoVerdict.scoreLeader.score)} vs {fmtScore(geoVerdict.scoreRunnerUp.score)})
+                </>
+              ) : (
+                <>Benchmark comparison pending because scores are not available for both models.</>
+              )}
               {geoVerdict.cheaperModel
-                ? `, while ${geoVerdict.cheaperModel.name} offers ${
+                ? ` ${geoVerdict.cheaperModel.name} offers ${
                     geoVerdict.cheaperModel.blendedPer1M ===
                     (geoVerdict.cheaperModel.slug === modelA.slug
                       ? modelB.blendedPer1M
@@ -1004,7 +1059,7 @@ export function DynamicCompareClient({
                   } 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(
                     modelB.blendedPer1M
                   )}/1M).`
-                : '.'}
+                : ''}
             </p>
             <p className="text-xs text-slate-600">
               Open the full head-to-head report for category winners, workload spend simulators,
@@ -1058,8 +1113,10 @@ export function DynamicCompareClient({
                     {a.name} vs. {b.name}
                   </Link>
                   <div className="text-[11px] font-mono text-slate-600">
-                    Score {fmtScore(a.score)} vs {fmtScore(b.score)} · {fmtPrice(a.inputPer1M)}/
-                    {fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
+                    Score {a.score === null ? 'Unbenchmarked' : fmtScore(a.score)} vs{' '}
+                    {b.score === null ? 'Unbenchmarked' : fmtScore(b.score)} ·{' '}
+                    {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/
+                    {fmtPrice(b.outputPer1M)} {pricingUnitLabel(a.pricingUnit)}
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
@@ -1139,8 +1196,9 @@ export function DynamicCompareClient({
                   {primary.name} Comparisons
                 </span>
                 <span className="font-mono text-[11px] text-slate-500">
-                  Score {fmtScore(primary.score)} · {fmtPrice(primary.inputPer1M)}/
-                  {fmtPrice(primary.outputPer1M)}
+                  Score {primary.score === null ? 'Unbenchmarked' : fmtScore(primary.score)} ·{' '}
+                  {fmtPrice(primary.inputPer1M)}/{fmtPrice(primary.outputPer1M)}{' '}
+                  {pricingUnitLabel(primary.pricingUnit)}
                 </span>
               </div>
               <ul className="space-y-1.5 text-xs">

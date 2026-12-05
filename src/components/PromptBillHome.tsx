@@ -18,6 +18,7 @@ import { LivePromptTokenizer } from './LivePromptTokenizer';
 import { ComparisonMatrix } from './ComparisonMatrix';
 import { RoutingSimulator } from './RoutingSimulator';
 import { FeatureGuideAndFaq, type WorkspaceTab } from './FeatureGuideAndFaq';
+import { modelSupportsModality, normalizeModelPricingUnit } from '../lib/modelTypes';
 import {
   Calculator,
   Zap,
@@ -35,7 +36,13 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-const models = Array.isArray(modelsJson) ? (modelsJson as LLMModel[]) : [];
+const models = Array.isArray(modelsJson)
+  ? (modelsJson as LLMModel[]).filter(
+      (model) =>
+        modelSupportsModality(model, 'text') &&
+        normalizeModelPricingUnit(model.pricingUnit) === 'per_1m_tokens'
+    )
+  : [];
 const presets = Array.isArray(presetsJson) ? presetsJson : [];
 
 function fmtRate(val: number | null | undefined): string {

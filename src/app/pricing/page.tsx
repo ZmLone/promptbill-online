@@ -6,6 +6,7 @@ import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
 import { JsonLd } from '../../components/JsonLd';
 import { formatTokenPrice } from '../../lib/formatPrice';
+import { modelSupportsModality } from '../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'LLM API Token Pricing — Input, Cached & Output Rates per 1M | PromptBill';
@@ -43,7 +44,12 @@ function fmtRate(val: number | null): string {
 
 function resolvePricingLastModified(): string {
   const dates: string[] = [];
-  for (const m of ALL_MODELS) {
+  for (const m of ALL_MODELS.filter(
+    (model) =>
+      !model.archived &&
+      modelSupportsModality(model, 'text') &&
+      model.pricingUnit === 'per_1m_tokens'
+  )) {
     if (m.pricingProvenance?.lastVerified) {
       dates.push(String(m.pricingProvenance.lastVerified));
     }
@@ -53,7 +59,9 @@ function resolvePricingLastModified(): string {
 }
 
 export default function Page() {
-  const activeModels = ALL_MODELS.filter((m) => !m.archived);
+  const activeModels = ALL_MODELS.filter(
+    (m) => !m.archived && modelSupportsModality(m, 'text') && m.pricingUnit === 'per_1m_tokens'
+  );
   const lastModified = resolvePricingLastModified();
 
   const providerCount = new Set(
