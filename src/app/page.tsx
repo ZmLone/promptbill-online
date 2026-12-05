@@ -403,7 +403,9 @@ export default function HomePage() {
         </section>
 
         {/* Interactive Timeline & Calculator */}
-        <HomeInteractiveHub models={activeModels} />
+        <div id="calculator" className="scroll-mt-24">
+          <HomeInteractiveHub models={activeModels} />
+        </div>
 
         {/* Live Catalog Snapshot */}
         <section aria-labelledby="catalog-snapshot-heading" className="space-y-4">
