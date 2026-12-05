@@ -73,9 +73,6 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
     e.preventDefault();
     if (!modelASlug || !modelBSlug || modelASlug === modelBSlug) return;
     const canonicalSlug = buildCanonicalPairSlug(modelASlug, modelBSlug, models);
-      model_a_slug: modelASlug,
-      model_b_slug: modelBSlug,
-    });
     router.push(`/compare/${canonicalSlug}`);
   };
 
