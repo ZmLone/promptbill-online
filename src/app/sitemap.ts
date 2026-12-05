@@ -47,7 +47,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/models`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.95 },
     { url: `${SITE_URL}/pricing`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/leaderboard`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/calculator`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/compare`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.85 },
     { url: `${SITE_URL}/tools/llm-selector`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'weekly', priority: 0.8 },
     {
