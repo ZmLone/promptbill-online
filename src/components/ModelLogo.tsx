@@ -41,43 +41,92 @@ import { resolveModelIconKey, type ModelIconKey } from '../lib/modelTypes';
 
 type BrandIcon = IconType & { colorPrimary?: string };
 
-const BRAND_ICONS: Record<ModelIconKey, { component: BrandIcon; label: string }> = {
-  openai: { component: OpenAIIcon, label: 'OpenAI' },
-  anthropic: { component: AnthropicIcon, label: 'Anthropic' },
-  gemini: { component: GeminiIcon, label: 'Google Gemini' },
-  google: { component: GoogleIcon, label: 'Google' },
-  meta: { component: MetaIcon, label: 'Meta' },
-  xai: { component: XaiIcon, label: 'xAI' },
-  deepseek: { component: DeepSeekIcon, label: 'DeepSeek' },
-  mistral: { component: MistralIcon, label: 'Mistral AI' },
-  qwen: { component: QwenIcon, label: 'Qwen' },
-  cohere: { component: CohereIcon, label: 'Cohere' },
-  perplexity: { component: PerplexityIcon, label: 'Perplexity' },
-  bfl: { component: BflIcon, label: 'Black Forest Labs' },
-  stability: { component: StabilityIcon, label: 'Stability AI' },
-  runway: { component: RunwayIcon, label: 'Runway' },
-  luma: { component: LumaIcon, label: 'Luma AI' },
-  kling: { component: KlingIcon, label: 'Kling AI' },
-  minimax: { component: MinimaxIcon, label: 'MiniMax' },
-  moonshot: { component: MoonshotIcon, label: 'Moonshot AI' },
-  zhipu: { component: ZhipuIcon, label: 'Zhipu AI' },
-  together: { component: TogetherIcon, label: 'Together AI' },
-  groq: { component: GroqIcon, label: 'Groq' },
-  fireworks: { component: FireworksIcon, label: 'Fireworks AI' },
-  openrouter: { component: OpenRouterIcon, label: 'OpenRouter' },
-  bedrock: { component: BedrockIcon, label: 'AWS Bedrock' },
-  aws: { component: AwsIcon, label: 'Amazon Web Services' },
-  azure: { component: AzureIcon, label: 'Microsoft Azure' },
-  microsoft: { component: MicrosoftIcon, label: 'Microsoft' },
-  nvidia: { component: NvidiaIcon, label: 'NVIDIA' },
-  huggingface: { component: HuggingFaceIcon, label: 'Hugging Face' },
-  cerebras: { component: CerebrasIcon, label: 'Cerebras' },
-  liquid: { component: LiquidIcon, label: 'Liquid AI' },
-  bytedance: { component: BytedanceIcon, label: 'ByteDance' },
-  ai21: { component: Ai21Icon, label: 'AI21 Labs' },
-  jina: { component: JinaIcon, label: 'Jina AI' },
-  replicate: { component: ReplicateIcon, label: 'Replicate' },
+const BRAND_ICONS: Record<ModelIconKey, { component: BrandIcon; label: string; color: string }> = {
+  openai: { component: OpenAIIcon, label: 'OpenAI', color: '#0f172a' },
+  anthropic: { component: AnthropicIcon, label: 'Anthropic', color: '#18181b' },
+  gemini: { component: GeminiIcon, label: 'Google Gemini', color: '#2563eb' },
+  google: { component: GoogleIcon, label: 'Google', color: '#1a73e8' },
+  meta: { component: MetaIcon, label: 'Meta', color: '#0668e1' },
+  xai: { component: XaiIcon, label: 'xAI', color: '#0f172a' },
+  deepseek: { component: DeepSeekIcon, label: 'DeepSeek', color: '#4d6bfe' },
+  mistral: { component: MistralIcon, label: 'Mistral AI', color: '#f97316' },
+  qwen: { component: QwenIcon, label: 'Qwen', color: '#615ced' },
+  cohere: { component: CohereIcon, label: 'Cohere', color: '#39594d' },
+  perplexity: { component: PerplexityIcon, label: 'Perplexity', color: '#1fb8cd' },
+  bfl: { component: BflIcon, label: 'Black Forest Labs', color: '#18181b' },
+  stability: { component: StabilityIcon, label: 'Stability AI', color: '#7c3aed' },
+  runway: { component: RunwayIcon, label: 'Runway', color: '#0f172a' },
+  luma: { component: LumaIcon, label: 'Luma AI', color: '#18181b' },
+  kling: { component: KlingIcon, label: 'Kling AI', color: '#059669' },
+  minimax: { component: MinimaxIcon, label: 'MiniMax', color: '#e11d48' },
+  moonshot: { component: MoonshotIcon, label: 'Moonshot AI', color: '#0f172a' },
+  zhipu: { component: ZhipuIcon, label: 'Zhipu AI', color: '#2563eb' },
+  together: { component: TogetherIcon, label: 'Together AI', color: '#0f172a' },
+  groq: { component: GroqIcon, label: 'Groq', color: '#f55036' },
+  fireworks: { component: FireworksIcon, label: 'Fireworks AI', color: '#ea580c' },
+  openrouter: { component: OpenRouterIcon, label: 'OpenRouter', color: '#4f46e5' },
+  bedrock: { component: BedrockIcon, label: 'AWS Bedrock', color: '#047857' },
+  aws: { component: AwsIcon, label: 'Amazon Web Services', color: '#d97706' },
+  azure: { component: AzureIcon, label: 'Microsoft Azure', color: '#0078d4' },
+  microsoft: { component: MicrosoftIcon, label: 'Microsoft', color: '#00a4ef' },
+  nvidia: { component: NvidiaIcon, label: 'NVIDIA', color: '#76b900' },
+  huggingface: { component: HuggingFaceIcon, label: 'Hugging Face', color: '#d97706' },
+  cerebras: { component: CerebrasIcon, label: 'Cerebras', color: '#ea580c' },
+  liquid: { component: LiquidIcon, label: 'Liquid AI', color: '#0284c7' },
+  bytedance: { component: BytedanceIcon, label: 'ByteDance', color: '#2563eb' },
+  ai21: { component: Ai21Icon, label: 'AI21 Labs', color: '#db2777' },
+  jina: { component: JinaIcon, label: 'Jina AI', color: '#0d9488' },
+  replicate: { component: ReplicateIcon, label: 'Replicate', color: '#18181b' },
 };
+
+const KEYWORD_RULES: Array<{ key: ModelIconKey; patterns: RegExp[] }> = [
+  { key: 'anthropic', patterns: [/\banthropic\b/, /\bclaude\b/] },
+  { key: 'gemini', patterns: [/\bgemini\b/, /\bimagen\b/, /\bveo\b/, /\blyria\b/] },
+  { key: 'google', patterns: [/\bgoogle\b/, /\bgemma\b/, /\bpalm\b/, /\bvertex\b/] },
+  { key: 'xai', patterns: [/\bxai\b/, /\bx-ai\b/, /\bgrok\b/] },
+  { key: 'openai', patterns: [/\bopenai\b/, /\bgpt\b/, /\bo1\b/, /\bo3\b/, /\bo4\b/, /\bsora\b/, /\bdall-?e\b/, /\bwhisper\b/] },
+  { key: 'deepseek', patterns: [/\bdeepseek\b/] },
+  { key: 'qwen', patterns: [/\bqwen\b/, /\bqwq\b/, /\bwan\b/, /\balibaba\b/] },
+  { key: 'meta', patterns: [/\bmeta\b/, /\bllama\b/] },
+  { key: 'mistral', patterns: [/\bmistral\b/, /\bmixtral\b/, /\bcodestral\b/, /\bpixtral\b/, /\bdevstral\b/] },
+  { key: 'bfl', patterns: [/\bblack forest\b/, /\bbfl\b/, /\bflux\b/] },
+  { key: 'stability', patterns: [/\bstability\b/, /\bstable-?diffusion\b/, /\bsdxl\b/, /\bsd3\b/] },
+  { key: 'runway', patterns: [/\brunway\b/, /\bgen-?[234]\b/] },
+  { key: 'luma', patterns: [/\bluma\b/, /\bray-?[12]\b/, /\bdream-?machine\b/] },
+  { key: 'kling', patterns: [/\bkling\b/, /\bkuaishou\b/] },
+  { key: 'minimax', patterns: [/\bminimax\b/, /\babab\b/, /\bhailuo\b/] },
+  { key: 'moonshot', patterns: [/\bmoonshot\b/, /\bkimi\b/] },
+  { key: 'zhipu', patterns: [/\bzhipu\b/, /\bglm\b/, /\bchatglm\b/] },
+  { key: 'cohere', patterns: [/\bcohere\b/, /\bcommand-?[ar]\b/, /\baya\b/] },
+  { key: 'perplexity', patterns: [/\bperplexity\b/, /\bsonar\b/] },
+  { key: 'nvidia', patterns: [/\bnvidia\b/, /\bnemotron\b/] },
+  { key: 'microsoft', patterns: [/\bmicrosoft\b/, /\bphi-?[1234]\b/] },
+  { key: 'bytedance', patterns: [/\bbytedance\b/, /\bdoubao\b/, /\bseedance\b/, /\bseedream\b/] },
+  { key: 'ai21', patterns: [/\bai21\b/, /\bjamba\b/] },
+  { key: 'jina', patterns: [/\bjina\b/] },
+  { key: 'liquid', patterns: [/\bliquid\b/, /\blfm\b/] },
+  { key: 'cerebras', patterns: [/\bcerebras\b/] },
+  { key: 'groq', patterns: [/\bgroq\b/] },
+  { key: 'together', patterns: [/\btogether\b/] },
+  { key: 'fireworks', patterns: [/\bfireworks\b/] },
+  { key: 'openrouter', patterns: [/\bopenrouter\b/] },
+  { key: 'bedrock', patterns: [/\bbedrock\b/] },
+  { key: 'aws', patterns: [/\baws\b/, /\bamazon\b/, /\bnova\b/, /\btitan\b/] },
+  { key: 'azure', patterns: [/\bazure\b/] },
+  { key: 'huggingface', patterns: [/\bhuggingface\b/, /\bhugging-?face\b/] },
+  { key: 'replicate', patterns: [/\breplicate\b/] },
+];
+
+function inferIconKeyFallback(haystack: string): ModelIconKey | null {
+  const normalized = haystack.toLowerCase().trim();
+  if (!normalized) return null;
+  for (const rule of KEYWORD_RULES) {
+    if (rule.patterns.some((re) => re.test(normalized))) {
+      return rule.key;
+    }
+  }
+  return null;
+}
 
 function findBrandIcon(
   provider?: string | null,
@@ -86,9 +135,31 @@ function findBrandIcon(
   name?: string | null,
   slug?: string | null,
   iconKey?: ModelIconKey | null
-): { key: ModelIconKey; label: string } | null {
-  const key = resolveModelIconKey({ provider, providerSlug, modelId, name, slug, iconKey });
-  return key ? { key, label: BRAND_ICONS[key].label } : null;
+): { key: ModelIconKey; label: string; color: string } | null {
+  const explicitOrPrimary = resolveModelIconKey({
+    provider,
+    providerSlug,
+    modelId,
+    name,
+    slug,
+    iconKey,
+  });
+
+  if (explicitOrPrimary && BRAND_ICONS[explicitOrPrimary]) {
+    const entry = BRAND_ICONS[explicitOrPrimary];
+    return { key: explicitOrPrimary, label: entry.label, color: entry.color };
+  }
+
+  const inferred = inferIconKeyFallback(
+    [provider, providerSlug, modelId, slug, name].filter(Boolean).join(' ')
+  );
+
+  if (inferred && BRAND_ICONS[inferred]) {
+    const entry = BRAND_ICONS[inferred];
+    return { key: inferred, label: entry.label, color: entry.color };
+  }
+
+  return null;
 }
 
 function getMonogram(provider: string): string {
@@ -117,11 +188,11 @@ const SIZE_MAP: Record<
   NonNullable<ModelLogoProps['size']>,
   { box: string; iconPx: number; radius: string }
 > = {
-  xs: { box: 'h-4 w-4', iconPx: 11, radius: 'rounded-[4px]' },
-  sm: { box: 'h-5 w-5', iconPx: 14, radius: 'rounded-[5px]' },
-  md: { box: 'h-7 w-7', iconPx: 18, radius: 'rounded-[7px]' },
-  lg: { box: 'h-9 w-9', iconPx: 23, radius: 'rounded-[9px]' },
-  xl: { box: 'h-12 w-12', iconPx: 30, radius: 'rounded-xl' },
+  xs: { box: 'h-4 w-4', iconPx: 12, radius: 'rounded-[4px]' },
+  sm: { box: 'h-5 w-5', iconPx: 15, radius: 'rounded-[5px]' },
+  md: { box: 'h-7 w-7', iconPx: 20, radius: 'rounded-[7px]' },
+  lg: { box: 'h-9 w-9', iconPx: 25, radius: 'rounded-[9px]' },
+  xl: { box: 'h-12 w-12', iconPx: 32, radius: 'rounded-xl' },
 };
 
 export function resolveProviderKey(
@@ -154,15 +225,18 @@ export function ModelLogo({
 }: ModelLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
   useEffect(() => setImgFailed(false), [logoUrl]);
+
   const brand = useMemo(
     () => findBrandIcon(provider, providerSlug, `${modelId ?? ''} ${id ?? ''}`, name, slug, iconKey),
     [provider, providerSlug, modelId, id, name, slug, iconKey]
   );
+
   const dims = SIZE_MAP[size];
   const rawProvider = provider ?? '';
   const rawName = name ?? '';
   const displayName = brand?.label ?? (rawProvider.trim() || rawName.trim() || 'AI');
   const Icon = brand ? BRAND_ICONS[brand.key].component : null;
+  const iconColor = brand?.color ?? '#0f172a';
   const logoNeedsSelection = !Icon && !(logoUrl && !imgFailed);
 
   return (
@@ -189,16 +263,18 @@ export function ModelLogo({
           />
         ) : Icon ? (
           <Icon
+            size={dims.iconPx}
             width={dims.iconPx}
             height={dims.iconPx}
-            color={Icon.colorPrimary || '#1e293b'}
+            color={iconColor}
+            style={{ color: iconColor, display: 'block', flexShrink: 0 }}
             aria-hidden="true"
             focusable="false"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="font-mono text-[10px] font-extrabold tracking-tight text-slate-700"
+            className="font-mono text-[10px] font-extrabold tracking-tight text-slate-800"
           >
             {getMonogram(rawProvider || rawName)}
           </span>
