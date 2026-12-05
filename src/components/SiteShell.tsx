@@ -87,6 +87,7 @@ export function SiteShell({
   const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isPrivacyPolicyPage = pathname === '/privacy-policy';
 
   useEffect(() => {
     router.prefetch('/');
@@ -102,7 +103,10 @@ export function SiteShell({
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden">
+    <div
+      data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
+      className="min-h-screen bg-[#fbfbfd] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-hidden"
+    >
       <GlobalModelLogoHydrator />
       <header
         className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-md"
@@ -433,6 +437,11 @@ export function SiteShell({
                     Privacy Policy
                   </Link>
                 </li>
+                <li>
+                  <Link href="/terms" prefetch={true} className="inline-flex py-1 hover:text-slate-950">
+                    Terms of Use
+                  </Link>
+                </li>
               </ul>
             </nav>
           </div>
@@ -445,40 +454,79 @@ export function SiteShell({
               <div>All token rates normalized per 1,000,000 tokens (USD).</div>
             </div>
 
-            <span style={{ display: 'inline-block', textAlign: 'center', fontFamily: 'system-ui,sans-serif', lineHeight: 1 }}>
+            <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://tools.launchllama.co/products/promptbill-online"
+                href="https://www.showmysites.com"
                 target="_blank"
-                rel="noopener noreferrer"
-                style={{ display: 'block', lineHeight: 0 }}
+                rel="noopener"
+                className="inline-flex items-center transition-opacity hover:opacity-90"
               >
                 <img
-                  src="https://tools.launchllama.co/featured-badge.png?v=2"
-                  alt="Launch Llama Tools"
+                  src="https://www.showmysites.com/static/backlink/blue_border.webp"
+                  alt="ShowMySites Badge"
                   width={200}
-                  height={52}
-                  style={{ display: 'block', border: 0 }}
+                  height={60}
+                  className="block h-[42px] w-auto"
                 />
               </a>
+
               <a
-                href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+                href="https://twelve.tools"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="inline-flex items-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-opacity hover:opacity-90"
+              >
+                <img
+                  src="https://twelve.tools/badge0-white.svg"
+                  alt="Featured on Twelve Tools"
+                  width={148}
+                  height={40}
+                  className="block h-[42px] w-auto"
+                />
+              </a>
+
+              <span
                 style={{
-                  display: 'block',
-                  marginTop: '-2px',
-                  paddingTop: 0,
-                  fontSize: '7px',
-                  fontWeight: 600,
-                  color: '#888',
-                  textDecoration: 'none',
+                  display: 'inline-block',
+                  textAlign: 'center',
+                  fontFamily: 'system-ui,sans-serif',
                   lineHeight: 1,
-                  letterSpacing: '0.02em',
                 }}
               >
-                Launch your MCP
-              </a>
-            </span>
+                <a
+                  href="https://tools.launchllama.co/products/promptbill-online"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'block', lineHeight: 0 }}
+                >
+                  <img
+                    src="https://tools.launchllama.co/featured-badge.png?v=2"
+                    alt="Launch Llama Tools"
+                    width={200}
+                    height={52}
+                    style={{ display: 'block', border: 0 }}
+                  />
+                </a>
+                <a
+                  href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'block',
+                    marginTop: '-2px',
+                    paddingTop: 0,
+                    fontSize: '7px',
+                    fontWeight: 600,
+                    color: '#888',
+                    textDecoration: 'none',
+                    lineHeight: 1,
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  Launch your MCP
+                </a>
+              </span>
+            </div>
           </div>
         </div>
       </footer>

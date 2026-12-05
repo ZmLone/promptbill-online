@@ -11,6 +11,7 @@ import {
 } from '@/lib/news';
 import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
 import { ShareBar } from '@/components/news/ShareBar';
+import { JsonLd } from '@/components/JsonLd';
 
 interface NewsArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -126,6 +127,10 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
         dateModified: article.updatedAt || article.publishedAt,
         mainEntityOfPage: canonical,
         inLanguage: 'en-US',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-summary="true"]'],
+        },
         author: {
           '@type': 'Organization',
           name: authorName,
@@ -176,10 +181,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
 
   return (
     <main className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <nav
         aria-label="Breadcrumb"

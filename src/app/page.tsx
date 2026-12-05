@@ -9,6 +9,12 @@ import { clampMetaDescription } from '../lib/seo';
 import { SiteShell } from '../components/SiteShell';
 import { HomeInteractiveHub } from '../components/HomeInteractiveHub';
 import { ProviderLogo } from '../components/ProviderLogo';
+import { JsonLd } from '../components/JsonLd';
+import {
+  HeroSearchAndPreview,
+  type HeroSearchItem,
+  type HeroPreviewRow,
+} from '../components/HeroSearchAndPreview';
 import {
   Table2,
   Trophy,
@@ -24,6 +30,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+const HOME_URL = 'https://promptbill.online';
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
@@ -35,12 +42,12 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   alternates: {
-    canonical: 'https://promptbill.online',
+    canonical: HOME_URL,
   },
   openGraph: {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    url: 'https://promptbill.online',
+    url: HOME_URL,
     siteName: 'PromptBill',
     type: 'website',
   },
@@ -129,14 +136,21 @@ const CURATED_HUBS = [
   },
 ];
 
+const HERO_PILL_STYLES = [
+  { pillBg: 'bg-purple-200/80', pillText: 'text-purple-950' },
+  { pillBg: 'bg-amber-200/80', pillText: 'text-amber-950' },
+  { pillBg: 'bg-sky-200/80', pillText: 'text-sky-950' },
+];
+
 export default function HomePage() {
+  const activeModels = ALL_MODELS.filter((m) => !m.archived);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
   const syncDateIso = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
-    : new Date().toISOString().slice(0, 10);
+    : '2026-12-05';
 
-  const totalEndpoints = ALL_MODELS.reduce(
+  const totalEndpoints = activeModels.reduce(
     (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
     0
   );
@@ -154,13 +168,13 @@ export default function HomePage() {
       'gemini-4-hydrogen',
       'qwen-3-7-flash',
     ];
-    const picked: typeof ALL_MODELS = [];
+    const picked: typeof activeModels = [];
     for (const slug of preferredSlugs) {
-      const found = ALL_MODELS.find((m) => m.slug === slug);
+      const found = activeModels.find((m) => m.slug === slug);
       if (found) picked.push(found);
     }
     if (picked.length < 10) {
-      for (const m of ALL_MODELS) {
+      for (const m of activeModels) {
         if (!picked.some((p) => p.slug === m.slug)) {
           picked.push(m);
         }
@@ -170,12 +184,66 @@ export default function HomePage() {
     return picked;
   })();
 
-  const topBenchmarkLeaders = [...ALL_MODELS]
+  const heroSearchItems: HeroSearchItem[] = activeModels.map((m) => {
+    const eff = getEffectiveModelRates(m, 'cheapest');
+    return {
+      id: m.id,
+      slug: m.slug,
+      name: m.name,
+      provider: m.provider,
+      hosts: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.map((e) => e.host) : [],
+      inputPer1M: fmtRate(eff.inputPer1M),
+      outputPer1M: fmtRate(eff.outputPer1M),
+    };
+  });
+
+  const heroPreviewRows: HeroPreviewRow[] = (() => {
+    const preferredHeroSlugs = [
+      'gpt-4o',
+      'claude-3-5-sonnet',
+      'llama-3-1-70b',
+      'claude-sonnet-5-5',
+      'gpt-6-2-astra',
+      'gemini-4-argon',
+    ];
+    const picked: typeof activeModels = [];
+    for (const slug of preferredHeroSlugs) {
+      const found = activeModels.find((m) => m.slug === slug || m.slug.includes(slug));
+      if (found && !picked.some((p) => p.id === found.id)) {
+        picked.push(found);
+      }
+      if (picked.length >= 3) break;
+    }
+    if (picked.length < 3) {
+      for (const m of snapshotModels) {
+        if (!picked.some((p) => p.id === m.id)) {
+          picked.push(m);
+        }
+        if (picked.length >= 3) break;
+      }
+    }
+    return picked.slice(0, 3).map((m, idx) => {
+      const eff = getEffectiveModelRates(m, 'cheapest');
+      const style = HERO_PILL_STYLES[idx % HERO_PILL_STYLES.length];
+      return {
+        id: m.id,
+        slug: m.slug,
+        name: m.name,
+        provider: m.provider,
+        inputPer1M: fmtRate(eff.inputPer1M),
+        outputPer1M: fmtRate(eff.outputPer1M),
+        pillBg: style.pillBg,
+        pillText: style.pillText,
+      };
+    });
+  })();
+
+  const topBenchmarkLeaders = [...activeModels]
     .filter((m) => typeof m.score === 'number')
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 3);
 
-  const topValueLeaders = [...ALL_MODELS]
+  const topValueLeaders = [...activeModels]
     .filter(
       (m) =>
         typeof m.score === 'number' &&
@@ -185,7 +253,7 @@ export default function HomePage() {
     .sort((a, b) => (b.score ?? 0) / (b.outputPer1M ?? 1) - (a.score ?? 0) / (a.outputPer1M ?? 1))
     .slice(0, 3);
 
-  const topSpeedLeaders = [...ALL_MODELS]
+  const topSpeedLeaders = [...activeModels]
     .map((m) => ({
       model: m,
       effective: getEffectiveModelRates(m, 'cheapest'),
@@ -198,35 +266,18 @@ export default function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebSite',
-        '@id': 'https://promptbill.online/#website',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-        inLanguage: 'en-US',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: 'https://promptbill.online/models?q={search_term_string}',
-          'query-input': 'required name=search_term_string',
-        },
-      },
-      {
-        '@type': 'Organization',
-        '@id': 'https://promptbill.online/#organization',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-      },
-      {
         '@type': 'WebApplication',
+        '@id': `${HOME_URL}/#webapp`,
         name: 'PromptBill',
-        url: 'https://promptbill.online',
+        url: HOME_URL,
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
         dateModified: syncDateIso,
         description: HOME_DESCRIPTION,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
+        publisher: { '@id': `${HOME_URL}/#organization` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-summary="true"]'],
         },
       },
       {
@@ -264,14 +315,20 @@ export default function HomePage() {
   return (
     <SiteShell hidePageHeader>
       <div className="space-y-16 sm:space-y-24">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredGraph) }}
-        />
+        <JsonLd data={structuredGraph} />
 
-        {/* Hero — Open Editorial Layout */}
-        <section className="pt-2 sm:pt-6 space-y-10">
-          <div className="max-w-4xl space-y-5">
+        {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura & Above-the-Fold Telemetry */}
+        <section className="relative isolate -mt-1 sm:-mt-3 space-y-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full blur-2xl"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.52) 0%, rgba(167, 243, 208, 0.34) 44%, rgba(251, 251, 253, 0) 74%)',
+            }}
+          />
+
+          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
@@ -279,42 +336,31 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-slate-950 leading-[1.08]">
-              LLM API pricing, multi-endpoint rates &amp; token cost math.
+            <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-slate-950 leading-[1.06]">
+              LLM API pricing, multi-endpoint
+              <br className="hidden sm:inline" /> rates &amp; token cost math.
             </h1>
 
-            <p className="max-w-2xl text-base sm:text-lg text-slate-700 leading-relaxed">
+            <p
+              data-geo-summary="true"
+              className="max-w-2xl text-[14.5px] sm:text-[16px] text-slate-700 leading-snug"
+            >
               Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/pricing"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
-              >
-                <span>Explore Token Rates</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/leaderboard"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 transition-colors"
-              >
-                Benchmark Leaderboard
-              </Link>
-              <Link
-                href="/compare"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 transition-colors"
-              >
-                Compare Models →
-              </Link>
+            <div className="w-full pt-0.5">
+              <HeroSearchAndPreview
+                totalModels={freshness.totalModels}
+                searchItems={heroSearchItems}
+                previewRows={heroPreviewRows}
+              />
             </div>
           </div>
 
-          {/* Open Architectural Telemetry Strip */}
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-y border-slate-200 py-6 list-none m-0 p-0">
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-8 border-y border-slate-200 py-3.5 list-none m-0 p-0">
             <li>
               <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
                 {freshness.totalModels}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -324,7 +370,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Verified Rate Cards</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-emerald-900">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-emerald-900 leading-tight">
                 {freshness.verifiedPricingCount}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -334,7 +380,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Hosting Endpoints</div>
-              <div className="mt-1 font-mono text-2xl sm:text-3xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
                 {totalEndpoints}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -344,7 +390,7 @@ export default function HomePage() {
 
             <li className="lg:border-l lg:border-slate-200 lg:pl-8">
               <div className="text-xs font-semibold text-slate-700">Last Catalog Sync</div>
-              <div className="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-950">
+              <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-slate-950 leading-tight">
                 {syncDateIso}
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-700">
@@ -357,7 +403,9 @@ export default function HomePage() {
         </section>
 
         {/* Interactive Timeline & Calculator */}
-        <HomeInteractiveHub models={ALL_MODELS} />
+        <div id="calculator" className="scroll-mt-24">
+          <HomeInteractiveHub models={activeModels} />
+        </div>
 
         {/* Live Catalog Snapshot */}
         <section aria-labelledby="catalog-snapshot-heading" className="space-y-4">
@@ -387,7 +435,7 @@ export default function HomePage() {
                 href="/pricing"
                 className="text-emerald-900 hover:text-emerald-950 underline underline-offset-4"
               >
-                All {ALL_MODELS.length} Models →
+                All {activeModels.length} Models →
               </Link>
             </div>
           </div>

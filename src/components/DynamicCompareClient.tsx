@@ -1,8 +1,25 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowLeftRight,
+  Plus,
+  Award,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Timer,
+  Zap,
+  Maximize2,
+  Building2,
+  Search,
+  ChevronDown,
+  ArrowUpRight,
+  Sparkles,
+  Check,
+  X,
+} from 'lucide-react';
 import type { ModelEntry } from '../lib/catalog';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
@@ -19,7 +36,44 @@ function fmtScore(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : 'N/A';
 }
 
-function toCanonicalPairSlug(slugA: string, slugB: string, models: Array<{ slug?: unknown; rank?: unknown }>): string {
+function fmtLatency(ms: unknown): string {
+  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return 'N/A';
+  return `${ms.toFixed(1)} ms`;
+}
+
+function fmtThroughput(tps: unknown, isNonGen?: boolean): string {
+  if (isNonGen) return 'N/A';
+  if (typeof tps !== 'number' || !Number.isFinite(tps) || tps <= 0) return 'N/A';
+  return `${tps.toFixed(1)}`;
+}
+
+function fmtContext(ctx: unknown): string {
+  if (typeof ctx === 'number' && Number.isFinite(ctx)) return String(ctx);
+  if (typeof ctx === 'string' && ctx.trim()) {
+    const numMatch = ctx.trim().match(/^([\d.]+)\s*[kK]/);
+    if (numMatch) return String(Number(numMatch[1]));
+    return ctx.trim();
+  }
+  return 'N/A';
+}
+
+function computeBlended3to1(input: unknown, output: unknown): number | null {
+  if (
+    typeof input === 'number' &&
+    Number.isFinite(input) &&
+    typeof output === 'number' &&
+    Number.isFinite(output)
+  ) {
+    return (3 * input + output) / 4;
+  }
+  return null;
+}
+
+function toCanonicalPairSlug(
+  slugA: string,
+  slugB: string,
+  models: Array<{ slug?: unknown; rank?: unknown }>
+): string {
   const rankMap = new Map<string, number>();
   for (const m of models) {
     if (m.slug && typeof m.rank === 'number' && Number.isFinite(m.rank)) {
@@ -32,6 +86,340 @@ function toCanonicalPairSlug(slugA: string, slugB: string, models: Array<{ slug?
     return rA < rB ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
   }
   return [slugA, slugB].sort()[0] === slugA ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
+}
+
+function normalizeSearchText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function compactSearchText(raw: string): string {
+  return raw.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function isSubsequence(needle: string, haystack: string): boolean {
+  if (!needle) return true;
+  let i = 0;
+  for (let j = 0; j < haystack.length && i < needle.length; j++) {
+    if (needle[i] === haystack[j]) i++;
+  }
+  return i === needle.length;
+}
+
+function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
+  if (Math.abs(a.length - b.length) > maxDist) return false;
+  const dp = Array.from({ length: b.length + 1 }, (_, idx) => idx);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = i - 1;
+    dp[0] = i;
+    let rowMin = dp[0];
+    for (let j = 1; j <= b.length; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+      if (dp[j] < rowMin) rowMin = dp[j];
+    }
+    if (rowMin > maxDist) return false;
+  }
+  return dp[b.length] <= maxDist;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function scoreModelMatch(model: any, rawQuery: string): number {
+  const normQuery = normalizeSearchText(rawQuery);
+  const compactQuery = compactSearchText(rawQuery);
+  if (!normQuery && !compactQuery) return 1;
+
+  const name = String(model.name || '');
+  const provider = normalizeProvider(model.provider).name;
+  const family = String(model.family || '');
+  const slug = String(model.slug || '');
+
+  const normName = normalizeSearchText(name);
+  const compactName = compactSearchText(name);
+  const normFull = normalizeSearchText(`${name} ${provider} ${family} ${slug}`);
+  const compactFull = compactSearchText(`${name}${provider}${family}${slug}`);
+  const words = normFull.split(' ').filter(Boolean);
+
+  if (compactName === compactQuery || normName === normQuery) return 1000;
+  if (compactName.startsWith(compactQuery) || normName.startsWith(normQuery)) return 850;
+  if (compactQuery.length >= 2 && compactName.includes(compactQuery)) return 720;
+  if (normFull.includes(normQuery)) return 650;
+  if (compactQuery.length >= 2 && compactFull.includes(compactQuery)) return 600;
+
+  const tokens = normQuery.split(' ').filter(Boolean);
+  if (tokens.length > 0) {
+    let matchedTokens = 0;
+    let tokenBonus = 0;
+
+    for (const tok of tokens) {
+      const tokCompact = compactSearchText(tok);
+      if (words.some((w) => w.startsWith(tok))) {
+        matchedTokens++;
+        tokenBonus += 45;
+      } else if (normFull.includes(tok) || (tokCompact && compactFull.includes(tokCompact))) {
+        matchedTokens++;
+        tokenBonus += 30;
+      } else if (
+        tok.length >= 4 &&
+        words.some((w) => editDistanceWithin(tok, w, tok.length >= 6 ? 2 : 1))
+      ) {
+        matchedTokens++;
+        tokenBonus += 15;
+      }
+    }
+
+    if (matchedTokens === tokens.length) {
+      return 420 + tokenBonus;
+    }
+  }
+
+  if (compactQuery.length >= 3 && isSubsequence(compactQuery, compactName)) {
+    return 250 - Math.max(0, compactName.length - compactQuery.length);
+  }
+
+  if (
+    compactQuery.length >= 4 &&
+    words.some((w) => editDistanceWithin(compactQuery, w, compactQuery.length >= 6 ? 2 : 1))
+  ) {
+    return 180;
+  }
+
+  return 0;
+}
+
+interface SearchableModelSelectProps {
+  id: string;
+  label?: string;
+  value: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  models: any[];
+  onChange: (slug: string) => void;
+  placeholder?: string;
+  compact?: boolean;
+}
+
+function SearchableModelSelect({
+  id,
+  label,
+  value,
+  models,
+  onChange,
+  placeholder = 'Search any model (e.g. gpt 6.2, fable, deepseek)...',
+  compact = false,
+}: SearchableModelSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selectedModel = useMemo(
+    () => models.find((m) => String(m.slug) === value),
+    [models, value]
+  );
+
+  const filtered = useMemo(() => {
+    const trimmed = query.trim();
+    if (!trimmed) return models;
+    return models
+      .map((m) => ({ model: m, matchScore: scoreModelMatch(m, trimmed) }))
+      .filter((entry) => entry.matchScore > 0)
+      .sort((a, b) => {
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        return (b.model.score ?? -1) - (a.model.score ?? -1);
+      })
+      .map((entry) => entry.model);
+  }, [models, query]);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+
+  const displayLabel = selectedModel
+    ? `${selectedModel.name} (${normalizeProvider(selectedModel.provider).name} · Score ${fmtScore(
+        selectedModel.score
+      )})`
+    : 'Select a model...';
+
+  return (
+    <div ref={containerRef} className="relative space-y-1">
+      {label ? (
+        <label htmlFor={id} className="block text-[11px] font-semibold text-slate-600">
+          {label}
+        </label>
+      ) : null}
+
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`${
+          compact ? 'h-8 px-2.5 text-xs' : 'h-10 px-3 text-xs'
+        } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
+      >
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open ? (
+        <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden min-w-[260px]">
+          <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 bg-slate-50/70">
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setOpen(false);
+                if (e.key === 'Enter' && filtered.length > 0) {
+                  e.preventDefault();
+                  onChange(String(filtered[0].slug));
+                  setOpen(false);
+                }
+              }}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
+          </div>
+
+          <ul
+            role="listbox"
+            className="max-h-64 overflow-y-auto divide-y divide-slate-50 py-1 text-xs"
+          >
+            {filtered.length === 0 ? (
+              <li className="px-3 py-4 text-center text-slate-500">
+                No models matching &ldquo;{query}&rdquo;
+              </li>
+            ) : (
+              filtered.map((m) => {
+                const slug = String(m.slug);
+                const isSelected = slug === value;
+                const provName = normalizeProvider(m.provider).name;
+                return (
+                  <li key={slug} role="option" aria-selected={isSelected}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(slug);
+                        setOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-50/80 font-semibold text-emerald-950'
+                          : 'text-slate-800 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-slate-900">{m.name}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {provName} · Score {fmtScore(m.score)} · {fmtPrice(m.inputPer1M)}/
+                          {fmtPrice(m.outputPer1M)}
+                        </div>
+                      </div>
+                      {isSelected ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ScoreRing({
+  score,
+  isTopScore,
+}: {
+  score: number | null;
+  isTopScore: boolean;
+}) {
+  const clamped =
+    typeof score === 'number' && Number.isFinite(score)
+      ? Math.max(0, Math.min(100, score))
+      : 0;
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+      <svg className="h-24 w-24 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+        <circle
+          cx="40"
+          cy="40"
+          r={radius}
+          fill="none"
+          stroke="#e2e8f0"
+          strokeWidth="6.5"
+        />
+        <circle
+          cx="40"
+          cy="40"
+          r={radius}
+          fill="none"
+          stroke={isTopScore ? '#0d7a4a' : '#94a3b8'}
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span
+          className={`text-base font-extrabold tracking-tight leading-none ${
+            isTopScore ? 'text-emerald-800' : 'text-slate-900'
+          }`}
+        >
+          {typeof score === 'number' && Number.isFinite(score) ? score.toFixed(1) : '—'}
+        </span>
+        {isTopScore ? (
+          <span className="mt-1 rounded-full bg-emerald-800 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+            Top Score
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,14 +450,14 @@ export function DynamicCompareClient({
   const [modelBSlug, setModelBSlug] = useState<string>(() => {
     if (initialB && models.some((m) => String(m.slug) === initialB)) return initialB;
     if (initialSlugs[1] && models.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
-    const second = sortedCatalog.find((m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug));
+    const second = sortedCatalog.find(
+      (m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug)
+    );
     return String(second?.slug || sortedCatalog[1]?.slug || models[1]?.slug || models[0]?.slug || '');
   });
 
-  const [extraSlugs, setExtraSlugs] = useState<string[]>(() => {
-    return initialSlugs.slice(2, 6);
-  });
-
+  const [extraSlugs, setExtraSlugs] = useState<string[]>(() => initialSlugs.slice(2, 6));
+  const [showAddRow, setShowAddRow] = useState<boolean>(initialSlugs.length > 2);
   const [pickerSlug, setPickerSlug] = useState<string>(() => {
     const unused = sortedCatalog.find(
       (m) => String(m.slug) !== modelASlug && String(m.slug) !== modelBSlug
@@ -95,6 +483,7 @@ export function DynamicCompareClient({
 
     if (initialSlugs.length > 2) {
       setExtraSlugs(initialSlugs.slice(2, 6));
+      setShowAddRow(true);
     }
   }, [initialA, initialB, initialSlugs, models]);
 
@@ -109,61 +498,79 @@ export function DynamicCompareClient({
       .map((m) => {
         const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
         const isNonGen = Boolean(m.isNonGenerative || eff.isNonGenerative);
+        const rawSpeed = eff.tokPerSec ?? m.tokPerSec;
         const cleanSpeed =
-          !isNonGen && typeof (eff.tokPerSec ?? m.tokPerSec) === 'number' && (eff.tokPerSec ?? m.tokPerSec) > 0
-            ? (eff.tokPerSec ?? m.tokPerSec)
-            : null;
+          !isNonGen && typeof rawSpeed === 'number' && rawSpeed > 0 ? rawSpeed : null;
+        const providerInfo = normalizeProvider(m.provider);
+        const inputRate = eff.inputPer1M ?? m.inputPer1M;
+        const outputRate = eff.outputPer1M ?? m.outputPer1M;
         return {
           ...m,
-          provider: normalizeProvider(m.provider).name,
-          inputPer1M: eff.inputPer1M ?? m.inputPer1M,
-          outputPer1M: eff.outputPer1M ?? m.outputPer1M,
+          providerName: providerInfo.name,
+          providerSlug: providerInfo.slug,
+          inputPer1M: inputRate,
+          outputPer1M: outputRate,
+          blendedPer1M: computeBlended3to1(inputRate, outputRate),
           tokPerSec: cleanSpeed,
           isNonGenerative: isNonGen,
-          _activeLatencyMs: eff.latencyMs,
-          _activeHost: eff.host,
-          _activeProviderType: eff.providerType,
-          _isCheapestThirdParty: eff.isCheapestThirdParty,
-          _savingsPercent: eff.savingsPercent,
+          _activeLatencyMs: eff.latencyMs ?? m.latencyMs ?? null,
+          _activeHost: eff.host || `${providerInfo.name} API Pricing`,
         };
       });
   }, [activeSlugs, models, endpointMode]);
 
   const modelA = useMemo(
-    () => models.find((m) => String(m.slug) === modelASlug) || comparedModels[0],
+    () => comparedModels[0] || models.find((m) => String(m.slug) === modelASlug),
     [models, modelASlug, comparedModels]
   );
 
   const modelB = useMemo(
-    () => models.find((m) => String(m.slug) === modelBSlug) || comparedModels[1],
+    () => comparedModels[1] || models.find((m) => String(m.slug) === modelBSlug),
     [models, modelBSlug, comparedModels]
   );
 
-  function handleCompareNow(e: React.FormEvent) {
-    e.preventDefault();
-    const list = Array.from(new Set([modelASlug, modelBSlug, ...extraSlugs].filter(Boolean)));
+  const topScoreVal = useMemo(() => {
+    const scores = comparedModels
+      .map((m) => (typeof m.score === 'number' && Number.isFinite(m.score) ? m.score : null))
+      .filter((n): n is number => n !== null);
+    return scores.length > 0 ? Math.max(...scores) : null;
+  }, [comparedModels]);
+
+  function handleCompareUrlSync(nextA: string, nextB: string, nextExtra: string[]) {
+    const list = Array.from(new Set([nextA, nextB, ...nextExtra].filter(Boolean)));
     const params = new URLSearchParams();
-    params.set('models', list.join(','));
-    if (modelASlug) params.set('a', modelASlug);
-    if (modelBSlug) params.set('b', modelBSlug);
-    router.push(`/compare?${params.toString()}`);
+    if (list.length > 0) params.set('models', list.join(','));
+    if (nextA) params.set('a', nextA);
+    if (nextB) params.set('b', nextB);
+    router.replace(`/compare?${params.toString()}`, { scroll: false });
   }
 
-  function addExtraModel(slug: string) {
+  function handleSwapModels() {
+    setModelASlug(modelBSlug);
+    setModelBSlug(modelASlug);
+    handleCompareUrlSync(modelBSlug, modelASlug, extraSlugs);
+  }
+
+  function handleAddExtraModel(slug: string) {
     if (!slug || slug === modelASlug || slug === modelBSlug) return;
     setExtraSlugs((prev) => {
-      if (prev.includes(slug)) return prev;
-      return [...prev.slice(-3), slug];
+      const updated = prev.includes(slug) ? prev : [...prev.slice(-3), slug];
+      handleCompareUrlSync(modelASlug, modelBSlug, updated);
+      return updated;
     });
   }
 
-  function removeExtraModel(slug: string) {
-    setExtraSlugs((prev) => prev.filter((s) => s !== slug));
+  function handleRemoveExtraModel(slug: string) {
+    setExtraSlugs((prev) => {
+      const updated = prev.filter((s) => s !== slug);
+      handleCompareUrlSync(modelASlug, modelBSlug, updated);
+      return updated;
+    });
   }
 
   const popularMatchups = useMemo(() => {
     const top = sortedCatalog.slice(0, 8);
-    const pairs: Array<{ a: typeof top[number]; b: typeof top[number] }> = [];
+    const pairs: Array<{ a: (typeof top)[number]; b: (typeof top)[number] }> = [];
     for (let i = 0; i < top.length && pairs.length < 6; i++) {
       for (let j = i + 1; j < top.length && pairs.length < 6; j++) {
         pairs.push({ a: top[i], b: top[j] });
@@ -197,391 +604,494 @@ export function DynamicCompareClient({
     });
   }, [sortedCatalog, providerTab]);
 
-  const bestScoreVal = useMemo(() => {
-    const nums = comparedModels
-      .map((m) => (typeof m.score === 'number' ? m.score : -Infinity))
-      .filter((n) => Number.isFinite(n));
-    return nums.length > 0 ? Math.max(...nums) : null;
-  }, [comparedModels]);
-
-  const bestValueVal = useMemo(() => {
-    const nums = comparedModels
-      .map((m) =>
-        typeof m.score === 'number' && typeof m.outputPer1M === 'number' && m.outputPer1M > 0
-          ? m.score / m.outputPer1M
-          : -Infinity
-      )
-      .filter((n) => Number.isFinite(n));
-    return nums.length > 0 ? Math.max(...nums) : null;
-  }, [comparedModels]);
-
-  const bestSpeedVal = useMemo(() => {
-    const nums = comparedModels
-      .map((m) => (!m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0 ? m.tokPerSec : -Infinity))
-      .filter((n) => Number.isFinite(n));
-    return nums.length > 0 ? Math.max(...nums) : null;
-  }, [comparedModels]);
-
-  const lowestOutputPrice = useMemo(() => {
-    const nums = comparedModels
-      .map((m) => (typeof m.outputPer1M === 'number' ? m.outputPer1M : Infinity))
-      .filter((n) => Number.isFinite(n));
-    return nums.length > 0 ? Math.min(...nums) : null;
-  }, [comparedModels]);
-
   const dedicatedCanonicalHref =
     modelA && modelB && String(modelA.slug) !== String(modelB.slug)
       ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), models)}`
       : null;
 
+  const geoVerdict = useMemo(() => {
+    if (!modelA || !modelB || String(modelA.slug) === String(modelB.slug)) return null;
+    const scoreA = typeof modelA.score === 'number' ? modelA.score : null;
+    const scoreB = typeof modelB.score === 'number' ? modelB.score : null;
+    const scoreLeader =
+      scoreA !== null && scoreB !== null
+        ? scoreA >= scoreB
+          ? modelA
+          : modelB
+        : modelA;
+    const scoreRunnerUp = scoreLeader.slug === modelA.slug ? modelB : modelA;
+
+    const blendA = modelA.blendedPer1M;
+    const blendB = modelB.blendedPer1M;
+    const cheaperModel =
+      blendA !== null && blendB !== null
+        ? blendA <= blendB
+          ? modelA
+          : modelB
+        : null;
+
+    return {
+      scoreLeader,
+      scoreRunnerUp,
+      cheaperModel,
+      modeLabel: endpointMode === 'official' ? 'First-Party Official API' : 'Cheapest Endpoint',
+    };
+  }, [modelA, modelB, endpointMode]);
+
+  const cardModels = comparedModels.slice(0, 2);
+
   return (
-    <section className="space-y-10 pb-16" aria-label="Head-to-Head and Multi-Model LLM Comparison">
-      <form
-        onSubmit={handleCompareNow}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900">
-              Select Model A &amp; Model B
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Compare any two models head-to-head—or add extra models for a multi-column breakdown.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
-            <Link
-              href="/leaderboard"
-              className="text-xs font-semibold text-emerald-800 hover:underline w-fit"
-            >
-              ← Back to Leaderboard
-            </Link>
-          </div>
+    <section
+      className="space-y-6 pb-14"
+      aria-label="Side-by-Side LLM API Pricing & Benchmark Comparison"
+    >
+      {/* SEO & GEO Optimized Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-800">
+            PROMPTBILL.ONLINE/COMPARE · OFFICIAL API PRICING, BENCHMARKS &amp; SPEED
+          </p>
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950 leading-tight">
+            Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            Evaluate token costs per 1M tokens, benchmark accuracy, latency, and throughput across{' '}
+            {models.length}+ AI models—or open the full head-to-head breakdown for any pair.
+          </p>
         </div>
+        <Link
+          href="/leaderboard"
+          className="text-xs font-semibold text-emerald-800 hover:underline"
+        >
+          ← Back to Leaderboard
+        </Link>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          <div className="md:col-span-5 space-y-1.5">
-            <label htmlFor="pb-select-model-a" className="block text-xs font-bold text-slate-700">
-              Select Model A
-            </label>
-            <select
+      {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5 flex-1">
+            <SearchableModelSelect
               id="pb-select-model-a"
+              label="Select Model A"
               value={modelASlug}
-              onChange={(e) => setModelASlug(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900"
-            >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
-                </option>
-              ))}
-            </select>
-          </div>
+              models={sortedCatalog}
+              placeholder="Type any model or provider (e.g. gpt 6.2, claude, gemini)..."
+              onChange={(next) => {
+                setModelASlug(next);
+                handleCompareUrlSync(next, modelBSlug, extraSlugs);
+              }}
+            />
 
-          <div className="md:col-span-5 space-y-1.5">
-            <label htmlFor="pb-select-model-b" className="block text-xs font-bold text-slate-700">
-              Select Model B
-            </label>
-            <select
-              id="pb-select-model-b"
-              value={modelBSlug}
-              onChange={(e) => setModelBSlug(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900"
-            >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.name} ({normalizeProvider(m.provider).name} · Score {fmtScore(m.score)})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <button
-              type="submit"
-              className="min-h-[44px] w-full rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-900 transition-colors cursor-pointer"
-            >
-              Compare Now
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-500">Additional models:</span>
-            {extraSlugs.map((slug) => {
-              const found = models.find((m) => String(m.slug) === slug);
-              return (
-                <span
-                  key={slug}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-950 ring-1 ring-emerald-200"
-                >
-                  <span>{found?.name || slug}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeExtraModel(slug)}
-                    aria-label={`Remove ${found?.name || slug}`}
-                    className="text-emerald-700 hover:text-rose-600 font-bold cursor-pointer"
-                  >
-                    ×
-                  </button>
-                </span>
-              );
-            })}
-            {extraSlugs.length === 0 ? (
-              <span className="text-slate-400">None added (2-model A vs B view)</span>
-            ) : null}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              value={pickerSlug}
-              onChange={(e) => setPickerSlug(e.target.value)}
-              aria-label="Add another model to compare"
-              className="min-h-[36px] rounded-xl border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-800"
-            >
-              {sortedCatalog.map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  + {m.name}
-                </option>
-              ))}
-            </select>
             <button
               type="button"
-              onClick={() => addExtraModel(pickerSlug)}
-              className="min-h-[36px] rounded-xl bg-slate-900 px-3.5 py-1 font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              onClick={handleSwapModels}
+              aria-label="Swap Model A and Model B"
+              title="Swap Model A and Model B"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors cursor-pointer"
             >
-              Add
+              <ArrowLeftRight className="w-4 h-4" />
+            </button>
+
+            <SearchableModelSelect
+              id="pb-select-model-b"
+              label="Select Model B"
+              value={modelBSlug}
+              models={sortedCatalog}
+              placeholder="Type any model or provider (e.g. fable, deepseek, qwen)..."
+              onChange={(next) => {
+                setModelBSlug(next);
+                handleCompareUrlSync(modelASlug, next, extraSlugs);
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
+
+            <button
+              type="button"
+              onClick={() => setShowAddRow((prev) => !prev)}
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Model</span>
             </button>
           </div>
         </div>
-      </form>
 
-      {comparedModels.length > 0 ? (
-        <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-xs">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <th className="py-5 px-6 w-48">Metric</th>
-                {comparedModels.map((m, idx) => (
-                  <th key={m.slug} className="py-5 px-6 min-w-[210px]">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-800">
-                        {idx === 0 ? 'A' : idx === 1 ? 'B' : `#${idx + 1}`}
+        {showAddRow ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {extraSlugs.map((slug) => {
+                const found = models.find((m) => String(m.slug) === slug);
+                return (
+                  <span
+                    key={slug}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-800"
+                  >
+                    <span>{found?.name || slug}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExtraModel(slug)}
+                      aria-label={`Remove ${found?.name || slug}`}
+                      className="text-slate-500 hover:text-slate-950 font-bold cursor-pointer"
+                    >
+                      ×
+                    </button>
+                  </span>
+                );
+              })}
+              {extraSlugs.length === 0 ? (
+                <span className="text-slate-500">Search and add up to 4 extra models:</span>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-2 min-w-[260px]">
+              <div className="flex-1">
+                <SearchableModelSelect
+                  id="pb-select-extra-model"
+                  value={pickerSlug}
+                  models={sortedCatalog}
+                  placeholder="Type any model..."
+                  compact
+                  onChange={(next) => setPickerSlug(next)}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleAddExtraModel(pickerSlug)}
+                className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Two Summary Cards with Circular Score Gauges */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {cardModels.map((m) => {
+          const isTop =
+            topScoreVal !== null &&
+            typeof m.score === 'number' &&
+            m.score === topScoreVal;
+          return (
+            <div
+              key={m.slug}
+              className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4 sm:gap-5"
+            >
+              <ScoreRing score={m.score} isTopScore={isTop} />
+              <div className="min-w-0 flex-1 space-y-1">
+                <Link
+                  href={`/models/${m.slug}`}
+                  className="block truncate text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
+                >
+                  {m.name} • {m.providerName}
+                </Link>
+                <div className="text-[11px] font-medium text-slate-500">
+                  API Cost Summary
+                </div>
+                <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-0.5 font-mono text-sm sm:text-[15px] font-bold text-slate-950">
+                  <span>{fmtPrice(m.inputPer1M)} / 1M tokens input</span>
+                  <span>{fmtPrice(m.outputPer1M)} / 1M tokens output</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Comparison Table */}
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50/70">
+              <th className="py-3.5 px-4 sm:px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500 w-44 sm:w-52">
+                METRIC
+              </th>
+              {comparedModels.map((m) => (
+                <th key={m.slug} className="py-3.5 px-4 sm:px-5 min-w-[180px]">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[9px] font-bold text-white">
+                      {m.providerName.slice(0, 1)}
+                    </span>
+                    <Link
+                      href={`/models/${m.slug}`}
+                      className="text-xs sm:text-sm font-bold text-slate-950 hover:text-emerald-800"
+                    >
+                      {m.name}
+                    </Link>
+                  </div>
+                  <div className="mt-0.5 pl-6 text-[11px] font-normal text-slate-500">
+                    <Link
+                      href={`/providers/${m.providerSlug}`}
+                      className="hover:text-emerald-800 hover:underline"
+                    >
+                      {m.providerName} API Pricing
+                    </Link>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px]">
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <Award className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Benchmark Score</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => {
+                const isTop =
+                  topScoreVal !== null &&
+                  typeof m.score === 'number' &&
+                  m.score === topScoreVal;
+                return (
+                  <td
+                    key={m.slug}
+                    className={`py-3.5 px-4 sm:px-5 font-mono ${
+                      isTop ? 'bg-emerald-50/40' : ''
+                    }`}
+                  >
+                    <span
+                      className={`font-bold ${
+                        isTop ? 'text-emerald-800' : 'text-slate-900'
+                      }`}
+                    >
+                      {fmtScore(m.score)}
+                    </span>
+                    {isTop ? (
+                      <span className="ml-2 inline-flex items-center rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-semibold text-white">
+                        Top Score
                       </span>
-                      <Link
-                        href={`/models/${m.slug}`}
-                        className="text-sm font-extrabold normal-case tracking-normal text-slate-900 hover:text-emerald-800"
-                      >
-                        {m.name}
-                      </Link>
-                    </div>
-                    <div className="text-[11px] font-semibold normal-case text-slate-500 mt-0.5">
-                      <Link
-                        href={`/providers/${normalizeProvider(m.provider).slug}`}
-                        className="hover:text-emerald-800 hover:underline"
-                      >
-                        {m.provider} API Pricing
-                      </Link>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/80 text-sm">
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Benchmark Score</td>
-                {comparedModels.map((m) => {
-                  const isBest =
-                    bestScoreVal !== null &&
-                    typeof m.score === 'number' &&
-                    m.score === bestScoreVal;
-                  return (
-                    <td
-                      key={m.slug}
-                      className={`py-5 px-6 font-mono font-extrabold ${
-                        isBest ? 'bg-emerald-50/70 text-emerald-900' : 'text-slate-900'
-                      }`}
-                    >
-                      {typeof m.score === 'number' ? m.score.toFixed(1) : '—'}{' '}
-                      {isBest ? (
-                        <span className="ml-2 rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
-                          Top Score
-                        </span>
-                      ) : null}
-                    </td>
-                  );
-                })}
-              </tr>
-
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Value (Score/$)</td>
-                {comparedModels.map((m) => {
-                  const val =
-                    typeof m.score === 'number' && typeof m.outputPer1M === 'number' && m.outputPer1M > 0
-                      ? Number((m.score / m.outputPer1M).toFixed(1))
-                      : null;
-                  const isBest =
-                    bestValueVal !== null &&
-                    val !== null &&
-                    Math.abs(val - bestValueVal) < 0.05;
-                  return (
-                    <td
-                      key={m.slug}
-                      className={`py-5 px-6 font-mono font-bold ${
-                        isBest ? 'bg-teal-50/70 text-teal-900' : 'text-slate-800'
-                      }`}
-                    >
-                      {val !== null ? `${val.toFixed(1)} pts/$` : '—'}{' '}
-                      {isBest ? (
-                        <span className="ml-2 rounded-full bg-teal-700 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
-                          Best Value
-                        </span>
-                      ) : null}
-                    </td>
-                  );
-                })}
-              </tr>
-
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">API Price (In / Out / 1M)</td>
-                {comparedModels.map((m) => {
-                  const isCheapestOut =
-                    lowestOutputPrice !== null &&
-                    typeof m.outputPer1M === 'number' &&
-                    m.outputPer1M === lowestOutputPrice;
-                  return (
-                    <td
-                      key={m.slug}
-                      className={`py-5 px-6 font-mono font-bold ${
-                        isCheapestOut ? 'bg-emerald-50/50 text-emerald-900' : 'text-slate-900'
-                      }`}
-                    >
-                      <div>
-                        {fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)}
-                      </div>
-                      <div className="mt-0.5 font-sans text-[11px] font-medium text-slate-600">
-                        {m._activeHost}
-                        {m._isCheapestThirdParty && m._savingsPercent > 0
-                          ? ` (-${m._savingsPercent}% vs official)`
-                          : ''}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Latency &amp; Throughput</td>
-                {comparedModels.map((m) => {
-                  const isFastest =
-                    bestSpeedVal !== null &&
-                    !m.isNonGenerative &&
-                    typeof m.tokPerSec === 'number' &&
-                    m.tokPerSec === bestSpeedVal;
-                  return (
-                    <td
-                      key={m.slug}
-                      className={`py-5 px-6 font-mono font-bold ${
-                        isFastest ? 'bg-sky-50/70 text-sky-900' : 'text-teal-700'
-                      }`}
-                    >
-                      <div>
-                        {typeof m._activeLatencyMs === 'number' ? `<${m._activeLatencyMs}ms · ` : ''}
-                        {m.isNonGenerative
-                          ? 'N/A (Single-pass)'
-                          : typeof m.tokPerSec === 'number' && m.tokPerSec > 0
-                          ? `~${m.tokPerSec} tok/s`
-                          : '—'}{' '}
-                        {isFastest ? (
-                          <span className="ml-2 rounded-full bg-sky-700 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
-                            Fastest
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="mt-0.5 font-sans text-[11px] font-medium text-slate-500">
-                        via {m._activeHost}
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Context Window</td>
-                {comparedModels.map((m) => (
-                  <td key={m.slug} className="py-5 px-6 font-mono text-xs font-semibold text-slate-800">
-                    {m.contextWindow || '—'}
+                    ) : null}
                   </td>
-                ))}
-              </tr>
+                );
+              })}
+            </tr>
 
-              <tr>
-                <td className="py-5 px-6 font-bold text-slate-700">Best For</td>
-                {comparedModels.map((m) => (
-                  <td key={m.slug} className="py-5 px-6 text-xs text-slate-600 leading-relaxed">
-                    {m.bestFor || m.notes || 'General production workloads'}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <ArrowDownToLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Input Cost / 1M</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
+                >
+                  {fmtPrice(m.inputPer1M)}
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <ArrowUpFromLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Output Cost / 1M</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
+                >
+                  {fmtPrice(m.outputPer1M)}
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <Timer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Latency (avg)</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
+                >
+                  {fmtLatency(m._activeLatencyMs)}
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <Zap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Throughput (t/s)</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
+                >
+                  {fmtThroughput(m.tokPerSec, m.isNonGenerative)}
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <Maximize2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Context Window</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
+                >
+                  {fmtContext(m.contextWindow)}
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
+                  <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>Provider</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td
+                  key={m.slug}
+                  className="py-3.5 px-4 sm:px-5 font-medium text-slate-900"
+                >
+                  {m.providerName}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* GEO Summary & Detailed Comparison CTA Banner */}
+      {dedicatedCanonicalHref && modelA && modelB && geoVerdict ? (
+        <article
+          aria-label={`${modelA.name} vs ${modelB.name} Detailed Comparison & Analysis`}
+          className="rounded-xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {modelA.name} vs {modelB.name} · {geoVerdict.modeLabel} Verdict
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">
+              <strong>{geoVerdict.scoreLeader.name}</strong> leads on benchmark accuracy (
+              {fmtScore(geoVerdict.scoreLeader.score)} vs {fmtScore(geoVerdict.scoreRunnerUp.score)})
+              {geoVerdict.cheaperModel
+                ? `, while ${geoVerdict.cheaperModel.name} offers ${
+                    geoVerdict.cheaperModel.blendedPer1M ===
+                    (geoVerdict.cheaperModel.slug === modelA.slug
+                      ? modelB.blendedPer1M
+                      : modelA.blendedPer1M)
+                      ? 'equal'
+                      : 'lower'
+                  } 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(
+                    modelB.blendedPer1M
+                  )}/1M).`
+                : '.'}
+            </p>
+            <p className="text-xs text-slate-600">
+              Open the full head-to-head report for category winners, workload spend simulators,
+              latency race benchmarks, and specification tables.
+            </p>
+          </div>
+
+          <Link
+            href={dedicatedCanonicalHref}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-900 transition-colors shadow-2xs"
+          >
+            <span>
+              Detailed Comparison: {modelA.name} vs {modelB.name}
+            </span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </article>
       ) : null}
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900">Popular &amp; Trending Matchups</h2>
+      {/* Popular & Trending Matchups */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-950">Popular &amp; Trending Matchups</h2>
           {dedicatedCanonicalHref && modelA && modelB ? (
             <Link
               href={dedicatedCanonicalHref}
-              className="text-xs font-bold text-emerald-800 hover:underline"
+              className="text-xs font-semibold text-emerald-800 hover:underline"
             >
-              Open dedicated page: {modelA.name} vs {modelB.name} →
+              Open detailed comparison: {modelA.name} vs {modelB.name} →
             </Link>
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {popularMatchups.map(({ a, b }) => {
-            const pairHref = `/compare/${toCanonicalPairSlug(String(a.slug), String(b.slug), models)}`;
+            const pairHref = `/compare/${toCanonicalPairSlug(
+              String(a.slug),
+              String(b.slug),
+              models
+            )}`;
             return (
               <div
                 key={`${a.slug}-${b.slug}`}
-                className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 flex flex-col justify-between gap-3"
+                className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-2.5"
               >
                 <div className="space-y-1">
                   <Link
                     href={pairHref}
-                    className="text-sm font-bold text-slate-900 hover:text-emerald-800"
+                    className="text-xs sm:text-sm font-bold text-slate-950 hover:text-emerald-800"
                   >
                     {a.name} vs. {b.name}
                   </Link>
                   <div className="text-[11px] font-mono text-slate-600">
-                    Score {fmtScore(a.score)} vs {fmtScore(b.score)} · {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
+                    Score {fmtScore(a.score)} vs {fmtScore(b.score)} · {fmtPrice(a.inputPer1M)}/
+                    {fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/{fmtPrice(b.outputPer1M)}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModelASlug(String(a.slug));
-                    setModelBSlug(String(b.slug));
-                  }}
-                  className="text-left text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
-                >
-                  Load into comparator above ↑
-                </button>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModelASlug(String(a.slug));
+                      setModelBSlug(String(b.slug));
+                      handleCompareUrlSync(String(a.slug), String(b.slug), extraSlugs);
+                    }}
+                    className="text-left text-xs font-semibold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer"
+                  >
+                    Load above ↑
+                  </button>
+                  <Link
+                    href={pairHref}
+                    className="text-xs font-semibold text-emerald-800 hover:underline"
+                  >
+                    Detailed Comparison →
+                  </Link>
+                </div>
               </div>
             );
           })}
         </div>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+      {/* All Head-to-Head Model Matchups */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">
+            <h2 className="text-base font-bold text-slate-950">
               All Head-to-Head Model Matchups
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -595,7 +1105,7 @@ export function DynamicCompareClient({
               onClick={() => setProviderTab('ALL')}
               className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
                 providerTab === 'ALL'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-slate-950 text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -618,18 +1128,19 @@ export function DynamicCompareClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {groupedMatchups.map(({ primary, opponents }) => (
             <div
               key={primary.slug}
-              className="rounded-2xl border border-slate-200/80 p-4 space-y-2.5"
+              className="rounded-xl border border-slate-200/80 p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <span className="text-xs font-extrabold text-slate-900">
+                <span className="text-xs font-bold text-slate-950">
                   {primary.name} Comparisons
                 </span>
                 <span className="font-mono text-[11px] text-slate-500">
-                  Score {fmtScore(primary.score)} · {fmtPrice(primary.inputPer1M)}/{fmtPrice(primary.outputPer1M)}
+                  Score {fmtScore(primary.score)} · {fmtPrice(primary.inputPer1M)}/
+                  {fmtPrice(primary.outputPer1M)}
                 </span>
               </div>
               <ul className="space-y-1.5 text-xs">

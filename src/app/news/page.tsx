@@ -9,7 +9,9 @@ import {
 } from '@/lib/news';
 import { clampMetaDescription } from '@/lib/seo';
 import { ShareBar } from '@/components/news/ShareBar';
+import { JsonLd } from '../../components/JsonLd';
 
+const SITE_URL = 'https://promptbill.online';
 const PAGE_TITLE = 'LLM API Pricing News & Price Drops';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
@@ -27,12 +29,12 @@ export const metadata: Metadata = {
     'inference endpoint pricing',
   ],
   alternates: {
-    canonical: 'https://promptbill.online/news',
+    canonical: `${SITE_URL}/news`,
   },
   openGraph: {
     title: FULL_TITLE,
     description: PAGE_DESC,
-    url: 'https://promptbill.online/news',
+    url: `${SITE_URL}/news`,
     siteName: 'PromptBill',
     type: 'website',
   },
@@ -66,41 +68,61 @@ function categoryBadgeStyle(category: NewsCategory): string {
 
 export default function NewsIndexPage() {
   const articles = getAllNewsArticles();
+  const latestArticleDate =
+    articles[0]?.updatedAt || articles[0]?.publishedAt || '2026-12-05T00:00:00.000Z';
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/news',
-    inLanguage: 'en-US',
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'PromptBill',
-      url: 'https://promptbill.online',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'PromptBill',
-      url: 'https://promptbill.online',
-    },
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: articles.map((article, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        url: `https://promptbill.online/news/${article.slug}`,
-        name: article.title,
-      })),
-    },
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/news#collection`,
+        name: FULL_TITLE,
+        description: PAGE_DESC,
+        url: `${SITE_URL}/news`,
+        dateModified: latestArticleDate,
+        inLanguage: 'en-US',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-summary="true"]'],
+        },
+        isPartOf: {
+          '@type': 'WebSite',
+          name: 'PromptBill',
+          url: SITE_URL,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: SITE_URL,
+        },
+        mainEntity: { '@id': `${SITE_URL}/news#itemlist` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'News', item: `${SITE_URL}/news` },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_URL}/news#itemlist`,
+        name: 'PromptBill LLM API Pricing & Release Updates',
+        numberOfItems: articles.length,
+        itemListElement: articles.map((article, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${SITE_URL}/news/${article.slug}`,
+          name: article.title,
+        })),
+      },
+    ],
   };
 
   return (
     <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500 flex items-center gap-2">
         <Link href="/" className="hover:text-slate-900 transition-colors">
@@ -117,7 +139,7 @@ export default function NewsIndexPage() {
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
           LLM API Pricing &amp; Endpoint News
         </h1>
-        <p className="text-base text-slate-600 leading-relaxed">
+        <p data-geo-summary="true" className="text-base text-slate-600 leading-relaxed">
           Verified per-1M token rate changes (USD), new model rollouts, monthly cost benchmarks, and
           inference endpoint updates tracked by {EDITORIAL_AUTHOR_NAME}.
         </p>
@@ -136,7 +158,7 @@ export default function NewsIndexPage() {
       ) : (
         <div className="space-y-6">
           {articles.map((article) => {
-            const articleUrl = `https://promptbill.online/news/${article.slug}`;
+            const articleUrl = `${SITE_URL}/news/${article.slug}`;
             const authorLabel =
               !article.authorName || /zeeshan|mushtaq|lone/i.test(article.authorName)
                 ? EDITORIAL_AUTHOR_NAME

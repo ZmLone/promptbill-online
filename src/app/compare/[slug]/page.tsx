@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import {
   ALL_MODELS,
   getAutoComparisonPairs,
@@ -9,6 +10,7 @@ import {
 } from '../../../lib/catalog';
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
 import { CompareDetailWorkspace } from '../../../components/compare/CompareDetailWorkspace';
+import { JsonLd } from '../../../components/JsonLd';
 import { formatCurrency } from '../../../lib/pricingEngine';
 import { normalizeProvider } from '../../../lib/taxonomy';
 import { clampMetaDescription } from '../../../lib/seo';
@@ -18,14 +20,7 @@ export function generateStaticParams() {
 }
 
 function resolvePair(slug: string): { slug: string; modelA: CatalogModel; modelB: CatalogModel } | null {
-  const parsed = parseComparisonSlug(slug);
-  if (parsed) return parsed;
-  if (ALL_MODELS.length >= 2) {
-    const a = ALL_MODELS[0];
-    const b = ALL_MODELS[1];
-    return { slug: `${a.slug}-vs-${b.slug}`, modelA: a, modelB: b };
-  }
-  return null;
+  return parseComparisonSlug(slug);
 }
 
 function fmtScore(val: number | null): string {
@@ -41,16 +36,47 @@ function fmtSpeed(val: number | null, isNonGen?: boolean): string {
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? `${val} tok/s` : 'N/A';
 }
 
-function fmtBlended3to1(m: CatalogModel): string {
+function getBlended3to1Number(m: CatalogModel): number | null {
   if (
     typeof m.inputPer1M === 'number' &&
     Number.isFinite(m.inputPer1M) &&
     typeof m.outputPer1M === 'number' &&
     Number.isFinite(m.outputPer1M)
   ) {
-    return formatCurrency((3 * m.inputPer1M + m.outputPer1M) / 4);
+    return (3 * m.inputPer1M + m.outputPer1M) / 4;
+  }
+  return null;
+}
+
+function fmtBlended3to1(m: CatalogModel): string {
+  const num = getBlended3to1Number(m);
+  return num !== null ? formatCurrency(num) : 'N/A';
+}
+
+function fmtScorePerDollar(m: CatalogModel): string {
+  if (
+    typeof m.score === 'number' &&
+    Number.isFinite(m.score) &&
+    typeof m.outputPer1M === 'number' &&
+    Number.isFinite(m.outputPer1M) &&
+    m.outputPer1M > 0
+  ) {
+    return (m.score / m.outputPer1M).toFixed(1);
   }
   return 'N/A';
+}
+
+function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string {
+  const candidates = [
+    modelA.pricingProvenance?.lastVerified,
+    modelA.benchmarkProvenance?.lastVerified,
+    modelB.pricingProvenance?.lastVerified,
+    modelB.benchmarkProvenance?.lastVerified,
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+    .sort();
+
+  return candidates.length > 0 ? candidates[candidates.length - 1] : '2026-12-05T00:00:00.000Z';
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -78,25 +104,34 @@ export async function generateMetadata({
   const pair = resolvePair(slug);
   if (!pair) {
     return {
-      title: 'Model Comparison',
-      description: 'Side-by-side LLM comparison on PromptBill.',
+      title: 'Comparison Not Found — PromptBill',
+      robots: { index: false, follow: false },
     };
   }
   const { modelA, modelB } = pair;
   const title = buildSearchTitle(modelA, modelB);
   const description = buildSearchDescription(modelA, modelB);
   const canonicalUrl = `https://promptbill.online/compare/${modelA.slug}-vs-${modelB.slug}`;
+  const lastVerified = resolveLastVerified(modelA, modelB);
 
   return {
     title,
     description,
     alternates: { canonical: canonicalUrl },
+    robots: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
     openGraph: {
       title: `${title} | PromptBill`,
       description,
       url: canonicalUrl,
       siteName: 'PromptBill',
       type: 'article',
+      modifiedTime: lastVerified,
     },
     twitter: {
       card: 'summary_large_image',
@@ -115,25 +150,92 @@ export default async function ComparePage({
   const pair = resolvePair(slug);
 
   if (!pair) {
-    return (
-      <ModelDetailShell>
-        <div className="mx-auto max-w-3xl px-4 py-12">
-          <div className="rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-700">
-            Comparison unavailable. Visit{' '}
-            <Link href="/compare" className="font-bold text-emerald-800 underline">
-              /compare
-            </Link>
-            .
-          </div>
-        </div>
-      </ModelDetailShell>
-    );
+    notFound();
   }
 
   const { modelA, modelB } = pair;
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
   const canonicalUrl = `https://promptbill.online/compare/${modelA.slug}-vs-${modelB.slug}`;
+  const lastVerifiedIso = resolveLastVerified(modelA, modelB);
+
+  const blendNumA = getBlended3to1Number(modelA);
+  const blendNumB = getBlended3to1Number(modelB);
+
+  let costVerdictSentence: string;
+  if (blendNumA !== null && blendNumB !== null && blendNumA > 0 && blendNumB > 0) {
+    if (Math.abs(blendNumA - blendNumB) < 1e-6) {
+      costVerdictSentence = `${modelA.name} and ${modelB.name} tie on 3:1 blended API pricing at ${fmtBlended3to1(
+        modelA
+      )} per 1M tokens.`;
+    } else {
+      const cheaper = blendNumA < blendNumB ? modelA : modelB;
+      const pricier = blendNumA < blendNumB ? modelB : modelA;
+      const cheapNum = blendNumA < blendNumB ? blendNumA : blendNumB;
+      const priceNum = blendNumA < blendNumB ? blendNumB : blendNumA;
+      const pctCheaper = Math.round(((priceNum - cheapNum) / priceNum) * 100);
+      costVerdictSentence = `${cheaper.name} (${normalizeProvider(cheaper.provider).name}) is ${pctCheaper}% cheaper on 3:1 blended token cost at ${formatCurrency(
+        cheapNum
+      )}/1M tokens versus ${formatCurrency(priceNum)}/1M for ${pricier.name} (${
+        normalizeProvider(pricier.provider).name
+      }).`;
+    }
+  } else {
+    costVerdictSentence = `${modelA.name} lists ${fmtRate(modelA.inputPer1M)} input / ${fmtRate(
+      modelA.outputPer1M
+    )} output per 1M tokens compared to ${fmtRate(modelB.inputPer1M)} input / ${fmtRate(
+      modelB.outputPer1M
+    )} output per 1M for ${modelB.name}.`;
+  }
+
+  const qualityAndSpeedBits: string[] = [];
+  if (typeof modelA.score === 'number' && typeof modelB.score === 'number') {
+    if (modelA.score === modelB.score) {
+      qualityAndSpeedBits.push(`both tie at a ${fmtScore(modelA.score)} composite benchmark score`);
+    } else {
+      const topModel = modelA.score > modelB.score ? modelA : modelB;
+      const lowModel = modelA.score > modelB.score ? modelB : modelA;
+      qualityAndSpeedBits.push(
+        `${topModel.name} leads composite benchmarks at ${fmtScore(topModel.score)} vs. ${fmtScore(
+          lowModel.score
+        )}`
+      );
+    }
+  }
+  const tpsA =
+    !modelA.isNonGenerative && typeof modelA.tokPerSec === 'number' && modelA.tokPerSec > 0
+      ? modelA.tokPerSec
+      : null;
+  const tpsB =
+    !modelB.isNonGenerative && typeof modelB.tokPerSec === 'number' && modelB.tokPerSec > 0
+      ? modelB.tokPerSec
+      : null;
+  if (tpsA !== null && tpsB !== null && tpsA !== tpsB) {
+    const fastModel = tpsA > tpsB ? modelA : modelB;
+    const fastTps = tpsA > tpsB ? tpsA : tpsB;
+    qualityAndSpeedBits.push(`${fastModel.name} delivers faster throughput at ${fastTps} tok/s`);
+  }
+
+  const answerFirstSummary =
+    qualityAndSpeedBits.length > 0
+      ? `${costVerdictSentence} On capability and speed, ${qualityAndSpeedBits.join(', while ')}.`
+      : costVerdictSentence;
+
+  const comparisonRows = [
+    { metric: 'Provider', valA: provA.name, valB: provB.name },
+    { metric: 'Input Price (USD / 1M)', valA: fmtRate(modelA.inputPer1M), valB: fmtRate(modelB.inputPer1M) },
+    { metric: 'Cached Input (USD / 1M)', valA: fmtRate(modelA.cachedInputPer1M), valB: fmtRate(modelB.cachedInputPer1M) },
+    { metric: 'Output Price (USD / 1M)', valA: fmtRate(modelA.outputPer1M), valB: fmtRate(modelB.outputPer1M) },
+    { metric: '3:1 Blended Price (USD / 1M)', valA: fmtBlended3to1(modelA), valB: fmtBlended3to1(modelB) },
+    { metric: 'Composite Benchmark Score', valA: fmtScore(modelA.score), valB: fmtScore(modelB.score) },
+    { metric: 'Value Efficiency (Score / $)', valA: fmtScorePerDollar(modelA), valB: fmtScorePerDollar(modelB) },
+    { metric: 'Context Window', valA: modelA.contextWindow || 'N/A', valB: modelB.contextWindow || 'N/A' },
+    {
+      metric: 'Output Speed',
+      valA: fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative),
+      valB: fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative),
+    },
+  ];
 
   const faqItems = [
     {
@@ -178,7 +280,22 @@ export default async function ComparePage({
         url: canonicalUrl,
         headline: `${modelA.name} vs ${modelB.name}: Which Is Better? API Pricing, Speed & Benchmarks`,
         description: buildSearchDescription(modelA, modelB),
+        dateModified: lastVerifiedIso,
         inLanguage: 'en-US',
+        about: [
+          {
+            '@type': 'Thing',
+            '@id': `https://promptbill.online/models/${modelA.slug}#model`,
+            name: modelA.name,
+            url: `https://promptbill.online/models/${modelA.slug}`,
+          },
+          {
+            '@type': 'Thing',
+            '@id': `https://promptbill.online/models/${modelB.slug}#model`,
+            name: modelB.name,
+            url: `https://promptbill.online/models/${modelB.slug}`,
+          },
+        ],
         author: {
           '@type': 'Organization',
           name: 'PromptBill',
@@ -192,20 +309,6 @@ export default async function ComparePage({
         speakable: {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-facts="true"]'],
-        },
-      },
-      {
-        '@type': 'SoftwareApplication',
-        '@id': `${canonicalUrl}#simulator`,
-        name: `${modelA.name} vs ${modelB.name} API Cost & Throughput Simulator`,
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web',
-        url: canonicalUrl,
-        description: `Interactive 30-day API cost calculator and live throughput simulator comparing ${modelA.name} and ${modelB.name}.`,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
         },
       },
       {
@@ -229,13 +332,72 @@ export default async function ComparePage({
 
   return (
     <ModelDetailShell>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <CompareDetailWorkspace modelA={modelA} modelB={modelB} allModels={ALL_MODELS} />
 
-      <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8">
+      <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
+        <section
+          aria-labelledby="compare-geo-summary-heading"
+          className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                Verified Comparison Summary
+              </div>
+              <h2
+                id="compare-geo-summary-heading"
+                className="text-xl font-extrabold text-stone-950"
+              >
+                {modelA.name} vs. {modelB.name}: Key Takeaways &amp; Specs
+              </h2>
+            </div>
+            <span className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-600">
+              Verified: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
+            </span>
+          </div>
+
+          <p
+            data-geo-facts="true"
+            className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 text-sm sm:text-base leading-relaxed text-stone-800"
+          >
+            {answerFirstSummary}
+          </p>
+
+          <div className="overflow-x-auto rounded-2xl border border-stone-200">
+            <table className="min-w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
+              <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    Metric
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    <Link href={`/models/${modelA.slug}`} className="text-stone-950 hover:underline">
+                      {modelA.name}
+                    </Link>
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    <Link href={`/models/${modelB.slug}`} className="text-stone-950 hover:underline">
+                      {modelB.name}
+                    </Link>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 bg-white">
+                {comparisonRows.map((row) => (
+                  <tr key={row.metric}>
+                    <th scope="row" className="px-4 py-3 font-semibold text-stone-700 whitespace-nowrap">
+                      {row.metric}
+                    </th>
+                    <td className="px-4 py-3 font-mono text-stone-900">{row.valA}</td>
+                    <td className="px-4 py-3 font-mono text-stone-900">{row.valB}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">

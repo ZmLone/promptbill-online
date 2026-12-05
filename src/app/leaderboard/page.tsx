@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
+import { JsonLd } from '../../components/JsonLd';
 import { ALL_MODELS } from '../../lib/catalog';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
@@ -102,7 +103,7 @@ function resolveLastVerifiedDate(): string {
   if (dates.length > 0) {
     return dates[dates.length - 1].slice(0, 10);
   }
-  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
+  return REGISTRY_SNAPSHOT.generatedMonthYear || '2026-12-05';
 }
 
 export default function LeaderboardPage() {
@@ -220,36 +221,12 @@ export default function LeaderboardPage() {
           url: 'https://promptbill.online',
         },
         variableMeasured: [
-          {
-            '@type': 'PropertyValue',
-            name: 'Composite Benchmark Score',
-            unitText: 'points (0-100 scale)',
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'Score per Dollar Ratio (Score/$)',
-            unitText: 'benchmark points per USD per 1M output tokens',
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'API Input Token Price',
-            unitText: 'USD per 1,000,000 input tokens',
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'API Output Token Price',
-            unitText: 'USD per 1,000,000 output tokens',
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'Output Generation Throughput',
-            unitText: 'tokens per second (tok/s)',
-          },
-          {
-            '@type': 'PropertyValue',
-            name: 'Context Window Size',
-            unitText: 'tokens',
-          },
+          { '@type': 'PropertyValue', name: 'Composite Benchmark Score', unitText: 'points (0-100 scale)' },
+          { '@type': 'PropertyValue', name: 'Score per Dollar Ratio (Score/$)', unitText: 'benchmark points per USD per 1M output tokens' },
+          { '@type': 'PropertyValue', name: 'API Input Token Price', unitText: 'USD per 1,000,000 input tokens' },
+          { '@type': 'PropertyValue', name: 'API Output Token Price', unitText: 'USD per 1,000,000 output tokens' },
+          { '@type': 'PropertyValue', name: 'Output Generation Throughput', unitText: 'tokens per second (tok/s)' },
+          { '@type': 'PropertyValue', name: 'Context Window Size', unitText: 'tokens' },
         ],
       },
       {
@@ -288,14 +265,8 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <SiteShell
-      title="LLM Leaderboard Rankings, API Pricing & Speed"
-      subtitle="promptbill.online/leaderboard · Evidence-Aware Rankings, Pricing & Throughput"
-    >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <SiteShell hidePageHeader>
+      <JsonLd data={jsonLd} />
       <LeaderboardTableClient lastVerifiedDate={lastVerifiedIso} />
 
       <section aria-labelledby="leaderboard-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">

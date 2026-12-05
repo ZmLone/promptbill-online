@@ -1,0 +1,30 @@
+name: Submit IndexNow
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/app/sitemap.ts'
+      - 'public/llms.txt'
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap to PromptBill IndexNow API
+        env:
+          SITE_URL: https://promptbill.online
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          if [ -z "${ADMIN_PASSWORD}" ]; then
+            echo "Missing ADMIN_PASSWORD secret" >&2
+            exit 1
+          fi
+
+          curl --fail-with-body -sS -X POST "${SITE_URL}/api/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -H "Authorization: Bearer ${ADMIN_PASSWORD}" \
+            -d '{"fromSitemap":true}'
+          echo ""

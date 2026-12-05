@@ -4,6 +4,7 @@ import { ALL_MODELS } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { JsonLd } from '../../components/JsonLd';
 import { formatTokenPrice } from '../../lib/formatPrice';
 
 const BASE_URL = 'https://promptbill.online';
@@ -15,6 +16,13 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${BASE_URL}/pricing` },
+  robots: {
+    index: true,
+    follow: true,
+    'max-snippet': -1,
+    'max-image-preview': 'large',
+    'max-video-preview': -1,
+  },
   openGraph: {
     type: 'website',
     url: `${BASE_URL}/pricing`,
@@ -23,7 +31,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
   },
@@ -33,28 +41,71 @@ function fmtRate(val: number | null): string {
   return formatTokenPrice(val);
 }
 
+function resolvePricingLastModified(): string {
+  const dates: string[] = [];
+  for (const m of ALL_MODELS) {
+    if (m.pricingProvenance?.lastVerified) {
+      dates.push(String(m.pricingProvenance.lastVerified));
+    }
+  }
+  dates.sort();
+  return dates.length > 0 ? dates[dates.length - 1] : '2026-12-05T00:00:00.000Z';
+}
+
 export default function Page() {
+  const activeModels = ALL_MODELS.filter((m) => !m.archived);
+  const lastModified = resolvePricingLastModified();
+
   const providerCount = new Set(
-    ALL_MODELS.map((m) => m.provider).filter((p): p is string => Boolean(p))
+    activeModels.map((m) => m.provider).filter((p): p is string => Boolean(p))
   ).size;
 
-  const endpointCount = ALL_MODELS.reduce(
+  const endpointCount = activeModels.reduce(
     (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
     0
   );
 
-  const verifiedCount = ALL_MODELS.filter(
-    (m) => m.pricingProvenance?.status === 'Verified'
+  const verifiedCount = activeModels.filter(
+    (m) => String(m.pricingProvenance?.status || '').toLowerCase() === 'verified'
   ).length;
+
+  const faqAnswer =
+    'All LLM API token prices are normalized to USD per 1,000,000 input, cached input, output, and workload-blended tokens across official APIs and third-party inference hosts.';
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
+        '@id': `${BASE_URL}/pricing#webpage`,
         url: `${BASE_URL}/pricing`,
         name: TITLE,
         description: DESCRIPTION,
+        dateModified: lastModified,
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-summary="true"]'],
+        },
+      },
+      {
+        '@type': 'Dataset',
+        '@id': `${BASE_URL}/pricing#dataset`,
+        name: 'PromptBill LLM API Token Pricing Dataset',
+        description: DESCRIPTION,
+        url: `${BASE_URL}/pricing`,
+        dateModified: lastModified,
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        creator: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: BASE_URL,
+        },
+        variableMeasured: [
+          { '@type': 'PropertyValue', name: 'Input Token Price', unitText: 'USD per 1,000,000 tokens' },
+          { '@type': 'PropertyValue', name: 'Cached Input Token Price', unitText: 'USD per 1,000,000 tokens' },
+          { '@type': 'PropertyValue', name: 'Output Token Price', unitText: 'USD per 1,000,000 tokens' },
+          { '@type': 'PropertyValue', name: 'Blended Token Price', unitText: 'USD per 1,000,000 tokens' },
+        ],
       },
       {
         '@type': 'BreadcrumbList',
@@ -66,8 +117,8 @@ export default function Page() {
       {
         '@type': 'ItemList',
         name: 'LLM API Token Pricing Directory',
-        numberOfItems: ALL_MODELS.length,
-        itemListElement: ALL_MODELS.map((m, idx) => ({
+        numberOfItems: activeModels.length,
+        itemListElement: activeModels.map((m, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           url: `${BASE_URL}/models/${m.slug}`,
@@ -82,7 +133,7 @@ export default function Page() {
             name: 'How are LLM API token prices normalized on PromptBill?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'All LLM API token prices are normalized to USD per 1,000,000 input, cached input, output, and workload-blended tokens across official APIs and third-party inference hosts.',
+              text: faqAnswer,
             },
           },
         ],
@@ -93,10 +144,7 @@ export default function Page() {
   return (
     <SiteShell hidePageHeader>
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
 
         <PricingSectionNav active="llm-pricing" />
 
@@ -107,25 +155,28 @@ export default function Page() {
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
             LLM API Token Pricing
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+          <p
+            data-geo-summary="true"
+            className="text-sm sm:text-base text-slate-600 leading-relaxed"
+          >
             Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
-            <span>{ALL_MODELS.length} Models</span>
+            <span>{activeModels.length} Models</span>
             <span>{verifiedCount} Verified</span>
             <span>{providerCount} Providers</span>
             <span>{endpointCount} Endpoints</span>
           </div>
         </header>
 
-        <LlmPricingTableClient models={ALL_MODELS} defaultTier="all" />
+        <LlmPricingTableClient models={activeModels} defaultTier="all" />
 
         <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
           <h2 className="text-sm font-semibold text-slate-950">
             Blended LLM Token Pricing Methodology
           </h2>
           <p className="leading-relaxed">
-            Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
+            {faqAnswer} Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
             <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
               Methodology
             </Link>

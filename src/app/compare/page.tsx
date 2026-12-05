@@ -4,10 +4,10 @@ import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import { ALL_MODELS } from '../../lib/catalog';
 import { clampMetaDescription } from '../../lib/seo';
 
-const PAGE_TITLE = 'Compare LLMs Side by Side — Pricing & Benchmarks';
+const PAGE_TITLE = 'Compare LLM API Pricing, Benchmarks & Speed Side by Side';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
-  'Compare LLMs side by side across benchmark scores, Score/$ value, API token pricing (USD/1M), latency (TTFT), and speed (tok/s).'
+  'Compare 200+ LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
 );
 
 export async function generateMetadata({
@@ -22,10 +22,11 @@ export async function generateMetadata({
     title: PAGE_TITLE,
     description: PAGE_DESC,
     keywords: [
-      'LLM comparison A vs B',
-      'head to head AI model comparison',
-      'LLM API pricing comparison',
-      'benchmark score vs API price',
+      'compare LLM API pricing',
+      'side by side AI model comparison',
+      'LLM benchmark and token cost comparison',
+      'cheapest LLM API endpoints',
+      'GPT vs Claude vs Gemini API pricing',
       'PromptBill compare',
     ],
     alternates: {
@@ -123,24 +124,65 @@ export default async function ComparePage({
       {
         '@type': 'SoftwareApplication',
         '@id': 'https://promptbill.online/compare#app',
-        name: 'PromptBill Head-to-Head LLM Comparator',
+        name: 'PromptBill Side-by-Side LLM API Pricing & Benchmark Comparator',
         url: 'https://promptbill.online/compare',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
+        description: PAGE_DESC,
         offers: {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
         },
       },
+      {
+        '@type': 'Dataset',
+        '@id': 'https://promptbill.online/compare#dataset',
+        name: 'PromptBill Normalized LLM API Pricing & Benchmark Dataset',
+        description:
+          'Normalized per-1M token input/output API rates, 3:1 blended pricing, benchmark accuracy scores, latency (ms), and throughput (tokens/sec) across first-party and third-party inference providers.',
+        url: 'https://promptbill.online/compare',
+        creator: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: 'https://promptbill.online',
+        },
+        variableMeasured: [
+          'Benchmark Accuracy Score',
+          'Input API Cost per 1M Tokens (USD)',
+          'Output API Cost per 1M Tokens (USD)',
+          'Average Latency (ms)',
+          'Output Throughput (tokens/sec)',
+          'Context Window Size',
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': 'https://promptbill.online/compare#faq',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'How does PromptBill calculate LLM API pricing comparisons?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'PromptBill normalizes all model rates to USD per 1,000,000 input and output tokens, computes a standardized 3:1 input-to-output blended cost, and lets you switch between First-Party API rates and the Cheapest Endpoint across inference clouds and routers.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Where can I view full category winners and cost simulations for two models?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Select any two models in the comparator and click Detailed Comparison below the metrics table to open the dedicated head-to-head page featuring category winners, workload cost simulators, latency races, and full benchmark breakdowns.',
+            },
+          },
+        ],
+      },
     ],
   };
 
   return (
-    <SiteShell
-      title="Head-to-Head LLM Comparisons (A vs B)"
-      subtitle="promptbill.online/compare · Official API Pricing, Benchmarks & Speed"
-    >
+    <SiteShell hidePageHeader>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
