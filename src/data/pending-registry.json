@@ -1,4 +1,120 @@
 {
-  "updatedAt": "2026-12-05T17:27:22.550Z",
-  "items": []
+  "updatedAt": "2026-12-05T17:32:46.830Z",
+  "items": [
+    {
+      "queueId": "price:qwen3-6-35b-a3b",
+      "type": "price_update",
+      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "modelId": "qwen3-6-35b-a3b",
+      "modelSlug": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6 35B A3B",
+      "provider": "Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.103/$0.775 -> $0.102/$0.765 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.103,
+        "routerOutputPer1M": 0.775,
+        "officialInputPer1M": 0.103,
+        "officialOutputPer1M": 0.775
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.102,
+        "routerOutputPer1M": 0.765,
+        "remoteModelId": "qwen/qwen3.6-35b-a3b",
+        "lastVerified": "2026-12-05T17:32:46.830Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-v4-pro",
+      "type": "price_update",
+      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "modelId": "deepseek-v4-pro",
+      "modelSlug": "deepseek-v4-pro",
+      "modelName": "DeepSeek V4 Pro 0423",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.2604/$1.5638 -> $0.89/$1.5069 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.2604,
+        "routerOutputPer1M": 1.5638,
+        "officialInputPer1M": 0.2604,
+        "officialOutputPer1M": 1.5638
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.89,
+        "routerOutputPer1M": 1.5069,
+        "remoteModelId": "deepseek/deepseek-v4-pro",
+        "lastVerified": "2026-12-05T17:32:46.830Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-v3-2",
+      "type": "price_update",
+      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "modelId": "deepseek-v3-2",
+      "modelSlug": "deepseek-v3-2",
+      "modelName": "DeepSeek V3.2",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.259/$0.8 -> $0.28/$0.42 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.259,
+        "routerOutputPer1M": 0.8,
+        "officialInputPer1M": 0.259,
+        "officialOutputPer1M": 0.8
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.28,
+        "routerOutputPer1M": 0.42,
+        "remoteModelId": "deepseek/deepseek-v3.2",
+        "lastVerified": "2026-12-05T17:32:46.830Z"
+      }
+    },
+    {
+      "queueId": "price:gpt-oss-20b",
+      "type": "price_update",
+      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "modelId": "gpt-oss-20b",
+      "modelSlug": "gpt-oss-20b",
+      "modelName": "gpt-oss-20b",
+      "provider": "OpenAI",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.17/$0.36 -> $0.03/$0.13 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.17,
+        "routerOutputPer1M": 0.36,
+        "officialInputPer1M": 0.017,
+        "officialOutputPer1M": 0.085
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.03,
+        "routerOutputPer1M": 0.13,
+        "remoteModelId": "openai/gpt-oss-20b",
+        "lastVerified": "2026-12-05T17:32:46.830Z"
+      }
+    },
+    {
+      "queueId": "price:minimax-m3-1-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "modelId": "minimax-m3-1-flash",
+      "modelSlug": "minimax-m3-1-flash",
+      "modelName": "MiniMax M3.1 Flash",
+      "provider": "MiniMax",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.6 -> $0.075/$0.3 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.6,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.6
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.075,
+        "routerOutputPer1M": 0.3,
+        "remoteModelId": "minimax/minimax-m3.1-flash",
+        "lastVerified": "2026-12-05T17:32:46.830Z"
+      }
+    }
+  ]
 }
