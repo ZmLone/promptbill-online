@@ -4,10 +4,10 @@
 
 ## Core Pages & Tools
 - [Home & 30-Day Spend Estimator](https://promptbill.online/): Multi-endpoint LLM API rate snapshot, interactive cost simulator, and model release timeline.
+- [30-Day API Cost Calculator Section](https://promptbill.online/#calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator on the home page.
 - [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of tracked models with workload presets, provider/license/caching/context filters, 1M Tokens / 3:1 Blended / Est. 10K Calls/Day pricing modes, quick-preview spend calculator, and individual model specification pages (`/models/[slug]`).
 - [LLM API Pricing Table](https://promptbill.online/pricing): Input, cached read, cache write, batch discount, and output token pricing (USD per 1M tokens) across official APIs and inference providers.
 - [LLM Benchmark Leaderboard](https://promptbill.online/leaderboard): Composite benchmark scores (0-100), Score/$ efficiency ratios, context windows, and throughput (tok/s).
-- [30-Day API Cost Calculator](https://promptbill.online/calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.
 - [Head-to-Head Model Comparison](https://promptbill.online/compare): Side-by-side multi-model comparison across pricing, latency (TTFT), throughput, and benchmarks.
 - [LLM Selector Tool](https://promptbill.online/tools/llm-selector): Guided model selection by task, context window, and cost constraints.
 - [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, new model launches, and endpoint rate updates.
