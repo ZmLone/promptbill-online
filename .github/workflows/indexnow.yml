@@ -1,0 +1,31 @@
+name: Submit IndexNow
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/app/sitemap.ts'
+      - 'public/llms.txt'
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          KEY="${INDEXNOW_KEY:-ba1b3cd68ceb3e9efd3344a95abd5bd3}"
+          curl -sf -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"host\":\"promptbill.online\",\"key\":\"${KEY}\",\"keyLocation\":\"https://promptbill.online/${KEY}.txt\",\"urlList\":[\"https://promptbill.online/\",\"https://promptbill.online/models\",\"https://promptbill.online/pricing\",\"https://promptbill.online/leaderboard\",\"https://promptbill.online/compare\",\"https://promptbill.online/news\",\"https://promptbill.online/llms.txt\",\"https://promptbill.online/sitemap.xml\"]}"
+
+          if [ -n "${ADMIN_PASSWORD}" ]; then
+            curl -sf -X POST "https://promptbill.online/api/indexnow" \
+              -H "Content-Type: application/json; charset=utf-8" \
+              -H "Authorization: Bearer ${ADMIN_PASSWORD}" \
+              -d '{"fromSitemap":true}'
+          fi
