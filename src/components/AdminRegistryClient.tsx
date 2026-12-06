@@ -2559,9 +2559,15 @@ export function AdminRegistryClient({
       });
     });
 
-    return JSON.stringify(formattedModels, null, 2) + '\n';
+    return JSON.stringify(
+      {
+        updatedAt: new Date().toISOString(),
+        items: formattedModels,
+      },
+      null,
+      2
+    ) + '\n';
   }
-
   const filteredPending = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return pendingItems.filter((item) => {
