@@ -29,6 +29,13 @@ jobs:
         run: |
           node scripts/sync-registry.mjs
 
+      - name: Audit official prices & benchmarks (with wider-web fallback)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AUDIT_BATCH_SIZE: '20'
+        run: |
+          node scripts/enrich-pending-registry.mjs
+
       - name: Commit staged updates to src/data/pending-registry.json
         run: |
           git config user.name "github-actions[bot]"
