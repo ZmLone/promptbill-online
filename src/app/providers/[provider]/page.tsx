@@ -270,21 +270,21 @@ export default async function ProviderHubPage({
       />
 
       <div
-        className="-mt-8 sm:-mt-10 rounded-2xl px-0.5 sm:px-1 py-1 space-y-3 text-slate-900"
+        className="-mt-8 sm:-mt-10 rounded-2xl px-1 sm:px-2 py-2 space-y-3.5 text-slate-900"
         style={{
           background:
-            'radial-gradient(ellipse 72% 55% at 50% 38%, rgba(249, 115, 22, 0.13) 0%, rgba(251, 146, 60, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
+            'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #f8fafc 100%)',
         }}
       >
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-slate-800 leading-relaxed">
+        <div className="space-y-2.5">
+          <p className="text-[13px] font-medium text-slate-800 leading-relaxed">
             PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong> active{' '}
             <strong className="text-slate-950">{currentProv.name}</strong> models with per-1M-token input and output rates,
             context windows, throughput (<span className="font-mono font-semibold">tok/s</span>), and benchmark
             scores. {priceRangeText}
           </p>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-xs">
             {providers.map((p) => (
               <Link
                 key={p.slug}
@@ -292,7 +292,7 @@ export default async function ProviderHubPage({
                 className={`shrink-0 rounded-full px-3 py-1 font-bold transition-colors ${
                   p.slug === currentProv.slug
                     ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-800 border border-slate-300/80 hover:bg-orange-50'
+                    : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 {p.name} ({p.count})
@@ -311,15 +311,15 @@ export default async function ProviderHubPage({
           fastestModelName={fastestModel?.name ?? null}
         />
 
-        <section className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
           <h2 className="text-sm font-extrabold text-slate-950">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
           </h2>
           <div className="divide-y divide-slate-100">
             {faqs.map((faq) => (
-              <div key={faq.question} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
-                <h3 className="text-xs font-bold text-slate-900">{faq.question}</h3>
-                <p className="text-xs text-slate-800 leading-relaxed">{faq.answer}</p>
+              <div key={faq.question} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
+                <h3 className="text-[13px] font-bold text-slate-900">{faq.question}</h3>
+                <p className="text-xs text-slate-700 leading-relaxed">{faq.answer}</p>
               </div>
             ))}
           </div>
