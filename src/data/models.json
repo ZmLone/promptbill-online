@@ -31069,11 +31069,11 @@
     "inputPer1M": 0,
     "outputPer1M": 0,
     "contextWindow": "262144",
-    "score": null,
-    "tokPerSec": null,
+    "score": 76.6,
+    "tokPerSec": 150,
     "sourceUrl": "https://models.dev/",
     "rank": 1018,
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "lifecycleStatus": "Active",
     "archived": false,
     "modality": "text",
@@ -31081,15 +31081,15 @@
       "text"
     ],
     "pricingUnit": "per_1m_tokens",
-    "qualityScore": null,
-    "speedTokensPerSec": null,
+    "qualityScore": 76.6,
+    "speedTokensPerSec": 150,
     "cachedInputPer1M": null,
     "cacheWritePer1M": null,
     "batchDiscount": null,
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T22:37:02.854Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
@@ -31097,13 +31097,13 @@
     "benchmarkProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T22:37:02.854Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-06T22:37:02.854Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -31111,7 +31111,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:28:02.303Z",
+        "timestamp": "2026-12-06T22:37:02.854Z",
         "inputPer1M": 0,
         "outputPer1M": 0,
         "source": "catalog",
@@ -31131,9 +31131,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T22:37:02.854Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31148,9 +31148,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T22:37:02.854Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31165,9 +31165,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T22:37:02.854Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31182,9 +31182,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:28:02.303Z",
+        "lastVerified": "2026-12-06T22:37:02.854Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -31197,9 +31197,9 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "maxOutputTokens": null,
-    "ag": null,
-    "co": null,
-    "re": null,
+    "ag": 65.7,
+    "co": 76.6,
+    "re": 96.2,
     "mm": null,
     "kn": null,
     "ml": null,
@@ -31209,14 +31209,15 @@
     "tpmLimit": null,
     "tpdLimit": null,
     "tier": null,
-    "bestFor": null,
+    "bestFor": "Agentic Coding, Local & CLI Agents, Multi-Turn Tool Use, Bug Fixing, Repo Navigation",
     "notes": "Early-bird release: Recursive: Flint 1.1 (free) (Kilo Gateway) ($0/$0 per 1M)",
-    "logoUrl": null,
+    "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBr5yyWWd0Ck2OqxWoD6Ighkyh3D0DrXe9qecRq7Lfig&s=10",
     "iconKey": null,
     "featured": false,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
-    "subBenchmarks": null
+    "subBenchmarks": null,
+    "successorSlug": null
   },
   {
     "id": "stepfun-step-plan-step-5",
