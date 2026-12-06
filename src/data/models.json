@@ -12292,10 +12292,10 @@
     "qualityScore": 32,
     "interval": null,
     "elo": null,
-    "inputPer1M": 0.14,
+    "inputPer1M": 0.083,
     "cachedInputPer1M": 0.04,
     "cacheWritePer1M": null,
-    "outputPer1M": 0.2,
+    "outputPer1M": 0.122,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
@@ -12321,10 +12321,10 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T09:15:16.906Z",
+      "lastVerified": "2026-12-06T15:16:44.253Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Pricing imported via PromptBill Admin Bulk Importer"
+      "notes": "Router price update approved via PromptBill Admin"
     },
     "benchmarkProvenance": {
       "status": "Verified",
@@ -12348,14 +12348,22 @@
         "outputPer1M": 0.2,
         "source": "catalog",
         "host": "Alibaba / Qwen API"
+      },
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T15:16:44.253Z",
+        "inputPer1M": 0.083,
+        "outputPer1M": 0.122,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
       }
     ],
     "hostingEndpoints": [
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 0.085,
-        "outputPer1M": 0.125,
+        "inputPer1M": 0.083,
+        "outputPer1M": 0.122,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -12365,7 +12373,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-04T09:15:14.645Z",
+        "lastVerified": "2026-12-06T15:16:44.253Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -25960,10 +25968,10 @@
     "qualityScore": 67.3,
     "interval": null,
     "elo": null,
-    "inputPer1M": 0.075,
+    "inputPer1M": 0.15,
     "cachedInputPer1M": 0.015,
     "cacheWritePer1M": null,
-    "outputPer1M": 0.3,
+    "outputPer1M": 0.6,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
@@ -25989,7 +25997,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-06T05:45:54.787Z",
+      "lastVerified": "2026-12-06T15:16:44.254Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Router price update approved via PromptBill Admin"
@@ -26027,9 +26035,9 @@
       },
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T05:45:54.787Z",
-        "inputPer1M": 0.075,
-        "outputPer1M": 0.3,
+        "timestamp": "2026-12-06T15:16:44.254Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
         "source": "openrouter-live",
         "host": "OpenRouter"
       }
@@ -26055,8 +26063,8 @@
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 0.075,
-        "outputPer1M": 0.3,
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
         "cachedInputPer1M": 0.0135,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -26066,7 +26074,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T05:45:54.787Z",
+        "lastVerified": "2026-12-06T15:16:44.254Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -26326,10 +26334,10 @@
     "qualityScore": 57.8,
     "interval": null,
     "elo": null,
-    "inputPer1M": 0.225,
+    "inputPer1M": 0.15,
     "cachedInputPer1M": 0.03,
     "cacheWritePer1M": null,
-    "outputPer1M": 0.75,
+    "outputPer1M": 0.5,
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
@@ -26355,7 +26363,7 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-06T05:45:54.787Z",
+      "lastVerified": "2026-12-06T15:16:44.254Z",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
       "notes": "Router price update approved via PromptBill Admin"
@@ -26385,9 +26393,9 @@
       },
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T05:45:54.787Z",
-        "inputPer1M": 0.225,
-        "outputPer1M": 0.75,
+        "timestamp": "2026-12-06T15:16:44.254Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
         "source": "openrouter-live",
         "host": "OpenRouter"
       }
@@ -26413,8 +26421,8 @@
       {
         "host": "OpenRouter",
         "providerType": "Router",
-        "inputPer1M": 0.225,
-        "outputPer1M": 0.75,
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.5,
         "cachedInputPer1M": 0.03,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -26424,7 +26432,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T05:45:54.787Z",
+        "lastVerified": "2026-12-06T15:16:44.254Z",
         "evidenceStatus": "Verified"
       }
     ],
