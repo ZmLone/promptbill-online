@@ -218,7 +218,7 @@ export function ProviderHubClient({
     ].filter((sec) => sec.items.length > 0);
   }, [filteredModels]);
 
-  // Intelligence vs. Cost Scatter Points (using log-scaled X axis so cheap & expensive models never squash together)
+  // Intelligence vs. Cost Scatter Points (log-scaled X axis so cheap & expensive models stay readable)
   const chartData = useMemo(() => {
     const valid = enrichedModels
       .filter((m) => isNum(m.score) && isNum(m.blended3to1) && (m.blended3to1 as number) >= 0)
@@ -299,19 +299,19 @@ export function ProviderHubClient({
   }
 
   return (
-    <div className="space-y-3">
-      {/* Top 3-Card Utility Strip (Calculator + User-Friendly Chart + Key Takeaways) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-stretch">
+    <div className="space-y-3.5">
+      {/* Top 3-Card Utility Strip (Calculator + Chart + Key Takeaways) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
         {/* Card 1: Monthly Token Spend Calculator */}
-        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs flex flex-col justify-between space-y-2.5">
-          <div className="space-y-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
                 Monthly Spend Calculator
               </h2>
-              <span className="font-mono text-base sm:text-lg font-extrabold text-orange-700">
+              <span className="font-mono text-base sm:text-lg font-extrabold text-emerald-800">
                 ${estimatedMonthlySpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                <span className="text-[11px] font-semibold text-slate-700">/mo</span>
+                <span className="text-xs font-semibold text-slate-600">/mo</span>
               </span>
             </div>
 
@@ -319,7 +319,7 @@ export function ProviderHubClient({
               aria-label={`Select ${providerName} model for monthly spend calculation`}
               value={activeCalcModel?.slug ?? ''}
               onChange={(e) => setSelectedSlug(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-900 focus:border-orange-600 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] font-semibold text-slate-900 focus:border-slate-900 focus:outline-none"
             >
               {enrichedModels.map((m) => (
                 <option key={m.slug} value={m.slug}>
@@ -328,18 +328,17 @@ export function ProviderHubClient({
               ))}
             </select>
 
-            {/* Touch-friendly traffic presets */}
-            <div className="flex items-center gap-1.5 text-[10px]">
-              <span className="font-semibold text-slate-500">Traffic:</span>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-semibold text-slate-600">Traffic:</span>
               <button
                 type="button"
                 onClick={() => {
                   setMonthlyInputM(2);
                   setMonthlyOutputM(5);
                 }}
-                className={`rounded px-2 py-1 font-bold transition-colors ${
+                className={`rounded-md px-2.5 py-1 font-bold transition-colors ${
                   monthlyInputM === 2 && monthlyOutputM === 5
-                    ? 'bg-orange-700 text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                 }`}
               >
@@ -351,9 +350,9 @@ export function ProviderHubClient({
                   setMonthlyInputM(10);
                   setMonthlyOutputM(30);
                 }}
-                className={`rounded px-2 py-1 font-bold transition-colors ${
+                className={`rounded-md px-2.5 py-1 font-bold transition-colors ${
                   monthlyInputM === 10 && monthlyOutputM === 30
-                    ? 'bg-orange-700 text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                 }`}
               >
@@ -365,9 +364,9 @@ export function ProviderHubClient({
                   setMonthlyInputM(50);
                   setMonthlyOutputM(100);
                 }}
-                className={`rounded px-2 py-1 font-bold transition-colors ${
+                className={`rounded-md px-2.5 py-1 font-bold transition-colors ${
                   monthlyInputM === 50 && monthlyOutputM === 100
-                    ? 'bg-orange-700 text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                 }`}
               >
@@ -376,9 +375,9 @@ export function ProviderHubClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-0.5">
+          <div className="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <div className="flex items-center justify-between text-[11px] text-slate-800">
+              <div className="flex items-center justify-between text-xs text-slate-800">
                 <label htmlFor="calc-in-slider" className="font-medium">
                   Input:
                 </label>
@@ -397,7 +396,7 @@ export function ProviderHubClient({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[11px] text-slate-800">
+              <div className="flex items-center justify-between text-xs text-slate-800">
                 <label htmlFor="calc-out-slider" className="font-medium">
                   Output:
                 </label>
@@ -418,27 +417,24 @@ export function ProviderHubClient({
         </section>
 
         {/* Card 2: User-Friendly Intelligence vs. Cost Chart */}
-        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
-                Intelligence vs. Cost
-              </h2>
-              <p className="text-[10px] text-slate-600">
-                Top-left = highest intelligence for lowest cost · Tap any dot or pill
-              </p>
-            </div>
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between space-y-2">
+          <div>
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+              Intelligence vs. Cost
+            </h2>
+            <p className="text-[11px] text-slate-600">
+              Top-left = highest intelligence for lowest cost · Tap any dot or pill
+            </p>
           </div>
 
           {chartData.points.length > 0 ? (
             <>
               <svg
                 viewBox="0 0 400 154"
-                className="w-full h-28 rounded-lg border border-orange-100 bg-orange-50/35"
+                className="w-full h-28 rounded-lg border border-slate-200 bg-slate-50/70"
                 role="img"
                 aria-label={`${providerName} benchmark score versus blended 3:1 cost per 1M tokens`}
               >
-                {/* Best Value Sweet Spot Quadrant (Top-Left) */}
                 <rect
                   x="44"
                   y="16"
@@ -446,17 +442,16 @@ export function ProviderHubClient({
                   height="58"
                   rx="6"
                   fill="#10b981"
-                  fillOpacity="0.10"
+                  fillOpacity="0.11"
                 />
                 <text x="50" y="27" fontSize="8.5" fontWeight="700" fill="#065f46">
                   ★ Sweet Spot (High Score / Low Cost)
                 </text>
 
-                {/* Grid & Axes */}
-                <line x1="44" y1="74" x2="378" y2="74" stroke="#fed7aa" strokeDasharray="3 3" />
-                <line x1="189" y1="16" x2="189" y2="136" stroke="#fed7aa" strokeDasharray="3 3" />
-                <line x1="44" y1="136" x2="378" y2="136" stroke="#cbd5e1" />
-                <line x1="44" y1="16" x2="44" y2="136" stroke="#cbd5e1" />
+                <line x1="44" y1="74" x2="378" y2="74" stroke="#cbd5e1" strokeDasharray="3 3" />
+                <line x1="189" y1="16" x2="189" y2="136" stroke="#cbd5e1" strokeDasharray="3 3" />
+                <line x1="44" y1="136" x2="378" y2="136" stroke="#94a3b8" />
+                <line x1="44" y1="16" x2="44" y2="136" stroke="#94a3b8" />
 
                 <text x="12" y="84" transform="rotate(-90 12 84)" fontSize="9" fontWeight="600" fill="#475569">
                   Score ↑
@@ -468,7 +463,6 @@ export function ProviderHubClient({
                   Costlier →
                 </text>
 
-                {/* Plot points */}
                 {chartData.points.map((pt) => {
                   const isSelected = pt.slug === highlightedPoint?.slug;
                   const isBestValue = pt.slug === chartData.bestValueSlug;
@@ -480,14 +474,13 @@ export function ProviderHubClient({
                       onMouseLeave={() => setHoveredSlug(null)}
                       onClick={() => setSelectedSlug(pt.slug)}
                     >
-                      {/* Larger invisible touch target for mobile fingers */}
                       <circle cx={pt.x} cy={pt.y} r={12} fill="transparent" />
                       <circle
                         cx={pt.x}
                         cy={pt.y}
                         r={isSelected ? 6.5 : isBestValue ? 5.5 : 4.2}
-                        fill={isSelected ? '#c2410c' : isBestValue ? '#047857' : '#ea580c'}
-                        fillOpacity={isSelected || isBestValue ? 1 : 0.72}
+                        fill={isSelected ? '#0f172a' : isBestValue ? '#047857' : '#0284c7'}
+                        fillOpacity={isSelected || isBestValue ? 1 : 0.75}
                         stroke="#ffffff"
                         strokeWidth="1.5"
                       />
@@ -495,7 +488,6 @@ export function ProviderHubClient({
                   );
                 })}
 
-                {/* Direct callout badge on the active/selected point */}
                 {highlightedPoint ? (
                   <g pointerEvents="none">
                     <rect
@@ -529,28 +521,27 @@ export function ProviderHubClient({
                 ) : null}
               </svg>
 
-              {/* Selected readout + 1-tap quick pills for mobile */}
               <div className="space-y-1.5">
                 {highlightedPoint ? (
-                  <div className="flex items-center justify-between gap-2 rounded-md bg-orange-50/80 px-2 py-1 text-[11px] text-slate-900">
-                    <span className="font-extrabold truncate">{highlightedPoint.name}</span>
-                    <span className="font-mono font-bold text-orange-900 shrink-0">
+                  <div className="flex items-center justify-between gap-2 rounded-md bg-slate-100 px-2.5 py-1.5 text-xs text-slate-900">
+                    <span className="font-bold truncate">{highlightedPoint.name}</span>
+                    <span className="font-mono font-semibold text-slate-800 shrink-0">
                       Score {highlightedPoint.score.toFixed(1)} · {fmtUsd(highlightedPoint.blendedCost)}/1M
                     </span>
                   </div>
                 ) : null}
 
                 {chartData.quickPicks.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                     {chartData.quickPicks.map((pick) => (
                       <button
                         key={pick.slug}
                         type="button"
                         onClick={() => setSelectedSlug(pick.slug)}
-                        className={`rounded-full px-2 py-0.5 font-bold transition-colors ${
+                        className={`rounded-full px-2.5 py-0.5 font-semibold transition-colors ${
                           selectedSlug === pick.slug
                             ? 'bg-slate-900 text-white'
-                            : 'bg-slate-100 text-slate-800 hover:bg-orange-100'
+                            : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                         }`}
                       >
                         {pick.tag}: {shortModelName(pick.name)}
@@ -568,11 +559,11 @@ export function ProviderHubClient({
         </section>
 
         {/* Card 3: Key Takeaways */}
-        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs space-y-1.5">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
           <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
             Key Takeaways ({snapshotLabel})
           </h2>
-          <ul className="space-y-1.5 text-[11px] text-slate-800 leading-snug list-disc pl-4">
+          <ul className="space-y-2 text-xs text-slate-800 leading-relaxed list-disc pl-4">
             <li>
               <strong className="text-slate-950">Pricing Range:</strong> {priceRangeText}
             </li>
@@ -583,8 +574,8 @@ export function ProviderHubClient({
               </li>
             ) : null}
             <li>
-              <strong className="text-slate-950">Interactive Selection:</strong> Tap any model below to load its monthly spend and chart position or{' '}
-              <Link href="/compare" className="font-bold text-orange-800 underline">
+              <strong className="text-slate-950">Interactive Selection:</strong> Tap any model row below to load its monthly spend and chart position or{' '}
+              <Link href="/compare" className="font-bold text-emerald-800 underline">
                 compare side-by-side
               </Link>
               .
@@ -594,7 +585,7 @@ export function ProviderHubClient({
       </div>
 
       {/* Full-Width Search & Touch-Friendly Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
         <div className="relative flex-1">
           <input
             type="text"
@@ -602,20 +593,20 @@ export function ProviderHubClient({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Search ${providerName} models or intent ("cheapest coding", "fastest")...`}
             aria-label={`Search ${providerName} models`}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-950 placeholder:text-slate-500 focus:border-orange-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:border-slate-900 focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-700 hover:text-slate-950"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-600 hover:text-slate-950"
             >
               Clear
             </button>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 text-[11px] shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 text-xs shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -639,7 +630,7 @@ export function ProviderHubClient({
             }}
             className={`shrink-0 rounded-md px-3 py-2 sm:py-1.5 font-bold transition-colors ${
               effectiveSort === 'price_asc'
-                ? 'bg-orange-700 text-white'
+                ? 'bg-emerald-800 text-white'
                 : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
             }`}
           >
@@ -673,23 +664,23 @@ export function ProviderHubClient({
         </div>
       </div>
 
-      {/* Selected Compare Action Bar (Sticky at bottom on mobile for easy thumb reach) */}
+      {/* Selected Compare Action Bar */}
       {compareSlugs.length > 0 && (
-        <div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-400 bg-orange-50/95 backdrop-blur-xs px-3.5 py-2.5 text-xs shadow-md">
+        <div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white/95 backdrop-blur-xs px-4 py-2.5 text-xs shadow-md">
           <span className="font-bold text-slate-950">
             {compareSlugs.length} model{compareSlugs.length > 1 ? 's' : ''} selected
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setCompareSlugs([])}
-              className="text-[11px] font-bold text-slate-700 hover:text-slate-950"
+              className="text-xs font-bold text-slate-600 hover:text-slate-950"
             >
               Clear
             </button>
             <Link
               href={`/compare?models=${encodeURIComponent(compareSlugs.join(','))}`}
-              className="rounded-lg bg-orange-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-orange-800"
+              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
             >
               Compare Selected &rarr;
             </Link>
@@ -697,10 +688,10 @@ export function ProviderHubClient({
         </div>
       )}
 
-      {/* Full-Width Collapsible Category Sections (Mobile Cards + Desktop Table) */}
+      {/* Full-Width Collapsible Category Sections with Taller, Easier-to-Read Rows */}
       {categorySections.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center space-y-2">
-          <p className="text-xs font-bold text-slate-900">
+          <p className="text-sm font-bold text-slate-900">
             No {providerName} models matched &ldquo;{searchQuery}&rdquo;
           </p>
           <button
@@ -709,13 +700,13 @@ export function ProviderHubClient({
               setSearchQuery('');
               setTierFilter('all');
             }}
-            className="rounded-md bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white"
+            className="rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white"
           >
             Reset Filter
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {categorySections.map((sec) => {
             const isClosed = Boolean(collapsed[sec.key]);
             return (
@@ -728,23 +719,23 @@ export function ProviderHubClient({
                   onClick={() =>
                     setCollapsed((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
                   }
-                  className="w-full flex items-center justify-between px-3.5 sm:px-4 py-2.5 text-left bg-slate-50/90 hover:bg-slate-100/80 transition-colors border-b border-slate-100"
+                  className="w-full flex items-center justify-between px-4 py-3 text-left bg-slate-50 hover:bg-slate-100/80 transition-colors border-b border-slate-200/80"
                 >
-                  <span className="flex items-center gap-2 text-xs font-extrabold text-slate-950">
-                    <span className="text-[10px] text-slate-700">{isClosed ? '▶' : '▼'}</span>
+                  <span className="flex items-center gap-2 text-[13px] font-extrabold text-slate-950">
+                    <span className="text-[11px] text-slate-700">{isClosed ? '▶' : '▼'}</span>
                     <span>
                       {sec.title} ({sec.items.length})
                     </span>
                   </span>
-                  <span className="hidden md:inline text-[11px] font-semibold text-slate-600">
+                  <span className="hidden md:inline text-xs font-medium text-slate-600">
                     Context · Input · Output · Blended (3:1) · Score · Speed
                   </span>
                 </button>
 
                 {!isClosed && (
                   <>
-                    {/* Mobile Optimized Card Stack (hidden on md+ screens) */}
-                    <div className="divide-y divide-slate-100 md:hidden">
+                    {/* Mobile Optimized Card Stack with Generous Spacing */}
+                    <div className="divide-y divide-slate-200/70 md:hidden">
                       {sec.items.map((m) => {
                         const isCalcActive = m.slug === activeCalcModel?.slug;
                         const isChecked = compareSlugs.includes(m.slug);
@@ -752,49 +743,49 @@ export function ProviderHubClient({
                           <div
                             key={m.slug}
                             onClick={() => setSelectedSlug(m.slug)}
-                            className={`p-3.5 space-y-2.5 transition-colors ${
-                              isCalcActive ? 'bg-orange-50/75' : 'bg-white'
+                            className={`p-4 space-y-3 transition-colors ${
+                              isCalcActive ? 'bg-slate-100/80' : 'bg-white'
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="min-w-0 space-y-1">
                                 <Link
                                   href={`/models/${m.slug}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="text-sm font-extrabold text-slate-950 hover:text-orange-700"
+                                  className="text-sm font-extrabold text-slate-950 hover:text-emerald-800"
                                 >
                                   {m.name}
                                 </Link>
-                                <p className="text-[11px] text-slate-700 line-clamp-1 mt-0.5">
+                                <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
                                   {m.bestFor || m.notes || `${providerName} model`}
                                 </p>
                               </div>
-                              <span className="shrink-0 rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
+                              <span className="shrink-0 rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-800">
                                 {fmtContext(m.contextWindow)}
                               </span>
                             </div>
 
-                            <div className="grid grid-cols-4 gap-1.5 rounded-lg bg-slate-50 p-2 text-[11px]">
+                            <div className="grid grid-cols-4 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
                               <div>
-                                <div className="text-[10px] text-slate-500">Input</div>
+                                <div className="text-[11px] text-slate-500">Input</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {fmtUsd(m.inputPer1M)}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[10px] text-slate-500">Output</div>
+                                <div className="text-[11px] text-slate-500">Output</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {fmtUsd(m.outputPer1M)}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[10px] text-slate-500">Score</div>
+                                <div className="text-[11px] text-slate-500">Score</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {isNum(m.score) ? m.score.toFixed(1) : '—'}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[10px] text-slate-500">Speed</div>
+                                <div className="text-[11px] text-slate-500">Speed</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
                                 </div>
@@ -802,15 +793,15 @@ export function ProviderHubClient({
                             </div>
 
                             <div
-                              className="flex items-center justify-between pt-0.5"
+                              className="flex items-center justify-between pt-1"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <label className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-slate-800">
+                              <label className="inline-flex items-center gap-2 py-1 text-xs font-semibold text-slate-800">
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
                                   onChange={() => toggleCompare(m.slug)}
-                                  className="h-4 w-4 rounded border-slate-400 accent-orange-700"
+                                  className="h-4 w-4 rounded border-slate-400 accent-slate-900"
                                 />
                                 <span>Compare</span>
                               </label>
@@ -826,23 +817,23 @@ export function ProviderHubClient({
                       })}
                     </div>
 
-                    {/* Full-Width Desktop Table (hidden below md screens) */}
+                    {/* Full-Width Desktop Table with Taller Rows & Clearer Typography */}
                     <div className="hidden md:block overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs">
+                      <table className="w-full text-left border-collapse text-[13px]">
                         <thead>
-                          <tr className="border-b border-slate-100 bg-white text-[11px] font-bold text-slate-600">
-                            <th className="py-2 pl-4 pr-3">Model</th>
-                            <th className="py-2 px-3">Best For</th>
-                            <th className="py-2 px-3">Context</th>
-                            <th className="py-2 px-3">Input / 1M</th>
-                            <th className="py-2 px-3">Output / 1M</th>
-                            <th className="py-2 px-3">Blended (3:1)</th>
-                            <th className="py-2 px-3">Score</th>
-                            <th className="py-2 px-3">Speed</th>
-                            <th className="py-2 pl-3 pr-4 text-right">Actions</th>
+                          <tr className="border-b border-slate-200 bg-white text-xs font-bold text-slate-600">
+                            <th className="py-3 pl-4 pr-3">Model</th>
+                            <th className="py-3 px-3">Best For</th>
+                            <th className="py-3 px-3">Context</th>
+                            <th className="py-3 px-3">Input / 1M</th>
+                            <th className="py-3 px-3">Output / 1M</th>
+                            <th className="py-3 px-3">Blended (3:1)</th>
+                            <th className="py-3 px-3">Score</th>
+                            <th className="py-3 px-3">Speed</th>
+                            <th className="py-3 pl-3 pr-4 text-right">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-200/70">
                           {sec.items.map((m) => {
                             const isCalcActive = m.slug === activeCalcModel?.slug;
                             const isChecked = compareSlugs.includes(m.slug);
@@ -852,76 +843,76 @@ export function ProviderHubClient({
                                 onClick={() => setSelectedSlug(m.slug)}
                                 className={`cursor-pointer transition-colors ${
                                   isCalcActive
-                                    ? 'bg-orange-50/75'
+                                    ? 'bg-slate-100/85'
                                     : 'hover:bg-slate-50'
                                 }`}
                               >
-                                <td className="py-2.5 pl-4 pr-3 font-extrabold text-slate-950 whitespace-nowrap">
+                                <td className="py-3.5 pl-4 pr-3 font-extrabold text-slate-950 whitespace-nowrap">
                                   <Link
                                     href={`/models/${m.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="hover:text-orange-700 hover:underline underline-offset-2"
+                                    className="hover:text-emerald-800 hover:underline underline-offset-2"
                                   >
                                     {m.name}
                                   </Link>
                                 </td>
 
-                                <td className="py-2.5 px-3 text-slate-700 max-w-xs truncate">
+                                <td className="py-3.5 px-3 text-xs text-slate-700 max-w-md line-clamp-2 leading-relaxed">
                                   {m.bestFor || m.notes || `${providerName} model`}
                                 </td>
 
-                                <td className="py-2.5 px-3 whitespace-nowrap">
-                                  <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
+                                <td className="py-3.5 px-3 whitespace-nowrap">
+                                  <span className="inline-block rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
                                     {fmtContext(m.contextWindow)}
                                   </span>
                                 </td>
 
-                                <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
+                                <td className="py-3.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                   {fmtUsd(m.inputPer1M)}
                                 </td>
 
-                                <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
+                                <td className="py-3.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                   {fmtUsd(m.outputPer1M)}
                                 </td>
 
-                                <td className="py-2.5 px-3 font-mono text-slate-900 whitespace-nowrap">
+                                <td className="py-3.5 px-3 font-mono text-slate-900 whitespace-nowrap">
                                   <span className="font-bold">{fmtUsd(m.blended3to1)}/1M</span>
                                 </td>
 
-                                <td className="py-2.5 px-3 whitespace-nowrap">
+                                <td className="py-3.5 px-3 whitespace-nowrap">
                                   {isNum(m.score) ? (
                                     <span className="inline-flex items-center gap-1">
                                       <strong className="font-mono text-slate-950">
                                         {m.score.toFixed(1)}
                                       </strong>
-                                      <span className="text-[11px] text-slate-700">Benchmark</span>
+                                      <span className="text-xs text-slate-600">Benchmark</span>
                                     </span>
                                   ) : (
                                     <span className="text-slate-500">—</span>
                                   )}
                                 </td>
 
-                                <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
+                                <td className="py-3.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                   {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
                                 </td>
 
                                 <td
-                                  className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap"
+                                  className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <div className="inline-flex items-center gap-3">
-                                    <label className="inline-flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-800">
+                                    <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-800">
                                       <input
                                         type="checkbox"
                                         checked={isChecked}
                                         onChange={() => toggleCompare(m.slug)}
-                                        className="h-3.5 w-3.5 rounded border-slate-400 accent-orange-700"
+                                        className="h-3.5 w-3.5 rounded border-slate-400 accent-slate-900"
                                       />
                                       <span>Compare</span>
                                     </label>
                                     <Link
                                       href={`/models/${m.slug}`}
-                                      className="rounded border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-900 hover:bg-slate-100"
+                                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 hover:bg-slate-100"
                                     >
                                       View
                                     </Link>
