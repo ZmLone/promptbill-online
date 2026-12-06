@@ -31393,12 +31393,12 @@
   {
     "id": "llmgateway-providers-reka-ai-ergo-1-0",
     "slug": "llmgateway-providers-reka-ai-ergo-1-0",
-    "name": "Amazon Ergo 1.0",
+    "name": "Ergo 1.0 (reka-ai)",
     "provider": "LLM Gateway",
     "inputPer1M": 1,
     "outputPer1M": 3,
     "contextWindow": "1048576",
-    "score": null,
+    "score": 74.2,
     "tokPerSec": 301,
     "sourceUrl": "https://models.dev/",
     "rank": 1020,
@@ -31410,7 +31410,7 @@
       "text"
     ],
     "pricingUnit": "per_1m_tokens",
-    "qualityScore": null,
+    "qualityScore": 74.2,
     "speedTokensPerSec": 301,
     "cachedInputPer1M": 0.3,
     "cacheWritePer1M": 1.25,
@@ -31418,21 +31418,21 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T22:21:11.395Z",
+      "lastVerified": "2026-12-06T22:26:37.788Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-06T22:26:37.788Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
       "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T22:21:11.395Z",
+      "lastVerified": "2026-12-06T22:26:37.788Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -31440,7 +31440,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T22:21:11.395Z",
+        "timestamp": "2026-12-06T22:26:37.788Z",
         "inputPer1M": 1,
         "outputPer1M": 3,
         "source": "catalog",
@@ -31462,7 +31462,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:21:11.395Z",
+        "lastVerified": "2026-12-06T22:26:37.788Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -31479,7 +31479,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:21:11.395Z",
+        "lastVerified": "2026-12-06T22:26:37.788Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -31496,7 +31496,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:21:11.395Z",
+        "lastVerified": "2026-12-06T22:26:37.788Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -31513,7 +31513,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:21:11.395Z",
+        "lastVerified": "2026-12-06T22:26:37.788Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31530,7 +31530,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:21:11.395Z",
+        "lastVerified": "2026-12-06T22:26:37.788Z",
         "evidenceStatus": "Estimated"
       }
     ],
