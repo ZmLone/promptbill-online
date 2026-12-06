@@ -1,0 +1,20 @@
+{
+  "gpt-4o": {
+    "provider": "OpenAI",
+    "officialInputPer1M": 2.5,
+    "officialOutputPer1M": 10.0,
+    "sourceUrl": "https://openai.com/api/pricing/"
+  },
+  "claude-3-7-sonnet": {
+    "provider": "Anthropic",
+    "officialInputPer1M": 3.0,
+    "officialOutputPer1M": 15.0,
+    "sourceUrl": "https://www.anthropic.com/pricing"
+  },
+  "deepseek-chat": {
+    "provider": "DeepSeek",
+    "officialInputPer1M": 0.27,
+    "officialOutputPer1M": 1.1,
+    "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing"
+  }
+}
