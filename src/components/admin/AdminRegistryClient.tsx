@@ -3762,4 +3762,4 @@ export function AdminRegistryClient({
     </div>
   );
 }
-```[cite: 11, 12]
+
