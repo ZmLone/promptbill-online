@@ -2,11 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
-import {
-  ProviderHubClient,
-  ProviderRightRail,
-  type HubModelItem,
-} from '../../../components/ProviderHubClient';
+import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
@@ -273,76 +269,61 @@ export default async function ProviderHubPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Radial green tint max at center, diminished outward + pulled up directly under heading */}
+      {/* Warm radial orange tint max at center, diminished outward, with high-contrast dark text */}
       <div
-        className="-mt-8 sm:-mt-10 rounded-2xl px-1 py-1"
+        className="-mt-8 sm:-mt-10 rounded-2xl px-1 py-1 space-y-3 text-slate-900"
         style={{
           background:
-            'radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
+            'radial-gradient(ellipse 72% 55% at 50% 38%, rgba(249, 115, 22, 0.13) 0%, rgba(251, 146, 60, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
         }}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Left Main Column (8 cols): Intro, Provider Pills, Search, Collapsible Category Rows */}
-          <div className="lg:col-span-8 space-y-2.5">
-            <p className="text-xs text-slate-700 leading-relaxed">
-              PromptBill tracks <strong>{matchingModels.length}</strong> active{' '}
-              <strong>{currentProv.name}</strong> models with per-1M-token input and output rates,
-              context windows, throughput (<span className="font-mono">tok/s</span>), and benchmark
-              scores. {priceRangeText}
-            </p>
+        {/* Full-Width Intro & Provider Switcher */}
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-slate-800 leading-relaxed">
+            PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong> active{' '}
+            <strong className="text-slate-950">{currentProv.name}</strong> models with per-1M-token input and output rates,
+            context windows, throughput (<span className="font-mono font-semibold">tok/s</span>), and benchmark
+            scores. {priceRangeText}
+          </p>
 
-            {/* Provider Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              {providers.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/providers/${p.slug}`}
-                  className={`rounded-full px-2.5 py-0.5 font-semibold transition-colors ${
-                    p.slug === currentProv.slug
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white/90 text-slate-700 border border-slate-200/80 hover:bg-slate-100'
-                  }`}
-                >
-                  {p.name} ({p.count})
-                </Link>
-              ))}
-            </div>
-
-            <ProviderHubClient
-              providerName={currentProv.name}
-              providerSlug={currentProv.slug}
-              models={matchingModels}
-              snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-              priceRangeText={priceRangeText}
-              topValueModelName={topValueModel?.name ?? null}
-              fastestModelName={fastestModel?.name ?? null}
-            />
-          </div>
-
-          {/* Right Sidebar Column (4 cols): Calculator, Intelligence vs Cost Chart, Key Takeaways */}
-          <div className="lg:col-span-4">
-            <ProviderRightRail
-              providerName={currentProv.name}
-              providerSlug={currentProv.slug}
-              models={matchingModels}
-              snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-              priceRangeText={priceRangeText}
-              topValueModelName={topValueModel?.name ?? null}
-              fastestModelName={fastestModel?.name ?? null}
-            />
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {providers.map((p) => (
+              <Link
+                key={p.slug}
+                href={`/providers/${p.slug}`}
+                className={`rounded-full px-3 py-1 font-bold transition-colors ${
+                  p.slug === currentProv.slug
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white text-slate-800 border border-slate-300/80 hover:bg-orange-50'
+                }`}
+              >
+                {p.name} ({p.count})
+              </Link>
+            ))}
           </div>
         </div>
 
-        {/* Compact GEO FAQ Section */}
-        <section className="mt-4 rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">
+        {/* Full-Width Workspace: Top 3-Column Utility Strip + 100% Width Model Lists */}
+        <ProviderHubClient
+          providerName={currentProv.name}
+          providerSlug={currentProv.slug}
+          models={matchingModels}
+          snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
+          priceRangeText={priceRangeText}
+          topValueModelName={topValueModel?.name ?? null}
+          fastestModelName={fastestModel?.name ?? null}
+        />
+
+        {/* Full-Width GEO FAQ Section */}
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
+          <h2 className="text-sm font-extrabold text-slate-950">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
           </h2>
           <div className="divide-y divide-slate-100">
             {faqs.map((faq) => (
               <div key={faq.question} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
                 <h3 className="text-xs font-bold text-slate-900">{faq.question}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+                <p className="text-xs text-slate-800 leading-relaxed">{faq.answer}</p>
               </div>
             ))}
           </div>
