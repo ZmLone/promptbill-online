@@ -1,4 +1,74 @@
 {
-  "updatedAt": "2026-12-06T05:47:16.787Z",
-  "items": []
+  "updatedAt": "2026-12-06T12:53:55.210Z",
+  "items": [
+    {
+      "queueId": "price:qwen3-5-9b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T12:53:55.210Z",
+      "modelId": "qwen3-5-9b",
+      "modelSlug": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "provider": "Alibaba / Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.085/$0.125 -> $0.083/$0.122 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.085,
+        "routerOutputPer1M": 0.125,
+        "officialInputPer1M": 0.14,
+        "officialOutputPer1M": 0.2
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.083,
+        "routerOutputPer1M": 0.122,
+        "remoteModelId": "qwen/qwen3.5-9b",
+        "lastVerified": "2026-12-06T12:53:55.210Z"
+      }
+    },
+    {
+      "queueId": "price:minimax-m3-1-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T12:53:55.210Z",
+      "modelId": "minimax-m3-1-flash",
+      "modelSlug": "minimax-m3-1-flash",
+      "modelName": "MiniMax M3.1 Flash",
+      "provider": "MiniMax",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.075/$0.3 -> $0.15/$0.6 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.075,
+        "routerOutputPer1M": 0.3,
+        "officialInputPer1M": 0.075,
+        "officialOutputPer1M": 0.3
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.6,
+        "remoteModelId": "minimax/minimax-m3.1-flash",
+        "lastVerified": "2026-12-06T12:53:55.210Z"
+      }
+    },
+    {
+      "queueId": "price:glm-5-3-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T12:53:55.210Z",
+      "modelId": "glm-5-3-flash",
+      "modelSlug": "glm-5-3-flash",
+      "modelName": "GLM 5.3 Flash",
+      "provider": "Z.ai",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.225/$0.75 -> $0.15/$0.5 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.225,
+        "routerOutputPer1M": 0.75,
+        "officialInputPer1M": 0.225,
+        "officialOutputPer1M": 0.75
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.5,
+        "remoteModelId": "z-ai/glm-5.3-flash",
+        "lastVerified": "2026-12-06T12:53:55.210Z"
+      }
+    }
+  ]
 }
