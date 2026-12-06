@@ -1418,52 +1418,78 @@ export function AdminRegistryClient({
   function getItemEditsDefaults(item: PendingQueueItem): EditableOverrides {
     const draft = item.draftModel || {};
     const proposed = item.proposedValues || {};
+
+    const rawScore = proposed.score ?? proposed.benchmarkScore ?? draft.score;
+    const rawSpeed =
+      proposed.tokPerSec ?? proposed.speedTokPerSec ?? draft.tokPerSec;
+    const rawOfficialIn =
+      proposed.officialInputPer1M ??
+      (item.type === 'new_model' ? draft.inputPer1M : undefined);
+    const rawOfficialOut =
+      proposed.officialOutputPer1M ??
+      (item.type === 'new_model' ? draft.outputPer1M : undefined);
+    const rawRouterIn =
+      proposed.routerInputPer1M ??
+      proposed.inputPer1M ??
+      proposed.officialInputPer1M ??
+      draft.inputPer1M;
+    const rawRouterOut =
+      proposed.routerOutputPer1M ??
+      proposed.outputPer1M ??
+      proposed.officialOutputPer1M ??
+      draft.outputPer1M;
+    const rawCachedIn =
+      proposed.cachedInputPer1M ??
+      proposed.cachedReadPer1M ??
+      draft.cachedInputPer1M;
+    const rawCacheWrite =
+      proposed.cacheWritePer1M ?? draft.cacheWritePer1M;
+    const rawBatchDiscount =
+      proposed.batchDiscount ?? draft.batchDiscount;
+    const rawContextWindow =
+      proposed.contextWindow ?? draft.contextWindow;
+
     return {
       score:
-        item.type === 'benchmark_update'
-          ? String(proposed.score ?? '')
-          : draft.score !== null && draft.score !== undefined
-          ? String(draft.score)
-          : '',
+        rawScore !== null && rawScore !== undefined ? String(rawScore) : '',
       tokPerSec:
-        item.type === 'benchmark_update'
-          ? String(proposed.tokPerSec ?? '')
-          : draft.tokPerSec !== null && draft.tokPerSec !== undefined
-          ? String(draft.tokPerSec)
-          : '',
+        rawSpeed !== null && rawSpeed !== undefined ? String(rawSpeed) : '',
       officialInput:
-        item.type === 'new_model' && draft.inputPer1M !== null && draft.inputPer1M !== undefined
-          ? String(draft.inputPer1M)
+        rawOfficialIn !== null && rawOfficialIn !== undefined
+          ? String(rawOfficialIn)
           : '',
       officialOutput:
-        item.type === 'new_model' && draft.outputPer1M !== null && draft.outputPer1M !== undefined
-          ? String(draft.outputPer1M)
+        rawOfficialOut !== null && rawOfficialOut !== undefined
+          ? String(rawOfficialOut)
           : '',
       cachedInput:
-        draft.cachedInputPer1M !== null && draft.cachedInputPer1M !== undefined
-          ? String(draft.cachedInputPer1M)
+        rawCachedIn !== null && rawCachedIn !== undefined
+          ? String(rawCachedIn)
           : '',
       cacheWrite:
-        draft.cacheWritePer1M !== null && draft.cacheWritePer1M !== undefined
-          ? String(draft.cacheWritePer1M)
+        rawCacheWrite !== null && rawCacheWrite !== undefined
+          ? String(rawCacheWrite)
           : '',
       routerInput:
-        item.type === 'price_update'
-          ? String(proposed.routerInputPer1M ?? '')
-          : draft.inputPer1M !== null && draft.inputPer1M !== undefined
-          ? String(draft.inputPer1M)
+        rawRouterIn !== null && rawRouterIn !== undefined
+          ? String(rawRouterIn)
           : '',
       routerOutput:
-        item.type === 'price_update'
-          ? String(proposed.routerOutputPer1M ?? '')
-          : draft.outputPer1M !== null && draft.outputPer1M !== undefined
-          ? String(draft.outputPer1M)
+        rawRouterOut !== null && rawRouterOut !== undefined
+          ? String(rawRouterOut)
           : '',
       batchDiscount:
-        draft.batchDiscount !== null && draft.batchDiscount !== undefined
-          ? String(Math.round(Number(draft.batchDiscount) * 100))
+        rawBatchDiscount !== null && rawBatchDiscount !== undefined
+          ? String(
+              Number(rawBatchDiscount) <= 1
+                ? Math.round(Number(rawBatchDiscount) * 100)
+                : Number(rawBatchDiscount)
+            )
           : '',
-      contextWindow: draft.contextWindow ? String(draft.contextWindow) : '',
+      contextWindow:
+        rawContextWindow !== null && rawContextWindow !== undefined
+          ? String(rawContextWindow)
+          : '',
       markVerified: false,
     };
   }
