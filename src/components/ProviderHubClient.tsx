@@ -123,8 +123,6 @@ export function ProviderHubClient({
   const [selectedSlug, setSelectedSlug] = useState<string>(models[0]?.slug ?? '');
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
-
-  // Collapsible sections (all open by default so full data is visible & crawlable)
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   // Calculator state
@@ -234,7 +232,7 @@ export function ProviderHubClient({
       const xRatio = Math.min(1, Math.max(0, costVal / maxCost));
       const yRatio = Math.min(1, Math.max(0, (scoreVal - minScore) / scoreSpan));
       const x = 40 + xRatio * 336;
-      const y = 136 - yRatio * 108;
+      const y = 132 - yRatio * 104;
       return {
         slug: m.slug,
         name: m.name,
@@ -258,8 +256,172 @@ export function ProviderHubClient({
   }
 
   return (
-    <div className="space-y-2.5">
-      {/* Search & Filter Controls */}
+    <div className="space-y-3">
+      {/* Top 3-Card Utility Strip (Calculator + Chart + Key Takeaways) so 100% width below goes to models */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-stretch">
+        {/* Card 1: Monthly Token Spend Calculator */}
+        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs flex flex-col justify-between space-y-2">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+                Monthly Token Spend Calculator
+              </h2>
+              <span className="font-mono text-base font-extrabold text-orange-700">
+                ${estimatedMonthlySpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                <span className="text-[11px] font-semibold text-slate-700">/mo</span>
+              </span>
+            </div>
+
+            <select
+              aria-label={`Select ${providerName} model for monthly spend calculation`}
+              value={activeCalcModel?.slug ?? ''}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-orange-600 focus:outline-none"
+            >
+              {enrichedModels.map((m) => (
+                <option key={m.slug} value={m.slug}>
+                  {m.name} ({fmtUsd(m.inputPer1M)} / {fmtUsd(m.outputPer1M)})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div>
+              <div className="flex items-center justify-between text-[11px] text-slate-800">
+                <label htmlFor="calc-in-slider" className="font-medium">
+                  Input:
+                </label>
+                <span className="font-mono font-bold text-slate-950">{monthlyInputM}M</span>
+              </div>
+              <input
+                id="calc-in-slider"
+                type="range"
+                min={1}
+                max={200}
+                step={1}
+                value={monthlyInputM}
+                onChange={(e) => setMonthlyInputM(Number(e.target.value))}
+                className="w-full accent-slate-900 cursor-pointer"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-[11px] text-slate-800">
+                <label htmlFor="calc-out-slider" className="font-medium">
+                  Output:
+                </label>
+                <span className="font-mono font-bold text-slate-950">{monthlyOutputM}M</span>
+              </div>
+              <input
+                id="calc-out-slider"
+                type="range"
+                min={1}
+                max={200}
+                step={1}
+                value={monthlyOutputM}
+                onChange={(e) => setMonthlyOutputM(Number(e.target.value))}
+                className="w-full accent-slate-900 cursor-pointer"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Card 2: Intelligence vs. Cost Chart */}
+        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs flex flex-col justify-between space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+              Intelligence vs. Cost
+            </h2>
+            <span className="text-[10px] font-semibold text-slate-700">
+              Score vs. 3:1 Blended $/1M
+            </span>
+          </div>
+
+          {chartPoints.length > 0 ? (
+            <>
+              <svg
+                viewBox="0 0 400 148"
+                className="w-full h-24 rounded-lg border border-orange-100 bg-orange-50/40"
+                role="img"
+                aria-label={`${providerName} benchmark score versus blended 3:1 cost per 1M tokens`}
+              >
+                <line x1="40" y1="24" x2="378" y2="24" stroke="#fed7aa" strokeDasharray="3 3" />
+                <line x1="40" y1="78" x2="378" y2="78" stroke="#fed7aa" strokeDasharray="3 3" />
+                <line x1="40" y1="132" x2="378" y2="132" stroke="#cbd5e1" />
+                <line x1="40" y1="16" x2="40" y2="132" stroke="#cbd5e1" />
+
+                <text x="12" y="84" transform="rotate(-90 12 84)" fontSize="9" fill="#475569">
+                  Score
+                </text>
+                <text x="160" y="144" fontSize="9" fill="#475569">
+                  Blended $/1M (Left = Cheaper)
+                </text>
+
+                {chartPoints.map((pt) => {
+                  const isActive = pt.slug === highlightedPoint?.slug;
+                  return (
+                    <circle
+                      key={pt.slug}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isActive ? 6 : 4.2}
+                      fill={isActive ? '#c2410c' : '#ea580c'}
+                      fillOpacity={isActive ? 1 : 0.75}
+                      stroke="#ffffff"
+                      strokeWidth="1.4"
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredSlug(pt.slug)}
+                      onMouseLeave={() => setHoveredSlug(null)}
+                      onClick={() => setSelectedSlug(pt.slug)}
+                    />
+                  );
+                })}
+              </svg>
+
+              {highlightedPoint ? (
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-900">
+                  <span className="font-bold truncate">{highlightedPoint.name}</span>
+                  <span className="font-mono font-semibold text-slate-800 shrink-0">
+                    Score {highlightedPoint.score.toFixed(1)} · {fmtUsd(highlightedPoint.blendedCost)}/1M
+                  </span>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-xs text-slate-700">
+              Benchmark and pricing pairs plot automatically when available.
+            </p>
+          )}
+        </section>
+
+        {/* Card 3: Key Takeaways */}
+        <section className="rounded-xl border border-orange-200/80 bg-white/95 p-3.5 shadow-2xs space-y-1.5">
+          <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+            Key Takeaways ({snapshotLabel})
+          </h2>
+          <ul className="space-y-1 text-[11px] text-slate-800 leading-snug list-disc pl-4">
+            <li>
+              <strong className="text-slate-950">Pricing Range:</strong> {priceRangeText}
+            </li>
+            {topValueModelName ? (
+              <li>
+                <strong className="text-slate-950">Efficiency &amp; Speed:</strong>{' '}
+                {topValueModelName} leads value efficiency; {fastestModelName ?? 'nano/mini tiers'} lead throughput.
+              </li>
+            ) : null}
+            <li>
+              <strong className="text-slate-950">Endpoint Routing:</strong> Click any row below to sync cost estimates or{' '}
+              <Link href="/compare" className="font-bold text-orange-800 underline">
+                compare models side-by-side
+              </Link>
+              .
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      {/* Full-Width Search & Quick Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <input
@@ -268,13 +430,13 @@ export function ProviderHubClient({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Search ${providerName} models or intent (e.g., "cheapest coding", "fastest nano", "high reasoning")...`}
             aria-label={`Search ${providerName} models`}
-            className="w-full rounded-lg border border-slate-300/90 bg-white/95 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-950 placeholder:text-slate-500 focus:border-orange-600 focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-700 hover:text-slate-950"
             >
               Clear
             </button>
@@ -289,10 +451,10 @@ export function ProviderHubClient({
               setSortBy('score_desc');
               setSearchQuery('');
             }}
-            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+            className={`rounded-md px-3 py-1.5 font-bold transition-colors ${
               effectiveTier === 'all' && effectiveSort === 'score_desc' && !searchQuery
                 ? 'bg-slate-900 text-white'
-                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
             }`}
           >
             All ({models.length})
@@ -303,10 +465,10 @@ export function ProviderHubClient({
               setSortBy('price_asc');
               setSearchQuery('');
             }}
-            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+            className={`rounded-md px-3 py-1.5 font-bold transition-colors ${
               effectiveSort === 'price_asc'
-                ? 'bg-emerald-800 text-white'
-                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-orange-700 text-white'
+                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
             }`}
           >
             Lowest Cost
@@ -317,10 +479,10 @@ export function ProviderHubClient({
               setSortBy('speed_desc');
               setSearchQuery('');
             }}
-            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+            className={`rounded-md px-3 py-1.5 font-bold transition-colors ${
               effectiveSort === 'speed_desc'
-                ? 'bg-sky-700 text-white'
-                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-slate-900 text-white'
+                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
             }`}
           >
             Fastest (t/s)
@@ -328,10 +490,10 @@ export function ProviderHubClient({
           <button
             type="button"
             onClick={() => setTierFilter(tierFilter === 'flagship' ? 'all' : 'flagship')}
-            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+            className={`rounded-md px-3 py-1.5 font-bold transition-colors ${
               effectiveTier === 'flagship'
                 ? 'bg-slate-900 text-white'
-                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
             }`}
           >
             Flagship &rsaquo;
@@ -339,23 +501,23 @@ export function ProviderHubClient({
         </div>
       </div>
 
-      {/* Selected Compare Bar */}
+      {/* Selected Compare Action Bar */}
       {compareSlugs.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50/90 px-3 py-1.5 text-xs">
-          <span className="font-semibold text-emerald-950">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-orange-300 bg-orange-50 px-3.5 py-2 text-xs">
+          <span className="font-bold text-slate-900">
             {compareSlugs.length} model{compareSlugs.length > 1 ? 's' : ''} selected for comparison
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setCompareSlugs([])}
-              className="text-[11px] font-semibold text-slate-600 hover:text-slate-900"
+              className="text-[11px] font-bold text-slate-700 hover:text-slate-950"
             >
               Clear
             </button>
             <Link
               href={`/compare?models=${encodeURIComponent(compareSlugs.join(','))}`}
-              className="rounded-md bg-emerald-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-900"
+              className="rounded-md bg-orange-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-orange-800"
             >
               Compare Selected &rarr;
             </Link>
@@ -363,9 +525,9 @@ export function ProviderHubClient({
         </div>
       )}
 
-      {/* Collapsible Category Rows */}
+      {/* Full-Width Collapsible Category Sections */}
       {categorySections.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white/95 p-5 text-center space-y-1.5">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center space-y-2">
           <p className="text-xs font-bold text-slate-900">
             No {providerName} models matched &ldquo;{searchQuery}&rdquo;
           </p>
@@ -375,34 +537,34 @@ export function ProviderHubClient({
               setSearchQuery('');
               setTierFilter('all');
             }}
-            className="rounded-md bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white"
+            className="rounded-md bg-slate-900 px-3 py-1 text-[11px] font-bold text-white"
           >
             Reset Filter
           </button>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {categorySections.map((sec) => {
             const isClosed = Boolean(collapsed[sec.key]);
             return (
               <section
                 key={sec.key}
-                className="rounded-xl border border-slate-200/95 bg-white/95 shadow-2xs overflow-hidden"
+                className="w-full rounded-xl border border-slate-200 bg-white shadow-2xs overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() =>
                     setCollapsed((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
                   }
-                  className="w-full flex items-center justify-between px-3.5 py-2 text-left bg-slate-50/70 hover:bg-slate-100/70 transition-colors"
+                  className="w-full flex items-center justify-between px-4 py-2.5 text-left bg-slate-50/90 hover:bg-slate-100/80 transition-colors border-b border-slate-100"
                 >
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                    <span className="text-[10px] text-slate-600">{isClosed ? '▶' : '▼'}</span>
+                  <span className="flex items-center gap-2 text-xs font-extrabold text-slate-950">
+                    <span className="text-[10px] text-slate-700">{isClosed ? '▶' : '▼'}</span>
                     <span>
                       {sec.title} ({sec.items.length})
                     </span>
                   </span>
-                  <span className="hidden sm:inline text-[10px] font-medium text-slate-500">
+                  <span className="hidden md:inline text-[11px] font-semibold text-slate-600">
                     Context · Input · Output · Blended (3:1) · Score · Speed
                   </span>
                 </button>
@@ -410,6 +572,19 @@ export function ProviderHubClient({
                 {!isClosed && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-white text-[11px] font-bold text-slate-600">
+                          <th className="py-2 pl-4 pr-3">Model</th>
+                          <th className="py-2 px-3">Best For</th>
+                          <th className="py-2 px-3">Context</th>
+                          <th className="py-2 px-3">Input / 1M</th>
+                          <th className="py-2 px-3">Output / 1M</th>
+                          <th className="py-2 px-3">Blended (3:1)</th>
+                          <th className="py-2 px-3">Score</th>
+                          <th className="py-2 px-3">Speed</th>
+                          <th className="py-2 pl-3 pr-4 text-right">Actions</th>
+                        </tr>
+                      </thead>
                       <tbody className="divide-y divide-slate-100">
                         {sec.items.map((m) => {
                           const isCalcActive = m.slug === activeCalcModel?.slug;
@@ -420,73 +595,76 @@ export function ProviderHubClient({
                               onClick={() => setSelectedSlug(m.slug)}
                               className={`cursor-pointer transition-colors ${
                                 isCalcActive
-                                  ? 'bg-emerald-50/45'
-                                  : 'hover:bg-slate-50/90'
+                                  ? 'bg-orange-50/75'
+                                  : 'hover:bg-slate-50'
                               }`}
                             >
-                              <td className="py-2 pl-3.5 pr-2 font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 pl-4 pr-3 font-extrabold text-slate-950 whitespace-nowrap">
                                 <Link
                                   href={`/models/${m.slug}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="hover:text-emerald-800 hover:underline underline-offset-2"
+                                  className="hover:text-orange-700 hover:underline underline-offset-2"
                                 >
                                   {m.name}
                                 </Link>
                               </td>
 
-                              <td className="py-2 px-2 whitespace-nowrap">
-                                <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                              <td className="py-2.5 px-3 text-slate-700 max-w-xs truncate">
+                                {m.bestFor || m.notes || `${providerName} model`}
+                              </td>
+
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800">
                                   {fmtContext(m.contextWindow)}
                                 </span>
                               </td>
 
-                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                 {fmtUsd(m.inputPer1M)}
                               </td>
 
-                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                 {fmtUsd(m.outputPer1M)}
                               </td>
 
-                              <td className="py-2 px-2 font-mono text-slate-800 whitespace-nowrap">
-                                <span className="font-bold">{fmtUsd(m.blended3to1)}/1M</span>{' '}
-                                <span className="text-[10px] text-slate-500">(3:1)</span>
+                              <td className="py-2.5 px-3 font-mono text-slate-900 whitespace-nowrap">
+                                <span className="font-bold">{fmtUsd(m.blended3to1)}/1M</span>
                               </td>
 
-                              <td className="py-2 px-2 whitespace-nowrap">
+                              <td className="py-2.5 px-3 whitespace-nowrap">
                                 {isNum(m.score) ? (
-                                  <span>
-                                    <strong className="font-mono text-slate-900">
+                                  <span className="inline-flex items-center gap-1">
+                                    <strong className="font-mono text-slate-950">
                                       {m.score.toFixed(1)}
-                                    </strong>{' '}
-                                    <span className="text-[11px] text-slate-600">Benchmark</span>
+                                    </strong>
+                                    <span className="text-[11px] text-slate-700">Benchmark</span>
                                   </span>
                                 ) : (
-                                  <span className="text-slate-400">—</span>
+                                  <span className="text-slate-500">—</span>
                                 )}
                               </td>
 
-                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-950 whitespace-nowrap">
                                 {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
                               </td>
 
                               <td
-                                className="py-2 pl-2 pr-3.5 text-right whitespace-nowrap"
+                                className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <div className="inline-flex items-center gap-2.5">
-                                  <label className="inline-flex items-center gap-1 cursor-pointer text-[11px] font-medium text-slate-700">
+                                <div className="inline-flex items-center gap-3">
+                                  <label className="inline-flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-slate-800">
                                     <input
                                       type="checkbox"
                                       checked={isChecked}
                                       onChange={() => toggleCompare(m.slug)}
-                                      className="h-3.5 w-3.5 rounded border-slate-300 accent-emerald-800"
+                                      className="h-3.5 w-3.5 rounded border-slate-400 accent-orange-700"
                                     />
                                     <span>Compare</span>
                                   </label>
                                   <Link
                                     href={`/models/${m.slug}`}
-                                    className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                                    className="rounded border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-900 hover:bg-slate-100"
                                   >
                                     View
                                   </Link>
@@ -505,240 +683,5 @@ export function ProviderHubClient({
         </div>
       )}
     </div>
-  );
-}
-
-export function ProviderRightRail({
-  providerName,
-  providerSlug,
-  models,
-  snapshotLabel,
-  priceRangeText,
-  topValueModelName,
-  fastestModelName,
-}: ProviderHubClientProps) {
-  const [selectedSlug, setSelectedSlug] = useState<string>(models[0]?.slug ?? '');
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [monthlyInputM, setMonthlyInputM] = useState<number>(10);
-  const [monthlyOutputM, setMonthlyOutputM] = useState<number>(30);
-
-  const enrichedModels = useMemo(() => {
-    return models.map((m) => {
-      const inp = isNum(m.inputPer1M) ? m.inputPer1M : null;
-      const out = isNum(m.outputPer1M) ? m.outputPer1M : null;
-      const sc = isNum(m.score) ? m.score : null;
-      const spd = isNum(m.tokPerSec) ? m.tokPerSec : null;
-      const derived = computeDerivedMetrics(sc, inp, out, spd);
-      return {
-        ...m,
-        blended3to1: derived.blendedPricePer1M,
-      };
-    });
-  }, [models]);
-
-  const activeModel = useMemo(() => {
-    return enrichedModels.find((m) => m.slug === selectedSlug) ?? enrichedModels[0] ?? null;
-  }, [enrichedModels, selectedSlug]);
-
-  const monthlyCost = useMemo(() => {
-    if (!activeModel) return 0;
-    const inRate = isNum(activeModel.inputPer1M) ? activeModel.inputPer1M : 0;
-    const outRate = isNum(activeModel.outputPer1M) ? activeModel.outputPer1M : 0;
-    return monthlyInputM * inRate + monthlyOutputM * outRate;
-  }, [activeModel, monthlyInputM, monthlyOutputM]);
-
-  const chartPoints = useMemo(() => {
-    const valid = enrichedModels
-      .filter((m) => isNum(m.score) && isNum(m.blended3to1) && (m.blended3to1 as number) >= 0)
-      .slice(0, 32);
-
-    if (valid.length === 0) return [];
-
-    const maxCost = Math.max(...valid.map((p) => p.blended3to1 as number), 0.1);
-    const minScore = Math.max(0, Math.min(...valid.map((p) => p.score as number)) - 5);
-    const maxScore = Math.min(100, Math.max(...valid.map((p) => p.score as number)) + 3);
-    const scoreSpan = Math.max(5, maxScore - minScore);
-
-    return valid.map((m) => {
-      const costVal = m.blended3to1 as number;
-      const scoreVal = m.score as number;
-      const xRatio = Math.min(1, Math.max(0, costVal / maxCost));
-      const yRatio = Math.min(1, Math.max(0, (scoreVal - minScore) / scoreSpan));
-      const x = 40 + xRatio * 336;
-      const y = 136 - yRatio * 108;
-      return {
-        slug: m.slug,
-        name: m.name,
-        score: scoreVal,
-        blendedCost: costVal,
-        x,
-        y,
-      };
-    });
-  }, [enrichedModels]);
-
-  const highlightedPoint = useMemo(() => {
-    const target = hoveredSlug ?? selectedSlug;
-    return chartPoints.find((pt) => pt.slug === target) ?? chartPoints[0] ?? null;
-  }, [chartPoints, hoveredSlug, selectedSlug]);
-
-  return (
-    <aside className="space-y-3 lg:sticky lg:top-3">
-      {/* Monthly Token Spend Calculator */}
-      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-2.5">
-        <h2 className="text-sm font-bold text-slate-900">Monthly Token Spend Calculator</h2>
-
-        <select
-          aria-label={`Select ${providerName} model for monthly spend calculation`}
-          value={activeModel?.slug ?? ''}
-          onChange={(e) => setSelectedSlug(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none"
-        >
-          {enrichedModels.map((m) => (
-            <option key={m.slug} value={m.slug}>
-              {m.name} ({fmtUsd(m.inputPer1M)} / {fmtUsd(m.outputPer1M)})
-            </option>
-          ))}
-        </select>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="calc-in-slider" className="text-slate-700">
-              Monthly Input Tokens:
-            </label>
-            <span className="font-mono font-bold text-slate-900">{monthlyInputM}M</span>
-          </div>
-          <input
-            id="calc-in-slider"
-            type="range"
-            min={1}
-            max={200}
-            step={1}
-            value={monthlyInputM}
-            onChange={(e) => setMonthlyInputM(Number(e.target.value))}
-            className="w-full accent-slate-900 cursor-pointer"
-          />
-          <div className="flex justify-between font-mono text-[10px] text-slate-400">
-            <span>0</span>
-            <span>{monthlyInputM}M</span>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="calc-out-slider" className="text-slate-700">
-              Monthly Output Tokens:
-            </label>
-            <span className="font-mono font-bold text-slate-900">{monthlyOutputM}M</span>
-          </div>
-          <input
-            id="calc-out-slider"
-            type="range"
-            min={1}
-            max={200}
-            step={1}
-            value={monthlyOutputM}
-            onChange={(e) => setMonthlyOutputM(Number(e.target.value))}
-            className="w-full accent-slate-900 cursor-pointer"
-          />
-          <div className="flex justify-between font-mono text-[10px] text-slate-400">
-            <span>0</span>
-            <span>{monthlyOutputM}M</span>
-          </div>
-        </div>
-
-        <div className="pt-0.5 text-center font-mono text-2xl font-extrabold text-slate-900">
-          ${monthlyCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
-          <span className="text-sm font-semibold text-slate-600">/ mo</span>
-        </div>
-      </div>
-
-      {/* Intelligence vs. Cost Chart */}
-      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate-900">Intelligence vs. Cost</h2>
-          <span className="text-[10px] font-medium text-slate-500">Score vs. 3:1 Blended $/1M</span>
-        </div>
-
-        {chartPoints.length > 0 ? (
-          <div className="relative">
-            <svg
-              viewBox="0 0 400 162"
-              className="w-full h-36 rounded-lg border border-slate-100 bg-emerald-50/35"
-              role="img"
-              aria-label={`${providerName} benchmark score versus blended 3:1 cost per 1M tokens`}
-            >
-              <line x1="40" y1="26" x2="378" y2="26" stroke="#e2e8f0" strokeDasharray="3 3" />
-              <line x1="40" y1="81" x2="378" y2="81" stroke="#e2e8f0" strokeDasharray="3 3" />
-              <line x1="40" y1="136" x2="378" y2="136" stroke="#cbd5e1" />
-              <line x1="40" y1="18" x2="40" y2="136" stroke="#cbd5e1" />
-
-              <text x="12" y="88" transform="rotate(-90 12 88)" fontSize="9" fill="#64748b">
-                Score
-              </text>
-              <text x="165" y="153" fontSize="9" fill="#64748b">
-                Score vs. 3:1 Blended $/1M
-              </text>
-
-              {chartPoints.map((pt) => {
-                const isActive = pt.slug === highlightedPoint?.slug;
-                return (
-                  <circle
-                    key={pt.slug}
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={isActive ? 6 : 4.2}
-                    fill={isActive ? '#065f46' : '#0f766e'}
-                    fillOpacity={isActive ? 0.95 : 0.72}
-                    stroke="#ffffff"
-                    strokeWidth="1.4"
-                    className="cursor-pointer"
-                    onMouseEnter={() => setHoveredSlug(pt.slug)}
-                    onMouseLeave={() => setHoveredSlug(null)}
-                    onClick={() => setSelectedSlug(pt.slug)}
-                  />
-                );
-              })}
-            </svg>
-
-            {highlightedPoint ? (
-              <div className="mt-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] flex items-center justify-between gap-2">
-                <span className="font-bold text-slate-900 truncate">{highlightedPoint.name}</span>
-                <span className="font-mono text-slate-700 shrink-0">
-                  Score: {highlightedPoint.score.toFixed(1)} · {fmtUsd(highlightedPoint.blendedCost)}/1M
-                </span>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-xs text-slate-500">
-            Benchmark and pricing pairs will plot automatically when available.
-          </p>
-        )}
-      </div>
-
-      {/* Key Takeaways */}
-      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-1.5">
-        <h2 className="text-sm font-bold text-slate-900">Key Takeaways</h2>
-        <ul className="space-y-1.5 text-xs text-slate-700 leading-relaxed list-disc pl-4">
-          <li>
-            <strong>Pricing Range ({snapshotLabel}):</strong> {priceRangeText}
-          </li>
-          {topValueModelName ? (
-            <li>
-              <strong>Top Value &amp; Tier Fit:</strong> {topValueModelName} leads cost-to-benchmark efficiency on PromptBill, while {fastestModelName ?? 'high-throughput tiers'} suits low-latency workloads.
-            </li>
-          ) : null}
-          <li>
-            <strong>Multi-Region &amp; GEO Readiness:</strong> Compare direct{' '}
-            <code className="font-mono text-[11px]">/providers/{providerSlug}</code> rates against side-by-side{' '}
-            <Link href="/compare" className="font-semibold text-emerald-800 underline">
-              model comparisons
-            </Link>{' '}
-            before locking production endpoints.
-          </li>
-        </ul>
-      </div>
-    </aside>
   );
 }
