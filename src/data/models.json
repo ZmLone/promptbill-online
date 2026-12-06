@@ -29487,11 +29487,11 @@
     "inputPer1M": 0.1,
     "outputPer1M": 0.5,
     "contextWindow": "4194304",
-    "score": 5,
+    "score": 52.2,
     "tokPerSec": 386,
     "sourceUrl": "https://models.dev/",
     "rank": 1006,
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "lifecycleStatus": "Preview",
     "archived": false,
     "modality": "text",
@@ -29499,29 +29499,29 @@
       "text"
     ],
     "pricingUnit": "per_1m_tokens",
-    "qualityScore": 5,
+    "qualityScore": 52.2,
     "speedTokensPerSec": 386,
     "cachedInputPer1M": null,
     "cacheWritePer1M": null,
     "batchDiscount": null,
     "pricingProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:56:38.769Z",
+      "lastVerified": "2026-12-06T21:58:58.181Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:56:38.769Z",
+      "lastVerified": "2026-12-06T21:58:58.181Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:56:38.769Z",
+      "lastVerified": "2026-12-06T21:58:58.181Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -29529,7 +29529,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:56:38.769Z",
+        "timestamp": "2026-12-06T21:58:58.181Z",
         "inputPer1M": 0.1,
         "outputPer1M": 0.5,
         "source": "catalog",
@@ -29551,8 +29551,8 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:56:38.769Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-06T21:58:58.181Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "Vercel AI Gateway",
@@ -29568,7 +29568,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:56:38.769Z",
+        "lastVerified": "2026-12-06T21:58:58.181Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -31227,7 +31227,7 @@
     "tokPerSec": 114,
     "sourceUrl": "https://models.dev/",
     "rank": 1019,
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "lifecycleStatus": "Active",
     "archived": false,
     "modality": "text",
@@ -31241,23 +31241,23 @@
     "cacheWritePer1M": null,
     "batchDiscount": null,
     "pricingProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:43:00.276Z",
+      "lastVerified": "2026-12-06T21:59:24.321Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:43:00.276Z",
+      "lastVerified": "2026-12-06T21:59:24.321Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:43:00.276Z",
+      "lastVerified": "2026-12-06T21:59:24.321Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -31265,7 +31265,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:43:00.276Z",
+        "timestamp": "2026-12-06T21:59:24.321Z",
         "inputPer1M": 1,
         "outputPer1M": 2.7,
         "source": "catalog",
@@ -31287,8 +31287,8 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:43:00.276Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-06T21:59:24.321Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "StepFun Step Plan",
@@ -31304,7 +31304,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:43:00.276Z",
+        "lastVerified": "2026-12-06T21:59:24.321Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31321,7 +31321,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:43:00.276Z",
+        "lastVerified": "2026-12-06T21:59:24.321Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31338,7 +31338,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:43:00.276Z",
+        "lastVerified": "2026-12-06T21:59:24.321Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31355,7 +31355,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:43:00.276Z",
+        "lastVerified": "2026-12-06T21:59:24.321Z",
         "evidenceStatus": "Estimated"
       }
     ],
