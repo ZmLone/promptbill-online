@@ -6,7 +6,17 @@ const OFFICIAL_PRICING_PATH = path.resolve("src/data/official-pricing.json");
 const PENDING_PATH = path.resolve("src/data/pending-registry.json");
 
 const MAX_MODELS_PER_RUN = Number(process.env.MAX_MODELS_PER_RUN || 50);
-const PUBLIC_BENCHMARK_JSON_URL = process.env.PUBLIC_BENCHMARK_JSON_URL || "";
+const BENCHLM_JSON_URL = (
+  process.env.BENCHLM_JSON_URL ||
+  process.env.PUBLIC_BENCHMARK_JSON_URL ||
+  ""
+).trim();
+const EXTRA_SOURCE_URLS = (process.env.EXTRA_SOURCE_URLS || "")
+  .split(",")
+  .map((u) => u.trim())
+  .filter(Boolean);
+
+const CATEGORY_KEYS = ["ag", "co", "re", "mm", "kn", "ml", "if", "ma"];
 
 async function resolveModelsPath() {
   for (const rel of MODELS_CANDIDATES) {
@@ -31,6 +41,7 @@ function extractCatalogArray(rawModels) {
   if (Array.isArray(rawModels)) return rawModels;
   if (Array.isArray(rawModels?.models)) return rawModels.models;
   if (Array.isArray(rawModels?.items)) return rawModels.items;
+  if (Array.isArray(rawModels?.data)) return rawModels.data;
   return [];
 }
 
@@ -44,41 +55,93 @@ function norm(value) {
 function toFiniteNumber(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value === "string" && value.trim() !== "") {
-    const n = Number(value.replace(/[$,%]/g, "").trim());
+    const cleaned = value.replace(/[$,%]/g, "").trim();
+    if (/^(n\/?a|null|none|-|—)$/i.test(cleaned)) return null;
+    const n = Number(cleaned);
     return Number.isFinite(n) ? n : null;
   }
   return null;
 }
 
-async function fetchPublicBenchmarkJson() {
-  if (!PUBLIC_BENCHMARK_JSON_URL) return [];
+async function fetchJsonFeed(url, fallbackSourceUrl) {
+  if (!url) return { rows: [], defaultSourceUrl: fallbackSourceUrl || null };
   try {
-    const res = await fetch(PUBLIC_BENCHMARK_JSON_URL);
+    const res = await fetch(url);
     if (!res.ok) {
-      console.warn(`Public benchmark JSON returned ${res.status}`);
-      return [];
+      console.warn(`Feed ${url} returned ${res.status}`);
+      return { rows: [], defaultSourceUrl: fallbackSourceUrl || url };
     }
     const json = await res.json();
-    if (Array.isArray(json)) return json;
-    if (Array.isArray(json?.data)) return json.data;
-    if (Array.isArray(json?.models)) return json.models;
-    return [];
+    const rows = Array.isArray(json)
+      ? json
+      : Array.isArray(json?.data)
+      ? json.data
+      : Array.isArray(json?.models)
+      ? json.models
+      : Array.isArray(json?.entries)
+      ? json.entries
+      : [];
+    return { rows, defaultSourceUrl: fallbackSourceUrl || url };
   } catch (err) {
-    console.warn("Public benchmark JSON fetch skipped:", err.message);
-    return [];
+    console.warn(`Feed fetch skipped for ${url}:`, err.message);
+    return { rows: [], defaultSourceUrl: fallbackSourceUrl || url };
   }
 }
 
-async function fetchHuggingFaceModelPublic(query) {
-  try {
-    const q = encodeURIComponent(query);
-    const res = await fetch(`https://huggingface.co/api/models?search=${q}&limit=1`);
-    if (!res.ok) return null;
-    const rows = await res.json();
-    return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
-  } catch {
-    return null;
+function matchEntry(rows, slugNorm, nameNorm) {
+  return (
+    rows.find((entry) => {
+      const entrySlug = norm(
+        entry?.slug || entry?.id || entry?.model_id || entry?.modelSlug || ""
+      );
+      const entryName = norm(entry?.name || entry?.modelName || "");
+      return (
+        (slugNorm && entrySlug === slugNorm) ||
+        (nameNorm.length > 2 && entryName === nameNorm)
+      );
+    }) || null
+  );
+}
+
+function extractBenchmarkMetrics(entry) {
+  if (!entry || typeof entry !== "object") {
+    return { score: null, tokPerSec: null, categories: {}, sourceUrl: null };
   }
+
+  const score = toFiniteNumber(
+    entry.score ??
+      entry.benchmarkScore ??
+      entry.benchmark_score ??
+      entry.intelligence_index ??
+      entry.qualityScore
+  );
+
+  const tokPerSec = toFiniteNumber(
+    entry.tokPerSec ??
+      entry.speedTokPerSec ??
+      entry.speed_tokens_per_sec ??
+      entry.tokensPerSecond
+  );
+
+  const categories = {};
+  for (const key of CATEGORY_KEYS) {
+    const val = toFiniteNumber(
+      entry[key] ??
+        entry.categories?.[key] ??
+        entry.subBenchmarks?.[key] ??
+        entry.capabilities?.[key]
+    );
+    if (val !== null) categories[key] = val;
+  }
+
+  const sourceUrl =
+    typeof entry.sourceUrl === "string" && entry.sourceUrl.trim()
+      ? entry.sourceUrl.trim()
+      : typeof entry.url === "string" && entry.url.trim()
+      ? entry.url.trim()
+      : null;
+
+  return { score, tokPerSec, categories, sourceUrl };
 }
 
 async function main() {
@@ -88,10 +151,9 @@ async function main() {
   const officialPricing = await readJsonSafe(OFFICIAL_PRICING_PATH, {});
   const pending = await readJsonSafe(PENDING_PATH, {
     updatedAt: new Date().toISOString(),
-    items: []
+    items: [],
   });
 
-  // Map existing catalog models by normalized slug/id so we only stage updates for live models
   const liveBySlug = new Map();
   for (const m of catalog) {
     const slug = String(m?.slug || m?.id || "").trim();
@@ -100,9 +162,24 @@ async function main() {
     liveBySlug.set(norm(slug), m);
   }
 
-  const items = Array.isArray(pending.items) ? [...pending.items] : [];
-  const externalBenchmarks = await fetchPublicBenchmarkJson();
+  // Filter out any stale "N/A" benchmark cards from earlier runs
+  const items = (Array.isArray(pending.items) ? pending.items : []).filter((it) => {
+    if (it?.type !== "benchmark_update") return true;
+    const prop = it?.proposedValues || {};
+    const hasNumeric =
+      toFiniteNumber(prop.score ?? prop.benchmarkScore) !== null ||
+      toFiniteNumber(prop.tokPerSec ?? prop.speedTokPerSec) !== null ||
+      CATEGORY_KEYS.some((k) => toFiniteNumber(prop[k]) !== null);
+    return hasNumeric;
+  });
 
+  // 1. Load BenchLM primary source + secondary public sources in priority order
+  const benchlmFeed = await fetchJsonFeed(BENCHLM_JSON_URL, "https://benchlm.ai/");
+  const extraFeeds = await Promise.all(
+    EXTRA_SOURCE_URLS.map((url) => fetchJsonFeed(url, url))
+  );
+
+  // Prioritize catalog models that have official pricing entries or missing benchmark scores
   const prioritized = [...catalog].sort((a, b) => {
     const aSlug = norm(a.slug || a.id || "");
     const bSlug = norm(b.slug || b.id || "");
@@ -123,7 +200,7 @@ async function main() {
 
   for (const model of slice) {
     const slug = String(model.slug || model.id || "").trim();
-    if (!slug || !liveBySlug.has(slug) && !liveBySlug.has(norm(slug))) continue;
+    if (!slug || (!liveBySlug.has(slug) && !liveBySlug.has(norm(slug)))) continue;
 
     const modelId = String(model.id || slug);
     const modelName = String(model.name || slug);
@@ -131,6 +208,7 @@ async function main() {
     const slugNorm = norm(slug);
     const nameNorm = norm(modelName);
 
+    // Step A: Inspect existing catalog benchmarks & official pricing first
     const currentScore = toFiniteNumber(model.score ?? model.benchmarkScore);
     const currentSpeed = toFiniteNumber(model.tokPerSec ?? model.speedTokPerSec);
     const currentOfficialIn = toFiniteNumber(model.officialInputPer1M ?? model.inputPer1M);
@@ -138,11 +216,12 @@ async function main() {
 
     const currentValues = {};
     const proposedValues = {};
-    const changes = [];
-    let sourceUrl = model.sourceUrl || "https://huggingface.co/models";
-    let hasBenchmarkUpdate = false;
+    const priceChanges = [];
+    const benchChanges = [];
+    let benchSourceUrl = null;
+    let priceSourceUrl = model.sourceUrl || null;
 
-    // 1. Official provider pricing from src/data/official-pricing.json
+    // Step B: Official provider pricing check against src/data/official-pricing.json
     const official = officialPricing[slug] || officialPricing[slugNorm];
     if (official) {
       const offIn = toFiniteNumber(official.officialInputPer1M);
@@ -151,86 +230,126 @@ async function main() {
       if (offIn !== null && offIn !== currentOfficialIn) {
         currentValues.officialInputPer1M = currentOfficialIn;
         proposedValues.officialInputPer1M = offIn;
-        changes.push(`official in $${offIn}`);
+        priceChanges.push(`official in $${offIn}`);
       }
       if (offOut !== null && offOut !== currentOfficialOut) {
         currentValues.officialOutputPer1M = currentOfficialOut;
         proposedValues.officialOutputPer1M = offOut;
-        changes.push(`official out $${offOut}`);
+        priceChanges.push(`official out $${offOut}`);
       }
-      if (official.sourceUrl) sourceUrl = official.sourceUrl;
+      if (official.sourceUrl) priceSourceUrl = official.sourceUrl;
     }
 
-    // 2. Optional public JSON benchmark feed (no API key needed)
-    const extMatch = externalBenchmarks.find((entry) => {
-      const entrySlug = norm(entry?.slug || entry?.id || entry?.model_id || "");
-      const entryName = norm(entry?.name || "");
-      return entrySlug === slugNorm || (nameNorm.length > 2 && entryName === nameNorm);
-    });
+    // Step C: Check BenchLM first, then fall back to extra public sources
+    const candidateSources = [
+      {
+        match: matchEntry(benchlmFeed.rows, slugNorm, nameNorm),
+        fallbackUrl: benchlmFeed.defaultSourceUrl,
+        label: "BenchLM",
+      },
+      ...extraFeeds.map((feed, idx) => ({
+        match: matchEntry(feed.rows, slugNorm, nameNorm),
+        fallbackUrl: feed.defaultSourceUrl,
+        label: `Source ${idx + 2}`,
+      })),
+    ];
 
-    if (extMatch) {
-      const extScore = toFiniteNumber(
-        extMatch.score ??
-          extMatch.benchmarkScore ??
-          extMatch.benchmark_score ??
-          extMatch.intelligence_index ??
-          extMatch.qualityScore
+    let resolvedScore = null;
+    let resolvedSpeed = null;
+    const resolvedCategories = {};
+
+    for (const src of candidateSources) {
+      if (!src.match) continue;
+      const extracted = extractBenchmarkMetrics(src.match);
+      const srcUrl = extracted.sourceUrl || src.fallbackUrl;
+
+      if (resolvedScore === null && extracted.score !== null) {
+        resolvedScore = extracted.score;
+        if (!benchSourceUrl) benchSourceUrl = srcUrl;
+      }
+      if (resolvedSpeed === null && extracted.tokPerSec !== null) {
+        resolvedSpeed = extracted.tokPerSec;
+        if (!benchSourceUrl) benchSourceUrl = srcUrl;
+      }
+      for (const [k, val] of Object.entries(extracted.categories)) {
+        if (resolvedCategories[k] === undefined) {
+          resolvedCategories[k] = val;
+          if (!benchSourceUrl) benchSourceUrl = srcUrl;
+        }
+      }
+    }
+
+    // Correlate & verify against existing catalog benchmark/speed/category values
+    if (resolvedScore !== null && resolvedScore !== currentScore) {
+      currentValues.score = currentScore;
+      proposedValues.score = resolvedScore;
+      benchChanges.push(
+        currentScore === null
+          ? `score ${resolvedScore}`
+          : `score ${currentScore} -> ${resolvedScore}`
       );
-      const extSpeed = toFiniteNumber(
-        extMatch.tokPerSec ??
-          extMatch.speedTokPerSec ??
-          extMatch.speed_tokens_per_sec ??
-          extMatch.tokPerSec
+    }
+
+    if (resolvedSpeed !== null && resolvedSpeed !== currentSpeed) {
+      currentValues.tokPerSec = currentSpeed;
+      proposedValues.tokPerSec = resolvedSpeed;
+      benchChanges.push(
+        currentSpeed === null
+          ? `speed ${resolvedSpeed} tok/s`
+          : `speed ${currentSpeed} -> ${resolvedSpeed} tok/s`
       );
-
-      if (extScore !== null && extScore !== currentScore) {
-        currentValues.score = currentScore;
-        proposedValues.score = extScore;
-        hasBenchmarkUpdate = true;
-        changes.push(`benchmark ${extScore}`);
-      }
-      if (extSpeed !== null && extSpeed !== currentSpeed) {
-        currentValues.tokPerSec = currentSpeed;
-        proposedValues.tokPerSec = extSpeed;
-        hasBenchmarkUpdate = true;
-        changes.push(`speed ${extSpeed} tok/s`);
-      }
-      if (extMatch.sourceUrl) sourceUrl = extMatch.sourceUrl;
     }
 
-    // 3. Public Hugging Face lookup when benchmark score is still missing
-    if (currentScore === null && proposedValues.score === undefined) {
-      const hfModel = await fetchHuggingFaceModelPublic(modelName);
-      const downloads = toFiniteNumber(hfModel?.downloads);
-      if (hfModel?.id && downloads !== null) {
-        proposedValues.hfModelId = hfModel.id;
-        proposedValues.hfDownloads = downloads;
-        proposedValues.hfLikes = toFiniteNumber(hfModel.likes) ?? 0;
-        sourceUrl = `https://huggingface.co/${hfModel.id}`;
-        hasBenchmarkUpdate = true;
-        changes.push(`HF ${hfModel.id} (${downloads.toLocaleString()} downloads)`);
+    for (const key of CATEGORY_KEYS) {
+      const incomingCat = resolvedCategories[key];
+      if (typeof incomingCat !== "number") continue;
+      const existingCat = toFiniteNumber(model[key]);
+      if (incomingCat !== existingCat) {
+        currentValues[key] = existingCat;
+        proposedValues[key] = incomingCat;
+        benchChanges.push(`${key.toUpperCase()} ${incomingCat}`);
       }
     }
 
-    if (changes.length > 0) {
+    if (benchChanges.length > 0) {
       proposedValues.lastVerified = now;
-      const type = hasBenchmarkUpdate ? "benchmark_update" : "price_update";
-      const queueId = `${hasBenchmarkUpdate ? "bench" : "price"}:${slug}`;
-
+      proposedValues.sourceUrl = benchSourceUrl || "https://benchlm.ai/";
+      const queueId = `bench:${slug}`;
       const entry = {
         queueId,
-        type,
+        type: "benchmark_update",
         detectedAt: now,
         modelId,
         modelSlug: slug,
         modelName,
         provider,
-        sourceUrl,
-        summary: `${modelName}: ${changes.join(", ")}`,
+        sourceUrl: benchSourceUrl || "https://benchlm.ai/",
+        summary: `${modelName}: ${benchChanges.join(", ")}`,
         currentValues,
-        proposedValues
+        proposedValues,
       };
+      const existingIdx = items.findIndex((it) => it.queueId === queueId);
+      if (existingIdx >= 0) items[existingIdx] = entry;
+      else items.push(entry);
+      stagedCount++;
+    }
 
+    if (priceChanges.length > 0) {
+      proposedValues.lastVerified = now;
+      const queueId = `price:${slug}`;
+      const entry = {
+        queueId,
+        type: "price_update",
+        detectedAt: now,
+        modelId,
+        modelSlug: slug,
+        modelName,
+        provider,
+        sourceUrl: priceSourceUrl || "https://promptbill.online/methodology",
+        summary: `${modelName}: ${priceChanges.join(", ")}`,
+        currentValues,
+        proposedValues,
+      };
       const existingIdx = items.findIndex((it) => it.queueId === queueId);
       if (existingIdx >= 0) items[existingIdx] = entry;
       else items.push(entry);
@@ -245,7 +364,7 @@ async function main() {
     "utf8"
   );
   console.log(
-    `Scanned ${catalog.length} catalog models; checked ${slice.length}; staged ${stagedCount} items.`
+    `Audited ${catalog.length} catalog models; checked ${slice.length}; staged ${stagedCount} verified updates.`
   );
 }
 
