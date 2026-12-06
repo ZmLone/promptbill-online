@@ -1,4 +1,639 @@
 {
-  "updatedAt": "2026-12-06T19:27:14.571Z",
-  "items": []
+  "updatedAt": "2026-12-06T19:34:13.738Z",
+  "items": [
+    {
+      "queueId": "price:qwen3-6-35b-a3b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:34:13.658Z",
+      "modelId": "qwen3-6-35b-a3b",
+      "modelSlug": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6 35B A3B",
+      "provider": "Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.12/$0.9 -> $0.118/$0.887 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.12,
+        "routerOutputPer1M": 0.9,
+        "officialInputPer1M": 0.12,
+        "officialOutputPer1M": 0.9
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.118,
+        "routerOutputPer1M": 0.887,
+        "remoteModelId": "qwen/qwen3.6-35b-a3b",
+        "lastVerified": "2026-12-06T19:34:13.658Z"
+      }
+    },
+    {
+      "queueId": "price:qwen3-5-9b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:34:13.658Z",
+      "modelId": "qwen3-5-9b",
+      "modelSlug": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "provider": "Alibaba / Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.083/$0.122 -> $0.085/$0.125 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.083,
+        "routerOutputPer1M": 0.122,
+        "officialInputPer1M": 0.083,
+        "officialOutputPer1M": 0.122
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.085,
+        "routerOutputPer1M": 0.125,
+        "remoteModelId": "qwen/qwen3.5-9b",
+        "lastVerified": "2026-12-06T19:34:13.658Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-chat",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "deepseek-chat",
+      "modelSlug": "deepseek-chat",
+      "modelName": "DeepSeek V3",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+      "summary": "DeepSeek V3: official in $0.27, official out $1.1",
+      "currentValues": {
+        "officialInputPer1M": 0.32,
+        "officialOutputPer1M": 0.89
+      },
+      "proposedValues": {
+        "officialInputPer1M": 0.27,
+        "officialOutputPer1M": 1.1,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "price:minimax-m3-1-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:34:13.658Z",
+      "modelId": "minimax-m3-1-flash",
+      "modelSlug": "minimax-m3-1-flash",
+      "modelName": "MiniMax M3.1 Flash",
+      "provider": "MiniMax",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.6 -> $0.075/$0.3 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.6,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.6
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.075,
+        "routerOutputPer1M": 0.3,
+        "remoteModelId": "minimax/minimax-m3.1-flash",
+        "lastVerified": "2026-12-06T19:34:13.658Z"
+      }
+    },
+    {
+      "queueId": "price:glm-5-3-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:34:13.658Z",
+      "modelId": "glm-5-3-flash",
+      "modelSlug": "glm-5-3-flash",
+      "modelName": "GLM 5.3 Flash",
+      "provider": "Z.ai",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.5 -> $0.0356/$0.0815 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.5,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.5
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.0356,
+        "routerOutputPer1M": 0.0815,
+        "remoteModelId": "z-ai/glm-5.3-flash",
+        "lastVerified": "2026-12-06T19:34:13.658Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-6-astra-pro",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-6-astra-pro",
+      "modelSlug": "gpt-6-astra-pro",
+      "modelName": "GPT-6 Astra Pro",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/RootML/TinyStories-33M-WSP-arithmetic-gpt-6-astra-pro",
+      "summary": "GPT-6 Astra Pro: HF RootML/TinyStories-33M-WSP-arithmetic-gpt-6-astra-pro (256 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "RootML/TinyStories-33M-WSP-arithmetic-gpt-6-astra-pro",
+        "hfDownloads": 256,
+        "hfLikes": 0,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:deepseek-v4-flash-vision-exp",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "deepseek-v4-flash-vision-exp",
+      "modelSlug": "deepseek-v4-flash-vision-exp",
+      "modelName": "DeepSeek V4 Flash Vision Exp",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+      "summary": "DeepSeek V4 Flash Vision Exp: HF deepseek-ai/DeepSeek-V4-Flash-Vision-Exp (20,676 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+        "hfDownloads": 20676,
+        "hfLikes": 903,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:deepseek-v4-flash-0731",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "deepseek-v4-flash-0731",
+      "modelSlug": "deepseek-v4-flash-0731",
+      "modelName": "DeepSeek V4 Flash 0731",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "summary": "DeepSeek V4 Flash 0731: HF deepseek-ai/DeepSeek-V4-Flash-0731 (919,876 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "hfDownloads": 919876,
+        "hfLikes": 3985,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-5-6-terra-pro",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-5-6-terra-pro",
+      "modelSlug": "gpt-5-6-terra-pro",
+      "modelName": "GPT-5.6 Terra Pro",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/SecondLookResearch/Qwen2.5-32B-instruct-mix-difficult-advice-sonnet-5-gpt-5.6-terra-prompts-135-10ep",
+      "summary": "GPT-5.6 Terra Pro: HF SecondLookResearch/Qwen2.5-32B-instruct-mix-difficult-advice-sonnet-5-gpt-5.6-terra-prompts-135-10ep (8 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "SecondLookResearch/Qwen2.5-32B-instruct-mix-difficult-advice-sonnet-5-gpt-5.6-terra-prompts-135-10ep",
+        "hfDownloads": 8,
+        "hfLikes": 0,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-6-flash",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-6-flash",
+      "modelSlug": "qwen3-6-flash",
+      "modelName": "Qwen3.6 Flash",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/circulus/Qwen3.6-35B-A3B-int4-ov-flash",
+      "summary": "Qwen3.6 Flash: HF circulus/Qwen3.6-35B-A3B-int4-ov-flash (23 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "circulus/Qwen3.6-35B-A3B-int4-ov-flash",
+        "hfDownloads": 23,
+        "hfLikes": 0,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-coder-next",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-coder-next",
+      "modelSlug": "qwen3-coder-next",
+      "modelName": "Qwen3 Coder Next",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-Next",
+      "summary": "Qwen3 Coder Next: HF Qwen/Qwen3-Coder-Next (371,446 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-Coder-Next",
+        "hfDownloads": 371446,
+        "hfLikes": 1750,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-audio",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-audio",
+      "modelSlug": "gpt-audio",
+      "modelName": "GPT Audio",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/srinivasbilla/gpt2-audio-tiny-sherlock-5k-overfit",
+      "summary": "GPT Audio: HF srinivasbilla/gpt2-audio-tiny-sherlock-5k-overfit (0 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "srinivasbilla/gpt2-audio-tiny-sherlock-5k-overfit",
+        "hfDownloads": 0,
+        "hfLikes": 10,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:devstral-2512",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "devstral-2512",
+      "modelSlug": "devstral-2512",
+      "modelName": "Devstral 2 2512",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
+      "summary": "Devstral 2 2512: HF mistralai/Devstral-Small-2-24B-Instruct-2512 (16,601 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+        "hfDownloads": 16601,
+        "hfLikes": 691,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:ministral-14b-2512",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "ministral-14b-2512",
+      "modelSlug": "ministral-14b-2512",
+      "modelName": "Ministral 3 14B 2512",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512",
+      "summary": "Ministral 3 14B 2512: HF mistralai/Ministral-3-14B-Instruct-2512 (238,669 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "mistralai/Ministral-3-14B-Instruct-2512",
+        "hfDownloads": 238669,
+        "hfLikes": 352,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:ministral-8b-2512",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "ministral-8b-2512",
+      "modelSlug": "ministral-8b-2512",
+      "modelName": "Ministral 3 8B 2512",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+      "summary": "Ministral 3 8B 2512: HF mistralai/Ministral-3-8B-Instruct-2512-GGUF (81,697 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+        "hfDownloads": 81697,
+        "hfLikes": 94,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:ministral-3b-2512",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "ministral-3b-2512",
+      "modelSlug": "ministral-3b-2512",
+      "modelName": "Ministral 3 3B 2512",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "summary": "Ministral 3 3B 2512: HF mistralai/Ministral-3-3B-Instruct-2512-BF16 (43,977 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+        "hfDownloads": 43977,
+        "hfLikes": 40,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:voxtral-small-24b-2507",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "voxtral-small-24b-2507",
+      "modelSlug": "voxtral-small-24b-2507",
+      "modelName": "Voxtral Small 24B 2507",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/mistralai/Voxtral-Small-24B-2507",
+      "summary": "Voxtral Small 24B 2507: HF mistralai/Voxtral-Small-24B-2507 (7,139 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "mistralai/Voxtral-Small-24B-2507",
+        "hfDownloads": 7139,
+        "hfLikes": 551,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-oss-safeguard-20b",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-oss-safeguard-20b",
+      "modelSlug": "gpt-oss-safeguard-20b",
+      "modelName": "gpt-oss-safeguard-20b",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/openai/gpt-oss-safeguard-20b",
+      "summary": "gpt-oss-safeguard-20b: HF openai/gpt-oss-safeguard-20b (52,378 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "openai/gpt-oss-safeguard-20b",
+        "hfDownloads": 52378,
+        "hfLikes": 284,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-vl-8b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-vl-8b-instruct",
+      "modelSlug": "qwen3-vl-8b-instruct",
+      "modelName": "Qwen3 VL 8B Instruct",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct",
+      "summary": "Qwen3 VL 8B Instruct: HF Qwen/Qwen3-VL-8B-Instruct (3,599,657 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-VL-8B-Instruct",
+        "hfDownloads": 3599657,
+        "hfLikes": 1232,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-5-image",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-5-image",
+      "modelSlug": "gpt-5-image",
+      "modelName": "GPT-5 Image",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/sunbv56/vit-gpt2-imagecaptioningfood",
+      "summary": "GPT-5 Image: HF sunbv56/vit-gpt2-imagecaptioningfood (20 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "sunbv56/vit-gpt2-imagecaptioningfood",
+        "hfDownloads": 20,
+        "hfLikes": 0,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-vl-30b-a3b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-vl-30b-a3b-instruct",
+      "modelSlug": "qwen3-vl-30b-a3b-instruct",
+      "modelName": "Qwen3 VL 30B A3B Instruct",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct",
+      "summary": "Qwen3 VL 30B A3B Instruct: HF Qwen/Qwen3-VL-30B-A3B-Instruct (252,675 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+        "hfDownloads": 252675,
+        "hfLikes": 626,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gpt-5-pro",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gpt-5-pro",
+      "modelSlug": "gpt-5-pro",
+      "modelName": "GPT-5 Pro",
+      "provider": "OpenAI",
+      "sourceUrl": "https://huggingface.co/KingKazma/xsum_gpt2_PROMPT_TUNING_CAUSAL_LM_500_5_20000_8_0",
+      "summary": "GPT-5 Pro: HF KingKazma/xsum_gpt2_PROMPT_TUNING_CAUSAL_LM_500_5_20000_8_0 (0 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "KingKazma/xsum_gpt2_PROMPT_TUNING_CAUSAL_LM_500_5_20000_8_0",
+        "hfDownloads": 0,
+        "hfLikes": 0,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:deepseek-v3-2-exp",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "deepseek-v3-2-exp",
+      "modelSlug": "deepseek-v3-2-exp",
+      "modelName": "DeepSeek V3.2 Exp",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp-Base",
+      "summary": "DeepSeek V3.2 Exp: HF deepseek-ai/DeepSeek-V3.2-Exp-Base (1,461 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "deepseek-ai/DeepSeek-V3.2-Exp-Base",
+        "hfDownloads": 1461,
+        "hfLikes": 68,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-vl-235b-a22b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-vl-235b-a22b-instruct",
+      "modelSlug": "qwen3-vl-235b-a22b-instruct",
+      "modelName": "Qwen3 VL 235B A22B Instruct",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "summary": "Qwen3 VL 235B A22B Instruct: HF Qwen/Qwen3-VL-235B-A22B-Instruct (261,294 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+        "hfDownloads": 261294,
+        "hfLikes": 424,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:deepseek-v3-1-terminus",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "deepseek-v3-1-terminus",
+      "modelSlug": "deepseek-v3-1-terminus",
+      "modelName": "DeepSeek V3.1 Terminus",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus",
+      "summary": "DeepSeek V3.1 Terminus: HF deepseek-ai/DeepSeek-V3.1-Terminus (8,067 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "deepseek-ai/DeepSeek-V3.1-Terminus",
+        "hfDownloads": 8067,
+        "hfLikes": 369,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-coder-flash",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-coder-flash",
+      "modelSlug": "qwen3-coder-flash",
+      "modelName": "Qwen3 Coder Flash",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+      "summary": "Qwen3 Coder Flash: HF ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF (1,065,536 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+        "hfDownloads": 1065536,
+        "hfLikes": 648,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-next-80b-a3b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-next-80b-a3b-instruct",
+      "modelSlug": "qwen3-next-80b-a3b-instruct",
+      "modelName": "Qwen3 Next 80B A3B Instruct",
+      "provider": "Alibaba / Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "summary": "Qwen3 Next 80B A3B Instruct: HF Qwen/Qwen3-Next-80B-A3B-Instruct (123,107 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+        "hfDownloads": 123107,
+        "hfLikes": 1024,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:kimi-k2-0905",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "kimi-k2-0905",
+      "modelSlug": "kimi-k2-0905",
+      "modelName": "Kimi K2 0905",
+      "provider": "Moonshot AI",
+      "sourceUrl": "https://huggingface.co/unsloth/Kimi-K2-Instruct-0905",
+      "summary": "Kimi K2 0905: HF unsloth/Kimi-K2-Instruct-0905 (176 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "unsloth/Kimi-K2-Instruct-0905",
+        "hfDownloads": 176,
+        "hfLikes": 8,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-coder-30b-a3b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-coder-30b-a3b-instruct",
+      "modelSlug": "qwen3-coder-30b-a3b-instruct",
+      "modelName": "Qwen3 Coder 30B A3B Instruct",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "summary": "Qwen3 Coder 30B A3B Instruct: HF Qwen/Qwen3-Coder-30B-A3B-Instruct (1,852,005 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "hfDownloads": 1852005,
+        "hfLikes": 1356,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-30b-a3b-instruct-2507",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-30b-a3b-instruct-2507",
+      "modelSlug": "qwen3-30b-a3b-instruct-2507",
+      "modelName": "Qwen3 30B A3B Instruct 2507",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
+      "summary": "Qwen3 30B A3B Instruct 2507: HF Qwen/Qwen3-30B-A3B-Instruct-2507-FP8 (1,236,691 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
+        "hfDownloads": 1236691,
+        "hfLikes": 138,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-coder",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-coder",
+      "modelSlug": "qwen3-coder",
+      "modelName": "Qwen3 Coder 480B A35B",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct",
+      "summary": "Qwen3 Coder 480B A35B: HF Qwen/Qwen3-Coder-480B-A35B-Instruct (49,492 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+        "hfDownloads": 49492,
+        "hfLikes": 1388,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:gemini-2-5-flash-lite",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "gemini-2-5-flash-lite",
+      "modelSlug": "gemini-2-5-flash-lite",
+      "modelName": "Gemini 2.5 Flash Lite",
+      "provider": "Google Gemini",
+      "sourceUrl": "https://huggingface.co/TeichAI/Qwen3-1.7B-Gemini-2.5-Flash-Lite-Preview-Distill",
+      "summary": "Gemini 2.5 Flash Lite: HF TeichAI/Qwen3-1.7B-Gemini-2.5-Flash-Lite-Preview-Distill (59 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "TeichAI/Qwen3-1.7B-Gemini-2.5-Flash-Lite-Preview-Distill",
+        "hfDownloads": 59,
+        "hfLikes": 2,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:qwen3-235b-a22b-2507",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "qwen3-235b-a22b-2507",
+      "modelSlug": "qwen3-235b-a22b-2507",
+      "modelName": "Qwen3 235B A22B Instruct 2507",
+      "provider": "Qwen",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507",
+      "summary": "Qwen3 235B A22B Instruct 2507: HF Qwen/Qwen3-235B-A22B-Instruct-2507 (25,089 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+        "hfDownloads": 25089,
+        "hfLikes": 810,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    },
+    {
+      "queueId": "bench:mistral-small-3-2-24b-instruct",
+      "type": "benchmark_update",
+      "detectedAt": "2026-12-06T19:34:13.738Z",
+      "modelId": "mistral-small-3-2-24b-instruct",
+      "modelSlug": "mistral-small-3-2-24b-instruct",
+      "modelName": "Mistral Small 3.2 24B",
+      "provider": "Mistral",
+      "sourceUrl": "https://huggingface.co/grayarea/Mistral-Small-3.2-24B-Instruct-2506-Text-Only-Heretic-v1.2",
+      "summary": "Mistral Small 3.2 24B: HF grayarea/Mistral-Small-3.2-24B-Instruct-2506-Text-Only-Heretic-v1.2 (28 downloads)",
+      "currentValues": {},
+      "proposedValues": {
+        "hfModelId": "grayarea/Mistral-Small-3.2-24B-Instruct-2506-Text-Only-Heretic-v1.2",
+        "hfDownloads": 28,
+        "hfLikes": 4,
+        "lastVerified": "2026-12-06T19:34:13.738Z"
+      }
+    }
+  ]
 }
