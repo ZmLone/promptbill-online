@@ -9,6 +9,7 @@ const AA_API_KEY = process.env.AA_API_KEY || "";
 const HF_TOKEN = process.env.HF_TOKEN || "";
 const HF_LEADERBOARD_DATASET =
   process.env.HF_LEADERBOARD_DATASET || "SWE-bench/SWE-bench_Verified";
+const MAX_MODELS_PER_RUN = Number(process.env.MAX_MODELS_PER_RUN || 50);
 
 async function resolveModelsPath() {
   for (const rel of MODELS_CANDIDATES) {
@@ -27,6 +28,13 @@ async function readJsonSafe(filePath, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function extractCatalogArray(rawModels) {
+  if (Array.isArray(rawModels)) return rawModels;
+  if (Array.isArray(rawModels?.models)) return rawModels.models;
+  if (Array.isArray(rawModels?.items)) return rawModels.items;
+  return [];
 }
 
 function norm(value) {
@@ -88,7 +96,7 @@ async function fetchHuggingFaceModelSearch(query) {
 async function main() {
   const modelsPath = await resolveModelsPath();
   const rawModels = await readJsonSafe(modelsPath, []);
-  const catalog = Array.isArray(rawModels) ? rawModels : rawModels.models || [];
+  const catalog = extractCatalogArray(rawModels);
   const officialPricing = await readJsonSafe(OFFICIAL_PRICING_PATH, {});
   const pending = await readJsonSafe(PENDING_PATH, {
     updatedAt: new Date().toISOString(),
@@ -96,6 +104,21 @@ async function main() {
   });
 
   const items = Array.isArray(pending.items) ? pending.items : [];
+
+  // Prioritize models missing benchmarks or with official pricing entries first
+  const prioritized = [...catalog].sort((a, b) => {
+    const aSlug = norm(a.slug || a.id || "");
+    const bSlug = norm(b.slug || b.id || "");
+    const aOfficial = officialPricing[a.slug || a.id] || officialPricing[aSlug] ? 0 : 1;
+    const bOfficial = officialPricing[b.slug || b.id] || officialPricing[bSlug] ? 0 : 1;
+    if (aOfficial !== bOfficial) return aOfficial - bOfficial;
+
+    const aMissingBench = a.benchmarkScore == null ? 0 : 1;
+    const bMissingBench = b.benchmarkScore == null ? 0 : 1;
+    return aMissingBench - bMissingBench;
+  });
+
+  const slice = prioritized.slice(0, MAX_MODELS_PER_RUN);
   const [aaModels, hfLeaderboard] = await Promise.all([
     fetchArtificialAnalysisModels(),
     fetchHuggingFaceLeaderboard(HF_LEADERBOARD_DATASET)
@@ -104,7 +127,7 @@ async function main() {
   const now = new Date().toISOString();
   let stagedCount = 0;
 
-  for (const model of catalog) {
+  for (const model of slice) {
     const slug = model.slug || model.id;
     if (!slug) continue;
 
@@ -225,7 +248,9 @@ async function main() {
     JSON.stringify({ updatedAt: now, items }, null, 2) + "\n",
     "utf8"
   );
-  console.log(`Audited ${catalog.length} models via direct feeds; staged ${stagedCount} items.`);
+  console.log(
+    `Scanned ${catalog.length} catalog models; checked ${slice.length} via direct feeds; staged ${stagedCount} items.`
+  );
 }
 
 main().catch((err) => {
