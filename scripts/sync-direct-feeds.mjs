@@ -5,7 +5,7 @@ const MODELS_CANDIDATES = ["src/data/models.json", "models.json"];
 const PENDING_PATH = path.resolve("src/data/pending-registry.json");
 const HF_MODELS_URL =
   (process.env.HF_DISCOVERY_URL || "").trim() ||
-  "https://huggingface.co/api/models?sort=trending&direction=-1&limit=40";
+  "https://huggingface.co/api/models?pipeline_tag=text-generation&sort=trending&direction=-1&limit=100";
 const MAX_NEW_MODELS = Number(process.env.MAX_NEW_MODELS || 15);
 
 async function resolveModelsPath() {
@@ -45,14 +45,8 @@ function toSlug(value) {
 function normalizeModelKey(value) {
   return String(value || "")
     .toLowerCase()
-    .replace(
-      /^(huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai|cohere|z-ai|moonshotai)[/:_-]+/g,
-      ""
-    )
-    .replace(
-      /\b(instruct|chat|base|gguf|awq|gptq|fp8|fp16|bf16|int4|int8|exl2|v1|v2|v3|preview|exp|latest)\b/g,
-      " "
-    )
+    .replace(/^(huggingface|hf|openrouter)[/:_-]+/g, "")
+    .replace(/-(gguf|awq|gptq|fp8|fp16|bf16|int4|int8|exl2)$/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
@@ -81,23 +75,13 @@ function formatName(repoId) {
   return rawName.replace(/[-_]+/g, " ").trim();
 }
 
-function isAlreadyKnown(candidateKeys, knownExact, knownNormalized, knownList) {
+function isAlreadyKnown(candidateKeys, knownExact, knownNormalized) {
   for (const rawKey of candidateKeys) {
     const exact = toSlug(rawKey);
     const norm = normalizeModelKey(rawKey);
     if (!exact && !norm) continue;
     if (knownExact.has(exact) || (norm && knownNormalized.has(norm))) {
       return true;
-    }
-    if (norm && norm.length >= 6) {
-      for (const existingNorm of knownList) {
-        if (
-          existingNorm.length >= 6 &&
-          (existingNorm.includes(norm) || norm.includes(existingNorm))
-        ) {
-          return true;
-        }
-      }
     }
   }
   return false;
@@ -156,6 +140,8 @@ async function main() {
 
   for (const entry of discovered) {
     if (added >= MAX_NEW_MODELS) break;
+    if (entry?.pipeline_tag && entry.pipeline_tag !== "text-generation") continue;
+
     const repoId = String(entry?.id || entry?.modelId || "").trim();
     if (!repoId) continue;
 
@@ -163,8 +149,7 @@ async function main() {
     const slug = toSlug(repoId);
     if (!slug) continue;
 
-    const knownList = Array.from(knownNormalized);
-    if (isAlreadyKnown([repoId, slug, modelName], knownExact, knownNormalized, knownList)) {
+    if (isAlreadyKnown([repoId, slug, modelName], knownExact, knownNormalized)) {
       continue;
     }
 
