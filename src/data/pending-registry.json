@@ -1,4 +1,28 @@
 {
-  "updatedAt": "2026-12-06T15:16:45.656Z",
-  "items": []
+  "updatedAt": "2026-12-06T15:24:24.536Z",
+  "items": [
+    {
+      "queueId": "price:minimax-m3-1-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T15:24:24.536Z",
+      "modelId": "minimax-m3-1-flash",
+      "modelSlug": "minimax-m3-1-flash",
+      "modelName": "MiniMax M3.1 Flash",
+      "provider": "MiniMax",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.6 -> $0.075/$0.3 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.6,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.6
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.075,
+        "routerOutputPer1M": 0.3,
+        "remoteModelId": "minimax/minimax-m3.1-flash",
+        "lastVerified": "2026-12-06T15:24:24.536Z"
+      }
+    }
+  ]
 }
