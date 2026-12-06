@@ -31393,7 +31393,7 @@
   {
     "id": "llmgateway-providers-reka-ai-ergo-1-0",
     "slug": "llmgateway-providers-reka-ai-ergo-1-0",
-    "name": "Ergo 1.0 (reka-ai)",
+    "name": "Amazon Ergo 1.0",
     "provider": "LLM Gateway",
     "inputPer1M": 1,
     "outputPer1M": 3,
