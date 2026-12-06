@@ -301,7 +301,7 @@ export function HomeInteractiveWorkbench({
     [
       `PromptBill 30-Day API Cost Estimate — ${selectedModel.name} (${selectedModel.provider})`,
       `Endpoint: ${activeQuote.endpoint.host} (${activeQuote.endpoint.providerType}) · ${activeEvidence}`,
-      `Workload: ${callsPerDay.toLocaleString()} req/day · ${inputTokens.toLocaleString()} in · ${outputTokens.toLocaleString()} out · ${effectiveCachePct}% cached · ${effectiveBatchPct}% batch`,
+      `Workload: ${callsPerDay.toLocaleString('en-US')} req/day · ${inputTokens.toLocaleString('en-US')} in · ${outputTokens.toLocaleString('en-US')} out · ${effectiveCachePct}% cached · ${effectiveBatchPct}% batch`,
       `Rates (/1M): Input ${fmtRate(activeRates.inputPer1M)} | Cached ${fmtRate(activeRates.cachedInputPer1M)} | Output ${fmtRate(activeRates.outputPer1M)}`,
       `Cost per 1K Calls: ${formatCurrency(breakdown.costPer1KCalls)}`,
       `Daily / 30-Day / Annual Spend: ${dailyVal !== null ? formatCurrency(dailyVal) : 'N/A'}/d · ${formatCurrency(breakdown.monthlyTotalCost)}/30d · ${annualVal !== null ? formatCurrency(annualVal) : 'N/A'}/yr`,
