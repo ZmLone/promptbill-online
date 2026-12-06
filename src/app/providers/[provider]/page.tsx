@@ -2,10 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
-import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
+import {
+  ProviderHubClient,
+  ProviderRightRail,
+  type HubModelItem,
+} from '../../../components/ProviderHubClient';
 import { ALL_MODELS } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
-import { computeDerivedMetrics, REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
+import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
 
 export const dynamicParams = false;
 
@@ -127,22 +131,6 @@ export default async function ProviderHubPage({
           (a.score as number) / (a.outputPer1M as number)
       )[0] ?? null;
 
-  const blendedList = matchingModels
-    .map((m) =>
-      computeDerivedMetrics(
-        isFiniteNum(m.score) ? m.score : null,
-        isFiniteNum(m.inputPer1M) ? m.inputPer1M : null,
-        isFiniteNum(m.outputPer1M) ? m.outputPer1M : null,
-        isFiniteNum(m.tokPerSec) ? m.tokPerSec : null
-      ).blendedPricePer1M
-    )
-    .filter(isFiniteNum);
-
-  const avgBlended =
-    blendedList.length > 0
-      ? blendedList.reduce((acc, v) => acc + v, 0) / blendedList.length
-      : null;
-
   const inputs = matchingModels.map((m) => m.inputPer1M).filter(isFiniteNum);
   const outputs = matchingModels.map((m) => m.outputPer1M).filter(isFiniteNum);
 
@@ -180,10 +168,6 @@ export default async function ProviderHubPage({
         fastestModel && isFiniteNum(fastestModel.tokPerSec)
           ? `${fastestModel.name} records the highest throughput in the ${currentProv.name} catalog at ${fastestModel.tokPerSec} tokens per second.`
           : `Throughput metrics in tokens per second (tok/s) are shown alongside each model when verified.`,
-    },
-    {
-      question: `How can I estimate monthly API spend for ${currentProv.name}?`,
-      answer: `Use the Monthly Token Spend Calculator on this page to set monthly input and output token volume (in millions) and compare Standard Pay-As-You-Go, Batch Queue (50% off), or Prompt Caching rates across ${currentProv.name} models.`,
     },
   ];
 
@@ -244,7 +228,7 @@ export default async function ProviderHubPage({
         '@id': `${pageUrl}#itemlist`,
         name: `${currentProv.name} Tracked Models`,
         numberOfItems: matchingModels.length,
-        itemListElement: matchingModels.slice(0, 50).map((m, idx) => ({
+        itemListElement: matchingModels.slice(0, 65).map((m, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
           item: {
@@ -289,125 +273,68 @@ export default async function ProviderHubPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Negative top margin pulls content right under the SiteShell heading */}
-      <div className="-mt-7 sm:-mt-9 space-y-3.5">
-        {/* Top Compact Overview & 4-Stat Strip */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900">{currentProv.name} Overview</h2>
-              <span className="rounded border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                Provider Directory &amp; API Rates
-              </span>
+      {/* Radial green tint max at center, diminished outward + pulled up directly under heading */}
+      <div
+        className="-mt-8 sm:-mt-10 rounded-2xl px-1 py-1"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
+        }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Left Main Column (8 cols): Intro, Provider Pills, Search, Collapsible Category Rows */}
+          <div className="lg:col-span-8 space-y-2.5">
+            <p className="text-xs text-slate-700 leading-relaxed">
+              PromptBill tracks <strong>{matchingModels.length}</strong> active{' '}
+              <strong>{currentProv.name}</strong> models with per-1M-token input and output rates,
+              context windows, throughput (<span className="font-mono">tok/s</span>), and benchmark
+              scores. {priceRangeText}
+            </p>
+
+            {/* Provider Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              {providers.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/providers/${p.slug}`}
+                  className={`rounded-full px-2.5 py-0.5 font-semibold transition-colors ${
+                    p.slug === currentProv.slug
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-white/90 text-slate-700 border border-slate-200/80 hover:bg-slate-100'
+                  }`}
+                >
+                  {p.name} ({p.count})
+                </Link>
+              ))}
             </div>
 
-            <nav aria-label="Quick directory links" className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <Link href="/models" className="text-slate-600 hover:text-slate-900">
-                All Models
-              </Link>
-              <span className="text-slate-300">·</span>
-              <Link href="/leaderboard" className="text-slate-600 hover:text-slate-900">
-                Leaderboard
-              </Link>
-              <span className="text-slate-300">·</span>
-              <Link href="/compare" className="text-emerald-800 hover:underline">
-                Compare Side-by-Side
-              </Link>
-            </nav>
+            <ProviderHubClient
+              providerName={currentProv.name}
+              providerSlug={currentProv.slug}
+              models={matchingModels}
+              snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
+              priceRangeText={priceRangeText}
+              topValueModelName={topValueModel?.name ?? null}
+              fastestModelName={fastestModel?.name ?? null}
+            />
           </div>
 
-          <p className="text-xs text-slate-700 leading-relaxed">
-            PromptBill tracks <strong>{matchingModels.length}</strong> active{' '}
-            <strong>{currentProv.name}</strong> models with per-1M-token input and output rates,
-            context window sizes, throughput (<span className="font-mono">tok/s</span>), and
-            benchmark scores. {priceRangeText}
-          </p>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div className="rounded-lg border border-emerald-400/80 bg-white px-3 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                Lowest Input Rate
-              </div>
-              <div className="font-mono text-sm font-extrabold text-slate-900">
-                {cheapestModel ? `${fmtUsd(cheapestModel.inputPer1M)} / 1M` : 'N/A'}
-              </div>
-              <div className="truncate text-[11px] text-slate-600">
-                {cheapestModel ? cheapestModel.name : 'No pricing listed'}
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                Top Benchmark
-              </div>
-              <div className="font-mono text-sm font-extrabold text-slate-900">
-                {topScoreModel && isFiniteNum(topScoreModel.score)
-                  ? topScoreModel.score.toFixed(1)
-                  : 'N/A'}
-              </div>
-              <div className="truncate text-[11px] text-slate-600">
-                {topScoreModel ? topScoreModel.name : 'No score listed'}
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-sky-300/80 bg-white px-3 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                Fastest Throughput
-              </div>
-              <div className="font-mono text-sm font-extrabold text-slate-900">
-                {fastestModel && isFiniteNum(fastestModel.tokPerSec)
-                  ? `${fastestModel.tokPerSec} t/s`
-                  : 'N/A'}
-              </div>
-              <div className="truncate text-[11px] text-slate-600">
-                {fastestModel ? fastestModel.name : 'Speed not listed'}
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                Avg. Blended (3:1)
-              </div>
-              <div className="font-mono text-sm font-extrabold text-slate-900">
-                {avgBlended !== null ? `${fmtUsd(avgBlended)} / 1M` : 'N/A'}
-              </div>
-              <div className="truncate text-[11px] text-slate-500">
-                Across {blendedList.length} priced models
-              </div>
-            </div>
+          {/* Right Sidebar Column (4 cols): Calculator, Intelligence vs Cost Chart, Key Takeaways */}
+          <div className="lg:col-span-4">
+            <ProviderRightRail
+              providerName={currentProv.name}
+              providerSlug={currentProv.slug}
+              models={matchingModels}
+              snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
+              priceRangeText={priceRangeText}
+              topValueModelName={topValueModel?.name ?? null}
+              fastestModelName={fastestModel?.name ?? null}
+            />
           </div>
-
-          {/* Provider Switcher Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
-            {providers.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/providers/${p.slug}`}
-                className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                  p.slug === currentProv.slug
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {p.name} ({p.count})
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Interactive Search, Tier Cards, Calculator & Intelligence vs Cost Chart */}
-        <ProviderHubClient
-          providerName={currentProv.name}
-          providerSlug={currentProv.slug}
-          models={matchingModels}
-          snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-          priceRangeText={priceRangeText}
-          topValueModelName={topValueModel?.name ?? null}
-          fastestModelName={fastestModel?.name ?? null}
-        />
+        </div>
 
         {/* Compact GEO FAQ Section */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
+        <section className="mt-4 rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs space-y-2">
           <h2 className="text-sm font-bold text-slate-900">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
           </h2>
