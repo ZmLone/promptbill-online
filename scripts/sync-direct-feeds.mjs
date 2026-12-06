@@ -3,10 +3,26 @@ import path from "node:path";
 
 const MODELS_CANDIDATES = ["src/data/models.json", "models.json"];
 const PENDING_PATH = path.resolve("src/data/pending-registry.json");
-const HF_MODELS_URL =
-  (process.env.HF_DISCOVERY_URL || "").trim() ||
-  "https://huggingface.co/api/models?pipeline_tag=text-generation&sort=trending&direction=-1&limit=100";
-const MAX_NEW_MODELS = Number(process.env.MAX_NEW_MODELS || 15);
+
+const MODELS_DEV_URL = "https://models.dev/api.json";
+const LITELLM_PRICES_URL =
+  "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
+
+const OFFICIAL_HF_ORGS = [
+  "openai",
+  "anthropic",
+  "google",
+  "meta-llama",
+  "mistralai",
+  "Qwen",
+  "deepseek-ai",
+  "xai-org",
+  "CohereLabs",
+  "zai-org",
+  "moonshotai",
+];
+
+const MAX_NEW_MODELS = Number(process.env.MAX_NEW_MODELS || 25);
 
 async function resolveModelsPath() {
   for (const rel of MODELS_CANDIDATES) {
@@ -45,34 +61,45 @@ function toSlug(value) {
 function normalizeModelKey(value) {
   return String(value || "")
     .toLowerCase()
-    .replace(/^(huggingface|hf|openrouter)[/:_-]+/g, "")
-    .replace(/-(gguf|awq|gptq|fp8|fp16|bf16|int4|int8|exl2)$/g, "")
+    .replace(
+      /^(huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|xai|cohere|coherelabs|zai-org|z-ai|moonshotai|alibaba)[/:_-]+/g,
+      ""
+    )
+    .replace(/-(gguf|awq|gptq|fp8|fp16|bf16|int4|int8|exl2|latest)$/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
 
-function inferProvider(repoId) {
-  const author = String(repoId || "").split("/")[0]?.toLowerCase() || "";
+function inferProvider(rawProvider) {
+  const key = String(rawProvider || "").toLowerCase();
   const map = {
     openai: "OpenAI",
     anthropic: "Anthropic",
     google: "Google",
     "meta-llama": "Meta",
+    meta: "Meta",
     mistralai: "Mistral",
+    mistral: "Mistral",
     qwen: "Qwen",
+    alibaba: "Alibaba",
     deepseek: "DeepSeek",
     "deepseek-ai": "DeepSeek",
     xai: "xAI",
+    "xai-org": "xAI",
     cohere: "Cohere",
+    coherelabs: "Cohere",
     "z-ai": "Zhipu",
+    "zai-org": "Zhipu",
+    zhipuai: "Zhipu",
     moonshotai: "Moonshot",
+    moonshot: "Moonshot",
   };
-  return map[author] || author || "HuggingFace";
+  return map[key] || rawProvider || "Unknown";
 }
 
-function formatName(repoId) {
-  const rawName = String(repoId || "").split("/").pop() || repoId || "Model";
-  return rawName.replace(/[-_]+/g, " ").trim();
+function formatName(rawId) {
+  const base = String(rawId || "").split("/").pop() || rawId || "Model";
+  return base.replace(/[-_]+/g, " ").trim();
 }
 
 function isAlreadyKnown(candidateKeys, knownExact, knownNormalized) {
@@ -85,6 +112,136 @@ function isAlreadyKnown(candidateKeys, knownExact, knownNormalized) {
     }
   }
   return false;
+}
+
+async function fetchModelsDevCandidates() {
+  const candidates = [];
+  try {
+    const res = await fetch(MODELS_DEV_URL);
+    if (!res.ok) return candidates;
+    const data = await res.json();
+    if (!data || typeof data !== "object") return candidates;
+
+    for (const [providerKey, providerObj] of Object.entries(data)) {
+      const models = providerObj?.models;
+      if (!models || typeof models !== "object") continue;
+
+      for (const [modelKey, info] of Object.entries(models)) {
+        const releaseDate = String(info?.release_date || "");
+        if (releaseDate && releaseDate < "2026-10-01") continue;
+
+        const inputCost = Number(info?.cost?.input);
+        const outputCost = Number(info?.cost?.output);
+        const contextWindow = Number(info?.limit?.context);
+
+        candidates.push({
+          rawId: `${providerKey}/${modelKey}`,
+          name: String(info?.name || formatName(modelKey)),
+          provider: inferProvider(providerObj?.name || providerKey),
+          inputPer1M: Number.isFinite(inputCost) ? inputCost : null,
+          outputPer1M: Number.isFinite(outputCost) ? outputCost : null,
+          contextWindow: Number.isFinite(contextWindow) ? contextWindow : null,
+          sourceUrl: "https://models.dev/",
+          releaseDate,
+        });
+      }
+    }
+  } catch (err) {
+    console.warn("Models.dev fetch skipped:", err.message);
+  }
+  return candidates.sort((a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || ""));
+}
+
+async function fetchLiteLLMCandidates() {
+  const candidates = [];
+  try {
+    const res = await fetch(LITELLM_PRICES_URL);
+    if (!res.ok) return candidates;
+    const data = await res.json();
+    if (!data || typeof data !== "object") return candidates;
+
+    const allowedPrefixes = [
+      "openai/",
+      "anthropic/",
+      "gemini/",
+      "vertex_ai/",
+      "deepseek/",
+      "xai/",
+      "mistral/",
+      "cohere/",
+      "moonshot/",
+      "zai/",
+    ];
+
+    for (const [key, info] of Object.entries(data)) {
+      if (key === "sample_spec") continue;
+      if (info?.mode && info.mode !== "chat") continue;
+      if (!allowedPrefixes.some((p) => key.startsWith(p))) continue;
+
+      const providerPart = key.split("/")[0];
+      const modelPart = key.split("/").slice(1).join("/");
+      const inPerToken = Number(info?.input_cost_per_token);
+      const outPerToken = Number(info?.output_cost_per_token);
+      const maxTokens = Number(info?.max_input_tokens || info?.max_tokens);
+
+      candidates.push({
+        rawId: `${providerPart}/${modelPart}`,
+        name: formatName(modelPart),
+        provider: inferProvider(providerPart === "gemini" || providerPart === "vertex_ai" ? "google" : providerPart),
+        inputPer1M: Number.isFinite(inPerToken) ? Number((inPerToken * 1_000_000).toFixed(4)) : null,
+        outputPer1M: Number.isFinite(outPerToken) ? Number((outPerToken * 1_000_000).toFixed(4)) : null,
+        contextWindow: Number.isFinite(maxTokens) ? maxTokens : null,
+        sourceUrl: "https://models.litellm.ai/",
+        releaseDate: "",
+      });
+    }
+  } catch (err) {
+    console.warn("LiteLLM fetch skipped:", err.message);
+  }
+  return candidates;
+}
+
+async function fetchLatestOfficialHFModels() {
+  const candidates = [];
+  const results = await Promise.all(
+    OFFICIAL_HF_ORGS.map(async (org) => {
+      try {
+        const url = `https://huggingface.co/api/models?author=${encodeURIComponent(
+          org
+        )}&sort=createdAt&direction=-1&limit=8`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const list = await res.json();
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    })
+  );
+
+  for (const list of results) {
+    for (const entry of list) {
+      if (entry?.pipeline_tag && !["text-generation", "image-text-to-text"].includes(entry.pipeline_tag)) {
+        continue;
+      }
+      const repoId = String(entry?.id || "").trim();
+      if (!repoId) continue;
+
+      const org = repoId.split("/")[0];
+      candidates.push({
+        rawId: repoId,
+        name: formatName(repoId),
+        provider: inferProvider(org),
+        inputPer1M: null,
+        outputPer1M: null,
+        contextWindow: null,
+        sourceUrl: `https://huggingface.co/${repoId}`,
+        releaseDate: String(entry?.createdAt || ""),
+      });
+    }
+  }
+
+  return candidates.sort((a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || ""));
 }
 
 async function main() {
@@ -124,37 +281,31 @@ async function main() {
     ]);
   }
 
-  let discovered = [];
-  try {
-    const res = await fetch(HF_MODELS_URL);
-    if (res.ok) {
-      const json = await res.json();
-      if (Array.isArray(json)) discovered = json;
-    }
-  } catch (err) {
-    console.warn("Extra model feed skipped:", err.message);
-  }
+  const [modelsDev, hfNewest, litellm] = await Promise.all([
+    fetchModelsDevCandidates(),
+    fetchLatestOfficialHFModels(),
+    fetchLiteLLMCandidates(),
+  ]);
 
+  const allCandidates = [...modelsDev, ...hfNewest, ...litellm];
   const now = new Date().toISOString();
   let added = 0;
 
-  for (const entry of discovered) {
+  for (const cand of allCandidates) {
     if (added >= MAX_NEW_MODELS) break;
-    if (entry?.pipeline_tag && entry.pipeline_tag !== "text-generation") continue;
 
-    const repoId = String(entry?.id || entry?.modelId || "").trim();
-    if (!repoId) continue;
-
-    const modelName = formatName(repoId);
-    const slug = toSlug(repoId);
+    const slug = toSlug(cand.rawId);
     if (!slug) continue;
 
-    if (isAlreadyKnown([repoId, slug, modelName], knownExact, knownNormalized)) {
+    if (isAlreadyKnown([cand.rawId, slug, cand.name], knownExact, knownNormalized)) {
       continue;
     }
 
-    const provider = inferProvider(repoId);
     const queueId = `new:${slug}`;
+    const priceNote =
+      cand.inputPer1M !== null && cand.outputPer1M !== null
+        ? ` ($${cand.inputPer1M}/$${cand.outputPer1M} per 1M)`
+        : "";
 
     items.push({
       queueId,
@@ -162,29 +313,32 @@ async function main() {
       detectedAt: now,
       modelId: slug,
       modelSlug: slug,
-      modelName,
-      provider,
-      sourceUrl: `https://huggingface.co/${repoId}`,
-      summary: `New model discovered: ${modelName} (${provider})`,
+      modelName: cand.name,
+      provider: cand.provider,
+      sourceUrl: cand.sourceUrl,
+      summary: `Early-bird release: ${cand.name} (${cand.provider})${priceNote}`,
       currentValues: {},
       proposedValues: {
+        inputPer1M: cand.inputPer1M,
+        outputPer1M: cand.outputPer1M,
+        contextWindow: cand.contextWindow,
         lastVerified: now,
       },
       draftModel: {
         id: slug,
         slug,
-        name: modelName,
-        provider,
-        inputPer1M: null,
-        outputPer1M: null,
-        contextWindow: null,
+        name: cand.name,
+        provider: cand.provider,
+        inputPer1M: cand.inputPer1M,
+        outputPer1M: cand.outputPer1M,
+        contextWindow: cand.contextWindow,
         score: null,
         tokPerSec: null,
-        sourceUrl: `https://huggingface.co/${repoId}`,
+        sourceUrl: cand.sourceUrl,
       },
     });
 
-    registerKnown([repoId, slug, modelName]);
+    registerKnown([cand.rawId, slug, cand.name]);
     added++;
   }
 
@@ -194,7 +348,9 @@ async function main() {
     JSON.stringify({ updatedAt: now, items }, null, 2) + "\n",
     "utf8"
   );
-  console.log(`Added ${added} new non-OpenRouter candidate models to pending queue.`);
+  console.log(
+    `Added ${added} new non-OpenRouter candidate models to pending queue (scanned Models.dev: ${modelsDev.length}, HF official newest: ${hfNewest.length}, LiteLLM: ${litellm.length}).`
+  );
 }
 
 main().catch((err) => {
