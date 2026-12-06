@@ -1,10 +1,79 @@
 {
-  "updatedAt": "2026-12-06T15:24:24.536Z",
+  "updatedAt": "2026-12-06T18:41:31.698Z",
   "items": [
+    {
+      "queueId": "price:qwen3-6-35b-a3b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T18:41:31.549Z",
+      "modelId": "qwen3-6-35b-a3b",
+      "modelSlug": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6 35B A3B",
+      "provider": "Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.12/$0.9 -> $0.11/$0.827 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.12,
+        "routerOutputPer1M": 0.9,
+        "officialInputPer1M": 0.12,
+        "officialOutputPer1M": 0.9
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.11,
+        "routerOutputPer1M": 0.827,
+        "remoteModelId": "qwen/qwen3.6-35b-a3b",
+        "lastVerified": "2026-12-06T18:41:31.549Z"
+      }
+    },
+    {
+      "queueId": "price:qwen3-5-9b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T18:41:31.549Z",
+      "modelId": "qwen3-5-9b",
+      "modelSlug": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "provider": "Alibaba / Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.083/$0.122 -> $0.085/$0.125 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.083,
+        "routerOutputPer1M": 0.122,
+        "officialInputPer1M": 0.083,
+        "officialOutputPer1M": 0.122
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.085,
+        "routerOutputPer1M": 0.125,
+        "remoteModelId": "qwen/qwen3.5-9b",
+        "lastVerified": "2026-12-06T18:41:31.549Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-chat",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T18:41:31.549Z",
+      "modelId": "deepseek-chat",
+      "modelSlug": "deepseek-chat",
+      "modelName": "DeepSeek V3",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.32/$0.89 -> $0.2574/$1.0287 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.32,
+        "routerOutputPer1M": 0.89,
+        "officialInputPer1M": 0.32,
+        "officialOutputPer1M": 0.89
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.2574,
+        "routerOutputPer1M": 1.0287,
+        "remoteModelId": "deepseek/deepseek-chat",
+        "lastVerified": "2026-12-06T18:41:31.549Z"
+      }
+    },
     {
       "queueId": "price:minimax-m3-1-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T15:24:24.536Z",
+      "detectedAt": "2026-12-06T18:41:31.549Z",
       "modelId": "minimax-m3-1-flash",
       "modelSlug": "minimax-m3-1-flash",
       "modelName": "MiniMax M3.1 Flash",
@@ -21,7 +90,7 @@
         "routerInputPer1M": 0.075,
         "routerOutputPer1M": 0.3,
         "remoteModelId": "minimax/minimax-m3.1-flash",
-        "lastVerified": "2026-12-06T15:24:24.536Z"
+        "lastVerified": "2026-12-06T18:41:31.549Z"
       }
     }
   ]
