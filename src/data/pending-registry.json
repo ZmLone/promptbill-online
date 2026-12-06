@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-06T20:04:19.191Z",
+  "updatedAt": "2026-12-06T20:11:26.120Z",
   "items": [
     {
       "queueId": "price:qwen3-6-35b-a3b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:04:19.084Z",
+      "detectedAt": "2026-12-06T20:11:25.891Z",
       "modelId": "qwen3-6-35b-a3b",
       "modelSlug": "qwen3-6-35b-a3b",
       "modelName": "Qwen3.6 35B A3B",
@@ -21,13 +21,13 @@
         "routerInputPer1M": 0.113,
         "routerOutputPer1M": 0.845,
         "remoteModelId": "qwen/qwen3.6-35b-a3b",
-        "lastVerified": "2026-12-06T20:04:19.084Z"
+        "lastVerified": "2026-12-06T20:11:25.891Z"
       }
     },
     {
       "queueId": "price:qwen3-5-9b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:04:19.084Z",
+      "detectedAt": "2026-12-06T20:11:25.891Z",
       "modelId": "qwen3-5-9b",
       "modelSlug": "qwen3-5-9b",
       "modelName": "Qwen3.5-9B",
@@ -44,33 +44,36 @@
         "routerInputPer1M": 0.085,
         "routerOutputPer1M": 0.125,
         "remoteModelId": "qwen/qwen3.5-9b",
-        "lastVerified": "2026-12-06T20:04:19.084Z"
+        "lastVerified": "2026-12-06T20:11:25.891Z"
       }
     },
     {
       "queueId": "price:deepseek-chat",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:04:19.191Z",
+      "detectedAt": "2026-12-06T20:11:25.891Z",
       "modelId": "deepseek-chat",
       "modelSlug": "deepseek-chat",
       "modelName": "DeepSeek V3",
       "provider": "DeepSeek",
-      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-      "summary": "DeepSeek V3: official in $0.27, official out $1.1",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.32/$0.89 -> $0.2574/$1.0287 per 1M",
       "currentValues": {
+        "routerInputPer1M": 0.32,
+        "routerOutputPer1M": 0.89,
         "officialInputPer1M": 0.32,
         "officialOutputPer1M": 0.89
       },
       "proposedValues": {
-        "officialInputPer1M": 0.27,
-        "officialOutputPer1M": 1.1,
-        "lastVerified": "2026-12-06T20:04:19.191Z"
+        "routerInputPer1M": 0.2574,
+        "routerOutputPer1M": 1.0287,
+        "remoteModelId": "deepseek/deepseek-chat",
+        "lastVerified": "2026-12-06T20:11:25.891Z"
       }
     },
     {
       "queueId": "price:minimax-m3-1-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:04:19.084Z",
+      "detectedAt": "2026-12-06T20:11:25.891Z",
       "modelId": "minimax-m3-1-flash",
       "modelSlug": "minimax-m3-1-flash",
       "modelName": "MiniMax M3.1 Flash",
@@ -87,13 +90,13 @@
         "routerInputPer1M": 0.075,
         "routerOutputPer1M": 0.3,
         "remoteModelId": "minimax/minimax-m3.1-flash",
-        "lastVerified": "2026-12-06T20:04:19.084Z"
+        "lastVerified": "2026-12-06T20:11:25.891Z"
       }
     },
     {
       "queueId": "price:glm-5-3-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:04:19.084Z",
+      "detectedAt": "2026-12-06T20:11:25.891Z",
       "modelId": "glm-5-3-flash",
       "modelSlug": "glm-5-3-flash",
       "modelName": "GLM 5.3 Flash",
@@ -110,7 +113,7 @@
         "routerInputPer1M": 0.0356,
         "routerOutputPer1M": 0.0815,
         "remoteModelId": "z-ai/glm-5.3-flash",
-        "lastVerified": "2026-12-06T20:04:19.084Z"
+        "lastVerified": "2026-12-06T20:11:25.891Z"
       }
     }
   ]
