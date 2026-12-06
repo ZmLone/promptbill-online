@@ -41,6 +41,15 @@ function norm(value) {
     .replace(/^-|-$/g, "");
 }
 
+function toFiniteNumber(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const n = Number(value.replace(/[$,%]/g, "").trim());
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
 async function fetchPublicBenchmarkJson() {
   if (!PUBLIC_BENCHMARK_JSON_URL) return [];
   try {
@@ -82,7 +91,16 @@ async function main() {
     items: []
   });
 
-  const items = Array.isArray(pending.items) ? pending.items : [];
+  // Map existing catalog models by normalized slug/id so we only stage updates for live models
+  const liveBySlug = new Map();
+  for (const m of catalog) {
+    const slug = String(m?.slug || m?.id || "").trim();
+    if (!slug) continue;
+    liveBySlug.set(slug, m);
+    liveBySlug.set(norm(slug), m);
+  }
+
+  const items = Array.isArray(pending.items) ? [...pending.items] : [];
   const externalBenchmarks = await fetchPublicBenchmarkJson();
 
   const prioritized = [...catalog].sort((a, b) => {
@@ -92,9 +110,11 @@ async function main() {
     const bOfficial = officialPricing[b.slug || b.id] || officialPricing[bSlug] ? 0 : 1;
     if (aOfficial !== bOfficial) return aOfficial - bOfficial;
 
-    const aMissingBench = a.benchmarkScore == null ? 0 : 1;
-    const bMissingBench = b.benchmarkScore == null ? 0 : 1;
-    return aMissingBench - bMissingBench;
+    const aScore = toFiniteNumber(a.score ?? a.benchmarkScore);
+    const bScore = toFiniteNumber(b.score ?? b.benchmarkScore);
+    const aMissing = aScore === null ? 0 : 1;
+    const bMissing = bScore === null ? 0 : 1;
+    return aMissing - bMissing;
   });
 
   const slice = prioritized.slice(0, MAX_MODELS_PER_RUN);
@@ -102,38 +122,41 @@ async function main() {
   let stagedCount = 0;
 
   for (const model of slice) {
-    const slug = model.slug || model.id;
-    if (!slug) continue;
+    const slug = String(model.slug || model.id || "").trim();
+    if (!slug || !liveBySlug.has(slug) && !liveBySlug.has(norm(slug))) continue;
 
-    const modelId = model.id || slug;
-    const modelName = model.name || slug;
-    const provider = model.provider || "unknown";
+    const modelId = String(model.id || slug);
+    const modelName = String(model.name || slug);
+    const provider = String(model.provider || "unknown");
     const slugNorm = norm(slug);
     const nameNorm = norm(modelName);
+
+    const currentScore = toFiniteNumber(model.score ?? model.benchmarkScore);
+    const currentSpeed = toFiniteNumber(model.tokPerSec ?? model.speedTokPerSec);
+    const currentOfficialIn = toFiniteNumber(model.officialInputPer1M ?? model.inputPer1M);
+    const currentOfficialOut = toFiniteNumber(model.officialOutputPer1M ?? model.outputPer1M);
 
     const currentValues = {};
     const proposedValues = {};
     const changes = [];
     let sourceUrl = model.sourceUrl || "https://huggingface.co/models";
+    let hasBenchmarkUpdate = false;
 
     // 1. Official provider pricing from src/data/official-pricing.json
     const official = officialPricing[slug] || officialPricing[slugNorm];
     if (official) {
-      if (
-        typeof official.officialInputPer1M === "number" &&
-        official.officialInputPer1M !== model.officialInputPer1M
-      ) {
-        currentValues.officialInputPer1M = model.officialInputPer1M ?? null;
-        proposedValues.officialInputPer1M = official.officialInputPer1M;
-        changes.push(`official in $${official.officialInputPer1M}`);
+      const offIn = toFiniteNumber(official.officialInputPer1M);
+      const offOut = toFiniteNumber(official.officialOutputPer1M);
+
+      if (offIn !== null && offIn !== currentOfficialIn) {
+        currentValues.officialInputPer1M = currentOfficialIn;
+        proposedValues.officialInputPer1M = offIn;
+        changes.push(`official in $${offIn}`);
       }
-      if (
-        typeof official.officialOutputPer1M === "number" &&
-        official.officialOutputPer1M !== model.officialOutputPer1M
-      ) {
-        currentValues.officialOutputPer1M = model.officialOutputPer1M ?? null;
-        proposedValues.officialOutputPer1M = official.officialOutputPer1M;
-        changes.push(`official out $${official.officialOutputPer1M}`);
+      if (offOut !== null && offOut !== currentOfficialOut) {
+        currentValues.officialOutputPer1M = currentOfficialOut;
+        proposedValues.officialOutputPer1M = offOut;
+        changes.push(`official out $${offOut}`);
       }
       if (official.sourceUrl) sourceUrl = official.sourceUrl;
     }
@@ -146,49 +169,57 @@ async function main() {
     });
 
     if (extMatch) {
-      const score =
-        extMatch.benchmarkScore ??
-        extMatch.benchmark_score ??
-        extMatch.intelligence_index ??
+      const extScore = toFiniteNumber(
         extMatch.score ??
-        null;
-      const speed =
-        extMatch.speedTokPerSec ??
-        extMatch.speed_tokens_per_sec ??
+          extMatch.benchmarkScore ??
+          extMatch.benchmark_score ??
+          extMatch.intelligence_index ??
+          extMatch.qualityScore
+      );
+      const extSpeed = toFiniteNumber(
         extMatch.tokPerSec ??
-        null;
+          extMatch.speedTokPerSec ??
+          extMatch.speed_tokens_per_sec ??
+          extMatch.tokPerSec
+      );
 
-      if (typeof score === "number" && score !== model.benchmarkScore) {
-        currentValues.benchmarkScore = model.benchmarkScore ?? null;
-        proposedValues.benchmarkScore = score;
-        changes.push(`benchmark ${score}`);
+      if (extScore !== null && extScore !== currentScore) {
+        currentValues.score = currentScore;
+        proposedValues.score = extScore;
+        hasBenchmarkUpdate = true;
+        changes.push(`benchmark ${extScore}`);
       }
-      if (typeof speed === "number" && speed !== model.speedTokPerSec) {
-        currentValues.speedTokPerSec = model.speedTokPerSec ?? null;
-        proposedValues.speedTokPerSec = speed;
-        changes.push(`speed ${speed} tok/s`);
+      if (extSpeed !== null && extSpeed !== currentSpeed) {
+        currentValues.tokPerSec = currentSpeed;
+        proposedValues.tokPerSec = extSpeed;
+        hasBenchmarkUpdate = true;
+        changes.push(`speed ${extSpeed} tok/s`);
       }
       if (extMatch.sourceUrl) sourceUrl = extMatch.sourceUrl;
     }
 
-    // 3. Public Hugging Face search when benchmarkScore is still missing
-    if (model.benchmarkScore == null && proposedValues.benchmarkScore == null) {
+    // 3. Public Hugging Face lookup when benchmark score is still missing
+    if (currentScore === null && proposedValues.score === undefined) {
       const hfModel = await fetchHuggingFaceModelPublic(modelName);
-      if (hfModel?.id && typeof hfModel.downloads === "number") {
+      const downloads = toFiniteNumber(hfModel?.downloads);
+      if (hfModel?.id && downloads !== null) {
         proposedValues.hfModelId = hfModel.id;
-        proposedValues.hfDownloads = hfModel.downloads;
-        proposedValues.hfLikes = hfModel.likes ?? 0;
+        proposedValues.hfDownloads = downloads;
+        proposedValues.hfLikes = toFiniteNumber(hfModel.likes) ?? 0;
         sourceUrl = `https://huggingface.co/${hfModel.id}`;
-        changes.push(`HF ${hfModel.id} (${hfModel.downloads.toLocaleString()} downloads)`);
+        hasBenchmarkUpdate = true;
+        changes.push(`HF ${hfModel.id} (${downloads.toLocaleString()} downloads)`);
       }
     }
 
     if (changes.length > 0) {
       proposedValues.lastVerified = now;
-      const queueId = `direct-feed:${slug}`;
+      const type = hasBenchmarkUpdate ? "benchmark_update" : "price_update";
+      const queueId = `${hasBenchmarkUpdate ? "bench" : "price"}:${slug}`;
+
       const entry = {
         queueId,
-        type: "benchmark_and_official_price_update",
+        type,
         detectedAt: now,
         modelId,
         modelSlug: slug,
@@ -214,7 +245,7 @@ async function main() {
     "utf8"
   );
   console.log(
-    `Scanned ${catalog.length} models; checked ${slice.length} without API keys; staged ${stagedCount} items.`
+    `Scanned ${catalog.length} catalog models; checked ${slice.length}; staged ${stagedCount} items.`
   );
 }
 
