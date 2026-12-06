@@ -7,6 +7,7 @@ import { formatCurrency } from '../lib/pricingEngine';
 import {
   evaluateModelEndpoints,
   getEndpointKey,
+  getEffectiveModelRates,
   type EndpointSelectionMode,
 } from '../lib/endpointPricing';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
@@ -215,22 +216,23 @@ export function HomeInteractiveWorkbench({
       : endpointEval.cheapestQuote;
   }, [endpointEval, endpointMode, customHostKey]);
 
+  // Lightweight option labels on initial load; avoid full endpoint simulation across all models unless searched
   const dropdownOptions = useMemo(() => {
-    return filteredModels.map((m) => {
-      const evalPreview = evaluateModelEndpoints(m, {
-        inputTokensPerCall: inputTokens,
-        outputTokensPerCall: outputTokens,
-        callsPerDay,
-        cacheHitPercent: cachePct,
-        batchPercent: useBatch ? 100 : 0,
-      });
-      const chosen =
-        endpointMode === 'first-party'
-          ? evalPreview.firstPartyQuote
-          : evalPreview.cheapestQuote;
-      return { model: m, chosen };
+    const isSearching = modelQuery.trim().length > 0;
+    const candidateList = isSearching ? filteredModels.slice(0, 30) : filteredModels;
+    return candidateList.map((m) => {
+      const rates = getEffectiveModelRates(
+        m,
+        endpointMode === 'first-party' ? 'first-party' : 'cheapest'
+      );
+      return {
+        model: m,
+        inputLabel: fmtRate(rates.inputPer1M),
+        outputLabel: fmtRate(rates.outputPer1M),
+        hostLabel: rates.host,
+      };
     });
-  }, [filteredModels, inputTokens, outputTokens, callsPerDay, cachePct, useBatch, endpointMode]);
+  }, [filteredModels, modelQuery, endpointMode]);
 
   if (!selectedModel || !endpointEval || !activeQuote) return null;
 
@@ -247,8 +249,8 @@ export function HomeInteractiveWorkbench({
   const dailyVal = monthlyVal !== null ? monthlyVal / 30 : null;
   const annualVal = monthlyVal !== null ? monthlyVal * 12 : null;
   const monthlyTokensM =
-    ((Math.max(0, callsPerDay) * (Math.max(0, inputTokens) + Math.max(0, outputTokens)) * 30) /
-      1_000_000);
+    (Math.max(0, callsPerDay) * (Math.max(0, inputTokens) + Math.max(0, outputTokens)) * 30) /
+    1_000_000;
 
   const applyPreset = (p: WorkloadPreset) => {
     setPresetId(p.id);
@@ -455,13 +457,11 @@ export function HomeInteractiveWorkbench({
       aria-labelledby="quick-estimator-heading"
       className="pb-calculator-shell relative rounded-[28px] bg-white p-5 sm:p-8 space-y-6"
     >
-      {/* Structured Data for Search Engines & AI/GEO Answer Systems */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(calculatorJsonLd) }}
       />
 
-      {/* Top Row: Title + Endpoint Switcher + Export Dropdown */}
       <header className="relative z-40 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-700/10 text-emerald-900 ring-1 ring-inset ring-emerald-700/25">
@@ -488,7 +488,6 @@ export function HomeInteractiveWorkbench({
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <EndpointModeSwitcher mode={endpointMode} onChange={handleModeSwitch} />
 
-          {/* Export Dropdown Menu with Multiple Formats */}
           <div ref={exportDropdownRef} className="relative inline-flex items-center">
             <button
               type="button"
@@ -584,7 +583,6 @@ export function HomeInteractiveWorkbench({
         </div>
       </header>
 
-      {/* Workload Presets + Active Endpoint Selector */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {WORKLOAD_PRESETS.map((p) => {
@@ -668,11 +666,9 @@ export function HomeInteractiveWorkbench({
         </div>
       </div>
 
-      {/* Main Grid: Workload Inputs (7 cols) + Cost Breakdown Card (5 cols) */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-7 flex flex-col justify-between gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Search & Select Model */}
             <div className="sm:col-span-2">
               <div className="flex items-center justify-between mb-1.5">
                 <label
@@ -726,10 +722,9 @@ export function HomeInteractiveWorkbench({
                   onChange={(e) => setSelectedSlug(e.target.value)}
                   className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-950 shadow-2xs focus:border-emerald-700 focus:outline-none"
                 >
-                  {dropdownOptions.map(({ model: m, chosen }) => (
+                  {dropdownOptions.map(({ model: m, inputLabel, outputLabel, hostLabel }) => (
                     <option key={m.id} value={m.slug}>
-                      {m.name} ({m.provider}) — {fmtRate(chosen.modelView.inputPer1M)} /{' '}
-                      {fmtRate(chosen.modelView.outputPer1M)} per 1M via {chosen.endpoint.host}
+                      {m.name} ({m.provider}) — {inputLabel} / {outputLabel} per 1M via {hostLabel}
                     </option>
                   ))}
                 </select>
@@ -865,7 +860,6 @@ export function HomeInteractiveWorkbench({
           </footer>
         </div>
 
-        {/* Right Cost Summary Card — Clean, High-Contrast Architectural Surface */}
         <aside
           aria-label="Estimated API Cost Breakdown"
           className="lg:col-span-5 rounded-2xl border border-slate-300 bg-slate-50/75 text-slate-950 p-6 flex flex-col justify-between gap-5"
