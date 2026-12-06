@@ -1,16 +1,62 @@
 {
-  "updatedAt": "2026-12-05T17:32:46.830Z",
+  "updatedAt": "2026-12-06T05:35:53.823Z",
   "items": [
+    {
+      "queueId": "price:kimi-k3-1-pro",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
+      "modelId": "kimi-k3-1-pro",
+      "modelSlug": "kimi-k3-1-pro",
+      "modelName": "Kimi K3.1 Pro",
+      "provider": "Moonshot AI",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.253/$8.8 -> $0.253/$8.1 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.253,
+        "routerOutputPer1M": 8.8,
+        "officialInputPer1M": 2,
+        "officialOutputPer1M": 10
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.253,
+        "routerOutputPer1M": 8.1,
+        "remoteModelId": "moonshotai/kimi-k3.1-pro",
+        "lastVerified": "2026-12-06T05:35:53.823Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-v4-flash-0731",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
+      "modelId": "deepseek-v4-flash-0731",
+      "modelSlug": "deepseek-v4-flash-0731",
+      "modelName": "DeepSeek V4 Flash 0731",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.0458/$0.27 -> $0.06/$0.18 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.0458,
+        "routerOutputPer1M": 0.27,
+        "officialInputPer1M": 0.0458,
+        "officialOutputPer1M": 0.27
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.06,
+        "routerOutputPer1M": 0.18,
+        "remoteModelId": "deepseek/deepseek-v4-flash-0731",
+        "lastVerified": "2026-12-06T05:35:53.823Z"
+      }
+    },
     {
       "queueId": "price:qwen3-6-35b-a3b",
       "type": "price_update",
-      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
       "modelId": "qwen3-6-35b-a3b",
       "modelSlug": "qwen3-6-35b-a3b",
       "modelName": "Qwen3.6 35B A3B",
       "provider": "Qwen",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.103/$0.775 -> $0.102/$0.765 per 1M",
+      "summary": "OpenRouter price: $0.103/$0.775 -> $0.12/$0.9 per 1M",
       "currentValues": {
         "routerInputPer1M": 0.103,
         "routerOutputPer1M": 0.775,
@@ -18,16 +64,16 @@
         "officialOutputPer1M": 0.775
       },
       "proposedValues": {
-        "routerInputPer1M": 0.102,
-        "routerOutputPer1M": 0.765,
+        "routerInputPer1M": 0.12,
+        "routerOutputPer1M": 0.9,
         "remoteModelId": "qwen/qwen3.6-35b-a3b",
-        "lastVerified": "2026-12-05T17:32:46.830Z"
+        "lastVerified": "2026-12-06T05:35:53.823Z"
       }
     },
     {
       "queueId": "price:deepseek-v4-pro",
       "type": "price_update",
-      "detectedAt": "2026-12-05T17:32:46.830Z",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
       "modelId": "deepseek-v4-pro",
       "modelSlug": "deepseek-v4-pro",
       "modelName": "DeepSeek V4 Pro 0423",
@@ -44,7 +90,76 @@
         "routerInputPer1M": 0.89,
         "routerOutputPer1M": 1.5069,
         "remoteModelId": "deepseek/deepseek-v4-pro",
-        "lastVerified": "2026-12-05T17:32:46.830Z"
+        "lastVerified": "2026-12-06T05:35:53.823Z"
+      }
+    },
+    {
+      "queueId": "price:gpt-oss-20b",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
+      "modelId": "gpt-oss-20b",
+      "modelSlug": "gpt-oss-20b",
+      "modelName": "gpt-oss-20b",
+      "provider": "OpenAI",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.17/$0.36 -> $0.03/$0.13 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.17,
+        "routerOutputPer1M": 0.36,
+        "officialInputPer1M": 0.017,
+        "officialOutputPer1M": 0.085
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.03,
+        "routerOutputPer1M": 0.13,
+        "remoteModelId": "openai/gpt-oss-20b",
+        "lastVerified": "2026-12-06T05:35:53.823Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-chat",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
+      "modelId": "deepseek-chat",
+      "modelSlug": "deepseek-chat",
+      "modelName": "DeepSeek V3",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.2574/$1.0287 -> $0.32/$0.89 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.2574,
+        "routerOutputPer1M": 1.0287,
+        "officialInputPer1M": 0.2574,
+        "officialOutputPer1M": 1.0287
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.32,
+        "routerOutputPer1M": 0.89,
+        "remoteModelId": "deepseek/deepseek-chat",
+        "lastVerified": "2026-12-06T05:35:53.823Z"
+      }
+    },
+    {
+      "queueId": "price:glm-5-3-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T05:35:53.823Z",
+      "modelId": "glm-5-3-flash",
+      "modelSlug": "glm-5-3-flash",
+      "modelName": "GLM 5.3 Flash",
+      "provider": "Z.ai",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.5 -> $0.225/$0.75 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.5,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.5
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.225,
+        "routerOutputPer1M": 0.75,
+        "remoteModelId": "z-ai/glm-5.3-flash",
+        "lastVerified": "2026-12-06T05:35:53.823Z"
       }
     },
     {
@@ -67,29 +182,6 @@
         "routerInputPer1M": 0.28,
         "routerOutputPer1M": 0.42,
         "remoteModelId": "deepseek/deepseek-v3.2",
-        "lastVerified": "2026-12-05T17:32:46.830Z"
-      }
-    },
-    {
-      "queueId": "price:gpt-oss-20b",
-      "type": "price_update",
-      "detectedAt": "2026-12-05T17:32:46.830Z",
-      "modelId": "gpt-oss-20b",
-      "modelSlug": "gpt-oss-20b",
-      "modelName": "gpt-oss-20b",
-      "provider": "OpenAI",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.17/$0.36 -> $0.03/$0.13 per 1M",
-      "currentValues": {
-        "routerInputPer1M": 0.17,
-        "routerOutputPer1M": 0.36,
-        "officialInputPer1M": 0.017,
-        "officialOutputPer1M": 0.085
-      },
-      "proposedValues": {
-        "routerInputPer1M": 0.03,
-        "routerOutputPer1M": 0.13,
-        "remoteModelId": "openai/gpt-oss-20b",
         "lastVerified": "2026-12-05T17:32:46.830Z"
       }
     },
