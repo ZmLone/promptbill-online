@@ -29484,11 +29484,11 @@
     "slug": "opencode-go-subq-savant-1-4-free",
     "name": "SubQ Savant 1.4 Free",
     "provider": "OpenCode Go",
-    "inputPer1M": 0,
-    "outputPer1M": 0,
+    "inputPer1M": 0.1,
+    "outputPer1M": 0.5,
     "contextWindow": "4194304",
-    "score": null,
-    "tokPerSec": null,
+    "score": 5,
+    "tokPerSec": 386,
     "sourceUrl": "https://models.dev/",
     "rank": 1006,
     "evidence": "Estimated",
@@ -29499,29 +29499,29 @@
       "text"
     ],
     "pricingUnit": "per_1m_tokens",
-    "qualityScore": null,
-    "speedTokensPerSec": null,
+    "qualityScore": 5,
+    "speedTokensPerSec": 386,
     "cachedInputPer1M": null,
     "cacheWritePer1M": null,
     "batchDiscount": null,
     "pricingProvenance": {
-      "status": "Verified",
+      "status": "Estimated",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T21:56:38.769Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Verified",
+      "status": "Estimated",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T21:56:38.769Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Unavailable",
+      "status": "Estimated",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-06T21:56:38.769Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -29529,9 +29529,9 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:28:02.303Z",
-        "inputPer1M": 0,
-        "outputPer1M": 0,
+        "timestamp": "2026-12-06T21:56:38.769Z",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.5,
         "source": "catalog",
         "host": "OpenCode Go API"
       }
@@ -29540,8 +29540,8 @@
       {
         "host": "OpenCode Go",
         "providerType": "Official API",
-        "inputPer1M": 0,
-        "outputPer1M": 0,
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.5,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -29549,10 +29549,10 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:28:02.303Z",
-        "evidenceStatus": "Verified"
+        "lastVerified": "2026-12-06T21:56:38.769Z",
+        "evidenceStatus": "Estimated"
       },
       {
         "host": "Vercel AI Gateway",
@@ -29566,9 +29566,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T21:56:38.769Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -29593,11 +29593,12 @@
     "tpmLimit": null,
     "tpdLimit": null,
     "tier": null,
-    "bestFor": null,
+    "bestFor": "#ultra-long-context #rag-replacement #whole-repo-coding #multi-doc-synthesis #agentic-memory #cost-sensitive-batch #multimodal-pdf-vision",
     "notes": "Early-bird release: SubQ Savant 1.4 Free (OpenCode Go) ($0/$0 per 1M)",
-    "logoUrl": null,
+    "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfIutD6Skmz76IsykM8A9FcxCbLEDTh7t6MEgm8J0WLw&s",
     "iconKey": null,
-    "featured": false,
+    "featured": true,
+    "successorSlug": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
     "subBenchmarks": null
@@ -31217,7 +31218,7 @@
   {
     "id": "stepfun-step-plan-step-5",
     "slug": "stepfun-step-plan-step-5",
-    "name": "Step 5 Preview",
+    "name": "Step 5",
     "provider": "StepFun Step Plan (China)",
     "inputPer1M": 1,
     "outputPer1M": 2.7,
