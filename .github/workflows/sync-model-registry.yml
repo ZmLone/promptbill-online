@@ -29,12 +29,13 @@ jobs:
         run: |
           node scripts/sync-registry.mjs
 
-      - name: Audit official prices & benchmarks (with wider-web fallback)
+      - name: Stage official provider prices & direct public benchmarks
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AUDIT_BATCH_SIZE: '20'
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_LEADERBOARD_DATASET: 'SWE-bench/SWE-bench_Verified'
         run: |
-          node scripts/enrich-pending-registry.mjs
+          node scripts/sync-direct-feeds.mjs
 
       - name: Commit staged updates to src/data/pending-registry.json
         run: |
