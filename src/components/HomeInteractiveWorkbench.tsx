@@ -216,7 +216,6 @@ export function HomeInteractiveWorkbench({
       : endpointEval.cheapestQuote;
   }, [endpointEval, endpointMode, customHostKey]);
 
-  // Lightweight option labels on initial load; avoid full endpoint simulation across all models unless searched
   const dropdownOptions = useMemo(() => {
     const isSearching = modelQuery.trim().length > 0;
     const candidateList = isSearching ? filteredModels.slice(0, 30) : filteredModels;
@@ -464,7 +463,7 @@ export function HomeInteractiveWorkbench({
 
       <header className="relative z-40 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-700/10 text-emerald-900 ring-1 ring-inset ring-emerald-700/25">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-800/10 text-emerald-950 ring-1 ring-inset ring-emerald-800/25">
             <Calculator className="h-5 w-5" />
           </div>
           <div>
@@ -479,7 +478,7 @@ export function HomeInteractiveWorkbench({
                 30-Day &amp; Annual Math
               </span>
             </div>
-            <p className="text-xs sm:text-sm font-medium text-slate-700 mt-0.5">
+            <p className="text-xs sm:text-sm font-medium text-slate-800 mt-0.5">
               Calculate LLM API token costs from daily requests, input/output tokens, prompt cache hit share, and batch discounts.
             </p>
           </div>
@@ -494,7 +493,7 @@ export function HomeInteractiveWorkbench({
               aria-expanded={exportMenuOpen}
               aria-haspopup="menu"
               onClick={() => setExportMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-700 px-4 text-xs font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer shadow-2xs"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-800 px-4 text-xs font-bold text-white hover:bg-emerald-900 transition-colors cursor-pointer shadow-2xs"
             >
               <Download className="h-3.5 w-3.5 shrink-0 text-white" />
               <span>Export</span>
@@ -519,7 +518,7 @@ export function HomeInteractiveWorkbench({
                   <FileSpreadsheet className="h-4 w-4 text-emerald-800 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-950">Spreadsheet (.CSV)</div>
-                    <div className="text-[11px] font-medium text-slate-700">
+                    <div className="text-[11px] font-medium text-slate-800">
                       Inputs, per-1M rates &amp; spend
                     </div>
                   </div>
@@ -534,7 +533,7 @@ export function HomeInteractiveWorkbench({
                   <FileJson className="h-4 w-4 text-indigo-800 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-950">Structured Data (.JSON)</div>
-                    <div className="text-[11px] font-medium text-slate-700">
+                    <div className="text-[11px] font-medium text-slate-800">
                       Machine-readable quote object
                     </div>
                   </div>
@@ -549,7 +548,7 @@ export function HomeInteractiveWorkbench({
                   <FileText className="h-4 w-4 text-sky-800 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-950">Report Note (.TXT)</div>
-                    <div className="text-[11px] font-medium text-slate-700">
+                    <div className="text-[11px] font-medium text-slate-800">
                       Plain-text cost breakdown
                     </div>
                   </div>
@@ -566,13 +565,13 @@ export function HomeInteractiveWorkbench({
                   {copiedSummary ? (
                     <Check className="h-4 w-4 text-emerald-800 shrink-0" />
                   ) : (
-                    <Copy className="h-4 w-4 text-slate-700 shrink-0" />
+                    <Copy className="h-4 w-4 text-slate-800 shrink-0" />
                   )}
                   <div className="min-w-0">
                     <div className="font-bold text-slate-950">
                       {copiedSummary ? 'Copied to Clipboard' : 'Copy Summary'}
                     </div>
-                    <div className="text-[11px] font-medium text-slate-700">
+                    <div className="text-[11px] font-medium text-slate-800">
                       Paste into docs, tickets, or notes
                     </div>
                   </div>
@@ -595,14 +594,14 @@ export function HomeInteractiveWorkbench({
                 aria-pressed={active}
                 className={`rounded-2xl px-3.5 py-2.5 text-left transition-all cursor-pointer flex flex-col justify-between ${
                   active
-                    ? 'bg-emerald-50 text-slate-950 shadow-xs ring-2 ring-emerald-700'
-                    : 'bg-slate-50/80 text-slate-900 ring-1 ring-slate-300 hover:bg-white'
+                    ? 'bg-emerald-50 text-slate-950 shadow-xs ring-2 ring-emerald-800'
+                    : 'bg-slate-50 text-slate-900 ring-1 ring-slate-300 hover:bg-white'
                 }`}
               >
                 <span className="text-xs font-bold tracking-tight truncate">{p.label}</span>
                 <span
                   className={`mt-1 font-mono text-[11px] truncate ${
-                    active ? 'text-emerald-900 font-bold' : 'text-slate-700 font-semibold'
+                    active ? 'text-emerald-950 font-bold' : 'text-slate-800 font-semibold'
                   }`}
                 >
                   {p.spec}
@@ -614,10 +613,10 @@ export function HomeInteractiveWorkbench({
 
         <div className="lg:col-span-4 flex items-center">
           {hasMultipleHosts ? (
-            <div className="w-full rounded-2xl bg-slate-50/80 ring-1 ring-slate-300 px-3.5 py-2.5 flex flex-col justify-between">
+            <div className="w-full rounded-2xl bg-slate-50 ring-1 ring-slate-300 px-3.5 py-2.5 flex flex-col justify-between">
               <label
                 htmlFor="home-host-select"
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 mb-1"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 mb-1"
               >
                 <Server className="h-3.5 w-3.5 text-emerald-800" />
                 <span>Hosting Endpoint</span>
@@ -653,8 +652,8 @@ export function HomeInteractiveWorkbench({
               </select>
             </div>
           ) : (
-            <div className="w-full rounded-2xl bg-slate-50/80 ring-1 ring-slate-300 px-3.5 py-2.5 flex flex-col justify-center">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            <div className="w-full rounded-2xl bg-slate-50 ring-1 ring-slate-300 px-3.5 py-2.5 flex flex-col justify-center">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
                 <Server className="h-3.5 w-3.5 text-emerald-800" />
                 <span>Single Endpoint</span>
               </span>
@@ -698,7 +697,7 @@ export function HomeInteractiveWorkbench({
                   value={modelQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Filter by model or provider (e.g. Claude, GPT-6.2, DeepSeek, Gemini)..."
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-9 text-sm font-medium text-slate-950 placeholder:text-slate-600 focus:border-emerald-700 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-9 text-sm font-medium text-slate-950 placeholder:text-slate-600 focus:border-emerald-800 focus:outline-none"
                 />
                 {modelQuery && (
                   <button
@@ -720,7 +719,7 @@ export function HomeInteractiveWorkbench({
                   id="home-model-select"
                   value={selectedModel.slug}
                   onChange={(e) => setSelectedSlug(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-950 shadow-2xs focus:border-emerald-700 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-bold text-slate-950 shadow-2xs focus:border-emerald-800 focus:outline-none"
                 >
                   {dropdownOptions.map(({ model: m, inputLabel, outputLabel, hostLabel }) => (
                     <option key={m.id} value={m.slug}>
@@ -754,7 +753,7 @@ export function HomeInteractiveWorkbench({
                   setPresetId('custom');
                   setCallsPerDay(Math.max(0, Number(e.target.value) || 0));
                 }}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-700 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-800 focus:outline-none"
               />
             </div>
 
@@ -773,7 +772,7 @@ export function HomeInteractiveWorkbench({
                   setPresetId('custom');
                   setCachePct(Number(e.target.value));
                 }}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 disabled:bg-slate-100 disabled:text-slate-600 focus:border-emerald-700 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 disabled:bg-slate-100 disabled:text-slate-600 focus:border-emerald-800 focus:outline-none"
               >
                 <option value={0}>0% (No cache hits)</option>
                 <option value={20}>20% Cached reads</option>
@@ -799,7 +798,7 @@ export function HomeInteractiveWorkbench({
                   setPresetId('custom');
                   setInputTokens(Math.max(0, Number(e.target.value) || 0));
                 }}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-700 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-800 focus:outline-none"
               />
             </div>
 
@@ -820,7 +819,7 @@ export function HomeInteractiveWorkbench({
                   setPresetId('custom');
                   setOutputTokens(Math.max(0, Number(e.target.value) || 0));
                 }}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-700 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm font-semibold text-slate-950 focus:border-emerald-800 focus:outline-none"
               />
             </div>
           </div>
@@ -846,7 +845,7 @@ export function HomeInteractiveWorkbench({
                 onClick={() => setUseBatch((v) => !v)}
                 className={`inline-flex h-8 items-center rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer ${
                   useBatch
-                    ? 'border-emerald-700 bg-emerald-100 text-emerald-950'
+                    ? 'border-emerald-800 bg-emerald-100 text-emerald-950'
                     : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
                 }`}
               >
@@ -855,18 +854,18 @@ export function HomeInteractiveWorkbench({
                   : `Apply Batch (${Math.round(breakdown.batchDiscountRate * 100)}% off)`}
               </button>
             ) : (
-              <span className="font-semibold text-slate-700">Batch discount: N/A</span>
+              <span className="font-semibold text-slate-800">Batch discount: N/A</span>
             )}
           </footer>
         </div>
 
         <aside
           aria-label="Estimated API Cost Breakdown"
-          className="lg:col-span-5 rounded-2xl border border-slate-300 bg-slate-50/75 text-slate-950 p-6 flex flex-col justify-between gap-5"
+          className="lg:col-span-5 rounded-2xl border border-slate-300 bg-slate-50 text-slate-950 p-6 flex flex-col justify-between gap-5"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-100/80 px-2.5 py-1 font-bold text-emerald-950">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/25 bg-emerald-100 px-2.5 py-1 font-bold text-emerald-950">
                 <Server className="h-3 w-3 text-emerald-800" />
                 {activeQuote.endpoint.host}
               </span>
@@ -905,27 +904,27 @@ export function HomeInteractiveWorkbench({
 
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-bold tabular-nums">
                 {typeof activeQuote.latencyMs === 'number' && (
-                  <span className="inline-flex items-center gap-1 text-emerald-900">
-                    <Gauge className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 text-emerald-950">
+                    <Gauge className="h-3.5 w-3.5 text-emerald-800" />
                     &lt;{activeQuote.latencyMs}ms latency
                   </span>
                 )}
                 {typeof activeQuote.tokPerSec === 'number' && (
-                  <span className="inline-flex items-center gap-1 text-indigo-900">
-                    <Zap className="h-3.5 w-3.5" />~{activeQuote.tokPerSec} tok/s
+                  <span className="inline-flex items-center gap-1 text-indigo-950">
+                    <Zap className="h-3.5 w-3.5 text-indigo-800" />~{activeQuote.tokPerSec} tok/s
                   </span>
                 )}
               </div>
 
               {monthlySavings > 0 && (
-                <div className="mt-2.5 inline-flex items-center rounded-lg bg-emerald-100 border border-emerald-700/25 px-2.5 py-1 text-xs font-bold text-emerald-950">
+                <div className="mt-2.5 inline-flex items-center rounded-lg bg-emerald-100 border border-emerald-800/25 px-2.5 py-1 text-xs font-bold text-emerald-950">
                   Saves {formatCurrency(monthlySavings)}/mo ({savingsPct}%) vs.{' '}
                   {endpointEval.firstPartyQuote.endpoint.host}
                 </div>
               )}
 
               {breakdown.triggersLongContextMultiplier && (
-                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-amber-100 border border-amber-700/25 px-2.5 py-1 text-xs font-bold text-amber-950">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-amber-100 border border-amber-800/25 px-2.5 py-1 text-xs font-bold text-amber-950">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-800" />
                   <span>{breakdown.activeContextTierLabel}</span>
                 </div>
@@ -934,19 +933,19 @@ export function HomeInteractiveWorkbench({
 
             <dl className="grid grid-cols-3 gap-3 border-t border-slate-200 pt-4 text-xs">
               <div>
-                <dt className="font-semibold text-slate-700">Input / 1M</dt>
+                <dt className="font-semibold text-slate-800">Input / 1M</dt>
                 <dd className="mt-0.5 font-mono font-bold text-slate-950">
                   {fmtRate(activeRates.inputPer1M)}
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold text-slate-700">Cached / 1M</dt>
-                <dd className="mt-0.5 font-mono font-bold text-emerald-900">
+                <dt className="font-semibold text-slate-800">Cached / 1M</dt>
+                <dd className="mt-0.5 font-mono font-bold text-emerald-950">
                   {fmtRate(activeRates.cachedInputPer1M)}
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold text-slate-700">Output / 1M</dt>
+                <dt className="font-semibold text-slate-800">Output / 1M</dt>
                 <dd className="mt-0.5 font-mono font-bold text-slate-950">
                   {fmtRate(activeRates.outputPer1M)}
                 </dd>
@@ -957,7 +956,7 @@ export function HomeInteractiveWorkbench({
           <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
             <Link
               href={`/models/${selectedModel.slug}`}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs sm:text-sm font-bold text-white hover:bg-emerald-800 transition-colors shadow-2xs"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-4 text-xs sm:text-sm font-bold text-white hover:bg-emerald-900 transition-colors shadow-2xs"
             >
               <span>Inspect Endpoints</span>
               <ArrowRight className="h-4 w-4 text-white" />
