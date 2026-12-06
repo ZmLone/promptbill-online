@@ -271,13 +271,13 @@ export default async function ProviderHubPage({
 
       {/* Warm radial orange tint max at center, diminished outward, with high-contrast dark text */}
       <div
-        className="-mt-8 sm:-mt-10 rounded-2xl px-1 py-1 space-y-3 text-slate-900"
+        className="-mt-8 sm:-mt-10 rounded-2xl px-0.5 sm:px-1 py-1 space-y-3 text-slate-900"
         style={{
           background:
             'radial-gradient(ellipse 72% 55% at 50% 38%, rgba(249, 115, 22, 0.13) 0%, rgba(251, 146, 60, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
         }}
       >
-        {/* Full-Width Intro & Provider Switcher */}
+        {/* Full-Width Intro & Mobile-Swipeable Provider Strip */}
         <div className="space-y-2">
           <p className="text-xs font-medium text-slate-800 leading-relaxed">
             PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong> active{' '}
@@ -286,12 +286,12 @@ export default async function ProviderHubPage({
             scores. {priceRangeText}
           </p>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-[11px]">
             {providers.map((p) => (
               <Link
                 key={p.slug}
                 href={`/providers/${p.slug}`}
-                className={`rounded-full px-3 py-1 font-bold transition-colors ${
+                className={`shrink-0 rounded-full px-3 py-1 font-bold transition-colors ${
                   p.slug === currentProv.slug
                     ? 'bg-slate-900 text-white'
                     : 'bg-white text-slate-800 border border-slate-300/80 hover:bg-orange-50'
@@ -315,7 +315,7 @@ export default async function ProviderHubPage({
         />
 
         {/* Full-Width GEO FAQ Section */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-2">
           <h2 className="text-sm font-extrabold text-slate-950">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
           </h2>
@@ -332,3 +332,6 @@ export default async function ProviderHubPage({
     </SiteShell>
   );
 }
+```[cite: 2, 4, 7, 9, 10, 11]
+
+Paste this directly into **`src/app/providers/[provider]/page.tsx`** in GitHub and commit to trigger your Vercel build[cite: 2, 7].
