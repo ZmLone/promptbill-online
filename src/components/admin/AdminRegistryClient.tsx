@@ -101,6 +101,30 @@ interface BulkImportPatch {
   endpoints: HostingEndpoint[];
 }
 
+const WRAPPER_WORDS = new Set([
+  'abliterated',
+  'uncensored',
+  'non-zdr',
+  'non',
+  'zdr',
+  'tee',
+  'free',
+  'stealth',
+  'preview',
+  'latest',
+  'instruct',
+  'chat',
+  'base',
+  'gguf',
+  'awq',
+  'gptq',
+  'fp8',
+  'fp16',
+  'bf16',
+  'int4',
+  'int8',
+]);
+
 function slugify(raw: string): string {
   return raw
     .toLowerCase()
@@ -110,6 +134,65 @@ function slugify(raw: string): string {
     .replace(/[^a-z0-9-]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+function toCanonicalModelKey(raw: string): string {
+  const cleaned = String(raw || '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(
+      /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode|huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai|cohere|z-ai|moonshotai)[/:_-]+/g,
+      ''
+    )
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token && !WRAPPER_WORDS.has(token))
+    .join('-');
+
+  return cleaned.replace(
+    /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode)-+/,
+    ''
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function detectDuplicateReason(
+  item: PendingQueueItem,
+  allPending: PendingQueueItem[],
+  liveModels: any[]
+): string | null {
+  if (item.type !== 'new_model') return null;
+
+  const itemSlug = slugify(String(item.modelSlug || item.draftModel?.slug || item.modelName || ''));
+  const itemCanon = toCanonicalModelKey(
+    String(item.modelName || item.modelSlug || item.draftModel?.name || '')
+  );
+
+  for (const live of liveModels || []) {
+    const liveSlug = slugify(String(live?.slug || live?.id || ''));
+    const liveCanon = toCanonicalModelKey(String(live?.name || live?.slug || live?.id || ''));
+    if (
+      (itemSlug && liveSlug && itemSlug === liveSlug) ||
+      (itemCanon && liveCanon && itemCanon === liveCanon)
+    ) {
+      return `Already in catalog (${String(live?.name || live?.slug)})`;
+    }
+  }
+
+  for (const other of allPending) {
+    if (other.queueId === item.queueId || other.type !== 'new_model') continue;
+    const otherCanon = toCanonicalModelKey(
+      String(other.modelName || other.modelSlug || other.draftModel?.name || '')
+    );
+    if (itemCanon && otherCanon && itemCanon === otherCanon) {
+      const myIdx = allPending.findIndex((p) => p.queueId === item.queueId);
+      const otherIdx = allPending.findIndex((p) => p.queueId === other.queueId);
+      if (otherIdx < myIdx) {
+        return `Duplicate variant of "${other.modelName}"`;
+      }
+    }
+  }
+
+  return null;
 }
 
 function emptyEndpointRow(
@@ -611,8 +694,15 @@ export function AdminRegistryClient({
     featured: true,
   });
   const [activeTab, setActiveTab] = useState<
-    'all' | 'new_model' | 'price_update' | 'benchmark_update' | 'catalog' | 'bulk_import' | 'manual_add'
-   | 'news'>('all');
+    | 'all'
+    | 'new_model'
+    | 'price_update'
+    | 'benchmark_update'
+    | 'catalog'
+    | 'bulk_import'
+    | 'manual_add'
+    | 'news'
+  >('all');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
@@ -767,8 +857,18 @@ export function AdminRegistryClient({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [models, pendingItems]);
 
+  const duplicateReasonByQueueId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of pendingItems) {
+      const reason = detectDuplicateReason(item, pendingItems, models);
+      if (reason) map.set(item.queueId, reason);
+    }
+    return map;
+  }, [pendingItems, models]);
+
   function findModelMatch(keyRaw: string, slugGuess: string) {
     const normName = slugify(keyRaw);
+    const normCanon = toCanonicalModelKey(keyRaw);
     return (
       models.find(
         (m) =>
@@ -776,7 +876,8 @@ export function AdminRegistryClient({
           m.id === slugGuess ||
           slugify(m.slug) === slugGuess ||
           slugify(m.name) === normName ||
-          slugify(m.name) === slugGuess
+          slugify(m.name) === slugGuess ||
+          (normCanon && toCanonicalModelKey(String(m.name || m.slug || '')) === normCanon)
       ) || null
     );
   }
@@ -1258,7 +1359,6 @@ export function AdminRegistryClient({
       category,
       publishedAt: nowIso,
       updatedAt: nowIso,
-      authorName: 'Zeeshan Mushtaq Lone',
       authorUrl: 'https://promptbill.online/about',
       featured: isPriceDrop || item.type === 'new_model',
       relatedModelSlugs: [resolvedSlug],
@@ -1354,6 +1454,7 @@ export function AdminRegistryClient({
 
         const resolvedSlug = String(item.draftModel.slug || item.modelSlug || item.modelId);
         const resolvedId = String(item.draftModel.id || item.modelId || resolvedSlug);
+        const resolvedCanon = toCanonicalModelKey(String(item.modelName || resolvedSlug));
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const newRecord: Record<string, any> = {
@@ -1399,7 +1500,12 @@ export function AdminRegistryClient({
           hostingEndpoints: endpoints,
         };
 
-        const existingIdx = next.findIndex((m) => m.slug === resolvedSlug || m.id === resolvedId);
+        const existingIdx = next.findIndex(
+          (m) =>
+            m.slug === resolvedSlug ||
+            m.id === resolvedId ||
+            (resolvedCanon && toCanonicalModelKey(String(m.name || m.slug || '')) === resolvedCanon)
+        );
         if (existingIdx >= 0) {
           next[existingIdx] = newRecord;
         } else {
@@ -1501,8 +1607,22 @@ export function AdminRegistryClient({
     setStatusLog((prev) => [`Dismissed: ${item.modelName}`, ...prev]);
   }
 
+  function dismissVisibleDuplicates() {
+    const dupIds = new Set(
+      filteredPending
+        .filter((item) => duplicateReasonByQueueId.has(item.queueId))
+        .map((item) => item.queueId)
+    );
+    if (dupIds.size === 0) return;
+    setPendingItems((prev) => prev.filter((p) => !dupIds.has(p.queueId)));
+    setDismissedCount((c) => c + dupIds.size);
+    setHasUnpublishedChanges(true);
+    setStatusLog((prev) => [`Auto-dismissed ${dupIds.size} duplicate item(s)`, ...prev]);
+  }
+
   function approveAllVisible() {
-    for (const item of filteredPending) {
+    const nonDuplicates = filteredPending.filter((item) => !duplicateReasonByQueueId.has(item.queueId));
+    for (const item of nonDuplicates) {
       approveItem(item);
     }
   }
@@ -1934,6 +2054,11 @@ export function AdminRegistryClient({
     });
   }, [pendingItems, activeTab, providerFilter, searchQuery]);
 
+  const visibleDuplicateCount = useMemo(
+    () => filteredPending.filter((item) => duplicateReasonByQueueId.has(item.queueId)).length,
+    [filteredPending, duplicateReasonByQueueId]
+  );
+
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return models.filter((m) => {
@@ -1953,8 +2078,9 @@ export function AdminRegistryClient({
       new_model: pendingItems.filter((i) => i.type === 'new_model').length,
       price_update: pendingItems.filter((i) => i.type === 'price_update').length,
       benchmark_update: pendingItems.filter((i) => i.type === 'benchmark_update').length,
+      duplicates: pendingItems.filter((i) => duplicateReasonByQueueId.has(i.queueId)).length,
     }),
-    [pendingItems]
+    [pendingItems, duplicateReasonByQueueId]
   );
 
   const matchedBulkCount = useMemo(
@@ -2102,7 +2228,6 @@ export function AdminRegistryClient({
       category: newsForm.category,
       publishedAt: nowIso,
       updatedAt: nowIso,
-      authorName: 'Zeeshan Mushtaq Lone',
       authorUrl: 'https://promptbill.online/about',
       featured: newsForm.featured,
       relatedModelSlugs: slugs,
@@ -2152,6 +2277,11 @@ export function AdminRegistryClient({
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900">
             <span>{pendingItems.length} item(s) waiting for your approval</span>
+            {counts.duplicates > 0 ? (
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                {counts.duplicates} duplicate(s) flagged
+              </span>
+            ) : null}
             {dismissedCount > 0 ? (
               <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
                 {dismissedCount} dismissed in session
@@ -2251,17 +2381,17 @@ export function AdminRegistryClient({
               {tab.label}
             </button>
           ))}
-            <button
-              type="button"
-              onClick={() => setActiveTab('news')}
-              className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold border ${
-                activeTab === 'news'
-                  ? 'bg-emerald-900 text-white border-emerald-900'
-                  : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-50'
-              }`}
-            >
-              News Posts ({newsItems.length})
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('news')}
+            className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold border ${
+              activeTab === 'news'
+                ? 'bg-emerald-900 text-white border-emerald-900'
+                : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-50'
+            }`}
+          >
+            News Posts ({newsItems.length})
+          </button>
         </div>
 
         {activeTab !== 'catalog' &&
@@ -2269,12 +2399,21 @@ export function AdminRegistryClient({
         activeTab !== 'manual_add' &&
         filteredPending.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
+            {visibleDuplicateCount > 0 ? (
+              <button
+                type="button"
+                onClick={dismissVisibleDuplicates}
+                className="min-h-[38px] rounded-lg border border-amber-400 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+              >
+                Dismiss Duplicates ({visibleDuplicateCount})
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={approveAllVisible}
               className="min-h-[38px] rounded-lg border border-emerald-700 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
             >
-              Approve Visible ({filteredPending.length})
+              Approve Unique Visible ({filteredPending.length - visibleDuplicateCount})
             </button>
             <button
               type="button"
@@ -2698,7 +2837,7 @@ export function AdminRegistryClient({
             </button>
           </div>
         </form>
-      ) : activeTab !== 'catalog' ? (
+      ) : activeTab !== 'catalog' && activeTab !== 'news' ? (
         filteredPending.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
             No pending items match the current tab/filters. GitHub Actions checks daily at 04:00 UTC (or you can run the workflow manually in GitHub Actions).
@@ -2709,10 +2848,13 @@ export function AdminRegistryClient({
               const edits = getItemEdits(item);
               const cur = item.currentValues || {};
               const prop = item.proposedValues || {};
+              const dupReason = duplicateReasonByQueueId.get(item.queueId) || null;
               return (
                 <div
                   key={item.queueId}
-                  className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
+                  className={`rounded-xl border p-4 sm:p-5 space-y-4 ${
+                    dupReason ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'
+                  }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -2728,6 +2870,11 @@ export function AdminRegistryClient({
                         >
                           {item.type.replace('_', ' ')}
                         </span>
+                        {dupReason ? (
+                          <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
+                            Duplicate: {dupReason}
+                          </span>
+                        ) : null}
                         <h3 className="text-base font-bold text-slate-900">{item.modelName}</h3>
                         <span className="text-xs text-slate-500">({item.provider})</span>
                         {item.sourceUrl ? (
@@ -2955,7 +3102,7 @@ export function AdminRegistryClient({
             })}
           </div>
         )
-      ) : (
+      ) : activeTab === 'catalog' ? (
         <div className="space-y-4">
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left border-collapse text-xs">
@@ -3336,7 +3483,7 @@ export function AdminRegistryClient({
             </table>
           </div>
         </div>
-      )}
+      ) : null}
 
       {statusLog.length > 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5 text-xs text-slate-700">
@@ -3348,6 +3495,7 @@ export function AdminRegistryClient({
           </ul>
         </div>
       ) : null}
+
       {activeTab === 'news' ? (
         <div className="space-y-6">
           <form
@@ -3611,7 +3759,7 @@ export function AdminRegistryClient({
           </div>
         </div>
       ) : null}
-
     </div>
   );
 }
+```[cite: 11, 12]
