@@ -1,5 +1,131 @@
 [
   {
+    "slug": "glm-5-3-flash-price-drop-2026-12-06",
+    "title": "GLM 5.3 Flash API Price Drop: New Rates at $0.15 In / $0.5 Out per 1M",
+    "summary": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T15:16:44.254Z",
+    "updatedAt": "2026-12-06T15:16:58.793Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "glm-5-3-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "glm-5-3-flash",
+        "modelName": "GLM 5.3 Flash",
+        "provider": "Z.ai",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.225,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": 0.75,
+        "newOutputPer1M": 0.5
+      }
+    ],
+    "keyTakeaways": [
+      "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/glm-5-3-flash."
+    ],
+    "sections": [
+      {
+        "heading": "GLM 5.3 Flash Pricing & Token Economics",
+        "body": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "minimax-m3-1-flash-endpoint-update-2026-12-06",
+    "title": "MiniMax M3.1 Flash (MiniMax) API Rate & Endpoint Update",
+    "summary": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.075 → $0.15/1M, output $0.3 → $0.6/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-06T15:16:44.254Z",
+    "updatedAt": "2026-12-06T15:16:58.793Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": false,
+    "relatedModelSlugs": [
+      "minimax-m3-1-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "minimax-m3-1-flash",
+        "modelName": "MiniMax M3.1 Flash",
+        "provider": "MiniMax",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.075,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": 0.3,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.075 → $0.15/1M, output $0.3 → $0.6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/minimax-m3-1-flash."
+    ],
+    "sections": [
+      {
+        "heading": "MiniMax M3.1 Flash Pricing & Token Economics",
+        "body": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.075 → $0.15/1M, output $0.3 → $0.6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-5-9b-price-drop-2026-12-06",
+    "title": "Qwen3.5-9B API Price Drop: New Rates at $0.083 In / $0.122 Out per 1M",
+    "summary": "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.085 → $0.083/1M, output $0.125 → $0.122/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T15:16:44.254Z",
+    "updatedAt": "2026-12-06T15:16:58.793Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-5-9b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-5-9b",
+        "modelName": "Qwen3.5-9B",
+        "provider": "Alibaba / Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.085,
+        "newInputPer1M": 0.083,
+        "oldOutputPer1M": 0.125,
+        "newOutputPer1M": 0.122
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.085 → $0.083/1M, output $0.125 → $0.122/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-5-9b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3.5-9B Pricing & Token Economics",
+        "body": "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.085 → $0.083/1M, output $0.125 → $0.122/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
     "slug": "minimax-m3-1-flash-price-drop-2026-12-06",
     "title": "MiniMax M3.1 Flash API Price Drop: New Rates at $0.075 In / $0.3 Out per 1M",
     "summary": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
