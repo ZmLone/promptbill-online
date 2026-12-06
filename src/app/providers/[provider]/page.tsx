@@ -63,12 +63,12 @@ export async function generateMetadata({
       'LLM API pricing comparison',
     ],
     alternates: {
-      canonical: `https://promptbill.online/providers/${prov.slug}`,
+      canonical: `[https://promptbill.online/providers/$](https://promptbill.online/providers/$){prov.slug}`,
     },
     openGraph: {
       title,
       description,
-      url: `https://promptbill.online/providers/${prov.slug}`,
+      url: `[https://promptbill.online/providers/$](https://promptbill.online/providers/$){prov.slug}`,
       siteName: 'PromptBill',
       type: 'website',
     },
@@ -167,10 +167,10 @@ export default async function ProviderHubPage({
     },
   ];
 
-  const pageUrl = `https://promptbill.online/providers/${currentProv.slug}`;
+  const pageUrl = `[https://promptbill.online/providers/$](https://promptbill.online/providers/$){currentProv.slug}`;
 
   const jsonLd = {
-    '@context': 'https://schema.org',
+    '@context': '[https://schema.org](https://schema.org)',
     '@graph': [
       {
         '@type': 'CollectionPage',
@@ -183,7 +183,7 @@ export default async function ProviderHubPage({
         isPartOf: {
           '@type': 'WebSite',
           name: 'PromptBill',
-          url: 'https://promptbill.online',
+          url: '[https://promptbill.online](https://promptbill.online)',
         },
         about: {
           '@type': 'Organization',
@@ -192,8 +192,8 @@ export default async function ProviderHubPage({
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
-            { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: '[https://promptbill.online](https://promptbill.online)' },
+            { '@type': 'ListItem', position: 2, name: 'Models', item: '[https://promptbill.online/models](https://promptbill.online/models)' },
             { '@type': 'ListItem', position: 3, name: currentProv.name, item: pageUrl },
           ],
         },
@@ -209,7 +209,7 @@ export default async function ProviderHubPage({
         creator: {
           '@type': 'Organization',
           name: 'PromptBill',
-          url: 'https://promptbill.online',
+          url: '[https://promptbill.online](https://promptbill.online)',
         },
         variableMeasured: [
           'Input Price per 1M Tokens (USD)',
@@ -231,7 +231,7 @@ export default async function ProviderHubPage({
             '@type': 'SoftwareApplication',
             name: m.name,
             applicationCategory: 'AI Language Model',
-            url: `https://promptbill.online/models/${m.slug}`,
+            url: `[https://promptbill.online/models/$](https://promptbill.online/models/$){m.slug}`,
             ...(isFiniteNum(m.inputPer1M)
               ? {
                   offers: {
@@ -260,16 +260,12 @@ export default async function ProviderHubPage({
   };
 
   return (
-    <SiteShell
-      title={`${currentProv.name} Models, Pricing & Benchmarks`}
-      subtitle={`PROMPTBILL.ONLINE/PROVIDERS/${currentProv.slug.toUpperCase()} · ${matchingModels.length} TRACKED MODELS · SNAPSHOT: ${REGISTRY_SNAPSHOT.generatedMonthYear.toUpperCase()}`}
-    >
+    <SiteShell ${REGISTRY_SNAPSHOT.generatedMonthYear.toUpperCase()}`} ${matchingModels.length} & Benchmarks`} MODELS Models, Pricing SNAPSHOT: TRACKED subtitle="{`PROMPTBILL.ONLINE/PROVIDERS/${currentProv.slug.toUpperCase()}" title="{`${currentProv.name}" ·>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Warm radial orange tint max at center, diminished outward, with high-contrast dark text */}
       <div
         className="-mt-8 sm:-mt-10 rounded-2xl px-0.5 sm:px-1 py-1 space-y-3 text-slate-900"
         style={{
@@ -277,7 +273,6 @@ export default async function ProviderHubPage({
             'radial-gradient(ellipse 72% 55% at 50% 38%, rgba(249, 115, 22, 0.13) 0%, rgba(251, 146, 60, 0.05) 48%, rgba(255, 255, 255, 0) 100%)',
         }}
       >
-        {/* Full-Width Intro & Mobile-Swipeable Provider Strip */}
         <div className="space-y-2">
           <p className="text-xs font-medium text-slate-800 leading-relaxed">
             PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong> active{' '}
@@ -288,33 +283,15 @@ export default async function ProviderHubPage({
 
           <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-[11px]">
             {providers.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/providers/${p.slug}`}
-                className={`shrink-0 rounded-full px-3 py-1 font-bold transition-colors ${
-                  p.slug === currentProv.slug
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-800 border border-slate-300/80 hover:bg-orange-50'
-                }`}
-              >
+              <Link ${ 'bg-slate-900 'bg-white : ? border border-slate-300/80 className="{`shrink-0" currentProv.slug font-bold hover:bg-orange-50' href="{`/providers/${p.slug}`}" key="{p.slug}" p.slug="==" px-3 py-1 rounded-full text-slate-800 text-white' transition-colors }`}>
                 {p.name} ({p.count})
               </Link>
             ))}
           </div>
         </div>
 
-        {/* Full-Width Workspace: Top 3-Column Utility Strip + 100% Width Model Lists */}
-        <ProviderHubClient
-          providerName={currentProv.name}
-          providerSlug={currentProv.slug}
-          models={matchingModels}
-          snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-          priceRangeText={priceRangeText}
-          topValueModelName={topValueModel?.name ?? null}
-          fastestModelName={fastestModel?.name ?? null}
-        />
+        <ProviderHubClient ?? fastestModelName="{fastestModel?.name" models="{matchingModels}" null} priceRangeText="{priceRangeText}" providerName="{currentProv.name}" providerSlug="{currentProv.slug}" snapshotLabel="{REGISTRY_SNAPSHOT.generatedMonthYear}" topValueModelName="{topValueModel?.name"/>
 
-        {/* Full-Width GEO FAQ Section */}
         <section className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-2">
           <h2 className="text-sm font-extrabold text-slate-950">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
@@ -332,6 +309,3 @@ export default async function ProviderHubPage({
     </SiteShell>
   );
 }
-```[cite: 2, 4, 7, 9, 10, 11]
-
-Paste this directly into **`src/app/providers/[provider]/page.tsx`** in GitHub and commit to trigger your Vercel build[cite: 2, 7].
