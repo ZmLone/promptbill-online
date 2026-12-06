@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, getAllProviderSlugs } from '../lib/catalog';
+import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
@@ -60,6 +60,19 @@ export const metadata: Metadata = {
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
+}
+
+function toSlimClientModel(m: CatalogModel): CatalogModel {
+  return {
+    id: m.id,
+    slug: m.slug,
+    name: m.name,
+    provider: m.provider,
+    providerSlug: m.providerSlug,
+    contextWindow: m.contextWindow,
+    pricingProvenance: m.pricingProvenance,
+    hostingEndpoints: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints : [],
+  } as CatalogModel;
 }
 
 const CORE_TOOLS = [
@@ -144,6 +157,7 @@ const HERO_PILL_STYLES = [
 
 export default function HomePage() {
   const activeModels = ALL_MODELS.filter((m) => !m.archived);
+  const slimClientModels = activeModels.map(toSlimClientModel);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
   const syncDateIso = freshness.latestVerifiedDate
@@ -319,14 +333,14 @@ export default function HomePage() {
       <div className="space-y-16 sm:space-y-24">
         <JsonLd data={structuredGraph} />
 
-        {/* Hero — Centered Editorial Layout with Prominent Mint Ambient Aura & Above-the-Fold Telemetry */}
+        {/* Hero — Centered Editorial Layout with Soft Mint Radial Glow & Above-the-Fold Telemetry */}
         <section className="relative isolate -mt-1 sm:-mt-3 space-y-5">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full"
             style={{
               background:
-                'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.52) 0%, rgba(167, 243, 208, 0.34) 44%, rgba(251, 251, 253, 0) 74%)',
+                'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.42) 0%, rgba(167, 243, 208, 0.24) 44%, rgba(251, 251, 253, 0) 74%)',
             }}
           />
 
@@ -406,7 +420,7 @@ export default function HomePage() {
 
         {/* Interactive Timeline & Calculator */}
         <div id="calculator" className="scroll-mt-24">
-          <HomeInteractiveHub models={activeModels} />
+          <HomeInteractiveHub models={slimClientModels} />
         </div>
 
         {/* Live Catalog Snapshot */}
