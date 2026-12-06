@@ -26100,7 +26100,7 @@
     "providerSlug": "minimax",
     "family": null,
     "license": "MiniMax Community License",
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "score": 73.7,
     "qualityScore": 73.7,
     "interval": null,
@@ -26132,23 +26132,23 @@
     "bestFor": null,
     "notes": "OpenRouter price: $0.15/$0.6 -> $0.075/$0.3 per 1M",
     "pricingProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-06T22:29:22.009Z",
+      "lastVerified": "2026-12-06T22:51:09.781Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T22:29:22.009Z",
+      "lastVerified": "2026-12-06T22:51:09.781Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Estimated",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T22:29:22.009Z",
+      "lastVerified": "2026-12-06T22:51:09.781Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -26172,7 +26172,7 @@
       },
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T22:29:22.009Z",
+        "timestamp": "2026-12-06T22:51:09.781Z",
         "inputPer1M": 0.15,
         "outputPer1M": 0.6,
         "source": "catalog",
@@ -26194,8 +26194,8 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-06T22:51:09.781Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "OpenRouter",
@@ -26211,7 +26211,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -26228,7 +26228,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -26245,7 +26245,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -26262,7 +26262,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -26279,7 +26279,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -26296,7 +26296,7 @@
         "currency": "USD",
         "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-06T22:29:22.009Z",
+        "lastVerified": "2026-12-06T22:51:09.781Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -30407,7 +30407,7 @@
     "tokPerSec": null,
     "sourceUrl": "https://models.dev/",
     "rank": 1013,
-    "evidence": "Verified",
+    "evidence": "Estimated",
     "lifecycleStatus": "Active",
     "archived": false,
     "modality": "text",
@@ -30423,15 +30423,15 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T22:47:42.401Z",
+      "lastVerified": "2026-12-06T21:28:02.303Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Unavailable",
+      "status": "Verified",
       "sourceUrl": null,
-      "lastVerified": null,
+      "lastVerified": "2026-12-06T21:28:02.303Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
@@ -30445,7 +30445,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T22:47:42.401Z",
+        "timestamp": "2026-12-06T21:28:02.303Z",
         "inputPer1M": 1.5,
         "outputPer1M": 4.5,
         "source": "catalog",
@@ -30465,9 +30465,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per_1m_tokens",
+        "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:47:42.401Z",
+        "lastVerified": "2026-12-06T21:28:02.303Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -30482,9 +30482,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per_1m_tokens",
+        "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T22:47:42.401Z",
+        "lastVerified": "2026-12-06T21:27:51.145Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -30511,13 +30511,12 @@
     "tier": null,
     "bestFor": null,
     "notes": "Early-bird release: OrcaCyber Ergo 1.0 (NanoGPT) ($1.5/$4.5 per 1M)",
-    "logoUrl": "https://www.orcarouter.ai/orca-logo-classic.png",
+    "logoUrl": null,
     "iconKey": null,
     "featured": false,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
-    "subBenchmarks": null,
-    "successorSlug": null
+    "subBenchmarks": null
   },
   {
     "id": "nano-gpt-inclusionai-ling-3-2-air",
