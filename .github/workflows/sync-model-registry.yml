@@ -31,8 +31,7 @@ jobs:
 
       - name: Stage official provider prices & direct public benchmarks
         env:
-          AA_API_KEY: ${{ secrets.AA_API_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MAX_MODELS_PER_RUN: '50'
           HF_LEADERBOARD_DATASET: 'SWE-bench/SWE-bench_Verified'
         run: |
           node scripts/sync-direct-feeds.mjs
