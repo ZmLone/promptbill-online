@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-06T20:19:59.889Z",
+  "updatedAt": "2026-12-06T20:25:10.345Z",
   "items": [
     {
       "queueId": "price:qwen3-6-35b-a3b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:19:59.612Z",
+      "detectedAt": "2026-12-06T20:25:09.577Z",
       "modelId": "qwen3-6-35b-a3b",
       "modelSlug": "qwen3-6-35b-a3b",
       "modelName": "Qwen3.6 35B A3B",
@@ -21,13 +21,13 @@
         "routerInputPer1M": 0.119,
         "routerOutputPer1M": 0.894,
         "remoteModelId": "qwen/qwen3.6-35b-a3b",
-        "lastVerified": "2026-12-06T20:19:59.612Z"
+        "lastVerified": "2026-12-06T20:25:09.577Z"
       }
     },
     {
       "queueId": "price:qwen3-5-9b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:19:59.612Z",
+      "detectedAt": "2026-12-06T20:25:09.577Z",
       "modelId": "qwen3-5-9b",
       "modelSlug": "qwen3-5-9b",
       "modelName": "Qwen3.5-9B",
@@ -44,13 +44,13 @@
         "routerInputPer1M": 0.085,
         "routerOutputPer1M": 0.125,
         "remoteModelId": "qwen/qwen3.5-9b",
-        "lastVerified": "2026-12-06T20:19:59.612Z"
+        "lastVerified": "2026-12-06T20:25:09.577Z"
       }
     },
     {
       "queueId": "price:deepseek-chat",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:19:59.612Z",
+      "detectedAt": "2026-12-06T20:25:09.577Z",
       "modelId": "deepseek-chat",
       "modelSlug": "deepseek-chat",
       "modelName": "DeepSeek V3",
@@ -67,13 +67,13 @@
         "routerInputPer1M": 0.2574,
         "routerOutputPer1M": 1.0287,
         "remoteModelId": "deepseek/deepseek-chat",
-        "lastVerified": "2026-12-06T20:19:59.612Z"
+        "lastVerified": "2026-12-06T20:25:09.577Z"
       }
     },
     {
       "queueId": "price:minimax-m3-1-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:19:59.612Z",
+      "detectedAt": "2026-12-06T20:25:09.577Z",
       "modelId": "minimax-m3-1-flash",
       "modelSlug": "minimax-m3-1-flash",
       "modelName": "MiniMax M3.1 Flash",
@@ -90,13 +90,13 @@
         "routerInputPer1M": 0.075,
         "routerOutputPer1M": 0.3,
         "remoteModelId": "minimax/minimax-m3.1-flash",
-        "lastVerified": "2026-12-06T20:19:59.612Z"
+        "lastVerified": "2026-12-06T20:25:09.577Z"
       }
     },
     {
       "queueId": "price:glm-5-3-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T20:19:59.612Z",
+      "detectedAt": "2026-12-06T20:25:09.577Z",
       "modelId": "glm-5-3-flash",
       "modelSlug": "glm-5-3-flash",
       "modelName": "GLM 5.3 Flash",
@@ -113,7 +113,457 @@
         "routerInputPer1M": 0.0356,
         "routerOutputPer1M": 0.0815,
         "remoteModelId": "z-ai/glm-5.3-flash",
-        "lastVerified": "2026-12-06T20:19:59.612Z"
+        "lastVerified": "2026-12-06T20:25:09.577Z"
+      }
+    },
+    {
+      "queueId": "new:opencode-go-subq-savant-1-4-free",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "opencode-go-subq-savant-1-4-free",
+      "modelSlug": "opencode-go-subq-savant-1-4-free",
+      "modelName": "SubQ Savant 1.4 Free",
+      "provider": "OpenCode Go",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: SubQ Savant 1.4 Free (OpenCode Go) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 4194304,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "opencode-go-subq-savant-1-4-free",
+        "slug": "opencode-go-subq-savant-1-4-free",
+        "name": "SubQ Savant 1.4 Free",
+        "provider": "OpenCode Go",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 4194304,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-astorias-kimi-k3-1-pro-uncensored-non-zdr",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "nano-gpt-astorias-kimi-k3-1-pro-uncensored-non-zdr",
+      "modelSlug": "nano-gpt-astorias-kimi-k3-1-pro-uncensored-non-zdr",
+      "modelName": "Kimi K3.1 Pro Uncensored (Astorias, Non-ZDR)",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Kimi K3.1 Pro Uncensored (Astorias, Non-ZDR) (NanoGPT) ($1.8/$12 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 1.8,
+        "outputPer1M": 12,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-astorias-kimi-k3-1-pro-uncensored-non-zdr",
+        "slug": "nano-gpt-astorias-kimi-k3-1-pro-uncensored-non-zdr",
+        "name": "Kimi K3.1 Pro Uncensored (Astorias, Non-ZDR)",
+        "provider": "NanoGPT",
+        "inputPer1M": 1.8,
+        "outputPer1M": 12,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-providers-morph-deepseek-v4-1-flash-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-providers-morph-deepseek-v4-1-flash-abliterated",
+      "modelSlug": "llmgateway-providers-morph-deepseek-v4-1-flash-abliterated",
+      "modelName": "DeepSeek V4.1 Flash Abliterated (morph)",
+      "provider": "LLM Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: DeepSeek V4.1 Flash Abliterated (morph) (LLM Gateway) ($0.3/$1.2 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-providers-morph-deepseek-v4-1-flash-abliterated",
+        "slug": "llmgateway-providers-morph-deepseek-v4-1-flash-abliterated",
+        "name": "DeepSeek V4.1 Flash Abliterated (morph)",
+        "provider": "LLM Gateway",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-providers-morph-ergo-1-0-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-providers-morph-ergo-1-0-abliterated",
+      "modelSlug": "llmgateway-providers-morph-ergo-1-0-abliterated",
+      "modelName": "Amazon Ergo Abliterated (morph)",
+      "provider": "LLM Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Amazon Ergo Abliterated (morph) (LLM Gateway) ($2/$6 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 2,
+        "outputPer1M": 6,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-providers-morph-ergo-1-0-abliterated",
+        "slug": "llmgateway-providers-morph-ergo-1-0-abliterated",
+        "name": "Amazon Ergo Abliterated (morph)",
+        "provider": "LLM Gateway",
+        "inputPer1M": 2,
+        "outputPer1M": 6,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-providers-morph-kimi-k3-1-pro-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-providers-morph-kimi-k3-1-pro-abliterated",
+      "modelSlug": "llmgateway-providers-morph-kimi-k3-1-pro-abliterated",
+      "modelName": "Kimi K3.1 Pro Abliterated (morph)",
+      "provider": "LLM Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Kimi K3.1 Pro Abliterated (morph) (LLM Gateway) ($5/$28 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 5,
+        "outputPer1M": 28,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-providers-morph-kimi-k3-1-pro-abliterated",
+        "slug": "llmgateway-providers-morph-kimi-k3-1-pro-abliterated",
+        "name": "Kimi K3.1 Pro Abliterated (morph)",
+        "provider": "LLM Gateway",
+        "inputPer1M": 5,
+        "outputPer1M": 28,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-deepseek-v4-1-flash-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-deepseek-v4-1-flash-abliterated",
+      "modelSlug": "llmgateway-deepseek-v4-1-flash-abliterated",
+      "modelName": "DeepSeek V4.1 Flash Abliterated",
+      "provider": "DevPass (LLM Gateway)",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: DeepSeek V4.1 Flash Abliterated (DevPass (LLM Gateway)) ($0.3/$1.2 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-deepseek-v4-1-flash-abliterated",
+        "slug": "llmgateway-deepseek-v4-1-flash-abliterated",
+        "name": "DeepSeek V4.1 Flash Abliterated",
+        "provider": "DevPass (LLM Gateway)",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-ergo-1-0-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-ergo-1-0-abliterated",
+      "modelSlug": "llmgateway-ergo-1-0-abliterated",
+      "modelName": "Amazon Ergo Abliterated",
+      "provider": "DevPass (LLM Gateway)",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Amazon Ergo Abliterated (DevPass (LLM Gateway)) ($2/$6 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 2,
+        "outputPer1M": 6,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-ergo-1-0-abliterated",
+        "slug": "llmgateway-ergo-1-0-abliterated",
+        "name": "Amazon Ergo Abliterated",
+        "provider": "DevPass (LLM Gateway)",
+        "inputPer1M": 2,
+        "outputPer1M": 6,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-kimi-k3-1-pro-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-kimi-k3-1-pro-abliterated",
+      "modelSlug": "llmgateway-kimi-k3-1-pro-abliterated",
+      "modelName": "Kimi K3.1 Pro Abliterated",
+      "provider": "DevPass (LLM Gateway)",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Kimi K3.1 Pro Abliterated (DevPass (LLM Gateway)) ($5/$28 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 5,
+        "outputPer1M": 28,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-kimi-k3-1-pro-abliterated",
+        "slug": "llmgateway-kimi-k3-1-pro-abliterated",
+        "name": "Kimi K3.1 Pro Abliterated",
+        "provider": "DevPass (LLM Gateway)",
+        "inputPer1M": 5,
+        "outputPer1M": 28,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-qwen-qwen4-35b-a3b-abliterated",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "nano-gpt-qwen-qwen4-35b-a3b-abliterated",
+      "modelSlug": "nano-gpt-qwen-qwen4-35b-a3b-abliterated",
+      "modelName": "Qwen4 35B A3B Abliterated",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Qwen4 35B A3B Abliterated (NanoGPT) ($0.2/$1.2 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.2,
+        "outputPer1M": 1.2,
+        "contextWindow": 524288,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-qwen-qwen4-35b-a3b-abliterated",
+        "slug": "nano-gpt-qwen-qwen4-35b-a3b-abliterated",
+        "name": "Qwen4 35B A3B Abliterated",
+        "provider": "NanoGPT",
+        "inputPer1M": 0.2,
+        "outputPer1M": 1.2,
+        "contextWindow": 524288,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-astorias-kimi-k3-1-pro-uncensored",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "nano-gpt-astorias-kimi-k3-1-pro-uncensored",
+      "modelSlug": "nano-gpt-astorias-kimi-k3-1-pro-uncensored",
+      "modelName": "Kimi K3.1 Pro Uncensored (Astorias)",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Kimi K3.1 Pro Uncensored (Astorias) (NanoGPT) ($2.6/$12.5 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 2.6,
+        "outputPer1M": 12.5,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-astorias-kimi-k3-1-pro-uncensored",
+        "slug": "nano-gpt-astorias-kimi-k3-1-pro-uncensored",
+        "name": "Kimi K3.1 Pro Uncensored (Astorias)",
+        "provider": "NanoGPT",
+        "inputPer1M": 2.6,
+        "outputPer1M": 12.5,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:llmgateway-providers-alibaba-qwen4-35b-a3b",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "llmgateway-providers-alibaba-qwen4-35b-a3b",
+      "modelSlug": "llmgateway-providers-alibaba-qwen4-35b-a3b",
+      "modelName": "Qwen4 35B A3B (Alibaba Cloud)",
+      "provider": "LLM Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Qwen4 35B A3B (Alibaba Cloud) (LLM Gateway) ($0.06/$0.36 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.36,
+        "contextWindow": 991808,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "llmgateway-providers-alibaba-qwen4-35b-a3b",
+        "slug": "llmgateway-providers-alibaba-qwen4-35b-a3b",
+        "name": "Qwen4 35B A3B (Alibaba Cloud)",
+        "provider": "LLM Gateway",
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.36,
+        "contextWindow": 991808,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:chutes-qwen-qwen4-35b-a3b-tee",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "chutes-qwen-qwen4-35b-a3b-tee",
+      "modelSlug": "chutes-qwen-qwen4-35b-a3b-tee",
+      "modelName": "Qwen4 35B A3B TEE",
+      "provider": "Chutes",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Qwen4 35B A3B TEE (Chutes) ($0.04/$0.25 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.04,
+        "outputPer1M": 0.25,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "chutes-qwen-qwen4-35b-a3b-tee",
+        "slug": "chutes-qwen-qwen4-35b-a3b-tee",
+        "name": "Qwen4 35B A3B TEE",
+        "provider": "Chutes",
+        "inputPer1M": 0.04,
+        "outputPer1M": 0.25,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:vercel-alibaba-qwen4-35b-a3b",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "vercel-alibaba-qwen4-35b-a3b",
+      "modelSlug": "vercel-alibaba-qwen4-35b-a3b",
+      "modelName": "Qwen 4 35B A3B",
+      "provider": "Vercel AI Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Qwen 4 35B A3B (Vercel AI Gateway) ($0.06/$0.36 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.36,
+        "contextWindow": 1000000,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "vercel-alibaba-qwen4-35b-a3b",
+        "slug": "vercel-alibaba-qwen4-35b-a3b",
+        "name": "Qwen 4 35B A3B",
+        "provider": "Vercel AI Gateway",
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.36,
+        "contextWindow": 1000000,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:vercel-stealth-tinsel-alpha",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "vercel-stealth-tinsel-alpha",
+      "modelSlug": "vercel-stealth-tinsel-alpha",
+      "modelName": "Tinsel Alpha",
+      "provider": "Vercel AI Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Tinsel Alpha (Vercel AI Gateway) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "vercel-stealth-tinsel-alpha",
+        "slug": "vercel-stealth-tinsel-alpha",
+        "name": "Tinsel Alpha",
+        "provider": "Vercel AI Gateway",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:opencode-tinsel-alpha-free",
+      "type": "new_model",
+      "detectedAt": "2026-12-06T20:25:10.345Z",
+      "modelId": "opencode-tinsel-alpha-free",
+      "modelSlug": "opencode-tinsel-alpha-free",
+      "modelName": "Tinsel Alpha Free",
+      "provider": "OpenCode",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Tinsel Alpha Free (OpenCode) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-06T20:25:10.345Z"
+      },
+      "draftModel": {
+        "id": "opencode-tinsel-alpha-free",
+        "slug": "opencode-tinsel-alpha-free",
+        "name": "Tinsel Alpha Free",
+        "provider": "OpenCode",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
       }
     }
   ]
