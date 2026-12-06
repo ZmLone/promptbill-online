@@ -29,47 +29,44 @@ interface ProviderHubClientProps {
   fastestModelName: string | null;
 }
 
-type TierKey = 'all' | 'flagship' | 'throughput' | 'open_general';
+type TierKey = 'all' | 'flagship' | 'throughput' | 'coding_specialized';
 type SortKey = 'score_desc' | 'price_asc' | 'speed_desc';
 
 function isNum(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
-function fmtUsd(v: number | null | undefined, digits = 2): string {
-  if (!isNum(v)) return 'N/A';
-  if (v > 0 && v < 0.01 && digits === 2) return `$${v.toFixed(3)}`;
-  return `$${v.toFixed(digits)}`;
+function fmtUsd(v: number | null | undefined): string {
+  if (!isNum(v)) return '—';
+  if (v > 0 && v < 0.01) return `$${v.toFixed(3)}`;
+  return `$${v.toFixed(2)}`;
 }
 
 function fmtContext(ctx: unknown): string {
   if (typeof ctx === 'number' && Number.isFinite(ctx)) {
-    return ctx >= 1_000_000 ? `${(ctx / 1_000_000).toFixed(1)}M` : `${Math.round(ctx / 1000)}k`;
+    if (ctx === 1_000_000) return '1M';
+    return ctx >= 1_000_000
+      ? `${Number((ctx / 1_000_000).toFixed(2))}M`
+      : `${Math.round(ctx / 1000)}K`;
   }
-  if (typeof ctx === 'string' && ctx.trim()) return ctx.trim();
-  return '128k';
+  if (typeof ctx === 'string' && ctx.trim()) {
+    return ctx.trim().toUpperCase();
+  }
+  return '128K';
 }
 
-function classifyTier(m: HubModelItem): Exclude<TierKey, 'all'> {
+function classifyCategory(m: HubModelItem): Exclude<TierKey, 'all'> {
   const hay = `${m.name} ${m.bestFor ?? ''} ${m.notes ?? ''}`.toLowerCase();
   if (
-    hay.includes('open') ||
-    hay.includes('oss') ||
-    hay.includes('weight') ||
-    hay.includes('llama') ||
-    hay.includes('qwen') ||
-    hay.includes('deepseek')
+    /\b(codex|coding|code|embedding|whisper|tts|audio|image|dall|sora|vision|realtime|search|deep research|computer|specialized)\b/.test(
+      hay
+    )
   ) {
-    return 'open_general';
+    return 'coding_specialized';
   }
   if (
-    hay.includes('mini') ||
-    hay.includes('nano') ||
-    hay.includes('flash') ||
-    hay.includes('haiku') ||
-    hay.includes('fast') ||
-    hay.includes('throughput') ||
-    (isNum(m.tokPerSec) && m.tokPerSec >= 110 && (!isNum(m.score) || m.score < 88))
+    /\b(mini|nano|flash|haiku|lite|fast|throughput|turbo|small|8b|7b|3b)\b/.test(hay) ||
+    (isNum(m.tokPerSec) && m.tokPerSec >= 115 && (!isNum(m.score) || m.score < 88))
   ) {
     return 'throughput';
   }
@@ -91,16 +88,16 @@ function parseQueryIntent(rawQuery: string): {
     autoSort = 'price_asc';
   } else if (/\b(fast|fastest|speed|throughput|latency|tok\/s|t\/s)\b/.test(q)) {
     autoSort = 'speed_desc';
-  } else if (/\b(smart|smartest|best|top|reasoning|benchmark|flagship|coding)\b/.test(q)) {
+  } else if (/\b(smart|smartest|best|top|reasoning|benchmark|flagship)\b/.test(q)) {
     autoSort = 'score_desc';
   }
 
-  if (/\b(reasoning|flagship|pro|max|opus|astra)\b/.test(q)) {
+  if (/\b(reasoning|flagship|pro|max|opus|astra|sol)\b/.test(q)) {
     autoTier = 'flagship';
   } else if (/\b(mini|nano|flash|haiku|throughput|fast)\b/.test(q)) {
     autoTier = 'throughput';
-  } else if (/\b(open|oss|weights)\b/.test(q)) {
-    autoTier = 'open_general';
+  } else if (/\b(coding|code|specialized|embedding|audio|image)\b/.test(q)) {
+    autoTier = 'coding_specialized';
   }
 
   const cleanedText = q
@@ -125,11 +122,14 @@ export function ProviderHubClient({
   const [sortBy, setSortBy] = useState<SortKey>('score_desc');
   const [selectedSlug, setSelectedSlug] = useState<string>(models[0]?.slug ?? '');
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
 
-  // Monthly calculator state (default 10M input, 30M output like reference card)
+  // Collapsible sections (all open by default so full data is visible & crawlable)
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  // Calculator state
   const [monthlyInputM, setMonthlyInputM] = useState<number>(10);
   const [monthlyOutputM, setMonthlyOutputM] = useState<number>(30);
-  const [billingTier, setBillingTier] = useState<'standard' | 'batch_50' | 'cached_50'>('standard');
 
   const intent = useMemo(() => parseQueryIntent(searchQuery), [searchQuery]);
   const effectiveSort = intent.autoSort ?? sortBy;
@@ -144,9 +144,8 @@ export function ProviderHubClient({
       const derived = computeDerivedMetrics(sc, inp, out, spd);
       return {
         ...m,
-        tier: classifyTier(m),
+        category: classifyCategory(m),
         blended3to1: derived.blendedPricePer1M,
-        valueRatio: derived.valueRatio,
       };
     });
   }, [models]);
@@ -155,11 +154,10 @@ export function ProviderHubClient({
     const tokens = intent.cleanedText.split(' ').filter(Boolean);
 
     const list = enrichedModels.filter((m) => {
-      if (effectiveTier !== 'all' && m.tier !== effectiveTier) return false;
+      if (effectiveTier !== 'all' && m.category !== effectiveTier) return false;
       if (tokens.length > 0) {
-        const haystack = `${m.name} ${m.slug} ${m.bestFor ?? ''} ${m.notes ?? ''} ${m.tier}`.toLowerCase();
-        const matchesAll = tokens.every((tk) => haystack.includes(tk));
-        if (!matchesAll) return false;
+        const haystack = `${m.name} ${m.slug} ${m.bestFor ?? ''} ${m.notes ?? ''} ${m.category}`.toLowerCase();
+        if (!tokens.every((tk) => haystack.includes(tk))) return false;
       }
       return true;
     });
@@ -202,67 +200,41 @@ export function ProviderHubClient({
     if (!activeCalcModel) return 0;
     const baseIn = isNum(activeCalcModel.inputPer1M) ? activeCalcModel.inputPer1M : 0;
     const baseOut = isNum(activeCalcModel.outputPer1M) ? activeCalcModel.outputPer1M : 0;
+    return monthlyInputM * baseIn + monthlyOutputM * baseOut;
+  }, [activeCalcModel, monthlyInputM, monthlyOutputM]);
 
-    let multIn = 1;
-    let multOut = 1;
-    if (billingTier === 'batch_50') {
-      multIn = 0.5;
-      multOut = 0.5;
-    } else if (billingTier === 'cached_50') {
-      multIn = 0.5;
-      multOut = 1;
-    }
-
-    return monthlyInputM * baseIn * multIn + monthlyOutputM * baseOut * multOut;
-  }, [activeCalcModel, monthlyInputM, monthlyOutputM, billingTier]);
-
-  // Group into the 3 visual bands from the target layout
-  const groupedBands = useMemo(() => {
-    const flagship = filteredModels.filter((m) => m.tier === 'flagship');
-    const throughput = filteredModels.filter((m) => m.tier === 'throughput');
-    const openGeneral = filteredModels.filter((m) => m.tier === 'open_general');
+  const categorySections = useMemo(() => {
+    const flagship = filteredModels.filter((m) => m.category === 'flagship');
+    const throughput = filteredModels.filter((m) => m.category === 'throughput');
+    const codingSpecialized = filteredModels.filter((m) => m.category === 'coding_specialized');
 
     return [
-      {
-        key: 'flagship',
-        title: 'Flagship & Reasoning',
-        items: flagship,
-      },
-      {
-        key: 'throughput',
-        title: 'High-Throughput & Nano',
-        items: throughput,
-      },
-      {
-        key: 'open_general',
-        title: 'Open Weights & General',
-        items: openGeneral,
-      },
-    ].filter((group) => group.items.length > 0);
+      { key: 'flagship', title: 'Flagship & Reasoning', items: flagship },
+      { key: 'throughput', title: 'High-Throughput & Nano', items: throughput },
+      { key: 'coding_specialized', title: 'Coding & Specialized', items: codingSpecialized },
+    ].filter((sec) => sec.items.length > 0);
   }, [filteredModels]);
 
-  // Intelligence vs. Cost chart points (capped to top 28 models for visual clarity)
+  // Intelligence vs. Cost Scatter Points
   const chartPoints = useMemo(() => {
     const valid = enrichedModels
       .filter((m) => isNum(m.score) && isNum(m.blended3to1) && (m.blended3to1 as number) >= 0)
-      .slice(0, 28);
+      .slice(0, 32);
 
     if (valid.length === 0) return [];
 
     const maxCost = Math.max(...valid.map((p) => p.blended3to1 as number), 0.1);
     const minScore = Math.max(0, Math.min(...valid.map((p) => p.score as number)) - 5);
-    const maxScore = Math.min(100, Math.max(...valid.map((p) => p.score as number)) + 2);
+    const maxScore = Math.min(100, Math.max(...valid.map((p) => p.score as number)) + 3);
     const scoreSpan = Math.max(5, maxScore - minScore);
 
     return valid.map((m) => {
       const costVal = m.blended3to1 as number;
       const scoreVal = m.score as number;
-      // Map cost to X (left = cheaper, right = costlier)
       const xRatio = Math.min(1, Math.max(0, costVal / maxCost));
-      // Map score to Y (higher score = higher on chart)
       const yRatio = Math.min(1, Math.max(0, (scoreVal - minScore) / scoreSpan));
-      const x = 44 + xRatio * 340;
-      const y = 148 - yRatio * 120;
+      const x = 40 + xRatio * 336;
+      const y = 136 - yRatio * 108;
       return {
         slug: m.slug,
         name: m.name,
@@ -279,425 +251,494 @@ export function ProviderHubClient({
     return chartPoints.find((pt) => pt.slug === targetSlug) ?? chartPoints[0] ?? null;
   }, [chartPoints, hoveredSlug, selectedSlug]);
 
-  return (
-    <div className="space-y-4 pb-12">
-      {/* Compact Search & Quick Filter Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs space-y-2.5">
-        <div className="flex flex-col md:flex-row md:items-center gap-2.5">
-          <div className="relative flex-1">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search ${providerName} models or intent (e.g., "cheapest coding", "fastest nano", "high reasoning")...`}
-              aria-label={`Search ${providerName} models`}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:bg-white focus:outline-none"
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
-              >
-                Clear
-              </button>
-            ) : null}
-          </div>
+  function toggleCompare(slug: string) {
+    setCompareSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug].slice(-4)
+    );
+  }
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+  return (
+    <div className="space-y-2.5">
+      {/* Search & Filter Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="relative flex-1">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={`Search ${providerName} models or intent (e.g., "cheapest coding", "fastest nano", "high reasoning")...`}
+            aria-label={`Search ${providerName} models`}
+            className="w-full rounded-lg border border-slate-300/90 bg-white/95 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+          />
+          {searchQuery ? (
             <button
               type="button"
-              onClick={() => {
-                setTierFilter('all');
-                setSortBy('score_desc');
-                setSearchQuery('');
-              }}
-              className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                effectiveTier === 'all' && effectiveSort === 'score_desc' && !searchQuery
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-900"
             >
-              All ({models.length})
+              Clear
             </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setTierFilter('all');
+              setSortBy('score_desc');
+              setSearchQuery('');
+            }}
+            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+              effectiveTier === 'all' && effectiveSort === 'score_desc' && !searchQuery
+                ? 'bg-slate-900 text-white'
+                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            All ({models.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSortBy('price_asc');
+              setSearchQuery('');
+            }}
+            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+              effectiveSort === 'price_asc'
+                ? 'bg-emerald-800 text-white'
+                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Lowest Cost
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSortBy('speed_desc');
+              setSearchQuery('');
+            }}
+            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+              effectiveSort === 'speed_desc'
+                ? 'bg-sky-700 text-white'
+                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Fastest (t/s)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTierFilter(tierFilter === 'flagship' ? 'all' : 'flagship')}
+            className={`rounded-md px-2.5 py-1.5 font-semibold transition-colors ${
+              effectiveTier === 'flagship'
+                ? 'bg-slate-900 text-white'
+                : 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Flagship &rsaquo;
+          </button>
+        </div>
+      </div>
+
+      {/* Selected Compare Bar */}
+      {compareSlugs.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50/90 px-3 py-1.5 text-xs">
+          <span className="font-semibold text-emerald-950">
+            {compareSlugs.length} model{compareSlugs.length > 1 ? 's' : ''} selected for comparison
+          </span>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setSortBy('price_asc');
-                setSearchQuery('');
-              }}
-              className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                effectiveSort === 'price_asc'
-                  ? 'bg-emerald-800 text-white'
-                  : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-              }`}
+              onClick={() => setCompareSlugs([])}
+              className="text-[11px] font-semibold text-slate-600 hover:text-slate-900"
             >
-              Lowest Cost
+              Clear
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSortBy('speed_desc');
-                setSearchQuery('');
-              }}
-              className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                effectiveSort === 'speed_desc'
-                  ? 'bg-sky-700 text-white'
-                  : 'bg-sky-50 text-sky-900 hover:bg-sky-100'
-              }`}
+            <Link
+              href={`/compare?models=${encodeURIComponent(compareSlugs.join(','))}`}
+              className="rounded-md bg-emerald-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-900"
             >
-              Fastest (t/s)
-            </button>
-            <button
-              type="button"
-              onClick={() => setTierFilter(tierFilter === 'flagship' ? 'all' : 'flagship')}
-              className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                effectiveTier === 'flagship'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              Flagship
-            </button>
-            <button
-              type="button"
-              onClick={() => setTierFilter(tierFilter === 'throughput' ? 'all' : 'throughput')}
-              className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                effectiveTier === 'throughput'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              Nano / Fast
-            </button>
+              Compare Selected &rarr;
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Category Rows */}
+      {categorySections.length === 0 ? (
+        <div className="rounded-xl border border-slate-200 bg-white/95 p-5 text-center space-y-1.5">
+          <p className="text-xs font-bold text-slate-900">
+            No {providerName} models matched &ldquo;{searchQuery}&rdquo;
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setTierFilter('all');
+            }}
+            className="rounded-md bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white"
+          >
+            Reset Filter
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {categorySections.map((sec) => {
+            const isClosed = Boolean(collapsed[sec.key]);
+            return (
+              <section
+                key={sec.key}
+                className="rounded-xl border border-slate-200/95 bg-white/95 shadow-2xs overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsed((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
+                  }
+                  className="w-full flex items-center justify-between px-3.5 py-2 text-left bg-slate-50/70 hover:bg-slate-100/70 transition-colors"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                    <span className="text-[10px] text-slate-600">{isClosed ? '▶' : '▼'}</span>
+                    <span>
+                      {sec.title} ({sec.items.length})
+                    </span>
+                  </span>
+                  <span className="hidden sm:inline text-[10px] font-medium text-slate-500">
+                    Context · Input · Output · Blended (3:1) · Score · Speed
+                  </span>
+                </button>
+
+                {!isClosed && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <tbody className="divide-y divide-slate-100">
+                        {sec.items.map((m) => {
+                          const isCalcActive = m.slug === activeCalcModel?.slug;
+                          const isChecked = compareSlugs.includes(m.slug);
+                          return (
+                            <tr
+                              key={m.slug}
+                              onClick={() => setSelectedSlug(m.slug)}
+                              className={`cursor-pointer transition-colors ${
+                                isCalcActive
+                                  ? 'bg-emerald-50/45'
+                                  : 'hover:bg-slate-50/90'
+                              }`}
+                            >
+                              <td className="py-2 pl-3.5 pr-2 font-bold text-slate-900 whitespace-nowrap">
+                                <Link
+                                  href={`/models/${m.slug}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="hover:text-emerald-800 hover:underline underline-offset-2"
+                                >
+                                  {m.name}
+                                </Link>
+                              </td>
+
+                              <td className="py-2 px-2 whitespace-nowrap">
+                                <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                                  {fmtContext(m.contextWindow)}
+                                </span>
+                              </td>
+
+                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                {fmtUsd(m.inputPer1M)}
+                              </td>
+
+                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                {fmtUsd(m.outputPer1M)}
+                              </td>
+
+                              <td className="py-2 px-2 font-mono text-slate-800 whitespace-nowrap">
+                                <span className="font-bold">{fmtUsd(m.blended3to1)}/1M</span>{' '}
+                                <span className="text-[10px] text-slate-500">(3:1)</span>
+                              </td>
+
+                              <td className="py-2 px-2 whitespace-nowrap">
+                                {isNum(m.score) ? (
+                                  <span>
+                                    <strong className="font-mono text-slate-900">
+                                      {m.score.toFixed(1)}
+                                    </strong>{' '}
+                                    <span className="text-[11px] text-slate-600">Benchmark</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400">—</span>
+                                )}
+                              </td>
+
+                              <td className="py-2 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">
+                                {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
+                              </td>
+
+                              <td
+                                className="py-2 pl-2 pr-3.5 text-right whitespace-nowrap"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <div className="inline-flex items-center gap-2.5">
+                                  <label className="inline-flex items-center gap-1 cursor-pointer text-[11px] font-medium text-slate-700">
+                                    <input
+                                      type="checkbox"
+                                      checked={isChecked}
+                                      onChange={() => toggleCompare(m.slug)}
+                                      className="h-3.5 w-3.5 rounded border-slate-300 accent-emerald-800"
+                                    />
+                                    <span>Compare</span>
+                                  </label>
+                                  <Link
+                                    href={`/models/${m.slug}`}
+                                    className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                                  >
+                                    View
+                                  </Link>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ProviderRightRail({
+  providerName,
+  providerSlug,
+  models,
+  snapshotLabel,
+  priceRangeText,
+  topValueModelName,
+  fastestModelName,
+}: ProviderHubClientProps) {
+  const [selectedSlug, setSelectedSlug] = useState<string>(models[0]?.slug ?? '');
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const [monthlyInputM, setMonthlyInputM] = useState<number>(10);
+  const [monthlyOutputM, setMonthlyOutputM] = useState<number>(30);
+
+  const enrichedModels = useMemo(() => {
+    return models.map((m) => {
+      const inp = isNum(m.inputPer1M) ? m.inputPer1M : null;
+      const out = isNum(m.outputPer1M) ? m.outputPer1M : null;
+      const sc = isNum(m.score) ? m.score : null;
+      const spd = isNum(m.tokPerSec) ? m.tokPerSec : null;
+      const derived = computeDerivedMetrics(sc, inp, out, spd);
+      return {
+        ...m,
+        blended3to1: derived.blendedPricePer1M,
+      };
+    });
+  }, [models]);
+
+  const activeModel = useMemo(() => {
+    return enrichedModels.find((m) => m.slug === selectedSlug) ?? enrichedModels[0] ?? null;
+  }, [enrichedModels, selectedSlug]);
+
+  const monthlyCost = useMemo(() => {
+    if (!activeModel) return 0;
+    const inRate = isNum(activeModel.inputPer1M) ? activeModel.inputPer1M : 0;
+    const outRate = isNum(activeModel.outputPer1M) ? activeModel.outputPer1M : 0;
+    return monthlyInputM * inRate + monthlyOutputM * outRate;
+  }, [activeModel, monthlyInputM, monthlyOutputM]);
+
+  const chartPoints = useMemo(() => {
+    const valid = enrichedModels
+      .filter((m) => isNum(m.score) && isNum(m.blended3to1) && (m.blended3to1 as number) >= 0)
+      .slice(0, 32);
+
+    if (valid.length === 0) return [];
+
+    const maxCost = Math.max(...valid.map((p) => p.blended3to1 as number), 0.1);
+    const minScore = Math.max(0, Math.min(...valid.map((p) => p.score as number)) - 5);
+    const maxScore = Math.min(100, Math.max(...valid.map((p) => p.score as number)) + 3);
+    const scoreSpan = Math.max(5, maxScore - minScore);
+
+    return valid.map((m) => {
+      const costVal = m.blended3to1 as number;
+      const scoreVal = m.score as number;
+      const xRatio = Math.min(1, Math.max(0, costVal / maxCost));
+      const yRatio = Math.min(1, Math.max(0, (scoreVal - minScore) / scoreSpan));
+      const x = 40 + xRatio * 336;
+      const y = 136 - yRatio * 108;
+      return {
+        slug: m.slug,
+        name: m.name,
+        score: scoreVal,
+        blendedCost: costVal,
+        x,
+        y,
+      };
+    });
+  }, [enrichedModels]);
+
+  const highlightedPoint = useMemo(() => {
+    const target = hoveredSlug ?? selectedSlug;
+    return chartPoints.find((pt) => pt.slug === target) ?? chartPoints[0] ?? null;
+  }, [chartPoints, hoveredSlug, selectedSlug]);
+
+  return (
+    <aside className="space-y-3 lg:sticky lg:top-3">
+      {/* Monthly Token Spend Calculator */}
+      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-2.5">
+        <h2 className="text-sm font-bold text-slate-900">Monthly Token Spend Calculator</h2>
+
+        <select
+          aria-label={`Select ${providerName} model for monthly spend calculation`}
+          value={activeModel?.slug ?? ''}
+          onChange={(e) => setSelectedSlug(e.target.value)}
+          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none"
+        >
+          {enrichedModels.map((m) => (
+            <option key={m.slug} value={m.slug}>
+              {m.name} ({fmtUsd(m.inputPer1M)} / {fmtUsd(m.outputPer1M)})
+            </option>
+          ))}
+        </select>
+
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <label htmlFor="calc-in-slider" className="text-slate-700">
+              Monthly Input Tokens:
+            </label>
+            <span className="font-mono font-bold text-slate-900">{monthlyInputM}M</span>
+          </div>
+          <input
+            id="calc-in-slider"
+            type="range"
+            min={1}
+            max={200}
+            step={1}
+            value={monthlyInputM}
+            onChange={(e) => setMonthlyInputM(Number(e.target.value))}
+            className="w-full accent-slate-900 cursor-pointer"
+          />
+          <div className="flex justify-between font-mono text-[10px] text-slate-400">
+            <span>0</span>
+            <span>{monthlyInputM}M</span>
           </div>
         </div>
 
-        {(intent.autoSort || intent.autoTier || searchQuery) && (
-          <div className="flex items-center justify-between text-[11px] text-slate-600">
-            <span>
-              Showing <strong>{filteredModels.length}</strong> of {models.length} {providerName} models
-              {intent.autoSort === 'price_asc' ? ' · Sorted by lowest cost' : ''}
-              {intent.autoSort === 'speed_desc' ? ' · Sorted by fastest throughput' : ''}
-              {intent.autoSort === 'score_desc' ? ' · Sorted by benchmark score' : ''}
-            </span>
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <label htmlFor="calc-out-slider" className="text-slate-700">
+              Monthly Output Tokens:
+            </label>
+            <span className="font-mono font-bold text-slate-900">{monthlyOutputM}M</span>
           </div>
+          <input
+            id="calc-out-slider"
+            type="range"
+            min={1}
+            max={200}
+            step={1}
+            value={monthlyOutputM}
+            onChange={(e) => setMonthlyOutputM(Number(e.target.value))}
+            className="w-full accent-slate-900 cursor-pointer"
+          />
+          <div className="flex justify-between font-mono text-[10px] text-slate-400">
+            <span>0</span>
+            <span>{monthlyOutputM}M</span>
+          </div>
+        </div>
+
+        <div className="pt-0.5 text-center font-mono text-2xl font-extrabold text-slate-900">
+          ${monthlyCost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+          <span className="text-sm font-semibold text-slate-600">/ mo</span>
+        </div>
+      </div>
+
+      {/* Intelligence vs. Cost Chart */}
+      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900">Intelligence vs. Cost</h2>
+          <span className="text-[10px] font-medium text-slate-500">Score vs. 3:1 Blended $/1M</span>
+        </div>
+
+        {chartPoints.length > 0 ? (
+          <div className="relative">
+            <svg
+              viewBox="0 0 400 162"
+              className="w-full h-36 rounded-lg border border-slate-100 bg-emerald-50/35"
+              role="img"
+              aria-label={`${providerName} benchmark score versus blended 3:1 cost per 1M tokens`}
+            >
+              <line x1="40" y1="26" x2="378" y2="26" stroke="#e2e8f0" strokeDasharray="3 3" />
+              <line x1="40" y1="81" x2="378" y2="81" stroke="#e2e8f0" strokeDasharray="3 3" />
+              <line x1="40" y1="136" x2="378" y2="136" stroke="#cbd5e1" />
+              <line x1="40" y1="18" x2="40" y2="136" stroke="#cbd5e1" />
+
+              <text x="12" y="88" transform="rotate(-90 12 88)" fontSize="9" fill="#64748b">
+                Score
+              </text>
+              <text x="165" y="153" fontSize="9" fill="#64748b">
+                Score vs. 3:1 Blended $/1M
+              </text>
+
+              {chartPoints.map((pt) => {
+                const isActive = pt.slug === highlightedPoint?.slug;
+                return (
+                  <circle
+                    key={pt.slug}
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={isActive ? 6 : 4.2}
+                    fill={isActive ? '#065f46' : '#0f766e'}
+                    fillOpacity={isActive ? 0.95 : 0.72}
+                    stroke="#ffffff"
+                    strokeWidth="1.4"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredSlug(pt.slug)}
+                    onMouseLeave={() => setHoveredSlug(null)}
+                    onClick={() => setSelectedSlug(pt.slug)}
+                  />
+                );
+              })}
+            </svg>
+
+            {highlightedPoint ? (
+              <div className="mt-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-900 truncate">{highlightedPoint.name}</span>
+                <span className="font-mono text-slate-700 shrink-0">
+                  Score: {highlightedPoint.score.toFixed(1)} · {fmtUsd(highlightedPoint.blendedCost)}/1M
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">
+            Benchmark and pricing pairs will plot automatically when available.
+          </p>
         )}
       </div>
 
-      {/* Main 2-Column Workspace: Left Tier Groups, Right Calculator + Chart + Takeaways */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left Column (8 cols): Tier Rows + Model Cards */}
-        <div className="lg:col-span-8 space-y-4">
-          {groupedBands.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-center space-y-2">
-              <p className="text-sm font-bold text-slate-900">
-                No {providerName} models matched &ldquo;{searchQuery}&rdquo;
-              </p>
-              <p className="text-xs text-slate-600">
-                Try searching for a model family, &ldquo;cheapest&rdquo;, &ldquo;fastest&rdquo;, or reset filters.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setTierFilter('all');
-                }}
-                className="mt-2 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
-              >
-                Reset Search
-              </button>
-            </div>
-          ) : (
-            groupedBands.map((band) => (
-              <section
-                key={band.key}
-                aria-label={band.title}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
-                  {/* Left Tier Summary Column (4 cols) */}
-                  <div className="md:col-span-4 space-y-1 pr-1">
-                    <h2 className="text-sm font-bold text-slate-900">{band.title}</h2>
-                    {band.items[0] ? (
-                      <dl className="text-[11px] text-slate-600 space-y-0.5 leading-snug">
-                        <div>
-                          <dt className="inline font-medium text-slate-500">Input: </dt>
-                          <dd className="inline font-mono font-semibold text-slate-800">
-                            {fmtUsd(band.items[0].inputPer1M)}/1M
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-slate-500">Output: </dt>
-                          <dd className="inline font-mono font-semibold text-slate-800">
-                            {fmtUsd(band.items[0].outputPer1M)}/1M
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-slate-500">Context: </dt>
-                          <dd className="inline font-mono text-slate-800">
-                            {fmtContext(band.items[0].contextWindow)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-slate-500">Benchmark: </dt>
-                          <dd className="inline font-mono font-semibold text-slate-800">
-                            {isNum(band.items[0].score) ? band.items[0].score.toFixed(1) : 'N/A'}
-                          </dd>
-                        </div>
-                      </dl>
-                    ) : null}
-                  </div>
-
-                  {/* Right Model Cards Grid (8 cols) */}
-                  <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {band.items.map((m) => {
-                      const isSelected = m.slug === activeCalcModel?.slug;
-                      return (
-                        <div
-                          key={m.slug}
-                          onClick={() => setSelectedSlug(m.slug)}
-                          className={`cursor-pointer rounded-lg border p-2.5 transition-all flex flex-col justify-between gap-2 ${
-                            isSelected
-                              ? 'border-emerald-700 bg-emerald-50/25 ring-1 ring-emerald-700/30'
-                              : 'border-slate-200 bg-white hover:border-slate-300'
-                          }`}
-                        >
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="truncate text-xs font-bold text-slate-900">
-                                {m.name}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-600">
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-800">
-                                {fmtUsd(m.inputPer1M)}
-                              </span>
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-800">
-                                {fmtUsd(m.outputPer1M)}
-                              </span>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] leading-tight">
-                              <div>
-                                <div className="text-slate-400">Benchmark</div>
-                                <div className="font-mono font-bold text-slate-800">
-                                  {isNum(m.score) ? m.score.toFixed(1) : '—'}
-                                </div>
-                              </div>
-                              <div>
-                                <div className="text-slate-400">Throughput</div>
-                                <div className="font-mono font-bold text-slate-800">
-                                  {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between border-t border-slate-100 pt-1.5 text-[11px] font-medium">
-                            <Link
-                              href={`/compare?models=${encodeURIComponent(m.slug)}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-800 hover:bg-slate-50"
-                            >
-                              Compare
-                            </Link>
-                            <Link
-                              href={`/models/${m.slug}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-[11px] font-semibold text-emerald-800 hover:underline"
-                            >
-                              View
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
-            ))
-          )}
-        </div>
-
-        {/* Right Column (4 cols): Monthly Calculator + Intelligence vs Cost Chart + Key Takeaways */}
-        <aside className="lg:col-span-4 space-y-3.5 lg:sticky lg:top-4">
-          {/* Monthly Token Spend Calculator */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-            <h2 className="text-sm font-bold text-slate-900">Monthly Token Spend Calculator</h2>
-
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="prov-in-tokens" className="text-slate-600">
-                  Monthly Input Tokens:
-                </label>
-                <span className="font-mono font-bold text-slate-900">{monthlyInputM}M</span>
-              </div>
-              <input
-                id="prov-in-tokens"
-                type="range"
-                min={1}
-                max={200}
-                step={1}
-                value={monthlyInputM}
-                onChange={(e) => setMonthlyInputM(Number(e.target.value))}
-                className="w-full accent-slate-900 cursor-pointer"
-              />
-              <div className="flex justify-between font-mono text-[10px] text-slate-400">
-                <span>0</span>
-                <span>{monthlyInputM}M</span>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="prov-out-tokens" className="text-slate-600">
-                  Monthly Output Tokens:
-                </label>
-                <span className="font-mono font-bold text-slate-900">{monthlyOutputM}M</span>
-              </div>
-              <input
-                id="prov-out-tokens"
-                type="range"
-                min={1}
-                max={200}
-                step={1}
-                value={monthlyOutputM}
-                onChange={(e) => setMonthlyOutputM(Number(e.target.value))}
-                className="w-full accent-slate-900 cursor-pointer"
-              />
-              <div className="flex justify-between font-mono text-[10px] text-slate-400">
-                <span>0</span>
-                <span>{monthlyOutputM}M</span>
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-100">
-              <div className="text-[11px] text-slate-500">
-                Clear live estimated monthly cost ({activeCalcModel?.name ?? providerName})
-              </div>
-              <div className="mt-0.5 font-mono text-xl font-extrabold text-slate-900">
-                ${estimatedMonthlySpend.toFixed(2)}{' '}
-                <span className="text-xs font-semibold text-slate-500">/ mo</span>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="prov-billing-tier" className="block text-[11px] font-semibold text-slate-600">
-                Pricing Model/Tier
-              </label>
-              <select
-                id="prov-billing-tier"
-                value={billingTier}
-                onChange={(e) =>
-                  setBillingTier(e.target.value as 'standard' | 'batch_50' | 'cached_50')
-                }
-                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
-              >
-                <option value="standard">Standard Pay-As-You-Go (1.0x)</option>
-                <option value="batch_50">Batch Queue Discount (50% off)</option>
-                <option value="cached_50">Prompt Caching (50% input discount)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Intelligence vs. Cost Chart */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">Intelligence vs. Cost</h2>
-              <span className="text-[10px] font-semibold text-slate-500">
-                Score vs. 3:1 Blended $/1M
-              </span>
-            </div>
-
-            {chartPoints.length > 0 ? (
-              <>
-                <svg
-                  viewBox="0 0 400 172"
-                  className="w-full h-36 rounded-lg bg-slate-50/80 border border-slate-100"
-                  role="img"
-                  aria-label={`${providerName} benchmark score versus blended cost per 1M tokens`}
-                >
-                  {/* Grid lines */}
-                  <line x1="44" y1="28" x2="384" y2="28" stroke="#e2e8f0" strokeDasharray="3 3" />
-                  <line x1="44" y1="88" x2="384" y2="88" stroke="#e2e8f0" strokeDasharray="3 3" />
-                  <line x1="44" y1="148" x2="384" y2="148" stroke="#cbd5e1" />
-                  <line x1="44" y1="20" x2="44" y2="148" stroke="#cbd5e1" />
-
-                  {/* Axis labels */}
-                  <text x="10" y="92" transform="rotate(-90 10 92)" fontSize="9" fill="#64748b">
-                    Score
-                  </text>
-                  <text x="175" y="164" fontSize="9" fill="#64748b">
-                    Blended $/1M (Left = Cheaper)
-                  </text>
-
-                  {chartPoints.map((pt) => {
-                    const active = pt.slug === highlightedPoint?.slug;
-                    return (
-                      <g
-                        key={pt.slug}
-                        className="cursor-pointer"
-                        onMouseEnter={() => setHoveredSlug(pt.slug)}
-                        onMouseLeave={() => setHoveredSlug(null)}
-                        onClick={() => setSelectedSlug(pt.slug)}
-                      >
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={active ? 6.5 : 4.5}
-                          fill={active ? '#047857' : '#0284c7'}
-                          fillOpacity={active ? 0.95 : 0.72}
-                          stroke="#ffffff"
-                          strokeWidth="1.5"
-                        />
-                      </g>
-                    );
-                  })}
-                </svg>
-
-                {highlightedPoint ? (
-                  <div className="flex items-center justify-between text-[11px] text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5">
-                    <span className="truncate font-semibold text-slate-900">
-                      {highlightedPoint.name}
-                    </span>
-                    <span className="font-mono shrink-0 ml-2 text-slate-700">
-                      Score {highlightedPoint.score.toFixed(1)} · {fmtUsd(highlightedPoint.blendedCost)}/1M
-                    </span>
-                  </div>
-                ) : null}
-              </>
-            ) : (
-              <p className="text-xs text-slate-500">
-                Add benchmark scores and blended rates to plot {providerName} trade-offs.
-              </p>
-            )}
-          </div>
-
-          {/* Key Takeaways (GEO / User Decision Summary) */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
-            <h2 className="text-sm font-bold text-slate-900">Key Takeaways</h2>
-            <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
-              <li>
-                <strong>Pricing Range ({snapshotLabel}):</strong> {priceRangeText}
-              </li>
-              {topValueModelName ? (
-                <li>
-                  <strong>Top Value &amp; Tier Fit:</strong> {topValueModelName} leads cost-to-benchmark efficiency on PromptBill, while {fastestModelName ?? 'high-throughput tiers'} suits low-latency workloads.
-                </li>
-              ) : null}
-              <li>
-                <strong>Multi-Region &amp; GEO Readiness:</strong> Compare direct `/providers/{providerSlug}` rates against side-by-side{' '}
-                <Link href="/compare" className="font-semibold text-emerald-800 underline">
-                  model comparisons
-                </Link>{' '}
-                before locking production endpoints.
-              </li>
-            </ul>
-          </div>
-        </aside>
+      {/* Key Takeaways */}
+      <div className="rounded-xl border border-slate-200/95 bg-white/95 p-3.5 shadow-2xs space-y-1.5">
+        <h2 className="text-sm font-bold text-slate-900">Key Takeaways</h2>
+        <ul className="space-y-1.5 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+          <li>
+            <strong>Pricing Range ({snapshotLabel}):</strong> {priceRangeText}
+          </li>
+          {topValueModelName ? (
+            <li>
+              <strong>Top Value &amp; Tier Fit:</strong> {topValueModelName} leads cost-to-benchmark efficiency on PromptBill, while {fastestModelName ?? 'high-throughput tiers'} suits low-latency workloads.
+            </li>
+          ) : null}
+          <li>
+            <strong>Multi-Region &amp; GEO Readiness:</strong> Compare direct{' '}
+            <code className="font-mono text-[11px]">/providers/{providerSlug}</code> rates against side-by-side{' '}
+            <Link href="/compare" className="font-semibold text-emerald-800 underline">
+              model comparisons
+            </Link>{' '}
+            before locking production endpoints.
+          </li>
+        </ul>
       </div>
-    </div>
+    </aside>
   );
 }
