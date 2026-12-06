@@ -2409,22 +2409,157 @@ export function AdminRegistryClient({
   }
 
   function getPendingJsonContent(): string {
-    const items = pendingItems.map((item) => ({
-      ...item,
-      ...(item.draftModel
-        ? { draftModel: normalizeModelForExport(item.draftModel) }
-        : {}),
-    }));
-    return (
-      JSON.stringify(
-        {
-          updatedAt: new Date().toISOString(),
-          items,
+    const formattedModels = pendingItems.map((item, idx) => {
+      const edits = getItemEdits(item);
+      const dm = item.draftModel || {};
+      const pv = item.proposedValues || {};
+      const cv = item.currentValues || {};
+
+      const slug = String(dm.slug || item.modelSlug || item.modelId || `pending-model-${idx + 1}`);
+      const id = String(dm.id || item.modelId || slug);
+      const name = String(dm.name || item.modelName || slug);
+      const provider = String(dm.provider || item.provider || 'Unknown');
+      const providerSlug = String(dm.providerSlug || slugify(provider));
+
+      const score =
+        parseOptionalNum(edits.score) ??
+        nullableNumber(pv.score ?? pv.benchmarkScore ?? dm.score);
+      const tokPerSec =
+        parseOptionalNum(edits.tokPerSec) ??
+        nullableNumber(pv.tokPerSec ?? pv.speedTokPerSec ?? dm.tokPerSec);
+      const inputPer1M =
+        parseOptionalNum(edits.officialInput) ??
+        parseOptionalNum(edits.routerInput) ??
+        nullableNumber(
+          pv.officialInputPer1M ??
+            pv.routerInputPer1M ??
+            pv.inputPer1M ??
+            dm.inputPer1M ??
+            cv.officialInputPer1M ??
+            cv.routerInputPer1M ??
+            cv.inputPer1M
+        );
+      const outputPer1M =
+        parseOptionalNum(edits.officialOutput) ??
+        parseOptionalNum(edits.routerOutput) ??
+        nullableNumber(
+          pv.officialOutputPer1M ??
+            pv.routerOutputPer1M ??
+            pv.outputPer1M ??
+            dm.outputPer1M ??
+            cv.officialOutputPer1M ??
+            cv.routerOutputPer1M ??
+            cv.outputPer1M
+        );
+      const cachedInputPer1M =
+        parseOptionalNum(edits.cachedInput) ??
+        nullableNumber(pv.cachedInputPer1M ?? pv.cachedReadPer1M ?? dm.cachedInputPer1M);
+      const cacheWritePer1M =
+        parseOptionalNum(edits.cacheWrite) ??
+        nullableNumber(pv.cacheWritePer1M ?? dm.cacheWritePer1M);
+      const batchDiscount =
+        parseOptionalDiscount(edits.batchDiscount) ??
+        nullableNumber(pv.batchDiscount ?? dm.batchDiscount);
+      const contextWindow =
+        edits.contextWindow.trim() ||
+        (pv.contextWindow !== undefined && pv.contextWindow !== null
+          ? pv.contextWindow
+          : dm.contextWindow ?? null);
+
+      const evidence =
+        edits.markVerified || pv.evidence === 'Verified' || dm.evidence === 'Verified'
+          ? 'Verified'
+          : typeof dm.evidence === 'string' && dm.evidence
+          ? dm.evidence
+          : 'Estimated';
+
+      return normalizeModelForExport({
+        id,
+        slug,
+        rank: typeof dm.rank === 'number' ? dm.rank : models.length + idx + 1,
+        name,
+        provider,
+        providerSlug,
+        family: dm.family ?? null,
+        license: pv.license ?? dm.license ?? null,
+        evidence,
+        lifecycleStatus:
+          typeof pv.lifecycleStatus === 'string' && pv.lifecycleStatus
+            ? pv.lifecycleStatus.charAt(0).toUpperCase() + pv.lifecycleStatus.slice(1)
+            : typeof dm.lifecycleStatus === 'string' && dm.lifecycleStatus
+            ? dm.lifecycleStatus
+            : item.type === 'new_model'
+            ? 'Preview'
+            : 'Active',
+        archived: false,
+        modality: dm.modality ?? 'text',
+        modalities: dm.modalities ?? ['text'],
+        pricingUnit: dm.pricingUnit ?? 'per_1m_tokens',
+        logoUrl: dm.logoUrl ?? null,
+        iconKey: dm.iconKey ?? null,
+        featured: dm.featured === true,
+        score,
+        qualityScore: score,
+        interval: dm.interval ?? null,
+        elo: dm.elo ?? null,
+        inputPer1M,
+        cachedInputPer1M,
+        cacheWritePer1M,
+        outputPer1M,
+        longContextMultiplierInput: dm.longContextMultiplierInput ?? null,
+        longContextMultiplierOutput: dm.longContextMultiplierOutput ?? null,
+        longContextThresholdTokens: dm.longContextThresholdTokens ?? null,
+        contextWindow,
+        maxOutputTokens: dm.maxOutputTokens ?? null,
+        tokPerSec,
+        speedTokensPerSec: tokPerSec,
+        ag: dm.ag ?? null,
+        co: dm.co ?? null,
+        re: dm.re ?? null,
+        mm: dm.mm ?? null,
+        kn: dm.kn ?? null,
+        ml: dm.ml ?? null,
+        if: dm.if ?? null,
+        ma: dm.ma ?? null,
+        rpmLimit: dm.rpmLimit ?? null,
+        tpmLimit: dm.tpmLimit ?? null,
+        tpdLimit: dm.tpdLimit ?? null,
+        batchDiscount,
+        tier: dm.tier ?? null,
+        bestFor: dm.bestFor ?? null,
+        notes:
+          typeof dm.notes === 'string' && dm.notes
+            ? dm.notes
+            : `${item.summary}${item.sourceUrl ? ` | Source: ${item.sourceUrl}` : ''}`,
+        pricingProvenance: dm.pricingProvenance ?? {
+          status: inputPer1M !== null && outputPer1M !== null ? evidence : 'Unavailable',
+          sourceUrl: item.sourceUrl || null,
+          lastVerified: item.detectedAt || new Date().toISOString(),
+          currency: 'USD',
+          pricingUnit: dm.pricingUnit ?? 'per_1m_tokens',
+          notes: item.summary,
         },
-        null,
-        2
-      ) + '\n'
-    );
+        benchmarkProvenance: dm.benchmarkProvenance ?? {
+          status: score !== null ? evidence : 'Unavailable',
+          sourceUrl:
+            typeof pv.benchmarkSource === 'string' ? pv.benchmarkSource : item.sourceUrl || null,
+          lastVerified: score !== null ? item.detectedAt || new Date().toISOString() : null,
+          notes: score !== null ? 'Staged in pending queue' : 'No benchmark score recorded.',
+        },
+        speedProvenance: dm.speedProvenance ?? {
+          status: tokPerSec !== null ? evidence : 'Unavailable',
+          sourceUrl: item.sourceUrl || null,
+          lastVerified: tokPerSec !== null ? item.detectedAt || new Date().toISOString() : null,
+          hardwareOrProvider: null,
+          conditions: null,
+          notes: tokPerSec !== null ? 'Staged in pending queue' : 'No speed measurement recorded.',
+        },
+        priceHistory: Array.isArray(dm.priceHistory) ? dm.priceHistory : [],
+        hostingEndpoints: Array.isArray(dm.hostingEndpoints) ? dm.hostingEndpoints : [],
+      });
+    });
+
+    return JSON.stringify(formattedModels, null, 2) + '\n';
   }
 
   const filteredPending = useMemo(() => {
