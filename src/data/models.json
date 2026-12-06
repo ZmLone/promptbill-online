@@ -31240,23 +31240,23 @@
     "cacheWritePer1M": null,
     "batchDiscount": null,
     "pricingProvenance": {
-      "status": "Verified",
+      "status": "Estimated",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T21:43:00.276Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Verified",
+      "status": "Estimated",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T21:43:00.276Z",
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
-      "status": "Verified",
+      "status": "Estimated",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T21:43:00.276Z",
       "hardwareOrProvider": null,
       "conditions": null,
       "notes": "Speed imported via PromptBill Admin Bulk Importer"
@@ -31264,7 +31264,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:28:02.303Z",
+        "timestamp": "2026-12-06T21:43:00.276Z",
         "inputPer1M": 1,
         "outputPer1M": 2.7,
         "source": "catalog",
@@ -31284,10 +31284,10 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:28:02.303Z",
-        "evidenceStatus": "Verified"
+        "lastVerified": "2026-12-06T21:43:00.276Z",
+        "evidenceStatus": "Estimated"
       },
       {
         "host": "StepFun Step Plan",
@@ -31301,9 +31301,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T21:43:00.276Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31318,9 +31318,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T21:43:00.276Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31335,9 +31335,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T21:43:00.276Z",
         "evidenceStatus": "Estimated"
       },
       {
@@ -31352,9 +31352,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T21:43:00.276Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -31381,9 +31381,10 @@
     "tier": null,
     "bestFor": null,
     "notes": "Early-bird release: Step 5 (StepFun Step Plan (China))",
-    "logoUrl": null,
+    "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7Ti0v0Ac1LoziERuYOTifEHawwX9BMjRlJL-UdkTgIQ&s=10",
     "iconKey": null,
     "featured": false,
+    "successorSlug": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
     "subBenchmarks": null
