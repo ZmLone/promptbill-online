@@ -46,15 +46,22 @@ export async function generateMetadata({
   const pricedInputs = models.map((m) => m.inputPer1M).filter(isFiniteNum);
   const minInput = pricedInputs.length > 0 ? Math.min(...pricedInputs) : null;
 
-  const title = `${prov.name} LLM API Pricing, Models & Benchmarks | PromptBill`;
+  const title = `${prov.name} LLM API Pricing, Models & Benchmarks (${REGISTRY_SNAPSHOT.generatedMonthYear}) | PromptBill`;
   const description =
     minInput !== null
-      ? `Compare all ${models.length} ${prov.name} models on PromptBill starting at ${fmtUsd(minInput)}/1M input tokens. View output pricing, context windows, tok/s speed, benchmark scores, and monthly API cost estimates.`
-      : `Compare all ${models.length} tracked ${prov.name} models on PromptBill—input/output token rates per 1M tokens, context windows, benchmark scores, and throughput (tok/s).`;
+      ? `Compare all ${models.length} ${prov.name} API models starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
+      : `Compare all ${models.length} tracked ${prov.name} models on PromptBill—per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`;
 
   return {
     title,
     description,
+    keywords: [
+      `${prov.name} API pricing`,
+      `${prov.name} LLM models`,
+      `${prov.name} token cost calculator`,
+      `${prov.name} benchmarks`,
+      'LLM API pricing comparison',
+    ],
     alternates: {
       canonical: `https://promptbill.online/providers/${prov.slug}`,
     },
@@ -152,7 +159,7 @@ export default async function ProviderHubPage({
   const faqs = [
     {
       question: `How many ${currentProv.name} models are tracked on PromptBill?`,
-      answer: `PromptBill tracks ${matchingModels.length} active ${currentProv.name} models as of ${REGISTRY_SNAPSHOT.generatedMonthYear}, including per-1M-token pricing, context windows, throughput (tok/s), benchmark scores, and a monthly spend estimator.`,
+      answer: `PromptBill tracks ${matchingModels.length} active ${currentProv.name} models as of ${REGISTRY_SNAPSHOT.generatedMonthYear}, including per-1M-token input and output rates, context windows, throughput (tok/s), benchmark scores, and a monthly spend estimator.`,
     },
     {
       question: `What is the lowest-cost ${currentProv.name} API model by input token rate?`,
@@ -164,54 +171,98 @@ export default async function ProviderHubPage({
       question: `Which ${currentProv.name} model has the highest benchmark score?`,
       answer:
         topScoreModel && isFiniteNum(topScoreModel.score)
-          ? `${topScoreModel.name} has the highest listed benchmark score (${topScoreModel.score.toFixed(1)}) among tracked ${currentProv.name} models.`
-          : `Benchmark scores are shown for each ${currentProv.name} model where published.`,
+          ? `${topScoreModel.name} leads tracked ${currentProv.name} models with a benchmark score of ${topScoreModel.score.toFixed(1)} (${fmtUsd(topScoreModel.inputPer1M)} input / ${fmtUsd(topScoreModel.outputPer1M)} output per 1M tokens).`
+          : `Benchmark scores are listed for each ${currentProv.name} model where published.`,
     },
     {
-      question: `How can I estimate monthly API costs for ${currentProv.name}?`,
-      answer: `Use the Monthly Token Spend Calculator on this page to adjust monthly input and output token volume (in millions) and compare Standard Pay-As-You-Go, Batch, or Prompt Caching rates across ${currentProv.name} models.`,
+      question: `Which ${currentProv.name} model has the fastest output speed (tok/s)?`,
+      answer:
+        fastestModel && isFiniteNum(fastestModel.tokPerSec)
+          ? `${fastestModel.name} records the highest throughput in the ${currentProv.name} catalog at ${fastestModel.tokPerSec} tokens per second.`
+          : `Throughput metrics in tokens per second (tok/s) are shown alongside each model when verified.`,
+    },
+    {
+      question: `How can I estimate monthly API spend for ${currentProv.name}?`,
+      answer: `Use the Monthly Token Spend Calculator on this page to set monthly input and output token volume (in millions) and compare Standard Pay-As-You-Go, Batch Queue (50% off), or Prompt Caching rates across ${currentProv.name} models.`,
     },
   ];
+
+  const pageUrl = `https://promptbill.online/providers/${currentProv.slug}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': `https://promptbill.online/providers/${currentProv.slug}#webpage`,
-        url: `https://promptbill.online/providers/${currentProv.slug}`,
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
         name: `${currentProv.name} LLM Models, API Pricing & Benchmarks`,
         description: `Catalog, token pricing, benchmark comparison, and monthly cost calculator for ${currentProv.name} models on PromptBill.`,
         dateModified: REGISTRY_SNAPSHOT.lastModifiedIso ?? undefined,
+        inLanguage: 'en',
         isPartOf: {
           '@type': 'WebSite',
           name: 'PromptBill',
           url: 'https://promptbill.online',
+        },
+        about: {
+          '@type': 'Organization',
+          name: currentProv.name,
         },
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
             { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: currentProv.name,
-              item: `https://promptbill.online/providers/${currentProv.slug}`,
-            },
+            { '@type': 'ListItem', position: 3, name: currentProv.name, item: pageUrl },
           ],
         },
       },
       {
+        '@type': 'Dataset',
+        '@id': `${pageUrl}#dataset`,
+        name: `${currentProv.name} LLM API Pricing & Benchmark Dataset (${REGISTRY_SNAPSHOT.generatedMonthYear})`,
+        description: `Structured per-1M-token input/output API pricing, throughput (tok/s), and benchmark scores for ${matchingModels.length} ${currentProv.name} models.`,
+        url: pageUrl,
+        version: REGISTRY_SNAPSHOT.version,
+        dateModified: REGISTRY_SNAPSHOT.lastModifiedIso ?? undefined,
+        creator: {
+          '@type': 'Organization',
+          name: 'PromptBill',
+          url: 'https://promptbill.online',
+        },
+        variableMeasured: [
+          'Input Price per 1M Tokens (USD)',
+          'Output Price per 1M Tokens (USD)',
+          'Blended 3:1 Price per 1M Tokens (USD)',
+          'Output Throughput (tokens per second)',
+          'Benchmark Intelligence Score',
+        ],
+      },
+      {
         '@type': 'ItemList',
-        '@id': `https://promptbill.online/providers/${currentProv.slug}#itemlist`,
-        name: `${currentProv.name} Models`,
+        '@id': `${pageUrl}#itemlist`,
+        name: `${currentProv.name} Tracked Models`,
         numberOfItems: matchingModels.length,
         itemListElement: matchingModels.slice(0, 50).map((m, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
-          name: m.name,
-          url: `https://promptbill.online/models/${m.slug}`,
+          item: {
+            '@type': 'SoftwareApplication',
+            name: m.name,
+            applicationCategory: 'AI Language Model',
+            url: `https://promptbill.online/models/${m.slug}`,
+            ...(isFiniteNum(m.inputPer1M)
+              ? {
+                  offers: {
+                    '@type': 'Offer',
+                    price: m.inputPer1M.toFixed(2),
+                    priceCurrency: 'USD',
+                    description: `${fmtUsd(m.inputPer1M)} input / ${fmtUsd(m.outputPer1M)} output per 1M tokens`,
+                  },
+                }
+              : {}),
+          },
         })),
       },
       {
@@ -238,14 +289,31 @@ export default async function ProviderHubPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="space-y-4">
+      {/* Negative top margin pulls content right under the SiteShell heading */}
+      <div className="-mt-7 sm:-mt-9 space-y-3.5">
         {/* Top Compact Overview & 4-Stat Strip */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold text-slate-900">{currentProv.name} Overview</h2>
-            <span className="rounded border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-              Provider Directory &amp; API Rates
-            </span>
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900">{currentProv.name} Overview</h2>
+              <span className="rounded border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                Provider Directory &amp; API Rates
+              </span>
+            </div>
+
+            <nav aria-label="Quick directory links" className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <Link href="/models" className="text-slate-600 hover:text-slate-900">
+                All Models
+              </Link>
+              <span className="text-slate-300">·</span>
+              <Link href="/leaderboard" className="text-slate-600 hover:text-slate-900">
+                Leaderboard
+              </Link>
+              <span className="text-slate-300">·</span>
+              <Link href="/compare" className="text-emerald-800 hover:underline">
+                Compare Side-by-Side
+              </Link>
+            </nav>
           </div>
 
           <p className="text-xs text-slate-700 leading-relaxed">
@@ -339,13 +407,13 @@ export default async function ProviderHubPage({
         />
 
         {/* Compact GEO FAQ Section */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2">
           <h2 className="text-sm font-bold text-slate-900">
             Frequently Asked Questions — {currentProv.name} API &amp; Pricing
           </h2>
           <div className="divide-y divide-slate-100">
             {faqs.map((faq) => (
-              <div key={faq.question} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+              <div key={faq.question} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
                 <h3 className="text-xs font-bold text-slate-900">{faq.question}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
               </div>
