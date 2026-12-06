@@ -5,11 +5,8 @@ const MODELS_CANDIDATES = ["src/data/models.json", "models.json"];
 const OFFICIAL_PRICING_PATH = path.resolve("src/data/official-pricing.json");
 const PENDING_PATH = path.resolve("src/data/pending-registry.json");
 
-const AA_API_KEY = process.env.AA_API_KEY || "";
-const HF_TOKEN = process.env.HF_TOKEN || "";
-const HF_LEADERBOARD_DATASET =
-  process.env.HF_LEADERBOARD_DATASET || "SWE-bench/SWE-bench_Verified";
 const MAX_MODELS_PER_RUN = Number(process.env.MAX_MODELS_PER_RUN || 50);
+const PUBLIC_BENCHMARK_JSON_URL = process.env.PUBLIC_BENCHMARK_JSON_URL || "";
 
 async function resolveModelsPath() {
   for (const rel of MODELS_CANDIDATES) {
@@ -44,47 +41,29 @@ function norm(value) {
     .replace(/^-|-$/g, "");
 }
 
-async function fetchArtificialAnalysisModels() {
-  if (!AA_API_KEY) return [];
+async function fetchPublicBenchmarkJson() {
+  if (!PUBLIC_BENCHMARK_JSON_URL) return [];
   try {
-    const res = await fetch("https://artificialanalysis.ai/api/v2/language/models", {
-      headers: { "x-api-key": AA_API_KEY }
-    });
+    const res = await fetch(PUBLIC_BENCHMARK_JSON_URL);
     if (!res.ok) {
-      console.warn(`Artificial Analysis v2 returned ${res.status}`);
+      console.warn(`Public benchmark JSON returned ${res.status}`);
       return [];
     }
     const json = await res.json();
-    return Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+    if (Array.isArray(json)) return json;
+    if (Array.isArray(json?.data)) return json.data;
+    if (Array.isArray(json?.models)) return json.models;
+    return [];
   } catch (err) {
-    console.warn("Artificial Analysis fetch failed:", err.message);
+    console.warn("Public benchmark JSON fetch skipped:", err.message);
     return [];
   }
 }
 
-async function fetchHuggingFaceLeaderboard(datasetId) {
-  if (!datasetId) return [];
+async function fetchHuggingFaceModelPublic(query) {
   try {
-    const headers = HF_TOKEN ? { Authorization: `Bearer ${HF_TOKEN}` } : {};
-    const res = await fetch(
-      `https://huggingface.co/api/datasets/${encodeURIComponent(datasetId)}/leaderboard`,
-      { headers }
-    );
-    if (!res.ok) return [];
-    const json = await res.json();
-    return Array.isArray(json?.entries) ? json.entries : Array.isArray(json) ? json : [];
-  } catch {
-    return [];
-  }
-}
-
-async function fetchHuggingFaceModelSearch(query) {
-  try {
-    const headers = HF_TOKEN ? { Authorization: `Bearer ${HF_TOKEN}` } : {};
-    const res = await fetch(
-      `https://huggingface.co/api/models?search=${encodeURIComponent(query)}&limit=1`,
-      { headers }
-    );
+    const q = encodeURIComponent(query);
+    const res = await fetch(`https://huggingface.co/api/models?search=${q}&limit=1`);
     if (!res.ok) return null;
     const rows = await res.json();
     return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
@@ -104,8 +83,8 @@ async function main() {
   });
 
   const items = Array.isArray(pending.items) ? pending.items : [];
+  const externalBenchmarks = await fetchPublicBenchmarkJson();
 
-  // Prioritize models missing benchmarks or with official pricing entries first
   const prioritized = [...catalog].sort((a, b) => {
     const aSlug = norm(a.slug || a.id || "");
     const bSlug = norm(b.slug || b.id || "");
@@ -119,11 +98,6 @@ async function main() {
   });
 
   const slice = prioritized.slice(0, MAX_MODELS_PER_RUN);
-  const [aaModels, hfLeaderboard] = await Promise.all([
-    fetchArtificialAnalysisModels(),
-    fetchHuggingFaceLeaderboard(HF_LEADERBOARD_DATASET)
-  ]);
-
   const now = new Date().toISOString();
   let stagedCount = 0;
 
@@ -142,7 +116,7 @@ async function main() {
     const changes = [];
     let sourceUrl = model.sourceUrl || "https://huggingface.co/models";
 
-    // 1. Official provider pricing comparison
+    // 1. Official provider pricing from src/data/official-pricing.json
     const official = officialPricing[slug] || officialPricing[slugNorm];
     if (official) {
       if (
@@ -164,57 +138,48 @@ async function main() {
       if (official.sourceUrl) sourceUrl = official.sourceUrl;
     }
 
-    // 2. Artificial Analysis v2 benchmark & speed check
-    const aaMatch = aaModels.find((m) => {
-      const mSlug = norm(m?.slug || m?.id || "");
-      const mName = norm(m?.name || "");
-      return mSlug === slugNorm || mName === nameNorm;
+    // 2. Optional public JSON benchmark feed (no API key needed)
+    const extMatch = externalBenchmarks.find((entry) => {
+      const entrySlug = norm(entry?.slug || entry?.id || entry?.model_id || "");
+      const entryName = norm(entry?.name || "");
+      return entrySlug === slugNorm || (nameNorm.length > 2 && entryName === nameNorm);
     });
 
-    if (aaMatch) {
-      const aaScore =
-        aaMatch.evaluations?.artificial_analysis_intelligence_index ??
-        aaMatch.intelligence_index ??
+    if (extMatch) {
+      const score =
+        extMatch.benchmarkScore ??
+        extMatch.benchmark_score ??
+        extMatch.intelligence_index ??
+        extMatch.score ??
         null;
-      const aaSpeed =
-        aaMatch.performance?.median_output_tokens_per_second ??
-        aaMatch.median_output_tokens_per_second ??
+      const speed =
+        extMatch.speedTokPerSec ??
+        extMatch.speed_tokens_per_sec ??
+        extMatch.tokPerSec ??
         null;
 
-      if (typeof aaScore === "number" && aaScore !== model.benchmarkScore) {
+      if (typeof score === "number" && score !== model.benchmarkScore) {
         currentValues.benchmarkScore = model.benchmarkScore ?? null;
-        proposedValues.benchmarkScore = aaScore;
-        changes.push(`AA index ${aaScore}`);
+        proposedValues.benchmarkScore = score;
+        changes.push(`benchmark ${score}`);
       }
-      if (typeof aaSpeed === "number" && aaSpeed !== model.speedTokPerSec) {
+      if (typeof speed === "number" && speed !== model.speedTokPerSec) {
         currentValues.speedTokPerSec = model.speedTokPerSec ?? null;
-        proposedValues.speedTokPerSec = aaSpeed;
-        changes.push(`speed ${aaSpeed} tok/s`);
+        proposedValues.speedTokPerSec = speed;
+        changes.push(`speed ${speed} tok/s`);
       }
-      sourceUrl = "https://artificialanalysis.ai/";
+      if (extMatch.sourceUrl) sourceUrl = extMatch.sourceUrl;
     }
 
-    // 3. Hugging Face leaderboard & model fallback when benchmark is missing
+    // 3. Public Hugging Face search when benchmarkScore is still missing
     if (model.benchmarkScore == null && proposedValues.benchmarkScore == null) {
-      const lbMatch = hfLeaderboard.find((entry) => {
-        const entryId = norm(entry?.model_id || entry?.modelId || "");
-        return entryId.includes(slugNorm) || (nameNorm.length > 3 && entryId.includes(nameNorm));
-      });
-
-      if (lbMatch && typeof lbMatch.value === "number") {
-        currentValues.benchmarkScore = model.benchmarkScore ?? null;
-        proposedValues.benchmarkScore = lbMatch.value;
-        sourceUrl = `https://huggingface.co/datasets/${HF_LEADERBOARD_DATASET}`;
-        changes.push(`${HF_LEADERBOARD_DATASET}: ${lbMatch.value}`);
-      } else {
-        const hfModel = await fetchHuggingFaceModelSearch(modelName);
-        if (hfModel?.id && typeof hfModel.downloads === "number") {
-          proposedValues.hfModelId = hfModel.id;
-          proposedValues.hfDownloads = hfModel.downloads;
-          proposedValues.hfLikes = hfModel.likes ?? 0;
-          sourceUrl = `https://huggingface.co/${hfModel.id}`;
-          changes.push(`HF ${hfModel.id} (${hfModel.downloads.toLocaleString()} downloads)`);
-        }
+      const hfModel = await fetchHuggingFaceModelPublic(modelName);
+      if (hfModel?.id && typeof hfModel.downloads === "number") {
+        proposedValues.hfModelId = hfModel.id;
+        proposedValues.hfDownloads = hfModel.downloads;
+        proposedValues.hfLikes = hfModel.likes ?? 0;
+        sourceUrl = `https://huggingface.co/${hfModel.id}`;
+        changes.push(`HF ${hfModel.id} (${hfModel.downloads.toLocaleString()} downloads)`);
       }
     }
 
@@ -249,7 +214,7 @@ async function main() {
     "utf8"
   );
   console.log(
-    `Scanned ${catalog.length} catalog models; checked ${slice.length} via direct feeds; staged ${stagedCount} items.`
+    `Scanned ${catalog.length} models; checked ${slice.length} without API keys; staged ${stagedCount} items.`
   );
 }
 
