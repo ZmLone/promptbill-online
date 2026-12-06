@@ -22,6 +22,29 @@ const OFFICIAL_HF_ORGS = [
   "moonshotai",
 ];
 
+const WRAPPER_TOKENS = new Set([
+  "abliterated",
+  "uncensored",
+  "non",
+  "zdr",
+  "tee",
+  "free",
+  "stealth",
+  "preview",
+  "latest",
+  "instruct",
+  "chat",
+  "base",
+  "gguf",
+  "awq",
+  "gptq",
+  "fp8",
+  "fp16",
+  "bf16",
+  "int4",
+  "int8",
+]);
+
 const MAX_NEW_MODELS = Number(process.env.MAX_NEW_MODELS || 25);
 
 async function resolveModelsPath() {
@@ -58,16 +81,22 @@ function toSlug(value) {
     .replace(/^-|-$/g, "");
 }
 
-function normalizeModelKey(value) {
-  return String(value || "")
-    .toLowerCase()
+function toCanonicalKey(value) {
+  const withoutParens = String(value || "").toLowerCase().replace(/\([^)]*\)/g, " ");
+  const strippedPrefixes = withoutParens.replace(
+    /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode|huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|xai|cohere|coherelabs|zai-org|z-ai|moonshotai)[/:_-]+/g,
+    ""
+  );
+  const tokens = strippedPrefixes
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t && !WRAPPER_TOKENS.has(t));
+
+  return tokens
+    .join("-")
     .replace(
-      /^(huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|xai|cohere|coherelabs|zai-org|z-ai|moonshotai|alibaba)[/:_-]+/g,
+      /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode)-+/,
       ""
-    )
-    .replace(/-(gguf|awq|gptq|fp8|fp16|bf16|int4|int8|exl2|latest)$/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    );
 }
 
 function inferProvider(rawProvider) {
@@ -102,12 +131,12 @@ function formatName(rawId) {
   return base.replace(/[-_]+/g, " ").trim();
 }
 
-function isAlreadyKnown(candidateKeys, knownExact, knownNormalized) {
+function isAlreadyKnown(candidateKeys, knownExact, knownCanonical) {
   for (const rawKey of candidateKeys) {
     const exact = toSlug(rawKey);
-    const norm = normalizeModelKey(rawKey);
-    if (!exact && !norm) continue;
-    if (knownExact.has(exact) || (norm && knownNormalized.has(norm))) {
+    const canon = toCanonicalKey(rawKey);
+    if (!exact && !canon) continue;
+    if (knownExact.has(exact) || (canon && knownCanonical.has(canon))) {
       return true;
     }
   }
@@ -187,7 +216,9 @@ async function fetchLiteLLMCandidates() {
       candidates.push({
         rawId: `${providerPart}/${modelPart}`,
         name: formatName(modelPart),
-        provider: inferProvider(providerPart === "gemini" || providerPart === "vertex_ai" ? "google" : providerPart),
+        provider: inferProvider(
+          providerPart === "gemini" || providerPart === "vertex_ai" ? "google" : providerPart
+        ),
         inputPer1M: Number.isFinite(inPerToken) ? Number((inPerToken * 1_000_000).toFixed(4)) : null,
         outputPer1M: Number.isFinite(outPerToken) ? Number((outPerToken * 1_000_000).toFixed(4)) : null,
         contextWindow: Number.isFinite(maxTokens) ? maxTokens : null,
@@ -254,14 +285,14 @@ async function main() {
   });
 
   const knownExact = new Set();
-  const knownNormalized = new Set();
+  const knownCanonical = new Set();
 
   const registerKnown = (values) => {
     for (const v of values) {
       const exact = toSlug(v);
-      const norm = normalizeModelKey(v);
+      const canon = toCanonicalKey(v);
       if (exact) knownExact.add(exact);
-      if (norm) knownNormalized.add(norm);
+      if (canon) knownCanonical.add(canon);
     }
   };
 
@@ -297,7 +328,7 @@ async function main() {
     const slug = toSlug(cand.rawId);
     if (!slug) continue;
 
-    if (isAlreadyKnown([cand.rawId, slug, cand.name], knownExact, knownNormalized)) {
+    if (isAlreadyKnown([cand.rawId, slug, cand.name], knownExact, knownCanonical)) {
       continue;
     }
 
