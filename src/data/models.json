@@ -30407,7 +30407,7 @@
     "tokPerSec": null,
     "sourceUrl": "https://models.dev/",
     "rank": 1013,
-    "evidence": "Estimated",
+    "evidence": "Verified",
     "lifecycleStatus": "Active",
     "archived": false,
     "modality": "text",
@@ -30423,15 +30423,15 @@
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://models.dev/",
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": "2026-12-06T22:47:42.401Z",
       "currency": "USD",
       "pricingUnit": "per_1m_tokens",
       "notes": "Pricing imported via PromptBill Admin Bulk Importer"
     },
     "benchmarkProvenance": {
-      "status": "Verified",
+      "status": "Unavailable",
       "sourceUrl": null,
-      "lastVerified": "2026-12-06T21:28:02.303Z",
+      "lastVerified": null,
       "notes": "Capability scores imported via PromptBill Admin Bulk Importer"
     },
     "speedProvenance": {
@@ -30445,7 +30445,7 @@
     "priceHistory": [
       {
         "date": "2026-12-06",
-        "timestamp": "2026-12-06T21:28:02.303Z",
+        "timestamp": "2026-12-06T22:47:42.401Z",
         "inputPer1M": 1.5,
         "outputPer1M": 4.5,
         "source": "catalog",
@@ -30465,9 +30465,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:28:02.303Z",
+        "lastVerified": "2026-12-06T22:47:42.401Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -30482,9 +30482,9 @@
         "tokPerSec": null,
         "notes": "Staged from pending registry",
         "currency": "USD",
-        "pricingUnit": "per 1M tokens",
+        "pricingUnit": "per_1m_tokens",
         "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-06T21:27:51.145Z",
+        "lastVerified": "2026-12-06T22:47:42.401Z",
         "evidenceStatus": "Estimated"
       }
     ],
@@ -30511,12 +30511,13 @@
     "tier": null,
     "bestFor": null,
     "notes": "Early-bird release: OrcaCyber Ergo 1.0 (NanoGPT) ($1.5/$4.5 per 1M)",
-    "logoUrl": null,
+    "logoUrl": "https://www.orcarouter.ai/orca-logo-classic.png",
     "iconKey": null,
     "featured": false,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
-    "subBenchmarks": null
+    "subBenchmarks": null,
+    "successorSlug": null
   },
   {
     "id": "nano-gpt-inclusionai-ling-3-2-air",
