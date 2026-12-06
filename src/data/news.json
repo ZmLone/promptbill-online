@@ -1,5 +1,383 @@
 [
   {
+    "slug": "minimax-m3-1-flash-price-drop-2026-12-06",
+    "title": "MiniMax M3.1 Flash API Price Drop: New Rates at $0.075 In / $0.3 Out per 1M",
+    "summary": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.330Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "minimax-m3-1-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "minimax-m3-1-flash",
+        "modelName": "MiniMax M3.1 Flash",
+        "provider": "MiniMax",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.15,
+        "newInputPer1M": 0.075,
+        "oldOutputPer1M": 0.6,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/minimax-m3-1-flash."
+    ],
+    "sections": [
+      {
+        "heading": "MiniMax M3.1 Flash Pricing & Token Economics",
+        "body": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v3-2-price-drop-2026-12-06",
+    "title": "DeepSeek V3.2 API Price Drop: New Rates at $0.28 In / $0.42 Out per 1M",
+    "summary": "DeepSeek V3.2 (DeepSeek) update on PromptBill: input $0.259 → $0.28/1M, output $0.8 → $0.42/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v3-2"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v3-2",
+        "modelName": "DeepSeek V3.2",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.259,
+        "newInputPer1M": 0.28,
+        "oldOutputPer1M": 0.8,
+        "newOutputPer1M": 0.42
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3.2 (DeepSeek) update on PromptBill: input $0.259 → $0.28/1M, output $0.8 → $0.42/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v3-2."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3.2 Pricing & Token Economics",
+        "body": "DeepSeek V3.2 (DeepSeek) update on PromptBill: input $0.259 → $0.28/1M, output $0.8 → $0.42/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "glm-5-3-flash-endpoint-update-2026-12-06",
+    "title": "GLM 5.3 Flash (Z.ai) API Rate & Endpoint Update",
+    "summary": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.225/1M, output $0.5 → $0.75/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": false,
+    "relatedModelSlugs": [
+      "glm-5-3-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "glm-5-3-flash",
+        "modelName": "GLM 5.3 Flash",
+        "provider": "Z.ai",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.15,
+        "newInputPer1M": 0.225,
+        "oldOutputPer1M": 0.5,
+        "newOutputPer1M": 0.75
+      }
+    ],
+    "keyTakeaways": [
+      "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.225/1M, output $0.5 → $0.75/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/glm-5-3-flash."
+    ],
+    "sections": [
+      {
+        "heading": "GLM 5.3 Flash Pricing & Token Economics",
+        "body": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.225/1M, output $0.5 → $0.75/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-chat-price-drop-2026-12-06",
+    "title": "DeepSeek V3 API Price Drop: New Rates at $0.32 In / $0.89 Out per 1M",
+    "summary": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-chat"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-chat",
+        "modelName": "DeepSeek V3",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.2574,
+        "newInputPer1M": 0.32,
+        "oldOutputPer1M": 1.0287,
+        "newOutputPer1M": 0.89
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-chat."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3 Pricing & Token Economics",
+        "body": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-oss-20b-price-drop-2026-12-06",
+    "title": "gpt-oss-20b API Price Drop: New Rates at $0.03 In / $0.13 Out per 1M",
+    "summary": "gpt-oss-20b (OpenAI) update on PromptBill: input $0.17 → $0.03/1M, output $0.36 → $0.13/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gpt-oss-20b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-oss-20b",
+        "modelName": "gpt-oss-20b",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.17,
+        "newInputPer1M": 0.03,
+        "oldOutputPer1M": 0.36,
+        "newOutputPer1M": 0.13
+      }
+    ],
+    "keyTakeaways": [
+      "gpt-oss-20b (OpenAI) update on PromptBill: input $0.17 → $0.03/1M, output $0.36 → $0.13/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/gpt-oss-20b."
+    ],
+    "sections": [
+      {
+        "heading": "gpt-oss-20b Pricing & Token Economics",
+        "body": "gpt-oss-20b (OpenAI) update on PromptBill: input $0.17 → $0.03/1M, output $0.36 → $0.13/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-pro-price-drop-2026-12-06",
+    "title": "DeepSeek V4 Pro 0423 API Price Drop: New Rates at $0.89 In / $1.5069 Out per 1M",
+    "summary": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.2604 → $0.89/1M, output $1.5638 → $1.5069/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v4-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-pro",
+        "modelName": "DeepSeek V4 Pro 0423",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.2604,
+        "newInputPer1M": 0.89,
+        "oldOutputPer1M": 1.5638,
+        "newOutputPer1M": 1.5069
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.2604 → $0.89/1M, output $1.5638 → $1.5069/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v4-pro."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V4 Pro 0423 Pricing & Token Economics",
+        "body": "DeepSeek V4 Pro 0423 (DeepSeek) update on PromptBill: input $0.2604 → $0.89/1M, output $1.5638 → $1.5069/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-6-35b-a3b-endpoint-update-2026-12-06",
+    "title": "Qwen3.6 35B A3B (Qwen) API Rate & Endpoint Update",
+    "summary": "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.103 → $0.12/1M, output $0.775 → $0.9/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": false,
+    "relatedModelSlugs": [
+      "qwen3-6-35b-a3b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-6-35b-a3b",
+        "modelName": "Qwen3.6 35B A3B",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.103,
+        "newInputPer1M": 0.12,
+        "oldOutputPer1M": 0.775,
+        "newOutputPer1M": 0.9
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.103 → $0.12/1M, output $0.775 → $0.9/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-6-35b-a3b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3.6 35B A3B Pricing & Token Economics",
+        "body": "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.103 → $0.12/1M, output $0.775 → $0.9/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-flash-0731-price-drop-2026-12-06",
+    "title": "DeepSeek V4 Flash 0731 API Price Drop: New Rates at $0.06 In / $0.18 Out per 1M",
+    "summary": "DeepSeek V4 Flash 0731 (DeepSeek) update on PromptBill: input $0.0458 → $0.06/1M, output $0.27 → $0.18/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v4-flash-0731"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-flash-0731",
+        "modelName": "DeepSeek V4 Flash 0731",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.0458,
+        "newInputPer1M": 0.06,
+        "oldOutputPer1M": 0.27,
+        "newOutputPer1M": 0.18
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Flash 0731 (DeepSeek) update on PromptBill: input $0.0458 → $0.06/1M, output $0.27 → $0.18/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-v4-flash-0731."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V4 Flash 0731 Pricing & Token Economics",
+        "body": "DeepSeek V4 Flash 0731 (DeepSeek) update on PromptBill: input $0.0458 → $0.06/1M, output $0.27 → $0.18/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kimi-k3-1-pro-price-drop-2026-12-06",
+    "title": "Kimi K3.1 Pro API Price Drop: New Rates at $0.253 In / $8.1 Out per 1M",
+    "summary": "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.253 → $0.253/1M, output $8.8 → $8.1/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T05:46:09.331Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kimi-k3-1-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kimi-k3-1-pro",
+        "modelName": "Kimi K3.1 Pro",
+        "provider": "Moonshot AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.253,
+        "newInputPer1M": 0.253,
+        "oldOutputPer1M": 8.8,
+        "newOutputPer1M": 8.1
+      }
+    ],
+    "keyTakeaways": [
+      "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.253 → $0.253/1M, output $8.8 → $8.1/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/kimi-k3-1-pro."
+    ],
+    "sections": [
+      {
+        "heading": "Kimi K3.1 Pro Pricing & Token Economics",
+        "body": "Kimi K3.1 Pro (Moonshot AI) update on PromptBill: input $0.253 → $0.253/1M, output $8.8 → $8.1/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
     "slug": "glm-4-5-air-endpoint-update-2026-12-05",
     "title": "GLM 4.5 Air (Z.ai) API Rate & Endpoint Update",
     "summary": "GLM 4.5 Air (Z.ai) update on PromptBill: input $0.14 → $0.2/1M, output $0.86 → $1.1/1M.",
