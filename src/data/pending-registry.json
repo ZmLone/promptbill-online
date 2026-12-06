@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-06T19:01:55.200Z",
+  "updatedAt": "2026-12-06T19:07:22.751Z",
   "items": [
     {
       "queueId": "price:qwen3-6-35b-a3b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T19:01:54.883Z",
+      "detectedAt": "2026-12-06T19:07:22.664Z",
       "modelId": "qwen3-6-35b-a3b",
       "modelSlug": "qwen3-6-35b-a3b",
       "modelName": "Qwen3.6 35B A3B",
@@ -21,13 +21,13 @@
         "routerInputPer1M": 0.117,
         "routerOutputPer1M": 0.875,
         "remoteModelId": "qwen/qwen3.6-35b-a3b",
-        "lastVerified": "2026-12-06T19:01:54.883Z"
+        "lastVerified": "2026-12-06T19:07:22.664Z"
       }
     },
     {
       "queueId": "price:qwen3-5-9b",
       "type": "price_update",
-      "detectedAt": "2026-12-06T19:01:54.883Z",
+      "detectedAt": "2026-12-06T19:07:22.664Z",
       "modelId": "qwen3-5-9b",
       "modelSlug": "qwen3-5-9b",
       "modelName": "Qwen3.5-9B",
@@ -44,13 +44,13 @@
         "routerInputPer1M": 0.085,
         "routerOutputPer1M": 0.125,
         "remoteModelId": "qwen/qwen3.5-9b",
-        "lastVerified": "2026-12-06T19:01:54.883Z"
+        "lastVerified": "2026-12-06T19:07:22.664Z"
       }
     },
     {
       "queueId": "price:deepseek-chat",
       "type": "price_update",
-      "detectedAt": "2026-12-06T19:01:54.883Z",
+      "detectedAt": "2026-12-06T19:07:22.664Z",
       "modelId": "deepseek-chat",
       "modelSlug": "deepseek-chat",
       "modelName": "DeepSeek V3",
@@ -67,13 +67,13 @@
         "routerInputPer1M": 0.2574,
         "routerOutputPer1M": 1.0287,
         "remoteModelId": "deepseek/deepseek-chat",
-        "lastVerified": "2026-12-06T19:01:54.883Z"
+        "lastVerified": "2026-12-06T19:07:22.664Z"
       }
     },
     {
       "queueId": "price:minimax-m3-1-flash",
       "type": "price_update",
-      "detectedAt": "2026-12-06T19:01:54.883Z",
+      "detectedAt": "2026-12-06T19:07:22.664Z",
       "modelId": "minimax-m3-1-flash",
       "modelSlug": "minimax-m3-1-flash",
       "modelName": "MiniMax M3.1 Flash",
@@ -90,13 +90,36 @@
         "routerInputPer1M": 0.075,
         "routerOutputPer1M": 0.3,
         "remoteModelId": "minimax/minimax-m3.1-flash",
-        "lastVerified": "2026-12-06T19:01:54.883Z"
+        "lastVerified": "2026-12-06T19:07:22.664Z"
+      }
+    },
+    {
+      "queueId": "price:glm-5-3-flash",
+      "type": "price_update",
+      "detectedAt": "2026-12-06T19:07:22.664Z",
+      "modelId": "glm-5-3-flash",
+      "modelSlug": "glm-5-3-flash",
+      "modelName": "GLM 5.3 Flash",
+      "provider": "Z.ai",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.15/$0.5 -> $0.0356/$0.0815 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.5,
+        "officialInputPer1M": 0.15,
+        "officialOutputPer1M": 0.5
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.0356,
+        "routerOutputPer1M": 0.0815,
+        "remoteModelId": "z-ai/glm-5.3-flash",
+        "lastVerified": "2026-12-06T19:07:22.664Z"
       }
     },
     {
       "queueId": "direct-feed:deepseek-chat",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "deepseek-chat",
       "modelSlug": "deepseek-chat",
       "modelName": "DeepSeek V3",
@@ -113,13 +136,13 @@
         "hfModelId": "deepseek-ai/DeepSeek-V3.2",
         "hfDownloads": 14104684,
         "hfLikes": 1523,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-4o",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-4o",
       "modelSlug": "gpt-4o",
       "modelName": "GPT-4o",
@@ -136,13 +159,13 @@
         "hfModelId": "nnethercott/llava-v1.5-7b-gpt4OCR",
         "hfDownloads": 9,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-2-astra",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-2-astra",
       "modelSlug": "gpt-6-2-astra",
       "modelName": "GPT-6.2 Astra",
@@ -154,13 +177,13 @@
         "hfModelId": "oroboros-labs/gpt-astra-6.2",
         "hfDownloads": 1988,
         "hfLikes": 1,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-2-sol",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-2-sol",
       "modelSlug": "gpt-6-2-sol",
       "modelName": "GPT-6.2 Sol",
@@ -172,13 +195,13 @@
         "hfModelId": "crosbylegal/gpt-6.2-sol",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-1-terra",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-1-terra",
       "modelSlug": "gpt-6-1-terra",
       "modelName": "GPT-6.1 Terra",
@@ -190,13 +213,13 @@
         "hfModelId": "Evaluated-by-X-LANCE/gpt-6.1-terra",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-5-4-nano",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-5-4-nano",
       "modelSlug": "gpt-5-4-nano",
       "modelName": "GPT-5.4 Nano",
@@ -208,13 +231,13 @@
         "hfModelId": "SecondLookResearch/Qwen2.5-32B-stories-gpt-5.4-nano",
         "hfDownloads": 30,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:claude-fable-5-2",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "claude-fable-5-2",
       "modelSlug": "claude-fable-5-2",
       "modelName": "Claude Fable 5.2",
@@ -226,13 +249,13 @@
         "hfModelId": "SentieAI/Sentie1.0-3B-Claude-Fable-5-GPT5.2-Sol-Kimi-K3-GLM-5.2-GGUF",
         "hfDownloads": 5826,
         "hfLikes": 15,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:claude-opus-5-5",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "claude-opus-5-5",
       "modelSlug": "claude-opus-5-5",
       "modelName": "Claude Opus 5.5",
@@ -244,13 +267,13 @@
         "hfModelId": "diablomike20/Claude-Opus-5.5",
         "hfDownloads": 5161,
         "hfLikes": 9,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:claude-sonnet-5-5",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "claude-sonnet-5-5",
       "modelSlug": "claude-sonnet-5-5",
       "modelName": "Claude Sonnet 5.5",
@@ -262,13 +285,13 @@
         "hfModelId": "diablomike20/Claude-Sonnet-5.5",
         "hfDownloads": 2538,
         "hfLikes": 2,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:claude-haiku-5-5",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "claude-haiku-5-5",
       "modelSlug": "claude-haiku-5-5",
       "modelName": "Claude Haiku 5.5",
@@ -280,13 +303,13 @@
         "hfModelId": "mradermacher/Claude-Haiku-5.5-Qwen-5B-Thinking-Safetensors-GGUF",
         "hfDownloads": 1307,
         "hfLikes": 1,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-4-neon",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-4-neon",
       "modelSlug": "gemini-4-neon",
       "modelName": "Gemini 4 Neon",
@@ -298,13 +321,13 @@
         "hfModelId": "PreTrainBench/gemini-4-neon-seed2-1123-192759-70e0",
         "hfDownloads": 1004,
         "hfLikes": 21,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-4-carbon",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-4-carbon",
       "modelSlug": "gemini-4-carbon",
       "modelName": "Gemini 4 Carbon",
@@ -316,13 +339,13 @@
         "hfModelId": "crosbylegal/gemini-4-carbon",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-4-hydrogen",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-4-hydrogen",
       "modelSlug": "gemini-4-hydrogen",
       "modelName": "Gemini 4 Hydrogen",
@@ -334,13 +357,13 @@
         "hfModelId": "crosbylegal/gemini-4-hydrogen",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:grok-4-6",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "grok-4-6",
       "modelSlug": "grok-4-6",
       "modelName": "Grok 4.6",
@@ -352,13 +375,13 @@
         "hfModelId": "mradermacher/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled-GGUF",
         "hfDownloads": 767,
         "hfLikes": 1,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:grok-4-3",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "grok-4-3",
       "modelSlug": "grok-4-3",
       "modelName": "Grok 4.3",
@@ -370,13 +393,13 @@
         "hfModelId": "incoggamer/grok-4.3",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:kimi-k3",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "kimi-k3",
       "modelSlug": "kimi-k3",
       "modelName": "Kimi K3",
@@ -388,13 +411,13 @@
         "hfModelId": "moonshotai/Kimi-K3.1-Pro",
         "hfDownloads": 137820,
         "hfLikes": 1910,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:kimi-k2-7-code",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "kimi-k2-7-code",
       "modelSlug": "kimi-k2-7-code",
       "modelName": "Kimi K2.7 Code",
@@ -406,13 +429,13 @@
         "hfModelId": "moonshotai/Kimi-K2.7-Code",
         "hfDownloads": 318980,
         "hfLikes": 1417,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:deepseek-v4-1-flash",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "deepseek-v4-1-flash",
       "modelSlug": "deepseek-v4-1-flash",
       "modelName": "DeepSeek V4.1 Flash",
@@ -424,13 +447,13 @@
         "hfModelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "hfDownloads": 534811,
         "hfLikes": 5426,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:qwen-3-7-flash",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "qwen-3-7-flash",
       "modelSlug": "qwen-3-7-flash",
       "modelName": "Qwen 3.7 Flash",
@@ -442,13 +465,13 @@
         "hfModelId": "soyaakinohara/Qwen-3.8-flash-next-heretic-3.78bpw-gguf",
         "hfDownloads": 4010,
         "hfLikes": 9,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:cohere-command-r7b",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "cohere-command-r7b",
       "modelSlug": "cohere-command-r7b",
       "modelName": "Command R7B",
@@ -460,13 +483,13 @@
         "hfModelId": "CohereLabs/c4ai-command-r7b-12-2024",
         "hfDownloads": 1015,
         "hfLikes": 438,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:qwen4-max",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "qwen4-max",
       "modelSlug": "qwen4-max",
       "modelName": "Qwen4 Max",
@@ -478,13 +501,13 @@
         "hfModelId": "Synchopate/Qwen4-35B-A3B-MaxQ-GGUF",
         "hfDownloads": 9773,
         "hfLikes": 1,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:kimi-k3-1-pro",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "kimi-k3-1-pro",
       "modelSlug": "kimi-k3-1-pro",
       "modelName": "Kimi K3.1 Pro",
@@ -496,13 +519,13 @@
         "hfModelId": "moonshotai/Kimi-K3.1-Pro",
         "hfDownloads": 137820,
         "hfLikes": 1910,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:deepseek-v4-1-flash-1017",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "deepseek-v4-1-flash-1017",
       "modelSlug": "deepseek-v4-1-flash-1017",
       "modelName": "DeepSeek V4.1 Flash 1017",
@@ -514,13 +537,13 @@
         "hfModelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "hfDownloads": 534811,
         "hfLikes": 5426,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-4-argon",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-4-argon",
       "modelSlug": "gemini-4-argon",
       "modelName": "Gemini 4 Argon",
@@ -532,13 +555,13 @@
         "hfModelId": "crosbylegal/gemini-4-argon",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-nano-banana-2-1",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-nano-banana-2-1",
       "modelSlug": "gemini-nano-banana-2-1",
       "modelName": "Nano Banana 2.1",
@@ -550,13 +573,13 @@
         "hfModelId": "Banaxi-Tech/BananaMind-2.1-NanoCoder",
         "hfDownloads": 127,
         "hfLikes": 2,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:mistral-large-4-0",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "mistral-large-4-0",
       "modelSlug": "mistral-large-4-0",
       "modelName": "Mistral Large 4",
@@ -568,13 +591,13 @@
         "hfModelId": "mistralai/Mistral-Large-4-1T-A52B",
         "hfDownloads": 20973,
         "hfLikes": 1677,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-1-sol",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-1-sol",
       "modelSlug": "gpt-6-1-sol",
       "modelName": "GPT-6.1 Sol",
@@ -586,13 +609,13 @@
         "hfModelId": "Evaluated-by-X-LANCE/gpt-6.1-sol",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-luna",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-luna",
       "modelSlug": "gpt-6-luna",
       "modelName": "GPT-6 Luna",
@@ -604,13 +627,13 @@
         "hfModelId": "imperial-cpg/rl_hammer_openai_gpt-5_6-luna_vs_v2base_low_lora",
         "hfDownloads": 148,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-sol",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-sol",
       "modelSlug": "gpt-6-sol",
       "modelName": "GPT-6 Sol",
@@ -622,13 +645,13 @@
         "hfModelId": "We-Want-GPU/SOLAR-10.7B-orca-alpaca-gpt4-lora-653",
         "hfDownloads": 14,
         "hfLikes": 1,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:grok-4-7",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "grok-4-7",
       "modelSlug": "grok-4-7",
       "modelName": "Grok 4.7",
@@ -640,13 +663,13 @@
         "hfModelId": "nerkyor/Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2",
         "hfDownloads": 977814,
         "hfLikes": 579,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-astra",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-astra",
       "modelSlug": "gpt-6-astra",
       "modelName": "GPT-6 Astra",
@@ -658,13 +681,13 @@
         "hfModelId": "nerkyor/Qwen3.8-27B-Coder390-EfficientThink-Opus5.5-GPT6Astra-Grok4.7-DSV4Pro-K3-SFT-RLOO-MTP-DFlash2",
         "hfDownloads": 977814,
         "hfLikes": 579,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gpt-6-astra-pro",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gpt-6-astra-pro",
       "modelSlug": "gpt-6-astra-pro",
       "modelName": "GPT-6 Astra Pro",
@@ -676,13 +699,13 @@
         "hfModelId": "RootML/TinyStories-33M-WSP-arithmetic-gpt-6-astra-pro",
         "hfDownloads": 256,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:gemini-3-8-flash",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "gemini-3-8-flash",
       "modelSlug": "gemini-3-8-flash",
       "modelName": "Gemini 3.8 Flash",
@@ -694,13 +717,13 @@
         "hfModelId": "Null-Guard/LFM2.5-230M-distilled-Gemini-3.8-Flash",
         "hfDownloads": 597,
         "hfLikes": 2,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:claude-fable-5-1",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "claude-fable-5-1",
       "modelSlug": "claude-fable-5-1",
       "modelName": "Claude Fable 5.1",
@@ -712,13 +735,13 @@
         "hfModelId": "vxu/Claude-Fable-5.1-4T-A190B",
         "hfDownloads": 0,
         "hfLikes": 0,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:qwen3-8-flash",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "qwen3-8-flash",
       "modelSlug": "qwen3-8-flash",
       "modelName": "Qwen3.8 Flash",
@@ -730,13 +753,13 @@
         "hfModelId": "alesha-pro/Looped-Qwen3.8-Flash-Next",
         "hfDownloads": 0,
         "hfLikes": 358,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:deepseek-v4-flash-vision-exp",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "deepseek-v4-flash-vision-exp",
       "modelSlug": "deepseek-v4-flash-vision-exp",
       "modelName": "DeepSeek V4 Flash Vision Exp",
@@ -748,13 +771,13 @@
         "hfModelId": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
         "hfDownloads": 20676,
         "hfLikes": 903,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     },
     {
       "queueId": "direct-feed:qwen3-8-27b",
       "type": "benchmark_and_official_price_update",
-      "detectedAt": "2026-12-06T19:01:55.200Z",
+      "detectedAt": "2026-12-06T19:07:22.751Z",
       "modelId": "qwen3-8-27b",
       "modelSlug": "qwen3-8-27b",
       "modelName": "Qwen3.8 27B",
@@ -766,7 +789,7 @@
         "hfModelId": "Qwen/Qwen3.8-27B",
         "hfDownloads": 4305162,
         "hfLikes": 21067,
-        "lastVerified": "2026-12-06T19:01:55.200Z"
+        "lastVerified": "2026-12-06T19:07:22.751Z"
       }
     }
   ]
