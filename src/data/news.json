@@ -1,11 +1,630 @@
 [
   {
+    "slug": "llmgateway-providers-reka-ai-ergo-1-0-new-model-2026-12-06",
+    "title": "Ergo 1.0 (reka-ai) API Pricing ($1 In / $3 Out per 1M) & Launch Guide",
+    "summary": "Ergo 1.0 (reka-ai) (LLM Gateway) update on PromptBill: input $1/1M, output $3/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-providers-reka-ai-ergo-1-0"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-providers-reka-ai-ergo-1-0",
+        "modelName": "Ergo 1.0 (reka-ai)",
+        "provider": "LLM Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 3
+      }
+    ],
+    "keyTakeaways": [
+      "Ergo 1.0 (reka-ai) (LLM Gateway) update on PromptBill: input $1/1M, output $3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/llmgateway-providers-reka-ai-ergo-1-0."
+    ],
+    "sections": [
+      {
+        "heading": "Ergo 1.0 (reka-ai) Pricing & Token Economics",
+        "body": "Ergo 1.0 (reka-ai) (LLM Gateway) update on PromptBill: input $1/1M, output $3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "stepfun-step-plan-step-5-new-model-2026-12-06",
+    "title": "Step 5 API Pricing (N/A In / N/A Out per 1M) & Launch Guide",
+    "summary": "Step 5 (StepFun Step Plan (China)) update on PromptBill: input N/A/1M, output N/A/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "stepfun-step-plan-step-5"
+    ],
+    "priceDeltas": [],
+    "keyTakeaways": [
+      "Step 5 (StepFun Step Plan (China)) update on PromptBill: input N/A/1M, output N/A/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/stepfun-step-plan-step-5."
+    ],
+    "sections": [
+      {
+        "heading": "Step 5 Pricing & Token Economics",
+        "body": "Step 5 (StepFun Step Plan (China)) update on PromptBill: input N/A/1M, output N/A/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-recursive-flint-v1-1-free-new-model-2026-12-06",
+    "title": "Recursive: Flint 1.1 (free) API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "Recursive: Flint 1.1 (free) (Kilo Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kilo-recursive-flint-v1-1-free"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-recursive-flint-v1-1-free",
+        "modelName": "Recursive: Flint 1.1 (free)",
+        "provider": "Kilo Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "Recursive: Flint 1.1 (free) (Kilo Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/kilo-recursive-flint-v1-1-free."
+    ],
+    "sections": [
+      {
+        "heading": "Recursive: Flint 1.1 (free) Pricing & Token Economics",
+        "body": "Recursive: Flint 1.1 (free) (Kilo Gateway) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-lyber-ling-3-1-flash-abliterated-new-model-2026-12-06",
+    "title": "Ling 3.1 Flash Uncensored (Lyber) API Pricing ($0.29 In / $0.99 Out per 1M) & Launch Guide",
+    "summary": "Ling 3.1 Flash Uncensored (Lyber) (NanoGPT) update on PromptBill: input $0.29/1M, output $0.99/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-lyber-ling-3-1-flash-abliterated"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-lyber-ling-3-1-flash-abliterated",
+        "modelName": "Ling 3.1 Flash Uncensored (Lyber)",
+        "provider": "NanoGPT",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.29,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.99
+      }
+    ],
+    "keyTakeaways": [
+      "Ling 3.1 Flash Uncensored (Lyber) (NanoGPT) update on PromptBill: input $0.29/1M, output $0.99/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/nano-gpt-lyber-ling-3-1-flash-abliterated."
+    ],
+    "sections": [
+      {
+        "heading": "Ling 3.1 Flash Uncensored (Lyber) Pricing & Token Economics",
+        "body": "Ling 3.1 Flash Uncensored (Lyber) (NanoGPT) update on PromptBill: input $0.29/1M, output $0.99/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "vercel-recursive-flint-v1-1-new-model-2026-12-06",
+    "title": "Flint v1.1 API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "Flint v1.1 (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "vercel-recursive-flint-v1-1"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "vercel-recursive-flint-v1-1",
+        "modelName": "Flint v1.1",
+        "provider": "Vercel AI Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "Flint v1.1 (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/vercel-recursive-flint-v1-1."
+    ],
+    "sections": [
+      {
+        "heading": "Flint v1.1 Pricing & Token Economics",
+        "body": "Flint v1.1 (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-minimax-minimax-m4-new-model-2026-12-06",
+    "title": "MiniMax: MiniMax M4 API Pricing ($0.8 In / $3.1 Out per 1M) & Launch Guide",
+    "summary": "MiniMax: MiniMax M4 (Kilo Gateway) update on PromptBill: input $0.8/1M, output $3.1/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kilo-minimax-minimax-m4"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-minimax-minimax-m4",
+        "modelName": "MiniMax: MiniMax M4",
+        "provider": "Kilo Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.8,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 3.1
+      }
+    ],
+    "keyTakeaways": [
+      "MiniMax: MiniMax M4 (Kilo Gateway) update on PromptBill: input $0.8/1M, output $3.1/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/kilo-minimax-minimax-m4."
+    ],
+    "sections": [
+      {
+        "heading": "MiniMax: MiniMax M4 Pricing & Token Economics",
+        "body": "MiniMax: MiniMax M4 (Kilo Gateway) update on PromptBill: input $0.8/1M, output $3.1/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-inclusionai-ling-3-2-air-new-model-2026-12-06",
+    "title": "Ling 3.2 Air API Pricing ($0.5275 In / $1.055 Out per 1M) & Launch Guide",
+    "summary": "Ling 3.2 Air (NanoGPT) update on PromptBill: input $0.5275/1M, output $1.055/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-inclusionai-ling-3-2-air"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-inclusionai-ling-3-2-air",
+        "modelName": "Ling 3.2 Air",
+        "provider": "NanoGPT",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.5275,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 1.055
+      }
+    ],
+    "keyTakeaways": [
+      "Ling 3.2 Air (NanoGPT) update on PromptBill: input $0.5275/1M, output $1.055/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/nano-gpt-inclusionai-ling-3-2-air."
+    ],
+    "sections": [
+      {
+        "heading": "Ling 3.2 Air Pricing & Token Economics",
+        "body": "Ling 3.2 Air (NanoGPT) update on PromptBill: input $0.5275/1M, output $1.055/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-orca-orcacyber-ergo-1-0-new-model-2026-12-06",
+    "title": "OrcaCyber Ergo 1.0 API Pricing ($1.5 In / $4.5 Out per 1M) & Launch Guide",
+    "summary": "OrcaCyber Ergo 1.0 (NanoGPT) update on PromptBill: input $1.5/1M, output $4.5/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-orca-orcacyber-ergo-1-0"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-orca-orcacyber-ergo-1-0",
+        "modelName": "OrcaCyber Ergo 1.0",
+        "provider": "NanoGPT",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1.5,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 4.5
+      }
+    ],
+    "keyTakeaways": [
+      "OrcaCyber Ergo 1.0 (NanoGPT) update on PromptBill: input $1.5/1M, output $4.5/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/nano-gpt-orca-orcacyber-ergo-1-0."
+    ],
+    "sections": [
+      {
+        "heading": "OrcaCyber Ergo 1.0 Pricing & Token Economics",
+        "body": "OrcaCyber Ergo 1.0 (NanoGPT) update on PromptBill: input $1.5/1M, output $4.5/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "llmgateway-providers-fireworks-deepseek-v4-1-flash-1017-ultrafast-new-model-2026-12-06",
+    "title": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI) API Pricing ($1.2 In / $4.8 Out per 1M) & Launch Guide",
+    "summary": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI) (LLM Gateway) update on PromptBill: input $1.2/1M, output $4.8/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-providers-fireworks-deepseek-v4-1-flash-1017-ultrafast"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-providers-fireworks-deepseek-v4-1-flash-1017-ultrafast",
+        "modelName": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI)",
+        "provider": "LLM Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1.2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 4.8
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI) (LLM Gateway) update on PromptBill: input $1.2/1M, output $4.8/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/llmgateway-providers-fireworks-deepseek-v4-1-flash-1017-ultrafast."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI) Pricing & Token Economics",
+        "body": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI) (LLM Gateway) update on PromptBill: input $1.2/1M, output $4.8/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-arnict-sillying-beta-new-model-2026-12-06",
+    "title": "Sillying Beta API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "Sillying Beta (NanoGPT) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-arnict-sillying-beta"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-arnict-sillying-beta",
+        "modelName": "Sillying Beta",
+        "provider": "NanoGPT",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "Sillying Beta (NanoGPT) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/nano-gpt-arnict-sillying-beta."
+    ],
+    "sections": [
+      {
+        "heading": "Sillying Beta Pricing & Token Economics",
+        "body": "Sillying Beta (NanoGPT) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-arnict-sillying-beta-thinking-new-model-2026-12-06",
+    "title": "Sillying Beta Thinking API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "Sillying Beta Thinking (NanoGPT) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.781Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-arnict-sillying-beta-thinking"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-arnict-sillying-beta-thinking",
+        "modelName": "Sillying Beta Thinking",
+        "provider": "NanoGPT",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "Sillying Beta Thinking (NanoGPT) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/nano-gpt-arnict-sillying-beta-thinking."
+    ],
+    "sections": [
+      {
+        "heading": "Sillying Beta Thinking Pricing & Token Economics",
+        "body": "Sillying Beta Thinking (NanoGPT) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "venice-qwen-4-35b-a3b-new-model-2026-12-06",
+    "title": "Qwen 4 35B A3B API Pricing ($0.04 In / $0.3 Out per 1M) & Launch Guide",
+    "summary": "Qwen 4 35B A3B (Venice AI) update on PromptBill: input $0.04/1M, output $0.3/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "venice-qwen-4-35b-a3b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "venice-qwen-4-35b-a3b",
+        "modelName": "Qwen 4 35B A3B",
+        "provider": "Venice AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.04,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen 4 35B A3B (Venice AI) update on PromptBill: input $0.04/1M, output $0.3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/venice-qwen-4-35b-a3b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen 4 35B A3B Pricing & Token Economics",
+        "body": "Qwen 4 35B A3B (Venice AI) update on PromptBill: input $0.04/1M, output $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "vercel-stealth-tinsel-alpha-new-model-2026-12-06",
+    "title": "Tinsel Alpha API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "Tinsel Alpha (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "vercel-stealth-tinsel-alpha"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "vercel-stealth-tinsel-alpha",
+        "modelName": "Tinsel Alpha",
+        "provider": "Vercel AI Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "Tinsel Alpha (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/vercel-stealth-tinsel-alpha."
+    ],
+    "sections": [
+      {
+        "heading": "Tinsel Alpha Pricing & Token Economics",
+        "body": "Tinsel Alpha (Vercel AI Gateway) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "llmgateway-providers-morph-ergo-1-0-abliterated-new-model-2026-12-06",
+    "title": "Amazon Ergo Abliterated (morph) API Pricing ($2 In / $6 Out per 1M) & Launch Guide",
+    "summary": "Amazon Ergo Abliterated (morph) (LLM Gateway) update on PromptBill: input $2/1M, output $6/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-providers-morph-ergo-1-0-abliterated"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-providers-morph-ergo-1-0-abliterated",
+        "modelName": "Amazon Ergo Abliterated (morph)",
+        "provider": "LLM Gateway",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 6
+      }
+    ],
+    "keyTakeaways": [
+      "Amazon Ergo Abliterated (morph) (LLM Gateway) update on PromptBill: input $2/1M, output $6/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/llmgateway-providers-morph-ergo-1-0-abliterated."
+    ],
+    "sections": [
+      {
+        "heading": "Amazon Ergo Abliterated (morph) Pricing & Token Economics",
+        "body": "Amazon Ergo Abliterated (morph) (LLM Gateway) update on PromptBill: input $2/1M, output $6/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "opencode-go-subq-savant-1-4-free-new-model-2026-12-06",
+    "title": "SubQ Savant 1.4 Free API Pricing ($0 In / $0 Out per 1M) & Launch Guide",
+    "summary": "SubQ Savant 1.4 Free (OpenCode Go) update on PromptBill: input $0/1M, output $0/1M.",
+    "category": "New Model",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "opencode-go-subq-savant-1-4-free"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "opencode-go-subq-savant-1-4-free",
+        "modelName": "SubQ Savant 1.4 Free",
+        "provider": "OpenCode Go",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "SubQ Savant 1.4 Free (OpenCode Go) update on PromptBill: input $0/1M, output $0/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/opencode-go-subq-savant-1-4-free."
+    ],
+    "sections": [
+      {
+        "heading": "SubQ Savant 1.4 Free Pricing & Token Economics",
+        "body": "SubQ Savant 1.4 Free (OpenCode Go) update on PromptBill: input $0/1M, output $0/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
     "slug": "glm-5-3-flash-price-drop-2026-12-06",
-    "title": "GLM 5.3 Flash API Price Drop: New Rates at $0.15 In / $0.5 Out per 1M",
-    "summary": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M.",
+    "title": "GLM 5.3 Flash API Price Drop: New Rates at $0.0356 In / $0.0815 Out per 1M",
+    "summary": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.0356/1M, output $0.5 → $0.0815/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-06T15:16:44.254Z",
-    "updatedAt": "2026-12-06T15:16:58.793Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
     "authorName": "PromptBill Research",
     "authorUrl": "https://promptbill.online/methodology",
     "featured": true,
@@ -18,20 +637,188 @@
         "modelName": "GLM 5.3 Flash",
         "provider": "Z.ai",
         "endpointHost": "OpenRouter",
-        "oldInputPer1M": 0.225,
-        "newInputPer1M": 0.15,
-        "oldOutputPer1M": 0.75,
-        "newOutputPer1M": 0.5
+        "oldInputPer1M": 0.15,
+        "newInputPer1M": 0.0356,
+        "oldOutputPer1M": 0.5,
+        "newOutputPer1M": 0.0815
       }
     ],
     "keyTakeaways": [
-      "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M.",
+      "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.0356/1M, output $0.5 → $0.0815/1M.",
       "Compare live endpoints and estimate monthly token spend on /models/glm-5-3-flash."
     ],
     "sections": [
       {
         "heading": "GLM 5.3 Flash Pricing & Token Economics",
-        "body": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.225 → $0.15/1M, output $0.75 → $0.5/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+        "body": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.0356/1M, output $0.5 → $0.0815/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "minimax-m3-1-flash-price-drop-2026-12-06",
+    "title": "MiniMax M3.1 Flash API Price Drop: New Rates at $0.075 In / $0.3 Out per 1M",
+    "summary": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "minimax-m3-1-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "minimax-m3-1-flash",
+        "modelName": "MiniMax M3.1 Flash",
+        "provider": "MiniMax",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.15,
+        "newInputPer1M": 0.075,
+        "oldOutputPer1M": 0.6,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/minimax-m3-1-flash."
+    ],
+    "sections": [
+      {
+        "heading": "MiniMax M3.1 Flash Pricing & Token Economics",
+        "body": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-chat-price-drop-2026-12-06",
+    "title": "DeepSeek V3 API Price Drop: New Rates at $0.2574 In / $1.0287 Out per 1M",
+    "summary": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.32 → $0.2574/1M, output $0.89 → $1.0287/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T05:45:54.787Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-chat"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-chat",
+        "modelName": "DeepSeek V3",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.32,
+        "newInputPer1M": 0.2574,
+        "oldOutputPer1M": 0.89,
+        "newOutputPer1M": 1.0287
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.32 → $0.2574/1M, output $0.89 → $1.0287/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/deepseek-chat."
+    ],
+    "sections": [
+      {
+        "heading": "DeepSeek V3 Pricing & Token Economics",
+        "body": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.32 → $0.2574/1M, output $0.89 → $1.0287/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-5-9b-endpoint-update-2026-12-06",
+    "title": "Qwen3.5-9B (Alibaba / Qwen) API Rate & Endpoint Update",
+    "summary": "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.083 → $0.085/1M, output $0.122 → $0.124/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": false,
+    "relatedModelSlugs": [
+      "qwen3-5-9b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-5-9b",
+        "modelName": "Qwen3.5-9B",
+        "provider": "Alibaba / Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.083,
+        "newInputPer1M": 0.085,
+        "oldOutputPer1M": 0.122,
+        "newOutputPer1M": 0.124
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.083 → $0.085/1M, output $0.122 → $0.124/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-5-9b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3.5-9B Pricing & Token Economics",
+        "body": "Qwen3.5-9B (Alibaba / Qwen) update on PromptBill: input $0.083 → $0.085/1M, output $0.122 → $0.124/1M. Compare token costs, caching discounts, and throughput on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-6-35b-a3b-price-drop-2026-12-06",
+    "title": "Qwen3.6 35B A3B API Price Drop: New Rates at $0.113 In / $0.845 Out per 1M",
+    "summary": "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.12 → $0.113/1M, output $0.9 → $0.845/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-06T20:54:54.780Z",
+    "updatedAt": "2026-12-06T21:33:54.554Z",
+    "authorName": "PromptBill Research",
+    "authorUrl": "https://promptbill.online/methodology",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-6-35b-a3b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-6-35b-a3b",
+        "modelName": "Qwen3.6 35B A3B",
+        "provider": "Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.12,
+        "newInputPer1M": 0.113,
+        "oldOutputPer1M": 0.9,
+        "newOutputPer1M": 0.845
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.12 → $0.113/1M, output $0.9 → $0.845/1M.",
+      "Compare live endpoints and estimate monthly token spend on /models/qwen3-6-35b-a3b."
+    ],
+    "sections": [
+      {
+        "heading": "Qwen3.6 35B A3B Pricing & Token Economics",
+        "body": "Qwen3.6 35B A3B (Qwen) update on PromptBill: input $0.12 → $0.113/1M, output $0.9 → $0.845/1M. Compare token costs, caching discounts, and throughput on PromptBill."
       }
     ],
     "sourceUrls": [
@@ -126,48 +913,6 @@
     ]
   },
   {
-    "slug": "minimax-m3-1-flash-price-drop-2026-12-06",
-    "title": "MiniMax M3.1 Flash API Price Drop: New Rates at $0.075 In / $0.3 Out per 1M",
-    "summary": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
-    "category": "Price Drop",
-    "publishedAt": "2026-12-06T05:45:54.787Z",
-    "updatedAt": "2026-12-06T05:47:28.526Z",
-    "authorName": "PromptBill Research",
-    "authorUrl": "https://promptbill.online/methodology",
-    "featured": true,
-    "relatedModelSlugs": [
-      "minimax-m3-1-flash"
-    ],
-    "priceDeltas": [
-      {
-        "modelSlug": "minimax-m3-1-flash",
-        "modelName": "MiniMax M3.1 Flash",
-        "provider": "MiniMax",
-        "endpointHost": "OpenRouter",
-        "oldInputPer1M": 0.15,
-        "newInputPer1M": 0.075,
-        "oldOutputPer1M": 0.6,
-        "newOutputPer1M": 0.3
-      }
-    ],
-    "keyTakeaways": [
-      "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M.",
-      "Compare live endpoints and estimate monthly token spend on /models/minimax-m3-1-flash."
-    ],
-    "sections": [
-      {
-        "heading": "MiniMax M3.1 Flash Pricing & Token Economics",
-        "body": "MiniMax M3.1 Flash (MiniMax) update on PromptBill: input $0.15 → $0.075/1M, output $0.6 → $0.3/1M. Compare token costs, caching discounts, and throughput on PromptBill."
-      }
-    ],
-    "sourceUrls": [
-      {
-        "label": "Source Reference",
-        "url": "https://openrouter.ai/api/v1/models"
-      }
-    ]
-  },
-  {
     "slug": "deepseek-v3-2-price-drop-2026-12-06",
     "title": "DeepSeek V3.2 API Price Drop: New Rates at $0.28 In / $0.42 Out per 1M",
     "summary": "DeepSeek V3.2 (DeepSeek) update on PromptBill: input $0.259 → $0.28/1M, output $0.8 → $0.42/1M.",
@@ -242,48 +987,6 @@
       {
         "heading": "GLM 5.3 Flash Pricing & Token Economics",
         "body": "GLM 5.3 Flash (Z.ai) update on PromptBill: input $0.15 → $0.225/1M, output $0.5 → $0.75/1M. Compare token costs, caching discounts, and throughput on PromptBill."
-      }
-    ],
-    "sourceUrls": [
-      {
-        "label": "Source Reference",
-        "url": "https://openrouter.ai/api/v1/models"
-      }
-    ]
-  },
-  {
-    "slug": "deepseek-chat-price-drop-2026-12-06",
-    "title": "DeepSeek V3 API Price Drop: New Rates at $0.32 In / $0.89 Out per 1M",
-    "summary": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M.",
-    "category": "Price Drop",
-    "publishedAt": "2026-12-06T05:45:54.787Z",
-    "updatedAt": "2026-12-06T05:47:28.526Z",
-    "authorName": "PromptBill Research",
-    "authorUrl": "https://promptbill.online/methodology",
-    "featured": true,
-    "relatedModelSlugs": [
-      "deepseek-chat"
-    ],
-    "priceDeltas": [
-      {
-        "modelSlug": "deepseek-chat",
-        "modelName": "DeepSeek V3",
-        "provider": "DeepSeek",
-        "endpointHost": "OpenRouter",
-        "oldInputPer1M": 0.2574,
-        "newInputPer1M": 0.32,
-        "oldOutputPer1M": 1.0287,
-        "newOutputPer1M": 0.89
-      }
-    ],
-    "keyTakeaways": [
-      "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M.",
-      "Compare live endpoints and estimate monthly token spend on /models/deepseek-chat."
-    ],
-    "sections": [
-      {
-        "heading": "DeepSeek V3 Pricing & Token Economics",
-        "body": "DeepSeek V3 (DeepSeek) update on PromptBill: input $0.2574 → $0.32/1M, output $1.0287 → $0.89/1M. Compare token costs, caching discounts, and throughput on PromptBill."
       }
     ],
     "sourceUrls": [
