@@ -1,13 +1,13 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
 import { clampMetaDescription } from '../lib/seo';
 import { SiteShell } from '../components/SiteShell';
-import { HomeInteractiveHub } from '../components/HomeInteractiveHub';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
 import {
@@ -29,6 +29,17 @@ import {
   Layers,
   CheckCircle2,
 } from 'lucide-react';
+
+const HomeInteractiveHub = dynamic(
+  () => import('../components/HomeInteractiveHub').then((mod) => mod.HomeInteractiveHub),
+  {
+    loading: () => (
+      <div className="border-y border-slate-200 bg-white/70 px-4 py-8 text-xs sm:text-sm text-slate-600">
+        Loading interactive cost simulator…
+      </div>
+    ),
+  }
+);
 
 const HOME_URL = 'https://promptbill.online';
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
