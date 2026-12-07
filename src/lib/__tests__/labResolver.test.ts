@@ -3,7 +3,7 @@ import {
   extractGatewayEndpoint,
   normalizeModelIdentity,
   resolveCreatorLab,
-} from '../labResolver';
+} from '../labResolver.ts';
 
 assert.deepEqual(resolveCreatorLab({ id: 'openrouter/alibaba/qwen4-35b-a3b' }), {
   provider: 'Alibaba',
