@@ -119,8 +119,53 @@ function normalizePublishedModel(value: unknown): Record<string, unknown> {
 }
 
 function normalizePendingRegistry(value: unknown): PendingRegistryPayload {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('Pending registry must be an object with an items array.');
+  // Support both unified top-level model arrays [...] and { updatedAt, items: [...] }
+  if (Array.isArray(value)) {
+    const nowIso = new Date().toISOString();
+    return {
+      updatedAt: nowIso,
+      items: value.map((raw) => {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('Pending registry array items must be objects.');
+        }
+        const record = raw as Record<string, unknown>;
+        if ('queueId' in record && 'type' in record) {
+          return {
+            ...record,
+            ...(record.draftModel ? { draftModel: normalizePublishedModel(record.draftModel) } : {}),
+          };
+        }
+        const normalizedModel = normalizePublishedModel(record);
+        const slug = String(normalizedModel.slug || normalizedModel.id || 'unknown-model');
+        const name = String(normalizedModel.name || slug);
+        const provider = String(normalizedModel.provider || 'Unknown');
+        return {
+          queueId: `new:${slug}`,
+          type: 'new_model',
+          detectedAt: nowIso,
+          modelId: String(normalizedModel.id || slug),
+          modelSlug: slug,
+          modelName: name,
+          provider,
+          sourceUrl: null,
+          summary: String(normalizedModel.notes || `Staged model: ${name} (${provider})`),
+          currentValues: {},
+          proposedValues: {
+            inputPer1M: normalizedModel.inputPer1M ?? null,
+            outputPer1M: normalizedModel.outputPer1M ?? null,
+            contextWindow: normalizedModel.contextWindow ?? null,
+            score: normalizedModel.score ?? null,
+            tokPerSec: normalizedModel.tokPerSec ?? null,
+            lastVerified: nowIso,
+          },
+          draftModel: normalizedModel,
+        };
+      }),
+    };
+  }
+
+  if (!value || typeof value !== 'object') {
+    throw new Error('Pending registry must be an array of models or an object with an items array.');
   }
   const pending = value as Record<string, unknown>;
   if (!Array.isArray(pending.items)) {
@@ -393,7 +438,7 @@ export async function POST(req: NextRequest) {
         ok: false,
         needsSetup: true,
         error:
-          'Server missing ADMIN_PASSWORD or GITHUB_TOKEN environment variables in Vercel project settings.',
+          'Server missing ADMIN_PASSWORD or GITHUB_TOKEN environment variables in project settings.',
       },
       { status: 500 }
     );
@@ -490,7 +535,7 @@ export async function POST(req: NextRequest) {
         githubToken,
         'src/data/pending-registry.json',
         JSON.stringify(publishedPending, null, 2) + '\n',
-        'chore(admin): sync pending queue pending.json'
+        'chore(admin): sync pending queue pending-registry.json'
       );
       updatedFiles.push('src/data/pending-registry.json');
     }
@@ -564,7 +609,7 @@ export async function POST(req: NextRequest) {
       redisHistorySynced,
       message: `Committed ${updatedFiles.join(', ')} to ZmLone/promptbill-online (main)${
         redisHistorySynced ? ' and synced Redis price history' : ''
-      }. Vercel will rebuild automatically.`,
+      }. Render/Vercel will rebuild automatically.`,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'GitHub publish error';
