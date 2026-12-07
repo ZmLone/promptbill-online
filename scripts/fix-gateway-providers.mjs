@@ -1,4 +1,9 @@
 import fs from 'node:fs';
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from '../src/lib/labResolver.ts';
 
 const MODELS_PATH = 'src/data/models.json';
 const PENDING_PATH = 'src/data/pending-registry.json';
@@ -17,9 +22,11 @@ const GATEWAY_PROVIDERS = new Map([
   ['groq', 'Groq'],
   ['chutes', 'Chutes'],
   ['morph', 'Morph'],
-  ['llmgateway', 'LLMGateway'],
   ['astorias', 'Astorias'],
   ['opencode', 'OpenCode'],
+  ['opencode-go', 'OpenCode Go'],
+  ['llm-gateway', 'LLM Gateway'],
+  ['llmgateway', 'LLM Gateway'],
 ]);
 
 function slugify(raw) {
@@ -55,35 +62,50 @@ function fixRecord(record) {
   if (!record || typeof record !== 'object') return false;
   const provSlug = slugify(record.provider);
   const gatewayHost = GATEWAY_PROVIDERS.get(provSlug);
-  if (!gatewayHost) return false;
+  const gatewayEndpoint = extractGatewayEndpoint(record);
+  const resolvedGatewayHost = gatewayHost || gatewayEndpoint?.host;
+  if (!resolvedGatewayHost) return false;
 
+  const creatorLab = resolveCreatorLab(record);
   const realCreator =
-    inferRealCreatorFromName(`${record.slug || ''} ${record.name || ''}`) || 'Independent / Stealth';
+    creatorLab?.provider ||
+    inferRealCreatorFromName(`${record.id || ''} ${record.slug || ''} ${record.name || ''}`) ||
+    'Independent / Stealth';
   record.provider = realCreator;
-  record.providerSlug = slugify(realCreator);
+  record.providerSlug = creatorLab?.providersSlug || slugify(realCreator);
 
-  if (Array.isArray(record.hostingEndpoints)) {
-    const hasGatewayEp = record.hostingEndpoints.some(
-      (ep) => ep && slugify(ep.host) === slugify(gatewayHost)
-    );
-    if (!hasGatewayEp && record.inputPer1M != null && record.outputPer1M != null) {
-      record.hostingEndpoints.push({
-        host: gatewayHost,
-        providerType: 'Router',
-        inputPer1M: record.inputPer1M,
-        cachedInputPer1M: record.cachedInputPer1M ?? null,
-        cacheWritePer1M: record.cacheWritePer1M ?? null,
-        outputPer1M: record.outputPer1M,
-        batchDiscount: record.batchDiscount ?? null,
-        latencyMs: null,
-        notes: `Routed via ${gatewayHost}`,
-        currency: 'USD',
-        pricingUnit: 'per 1M tokens',
-        sourceUrl: null,
-        lastVerified: new Date().toISOString(),
-        evidenceStatus: 'Estimated',
-      });
-    }
+  record.hostingEndpoints = Array.isArray(record.hostingEndpoints) ? record.hostingEndpoints : [];
+  const hostKey = resolvedGatewayHost.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const existingIndex = record.hostingEndpoints.findIndex(
+    (ep) => ep && String(ep.host || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') === hostKey
+  );
+  if (existingIndex >= 0) {
+    const endpoint = record.hostingEndpoints[existingIndex];
+    record.hostingEndpoints[existingIndex] = {
+      ...endpoint,
+      providerType: 'Router',
+      modelId: endpoint.modelId || gatewayEndpoint?.modelId || normalizeModelIdentity(record),
+    };
+  } else {
+    record.hostingEndpoints.push({
+      ...(gatewayEndpoint || {}),
+      host: resolvedGatewayHost,
+      providerType: 'Router',
+      modelId: gatewayEndpoint?.modelId || normalizeModelIdentity(record),
+      inputPer1M: gatewayEndpoint?.inputPer1M ?? record.inputPer1M ?? null,
+      cachedInputPer1M: gatewayEndpoint?.cachedInputPer1M ?? record.cachedInputPer1M ?? null,
+      cacheWritePer1M: gatewayEndpoint?.cacheWritePer1M ?? record.cacheWritePer1M ?? null,
+      outputPer1M: gatewayEndpoint?.outputPer1M ?? record.outputPer1M ?? null,
+      batchDiscount: gatewayEndpoint?.batchDiscount ?? record.batchDiscount ?? null,
+      tokPerSec: gatewayEndpoint?.tokPerSec ?? record.tokPerSec ?? null,
+      latencyMs: null,
+      notes: `Routed via ${resolvedGatewayHost}`,
+      currency: 'USD',
+      pricingUnit: 'per 1M tokens',
+      sourceUrl: null,
+      lastVerified: new Date().toISOString(),
+      evidenceStatus: 'Estimated',
+    });
   }
   return true;
 }
@@ -102,15 +124,28 @@ if (fs.existsSync(PENDING_PATH)) {
   const pending = JSON.parse(fs.readFileSync(PENDING_PATH, 'utf8'));
   const items = Array.isArray(pending) ? pending : Array.isArray(pending?.items) ? pending.items : [];
   for (const item of items) {
-    const provSlug = slugify(item.provider);
-    const gatewayHost = GATEWAY_PROVIDERS.get(provSlug);
-    if (gatewayHost) {
-      item.provider =
+    const gatewayEndpoint = extractGatewayEndpoint(item);
+    if (gatewayEndpoint) {
+      const creatorLab = resolveCreatorLab(item.draftModel || item);
+      const inferred =
+        creatorLab?.provider ||
         inferRealCreatorFromName(`${item.modelSlug || ''} ${item.modelName || ''}`) ||
         'Independent / Stealth';
+      item.provider =
+        inferred;
       fixedPending++;
     }
     if (item.draftModel && fixRecord(item.draftModel)) {
+      fixedPending++;
+    } else if (gatewayEndpoint && item.type === 'new_model') {
+      item.draftModel = {
+        id: item.modelId || item.modelSlug,
+        slug: item.modelSlug || normalizeModelIdentity(item),
+        name: item.modelName || item.modelSlug,
+        provider: item.provider,
+        hostingEndpoints: [gatewayEndpoint],
+      };
+      fixRecord(item.draftModel);
       fixedPending++;
     }
   }

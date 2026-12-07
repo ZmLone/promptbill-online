@@ -29,6 +29,7 @@ export interface LivePriceHistoryEntry {
 
 export interface LiveHostingEndpoint {
   host: string;
+  modelId?: string | null;
   providerType?: 'Official API' | 'Router' | 'Inference Cloud' | string;
   inputPer1M: number;
   cachedInputPer1M?: number | null;
@@ -44,10 +45,21 @@ export interface LiveHostingEndpoint {
   sourceUrl?: string | null;
   lastVerified?: string | null;
   evidenceStatus?: ProvenanceStatus | string;
+  contextWindow?: string | null;
+  maxOutputTokens?: string | number | null;
+  reasoning?: boolean | null;
+  toolCall?: boolean | null;
+  tool_call?: boolean | null;
+  structuredOutput?: boolean | null;
+  structured_output?: boolean | null;
+  temperature?: boolean | null;
 }
 
 export interface LiveModelRecord {
   id: string;
+  modelId?: string | null;
+  canonicalModelId?: string | null;
+  canonical_model_id?: string | null;
   slug?: string;
   rank?: number | null;
   name: string;
@@ -60,6 +72,8 @@ export interface LiveModelRecord {
   provider?: string;
   providerSlug?: string;
   family?: string | null;
+  releaseDate?: string | null;
+  updatedAt?: string | null;
   license?: 'Open' | 'Closed' | string | null;
   evidence?: ProvenanceStatus | string | null;
   score?: number | null;
@@ -100,6 +114,17 @@ export interface LiveModelRecord {
   speedProvenance?: FieldProvenance;
   priceHistory?: LivePriceHistoryEntry[];
   hostingEndpoints?: LiveHostingEndpoint[];
+  endpoints?: LiveHostingEndpoint[];
+  reasoning?: boolean | null;
+  supportsReasoning?: boolean | null;
+  toolCall?: boolean | null;
+  supportsTools?: boolean | null;
+  tool_call?: boolean | null;
+  structuredOutput?: boolean | null;
+  structured_output?: boolean | null;
+  supportsStructuredOutput?: boolean | null;
+  temperature?: boolean | null;
+  supportsTemperature?: boolean | null;
 }
 
 export interface PriceableModelShape {

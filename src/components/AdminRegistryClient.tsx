@@ -7,6 +7,11 @@ import type {
   HostingEndpoint,
 } from '@/lib/catalogEndpoints';
 import { normalizeEndpointForSave } from '@/lib/catalogEndpoints';
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from '@/lib/labResolver';
 
 export interface PendingQueueItem {
   queueId: string;
@@ -160,9 +165,17 @@ function toCanonicalModelKey(raw: string): string {
 function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): Record<string, any> {
   const nowIso = new Date().toISOString();
   const cleanName = String(raw.name || raw.modelName || raw.slug || raw.id || 'Unnamed Model').trim();
-  const resolvedSlug = slugify(String(raw.slug || raw.id || cleanName));
+  const normalizedIdentity = normalizeModelIdentity({ ...raw, name: cleanName });
+  const resolvedSlug = slugify(String(raw.slug || raw.id || cleanName)) || normalizedIdentity;
   const resolvedId = String(raw.id || resolvedSlug || cleanName);
-  const providerClean = String(raw.provider || 'Unknown').trim() || 'Unknown';
+  const creatorLab = resolveCreatorLab({ ...raw, name: cleanName });
+  const gatewayEndpoint = extractGatewayEndpoint({ ...raw, name: cleanName });
+  const rawProvider = String(raw.provider || 'Unknown').trim() || 'Unknown';
+  const providerClean =
+    creatorLab?.provider || (gatewayEndpoint ? 'Independent / Stealth' : rawProvider);
+  const providerSlug =
+    creatorLab?.providersSlug ||
+    (gatewayEndpoint ? slugify(providerClean) : String(raw.providerSlug || slugify(providerClean)));
   const evidenceStatus =
     raw.evidence === 'Verified' || raw.evidence === 'Estimated' || raw.evidence === 'Unavailable'
       ? raw.evidence
@@ -190,10 +203,36 @@ function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): R
       : ['text'];
 
   const endpoints = Array.isArray(raw.hostingEndpoints)
-    ? raw.hostingEndpoints
+    ? [...raw.hostingEndpoints]
     : Array.isArray(raw.endpoints)
-    ? raw.endpoints
+    ? [...raw.endpoints]
     : [];
+  if (gatewayEndpoint) {
+    const gatewayHostKey = gatewayEndpoint.host.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const existingGatewayIndex = endpoints.findIndex(
+      (endpoint: Record<string, unknown>) =>
+        String(endpoint?.host || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '') ===
+        gatewayHostKey
+    );
+    if (existingGatewayIndex >= 0) {
+      endpoints[existingGatewayIndex] = {
+        ...endpoints[existingGatewayIndex],
+        providerType: 'Router',
+        modelId: endpoints[existingGatewayIndex].modelId || gatewayEndpoint.modelId,
+      };
+    } else {
+      endpoints.push({
+        ...gatewayEndpoint,
+        latencyMs: null,
+        notes: `Gateway listing for ${gatewayEndpoint.modelId || resolvedId}`,
+        currency: 'USD',
+        pricingUnit: 'per 1M tokens',
+        sourceUrl: raw.sourceUrl ?? null,
+        lastVerified: nowIso,
+        evidenceStatus: evidenceStatus === 'Unavailable' ? 'Estimated' : evidenceStatus,
+      });
+    }
+  }
 
   return {
     id: resolvedId,
@@ -201,7 +240,7 @@ function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): R
     rank: typeof raw.rank === 'number' && Number.isFinite(raw.rank) ? raw.rank : fallbackRank,
     name: cleanName,
     provider: providerClean,
-    providerSlug: String(raw.providerSlug || slugify(providerClean)),
+    providerSlug,
     family: raw.family ?? null,
     license: raw.license ?? null,
     evidence: evidenceStatus,
@@ -348,12 +387,21 @@ function detectDuplicateReason(
   const itemCanon = toCanonicalModelKey(
     String(item.modelName || item.modelSlug || item.draftModel?.name || '')
   );
+  const itemIdentity = normalizeModelIdentity({
+    ...item.draftModel,
+    id: item.modelId,
+    slug: item.modelSlug,
+    name: item.modelName,
+    provider: item.provider,
+  });
 
   for (const live of liveModels || []) {
     const liveSlug = slugify(String(live?.slug || live?.id || ''));
     const liveCanon = toCanonicalModelKey(String(live?.name || live?.slug || live?.id || ''));
+    const liveIdentity = normalizeModelIdentity(live);
     if (
       (itemSlug && liveSlug && itemSlug === liveSlug) ||
+      (itemIdentity && liveIdentity && itemIdentity === liveIdentity) ||
       (itemCanon && liveCanon && itemCanon === liveCanon)
     ) {
       return `Already in catalog (${String(live?.name || live?.slug)})`;
@@ -365,7 +413,17 @@ function detectDuplicateReason(
     const otherCanon = toCanonicalModelKey(
       String(other.modelName || other.modelSlug || other.draftModel?.name || '')
     );
-    if (itemCanon && otherCanon && itemCanon === otherCanon) {
+    const otherIdentity = normalizeModelIdentity({
+      ...other.draftModel,
+      id: other.modelId,
+      slug: other.modelSlug,
+      name: other.modelName,
+      provider: other.provider,
+    });
+    if (
+      (itemIdentity && otherIdentity && itemIdentity === otherIdentity) ||
+      (itemCanon && otherCanon && itemCanon === otherCanon)
+    ) {
       const myIdx = allPending.findIndex((p) => p.queueId === item.queueId);
       const otherIdx = allPending.findIndex((p) => p.queueId === other.queueId);
       if (otherIdx < myIdx) {
@@ -403,6 +461,7 @@ function mapRecordEndpointsToRows(endpoints: any[], defaultVerified = true): Edi
   if (!Array.isArray(endpoints) || endpoints.length === 0) return [];
   return endpoints.map((ep) => ({
     host: String(ep?.host ?? ''),
+    modelId: ep?.modelId ? String(ep.modelId) : '',
     providerType:
       ep?.providerType === 'Official API' ||
       ep?.providerType === 'Router' ||
@@ -1079,11 +1138,17 @@ export function AdminRegistryClient({
   function findModelMatch(keyRaw: string, slugGuess: string) {
     const normName = slugify(keyRaw);
     const normCanon = toCanonicalModelKey(keyRaw);
+    const normIdentity = normalizeModelIdentity({
+      id: slugGuess,
+      slug: slugGuess,
+      name: keyRaw,
+    });
     return (
       models.find(
         (m) =>
           m.slug === slugGuess ||
           m.id === slugGuess ||
+          (normIdentity && normalizeModelIdentity(m) === normIdentity) ||
           slugify(m.slug) === slugGuess ||
           slugify(m.name) === normName ||
           slugify(m.name) === slugGuess ||
@@ -1125,11 +1190,28 @@ export function AdminRegistryClient({
           // Case A: Already a PendingQueueItem object ({ queueId, type, modelSlug, ... })
           if ('queueId' in entry && 'type' in entry && ('modelSlug' in entry || 'modelName' in entry)) {
             const qItem = entry as PendingQueueItem;
+            const draftSource = {
+              ...(qItem.draftModel || {}),
+              id: qItem.draftModel?.id || qItem.modelId,
+              slug: qItem.draftModel?.slug || qItem.modelSlug,
+              name: qItem.draftModel?.name || qItem.modelName,
+              provider: qItem.provider || qItem.draftModel?.provider,
+            };
+            const creatorLab = resolveCreatorLab(draftSource);
+            const gatewayEndpoint = extractGatewayEndpoint(draftSource);
+            const normalizedDraft =
+              qItem.draftModel || (gatewayEndpoint && qItem.type === 'new_model')
+                ? normalizeFullModelSchema(
+                    draftSource,
+                    models.length + convertedItems.length + 1
+                  )
+                : undefined;
             convertedItems.push({
               ...qItem,
-              draftModel: qItem.draftModel
-                ? normalizeFullModelSchema(qItem.draftModel, models.length + convertedItems.length + 1)
-                : undefined,
+              provider:
+                creatorLab?.provider ||
+                (gatewayEndpoint ? 'Independent / Stealth' : qItem.provider),
+              draftModel: normalizedDraft,
             });
             continue;
           }
@@ -1260,6 +1342,7 @@ export function AdminRegistryClient({
             const normalized = normalizeEndpointForSave(
               {
                 host: String(ep.host || ''),
+                modelId: ep.modelId ? String(ep.modelId) : '',
                 providerType:
                   ep.providerType === 'Official API' ||
                   ep.providerType === 'Router' ||
@@ -1448,10 +1531,10 @@ export function AdminRegistryClient({
         if (!entry) return m;
         const { fields: patch, endpoints: incomingEndpoints, rawModelObj } = entry;
 
-        const next = {
-          ...(rawModelObj ? normalizeFullModelSchema({ ...m, ...rawModelObj }, m.rank) : m),
-          ...patch,
-        };
+        const next = normalizeFullModelSchema(
+          { ...m, ...(rawModelObj || {}), ...patch },
+          m.rank
+        );
         if (patch.score !== undefined) {
           next.score = Number(patch.score);
           next.qualityScore = Number(patch.score);
@@ -1885,11 +1968,12 @@ export function AdminRegistryClient({
           },
           next.length + 1
         );
-
+        const newIdentity = normalizeModelIdentity(newRecord);
         const existingIdx = next.findIndex(
           (m) =>
             m.slug === resolvedSlug ||
             m.id === resolvedId ||
+            (newIdentity && normalizeModelIdentity(m) === newIdentity) ||
             (resolvedCanon && toCanonicalModelKey(String(m.name || m.slug || '')) === resolvedCanon)
         );
         if (existingIdx >= 0) {
@@ -2221,7 +2305,23 @@ export function AdminRegistryClient({
     const scoreVal = parseOptionalNum(manualForm.score);
     const speedVal = parseOptionalNum(manualForm.tokPerSec);
     const maxOutVal = parseOptionalNum(manualForm.maxOutputTokens);
-    const providerClean = manualForm.provider.trim() || 'Unknown';
+    const manualIdentity = {
+      id: resolvedSlug,
+      slug: resolvedSlug,
+      name: cleanName,
+      provider: manualForm.provider.trim() || 'Unknown',
+      inputPer1M: inVal,
+      cachedInputPer1M: cachedInVal,
+      cacheWritePer1M: cacheWrVal,
+      outputPer1M: outVal,
+      batchDiscount: batchVal,
+      tokPerSec: speedVal,
+    };
+    const creatorLab = resolveCreatorLab(manualIdentity);
+    const gatewayEndpoint = extractGatewayEndpoint(manualIdentity);
+    const providerClean =
+      creatorLab?.provider ||
+      (gatewayEndpoint ? 'Independent / Stealth' : manualIdentity.provider);
 
     const customEndpoints: HostingEndpoint[] = [];
     for (const row of manualForm.hostingEndpoints) {
@@ -2230,29 +2330,52 @@ export function AdminRegistryClient({
     }
 
     const hasOfficialEp = customEndpoints.some((ep) => ep.providerType === 'Official API');
-    const finalEndpoints: HostingEndpoint[] = hasOfficialEp
-      ? customEndpoints
-      : inVal !== null && outVal !== null
-      ? [
-          {
-            host: `${providerClean} Official API`,
-            providerType: 'Official API',
-            inputPer1M: inVal,
-            cachedInputPer1M: cachedInVal,
-            cacheWritePer1M: cacheWrVal,
-            outputPer1M: outVal,
-            batchDiscount: batchVal,
-            latencyMs: null,
-            notes: 'Added via PromptBill Admin',
-            currency: 'USD',
-            pricingUnit: 'per 1M tokens',
-            sourceUrl: null,
-            lastVerified: nowIso,
-            evidenceStatus: status,
-          },
-          ...customEndpoints,
-        ]
-      : customEndpoints;
+    const finalEndpoints: HostingEndpoint[] = [...customEndpoints];
+    if (gatewayEndpoint) {
+      const gatewayHostKey = gatewayEndpoint.host.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const existingGatewayIndex = finalEndpoints.findIndex(
+        (endpoint) =>
+          endpoint.host.trim().toLowerCase().replace(/[^a-z0-9]/g, '') === gatewayHostKey
+      );
+      if (existingGatewayIndex >= 0) {
+        finalEndpoints[existingGatewayIndex] = {
+          ...finalEndpoints[existingGatewayIndex],
+          providerType: 'Router',
+          modelId: gatewayEndpoint.modelId,
+        };
+      } else {
+        finalEndpoints.push({
+          ...gatewayEndpoint,
+          latencyMs: null,
+          notes: `Gateway listing for ${gatewayEndpoint.modelId || resolvedSlug}`,
+          currency: 'USD',
+          pricingUnit: 'per 1M tokens',
+          sourceUrl: null,
+          lastVerified: nowIso,
+          evidenceStatus: status,
+        });
+      }
+    }
+    if (!hasOfficialEp && !gatewayEndpoint && inVal !== null && outVal !== null) {
+      finalEndpoints.unshift(
+        {
+          host: `${providerClean} Official API`,
+          providerType: 'Official API',
+          inputPer1M: inVal,
+          cachedInputPer1M: cachedInVal,
+          cacheWritePer1M: cacheWrVal,
+          outputPer1M: outVal,
+          batchDiscount: batchVal,
+          latencyMs: null,
+          notes: 'Added via PromptBill Admin',
+          currency: 'USD',
+          pricingUnit: 'per 1M tokens',
+          sourceUrl: null,
+          lastVerified: nowIso,
+          evidenceStatus: status,
+        }
+      );
+    }
 
     const newRecord = normalizeFullModelSchema(
       {
@@ -2261,7 +2384,7 @@ export function AdminRegistryClient({
         rank: models.length + 1,
         name: cleanName,
         provider: providerClean,
-        providerSlug: slugify(providerClean),
+        providerSlug: creatorLab?.providersSlug || slugify(providerClean),
         license: manualForm.license.trim() || null,
         evidence: status,
         lifecycleStatus: 'Active',
@@ -2287,7 +2410,13 @@ export function AdminRegistryClient({
     );
 
     setModels((prev) => {
-      const idx = prev.findIndex((m) => m.slug === resolvedSlug || m.id === resolvedSlug);
+      const newIdentity = normalizeModelIdentity(newRecord);
+      const idx = prev.findIndex(
+        (m) =>
+          m.slug === resolvedSlug ||
+          m.id === resolvedSlug ||
+          (newIdentity && normalizeModelIdentity(m) === newIdentity)
+      );
       if (idx >= 0) {
         const copy = [...prev];
         copy[idx] = newRecord;

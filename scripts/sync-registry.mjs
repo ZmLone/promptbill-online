@@ -1,4 +1,9 @@
 import fs from 'node:fs';
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from '../src/lib/labResolver.ts';
 
 const LOCAL_MODELS_PATH = 'src/data/models.json';
 const PENDING_QUEUE_PATH = 'src/data/pending-registry.json';
@@ -20,6 +25,14 @@ const MAJOR_PREFIXES = [
   'moonshotai/',
   'minimax/',
   'z-ai/',
+  'alibaba/',
+  'amazon/',
+  'stepfun/',
+  'recursive/',
+  'inclusionai/',
+  'subquadratic/',
+  'tencent/',
+  'reflection/',
 ];
 
 const GATEWAY_PROVIDERS = new Map([
@@ -37,9 +50,11 @@ const GATEWAY_PROVIDERS = new Map([
   ['groq', 'Groq'],
   ['chutes', 'Chutes'],
   ['morph', 'Morph'],
-  ['llmgateway', 'LLMGateway'],
+  ['llmgateway', 'LLM Gateway'],
+  ['llm-gateway', 'LLM Gateway'],
   ['astorias', 'Astorias'],
   ['opencode', 'OpenCode'],
+  ['opencode-go', 'OpenCode Go'],
   ['providers', 'Router'],
   ['huggingface', 'Hugging Face'],
   ['hf', 'Hugging Face'],
@@ -110,6 +125,9 @@ function slugify(raw) {
 }
 
 function normalizeKey(raw) {
+  const identity = normalizeModelIdentity(raw);
+  if (identity) return identity;
+
   return String(raw || '')
     .toLowerCase()
     .replace(/^[^/]+\//, '')
@@ -173,6 +191,17 @@ function inferRealCreatorFromName(text) {
 function resolveProviderAndGateway(remoteId, rawName = '') {
   const parts = String(remoteId || '').split('/');
   const prefix = (parts[0] || '').toLowerCase().trim();
+  const identity = {
+    id: remoteId,
+    slug: slugify(remoteId),
+    modelId: remoteId,
+    name: rawName,
+    provider: prefix,
+    providerSlug: prefix,
+  };
+  const creatorLab = resolveCreatorLab(identity);
+  const gatewayEndpoint = extractGatewayEndpoint(identity);
+  const gatewayName = GATEWAY_PROVIDERS.get(prefix) || gatewayEndpoint?.host || null;
   const map = {
     anthropic: 'Anthropic',
     openai: 'OpenAI',
@@ -197,14 +226,16 @@ function resolveProviderAndGateway(remoteId, rawName = '') {
     amazon: 'Amazon',
   };
 
-  const gatewayName = GATEWAY_PROVIDERS.get(prefix) || null;
   if (gatewayName) {
     const inferred =
-      inferRealCreatorFromName(`${parts.slice(1).join('/')} ${rawName}`) || 'Independent / Stealth';
+      creatorLab?.provider ||
+      inferRealCreatorFromName(`${parts.slice(1).join('/')} ${rawName}`) ||
+      'Independent / Stealth';
     return { provider: inferred, gatewayHost: gatewayName };
   }
 
   const provider =
+    creatorLab?.provider ||
     map[prefix] ||
     inferRealCreatorFromName(`${remoteId} ${rawName}`) ||
     (prefix || null);
@@ -566,6 +597,7 @@ async function run() {
       hostingEndpoints.push({
         host: 'OpenRouter',
         providerType: 'Router',
+        modelId: rm.id,
         inputPer1M: routerIn,
         cachedInputPer1M: null,
         cacheWritePer1M: null,
@@ -583,6 +615,7 @@ async function run() {
         hostingEndpoints.push({
           host: gatewayHost,
           providerType: 'Router',
+          modelId: rm.id,
           inputPer1M: routerIn,
           cachedInputPer1M: null,
           cacheWritePer1M: null,

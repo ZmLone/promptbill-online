@@ -75,11 +75,13 @@ export function SiteShell({
   title,
   subtitle,
   hidePageHeader = false,
+  fullBleed = false,
   children,
 }: {
   title?: string;
   subtitle?: string;
   hidePageHeader?: boolean;
+  fullBleed?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -275,7 +277,14 @@ export function SiteShell({
         )}
       </header>
 
-      <main data-open-canvas="true" className="mx-auto w-full max-w-7xl flex-1 space-y-12 sm:space-y-16 px-4 py-6 sm:py-10 sm:px-6 lg:px-8">
+      <main
+        data-open-canvas="true"
+        className={
+          fullBleed
+            ? 'w-full flex-1'
+            : 'mx-auto w-full max-w-7xl flex-1 space-y-12 sm:space-y-16 px-4 py-6 sm:py-10 sm:px-6 lg:px-8'
+        }
+      >
         {!hidePageHeader && title ? (
           <div className="border-b border-slate-200/80 pb-4 sm:pb-6">
             {subtitle ? (

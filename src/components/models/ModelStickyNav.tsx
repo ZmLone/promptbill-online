@@ -58,9 +58,8 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
   };
 
   return (
-    <nav aria-label="Section navigation" className="w-full">
-      {/* Mobile / Tablet horizontal pill strip */}
-      <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+    <nav aria-label="Model sections" className="w-full">
+      <div className="flex items-center gap-1 overflow-x-auto">
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (
@@ -68,41 +67,17 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
               key={item.id}
               href={`#${item.id}`}
               onClick={(e) => handleClick(e, item.id)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              aria-current={isActive ? 'location' : undefined}
+              className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
                 isActive
-                  ? "border-amber-300 bg-amber-100 text-amber-950"
-                  : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50 hover:text-stone-900"
+                  ? 'border-amber-700 text-stone-950'
+                  : 'border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900'
               }`}
             >
               {item.label}
             </a>
           );
         })}
-      </div>
-
-      {/* Desktop vertical card matching image_5005ac.png */}
-      <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-2 shadow-2xs lg:block">
-        <ul className="space-y-0.5">
-          {items.map((item) => {
-            const isActive = activeId === item.id;
-            return (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={(e) => handleClick(e, item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`block rounded-xl border px-3.5 py-2 text-[13px] transition-all ${
-                    isActive
-                      ? "border-amber-300/90 bg-amber-100/85 font-bold text-amber-950"
-                      : "border-transparent font-medium text-stone-600 hover:bg-stone-100/80 hover:text-stone-900"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
       </div>
     </nav>
   );

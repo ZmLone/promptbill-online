@@ -4,13 +4,13 @@ export type CanonicalProvider = {
 };
 
 const PROVIDER_ALIAS_MAP: Record<string, CanonicalProvider> = {
-  qwen: { name: 'Qwen', slug: 'qwen' },
-  'alibaba / qwen': { name: 'Qwen', slug: 'qwen' },
-  'qwen / alibaba': { name: 'Qwen', slug: 'qwen' },
-  'alibaba-qwen': { name: 'Qwen', slug: 'qwen' },
-  'qwen-alibaba': { name: 'Qwen', slug: 'qwen' },
-  alibaba: { name: 'Qwen', slug: 'qwen' },
-  'alibaba cloud': { name: 'Qwen', slug: 'qwen' },
+  qwen: { name: 'Alibaba', slug: 'alibaba' },
+  'alibaba / qwen': { name: 'Alibaba', slug: 'alibaba' },
+  'qwen / alibaba': { name: 'Alibaba', slug: 'alibaba' },
+  'alibaba-qwen': { name: 'Alibaba', slug: 'alibaba' },
+  'qwen-alibaba': { name: 'Alibaba', slug: 'alibaba' },
+  alibaba: { name: 'Alibaba', slug: 'alibaba' },
+  'alibaba cloud': { name: 'Alibaba', slug: 'alibaba' },
 
   google: { name: 'Google', slug: 'google' },
   'google gemini': { name: 'Google', slug: 'google' },

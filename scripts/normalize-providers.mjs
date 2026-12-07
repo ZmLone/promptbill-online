@@ -1,5 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from "../src/lib/labResolver.ts";
 
 const ALIAS_MAP = {
   qwen: { name: "Qwen", slug: "qwen" },
@@ -64,12 +69,51 @@ if (!list) {
 
 let updatedCount = 0;
 for (const item of list) {
-  const next = canonicalize(item.provider);
-  if (item.provider !== next.name || item.providerSlug !== next.slug) {
-    item.provider = next.name;
-    item.providerSlug = next.slug;
-    updatedCount += 1;
+  const creatorLab = resolveCreatorLab(item);
+  const gatewayEndpoint = extractGatewayEndpoint(item);
+  const fallback = canonicalize(item.provider);
+  const provider = creatorLab?.provider || (gatewayEndpoint ? "Independent / Stealth" : fallback.name);
+  const providerSlug =
+    creatorLab?.providersSlug ||
+    (gatewayEndpoint ? "independent-stealth" : fallback.slug);
+  let changed = item.provider !== provider || item.providerSlug !== providerSlug;
+
+  item.provider = provider;
+  item.providerSlug = providerSlug;
+
+  if (gatewayEndpoint) {
+    item.hostingEndpoints = Array.isArray(item.hostingEndpoints) ? item.hostingEndpoints : [];
+    const gatewayHostKey = gatewayEndpoint.host.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const existingIndex = item.hostingEndpoints.findIndex(
+      (endpoint) =>
+        endpoint &&
+        String(endpoint.host || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "") ===
+          gatewayHostKey
+    );
+    if (existingIndex >= 0) {
+      const endpoint = item.hostingEndpoints[existingIndex];
+      if (endpoint.providerType !== "Router" || !endpoint.modelId) changed = true;
+      item.hostingEndpoints[existingIndex] = {
+        ...endpoint,
+        providerType: "Router",
+        modelId: endpoint.modelId || gatewayEndpoint.modelId || normalizeModelIdentity(item),
+      };
+    } else {
+      item.hostingEndpoints.push({
+        ...gatewayEndpoint,
+        modelId: gatewayEndpoint.modelId || normalizeModelIdentity(item),
+        latencyMs: null,
+        notes: `Gateway listing for ${gatewayEndpoint.modelId || item.id || item.slug}`,
+        currency: "USD",
+        pricingUnit: "per 1M tokens",
+        sourceUrl: item.sourceUrl || null,
+        lastVerified: new Date().toISOString(),
+        evidenceStatus: "Estimated",
+      });
+      changed = true;
+    }
   }
+  if (changed) updatedCount += 1;
 }
 
 fs.writeFileSync(targetPath, JSON.stringify(rawData, null, 2) + "\n", "utf8");

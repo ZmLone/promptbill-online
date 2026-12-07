@@ -1,5 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from "../src/lib/labResolver.ts";
 
 const MODELS_CANDIDATES = ["src/data/models.json", "models.json"];
 const PENDING_PATH = path.resolve("src/data/pending-registry.json");
@@ -37,9 +42,11 @@ const GATEWAY_PROVIDERS = new Map([
   ["groq", "Groq"],
   ["chutes", "Chutes"],
   ["morph", "Morph"],
-  ["llmgateway", "LLMGateway"],
+  ["llmgateway", "LLM Gateway"],
+  ["llm-gateway", "LLM Gateway"],
   ["astorias", "Astorias"],
   ["opencode", "OpenCode"],
+  ["opencode-go", "OpenCode Go"],
   ["providers", "Router"],
   ["huggingface", "Hugging Face"],
   ["hf", "Hugging Face"],
@@ -177,9 +184,20 @@ function inferRealCreatorFromName(text) {
   return null;
 }
 
-function inferProviderAndGateway(rawProvider, rawModelNameOrId = "") {
+function inferProviderAndGateway(rawProvider, rawModelNameOrId = "", identity = {}) {
   const key = String(rawProvider || "").toLowerCase().trim();
   const slugKey = toSlug(key);
+  const resolverInput = {
+    provider: rawProvider,
+    providerSlug: identity.providerSlug,
+    id: identity.id || identity.modelId || rawModelNameOrId,
+    modelId: identity.modelId || rawModelNameOrId,
+    name: identity.name || rawModelNameOrId,
+    family: identity.family,
+    canonical_model_id: identity.canonicalModelId || identity.canonical_model_id,
+  };
+  const creatorLab = resolveCreatorLab(resolverInput);
+  const gatewayEndpoint = extractGatewayEndpoint(resolverInput);
   const map = {
     openai: "OpenAI",
     anthropic: "Anthropic",
@@ -189,8 +207,8 @@ function inferProviderAndGateway(rawProvider, rawModelNameOrId = "") {
     meta: "Meta",
     mistralai: "Mistral",
     mistral: "Mistral",
-    qwen: "Qwen",
-    alibaba: "Qwen",
+    qwen: "Alibaba",
+    alibaba: "Alibaba",
     deepseek: "DeepSeek",
     "deepseek-ai": "DeepSeek",
     xai: "xAI",
@@ -212,14 +230,20 @@ function inferProviderAndGateway(rawProvider, rawModelNameOrId = "") {
     amazon: "Amazon",
   };
 
-  const gatewayHost = GATEWAY_PROVIDERS.get(key) || GATEWAY_PROVIDERS.get(slugKey) || null;
+  const gatewayHost =
+    GATEWAY_PROVIDERS.get(key) ||
+    GATEWAY_PROVIDERS.get(slugKey) ||
+    GATEWAY_PROVIDERS.get(toSlug(identity.providerSlug)) ||
+    gatewayEndpoint?.host ||
+    null;
   if (gatewayHost) {
     const inferred =
-      inferRealCreatorFromName(rawModelNameOrId) || "Independent / Stealth";
+      creatorLab?.provider || inferRealCreatorFromName(rawModelNameOrId) || "Independent / Stealth";
     return { provider: inferred, gatewayHost };
   }
 
   const provider =
+    creatorLab?.provider ||
     map[key] ||
     map[slugKey] ||
     inferRealCreatorFromName(`${rawProvider} ${rawModelNameOrId}`) ||
@@ -240,9 +264,14 @@ function formatName(rawId) {
 function isAlreadyKnown(candidateKeys, knownExact, knownCanonical) {
   for (const rawKey of candidateKeys) {
     const exact = toSlug(rawKey);
+    const identity = normalizeModelIdentity(rawKey);
     const canon = toCanonicalKey(rawKey);
-    if (!exact && !canon) continue;
-    if (knownExact.has(exact) || (canon && knownCanonical.has(canon))) {
+    if (!exact && !identity && !canon) continue;
+    if (
+      knownExact.has(exact) ||
+      (identity && knownExact.has(identity)) ||
+      (canon && knownCanonical.has(canon))
+    ) {
       return true;
     }
   }
@@ -274,11 +303,20 @@ async function fetchModelsDevCandidates() {
 
         const { provider, gatewayHost } = inferProviderAndGateway(
           providerObj?.name || providerKey,
-          `${modelKey} ${cleanModelName}`
+          `${modelKey} ${cleanModelName}`,
+          {
+            id: `${providerKey}/${modelKey}`,
+            modelId: modelKey,
+            providerSlug: providerKey,
+            name: cleanModelName,
+            family: info?.family,
+            canonicalModelId: info?.canonical_model_id,
+          }
         );
 
         candidates.push({
           rawId: `${providerKey}/${modelKey}`,
+          canonicalModelId: info?.canonical_model_id || null,
           name: cleanModelName,
           provider,
           gatewayHost,
@@ -330,7 +368,8 @@ async function fetchLiteLLMCandidates() {
       const cleanModelName = formatName(modelPart);
       const { provider, gatewayHost } = inferProviderAndGateway(
         providerPart === "gemini" ? "google" : providerPart,
-        `${modelPart} ${cleanModelName}`
+        `${modelPart} ${cleanModelName}`,
+        { id: key, modelId: modelPart, providerSlug: providerPart, name: cleanModelName }
       );
 
       candidates.push({
@@ -379,7 +418,12 @@ async function fetchLatestOfficialHFModels() {
 
       const org = repoId.split("/")[0];
       const cleanModelName = formatName(repoId);
-      const { provider, gatewayHost } = inferProviderAndGateway(org, repoId);
+      const { provider, gatewayHost } = inferProviderAndGateway(org, repoId, {
+        id: repoId,
+        modelId: repoId,
+        providerSlug: org,
+        name: cleanModelName,
+      });
       candidates.push({
         rawId: repoId,
         name: cleanModelName,
@@ -412,8 +456,10 @@ async function main() {
   const registerKnown = (values) => {
     for (const v of values) {
       const exact = toSlug(v);
+      const identity = normalizeModelIdentity(v);
       const canon = toCanonicalKey(v);
       if (exact) knownExact.add(exact);
+      if (identity) knownExact.add(identity);
       if (canon) knownCanonical.add(canon);
     }
   };
@@ -451,7 +497,13 @@ async function main() {
     const slug = toSlug(cand.rawId);
     if (!slug) continue;
 
-    if (isAlreadyKnown([cand.rawId, slug, cand.name], knownExact, knownCanonical)) {
+    if (
+      isAlreadyKnown(
+        [cand.rawId, slug, cand.name, cand.canonicalModelId],
+        knownExact,
+        knownCanonical
+      )
+    ) {
       skippedDupes++;
       continue;
     }
@@ -462,12 +514,12 @@ async function main() {
         ? ` ($${cand.inputPer1M}/$${cand.outputPer1M} per 1M)`
         : "";
 
-    const hostingEndpoints =
-      cand.gatewayHost && cand.inputPer1M !== null && cand.outputPer1M !== null
-        ? [
+    const hostingEndpoints = cand.gatewayHost
+      ? [
             {
               host: cand.gatewayHost,
               providerType: "Router",
+              modelId: cand.rawId,
               inputPer1M: cand.inputPer1M,
               cachedInputPer1M: null,
               cacheWritePer1M: null,
@@ -482,7 +534,7 @@ async function main() {
               evidenceStatus: "Estimated",
             },
           ]
-        : [];
+      : [];
 
     items.push({
       queueId,
@@ -519,7 +571,7 @@ async function main() {
       },
     });
 
-    registerKnown([cand.rawId, slug, cand.name]);
+    registerKnown([cand.rawId, slug, cand.name, cand.canonicalModelId]);
     added++;
   }
 

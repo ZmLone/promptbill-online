@@ -1,6 +1,11 @@
 import modelsJson from '../data/models.json';
 import featuredPairsJson from '../data/featured-compare-pairs.json';
 import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from './labResolver';
 import { normalizeProvider, humanizeInlineTagsInText } from './taxonomy';
 import {
   normalizeModelModality,
@@ -25,6 +30,7 @@ export interface PriceHistoryEntry {
 
 export interface CatalogHostingEndpoint {
   host: string;
+  modelId?: string | null;
   providerType: 'Official API' | 'Router' | 'Inference Cloud';
   inputPer1M: number | null;
   cachedInputPer1M: number | null;
@@ -39,6 +45,12 @@ export interface CatalogHostingEndpoint {
   sourceUrl?: string | null;
   lastVerified?: string | null;
   evidenceStatus?: 'Verified' | 'Estimated' | 'Unavailable';
+  contextWindow?: string | null;
+  maxOutputTokens?: string | null;
+  reasoning?: boolean | null;
+  toolCall?: boolean | null;
+  structuredOutput?: boolean | null;
+  temperature?: boolean | null;
 }
 
 export interface CatalogModel {
@@ -55,6 +67,8 @@ export interface CatalogModel {
   provider: string;
   providerSlug: string;
   family: string | null;
+  releaseDate?: string | null;
+  updatedAt?: string | null;
   license: 'Open' | 'Closed' | null;
   licenseLabel: string | null;
   evidence: 'Verified' | 'Estimated' | 'Unavailable';
@@ -188,7 +202,264 @@ function cleanCatalogText(val: unknown): string | null {
   return humanized.length > 0 ? humanized : null;
 }
 
-function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
+function asObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function firstBoolean(value: unknown, keys: string[]): boolean | null {
+  const record = asObject(value);
+  if (!record) return null;
+  for (const key of keys) {
+    if (typeof record[key] === 'boolean') return record[key] as boolean;
+  }
+  return null;
+}
+
+function recordCapability(
+  endpoint: unknown,
+  model: LiveModelRecord,
+  keys: string[],
+  inferred: boolean | null = null
+): boolean | null {
+  return firstBoolean(endpoint, keys) ?? firstBoolean(model, keys) ?? inferred;
+}
+
+function inferToolCall(model: LiveModelRecord): boolean | null {
+  const description = `${model.name} ${model.family || ''} ${model.bestFor || ''} ${model.notes || ''}`;
+  return /\b(tool[- ]?(?:call|use|calling)|function[- ]?call|json[- ]?schema tools)\b/i.test(
+    description
+  )
+    ? true
+    : null;
+}
+
+function inferStructuredOutput(model: LiveModelRecord): boolean | null {
+  const description = `${model.name} ${model.family || ''} ${model.bestFor || ''} ${model.notes || ''}`;
+  return /\b(structured[- ]output|json[- ]mode|json[- ]schema|strict[- ]schema)\b/i.test(
+    description
+  )
+    ? true
+    : null;
+}
+
+function cleanEndpointModelId(rawId: string, providerSlug: string): string {
+  let modelId = rawId.trim();
+  const gatewayPathPrefix =
+    /^(?:openrouter|vercel|kilo|venice|nano-?gpt|opencode(?:-go)?|llm-gateway|llmgateway|aimlapi|chutes)(?:\/|-)/i;
+
+  while (gatewayPathPrefix.test(modelId)) {
+    modelId = modelId.replace(gatewayPathPrefix, '');
+  }
+
+  const pathSegments = modelId.split('/').filter(Boolean);
+  if (pathSegments.length > 1 && pathSegments[0].toLowerCase() === providerSlug.toLowerCase()) {
+    pathSegments.shift();
+    modelId = pathSegments.join('/');
+  }
+
+  const escapedProviderSlug = providerSlug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  modelId = modelId.replace(new RegExp(`^${escapedProviderSlug}[-/]`, 'i'), '');
+  return modelId || rawId.trim();
+}
+
+function resolverInput(rec: LiveModelRecord) {
+  return {
+    id: rec.id,
+    modelId: rec.modelId,
+    canonicalModelId: rec.canonicalModelId,
+    canonical_model_id: rec.canonical_model_id,
+    slug: rec.slug,
+    name: rec.name,
+    family: rec.family,
+    provider: rec.provider,
+    providerSlug: rec.providerSlug,
+    inputPer1M: rec.inputPer1M,
+    cachedInputPer1M: rec.cachedInputPer1M,
+    cacheWritePer1M: rec.cacheWritePer1M,
+    outputPer1M: rec.outputPer1M,
+    batchDiscount: rec.batchDiscount,
+    tokPerSec: rec.tokPerSec,
+    tokensPerSecond: rec.tokensPerSecond,
+    speedTokensPerSec: rec.speedTokensPerSec,
+  };
+}
+
+function recordIdentity(rec: LiveModelRecord): string {
+  return normalizeModelIdentity({
+    id: rec.canonicalModelId || rec.canonical_model_id || rec.id,
+    modelId: rec.modelId,
+    slug: rec.slug,
+    provider: resolveCreatorLab(resolverInput(rec))?.provider || rec.provider,
+  });
+}
+
+function creatorSlug(rec: LiveModelRecord): string {
+  return resolveCreatorLab(resolverInput(rec))?.providersSlug || normalizeProvider(rec.provider).slug;
+}
+
+function readRecordEndpoints(rec: LiveModelRecord): unknown[] {
+  return [
+    ...(Array.isArray(rec.hostingEndpoints) ? rec.hostingEndpoints : []),
+    ...(Array.isArray(rec.endpoints) ? rec.endpoints : []),
+  ];
+}
+
+function normalizeCatalogEndpoint(
+  endpointValue: unknown,
+  owner: LiveModelRecord,
+  providerSlug: string,
+  useOwnerPrices = false
+): CatalogHostingEndpoint | null {
+  const endpoint = asObject(endpointValue);
+  const host = nonEmptyStringOrNull(endpoint?.host) || '';
+  if (!host) return null;
+
+  const rawModelId =
+    nonEmptyStringOrNull(endpoint?.modelId) ||
+    nonEmptyStringOrNull(owner.canonicalModelId) ||
+    nonEmptyStringOrNull(owner.canonical_model_id) ||
+    nonEmptyStringOrNull(owner.modelId) ||
+    nonEmptyStringOrNull(owner.id) ||
+    nonEmptyStringOrNull(owner.slug) ||
+    '';
+  const reasoningInference =
+    typeof owner.re === 'number' && Number.isFinite(owner.re) ? true : null;
+  const providerType =
+    endpoint?.providerType === 'Official API' ||
+    endpoint?.providerType === 'Router' ||
+    endpoint?.providerType === 'Inference Cloud'
+      ? endpoint.providerType
+      : 'Inference Cloud';
+
+  return {
+    host,
+    modelId: cleanEndpointModelId(rawModelId, providerSlug),
+    providerType,
+    inputPer1M:
+      finiteNonNegOrNull(endpoint?.inputPer1M) ??
+      (useOwnerPrices ? finiteNonNegOrNull(owner.inputPer1M) : null),
+    cachedInputPer1M:
+      finiteNonNegOrNull(endpoint?.cachedInputPer1M) ??
+      (useOwnerPrices ? finiteNonNegOrNull(owner.cachedInputPer1M) : null),
+    cacheWritePer1M:
+      finiteNonNegOrNull(endpoint?.cacheWritePer1M) ??
+      (useOwnerPrices ? finiteNonNegOrNull(owner.cacheWritePer1M) : null),
+    outputPer1M:
+      finiteNonNegOrNull(endpoint?.outputPer1M) ??
+      (useOwnerPrices ? finiteNonNegOrNull(owner.outputPer1M) : null),
+    batchDiscount:
+      finiteNonNegOrNull(endpoint?.batchDiscount) ??
+      (useOwnerPrices ? finiteNonNegOrNull(owner.batchDiscount) : null),
+    tokPerSec: positiveFiniteOrNull(endpoint?.tokPerSec ?? endpoint?.speedTokensPerSec),
+    latencyMs: positiveFiniteOrNull(endpoint?.latencyMs),
+    notes: cleanCatalogText(endpoint?.notes),
+    currency: nonEmptyStringOrNull(endpoint?.currency) || 'USD',
+    pricingUnit: nonEmptyStringOrNull(endpoint?.pricingUnit) || 'per 1M tokens',
+    sourceUrl: nonEmptyStringOrNull(endpoint?.sourceUrl),
+    lastVerified: nonEmptyStringOrNull(endpoint?.lastVerified),
+    evidenceStatus:
+      endpoint?.evidenceStatus === 'Verified' ||
+      endpoint?.evidenceStatus === 'Estimated' ||
+      endpoint?.evidenceStatus === 'Unavailable'
+        ? endpoint.evidenceStatus
+        : 'Estimated',
+    contextWindow:
+      nonEmptyStringOrNull(endpoint?.contextWindow) ||
+      nonEmptyStringOrNull(owner.contextWindow),
+    maxOutputTokens:
+      endpoint?.maxOutputTokens !== undefined && endpoint.maxOutputTokens !== null
+        ? String(endpoint.maxOutputTokens)
+        : nonEmptyStringOrNull(owner.maxOutputTokens),
+    reasoning: recordCapability(
+      endpointValue,
+      owner,
+      ['reasoning', 'supportsReasoning', 'supports_reasoning'],
+      reasoningInference
+    ),
+    toolCall: recordCapability(
+      endpointValue,
+      owner,
+      ['toolCall', 'tool_call', 'toolCalling', 'supportsTools', 'supportsToolCalling'],
+      inferToolCall(owner)
+    ),
+    structuredOutput: recordCapability(
+      endpointValue,
+      owner,
+      ['structuredOutput', 'structured_output', 'supportsStructuredOutput', 'jsonMode', 'jsonSchema'],
+      inferStructuredOutput(owner)
+    ),
+    temperature: recordCapability(
+      endpointValue,
+      owner,
+      ['temperature', 'supportsTemperature', 'supports_temperature']
+    ),
+  };
+}
+
+function matchingGatewayEndpoints(
+  model: LiveModelRecord,
+  providerSlug: string,
+  relatedRecords: LiveModelRecord[]
+): CatalogHostingEndpoint[] {
+  const identity = recordIdentity(model);
+  if (!identity) return [];
+
+  const modelLab = creatorSlug(model);
+  const matchingRecords = relatedRecords.filter(
+    (candidate) =>
+      candidate !== model &&
+      creatorSlug(candidate) === modelLab &&
+      recordIdentity(candidate) === identity
+  );
+  const results: CatalogHostingEndpoint[] = [];
+
+  for (const candidate of matchingRecords) {
+    const candidateEndpoints = readRecordEndpoints(candidate);
+    const routerEndpoints = candidateEndpoints.filter((value) => {
+      const endpoint = asObject(value);
+      return (
+        endpoint?.providerType === 'Router' ||
+        Boolean(extractGatewayEndpoint({ ...candidate, ...endpoint }))
+      );
+    });
+
+    for (const value of routerEndpoints) {
+      const endpoint = normalizeCatalogEndpoint(value, candidate, providerSlug);
+      if (endpoint) results.push(endpoint);
+    }
+
+    const gateway = extractGatewayEndpoint(resolverInput(candidate));
+    if (gateway && !routerEndpoints.some((value) => asObject(value)?.host === gateway.host)) {
+      const endpoint = normalizeCatalogEndpoint(
+        {
+          ...gateway,
+          inputPer1M: candidate.inputPer1M,
+          outputPer1M: candidate.outputPer1M,
+          cachedInputPer1M: candidate.cachedInputPer1M,
+          cacheWritePer1M: candidate.cacheWritePer1M,
+          batchDiscount: candidate.batchDiscount,
+          contextWindow: candidate.contextWindow,
+          maxOutputTokens: candidate.maxOutputTokens,
+          providerType: 'Router',
+        },
+        candidate,
+        providerSlug,
+        true
+      );
+      if (endpoint) results.push(endpoint);
+    }
+  }
+
+  return results;
+}
+
+function normalizeRecord(
+  rec: LiveModelRecord,
+  index: number,
+  relatedRecords: LiveModelRecord[]
+): CatalogModel {
   const slug = toSlug(rec.slug || rec.id || rec.name);
   const rawProvider = nonEmptyStringOrNull(rec.provider) || 'Unknown Provider';
   const canonicalProvider = normalizeProvider(rawProvider);
@@ -198,39 +469,65 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
   const cleanBestFor = cleanCatalogText(rec.bestFor);
   const cleanNotes = cleanCatalogText(rec.notes);
 
-  const rawEndpoints = Array.isArray(rec.hostingEndpoints) ? rec.hostingEndpoints : [];
-  const hostingEndpoints: CatalogHostingEndpoint[] = rawEndpoints
-    .filter((ep) => ep && typeof ep.host === 'string' && ep.host.trim().length > 0)
-    .map((ep) => ({
-      host: ep.host.trim(),
-      providerType:
-        ep.providerType === 'Official API' ||
-        ep.providerType === 'Router' ||
-        ep.providerType === 'Inference Cloud'
-          ? ep.providerType
-          : 'Inference Cloud',
-      inputPer1M: finiteNonNegOrNull(ep.inputPer1M),
-      cachedInputPer1M: finiteNonNegOrNull(ep.cachedInputPer1M),
-      cacheWritePer1M: finiteNonNegOrNull(ep.cacheWritePer1M),
-      outputPer1M: finiteNonNegOrNull(ep.outputPer1M),
-      batchDiscount: finiteNonNegOrNull(ep.batchDiscount),
-      tokPerSec: positiveFiniteOrNull(
-        (ep as { tokPerSec?: unknown; speedTokensPerSec?: unknown }).tokPerSec ??
-          (ep as { speedTokensPerSec?: unknown }).speedTokensPerSec
-      ),
-      latencyMs: positiveFiniteOrNull(ep.latencyMs),
-      notes: cleanCatalogText(ep.notes),
-      currency: nonEmptyStringOrNull(ep.currency) || 'USD',
-      pricingUnit: nonEmptyStringOrNull(ep.pricingUnit) || 'per 1M tokens',
-      sourceUrl: nonEmptyStringOrNull(ep.sourceUrl),
-      lastVerified: nonEmptyStringOrNull(ep.lastVerified),
-      evidenceStatus:
-        ep.evidenceStatus === 'Verified' ||
-        ep.evidenceStatus === 'Estimated' ||
-        ep.evidenceStatus === 'Unavailable'
-          ? ep.evidenceStatus
-          : 'Estimated',
-    }));
+  const rawEndpoints = readRecordEndpoints(rec);
+  const endpoints: CatalogHostingEndpoint[] = rawEndpoints
+    .map((endpoint) => normalizeCatalogEndpoint(endpoint, rec, providerSlug))
+    .filter((endpoint): endpoint is CatalogHostingEndpoint => Boolean(endpoint));
+  const matchedGatewayEndpoints = matchingGatewayEndpoints(rec, providerSlug, relatedRecords);
+  const endpointKeys = new Set(
+    endpoints.map((endpoint) => endpoint.host.toLowerCase().replace(/[^a-z0-9]/g, ''))
+  );
+  for (const endpoint of matchedGatewayEndpoints) {
+    const key = endpoint.host.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!endpointKeys.has(key)) {
+      endpoints.push(endpoint);
+      endpointKeys.add(key);
+    }
+  }
+
+  if (rawEndpoints.length === 0) {
+    const gateway = extractGatewayEndpoint(resolverInput(rec));
+    const hasPrimaryPricing = rec.inputPer1M !== null || rec.outputPer1M !== null;
+    let fallbackEndpoint: CatalogHostingEndpoint | null = null;
+    if (gateway) {
+      fallbackEndpoint = normalizeCatalogEndpoint(
+        {
+          ...gateway,
+          inputPer1M: rec.inputPer1M,
+          outputPer1M: rec.outputPer1M,
+          cachedInputPer1M: rec.cachedInputPer1M,
+          cacheWritePer1M: rec.cacheWritePer1M,
+          batchDiscount: rec.batchDiscount,
+          contextWindow: rec.contextWindow,
+          maxOutputTokens: rec.maxOutputTokens,
+          providerType: 'Router',
+        },
+        rec,
+        providerSlug,
+        true
+      );
+    } else if (hasPrimaryPricing) {
+      fallbackEndpoint = normalizeCatalogEndpoint(
+        {
+          host: `${provider} API`,
+          providerType: 'Official API',
+          inputPer1M: rec.inputPer1M,
+          cachedInputPer1M: rec.cachedInputPer1M,
+          cacheWritePer1M: rec.cacheWritePer1M,
+          outputPer1M: rec.outputPer1M,
+          batchDiscount: rec.batchDiscount,
+          contextWindow: rec.contextWindow,
+          maxOutputTokens: rec.maxOutputTokens,
+        },
+        rec,
+        providerSlug,
+        true
+      );
+    }
+    if (fallbackEndpoint) endpoints.unshift(fallbackEndpoint);
+  }
+
+  const hostingEndpoints = endpoints;
 
   const officialEndpoint = hostingEndpoints.find((e) => e.providerType === 'Official API');
   const inputPer1M = officialEndpoint
@@ -315,6 +612,18 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
       ? 'Estimated'
       : 'Unavailable';
 
+  const updatedAt =
+    nonEmptyStringOrNull(rec.updatedAt) ||
+    [
+      rec.pricingProvenance?.lastVerified,
+      rec.benchmarkProvenance?.lastVerified,
+      rec.speedProvenance?.lastVerified,
+    ]
+      .filter((date): date is string => typeof date === 'string' && date.length > 0)
+      .sort()
+      .at(-1) ||
+    null;
+
   const baseModel: CatalogModel = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
@@ -329,6 +638,8 @@ function normalizeRecord(rec: LiveModelRecord, index: number): CatalogModel {
     provider,
     providerSlug,
     family: nonEmptyStringOrNull(rec.family),
+    releaseDate: nonEmptyStringOrNull(rec.releaseDate),
+    updatedAt,
     license:
       typeof rec.license === 'string' && rec.license.trim().length > 0
         ? /^open/i.test(rec.license.trim())
@@ -450,7 +761,9 @@ export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel
 }
 
 const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
-const normalizedRecords = rawRecords.map(normalizeRecord);
+const normalizedRecords = rawRecords.map((record, index) =>
+  normalizeRecord(record, index, rawRecords)
+);
 
 export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(normalizedRecords).sort((a, b) => {
   if (a.rank !== null && b.rank !== null) return a.rank - b.rank;

@@ -3,6 +3,7 @@ export type EndpointEvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 
 export interface HostingEndpoint {
   host: string;
+  modelId?: string | null;
   providerType: EndpointProviderType;
   inputPer1M: number | null;
   cachedInputPer1M: number | null;
@@ -21,6 +22,7 @@ export interface HostingEndpoint {
 
 export interface EditableEndpointFormRow {
   host: string;
+  modelId?: string;
   providerType: EndpointProviderType;
   inputPer1M: string;
   outputPer1M: string;
@@ -64,6 +66,7 @@ export function normalizeEndpointForSave(
 
   return {
     host,
+    modelId: row.modelId?.trim() || null,
     providerType: row.providerType || 'Inference Cloud',
     inputPer1M: parseNum(row.inputPer1M),
     outputPer1M: parseNum(row.outputPer1M),

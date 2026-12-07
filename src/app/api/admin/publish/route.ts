@@ -8,6 +8,11 @@ import {
   type StoredModelHistory,
 } from '../../../../lib/openrouterHistory';
 import { normalizeModelIconKey } from '../../../../lib/modelTypes';
+import {
+  extractGatewayEndpoint,
+  normalizeModelIdentity,
+  resolveCreatorLab,
+} from '../../../../lib/labResolver';
 
 const GITHUB_OWNER = 'ZmLone';
 const GITHUB_REPO = 'promptbill-online';
@@ -92,8 +97,61 @@ function normalizePublishedModel(value: unknown): Record<string, unknown> {
           ])
         )
       : model.subBenchmarks ?? null;
+  const creatorLab = resolveCreatorLab(model);
+  const gatewayEndpoint = extractGatewayEndpoint(model);
+  const normalizedIdentity = normalizeModelIdentity(model);
+  const rawProvider = String(model.provider || 'Unknown');
+  const provider =
+    creatorLab?.provider || (gatewayEndpoint ? 'Independent / Stealth' : rawProvider);
+  const providerSlug =
+    creatorLab?.providersSlug ||
+    (gatewayEndpoint
+        ? 'independent-stealth'
+        : String(model.providerSlug || provider.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')));
+  const hostingEndpoints = Array.isArray(model.hostingEndpoints)
+    ? [...model.hostingEndpoints]
+    : Array.isArray(model.endpoints)
+    ? [...model.endpoints]
+    : [];
+  if (gatewayEndpoint) {
+    const gatewayHostKey = gatewayEndpoint.host.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const existingGatewayIndex = hostingEndpoints.findIndex(
+        (endpoint) =>
+          endpoint &&
+          typeof endpoint === 'object' &&
+          'host' in endpoint &&
+          String(endpoint.host).trim().toLowerCase().replace(/[^a-z0-9]/g, '') ===
+            gatewayHostKey
+    );
+    if (existingGatewayIndex >= 0) {
+        const existing = hostingEndpoints[existingGatewayIndex];
+        hostingEndpoints[existingGatewayIndex] = {
+          ...existing,
+          providerType: 'Router',
+          modelId:
+            typeof existing === 'object' && existing && 'modelId' in existing
+              ? existing.modelId
+              : gatewayEndpoint.modelId,
+        };
+    } else {
+        hostingEndpoints.push({
+          ...gatewayEndpoint,
+          latencyMs: null,
+          notes: `Gateway listing for ${gatewayEndpoint.modelId || model.id || normalizedIdentity}`,
+          currency: 'USD',
+          pricingUnit: 'per 1M tokens',
+          sourceUrl: typeof model.sourceUrl === 'string' ? model.sourceUrl : null,
+          lastVerified: new Date().toISOString(),
+          evidenceStatus: 'Estimated',
+        });
+    }
+  }
   return {
     ...model,
+    ...(model.slug || !normalizedIdentity ? {} : { slug: normalizedIdentity }),
+    provider,
+    providerSlug,
+    hostingEndpoints,
     modality: normalizedModalities[0],
     modalities: normalizedModalities,
     pricingUnit: CATALOG_PRICING_UNITS.has(pricingUnit) ? pricingUnit : 'per_1m_tokens',
@@ -118,6 +176,57 @@ function normalizePublishedModel(value: unknown): Record<string, unknown> {
   };
 }
 
+function normalizePendingItem(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Pending registry items must be objects.');
+  }
+  const record = value as Record<string, unknown>;
+  const draft =
+    record.draftModel && typeof record.draftModel === 'object' && !Array.isArray(record.draftModel)
+      ? (record.draftModel as Record<string, unknown>)
+      : null;
+  const source = { ...(draft || {}), ...record };
+  const gatewayEndpoint = extractGatewayEndpoint(source);
+  const normalizedDraft = draft
+    ? normalizePublishedModel({ ...source, ...draft, provider: record.provider || draft.provider })
+    : null;
+  const modelForLab = normalizedDraft
+    ? { ...source, ...normalizedDraft, provider: record.provider || normalizedDraft.provider }
+    : source;
+  const creatorLab = resolveCreatorLab(modelForLab);
+  const provider =
+    creatorLab?.provider ||
+    (gatewayEndpoint ? 'Independent / Stealth' : String(record.provider || 'Unknown'));
+
+  if (normalizedDraft) {
+    return {
+      ...record,
+      provider,
+      draftModel: normalizedDraft,
+    };
+  }
+
+  if (gatewayEndpoint && record.type === 'new_model') {
+    const proposed =
+      record.proposedValues && typeof record.proposedValues === 'object'
+        ? (record.proposedValues as Record<string, unknown>)
+        : {};
+    const draftModel = normalizePublishedModel({
+      ...source,
+      id: record.modelId,
+      slug: record.modelSlug,
+      name: record.modelName,
+      provider: record.provider,
+      inputPer1M: proposed.inputPer1M ?? proposed.routerInputPer1M,
+      outputPer1M: proposed.outputPer1M ?? proposed.routerOutputPer1M,
+      tokPerSec: proposed.tokPerSec,
+    });
+    return { ...record, provider: draftModel.provider, draftModel };
+  }
+
+  return { ...record, provider };
+}
+
 function normalizePendingRegistry(value: unknown): PendingRegistryPayload {
   // Support both unified top-level model arrays [...] and { updatedAt, items: [...] }
   if (Array.isArray(value)) {
@@ -130,10 +239,7 @@ function normalizePendingRegistry(value: unknown): PendingRegistryPayload {
         }
         const record = raw as Record<string, unknown>;
         if ('queueId' in record && 'type' in record) {
-          return {
-            ...record,
-            ...(record.draftModel ? { draftModel: normalizePublishedModel(record.draftModel) } : {}),
-          };
+          return normalizePendingItem(record);
         }
         const normalizedModel = normalizePublishedModel(record);
         const slug = String(normalizedModel.slug || normalizedModel.id || 'unknown-model');
@@ -178,11 +284,7 @@ function normalizePendingRegistry(value: unknown): PendingRegistryPayload {
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
         throw new Error('Pending registry items must be objects.');
       }
-      const record = item as Record<string, unknown>;
-      return {
-        ...record,
-        ...(record.draftModel ? { draftModel: normalizePublishedModel(record.draftModel) } : {}),
-      };
+      return normalizePendingItem(item);
     }),
   };
 }

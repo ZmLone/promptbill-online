@@ -3,19 +3,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllCatalogModels, getModelBySlug, type CatalogModel } from '@/lib/catalog';
-import { ModelCalculatorPanel } from '@/components/models/ModelCalculatorPanel';
+import { ProvidersAndEndpoints } from '@/components/models/ProvidersAndEndpoints';
 import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
 import { ModelFaqSection } from '@/components/models/ModelFaqSection';
-import { FixedSideRail } from '@/components/models/FixedSideRail';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
-import { pricingUnitLabel } from '@/lib/modelTypes';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -327,6 +325,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
     model.inputPer1M !== null && model.outputPer1M !== null
       ? fmtMoney((3 * model.inputPer1M + model.outputPer1M) / 4)
       : 'N/A';
+  const releaseOrUpdated =
+    model.releaseDate ||
+    model.updatedAt ||
+    model.pricingProvenance?.lastVerified ||
+    model.benchmarkProvenance?.lastVerified ||
+    null;
 
   const overviewDescription = buildModelOverviewCopy(model, {
     isNonGen,
@@ -352,15 +356,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ? `~${primaryTps} tok/s throughput`
     : 'Throughput telemetry N/A';
 
-  const geoSummaryText = `${model.name} (${model.provider}) costs ${fmtMoney(
-    model.inputPer1M
-  )} per 1M input tokens and ${fmtMoney(
+  const geoSummaryText = `${model.name} is a model from the ${model.provider} creator lab${
+    model.family ? ` in the ${model.family} family` : ''
+  }, available through ${model.hostingEndpoints.length} hosting provider${
+    model.hostingEndpoints.length === 1 ? '' : 's'
+  }. Catalog pricing is ${fmtMoney(model.inputPer1M)} per 1M input tokens and ${fmtMoney(
     model.outputPer1M
-  )} per 1M output tokens (3:1 blended ${blended3to1}/1M), with a composite benchmark score of ${fmtNum(
-    model.score
-  )}${scorePerDollar !== 'N/A' ? ` (${scorePerDollar} Score/$ efficiency)` : ''}, ${
-    model.contextWindow || 'standard'
-  } context window, and ${speedSummary}.`;
+  )} per 1M output tokens (3:1 blended ${blended3to1}/1M); context is ${
+    model.contextWindow || 'not listed'
+  }, maximum output is ${model.maxOutputTokens || 'not listed'}, and weights are ${
+    model.licenseLabel || 'not specified'
+  }${releaseOrUpdated ? `; last updated ${releaseOrUpdated.slice(0, 10)}` : ''}.`;
 
   const faqItems = [
     {
@@ -409,11 +415,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const navItems = [
     { id: 'overview', label: 'Overview' },
+    { id: 'hosting-endpoints', label: 'Providers' },
+    { id: 'cost-calculator', label: 'Cost Estimate' },
     { id: 'benchmarks-charts', label: 'Charts & Speed' },
-    { id: 'cost-calculator', label: '30-Day Cost' },
-    ...(model.hostingEndpoints.length > 0
-      ? [{ id: 'hosting-endpoints', label: 'Endpoints' }]
-      : []),
     ...(capabilityItems.length > 0
       ? [{ id: 'capability-breakdown', label: 'Benchmarks' }]
       : []),
@@ -422,7 +426,46 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { id: 'faq', label: 'FAQ' },
   ];
 
-  const lastVerifiedIso = model.pricingProvenance?.lastVerified || '2026-12-05T00:00:00.000Z';
+  const lastVerifiedIso =
+    releaseOrUpdated ||
+    model.speedProvenance?.lastVerified ||
+    '2026-12-05T00:00:00.000Z';
+  const providerOffers = model.hostingEndpoints.flatMap((endpoint) => {
+    if (
+      endpoint.inputPer1M === null ||
+      endpoint.outputPer1M === null ||
+      (endpoint.currency || 'USD').toUpperCase() !== 'USD'
+    ) {
+      return [];
+    }
+    return [
+      {
+        endpoint,
+        blendedPrice: (3 * endpoint.inputPer1M + endpoint.outputPer1M) / 4,
+      },
+    ];
+  });
+  const aggregateOffer =
+    providerOffers.length > 0
+      ? {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'USD',
+          lowPrice: Math.min(...providerOffers.map((offer) => offer.blendedPrice)),
+          highPrice: Math.max(...providerOffers.map((offer) => offer.blendedPrice)),
+          offerCount: providerOffers.length,
+          offers: providerOffers.map(({ endpoint, blendedPrice }) => ({
+            '@type': 'Offer',
+            name: endpoint.host,
+            priceCurrency: 'USD',
+            price: blendedPrice,
+            url: endpoint.sourceUrl || `https://promptbill.online/models/${model.slug}`,
+            availability: 'https://schema.org/InStock',
+            description: `${fmtMoney(endpoint.inputPer1M)} input / ${fmtMoney(
+              endpoint.outputPer1M
+            )} output per 1M tokens`,
+          })),
+        }
+      : null;
 
   const pageJsonLd = [
     {
@@ -440,20 +483,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         url: `https://promptbill.online/providers/${model.providerSlug}`,
       },
       description: overviewDescription,
-      ...(model.inputPer1M !== null && model.outputPer1M !== null
-        ? {
-            offers: {
-              '@type': 'Offer',
-              priceCurrency: 'USD',
-              price: model.outputPer1M,
-              priceValidUntil: '2027-12-31',
-              availability: 'https://schema.org/InStock',
-              description: `${fmtMoney(model.inputPer1M)} input / ${fmtMoney(
-                model.outputPer1M
-              )} output per 1M tokens`,
-            },
-          }
-        : {}),
+      ...(aggregateOffer ? { offers: aggregateOffer } : {}),
       additionalProperty: [
         ...(model.score !== null
           ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
@@ -470,6 +500,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
         ...(model.family
           ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
           : []),
+        {
+          '@type': 'PropertyValue',
+          name: 'Hosting Provider Count',
+          value: String(model.hostingEndpoints.length),
+        },
       ],
     },
     {
@@ -536,255 +571,76 @@ export default async function ModelDetailPage({ params }: PageProps) {
       <div className="min-h-screen w-full bg-[#fffbf5] text-stone-900">
         <JsonLd data={pageJsonLd} />
 
-        <FixedSideRail>
-          <div className="space-y-3">
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block">
-              <ProviderBrandBadge
-                provider={model.provider}
-                providerSlug={model.providerSlug}
-                modelId={model.id}
-                modelSlug={model.slug}
-                modelName={model.name}
-                size="sm"
-              />
-              <div className="mt-2 text-sm font-extrabold text-stone-900">{model.name}</div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500">
-                <span>{model.rank ? `Rank #${model.rank}` : 'Catalog Model'}</span>
-                <span>·</span>
-                <span className="font-semibold text-emerald-700">{model.evidence}</span>
-              </div>
-            </div>
-
+        <main className="w-full min-w-0 bg-[#fffbf5]">
+          <div className="sticky top-[64px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} />
-
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 text-xs text-stone-600 shadow-2xs lg:block">
-              <div className="font-bold text-stone-900">Quick Actions</div>
-              <div className="mt-2 flex flex-col gap-1.5">
-                <Link
-                  href={`/compare?models=${model.slug}`}
-                  className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-center font-semibold text-stone-800 transition-colors hover:bg-stone-100"
-                >
-                  Open Side-by-Side Compare
-                </Link>
-                <Link
-                  href={`/providers/${model.providerSlug}`}
-                  className="rounded-lg px-2 py-1 text-center font-medium text-amber-800 hover:underline"
-                >
-                  More by {model.provider} →
-                </Link>
-              </div>
-            </div>
           </div>
-        </FixedSideRail>
-
-        <main className="box-border min-w-0 bg-[#fffbf5] lg:pl-[264px]">
-          <article className="w-full space-y-7 px-4 py-5 sm:px-6 lg:pr-8 lg:pl-6 lg:py-6">
-            <section id="overview" className="scroll-mt-24 space-y-4">
-              <div className="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-5 xl:flex-row xl:items-end">
-                <div className="min-w-0 space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ProviderBrandBadge
-                      provider={model.provider}
-                      providerSlug={model.providerSlug}
-                      modelId={model.id}
-                      modelSlug={model.slug}
-                      modelName={model.name}
-                      size="md"
-                    />
-                    {model.rank !== null && (
-                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                        Rank #{model.rank}
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        model.evidence === 'Verified'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-stone-200 text-stone-700'
-                      }`}
-                    >
-                      {model.evidence} Data
-                    </span>
-                    {isNonGen && (
-                      <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800">
-                        Single-Pass Classifier
-                      </span>
-                    )}
-                    {model.licenseLabel && (
-                      <span className="rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-medium text-stone-700">
-                        {model.licenseLabel}
-                      </span>
-                    )}
-                  </div>
-
-                  <h1 className="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-                    {model.name}
-                  </h1>
-
-                  <p data-geo-facts="true" className="max-w-4xl text-base leading-relaxed text-stone-600">
-                    {overviewDescription}
-                  </p>
-                </div>
-
-                {model.pricingProvenance?.lastVerified && (
-                  <div className="shrink-0 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs text-stone-600 shadow-2xs">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                      Last Verified
-                    </span>
-                    <time
-                      dateTime={model.pricingProvenance.lastVerified}
-                      className="font-mono font-semibold text-stone-900"
-                    >
-                      {model.pricingProvenance.lastVerified}
-                    </time>
-                  </div>
-                )}
+          <article className="mx-auto w-full max-w-[1900px] space-y-9 px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
+            <section id="overview" className="scroll-mt-32">
+              <div className="flex flex-wrap items-center gap-2">
+                <ProviderBrandBadge
+                  provider={model.provider}
+                  providerSlug={model.providerSlug}
+                  modelId={model.id}
+                  modelSlug={model.slug}
+                  modelName={model.name}
+                  size="md"
+                />
+                <span className="rounded-full bg-stone-200/80 px-2.5 py-1 text-[11px] font-semibold text-stone-700">
+                  {model.evidence} data
+                </span>
+                {model.rank !== null ? (
+                  <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
+                ) : null}
               </div>
+
+              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">
+                {model.name}
+              </h1>
+              <p className="mt-3 max-w-4xl text-sm leading-6 text-stone-600 sm:text-base">
+                {overviewDescription}
+              </p>
+
+              <dl className="mt-8 grid grid-cols-2 border-y border-stone-300/80 sm:grid-cols-4 xl:grid-cols-7">
+                {[
+                  ['Lab', model.provider],
+                  ['Family', model.family || '—'],
+                  ['Providers Count', String(model.hostingEndpoints.length)],
+                  ['Context Window', model.contextWindow || '—'],
+                  ['Output Limit', model.maxOutputTokens || '—'],
+                  ['Weights', model.licenseLabel || model.license || 'Not specified'],
+                  [
+                    'Release / Updated',
+                    model.releaseDate
+                      ? `Released ${model.releaseDate.slice(0, 10)}`
+                      : releaseOrUpdated
+                      ? `Updated ${releaseOrUpdated.slice(0, 10)}`
+                      : 'Not listed',
+                  ],
+                ].map(([label, value]) => (
+                  <div key={label} className="border-b border-stone-200 px-3 py-4 sm:border-r xl:border-b-0">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
+                      {label}
+                    </dt>
+                    <dd className="mt-1.5 break-words text-sm font-medium leading-5 text-stone-900">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
               {model.score === null ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                  <strong>Benchmarks Pending:</strong> no composite benchmark score is available for this model yet.
-                </div>
+                <p className="mt-4 text-sm text-stone-500">
+                  Benchmark score is not yet available for this model.
+                </p>
               ) : null}
-
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">
-                    Input ({pricingUnitLabel(model.pricingUnit)})
-                  </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
-                    {fmtMoney(model.inputPer1M)}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">
-                    Output ({pricingUnitLabel(model.pricingUnit)})
-                  </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
-                    {fmtMoney(model.outputPer1M)}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Benchmark Score</div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-amber-700">
-                    {model.score === null ? 'Unbenchmarked' : fmtNum(model.score)}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Value (Score/$)</div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-emerald-700">
-                    {scorePerDollar}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Context Window</div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
-                    {model.contextWindow || 'N/A'}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs">
-                  <div className="text-xs font-medium text-stone-500">Throughput</div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-stone-900">
-                    {isNonGen
-                      ? 'Single-pass'
-                      : primaryTps !== null
-                      ? `${primaryTps} tok/s`
-                      : 'N/A'}
-                  </div>
-                </div>
-              </div>
             </section>
+
+            <ProvidersAndEndpoints model={model} />
 
             <section id="benchmarks-charts" className="min-w-0 scroll-mt-24">
               <ModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
-
-            <section id="cost-calculator" className="min-w-0 scroll-mt-24">
-              <ModelCalculatorPanel
-                modelName={model.name}
-                inputPer1M={model.inputPer1M}
-                cachedInputPer1M={model.cachedInputPer1M}
-                outputPer1M={model.outputPer1M}
-                batchDiscount={model.batchDiscount}
-                tokPerSec={primaryTps}
-                isNonGenerative={isNonGen}
-              />
-            </section>
-
-            {model.hostingEndpoints.length > 0 && (
-              <section
-                id="hosting-endpoints"
-                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-lg font-bold text-stone-900">
-                      Hosting Endpoints &amp; Inference Providers
-                    </h2>
-                    <p className="mt-1 text-xs text-stone-500">
-                      Compare official API and third-party inference rates, latency, and throughput.
-                    </p>
-                  </div>
-                  <ShareChartAction
-                    targetId="hosting-endpoints"
-                    fileName={`${model.slug}-endpoints`}
-                    shareTitle={`${model.name} API Endpoints & Pricing`}
-                    shareText={`Compare ${model.name} API rates across official and third-party providers on PromptBill:`}
-                  />
-                </div>
-                <div className="mt-5 overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs font-semibold uppercase text-stone-500">
-                        <th className="py-3 pr-4">Provider / Host</th>
-                        <th className="py-3 px-4">Type</th>
-                        <th className="py-3 px-4">Input / 1M</th>
-                        <th className="py-3 px-4">Cached / 1M</th>
-                        <th className="py-3 px-4">Output / 1M</th>
-                        <th className="py-3 px-4">Speed</th>
-                        <th className="py-3 pl-4">Latency</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                      {model.hostingEndpoints.map((ep, idx) => {
-                        const epTps =
-                          !isNonGen && typeof ep.tokPerSec === 'number' && ep.tokPerSec > 0
-                            ? ep.tokPerSec
-                            : null;
-                        return (
-                          <tr
-                            key={`${ep.host}-${idx}`}
-                            className="transition-colors hover:bg-stone-50/70"
-                          >
-                            <td className="py-3.5 pr-4 font-semibold text-stone-900">{ep.host}</td>
-                            <td className="py-3.5 px-4 text-xs text-stone-600">
-                              {ep.providerType}
-                            </td>
-                            <td className="py-3.5 px-4 font-mono">{fmtMoney(ep.inputPer1M)}</td>
-                            <td className="py-3.5 px-4 font-mono">
-                              {fmtMoney(ep.cachedInputPer1M)}
-                            </td>
-                            <td className="py-3.5 px-4 font-mono">{fmtMoney(ep.outputPer1M)}</td>
-                            <td className="py-3.5 px-4 font-mono">
-                              {isNonGen
-                                ? 'Single-pass'
-                                : epTps !== null
-                                ? `${epTps} tok/s`
-                                : 'N/A'}
-                            </td>
-                            <td className="py-3.5 pl-4 font-mono">
-                              {ep.latencyMs !== null && ep.latencyMs !== undefined
-                                ? `${ep.latencyMs} ms`
-                                : 'N/A'}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
 
             {capabilityItems.length > 0 && (
               <section
@@ -925,6 +781,21 @@ export default async function ModelDetailPage({ params }: PageProps) {
               summaryText={geoSummaryText}
               faqs={faqItems}
             />
+
+            <section
+              data-geo-facts="true"
+              aria-labelledby="model-facts-heading"
+              className="border-t border-stone-300/80 py-8"
+            >
+              <h2 id="model-facts-heading" className="text-sm font-semibold text-stone-900">
+                Model facts
+              </h2>
+              <p className="mt-2 max-w-5xl text-sm leading-6 text-stone-600">{geoSummaryText}</p>
+              <p className="mt-2 text-xs leading-5 text-stone-500">
+                Hosting providers: {model.hostingEndpoints.map((endpoint) => endpoint.host).join(', ') || 'not listed'}.
+                Provider prices and endpoint capabilities are shown separately from the creator lab.
+              </p>
+            </section>
           </article>
         </main>
       </div>
