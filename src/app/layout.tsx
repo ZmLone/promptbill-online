@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { JsonLd } from '@/components/JsonLd';
+import { DeferredGtag } from '@/components/DeferredGtag';
 import { clampMetaDescription } from '@/lib/seo';
 
 const inter = Inter({
@@ -24,7 +24,6 @@ const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const DEFAULT_DESC = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
-const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || 'G-6RGR9C2389';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -149,22 +148,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <head>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_ID}');
-          `}
-        </Script>
-      </head>
       <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
+        <DeferredGtag />
         {children}
       </body>
     </html>
