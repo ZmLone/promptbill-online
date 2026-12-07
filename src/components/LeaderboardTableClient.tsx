@@ -14,8 +14,8 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
-import { ALL_MODELS, type ModelEntry } from '../lib/catalog';
-import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
+import type { EndpointSelectionMode } from '../lib/endpointPricing';
+import type { LeaderboardModel } from '../lib/leaderboardData';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 import { ProviderLogo } from './ProviderLogo';
 import {
@@ -113,86 +113,10 @@ const MODALITY_LABELS: Record<LeaderboardThemeKey, string> = {
   all: 'All Models',
 };
 
-function sanitizeBlurb(raw: string | null | undefined): string {
-  if (!raw) return '';
-  return raw
-    .replace(/#1\s+benchmark\s+score\s*;?\s*/gi, 'Top-tier benchmark performance; ')
-    .replace(/#1\s+Score\/\$\s+ratio\s*/gi, 'Leading Score/$ efficiency ')
-    .replace(/#1\s+overall\s*/gi, 'Leading ')
-    .replace(/;\s*$/g, '')
-    .trim();
-}
-
-function normalizeLicense(raw: string | null | undefined): LicenseStatus {
-  if (!raw) return 'Closed';
-  const v = raw.trim();
-  if (!v || /^n\/?a$/i.test(v) || /^unspecified$/i.test(v)) return 'Closed';
-  if (/open/i.test(v) || /apache|mit|llama|gemma|qwen|deepseek|mistral/i.test(v)) {
-    return 'Open Weight';
-  }
-  return 'Closed';
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function normalizeLifecycle(m: any): LifecycleStatus {
-  const candidates = [
-    m?.lifecycleStatus,
-    m?.lifecycle,
-    m?.status,
-    m?.modelStatus,
-    m?.availability,
-  ];
-  for (const cand of candidates) {
-    if (typeof cand !== 'string' || !cand.trim()) continue;
-    const v = cand.trim().toLowerCase();
-    if (v === 'deprecated' || v === 'deprecating' || v === 'retired') return 'Deprecated';
-    if (v === 'legacy' || v === 'superseded') return 'Legacy';
-    if (v === 'preview' || v === 'beta' || v === 'experimental') return 'Preview';
-    if (v === 'active' || v === 'ga' || v === 'generally available' || v === 'live') return 'Active';
-  }
-  if (m?.deprecated === true) return 'Deprecated';
-  return 'Active';
-}
-
-function normalizeEvidence(m: {
-  evidence?: string | null;
-  pricingProvenance?: { status?: string | null } | null;
-  benchmarkProvenance?: { status?: string | null } | null;
-}): EvidenceStatus {
-  const ev = (m.evidence || '').trim().toLowerCase();
-  const pr = (m.pricingProvenance?.status || '').trim().toLowerCase();
-  const bm = (m.benchmarkProvenance?.status || '').trim().toLowerCase();
-  if (ev === 'verified' || (pr === 'verified' && bm === 'verified')) return 'Verified';
-  if (ev === 'unavailable') return 'Unavailable';
-  return 'Estimated';
-}
-
-function computeScorePerDollar(
-  score: number | null | undefined,
-  outputPer1M: number | null | undefined,
-  modality: ModelModality,
-  pricingUnit: ModelPricingUnit
-): number | null {
-  if (modality !== 'text' || pricingUnit !== 'per_1m_tokens') return null;
-  if (typeof score !== 'number' || typeof outputPer1M !== 'number' || outputPer1M <= 0) return null;
-  return Number((score / outputPer1M).toFixed(1));
-}
-
 function formatPrice(val: number | null | undefined): string {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
   if (val > 0 && val < 0.1) return `$${val.toFixed(2)}`;
   return `$${val.toFixed(2)}`;
-}
-
-function parseContextTokens(ctx: string | number | null | undefined): number {
-  if (typeof ctx === 'number') return ctx;
-  if (!ctx) return 0;
-  const s = String(ctx).trim().toUpperCase();
-  const num = parseFloat(s.replace(/[^0-9.]/g, ''));
-  if (Number.isNaN(num)) return 0;
-  if (s.includes('M')) return num * 1_000_000;
-  if (s.includes('K')) return num * 1_000;
-  return num;
 }
 
 function normalizeSearchText(raw: string): string {
@@ -235,36 +159,16 @@ function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
   return dp[b.length] <= maxDist;
 }
 
-interface EnrichedModel {
-  id?: string;
-  slug: string;
-  name: string;
-  provider: string;
-  providerSlug?: string;
-  family?: string | null;
-  score?: number | null;
-  modality: ModelModality;
-  modalities: ModelModalities;
-  pricingUnit: ModelPricingUnit;
-  inputPer1M?: number | null;
-  outputPer1M?: number | null;
-  tokPerSec?: number | null;
-  elo?: number | null;
-  contextWindow?: string | null;
-  bestFor?: string | null;
-  notes?: string | null;
-  license?: string | null;
-  evidenceNorm: EvidenceStatus;
-  licenseNorm: LicenseStatus;
-  lifecycleNorm: LifecycleStatus;
+type EnrichedModel = Omit<LeaderboardModel, 'rates'> & {
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+  tokPerSec: number | null;
   scorePerDollar: number | null;
-  cleanSummary: string;
-  contextTokens: number;
   activeHost: string;
   activeProviderType: string;
   isCheapestThirdParty: boolean;
   savingsPercent: number;
-}
+};
 
 function scoreIntelligentSearch(m: EnrichedModel, rawQuery: string): number {
   const normQuery = normalizeSearchText(rawQuery);
@@ -447,8 +351,10 @@ function Sparkline({
 }
 
 export function LeaderboardTableClient({
+  models,
   lastVerifiedDate,
 }: {
+  models: LeaderboardModel[];
   lastVerifiedDate?: string;
 }) {
   const router = useRouter();
@@ -518,46 +424,21 @@ export function LeaderboardTableClient({
   }, []);
 
   const enrichedModels = useMemo<EnrichedModel[]>(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (ALL_MODELS as any[])
-      .filter((m) => !m.archived)
-      .map((m) => {
-        const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
-        const effInput = eff.inputPer1M ?? m.inputPer1M;
-        const effOutput = eff.outputPer1M ?? m.outputPer1M;
-        const effSpeed = eff.tokPerSec ?? m.tokPerSec;
-        const evidenceNorm = normalizeEvidence(m);
-        const licenseNorm = normalizeLicense(m.license);
-        const lifecycleNorm = normalizeLifecycle(m);
-        const scorePerDollar = computeScorePerDollar(
-          m.score,
-          effOutput,
-          m.modality,
-          m.pricingUnit
-        );
-        const cleanSummary = sanitizeBlurb(m.bestFor || m.notes);
-        const contextTokens = parseContextTokens(m.contextWindow);
-        return {
-          ...m,
-          modality: m.modality,
-          modalities: m.modalities,
-          pricingUnit: m.pricingUnit,
-          inputPer1M: effInput,
-          outputPer1M: effOutput,
-          tokPerSec: effSpeed,
-          evidenceNorm,
-          licenseNorm,
-          lifecycleNorm,
-          scorePerDollar,
-          cleanSummary,
-          contextTokens,
-          activeHost: eff.host,
-          activeProviderType: eff.providerType,
-          isCheapestThirdParty: eff.isCheapestThirdParty,
-          savingsPercent: eff.savingsPercent,
-        };
-      });
-  }, [endpointMode]);
+    return models.map((model) => {
+      const rates = endpointMode === 'cheapest' ? model.rates.cheapest : model.rates.official;
+      return {
+        ...model,
+        inputPer1M: rates.inputPer1M,
+        outputPer1M: rates.outputPer1M,
+        tokPerSec: rates.tokPerSec,
+        scorePerDollar: rates.scorePerDollar,
+        activeHost: rates.host,
+        activeProviderType: rates.providerType,
+        isCheapestThirdParty: rates.isCheapestThirdParty,
+        savingsPercent: rates.savingsPercent,
+      };
+    });
+  }, [models, endpointMode]);
 
   function buildCompareUrl(slugs: string[]): string {
     const unique = Array.from(new Set(slugs.filter(Boolean)));

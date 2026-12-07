@@ -3,6 +3,7 @@ import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
 import { ALL_MODELS } from '../../lib/catalog';
+import { buildLeaderboardData } from '../../lib/leaderboardData';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
 
@@ -11,6 +12,7 @@ const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
 );
+const leaderboardModels = buildLeaderboardData(ALL_MODELS);
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -267,7 +269,10 @@ export default function LeaderboardPage() {
   return (
     <SiteShell hidePageHeader>
       <JsonLd data={jsonLd} />
-      <LeaderboardTableClient lastVerifiedDate={lastVerifiedIso} />
+      <LeaderboardTableClient
+        models={leaderboardModels}
+        lastVerifiedDate={lastVerifiedIso}
+      />
 
       <section aria-labelledby="leaderboard-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
         <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">

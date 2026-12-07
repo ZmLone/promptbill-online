@@ -1,8 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
+import { ALL_MODELS, getAllProviderSlugs } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
@@ -10,6 +9,7 @@ import { clampMetaDescription } from '../lib/seo';
 import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
+import { DeferredHomeInteractiveHub } from '../components/DeferredHomeInteractiveHub';
 import {
   HeroSearchAndPreview,
   type HeroSearchItem,
@@ -29,17 +29,6 @@ import {
   Layers,
   CheckCircle2,
 } from 'lucide-react';
-
-const HomeInteractiveHub = dynamic(
-  () => import('../components/HomeInteractiveHub').then((mod) => mod.HomeInteractiveHub),
-  {
-    loading: () => (
-      <div className="border-y border-slate-200 bg-white/70 px-4 py-8 text-xs sm:text-sm text-slate-600">
-        Loading interactive cost simulator…
-      </div>
-    ),
-  }
-);
 
 const HOME_URL = 'https://promptbill.online';
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
@@ -73,7 +62,7 @@ function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
 }
 
-function toSlimClientModel(m: CatalogModel): CatalogModel {
+function toSlimClientModel(m: (typeof ALL_MODELS)[number]): (typeof ALL_MODELS)[number] {
   return {
     id: m.id,
     slug: m.slug,
@@ -82,8 +71,22 @@ function toSlimClientModel(m: CatalogModel): CatalogModel {
     providerSlug: m.providerSlug,
     contextWindow: m.contextWindow,
     pricingProvenance: m.pricingProvenance,
-    hostingEndpoints: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints : [],
-  } as CatalogModel;
+    hostingEndpoints: Array.isArray(m.hostingEndpoints)
+      ? m.hostingEndpoints.map((endpoint) => ({
+          host: endpoint.host,
+          providerType: endpoint.providerType,
+          inputPer1M: endpoint.inputPer1M,
+          cachedInputPer1M: endpoint.cachedInputPer1M,
+          cacheWritePer1M: endpoint.cacheWritePer1M,
+          outputPer1M: endpoint.outputPer1M,
+          batchDiscount: endpoint.batchDiscount,
+          tokPerSec: endpoint.tokPerSec,
+          latencyMs: endpoint.latencyMs,
+          notes: endpoint.notes,
+          evidenceStatus: endpoint.evidenceStatus,
+        }))
+      : [],
+  } as (typeof ALL_MODELS)[number];
 }
 
 const CORE_TOOLS = [
@@ -431,7 +434,7 @@ export default function HomePage() {
 
         {/* Interactive Timeline & Calculator */}
         <div id="calculator" className="scroll-mt-24">
-          <HomeInteractiveHub models={slimClientModels} />
+          <DeferredHomeInteractiveHub models={slimClientModels} />
         </div>
 
         {/* Live Catalog Snapshot */}

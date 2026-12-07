@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   ArrowUpDown,
   Calculator,
@@ -85,18 +85,9 @@ export function SiteShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isPrivacyPolicyPage = pathname === '/privacy-policy';
-
-  useEffect(() => {
-    router.prefetch('/');
-    router.prefetch('/leaderboard');
-    router.prefetch('/compare');
-    router.prefetch('/pricing');
-    router.prefetch('/models');
-  }, [router]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -117,7 +108,7 @@ export function SiteShell({
           {/* Brand Logo serves as the single clean Home link */}
           <Link
             href="/"
-            prefetch={true}
+            prefetch={false}
             aria-label="PromptBill Home"
             className="flex items-center gap-2.5 shrink-0 min-h-[42px] group"
           >
@@ -144,7 +135,7 @@ export function SiteShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={true}
+                  prefetch={false}
                   className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-slate-950 text-white font-semibold shadow-2xs'
@@ -205,7 +196,7 @@ export function SiteShell({
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/advertise"
-              prefetch={true}
+              prefetch={false}
               className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50 transition-colors"
             >
               <Megaphone className="w-3.5 h-3.5 text-emerald-700" />
@@ -472,7 +463,7 @@ export function SiteShell({
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1.5">
           <Link
             href="/pricing"
-            prefetch={true}
+            prefetch={false}
             className={`touch-manipulation flex min-h-[44px] flex-col items-center justify-center rounded-xl text-[11px] font-semibold ${
               pathname?.startsWith('/pricing') ? 'bg-slate-950 text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
@@ -483,7 +474,7 @@ export function SiteShell({
 
           <Link
             href="/leaderboard"
-            prefetch={true}
+            prefetch={false}
             className={`touch-manipulation flex min-h-[44px] flex-col items-center justify-center rounded-xl text-[11px] font-semibold ${
               pathname?.startsWith('/leaderboard')
                 ? 'bg-slate-950 text-white'
@@ -496,7 +487,7 @@ export function SiteShell({
 
           <Link
             href="/models"
-            prefetch={true}
+            prefetch={false}
             className={`touch-manipulation flex min-h-[44px] flex-col items-center justify-center rounded-xl text-[11px] font-semibold ${
               pathname?.startsWith('/models')
                 ? 'bg-slate-950 text-white'
@@ -509,7 +500,7 @@ export function SiteShell({
 
           <Link
             href="/compare"
-            prefetch={true}
+            prefetch={false}
             className={`touch-manipulation flex min-h-[44px] flex-col items-center justify-center rounded-xl text-[11px] font-semibold ${
               pathname?.startsWith('/compare')
                 ? 'bg-slate-950 text-white'

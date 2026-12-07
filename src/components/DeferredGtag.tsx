@@ -10,20 +10,22 @@ export function DeferredGtag() {
 
   useEffect(() => {
     let triggered = false;
+    let idleCallbackId: number | null = null;
 
     const enable = () => {
       if (triggered) return;
       triggered = true;
+      if (idleCallbackId !== null) window.cancelIdleCallback(idleCallbackId);
       setShouldLoad(true);
     };
 
     const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     events.forEach((event) => window.addEventListener(event, enable, { passive: true, once: true }));
 
-    const timer = window.setTimeout(enable, 3500);
+    idleCallbackId = window.requestIdleCallback(enable, { timeout: 10000 });
 
     return () => {
-      window.clearTimeout(timer);
+      if (idleCallbackId !== null) window.cancelIdleCallback(idleCallbackId);
       events.forEach((event) => window.removeEventListener(event, enable));
     };
   }, []);

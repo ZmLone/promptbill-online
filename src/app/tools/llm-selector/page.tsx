@@ -2,8 +2,11 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_MODELS } from '../../../lib/catalog';
+import { buildLlmSelectorData } from '../../../lib/llmSelectorData';
 import { SiteShell } from '../../../components/SiteShell';
 import { LlmSelectorClient } from '../../../components/LlmSelectorClient';
+
+const models = buildLlmSelectorData(ALL_MODELS);
 
 export const metadata: Metadata = {
   title: 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed',
@@ -113,7 +116,7 @@ export default function LlmSelectorPage() {
           <span className="font-semibold text-slate-900">LLM Selector</span>
         </nav>
 
-        <LlmSelectorClient models={ALL_MODELS} />
+        <LlmSelectorClient models={models} />
 
         <section
           aria-labelledby="llm-cheat-sheet-heading"

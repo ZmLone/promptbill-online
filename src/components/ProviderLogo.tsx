@@ -1,7 +1,6 @@
 import React from 'react';
 import { ModelLogo } from './ModelLogo';
 import type { ModelIconKey } from '../lib/modelTypes';
-import { ALL_MODELS } from '../lib/catalog';
 
 export interface ProviderLogoProps {
   provider: string;
@@ -30,24 +29,16 @@ export function ProviderLogo({
   showBadge = false,
   className = '',
 }: ProviderLogoProps) {
-  const catalogModel =
-    ALL_MODELS.find(
-      (model) =>
-        (modelId && (model.id === modelId || model.slug === modelId)) ||
-        (id && (model.id === id || model.slug === id)) ||
-        (modelSlug && (model.slug === modelSlug || model.id === modelSlug))
-    ) ?? null;
-
   return (
     <ModelLogo
-      provider={provider || catalogModel?.provider || ''}
-      providerSlug={providerSlug || catalogModel?.providerSlug}
+      provider={provider}
+      providerSlug={providerSlug}
       modelId={modelId}
       id={id}
       name={modelName}
       slug={modelSlug}
-      logoUrl={logoUrl ?? catalogModel?.logoUrl}
-      iconKey={iconKey ?? catalogModel?.iconKey}
+      logoUrl={logoUrl}
+      iconKey={iconKey}
       size={size}
       showBadge={showBadge}
       className={className}

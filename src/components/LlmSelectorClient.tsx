@@ -3,9 +3,9 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ALL_MODELS } from '../lib/catalog';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
 import { modelSupportsModality, normalizeModelPricingUnit } from '../lib/modelTypes';
+import type { LlmSelectorModel } from '../lib/llmSelectorData';
 import {
   Award,
   TrendingUp,
@@ -18,7 +18,7 @@ import {
   DollarSign,
 } from 'lucide-react';
 
-export type SelectorModel = (typeof ALL_MODELS)[number];
+type SelectorModel = LlmSelectorModel;
 type TaskGoal = 'all' | 'coding' | 'reasoning' | 'classification' | 'fast';
 type SortMode = 'best' | 'value' | 'price' | 'speed';
 type BudgetPreset = 0 | 10_000 | 50_000 | 250_000;

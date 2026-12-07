@@ -2,17 +2,48 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { ALL_MODELS } from '../../lib/catalog';
+import type { DirectoryModel } from '../../lib/modelDirectory';
+import { normalizeModelModalities } from '../../lib/modelTypes';
 import { formatCurrency } from '../../lib/pricingEngine';
 
 const activeModels = ALL_MODELS.filter((model) => !model.archived);
+const directoryModels: DirectoryModel[] = activeModels.map((model) => {
+  const description = [model.name, model.family, model.bestFor, model.notes]
+    .filter((value): value is string => Boolean(value))
+    .join(' ')
+    .toLowerCase();
+
+  return {
+    id: model.id,
+    slug: model.slug,
+    name: model.name,
+    provider: model.provider,
+    providerSlug: model.providerSlug,
+    modalities: normalizeModelModalities(model.modalities, model.modality),
+    contextWindow: model.contextWindow,
+    maxOutputTokens: model.maxOutputTokens,
+    pricingUnit: model.pricingUnit,
+    inputPer1M: model.inputPer1M,
+    outputPer1M: model.outputPer1M,
+    hostingProviderCount: model.hostingEndpoints.length,
+    reasoning:
+      model.re !== null || /\b(reason(?:ing)?|thinking)\b/.test(description),
+    toolCall:
+      /\b(tool[- ]?(?:call|use|calling)|function[- ]?call|agentic)\b/.test(description),
+    structuredOutput:
+      /\b(structured[- ]output|json[- ]mode|json[- ]schema)\b/.test(description),
+  };
+});
 
 export async function generateMetadata(): Promise<Metadata> {
-  const lowestOutputPrice = activeModels
-    .map((model) => model.outputPer1M)
-    .filter((price): price is number => typeof price === 'number' && price > 0)
-    .sort((a, b) => a - b)[0];
+  const lowestOutputPrice = activeModels.reduce<number | null>((lowest, model) => {
+    const price = model.outputPer1M;
+    return typeof price === 'number' && price > 0 && (lowest === null || price < lowest)
+      ? price
+      : lowest;
+  }, null);
   const description = `Browse ${activeModels.length} AI models by creator lab, input modality, capability, context, and API pricing per 1M tokens${
-    lowestOutputPrice === undefined ? '.' : `, from ${formatCurrency(lowestOutputPrice)} output.`
+    lowestOutputPrice === null ? '.' : `, from ${formatCurrency(lowestOutputPrice)} output.`
   }`;
 
   return {
@@ -48,7 +79,7 @@ export default function ModelsPage() {
           </div>
         </header>
 
-        <ModelsDirectoryClient models={activeModels} />
+        <ModelsDirectoryClient models={directoryModels} />
 
         <section
           data-geo-facts="true"

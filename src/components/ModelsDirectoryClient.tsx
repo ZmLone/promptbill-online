@@ -4,28 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, Search } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
-import {
-  modelSupportsModality,
-  normalizeModelModalities,
-  type ModelModality,
-} from '../lib/modelTypes';
-import type { CatalogModel } from '../lib/catalog';
-
-type DirectoryModel = CatalogModel & {
-  reasoning?: unknown;
-  supportsReasoning?: unknown;
-  toolCall?: unknown;
-  tool_call?: unknown;
-  toolCalling?: unknown;
-  supportsTools?: unknown;
-  structuredOutput?: unknown;
-  structured_output?: unknown;
-  supportsStructuredOutput?: unknown;
-  jsonMode?: unknown;
-  jsonSchema?: unknown;
-  capabilities?: unknown;
-  tags?: unknown;
-};
+import type { DirectoryModel } from '../lib/modelDirectory';
+import type { ModelModality } from '../lib/modelTypes';
 
 type Capability = 'all' | 'reasoning' | 'tool-call' | 'structured-output';
 type DirectoryModality = 'all' | ModelModality;
@@ -54,11 +34,12 @@ const MODALITY_THEME: Record<DirectoryModality, { accent: string }> = {
   audio: { accent: '#0e7490' },
   embedding: { accent: '#b45309' },
 };
+const PAGE_SIZE = 40;
 
 const GATEWAY_SLUG_PREFIX =
   /^(?:openrouter|vercel|kilo|venice|nano-?gpt|opencode(?:-go)?|llm-gateway|llmgateway|aimlapi|chutes)-/i;
 
-function canonicalModelId(model: CatalogModel): string {
+function canonicalModelId(model: DirectoryModel): string {
   let id = String(model.slug || model.id).trim();
   while (GATEWAY_SLUG_PREFIX.test(id)) id = id.replace(GATEWAY_SLUG_PREFIX, '');
 
@@ -67,50 +48,7 @@ function canonicalModelId(model: CatalogModel): string {
   return `${model.providerSlug}/${id || model.slug || model.id}`;
 }
 
-function capabilityValues(model: DirectoryModel, fields: (keyof DirectoryModel)[]): unknown[] {
-  return fields.map((field) => model[field]).filter((value) => value !== undefined && value !== null);
-}
-
-function supportsCapability(model: DirectoryModel, capability: Exclude<Capability, 'all'>): boolean {
-  const text = [
-    model.name,
-    model.family,
-    model.bestFor,
-    model.notes,
-    Array.isArray(model.tags) ? model.tags.join(' ') : model.tags,
-    Array.isArray(model.capabilities) ? model.capabilities.join(' ') : model.capabilities,
-  ]
-    .filter((value) => typeof value === 'string')
-    .join(' ')
-    .toLowerCase();
-
-  if (capability === 'reasoning') {
-    const flags = capabilityValues(model, ['reasoning', 'supportsReasoning']);
-    if (flags.includes(true)) return true;
-    if (flags.includes(false)) return false;
-    return model.re !== null || /\b(reason(?:ing)?|thinking)\b/.test(text);
-  }
-
-  if (capability === 'tool-call') {
-    const flags = capabilityValues(model, ['toolCall', 'tool_call', 'toolCalling', 'supportsTools']);
-    if (flags.includes(true)) return true;
-    if (flags.includes(false)) return false;
-    return /\b(tool[- ]?(?:call|use|calling)|function[- ]?call|agentic)\b/.test(text);
-  }
-
-  const flags = capabilityValues(model, [
-    'structuredOutput',
-    'structured_output',
-    'supportsStructuredOutput',
-    'jsonMode',
-    'jsonSchema',
-  ]);
-  if (flags.includes(true)) return true;
-  if (flags.includes(false)) return false;
-  return /\b(structured[- ]output|json[- ]mode|json[- ]schema)\b/.test(text);
-}
-
-function price(value: number | null, model: CatalogModel): string {
+function price(value: number | null, model: DirectoryModel): string {
   if (model.pricingUnit !== 'per_1m_tokens' || value === null) return '—';
   return formatCurrency(value);
 }
@@ -129,11 +67,12 @@ function CapabilityMark({ enabled, label }: { enabled: boolean; label: string })
   );
 }
 
-export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
+export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) {
   const [query, setQuery] = useState('');
   const [labFilter, setLabFilter] = useState('all');
   const [modalityFilter, setModalityFilter] = useState<DirectoryModality>('all');
   const [capabilityFilter, setCapabilityFilter] = useState<Capability>('all');
+  const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
 
@@ -161,15 +100,15 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
       if (labFilter !== 'all' && model.providerSlug !== labFilter) return false;
       if (
         modalityFilter !== 'all' &&
-        !modelSupportsModality(model, modalityFilter)
+        !model.modalities.includes(modalityFilter)
       ) {
         return false;
       }
 
-      const directoryModel = model as DirectoryModel;
       if (
-        capabilityFilter !== 'all' &&
-        !supportsCapability(directoryModel, capabilityFilter)
+        (capabilityFilter === 'reasoning' && !model.reasoning) ||
+        (capabilityFilter === 'tool-call' && !model.toolCall) ||
+        (capabilityFilter === 'structured-output' && !model.structuredOutput)
       ) {
         return false;
       }
@@ -182,6 +121,9 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
         .includes(needle);
     });
   }, [models, query, labFilter, modalityFilter, capabilityFilter]);
+  const pageCount = Math.max(1, Math.ceil(filteredModels.length / PAGE_SIZE));
+  const pageStart = (page - 1) * PAGE_SIZE;
+  const visibleModels = filteredModels.slice(pageStart, pageStart + PAGE_SIZE);
 
   async function copyModelId(identity: string) {
     try {
@@ -210,7 +152,10 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setPage(1);
+                setQuery(event.target.value);
+              }}
               placeholder="Search model, slug, or lab"
               className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 pl-10 pr-4 text-sm text-slate-950 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
             />
@@ -220,7 +165,10 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
             <span className="sr-only">Filter by lab</span>
             <select
               value={labFilter}
-              onChange={(event) => setLabFilter(event.target.value)}
+              onChange={(event) => {
+                setPage(1);
+                setLabFilter(event.target.value);
+              }}
               className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
             >
               <option value="all">All labs</option>
@@ -236,7 +184,10 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
             <span className="sr-only">Filter by modality</span>
             <select
               value={modalityFilter}
-              onChange={(event) => setModalityFilter(event.target.value as DirectoryModality)}
+              onChange={(event) => {
+                setPage(1);
+                setModalityFilter(event.target.value as DirectoryModality);
+              }}
               className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
             >
               {MODALITIES.map((modality) => (
@@ -251,7 +202,10 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
             <span className="sr-only">Filter by capability</span>
             <select
               value={capabilityFilter}
-              onChange={(event) => setCapabilityFilter(event.target.value as Capability)}
+              onChange={(event) => {
+                setPage(1);
+                setCapabilityFilter(event.target.value as Capability);
+              }}
               className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
             >
               {CAPABILITIES.map((capability) => (
@@ -293,11 +247,8 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
               </tr>
             </thead>
             <tbody>
-              {filteredModels.map((model) => {
-                const directoryModel = model as DirectoryModel;
+              {visibleModels.map((model) => {
                 const identity = canonicalModelId(model);
-                const modalities = normalizeModelModalities(model.modalities, model.modality);
-                const providerCount = model.hostingEndpoints.length;
 
                 return (
                   <tr
@@ -332,10 +283,10 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
                     <td className="px-4 py-4 align-top text-center">
                       <Link
                         href={`/models/${model.slug}#hosting-endpoints`}
-                        aria-label={`${providerCount} hosting providers for ${model.name}`}
+                        aria-label={`${model.hostingProviderCount} hosting providers for ${model.name}`}
                         className="font-mono font-semibold tabular-nums text-[var(--models-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current"
                       >
-                        {providerCount}
+                        {model.hostingProviderCount}
                       </Link>
                     </td>
                     <td className="px-4 py-4 align-top text-xs leading-5 text-slate-600">
@@ -346,7 +297,7 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
                     </td>
                     <td className="px-4 py-4 align-top">
                       <div className="flex max-w-36 flex-wrap gap-1">
-                        {modalities.map((modality) => (
+                        {model.modalities.map((modality) => (
                           <span
                             key={modality}
                             className="rounded-md bg-slate-100/80 px-1.5 py-0.5 text-[10px] capitalize text-slate-600"
@@ -357,13 +308,13 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
                       </div>
                     </td>
                     <td className="px-3 py-4 text-center">
-                      <CapabilityMark enabled={supportsCapability(directoryModel, 'reasoning')} label="Reasoning" />
+                      <CapabilityMark enabled={model.reasoning} label="Reasoning" />
                     </td>
                     <td className="px-3 py-4 text-center">
-                      <CapabilityMark enabled={supportsCapability(directoryModel, 'tool-call')} label="Tool Call" />
+                      <CapabilityMark enabled={model.toolCall} label="Tool Call" />
                     </td>
                     <td className="px-3 py-4 text-center">
-                      <CapabilityMark enabled={supportsCapability(directoryModel, 'structured-output')} label="Structured Output" />
+                      <CapabilityMark enabled={model.structuredOutput} label="Structured Output" />
                     </td>
                     <td className="py-4 pl-4 text-right font-mono text-xs tabular-nums text-slate-700">
                       <span>{price(model.inputPer1M, model)}</span>
@@ -381,6 +332,41 @@ export function ModelsDirectoryClient({ models }: { models: CatalogModel[] }) {
             </p>
           ) : null}
         </div>
+
+        {filteredModels.length > 0 ? (
+          <nav
+            aria-label="Model directory pages"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"
+          >
+            <p>
+              Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredModels.length)} of{' '}
+              {filteredModels.length}
+            </p>
+            {pageCount > 1 ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span aria-live="polite">
+                  Page {page} of {pageCount}
+                </span>
+                <button
+                  type="button"
+                  disabled={page === pageCount}
+                  onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            ) : null}
+          </nav>
+        ) : null}
 
         <p className="mt-3 text-right text-[11px] text-slate-500">
           Prices shown as input / output USD per 1M tokens where available.

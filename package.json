@@ -27,5 +27,11 @@
     "@types/react-dom": "^19",
     "tailwindcss": "^4.0.0",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "Chrome >= 111",
+    "Edge >= 111",
+    "Firefox >= 111",
+    "Safari >= 16.4"
+  ]
 }
