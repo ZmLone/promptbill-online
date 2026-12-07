@@ -1,4 +1,639 @@
 {
-  "updatedAt": "2026-12-06T22:51:11.653Z",
-  "items": []
+  "updatedAt": "2026-12-07T07:40:11.896Z",
+  "items": [
+    {
+      "queueId": "price:deepseek-v4-pro-0813",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "deepseek-v4-pro-0813",
+      "modelSlug": "deepseek-v4-pro-0813",
+      "modelName": "DeepSeek V4 Pro 0813",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.1307/$4.4 -> $0.3/$4.4 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.1307,
+        "routerOutputPer1M": 4.4,
+        "officialInputPer1M": 1.32,
+        "officialOutputPer1M": 3.96
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.3,
+        "routerOutputPer1M": 4.4,
+        "remoteModelId": "deepseek/deepseek-v4-pro-0813",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:gpt-5-6-sol",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "gpt-5-6-sol",
+      "modelSlug": "gpt-5-6-sol",
+      "modelName": "GPT-5.6 Sol",
+      "provider": "OpenAI",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $5/$30 -> $5.5/$33 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 5,
+        "routerOutputPer1M": 30,
+        "officialInputPer1M": 4,
+        "officialOutputPer1M": 20
+      },
+      "proposedValues": {
+        "routerInputPer1M": 5.5,
+        "routerOutputPer1M": 33,
+        "remoteModelId": "openai/gpt-5.6-sol",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:qwen3-6-35b-a3b",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "qwen3-6-35b-a3b",
+      "modelSlug": "qwen3-6-35b-a3b",
+      "modelName": "Qwen3.6 35B A3B",
+      "provider": "Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.113/$0.845 -> $0.12/$0.9 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.113,
+        "routerOutputPer1M": 0.845,
+        "officialInputPer1M": 0.113,
+        "officialOutputPer1M": 0.845
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.12,
+        "routerOutputPer1M": 0.9,
+        "remoteModelId": "qwen/qwen3.6-35b-a3b",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:gemma-4-26b-a4b-it",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "gemma-4-26b-a4b-it",
+      "modelSlug": "gemma-4-26b-a4b-it",
+      "modelName": "Gemma 4 26B A4B",
+      "provider": "Google Gemini",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.0675/$0.225 -> $0.09/$0.3 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.0675,
+        "routerOutputPer1M": 0.225,
+        "officialInputPer1M": 0.0675,
+        "officialOutputPer1M": 0.225
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.09,
+        "routerOutputPer1M": 0.3,
+        "remoteModelId": "google/gemma-4-26b-a4b-it",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:qwen3-5-9b",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "qwen3-5-9b",
+      "modelSlug": "qwen3-5-9b",
+      "modelName": "Qwen3.5-9B",
+      "provider": "Alibaba / Qwen",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.085/$0.124 -> $0.083/$0.122 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.085,
+        "routerOutputPer1M": 0.124,
+        "officialInputPer1M": 0.085,
+        "officialOutputPer1M": 0.124
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.083,
+        "routerOutputPer1M": 0.122,
+        "remoteModelId": "qwen/qwen3.5-9b",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:gemma-3-27b-it",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "gemma-3-27b-it",
+      "modelSlug": "gemma-3-27b-it",
+      "modelName": "Gemma 3 27B",
+      "provider": "Google Gemini",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.08/$0.45 -> $0.08/$0.16 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.08,
+        "routerOutputPer1M": 0.45,
+        "officialInputPer1M": 0.08,
+        "officialOutputPer1M": 0.16
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.08,
+        "routerOutputPer1M": 0.16,
+        "remoteModelId": "google/gemma-3-27b-it",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:deepseek-chat",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "deepseek-chat",
+      "modelSlug": "deepseek-chat",
+      "modelName": "DeepSeek V3",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.27/$1.1 -> $0.32/$0.89 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.27,
+        "routerOutputPer1M": 1.1,
+        "officialInputPer1M": 0.27,
+        "officialOutputPer1M": 1.1
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.32,
+        "routerOutputPer1M": 0.89,
+        "remoteModelId": "deepseek/deepseek-chat",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "price:nano-gpt-inclusionai-ling-3-2-air",
+      "type": "price_update",
+      "detectedAt": "2026-12-07T07:40:11.261Z",
+      "modelId": "nano-gpt-inclusionai-ling-3-2-air",
+      "modelSlug": "nano-gpt-inclusionai-ling-3-2-air",
+      "modelName": "Ling 3.2 Air",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.5275/$1.055 -> $0.5/$1 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.5275,
+        "routerOutputPer1M": 1.055,
+        "officialInputPer1M": 0.5275,
+        "officialOutputPer1M": 1.055
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.5,
+        "routerOutputPer1M": 1,
+        "remoteModelId": "inclusionai/ling-3.2-air",
+        "lastVerified": "2026-12-07T07:40:11.261Z"
+      }
+    },
+    {
+      "queueId": "new:venice-amazon-ergo-1-0",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "venice-amazon-ergo-1-0",
+      "modelSlug": "venice-amazon-ergo-1-0",
+      "modelName": "Amazon Ergo 1.0",
+      "provider": "Venice AI",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Amazon Ergo 1.0 (Venice AI) ($1/$3 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 1,
+        "outputPer1M": 3,
+        "contextWindow": 1048568,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "venice-amazon-ergo-1-0",
+        "slug": "venice-amazon-ergo-1-0",
+        "name": "Amazon Ergo 1.0",
+        "provider": "Venice AI",
+        "inputPer1M": 1,
+        "outputPer1M": 3,
+        "contextWindow": 1048568,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:opencode-go-beam-contributor",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "opencode-go-beam-contributor",
+      "modelSlug": "opencode-go-beam-contributor",
+      "modelName": "Beam Contributor",
+      "provider": "OpenCode Go",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Beam Contributor (OpenCode Go) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "opencode-go-beam-contributor",
+        "slug": "opencode-go-beam-contributor",
+        "name": "Beam Contributor",
+        "provider": "OpenCode Go",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-scaledown-toolcall",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-scaledown-toolcall",
+      "modelSlug": "kilo-scaledown-toolcall",
+      "modelName": "ScaleDown: Toolcall",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: ScaleDown: Toolcall (Kilo Gateway) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1000000,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-scaledown-toolcall",
+        "slug": "kilo-scaledown-toolcall",
+        "name": "ScaleDown: Toolcall",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1000000,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-stepfun-step-5",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-stepfun-step-5",
+      "modelSlug": "kilo-stepfun-step-5",
+      "modelName": "StepFun: Step 5",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: StepFun: Step 5 (Kilo Gateway) ($1/$2.7 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 1,
+        "outputPer1M": 2.7,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-stepfun-step-5",
+        "slug": "kilo-stepfun-step-5",
+        "name": "StepFun: Step 5",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 1,
+        "outputPer1M": 2.7,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-reflection-beam-contributor",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-reflection-beam-contributor",
+      "modelSlug": "kilo-reflection-beam-contributor",
+      "modelName": "Reflection: Beam 1.0 Contributor",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Reflection: Beam 1.0 Contributor (Kilo Gateway) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-reflection-beam-contributor",
+        "slug": "kilo-reflection-beam-contributor",
+        "name": "Reflection: Beam 1.0 Contributor",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:vercel-reflection-beam-contributor",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "vercel-reflection-beam-contributor",
+      "modelSlug": "vercel-reflection-beam-contributor",
+      "modelName": "Beam 1.0 Contributor",
+      "provider": "Vercel AI Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Beam 1.0 Contributor (Vercel AI Gateway) ($0/$0 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "vercel-reflection-beam-contributor",
+        "slug": "vercel-reflection-beam-contributor",
+        "name": "Beam 1.0 Contributor",
+        "provider": "Vercel AI Gateway",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:chutes-amazon-fmr-ergo-tee",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "chutes-amazon-fmr-ergo-tee",
+      "modelSlug": "chutes-amazon-fmr-ergo-tee",
+      "modelName": "Ergo TEE",
+      "provider": "Chutes",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Ergo TEE (Chutes) ($0.85/$2.65 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.85,
+        "outputPer1M": 2.65,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "chutes-amazon-fmr-ergo-tee",
+        "slug": "chutes-amazon-fmr-ergo-tee",
+        "name": "Ergo TEE",
+        "provider": "Chutes",
+        "inputPer1M": 0.85,
+        "outputPer1M": 2.65,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-tee-inkling-2-mini-uncensored",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "nano-gpt-tee-inkling-2-mini-uncensored",
+      "modelSlug": "nano-gpt-tee-inkling-2-mini-uncensored",
+      "modelName": "Inkling 2 Mini Uncensored TEE",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Inkling 2 Mini Uncensored TEE (NanoGPT) ($0.1/$0.4 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "contextWindow": 262144,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-tee-inkling-2-mini-uncensored",
+        "slug": "nano-gpt-tee-inkling-2-mini-uncensored",
+        "name": "Inkling 2 Mini Uncensored TEE",
+        "provider": "NanoGPT",
+        "inputPer1M": 0.1,
+        "outputPer1M": 0.4,
+        "contextWindow": 262144,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-tee-gemma4-31b-heretic",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "nano-gpt-tee-gemma4-31b-heretic",
+      "modelSlug": "nano-gpt-tee-gemma4-31b-heretic",
+      "modelName": "Gemma 4 31B Heretic TEE",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Gemma 4 31B Heretic TEE (NanoGPT) ($0.12/$0.37 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.37,
+        "contextWindow": 131072,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-tee-gemma4-31b-heretic",
+        "slug": "nano-gpt-tee-gemma4-31b-heretic",
+        "name": "Gemma 4 31B Heretic TEE",
+        "provider": "NanoGPT",
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.37,
+        "contextWindow": 131072,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:opencode-go-hy4-flash",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "opencode-go-hy4-flash",
+      "modelSlug": "opencode-go-hy4-flash",
+      "modelName": "Hy4 flash",
+      "provider": "OpenCode Go",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Hy4 flash (OpenCode Go) ($0.07/$0.281 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.281,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "opencode-go-hy4-flash",
+        "slug": "opencode-go-hy4-flash",
+        "name": "Hy4 flash",
+        "provider": "OpenCode Go",
+        "inputPer1M": 0.07,
+        "outputPer1M": 0.281,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-moonshotai-kimi-pro-latest",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-moonshotai-kimi-pro-latest",
+      "modelSlug": "kilo-moonshotai-kimi-pro-latest",
+      "modelName": "MoonshotAI: Kimi Pro Latest",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: MoonshotAI: Kimi Pro Latest (Kilo Gateway) ($4/$20 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 4,
+        "outputPer1M": 20,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-moonshotai-kimi-pro-latest",
+        "slug": "kilo-moonshotai-kimi-pro-latest",
+        "name": "MoonshotAI: Kimi Pro Latest",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 4,
+        "outputPer1M": 20,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-google-gemini-neon-latest",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-google-gemini-neon-latest",
+      "modelSlug": "kilo-google-gemini-neon-latest",
+      "modelName": "Google: Gemini Neon Latest",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Google: Gemini Neon Latest (Kilo Gateway) ($3/$15 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 3,
+        "outputPer1M": 15,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-google-gemini-neon-latest",
+        "slug": "kilo-google-gemini-neon-latest",
+        "name": "Google: Gemini Neon Latest",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 3,
+        "outputPer1M": 15,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-google-gemini-hydrogen-latest",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-google-gemini-hydrogen-latest",
+      "modelSlug": "kilo-google-gemini-hydrogen-latest",
+      "modelName": "Google: Gemini Hydrogen Latest",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Google: Gemini Hydrogen Latest (Kilo Gateway) ($1.5/$7.5 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 1.5,
+        "outputPer1M": 7.5,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-google-gemini-hydrogen-latest",
+        "slug": "kilo-google-gemini-hydrogen-latest",
+        "name": "Google: Gemini Hydrogen Latest",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 1.5,
+        "outputPer1M": 7.5,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:kilo-google-gemini-carbon-latest",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "kilo-google-gemini-carbon-latest",
+      "modelSlug": "kilo-google-gemini-carbon-latest",
+      "modelName": "Google: Gemini Carbon Latest",
+      "provider": "Kilo Gateway",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Google: Gemini Carbon Latest (Kilo Gateway) ($4/$20 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 4,
+        "outputPer1M": 20,
+        "contextWindow": 1048576,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "kilo-google-gemini-carbon-latest",
+        "slug": "kilo-google-gemini-carbon-latest",
+        "name": "Google: Gemini Carbon Latest",
+        "provider": "Kilo Gateway",
+        "inputPer1M": 4,
+        "outputPer1M": 20,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-hemmingway-hemmingway-1-5",
+      "type": "new_model",
+      "detectedAt": "2026-12-07T07:40:11.896Z",
+      "modelId": "nano-gpt-hemmingway-hemmingway-1-5",
+      "modelSlug": "nano-gpt-hemmingway-hemmingway-1-5",
+      "modelName": "Hemmingway-1.5",
+      "provider": "NanoGPT",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Hemmingway-1.5 (NanoGPT) ($0.72/$2.7 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.72,
+        "outputPer1M": 2.7,
+        "contextWindow": 262144,
+        "lastVerified": "2026-12-07T07:40:11.896Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-hemmingway-hemmingway-1-5",
+        "slug": "nano-gpt-hemmingway-hemmingway-1-5",
+        "name": "Hemmingway-1.5",
+        "provider": "NanoGPT",
+        "inputPer1M": 0.72,
+        "outputPer1M": 2.7,
+        "contextWindow": 262144,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/"
+      }
+    }
+  ]
 }
