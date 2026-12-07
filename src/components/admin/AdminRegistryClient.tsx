@@ -710,6 +710,7 @@ export function AdminRegistryClient({
 
   const [overrides, setOverrides] = useState<Record<string, EditableOverrides>>({});
   const [dismissedCount, setDismissedCount] = useState<number>(0);
+  const [handledQueueIds, setHandledQueueIds] = useState<string[]>([]);
   const [statusLog, setStatusLog] = useState<string[]>([]);
   const [publishing, setPublishing] = useState<boolean>(false);
   const [publishBanner, setPublishBanner] = useState<{
@@ -785,7 +786,17 @@ export function AdminRegistryClient({
         if (Array.isArray(saved.models) && saved.models.length > 0) {
           setModels(saved.models);
         }
-        if (Array.isArray(saved.pendingItems)) {
+        if (Array.isArray(saved.handledQueueIds)) {
+          const handledSet = new Set<string>(
+            saved.handledQueueIds.map((id: unknown) => String(id))
+          );
+          setHandledQueueIds(Array.from(handledSet));
+          setPendingItems((initialPending.items || []).filter((item) => !handledSet.has(item.queueId)));
+        } else if (
+          Array.isArray(saved.pendingItems) &&
+          saved.pendingUpdatedAt &&
+          saved.pendingUpdatedAt === initialPending.updatedAt
+        ) {
           setPendingItems(saved.pendingItems);
         }
         if (saved.overrides && typeof saved.overrides === 'object') {
@@ -802,7 +813,7 @@ export function AdminRegistryClient({
         }
         if (saved.hasUnpublishedChanges) {
           setStatusLog((prev) => [
-            'Restored unpublished staged changes from browser storage',
+            'Restored unpublished staged changes from browser storage (merged with latest GitHub queue)',
             ...prev,
           ]);
         }
@@ -812,12 +823,17 @@ export function AdminRegistryClient({
     } finally {
       setDraftRestored(true);
     }
-  }, [unlocked, draftRestored]);
+  }, [unlocked, draftRestored, initialPending.items, initialPending.updatedAt]);
 
   React.useEffect(() => {
     if (!unlocked || !draftRestored) return;
     try {
-      if (!hasUnpublishedChanges && newsItems.length === 0 && dismissedCount === 0) {
+      if (
+        !hasUnpublishedChanges &&
+        newsItems.length === 0 &&
+        dismissedCount === 0 &&
+        handledQueueIds.length === 0
+      ) {
         window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         return;
       }
@@ -825,7 +841,8 @@ export function AdminRegistryClient({
         ADMIN_DRAFT_STORAGE_KEY,
         JSON.stringify({
           models,
-          pendingItems,
+          handledQueueIds,
+          pendingUpdatedAt: initialPending.updatedAt,
           overrides,
           dismissedCount,
           newsItems,
@@ -840,7 +857,8 @@ export function AdminRegistryClient({
     draftRestored,
     hasUnpublishedChanges,
     models,
-    pendingItems,
+    handledQueueIds,
+    initialPending.updatedAt,
     overrides,
     dismissedCount,
     newsItems,
@@ -1593,6 +1611,7 @@ export function AdminRegistryClient({
     });
 
     setPendingItems((prev) => prev.filter((p) => p.queueId !== item.queueId));
+    setHandledQueueIds((prev) => (prev.includes(item.queueId) ? prev : [...prev, item.queueId]));
     setHasUnpublishedChanges(true);
     setStatusLog((prev) => [
       `Approved: ${item.modelName} (${item.type.replace('_', ' ')}) + staged news draft "${autoDraft.title}"`,
@@ -1602,6 +1621,7 @@ export function AdminRegistryClient({
 
   function rejectItem(item: PendingQueueItem) {
     setPendingItems((prev) => prev.filter((p) => p.queueId !== item.queueId));
+    setHandledQueueIds((prev) => (prev.includes(item.queueId) ? prev : [...prev, item.queueId]));
     setDismissedCount((c) => c + 1);
     setHasUnpublishedChanges(true);
     setStatusLog((prev) => [`Dismissed: ${item.modelName}`, ...prev]);
@@ -1615,6 +1635,7 @@ export function AdminRegistryClient({
     );
     if (dupIds.size === 0) return;
     setPendingItems((prev) => prev.filter((p) => !dupIds.has(p.queueId)));
+    setHandledQueueIds((prev) => Array.from(new Set([...prev, ...dupIds])));
     setDismissedCount((c) => c + dupIds.size);
     setHasUnpublishedChanges(true);
     setStatusLog((prev) => [`Auto-dismissed ${dupIds.size} duplicate item(s)`, ...prev]);
@@ -1633,6 +1654,7 @@ export function AdminRegistryClient({
     if (!ok) return;
     const ids = new Set(filteredPending.map((i) => i.queueId));
     setPendingItems((prev) => prev.filter((p) => !ids.has(p.queueId)));
+    setHandledQueueIds((prev) => Array.from(new Set([...prev, ...ids])));
     setDismissedCount((c) => c + ids.size);
     setHasUnpublishedChanges(true);
     setStatusLog((prev) => [`Dismissed ${ids.size} visible pending item(s)`, ...prev]);
@@ -2001,6 +2023,7 @@ export function AdminRegistryClient({
       if (res.ok && data.ok) {
         setHasUnpublishedChanges(false);
         setDismissedCount(0);
+        setHandledQueueIds([]);
         try {
           window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         } catch {
@@ -2021,6 +2044,26 @@ export function AdminRegistryClient({
     } finally {
       setPublishing(false);
     }
+  }
+
+  function discardLocalDraft() {
+    try {
+      window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setModels(initialModels);
+    setPendingItems(initialPending.items || []);
+    setOverrides({});
+    setNewsItems([]);
+    setDismissedCount(0);
+    setHandledQueueIds([]);
+    setHasUnpublishedChanges(false);
+    setPublishBanner(null);
+    setStatusLog((prev) => [
+      'Discarded local browser draft and reloaded latest GitHub queue',
+      ...prev,
+    ]);
   }
 
   function downloadJsonFile(filename: string, content: string) {
@@ -2288,9 +2331,18 @@ export function AdminRegistryClient({
               </span>
             ) : null}
             {hasUnpublishedChanges ? (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                Unsaved changes ready to publish
-              </span>
+              <>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                  Unsaved changes ready to publish
+                </span>
+                <button
+                  type="button"
+                  onClick={discardLocalDraft}
+                  className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Discard local draft
+                </button>
+              </>
             ) : null}
           </div>
         </div>
@@ -3762,4 +3814,3 @@ export function AdminRegistryClient({
     </div>
   );
 }
-
