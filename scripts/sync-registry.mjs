@@ -3,7 +3,7 @@ import {
   extractGatewayEndpoint,
   normalizeModelIdentity,
   resolveCreatorLab,
-} from '../src/lib/labResolver.ts';
+} from './labResolver.mjs';
 
 const LOCAL_MODELS_PATH = 'src/data/models.json';
 const PENDING_QUEUE_PATH = 'src/data/pending-registry.json';
