@@ -22,6 +22,74 @@ const MAJOR_PREFIXES = [
   'z-ai/',
 ];
 
+const GATEWAY_PROVIDERS = new Map([
+  ['vercel', 'Vercel AI Gateway'],
+  ['vercel-ai-gateway', 'Vercel AI Gateway'],
+  ['nanogpt', 'NanoGPT'],
+  ['nano-gpt', 'NanoGPT'],
+  ['openrouter', 'OpenRouter'],
+  ['together', 'Together AI'],
+  ['together-ai', 'Together AI'],
+  ['togetherai', 'Together AI'],
+  ['fireworks', 'Fireworks AI'],
+  ['fireworks-ai', 'Fireworks AI'],
+  ['deepinfra', 'DeepInfra'],
+  ['groq', 'Groq'],
+  ['chutes', 'Chutes'],
+  ['morph', 'Morph'],
+  ['llmgateway', 'LLMGateway'],
+  ['astorias', 'Astorias'],
+  ['opencode', 'OpenCode'],
+  ['providers', 'Router'],
+  ['huggingface', 'Hugging Face'],
+  ['hf', 'Hugging Face'],
+  ['perplexity', 'Perplexity'],
+  ['novita', 'Novita AI'],
+  ['hyperbolic', 'Hyperbolic'],
+  ['nebius', 'Nebius'],
+  ['sambanova', 'SambaNova'],
+  ['cerebras', 'Cerebras'],
+  ['baseten', 'Baseten'],
+  ['replicate', 'Replicate'],
+  ['fal', 'fal.ai'],
+]);
+
+const WRAPPER_TOKENS = new Set([
+  'abliterated',
+  'uncensored',
+  'non',
+  'zdr',
+  'tee',
+  'free',
+  'stealth',
+  'preview',
+  'latest',
+  'instruct',
+  'chat',
+  'base',
+  'gguf',
+  'awq',
+  'gptq',
+  'fp8',
+  'fp16',
+  'bf16',
+  'int4',
+  'int8',
+  'exp',
+  'experimental',
+  'beta',
+  'alpha',
+  'online',
+  'nitro',
+  'floor',
+  'exacto',
+  'extended',
+  'thinking',
+  'reasoner',
+  'reasoning',
+  'fast',
+]);
+
 const IGNORED_VARIANT_SUFFIXES = [
   ':batch',
   ':free',
@@ -34,6 +102,13 @@ const IGNORED_VARIANT_SUFFIXES = [
   ':online',
 ];
 
+function slugify(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function normalizeKey(raw) {
   return String(raw || '')
     .toLowerCase()
@@ -45,8 +120,59 @@ function normalizeKey(raw) {
     .replace(/^-|-$/g, '');
 }
 
-function inferProviderDisplay(remoteId) {
-  const prefix = (String(remoteId).split('/')[0] || '').toLowerCase();
+function toCanonicalKey(raw) {
+  const withoutParens = String(raw || '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/:[^:]+$/, '');
+
+  const strippedPrefixes = withoutParens.replace(
+    /^(llmgateway|providers|morph|alibaba|nano-gpt|nanogpt|astorias|vercel-ai-gateway|vercel|chutes|opencode|huggingface|hf|openrouter|together-ai|togetherai|together|fireworks-ai|fireworks|deepinfra|groq|novita|hyperbolic|nebius|sambanova|cerebras|baseten|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|x-ai|xai|cohere|coherelabs|zai-org|z-ai|moonshotai|minimax)[/:_-]+/g,
+    ''
+  );
+
+  const tokens = strippedPrefixes
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t && !WRAPPER_TOKENS.has(t));
+
+  return tokens
+    .join('-')
+    .replace(
+      /^(llmgateway|providers|morph|alibaba|nano-gpt|nanogpt|astorias|vercel-ai-gateway|vercel|chutes|opencode)-+/,
+      ''
+    );
+}
+
+function inferRealCreatorFromName(text) {
+  const s = String(text || '').toLowerCase();
+  if (/\b(gpt|o1|o3|o4|codex|chatgpt|sora|dall-e)\b/.test(s)) return 'OpenAI';
+  if (/\b(claude|haiku|sonnet|opus)\b/.test(s)) return 'Anthropic';
+  if (/\b(gemini|gemma|imagen|veo|palm)\b/.test(s)) return 'Google';
+  if (/\b(deepseek)\b/.test(s)) return 'DeepSeek';
+  if (/\b(qwen|qwq|qvq|wan)\b/.test(s)) return 'Qwen';
+  if (/\b(llama|code-llama)\b/.test(s)) return 'Meta';
+  if (/\b(mistral|mixtral|codestral|pixtral|ministral|devstral|magistral)\b/.test(s)) return 'Mistral';
+  if (/\b(grok)\b/.test(s)) return 'xAI';
+  if (/\b(command-r|command-a|aya|cohere)\b/.test(s)) return 'Cohere';
+  if (/\b(glm|chatglm|cogview)\b/.test(s)) return 'Z.ai';
+  if (/\b(kimi|moonshot)\b/.test(s)) return 'Moonshot AI';
+  if (/\b(minimax|abab)\b/.test(s)) return 'MiniMax';
+  if (/\b(ling|bailing|inclusionai)\b/.test(s)) return 'InclusionAI';
+  if (/\b(yi-)\b/.test(s)) return '01.AI';
+  if (/\b(nemotron)\b/.test(s)) return 'NVIDIA';
+  if (/\b(phi-)\b/.test(s)) return 'Microsoft';
+  if (/\b(nova-|titan)\b/.test(s)) return 'Amazon';
+  if (/\b(solar-)\b/.test(s)) return 'Upstage';
+  if (/\b(jamba)\b/.test(s)) return 'AI21 Labs';
+  if (/\b(ernie)\b/.test(s)) return 'Baidu';
+  if (/\b(hunyuan)\b/.test(s)) return 'Tencent';
+  if (/\b(seed|doubao)\b/.test(s)) return 'ByteDance';
+  return null;
+}
+
+function resolveProviderAndGateway(remoteId, rawName = '') {
+  const parts = String(remoteId || '').split('/');
+  const prefix = (parts[0] || '').toLowerCase().trim();
   const map = {
     anthropic: 'Anthropic',
     openai: 'OpenAI',
@@ -54,19 +180,42 @@ function inferProviderDisplay(remoteId) {
     deepseek: 'DeepSeek',
     qwen: 'Qwen',
     'x-ai': 'xAI',
+    xai: 'xAI',
     'meta-llama': 'Meta',
+    meta: 'Meta',
     mistralai: 'Mistral',
+    mistral: 'Mistral',
     cohere: 'Cohere',
     moonshotai: 'Moonshot AI',
     minimax: 'MiniMax',
     'z-ai': 'Z.ai',
+    zai: 'Z.ai',
+    zhipu: 'Z.ai',
+    inclusionai: 'InclusionAI',
+    nvidia: 'NVIDIA',
+    microsoft: 'Microsoft',
+    amazon: 'Amazon',
   };
-  return map[prefix] || (prefix || null);
+
+  const gatewayName = GATEWAY_PROVIDERS.get(prefix) || null;
+  if (gatewayName) {
+    const inferred =
+      inferRealCreatorFromName(`${parts.slice(1).join('/')} ${rawName}`) || 'Independent / Stealth';
+    return { provider: inferred, gatewayHost: gatewayName };
+  }
+
+  const provider =
+    map[prefix] ||
+    inferRealCreatorFromName(`${remoteId} ${rawName}`) ||
+    (prefix || null);
+
+  return { provider, gatewayHost: null };
 }
 
 function cleanDisplayName(rawName) {
   return String(rawName || '')
     .replace(/^[~]*[A-Za-z0-9\s.-]+:\s*/, '')
+    .replace(/\s*\([^)]*\)\s*$/g, '')
     .trim();
 }
 
@@ -119,6 +268,7 @@ async function run() {
     stagedNewModels: [],
     stagedPriceUpdates: [],
     stagedBenchmarkUpdates: [],
+    skippedDuplicates: [],
     unchanged: [],
     rejected: [],
     failed: [],
@@ -184,7 +334,9 @@ async function run() {
     if (!bm) continue;
     for (const rawKey of [bm.id, bm.slug, bm.name]) {
       const k = normalizeKey(rawKey);
+      const ck = toCanonicalKey(rawKey);
       if (k && !benchmarkByKey.has(k)) benchmarkByKey.set(k, bm);
+      if (ck && !benchmarkByKey.has(ck)) benchmarkByKey.set(ck, bm);
     }
   }
 
@@ -206,8 +358,12 @@ async function run() {
 
     const normId = normalizeKey(rm.id);
     const normName = normalizeKey(cleanDisplayName(rm.name));
+    const canonId = toCanonicalKey(rm.id);
+    const canonName = toCanonicalKey(rm.name);
     if (normId && !remoteByNormKey.has(normId)) remoteByNormKey.set(normId, rm);
     if (normName && !remoteByNormKey.has(normName)) remoteByNormKey.set(normName, rm);
+    if (canonId && !remoteByNormKey.has(canonId)) remoteByNormKey.set(canonId, rm);
+    if (canonName && !remoteByNormKey.has(canonName)) remoteByNormKey.set(canonName, rm);
   }
 
   const checkedAtIso = new Date().toISOString();
@@ -215,10 +371,29 @@ async function run() {
   const nextQueueItems = [];
 
   const knownModelKeys = new Set();
+  const knownCanonicalKeys = new Set();
+  const registerKnown = (values) => {
+    for (const v of values) {
+      const k = normalizeKey(v);
+      const ck = toCanonicalKey(v);
+      if (k) knownModelKeys.add(k);
+      if (ck) knownCanonicalKeys.add(ck);
+    }
+  };
+
   for (const m of localModels) {
-    knownModelKeys.add(normalizeKey(m.id));
-    knownModelKeys.add(normalizeKey(m.slug));
-    knownModelKeys.add(normalizeKey(m.name));
+    registerKnown([m.id, m.slug, m.name]);
+  }
+
+  for (const q of existingQueue.items) {
+    registerKnown([
+      q?.modelId,
+      q?.modelSlug,
+      q?.modelName,
+      q?.draftModel?.id,
+      q?.draftModel?.slug,
+      q?.draftModel?.name,
+    ]);
   }
 
   const refreshedQueueIds = new Set();
@@ -232,7 +407,9 @@ async function run() {
     const match =
       remoteByNormKey.get(normalizeKey(model.id)) ||
       remoteByNormKey.get(normalizeKey(model.slug)) ||
-      remoteByNormKey.get(normalizeKey(model.name));
+      remoteByNormKey.get(normalizeKey(model.name)) ||
+      remoteByNormKey.get(toCanonicalKey(model.slug)) ||
+      remoteByNormKey.get(toCanonicalKey(model.name));
 
     let hasAnyChangeForModel = false;
 
@@ -290,7 +467,9 @@ async function run() {
     const bmMatch =
       benchmarkByKey.get(normalizeKey(model.id)) ||
       benchmarkByKey.get(normalizeKey(model.slug)) ||
-      benchmarkByKey.get(normalizeKey(model.name));
+      benchmarkByKey.get(normalizeKey(model.name)) ||
+      benchmarkByKey.get(toCanonicalKey(model.slug)) ||
+      benchmarkByKey.get(toCanonicalKey(model.name));
 
     if (bmMatch) {
       const nextScore = parseFiniteNonNeg(bmMatch.score ?? bmMatch.qualityScore);
@@ -333,26 +512,40 @@ async function run() {
     }
   }
 
-  const seenNewNormKeys = new Set();
   for (const rm of remoteModels) {
     if (!rm || typeof rm.id !== 'string' || typeof rm.name !== 'string') continue;
     const lowerId = rm.id.toLowerCase();
-    if (!MAJOR_PREFIXES.some((prefix) => lowerId.startsWith(prefix))) continue;
+    const prefix = lowerId.split('/')[0] || '';
+    const isMajorOrGateway =
+      MAJOR_PREFIXES.some((p) => lowerId.startsWith(p)) || GATEWAY_PROVIDERS.has(prefix);
+    if (!isMajorOrGateway) continue;
     if (IGNORED_VARIANT_SUFFIXES.some((sfx) => lowerId.endsWith(sfx))) continue;
 
-    const normId = normalizeKey(rm.id);
     const cleanName = cleanDisplayName(rm.name);
+    const normId = normalizeKey(rm.id);
     const normName = normalizeKey(cleanName);
+    const canonId = toCanonicalKey(rm.id);
+    const canonName = toCanonicalKey(cleanName);
     if (!normId || !cleanName) continue;
-    if (knownModelKeys.has(normId) || knownModelKeys.has(normName)) continue;
-    if (seenNewNormKeys.has(normId)) continue;
 
-    seenNewNormKeys.add(normId);
-    const provider = inferProviderDisplay(rm.id);
+    // Duplicate & renamed-variant check against both live models.json and pending-registry.json
+    if (
+      knownModelKeys.has(normId) ||
+      knownModelKeys.has(normName) ||
+      (canonId && knownCanonicalKeys.has(canonId)) ||
+      (canonName && knownCanonicalKeys.has(canonName))
+    ) {
+      summary.skippedDuplicates.push(`${cleanName} (${rm.id})`);
+      continue;
+    }
+
+    const { provider, gatewayHost } = resolveProviderAndGateway(rm.id, cleanName);
     if (!provider) {
       summary.rejected.push(`Rejected new model ${rm.id}: unable to verify provider`);
       continue;
     }
+
+    registerKnown([rm.id, normId, cleanName, normName, canonId, canonName]);
 
     const pIn = parseFiniteNonNeg(rm.pricing?.prompt);
     const pOut = parseFiniteNonNeg(rm.pricing?.completion);
@@ -360,9 +553,51 @@ async function run() {
     const routerOut = pOut !== null ? Number((pOut * 1_000_000).toFixed(4)) : null;
     const ctxStr = formatContextWindowOrNull(rm.context_length);
 
-    const bmMatch = benchmarkByKey.get(normId) || benchmarkByKey.get(normName);
+    const bmMatch =
+      benchmarkByKey.get(normId) ||
+      benchmarkByKey.get(normName) ||
+      benchmarkByKey.get(canonId) ||
+      benchmarkByKey.get(canonName);
     const bmScore = bmMatch ? parseFiniteNonNeg(bmMatch.score ?? bmMatch.qualityScore) : null;
     const bmSpeed = bmMatch ? parseFiniteNonNeg(bmMatch.tokPerSec ?? bmMatch.speedTokensPerSec) : null;
+
+    const hostingEndpoints = [];
+    if (routerIn !== null && routerOut !== null) {
+      hostingEndpoints.push({
+        host: 'OpenRouter',
+        providerType: 'Router',
+        inputPer1M: routerIn,
+        cachedInputPer1M: null,
+        cacheWritePer1M: null,
+        outputPer1M: routerOut,
+        batchDiscount: null,
+        latencyMs: null,
+        notes: `Router listing from OpenRouter (${rm.id})`,
+        currency: 'USD',
+        pricingUnit: 'per 1M tokens',
+        sourceUrl: OPENROUTER_URL,
+        lastVerified: checkedAtIso,
+        evidenceStatus: 'Verified',
+      });
+      if (gatewayHost && gatewayHost !== 'OpenRouter') {
+        hostingEndpoints.push({
+          host: gatewayHost,
+          providerType: 'Router',
+          inputPer1M: routerIn,
+          cachedInputPer1M: null,
+          cacheWritePer1M: null,
+          outputPer1M: routerOut,
+          batchDiscount: null,
+          latencyMs: null,
+          notes: `Routed via ${gatewayHost} (${rm.id})`,
+          currency: 'USD',
+          pricingUnit: 'per 1M tokens',
+          sourceUrl: OPENROUTER_URL,
+          lastVerified: checkedAtIso,
+          evidenceStatus: 'Estimated',
+        });
+      }
+    }
 
     const draftModel = {
       id: normId,
@@ -370,7 +605,7 @@ async function run() {
       rank: null,
       name: cleanName,
       provider,
-      providerSlug: normalizeKey(provider),
+      providerSlug: slugify(provider),
       family: null,
       license: null,
       evidence: 'Estimated',
@@ -403,7 +638,9 @@ async function run() {
       batchDiscount: null,
       tier: null,
       bestFor: null,
-      notes: `Discovered via OpenRouter (${rm.id}); review official API pricing and benchmarks before publishing.`,
+      notes: gatewayHost
+        ? `Discovered via OpenRouter / ${gatewayHost} (${rm.id}); review official API pricing and benchmarks before publishing.`
+        : `Discovered via OpenRouter (${rm.id}); review official API pricing and benchmarks before publishing.`,
       pricingProvenance: {
         status: routerIn !== null && routerOut !== null ? 'Estimated' : 'Unavailable',
         sourceUrl: OPENROUTER_URL,
@@ -435,31 +672,11 @@ async function run() {
                 inputPer1M: routerIn,
                 outputPer1M: routerOut,
                 source: 'openrouter-live',
-                host: 'OpenRouter',
+                host: gatewayHost || 'OpenRouter',
               },
             ]
           : [],
-      hostingEndpoints:
-        routerIn !== null && routerOut !== null
-          ? [
-              {
-                host: 'OpenRouter',
-                providerType: 'Router',
-                inputPer1M: routerIn,
-                cachedInputPer1M: null,
-                cacheWritePer1M: null,
-                outputPer1M: routerOut,
-                batchDiscount: null,
-                latencyMs: null,
-                notes: `Router listing from OpenRouter (${rm.id})`,
-                currency: 'USD',
-                pricingUnit: 'per 1M tokens',
-                sourceUrl: OPENROUTER_URL,
-                lastVerified: checkedAtIso,
-                evidenceStatus: 'Verified',
-              },
-            ]
-          : [],
+      hostingEndpoints,
     };
 
     const queueId = `new:${normId}`;
@@ -473,16 +690,21 @@ async function run() {
       modelName: cleanName,
       provider,
       sourceUrl: OPENROUTER_URL,
-      summary: `New model (${rm.id}) · Router $${routerIn ?? 'N/A'}/$${routerOut ?? 'N/A'} per 1M · Context ${ctxStr ?? 'N/A'}`,
+      summary: `New model (${rm.id})${gatewayHost ? ` [via ${gatewayHost}]` : ''} · Router $${routerIn ?? 'N/A'}/$${routerOut ?? 'N/A'} per 1M · Context ${ctxStr ?? 'N/A'}`,
       draftModel,
     });
-    summary.stagedNewModels.push(`${cleanName} (${rm.id})`);
+    summary.stagedNewModels.push(`${cleanName} (${rm.id}) -> ${provider}`);
     if (summary.stagedNewModels.length >= 25) break;
   }
 
   for (const oldItem of existingQueue.items) {
     if (!oldItem || !oldItem.queueId || refreshedQueueIds.has(oldItem.queueId)) continue;
-    if (oldItem.type === 'new_model' && knownModelKeys.has(normalizeKey(oldItem.modelSlug || oldItem.modelId))) {
+    const oldNorm = normalizeKey(oldItem.modelSlug || oldItem.modelId);
+    const oldCanon = toCanonicalKey(oldItem.modelName || oldItem.modelSlug || oldItem.modelId);
+    if (
+      oldItem.type === 'new_model' &&
+      (knownModelKeys.has(oldNorm) || (oldCanon && knownCanonicalKeys.has(oldCanon)))
+    ) {
       continue;
     }
     nextQueueItems.push(oldItem);
@@ -510,6 +732,7 @@ async function run() {
     `- **Staged new models:** ${summary.stagedNewModels.length}`,
     `- **Staged price updates:** ${summary.stagedPriceUpdates.length}`,
     `- **Staged benchmark updates:** ${summary.stagedBenchmarkUpdates.length}`,
+    `- **Skipped duplicates / renamed variants:** ${summary.skippedDuplicates.length}`,
     `- **Total items awaiting approval in \`/admin\`:** ${nextQueueItems.length}`,
     `- **Unchanged:** ${summary.unchanged.length}`,
     `- **Rejected:** ${summary.rejected.length}`,

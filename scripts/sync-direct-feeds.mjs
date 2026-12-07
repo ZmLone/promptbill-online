@@ -22,6 +22,39 @@ const OFFICIAL_HF_ORGS = [
   "moonshotai",
 ];
 
+const GATEWAY_PROVIDERS = new Map([
+  ["vercel", "Vercel AI Gateway"],
+  ["vercel-ai-gateway", "Vercel AI Gateway"],
+  ["nanogpt", "NanoGPT"],
+  ["nano-gpt", "NanoGPT"],
+  ["openrouter", "OpenRouter"],
+  ["together", "Together AI"],
+  ["together-ai", "Together AI"],
+  ["togetherai", "Together AI"],
+  ["fireworks", "Fireworks AI"],
+  ["fireworks-ai", "Fireworks AI"],
+  ["deepinfra", "DeepInfra"],
+  ["groq", "Groq"],
+  ["chutes", "Chutes"],
+  ["morph", "Morph"],
+  ["llmgateway", "LLMGateway"],
+  ["astorias", "Astorias"],
+  ["opencode", "OpenCode"],
+  ["providers", "Router"],
+  ["huggingface", "Hugging Face"],
+  ["hf", "Hugging Face"],
+  ["novita", "Novita AI"],
+  ["hyperbolic", "Hyperbolic"],
+  ["nebius", "Nebius"],
+  ["sambanova", "SambaNova"],
+  ["cerebras", "Cerebras"],
+  ["baseten", "Baseten"],
+  ["vertex-ai", "Google Vertex AI"],
+  ["vertex_ai", "Google Vertex AI"],
+  ["bedrock", "AWS Bedrock"],
+  ["azure", "Azure AI"],
+]);
+
 const WRAPPER_TOKENS = new Set([
   "abliterated",
   "uncensored",
@@ -43,6 +76,19 @@ const WRAPPER_TOKENS = new Set([
   "bf16",
   "int4",
   "int8",
+  "exp",
+  "experimental",
+  "beta",
+  "alpha",
+  "online",
+  "nitro",
+  "floor",
+  "exacto",
+  "extended",
+  "thinking",
+  "reasoner",
+  "reasoning",
+  "fast",
 ]);
 
 const MAX_NEW_MODELS = Number(process.env.MAX_NEW_MODELS || 25);
@@ -82,11 +128,16 @@ function toSlug(value) {
 }
 
 function toCanonicalKey(value) {
-  const withoutParens = String(value || "").toLowerCase().replace(/\([^)]*\)/g, " ");
+  const withoutParens = String(value || "")
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/:[^:]+$/, "");
+
   const strippedPrefixes = withoutParens.replace(
-    /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode|huggingface|hf|openrouter|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|xai|cohere|coherelabs|zai-org|z-ai|moonshotai)[/:_-]+/g,
+    /^(llmgateway|providers|morph|alibaba|nano-gpt|nanogpt|astorias|vercel-ai-gateway|vercel|chutes|opencode|huggingface|hf|openrouter|together-ai|togetherai|together|fireworks-ai|fireworks|deepinfra|groq|novita|hyperbolic|nebius|sambanova|cerebras|baseten|vertex-ai|vertex_ai|bedrock|azure|openai|anthropic|google|meta-llama|mistralai|qwen|deepseek-ai|deepseek|xai-org|x-ai|xai|cohere|coherelabs|zai-org|z-ai|moonshotai|minimax)[/:_-]+/g,
     ""
   );
+
   const tokens = strippedPrefixes
     .split(/[^a-z0-9]+/)
     .filter((t) => t && !WRAPPER_TOKENS.has(t));
@@ -94,41 +145,96 @@ function toCanonicalKey(value) {
   return tokens
     .join("-")
     .replace(
-      /^(llmgateway|providers|morph|alibaba|nano-gpt|astorias|vercel|chutes|opencode)-+/,
+      /^(llmgateway|providers|morph|alibaba|nano-gpt|nanogpt|astorias|vercel-ai-gateway|vercel|chutes|opencode)-+/,
       ""
     );
 }
 
-function inferProvider(rawProvider) {
-  const key = String(rawProvider || "").toLowerCase();
+function inferRealCreatorFromName(text) {
+  const s = String(text || "").toLowerCase();
+  if (/\b(gpt|o1|o3|o4|codex|chatgpt|sora|dall-e)\b/.test(s)) return "OpenAI";
+  if (/\b(claude|haiku|sonnet|opus)\b/.test(s)) return "Anthropic";
+  if (/\b(gemini|gemma|imagen|veo|palm)\b/.test(s)) return "Google";
+  if (/\b(deepseek)\b/.test(s)) return "DeepSeek";
+  if (/\b(qwen|qwq|qvq|wan)\b/.test(s)) return "Qwen";
+  if (/\b(llama|code-llama)\b/.test(s)) return "Meta";
+  if (/\b(mistral|mixtral|codestral|pixtral|ministral|devstral|magistral)\b/.test(s)) return "Mistral";
+  if (/\b(grok)\b/.test(s)) return "xAI";
+  if (/\b(command-r|command-a|aya|cohere)\b/.test(s)) return "Cohere";
+  if (/\b(glm|chatglm|cogview)\b/.test(s)) return "Z.ai";
+  if (/\b(kimi|moonshot)\b/.test(s)) return "Moonshot AI";
+  if (/\b(minimax|abab)\b/.test(s)) return "MiniMax";
+  if (/\b(ling|bailing|inclusionai)\b/.test(s)) return "InclusionAI";
+  if (/\b(yi-)\b/.test(s)) return "01.AI";
+  if (/\b(nemotron)\b/.test(s)) return "NVIDIA";
+  if (/\b(phi-)\b/.test(s)) return "Microsoft";
+  if (/\b(nova-|titan)\b/.test(s)) return "Amazon";
+  if (/\b(solar-)\b/.test(s)) return "Upstage";
+  if (/\b(jamba)\b/.test(s)) return "AI21 Labs";
+  if (/\b(ernie)\b/.test(s)) return "Baidu";
+  if (/\b(hunyuan)\b/.test(s)) return "Tencent";
+  if (/\b(seed|doubao)\b/.test(s)) return "ByteDance";
+  return null;
+}
+
+function inferProviderAndGateway(rawProvider, rawModelNameOrId = "") {
+  const key = String(rawProvider || "").toLowerCase().trim();
+  const slugKey = toSlug(key);
   const map = {
     openai: "OpenAI",
     anthropic: "Anthropic",
     google: "Google",
+    gemini: "Google",
     "meta-llama": "Meta",
     meta: "Meta",
     mistralai: "Mistral",
     mistral: "Mistral",
     qwen: "Qwen",
-    alibaba: "Alibaba",
+    alibaba: "Qwen",
     deepseek: "DeepSeek",
     "deepseek-ai": "DeepSeek",
     xai: "xAI",
+    "x-ai": "xAI",
     "xai-org": "xAI",
     cohere: "Cohere",
     coherelabs: "Cohere",
-    "z-ai": "Zhipu",
-    "zai-org": "Zhipu",
-    zhipuai: "Zhipu",
-    moonshotai: "Moonshot",
-    moonshot: "Moonshot",
+    "z-ai": "Z.ai",
+    zai: "Z.ai",
+    "zai-org": "Z.ai",
+    zhipuai: "Z.ai",
+    zhipu: "Z.ai",
+    moonshotai: "Moonshot AI",
+    moonshot: "Moonshot AI",
+    minimax: "MiniMax",
+    inclusionai: "InclusionAI",
+    nvidia: "NVIDIA",
+    microsoft: "Microsoft",
+    amazon: "Amazon",
   };
-  return map[key] || rawProvider || "Unknown";
+
+  const gatewayHost = GATEWAY_PROVIDERS.get(key) || GATEWAY_PROVIDERS.get(slugKey) || null;
+  if (gatewayHost) {
+    const inferred =
+      inferRealCreatorFromName(rawModelNameOrId) || "Independent / Stealth";
+    return { provider: inferred, gatewayHost };
+  }
+
+  const provider =
+    map[key] ||
+    map[slugKey] ||
+    inferRealCreatorFromName(`${rawProvider} ${rawModelNameOrId}`) ||
+    rawProvider ||
+    "Unknown";
+
+  return { provider, gatewayHost: null };
 }
 
 function formatName(rawId) {
   const base = String(rawId || "").split("/").pop() || rawId || "Model";
-  return base.replace(/[-_]+/g, " ").trim();
+  return base
+    .replace(/\s*\([^)]*\)\s*$/g, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
 }
 
 function isAlreadyKnown(candidateKeys, knownExact, knownCanonical) {
@@ -162,11 +268,20 @@ async function fetchModelsDevCandidates() {
         const inputCost = Number(info?.cost?.input);
         const outputCost = Number(info?.cost?.output);
         const contextWindow = Number(info?.limit?.context);
+        const cleanModelName = String(info?.name || formatName(modelKey))
+          .replace(/\s*\([^)]*\)\s*$/g, "")
+          .trim();
+
+        const { provider, gatewayHost } = inferProviderAndGateway(
+          providerObj?.name || providerKey,
+          `${modelKey} ${cleanModelName}`
+        );
 
         candidates.push({
           rawId: `${providerKey}/${modelKey}`,
-          name: String(info?.name || formatName(modelKey)),
-          provider: inferProvider(providerObj?.name || providerKey),
+          name: cleanModelName,
+          provider,
+          gatewayHost,
           inputPer1M: Number.isFinite(inputCost) ? inputCost : null,
           outputPer1M: Number.isFinite(outputCost) ? outputCost : null,
           contextWindow: Number.isFinite(contextWindow) ? contextWindow : null,
@@ -212,13 +327,17 @@ async function fetchLiteLLMCandidates() {
       const inPerToken = Number(info?.input_cost_per_token);
       const outPerToken = Number(info?.output_cost_per_token);
       const maxTokens = Number(info?.max_input_tokens || info?.max_tokens);
+      const cleanModelName = formatName(modelPart);
+      const { provider, gatewayHost } = inferProviderAndGateway(
+        providerPart === "gemini" ? "google" : providerPart,
+        `${modelPart} ${cleanModelName}`
+      );
 
       candidates.push({
         rawId: `${providerPart}/${modelPart}`,
-        name: formatName(modelPart),
-        provider: inferProvider(
-          providerPart === "gemini" || providerPart === "vertex_ai" ? "google" : providerPart
-        ),
+        name: cleanModelName,
+        provider,
+        gatewayHost,
         inputPer1M: Number.isFinite(inPerToken) ? Number((inPerToken * 1_000_000).toFixed(4)) : null,
         outputPer1M: Number.isFinite(outPerToken) ? Number((outPerToken * 1_000_000).toFixed(4)) : null,
         contextWindow: Number.isFinite(maxTokens) ? maxTokens : null,
@@ -259,10 +378,13 @@ async function fetchLatestOfficialHFModels() {
       if (!repoId) continue;
 
       const org = repoId.split("/")[0];
+      const cleanModelName = formatName(repoId);
+      const { provider, gatewayHost } = inferProviderAndGateway(org, repoId);
       candidates.push({
         rawId: repoId,
-        name: formatName(repoId),
-        provider: inferProvider(org),
+        name: cleanModelName,
+        provider,
+        gatewayHost,
         inputPer1M: null,
         outputPer1M: null,
         contextWindow: null,
@@ -321,6 +443,7 @@ async function main() {
   const allCandidates = [...modelsDev, ...hfNewest, ...litellm];
   const now = new Date().toISOString();
   let added = 0;
+  let skippedDupes = 0;
 
   for (const cand of allCandidates) {
     if (added >= MAX_NEW_MODELS) break;
@@ -329,6 +452,7 @@ async function main() {
     if (!slug) continue;
 
     if (isAlreadyKnown([cand.rawId, slug, cand.name], knownExact, knownCanonical)) {
+      skippedDupes++;
       continue;
     }
 
@@ -337,6 +461,28 @@ async function main() {
       cand.inputPer1M !== null && cand.outputPer1M !== null
         ? ` ($${cand.inputPer1M}/$${cand.outputPer1M} per 1M)`
         : "";
+
+    const hostingEndpoints =
+      cand.gatewayHost && cand.inputPer1M !== null && cand.outputPer1M !== null
+        ? [
+            {
+              host: cand.gatewayHost,
+              providerType: "Router",
+              inputPer1M: cand.inputPer1M,
+              cachedInputPer1M: null,
+              cacheWritePer1M: null,
+              outputPer1M: cand.outputPer1M,
+              batchDiscount: null,
+              latencyMs: null,
+              notes: `Discovered via ${cand.gatewayHost} (${cand.rawId})`,
+              currency: "USD",
+              pricingUnit: "per 1M tokens",
+              sourceUrl: cand.sourceUrl,
+              lastVerified: now,
+              evidenceStatus: "Estimated",
+            },
+          ]
+        : [];
 
     items.push({
       queueId,
@@ -347,7 +493,9 @@ async function main() {
       modelName: cand.name,
       provider: cand.provider,
       sourceUrl: cand.sourceUrl,
-      summary: `Early-bird release: ${cand.name} (${cand.provider})${priceNote}`,
+      summary: `Early-bird release: ${cand.name} (${cand.provider})${
+        cand.gatewayHost ? ` [via ${cand.gatewayHost}]` : ""
+      }${priceNote}`,
       currentValues: {},
       proposedValues: {
         inputPer1M: cand.inputPer1M,
@@ -360,12 +508,14 @@ async function main() {
         slug,
         name: cand.name,
         provider: cand.provider,
+        providerSlug: toSlug(cand.provider),
         inputPer1M: cand.inputPer1M,
         outputPer1M: cand.outputPer1M,
         contextWindow: cand.contextWindow,
         score: null,
         tokPerSec: null,
         sourceUrl: cand.sourceUrl,
+        hostingEndpoints,
       },
     });
 
@@ -380,7 +530,7 @@ async function main() {
     "utf8"
   );
   console.log(
-    `Added ${added} new non-OpenRouter candidate models to pending queue (scanned Models.dev: ${modelsDev.length}, HF official newest: ${hfNewest.length}, LiteLLM: ${litellm.length}).`
+    `Added ${added} new non-OpenRouter candidate models to pending queue, skipped ${skippedDupes} duplicates/variants (scanned Models.dev: ${modelsDev.length}, HF official newest: ${hfNewest.length}, LiteLLM: ${litellm.length}).`
   );
 }
 
