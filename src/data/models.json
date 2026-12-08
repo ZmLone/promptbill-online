@@ -6707,7 +6707,7 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.1307,
+        "inputPer1M": 0.1259,
         "outputPer1M": 4.4,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
@@ -6717,8 +6717,8 @@
         "notes": "OpenRouter (deepseek/deepseek-v4-pro-0813); Relace $0.1307/$4.40, DeepSeek off-peak $0.66/$1.98",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.509Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -10097,8 +10097,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.113,
-        "outputPer1M": 0.845,
+        "inputPer1M": 0.12,
+        "outputPer1M": 0.9,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -10108,8 +10108,8 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-08T08:00:55.511Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "DeepInfra",
@@ -10277,7 +10277,7 @@
         "modelId": null,
         "providerType": "Router",
         "inputPer1M": 0.25,
-        "outputPer1M": 2,
+        "outputPer1M": 2.43,
         "cachedInputPer1M": 0.1,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -10287,7 +10287,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "lastVerified": "2026-12-08T08:00:55.511Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -10661,8 +10661,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.89,
-        "outputPer1M": 1.5069,
+        "inputPer1M": 0.595,
+        "outputPer1M": 1.5075,
         "cachedInputPer1M": 0.2,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -10672,7 +10672,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "lastVerified": "2026-12-08T08:00:55.511Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -11314,8 +11314,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.0675,
-        "outputPer1M": 0.225,
+        "inputPer1M": 0.0445,
+        "outputPer1M": 0.1633,
         "cachedInputPer1M": 0.0125,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -11325,7 +11325,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "lastVerified": "2026-12-08T08:00:55.512Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -12417,7 +12417,7 @@
         "modelId": null,
         "providerType": "Router",
         "inputPer1M": 0.085,
-        "outputPer1M": 0.124,
+        "outputPer1M": 0.125,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -12427,8 +12427,8 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-08T08:00:55.512Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "Prime Intellect",
@@ -22564,7 +22564,7 @@
         "modelId": null,
         "providerType": "Router",
         "inputPer1M": 0.08,
-        "outputPer1M": 0.45,
+        "outputPer1M": 0.16,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -22574,7 +22574,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "lastVerified": "2026-12-08T08:00:55.512Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -23159,8 +23159,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.27,
-        "outputPer1M": 1.1,
+        "inputPer1M": 0.32,
+        "outputPer1M": 0.89,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -23170,8 +23170,8 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-08T08:00:55.513Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "SiliconFlow",
@@ -26203,8 +26203,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.15,
-        "outputPer1M": 0.6,
+        "inputPer1M": 0.075,
+        "outputPer1M": 0.3,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -26214,8 +26214,8 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-08T08:00:55.513Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "DigitalOcean",
@@ -26666,8 +26666,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 0.0356,
-        "outputPer1M": 0.0815,
+        "inputPer1M": 0.0399,
+        "outputPer1M": 0.0784,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -26677,8 +26677,8 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "lastVerified": "2026-12-08T08:00:55.514Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "DeepInfra",
@@ -27285,8 +27285,8 @@
         "host": "OpenRouter",
         "modelId": null,
         "providerType": "Router",
-        "inputPer1M": 1.4,
-        "outputPer1M": 4.4,
+        "inputPer1M": 0.8498,
+        "outputPer1M": 2.6708,
         "cachedInputPer1M": 0.09,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -27296,7 +27296,7 @@
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://openrouter.ai/api/v1/models",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "lastVerified": "2026-12-08T08:00:55.514Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -29701,11 +29701,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "LLM Gateway",
+        "host": "OpenRouter",
         "modelId": "llmgateway-providers-morph-ergo-1-0-abliterated",
         "providerType": "Router",
-        "inputPer1M": 2,
-        "outputPer1M": 6,
+        "inputPer1M": 1,
+        "outputPer1M": 3,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -29714,9 +29714,9 @@
         "notes": "Staged from pending registry",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.515Z",
+        "evidenceStatus": "Verified"
       },
       {
         "host": "Morph",
@@ -29734,6 +29734,24 @@
         "pricingUnit": "per 1M tokens",
         "sourceUrl": "https://models.dev/",
         "lastVerified": "2026-12-07T23:49:25.306Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "LLM Gateway",
+        "providerType": "Router",
+        "modelId": "llmgateway-providers-morph-ergo-1-0-abliterated",
+        "inputPer1M": 1,
+        "cachedInputPer1M": 0.03,
+        "cacheWritePer1M": 1.25,
+        "outputPer1M": 3,
+        "batchDiscount": null,
+        "tokPerSec": 301,
+        "latencyMs": null,
+        "notes": "Gateway listing for llmgateway-providers-morph-ergo-1-0-abliterated",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.017Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -30625,7 +30643,7 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "NanoGPT",
+        "host": "OpenRouter",
         "modelId": "nano-gpt-inclusionai-ling-3-2-air",
         "providerType": "Router",
         "inputPer1M": 0.5,
@@ -30638,8 +30656,8 @@
         "notes": "Staged from pending registry",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.515Z",
         "evidenceStatus": "Verified"
       },
       {
@@ -30695,6 +30713,24 @@
         "sourceUrl": "https://models.dev/",
         "lastVerified": "2026-12-07T23:49:19.856Z",
         "evidenceStatus": "Estimated"
+      },
+      {
+        "host": "NanoGPT",
+        "providerType": "Router",
+        "modelId": "nano-gpt-inclusionai-ling-3-2-air",
+        "inputPer1M": 0.5,
+        "cachedInputPer1M": 0.05,
+        "cacheWritePer1M": null,
+        "outputPer1M": 1,
+        "batchDiscount": null,
+        "tokPerSec": 158,
+        "latencyMs": null,
+        "notes": "Gateway listing for nano-gpt-inclusionai-ling-3-2-air",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.026Z",
+        "evidenceStatus": "Verified"
       }
     ],
     "modality": "text",
@@ -31069,7 +31105,7 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "NanoGPT",
+        "host": "OpenRouter",
         "modelId": "nano-gpt-lyber-ling-3-1-flash-abliterated",
         "providerType": "Router",
         "inputPer1M": 0.3,
@@ -31082,8 +31118,26 @@
         "notes": "Staged from pending registry",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.515Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "NanoGPT",
+        "providerType": "Router",
+        "modelId": "nano-gpt-lyber-ling-3-1-flash-abliterated",
+        "inputPer1M": 0.3,
+        "cachedInputPer1M": 0.06,
+        "cacheWritePer1M": null,
+        "outputPer1M": 0.9,
+        "batchDiscount": null,
+        "tokPerSec": 69,
+        "latencyMs": null,
+        "notes": "Gateway listing for nano-gpt-lyber-ling-3-1-flash-abliterated",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.028Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -33182,7 +33236,7 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Venice AI",
+        "host": "OpenRouter",
         "modelId": "venice-amazon-ergo-1-0",
         "providerType": "Router",
         "inputPer1M": 1,
@@ -33195,8 +33249,26 @@
         "notes": "Venice AI (venice/amazon-ergo-1.0)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.515Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Venice AI",
+        "providerType": "Router",
+        "modelId": "venice-amazon-ergo-1-0",
+        "inputPer1M": 1,
+        "cachedInputPer1M": 0.03,
+        "cacheWritePer1M": 1.25,
+        "outputPer1M": 3,
+        "batchDiscount": null,
+        "tokPerSec": 301,
+        "latencyMs": null,
+        "notes": "Gateway listing for venice-amazon-ergo-1-0",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.054Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -33415,10 +33487,10 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Kilo Gateway",
+        "host": "OpenRouter",
         "modelId": "kilo-scaledown-toolcall",
         "providerType": "Router",
-        "inputPer1M": 0,
+        "inputPer1M": 0.04,
         "outputPer1M": 0,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
@@ -33428,8 +33500,26 @@
         "notes": "Kilo Gateway (scaledown/toolcall)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Kilo Gateway",
+        "providerType": "Router",
+        "modelId": "kilo-scaledown-toolcall",
+        "inputPer1M": 0.04,
+        "cachedInputPer1M": null,
+        "cacheWritePer1M": null,
+        "outputPer1M": 0,
+        "batchDiscount": null,
+        "tokPerSec": 13,
+        "latencyMs": null,
+        "notes": "Gateway listing for kilo-scaledown-toolcall",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.057Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -33640,11 +33730,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Kilo Gateway",
+        "host": "OpenRouter",
         "modelId": "kilo-reflection-beam-contributor",
         "providerType": "Router",
-        "inputPer1M": 0,
-        "outputPer1M": 0,
+        "inputPer1M": 0.3,
+        "outputPer1M": 1,
         "cachedInputPer1M": 0,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -33653,8 +33743,26 @@
         "notes": "Kilo Gateway free contributor tier",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Kilo Gateway",
+        "providerType": "Router",
+        "modelId": "kilo-reflection-beam-contributor",
+        "inputPer1M": 0.3,
+        "cachedInputPer1M": 0,
+        "cacheWritePer1M": null,
+        "outputPer1M": 1,
+        "batchDiscount": null,
+        "tokPerSec": 173,
+        "latencyMs": null,
+        "notes": "Gateway listing for kilo-reflection-beam-contributor",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.058Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -33981,11 +34089,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Chutes",
+        "host": "OpenRouter",
         "modelId": "chutes-amazon-fmr-ergo-tee",
         "providerType": "Router",
-        "inputPer1M": 0.85,
-        "outputPer1M": 2.65,
+        "inputPer1M": 1,
+        "outputPer1M": 3,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -33994,9 +34102,27 @@
         "notes": "Discovered via Chutes (chutes/Amazon-FMR/Ergo-TEE)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Chutes",
+        "providerType": "Router",
+        "modelId": "chutes-amazon-fmr-ergo-tee",
+        "inputPer1M": 1,
+        "cachedInputPer1M": 0.03,
+        "cacheWritePer1M": 1.25,
+        "outputPer1M": 3,
+        "batchDiscount": null,
+        "tokPerSec": 301,
+        "latencyMs": null,
+        "notes": "Gateway listing for chutes-amazon-fmr-ergo-tee",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.060Z",
+        "evidenceStatus": "Verified"
       }
     ],
     "modality": "text",
@@ -34098,11 +34224,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "NanoGPT",
+        "host": "OpenRouter",
         "modelId": "nano-gpt-tee-inkling-2-mini-uncensored",
         "providerType": "Router",
-        "inputPer1M": 0.1,
-        "outputPer1M": 0.4,
+        "inputPer1M": 0.0248,
+        "outputPer1M": 0.099,
         "cachedInputPer1M": null,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -34111,9 +34237,27 @@
         "notes": "Discovered via NanoGPT (nano-gpt/TEE/inkling-2-mini-uncensored)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
-        "evidenceStatus": "Estimated"
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "NanoGPT",
+        "providerType": "Router",
+        "modelId": "nano-gpt-tee-inkling-2-mini-uncensored",
+        "inputPer1M": 0.0248,
+        "cachedInputPer1M": 0.015,
+        "cacheWritePer1M": null,
+        "outputPer1M": 0.099,
+        "batchDiscount": null,
+        "tokPerSec": 60,
+        "latencyMs": null,
+        "notes": "Gateway listing for nano-gpt-tee-inkling-2-mini-uncensored",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.061Z",
+        "evidenceStatus": "Verified"
       }
     ],
     "modality": "text",
@@ -34446,11 +34590,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Kilo Gateway",
+        "host": "OpenRouter",
         "modelId": "kilo-moonshotai-kimi-pro-latest",
         "providerType": "Router",
-        "inputPer1M": 4,
-        "outputPer1M": 20,
+        "inputPer1M": 0.2403,
+        "outputPer1M": 8.1523,
         "cachedInputPer1M": 0.2,
         "cacheWritePer1M": null,
         "batchDiscount": null,
@@ -34459,8 +34603,26 @@
         "notes": "Kilo Gateway (moonshotai/kimi-pro-latest)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Kilo Gateway",
+        "providerType": "Router",
+        "modelId": "kilo-moonshotai-kimi-pro-latest",
+        "inputPer1M": 0.2403,
+        "cachedInputPer1M": 0.2,
+        "cacheWritePer1M": null,
+        "outputPer1M": 8.1523,
+        "batchDiscount": null,
+        "tokPerSec": 85,
+        "latencyMs": null,
+        "notes": "Gateway listing for kilo-moonshotai-kimi-pro-latest",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.067Z",
         "evidenceStatus": "Verified"
       }
     ],
@@ -34561,11 +34723,11 @@
     ],
     "hostingEndpoints": [
       {
-        "host": "Kilo Gateway",
+        "host": "OpenRouter",
         "modelId": "kilo-google-gemini-neon-latest",
         "providerType": "Router",
-        "inputPer1M": 3,
-        "outputPer1M": 15,
+        "inputPer1M": 1.5,
+        "outputPer1M": 7.5,
         "cachedInputPer1M": 0.15,
         "cacheWritePer1M": null,
         "batchDiscount": 0.5,
@@ -34574,8 +34736,26 @@
         "notes": "Kilo Gateway (google/gemini-neon-latest)",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://models.dev/",
-        "lastVerified": "2026-12-07T23:49:19.856Z",
+        "sourceUrl": "https://openrouter.ai/api/v1/models",
+        "lastVerified": "2026-12-08T08:00:55.516Z",
+        "evidenceStatus": "Verified"
+      },
+      {
+        "host": "Kilo Gateway",
+        "providerType": "Router",
+        "modelId": "kilo-google-gemini-neon-latest",
+        "inputPer1M": 1.5,
+        "cachedInputPer1M": 0.15,
+        "cacheWritePer1M": null,
+        "outputPer1M": 7.5,
+        "batchDiscount": 0.5,
+        "tokPerSec": 85,
+        "latencyMs": null,
+        "notes": "Gateway listing for kilo-google-gemini-neon-latest",
+        "currency": "USD",
+        "pricingUnit": "per 1M tokens",
+        "sourceUrl": null,
+        "lastVerified": "2026-12-08T08:00:59.068Z",
         "evidenceStatus": "Verified"
       }
     ],
