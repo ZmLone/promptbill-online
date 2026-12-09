@@ -744,6 +744,8 @@ export function AdminRegistryClient({
     bestFor: '',
     lifecycleStatus: 'Active',
     successorSlug: '',
+    logoUrl: '',
+    iconKey: '',
     archived: false,
     ag: '',
     co: '',
