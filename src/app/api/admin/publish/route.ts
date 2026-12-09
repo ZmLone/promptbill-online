@@ -620,7 +620,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (publishedModels) {
-      const content = JSON.stringify(publishedModels, null, 2) + '\n';
+      const content = JSON.stringify(publishedModels) + '\n';
       await putFileToGitHub(
         githubToken,
         'src/data/models.json',
@@ -629,14 +629,20 @@ export async function POST(req: NextRequest) {
       );
       updatedFiles.push('src/data/models.json');
 
-      redisHistorySynced = await syncPublishedModelsToRedisHistory(publishedModels);
+      // Skip loading/rewriting the ~6MB full Redis history blob inside /api/admin/publish to prevent 512MB Render OOM crashes;
+      // update lightweight sync metadata only and let /api/cron/sync-openrouter-prices / sync-openrouter-history maintain history.
+      redisHistorySynced = await redisSet(REDIS_META_KEY, {
+        lastAdminPublishAt: new Date().toISOString(),
+        catalogModelCount: publishedModels.length,
+        persistedToRedis: true,
+      });
     }
 
     if (publishedPending) {
       await putFileToGitHub(
         githubToken,
         'src/data/pending-registry.json',
-        JSON.stringify(publishedPending, null, 2) + '\n',
+        JSON.stringify(publishedPending) + '\n',
         'chore(admin): sync pending queue pending-registry.json'
       );
       updatedFiles.push('src/data/pending-registry.json');

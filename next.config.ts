@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  staticPageGenerationTimeout: 180,
+  experimental: {
+    workerThreads: false,
+    cpus: 1,
+  },
   async redirects() {
     return [
       {

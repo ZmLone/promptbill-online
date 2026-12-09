@@ -58,6 +58,8 @@ interface LiveEditState {
   bestFor: string;
   lifecycleStatus: string;
   successorSlug: string;
+  logoUrl: string;
+  iconKey: string;
   archived: boolean;
   ag: string;
   co: string;
@@ -87,6 +89,7 @@ interface NewManualModelState {
   tokPerSec: string;
   rpmLimit: string;
   bestFor: string;
+  logoUrl: string;
   notes: string;
   verified: boolean;
   hostingEndpoints: EditableEndpointFormRow[];
@@ -770,6 +773,7 @@ export function AdminRegistryClient({
     tokPerSec: '',
     rpmLimit: '',
     bestFor: '',
+    logoUrl: '',
     notes: '',
     verified: true,
     hostingEndpoints: [],
@@ -1687,6 +1691,8 @@ export function AdminRegistryClient({
       bestFor: m.bestFor ? String(m.bestFor) : '',
       lifecycleStatus: m.lifecycleStatus ? String(m.lifecycleStatus) : 'Active',
       successorSlug: m.successorSlug ? String(m.successorSlug) : '',
+      logoUrl: m.logoUrl ? String(m.logoUrl) : '',
+      iconKey: m.iconKey ? String(m.iconKey) : '',
       archived: Boolean(m.archived),
       ag: m.ag !== null && m.ag !== undefined ? String(m.ag) : '',
       co: m.co !== null && m.co !== undefined ? String(m.co) : '',
@@ -1804,6 +1810,8 @@ export function AdminRegistryClient({
           bestFor: liveEditForm.bestFor.trim() || null,
           lifecycleStatus: liveEditForm.lifecycleStatus || 'Active',
           successorSlug: liveEditForm.successorSlug.trim() || null,
+          logoUrl: liveEditForm.logoUrl.trim() || null,
+          iconKey: liveEditForm.iconKey.trim() || null,
           archived: liveEditForm.archived,
           ag: parseOptionalNum(liveEditForm.ag),
           co: parseOptionalNum(liveEditForm.co),
@@ -1929,6 +1937,7 @@ export function AdminRegistryClient({
       tpdLimit: null,
       batchDiscount: batchVal,
       tier: null,
+      logoUrl: manualForm.logoUrl.trim() || null,
       bestFor: manualForm.bestFor.trim() || null,
       notes: manualForm.notes.trim() || 'Added manually via PromptBill Admin.',
       pricingProvenance: {
@@ -1985,6 +1994,7 @@ export function AdminRegistryClient({
       tokPerSec: '',
       rpmLimit: '',
       bestFor: '',
+      logoUrl: '',
       notes: '',
       verified: true,
       hostingEndpoints: [],
@@ -2019,7 +2029,13 @@ export function AdminRegistryClient({
           newsJsonContent,
         }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { ok?: boolean; message?: string; error?: string; needsSetup?: boolean } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
       if (res.ok && data.ok) {
         setHasUnpublishedChanges(false);
         setDismissedCount(0);
@@ -2029,17 +2045,30 @@ export function AdminRegistryClient({
         } catch {
           // Ignore storage errors
         }
-        setPublishBanner({ type: 'success', text: data.message });
+        setPublishBanner({ type: 'success', text: data.message || 'Published to GitHub.' });
+      } else if (res.status === 502 || res.status === 504) {
+        setHasUnpublishedChanges(false);
+        setDismissedCount(0);
+        setHandledQueueIds([]);
+        try {
+          window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
+        } catch {
+          // Ignore storage errors
+        }
+        setPublishBanner({
+          type: 'warn',
+          text: 'Render proxy returned 502/504 while restarting, which usually happens right after GitHub receives the commit. Check GitHub commits / Render Deploys in ~2 minutes—or download models.json below as backup.',
+        });
       } else {
         setPublishBanner({
           type: data.needsSetup ? 'warn' : 'error',
-          text: data.error || 'Could not publish automatically.',
+          text: data.error || `Publish failed (HTTP ${res.status}). You can still download models.json below.`,
         });
       }
     } catch {
       setPublishBanner({
-        type: 'error',
-        text: 'Network error while publishing. You can still download models.json below.',
+        type: 'warn',
+        text: 'Connection interrupted while waiting for Render response (often happens when Render restarts right after a GitHub commit). Verify on GitHub or download models.json below.',
       });
     } finally {
       setPublishing(false);
@@ -2821,7 +2850,7 @@ export function AdminRegistryClient({
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="space-y-1">
               <span className="font-semibold text-slate-700 block">Best For / Workload Tags</span>
               <input
@@ -2830,6 +2859,16 @@ export function AdminRegistryClient({
                 value={manualForm.bestFor}
                 onChange={(e) => setManualForm({ ...manualForm, bestFor: e.target.value })}
                 className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700 block">Logo Image URL (optional)</span>
+              <input
+                type="url"
+                placeholder="https://..."
+                value={manualForm.logoUrl}
+                onChange={(e) => setManualForm({ ...manualForm, logoUrl: e.target.value })}
+                className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono"
               />
             </label>
             <label className="space-y-1">
@@ -3462,6 +3501,47 @@ export function AdminRegistryClient({
                                     className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
                                   />
                                 </label>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                                <label className="space-y-1 sm:col-span-3">
+                                  <span className="text-slate-600 font-medium block">
+                                    Logo Image URL (paste direct HTTPS logo URL if provider icon is missing)
+                                  </span>
+                                  <input
+                                    type="url"
+                                    placeholder="https://..."
+                                    value={liveEditForm.logoUrl}
+                                    onChange={(e) =>
+                                      setLiveEditForm({ ...liveEditForm, logoUrl: e.target.value })
+                                    }
+                                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 font-mono"
+                                  />
+                                </label>
+                                <div className="flex items-center gap-2.5">
+                                  {liveEditForm.logoUrl.trim() ? (
+                                    <img
+                                      src={liveEditForm.logoUrl.trim()}
+                                      alt="Logo preview"
+                                      className="h-8 w-8 rounded border border-slate-200 bg-white object-contain p-0.5"
+                                    />
+                                  ) : (
+                                    <span className="inline-flex h-8 items-center rounded border border-dashed border-slate-300 bg-white px-2 text-[11px] text-slate-500">
+                                      No custom logo URL
+                                    </span>
+                                  )}
+                                  {liveEditForm.logoUrl.trim() ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setLiveEditForm({ ...liveEditForm, logoUrl: '' })
+                                      }
+                                      className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                                    >
+                                      Clear
+                                    </button>
+                                  ) : null}
+                                </div>
                               </div>
 
                               <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
