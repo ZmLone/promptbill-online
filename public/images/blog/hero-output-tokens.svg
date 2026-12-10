@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Output Token Math">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="980" cy="150" r="220" fill="#3B82F6" opacity="0.16"/>
+  <rect x="80" y="90" width="1040" height="495" rx="24" fill="#0B0F19" fill-opacity="0.72" stroke="#334155" stroke-width="1.5"/>
+  <rect x="130" y="145" width="180" height="32" rx="16" fill="#3B82F6" fill-opacity="0.2"/>
+  <text x="150" y="166" fill="#93C5FD" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600">PROMPTBILL RESEARCH</text>
+  <text x="130" y="255" fill="#F8FAFC" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700">Output Token Math</text>
+  <text x="130" y="315" fill="#94A3B8" font-family="Inter, system-ui, sans-serif" font-size="22">Why completion tokens drive API spend faster than input tokens</text>
+  <text x="130" y="515" fill="#64748B" font-family="Inter, system-ui, sans-serif" font-size="16">promptbill.online/blog</text>
+</svg>
