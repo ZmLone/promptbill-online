@@ -39,6 +39,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: DISALLOWED_PATHS,
       },
+      {
+        userAgent: "Google-Display-Ads-Bot",
+        allow: "/",
+        disallow: ["/news", "/news/"],
+      },
     ],
     sitemap: 'https://promptbill.online/sitemap.xml',
   };
