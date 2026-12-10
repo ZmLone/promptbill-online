@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: 'About PromptBill',
   description:
     'Learn how PromptBill compares LLM API token rates per 1M tokens, prompt caching and batch discounts, throughput, and model benchmarks for engineering teams.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {
@@ -92,6 +95,12 @@ export default function AboutPage() {
             >
               <span>View API Pricing</span>
               <ArrowUpRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/methodology"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              <span>Methodology</span>
             </Link>
             <Link
               href="/privacy-policy"
