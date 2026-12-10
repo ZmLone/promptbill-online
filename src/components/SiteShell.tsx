@@ -43,7 +43,6 @@ const MORE_COLUMNS: {
     heading: 'Tools & Calculators',
     links: [
       { label: 'API Pricing & Rates', href: '/pricing' },
-      { label: 'LLM API News', href: '/news' },
       { label: 'LLM Selector', href: '/tools/llm-selector' },
       { label: 'Token Counter', href: '/tools/token-counter' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator' },
@@ -329,7 +328,7 @@ export function SiteShell({
 
             <nav aria-label="Models and pricing" className="lg:col-span-2 space-y-2.5">
               <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
-                Catalog &amp; News
+                Catalog
               </h2>
               <ul className="space-y-1.5">
                 <li>
@@ -350,11 +349,6 @@ export function SiteShell({
                 <li>
                   <Link href="/pricing" prefetch={true} className="inline-flex py-1 hover:text-slate-950">
                     API Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/news" prefetch={true} className="inline-flex py-1 font-semibold text-emerald-800 hover:text-emerald-950">
-                    LLM API News
                   </Link>
                 </li>
               </ul>

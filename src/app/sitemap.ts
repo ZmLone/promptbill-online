@@ -1,5 +1,4 @@
 import type { MetadataRoute } from 'next';
-import { getAllNewsArticles } from '@/lib/news';
 import { ALL_MODELS, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
@@ -43,12 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     parseDateSafe('2026-12-10') ||
     undefined;
 
-  const articles = getAllNewsArticles();
-  const latestArticleDate =
-    parseDateSafe(articles[0]?.updatedAt) ||
-    parseDateSafe(articles[0]?.publishedAt) ||
-    catalogLastModified;
-
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 1.0 },
     { url: `${SITE_URL}/models`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.95 },
@@ -69,12 +62,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/cheapest-llms-for-classification`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/fastest-llms-tokens-per-second`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/deals`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.72 },
-    {
-      url: `${SITE_URL}/news`,
-      ...(latestArticleDate ? { lastModified: latestArticleDate } : {}),
-      changeFrequency: 'daily',
-      priority: 0.86,
-    },
     { url: `${SITE_URL}/methodology`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/about`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.55 },
     { url: `${SITE_URL}/contact`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.45 },
@@ -153,21 +140,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  const newsRoutes: MetadataRoute.Sitemap = articles
-    .filter((article) => typeof article.slug === 'string' && article.slug.trim().length > 0)
-    .map((article) => {
-      const modDate =
-        parseDateSafe(article.updatedAt) ||
-        parseDateSafe(article.publishedAt) ||
-        catalogLastModified;
-      return {
-        url: `${SITE_URL}/news/${encodeURIComponent(article.slug.trim())}`,
-        ...(modDate ? { lastModified: modDate } : {}),
-        changeFrequency: 'weekly',
-        priority: 0.76,
-      };
-    });
-
   const combined = [
     ...staticRoutes,
     ...providerRoutes,
@@ -176,7 +148,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...bestRoutes,
     ...providerCompareRoutes,
     ...compareRoutes,
-    ...newsRoutes,
   ];
 
   const seenUrls = new Set<string>();
