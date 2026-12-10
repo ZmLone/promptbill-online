@@ -34,7 +34,7 @@ function resolveModelLastModified(model: CatalogModelEntry): Date | undefined {
   return undefined;
 }
 
-function parseDateSafe(value?: string): Date | undefined {
+function parseDateSafe(value?: string | null): Date | undefined {
   if (!value) return undefined;
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? undefined : parsed;
