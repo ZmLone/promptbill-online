@@ -8,7 +8,7 @@ import { FileLock2, ArrowUpRight } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Privacy Policy for PromptBill (promptbill.online), covering Google advertising disclosures, cookies, GDPR/UK/EEA and CCPA/CPRA rights, and contact handling.',
+    'Privacy Policy for PromptBill (promptbill.online), covering Google advertising disclosures, DoubleClick and DART cookies, GDPR/UK/EEA and CCPA/CPRA rights, and privacy contact handling.',
   alternates: {
     canonical: '/privacy-policy',
   },
@@ -61,7 +61,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Analytics, Cookies &amp; Advertising</h3>
             <p className="text-slate-600">
-              Third-party vendors, including Google, use cookies to serve and personalize ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to PromptBill and/or other sites on the Internet. PromptBill also uses Google Analytics (GA4) and hosting telemetry to understand aggregate site performance and traffic patterns.
+              Third-party vendors, including Google, use cookies (including DoubleClick and DART cookies) to serve and personalize ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies, including the DoubleClick / DART cookie, enables Google and its partners to serve ads to users based on their visit to PromptBill and/or other sites on the Internet. PromptBill also uses Google Analytics (GA4) and hosting telemetry to understand aggregate site performance and traffic patterns.
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
               <li>
@@ -77,7 +77,7 @@ export default function PrivacyPolicyPage() {
                 .
               </li>
               <li>
-                Manage ad personalization via{' '}
+                Users may opt out of personalized advertising and DoubleClick / DART cookie use via{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"
@@ -161,19 +161,19 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Your Choices &amp; Contact</h3>
+          <section id="privacy-contact" className="space-y-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Contact for Privacy Questions</h3>
             <p className="text-slate-600">
-              To ask a question about this policy, exercise GDPR or CCPA/CPRA rights, request removal of a contact message you submitted, or report a privacy or security concern, email{' '}
+              For privacy questions, inquiries about this policy, exercising GDPR or CCPA/CPRA rights, requesting removal of a submitted contact message, or reporting a privacy or security concern, contact us directly at{' '}
               <a
                 href={`mailto:${PRIVACY_EMAIL}`}
                 className="font-semibold text-emerald-800 underline hover:text-emerald-950"
               >
                 {PRIVACY_EMAIL}
               </a>{' '}
-              or reach out via the{' '}
+              or through our{' '}
               <Link href="/contact" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
-                Contact page
+                Privacy &amp; Support Contact Form (/contact)
               </Link>
               .
             </p>
@@ -202,3 +202,6 @@ export default function PrivacyPolicyPage() {
     </SiteShell>
   );
 }
+```[cite: 81]
+
+Upload the next file or page whenever you're ready.
