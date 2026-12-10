@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
   const canonical = `https://promptbill.online/news/${article.slug}`;
   const shortTitle = clampPageTitle(article.title, 46);
   const clampedSummary = clampMetaDescription(article.summary, 145);
+  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
 
   return {
     title: shortTitle,
@@ -58,11 +59,13 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
       type: 'article',
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt || article.publishedAt,
+      images: [{ url: ogImageUrl, width: 512, height: 512, alt: `${shortTitle} — PromptBill` }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${shortTitle} | PromptBill`,
       description: clampedSummary,
+      images: [ogImageUrl],
     },
   };
 }
@@ -255,12 +258,12 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                 <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
                   <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                     <tr>
-                      <th className="px-4 py-3">Model</th>
-                      <th className="px-4 py-3">Endpoint</th>
-                      <th className="px-4 py-3">Old In</th>
-                      <th className="px-4 py-3">New In</th>
-                      <th className="px-4 py-3">Old Out</th>
-                      <th className="px-4 py-3">New Out</th>
+                      <th scope="col" className="px-4 py-3">Model</th>
+                      <th scope="col" className="px-4 py-3">Endpoint</th>
+                      <th scope="col" className="px-4 py-3">Old In</th>
+                      <th scope="col" className="px-4 py-3">New In</th>
+                      <th scope="col" className="px-4 py-3">Old Out</th>
+                      <th scope="col" className="px-4 py-3">New Out</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white font-mono">

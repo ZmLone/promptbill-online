@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllCatalogModels, getModelBySlug, type CatalogModel } from '@/lib/catalog';
 import { ProvidersAndEndpoints } from '@/components/models/ProvidersAndEndpoints';
@@ -230,6 +230,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const rawModel = getModelBySlug(slug);
   if (!rawModel) notFound();
 
+  if (rawModel.slug !== slug) {
+    permanentRedirect(`/models/${rawModel.slug}`);
+  }
+
   const canonProv = normalizeProvider(rawModel.provider);
   const model = {
     ...rawModel,
@@ -332,6 +336,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     model.updatedAt ||
     model.pricingProvenance?.lastVerified ||
     model.benchmarkProvenance?.lastVerified ||
+    model.speedProvenance?.lastVerified ||
     null;
 
   const overviewDescription = buildModelOverviewCopy(model, {
@@ -412,7 +417,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const navItems = [
     { id: 'overview', label: 'Overview' },
     { id: 'hosting-endpoints', label: 'Providers' },
-    { id: 'cost-calculator', label: 'Cost Estimate' },
     { id: 'benchmarks-charts', label: 'Charts & Speed' },
     ...(capabilityItems.length > 0
       ? [{ id: 'capability-breakdown', label: 'Benchmarks' }]
@@ -422,10 +426,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { id: 'faq', label: 'FAQ' },
   ];
 
-  const lastVerifiedIso =
-    releaseOrUpdated ||
-    model.speedProvenance?.lastVerified ||
-    new Date().toISOString();
+  const canonical = `https://promptbill.online/models/${model.slug}`;
+
   const providerOffers = model.hostingEndpoints.flatMap((endpoint) => {
     if (
       endpoint.inputPer1M === null ||
@@ -434,13 +436,36 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ) {
       return [];
     }
+    const blendedPrice = Number(((3 * endpoint.inputPer1M + endpoint.outputPer1M) / 4).toFixed(4));
     return [
       {
         endpoint,
-        blendedPrice: (3 * endpoint.inputPer1M + endpoint.outputPer1M) / 4,
+        blendedPrice,
       },
     ];
   });
+
+  const fallbackOffer =
+    providerOffers.length === 0 && model.inputPer1M !== null && model.outputPer1M !== null
+      ? {
+          '@type': 'Offer',
+          name: `${model.provider} Official API`,
+          priceCurrency: 'USD',
+          price: Number(((3 * model.inputPer1M + model.outputPer1M) / 4).toFixed(4)),
+          url: canonical,
+          availability: 'https://schema.org/InStock',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: Number(((3 * model.inputPer1M + model.outputPer1M) / 4).toFixed(4)),
+            priceCurrency: 'USD',
+            unitText: '1,000,000 blended tokens (3:1 input/output)',
+          },
+          description: `${fmtMoney(model.inputPer1M)} input / ${fmtMoney(
+            model.outputPer1M
+          )} output per 1M tokens`,
+        }
+      : null;
+
   const aggregateOffer =
     providerOffers.length > 0
       ? {
@@ -454,16 +479,21 @@ export default async function ModelDetailPage({ params }: PageProps) {
             name: endpoint.host,
             priceCurrency: 'USD',
             price: blendedPrice,
-            url: endpoint.sourceUrl || `https://promptbill.online/models/${model.slug}`,
+            url: endpoint.sourceUrl || canonical,
             availability: 'https://schema.org/InStock',
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: blendedPrice,
+              priceCurrency: 'USD',
+              unitText: '1,000,000 blended tokens (3:1 input/output)',
+            },
             description: `${fmtMoney(endpoint.inputPer1M)} input / ${fmtMoney(
               endpoint.outputPer1M
             )} output per 1M tokens`,
           })),
         }
-      : null;
+      : fallbackOffer;
 
-  const canonical = `https://promptbill.online/models/${model.slug}`;
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -475,7 +505,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         applicationSubCategory: 'AI Language Model API',
         operatingSystem: 'Cloud API',
         url: canonical,
-        dateModified: lastVerifiedIso,
+        ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
         author: {
           '@type': 'Organization',
           name: model.provider,
@@ -511,7 +541,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         '@id': `${canonical}#article`,
         headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
         description: geoSummaryText,
-        dateModified: lastVerifiedIso,
+        ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
         inLanguage: 'en-US',
         mainEntityOfPage: canonical,
         about: { '@id': `${canonical}#model` },
@@ -581,6 +611,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 {model.rank !== null ? (
                   <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
                 ) : null}
+                <Link
+                  href={`/cost/${model.slug}`}
+                  className="ml-auto rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
+                >
+                  Open Cost Calculator →
+                </Link>
               </div>
 
               <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">

@@ -1,10 +1,68 @@
-import React from "react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getModelBySlug } from "@/lib/catalog";
-import { formatCurrency } from "@/lib/pricingEngine";
+import React from 'react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getAllCatalogModels, getModelBySlug } from '@/lib/catalog';
+import { formatTokenPrice } from '@/lib/formatPrice';
+import { normalizeProvider } from '@/lib/taxonomy';
+import { clampMetaDescription } from '@/lib/seo';
+import { SiteShell } from '@/components/SiteShell';
+import { JsonLd } from '@/components/JsonLd';
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return getAllCatalogModels().map((m) => ({ slug: m.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const model = getModelBySlug(slug);
+  if (!model) {
+    return {
+      title: 'Model Cost Calculator Not Found',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const prov = normalizeProvider(model.provider).name;
+  const inStr = formatTokenPrice(model.inputPer1M);
+  const outStr = formatTokenPrice(model.outputPer1M);
+  const title = `${model.name} API Cost Calculator & Token Pricing (${prov})`;
+  const description = clampMetaDescription(
+    `Calculate ${model.name} (${prov}) API spend for 1M, 10M, and 100M tokens. Current rates: ${inStr} input / ${outStr} output per 1M tokens with caching & batch discounts.`
+  );
+  const canonicalUrl = `https://promptbill.online/cost/${model.slug}`;
+  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
+
+  return {
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
+    robots: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+    },
+    openGraph: {
+      title: `${title} | PromptBill`,
+      description,
+      url: canonicalUrl,
+      siteName: 'PromptBill',
+      type: 'article',
+      images: [{ url: ogImageUrl, width: 512, height: 512, alt: `${model.name} API Cost — PromptBill` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | PromptBill`,
+      description,
+      images: [ogImageUrl],
+    },
+  };
+}
 
 export default async function SingleModelCostPage({
   params,
@@ -15,76 +73,182 @@ export default async function SingleModelCostPage({
   const model = getModelBySlug(slug);
   if (!model) notFound();
 
-  const inRate = typeof model.inputPer1M === "number" ? model.inputPer1M : null;
-  const outRate = typeof model.outputPer1M === "number" ? model.outputPer1M : null;
-  const blendRate = inRate !== null && outRate !== null ? (3 * inRate + outRate) / 4 : null;
-  const cachedRate = typeof model.cachedInputPer1M === "number" ? model.cachedInputPer1M : null;
+  if (model.slug !== slug) {
+    permanentRedirect(`/cost/${model.slug}`);
+  }
 
-  const volumes = [
-    { label: "1M Tokens (3:1 mix)", inTok: 750_000, outTok: 250_000 },
-    { label: "10M Tokens (3:1 mix)", inTok: 7_500_000, outTok: 2_500_000 },
-    { label: "100M Tokens (3:1 mix)", inTok: 75_000_000, outTok: 25_000_000 },
+  const prov = normalizeProvider(model.provider);
+  const isNonGen = Boolean(model.isNonGenerative);
+  const inRate = typeof model.inputPer1M === 'number' ? model.inputPer1M : null;
+  const outRate = typeof model.outputPer1M === 'number' ? model.outputPer1M : null;
+  const blendRate =
+    isNonGen
+      ? inRate
+      : inRate !== null && outRate !== null
+      ? (3 * inRate + outRate) / 4
+      : null;
+  const cachedRate = typeof model.cachedInputPer1M === 'number' ? model.cachedInputPer1M : null;
+
+  const volumes = isNonGen
+    ? [
+        { label: '1M Input Tokens', inTok: 1_000_000, outTok: 0 },
+        { label: '10M Input Tokens', inTok: 10_000_000, outTok: 0 },
+        { label: '100M Input Tokens', inTok: 100_000_000, outTok: 0 },
+      ]
+    : [
+        { label: '1M Tokens (3:1 mix)', inTok: 750_000, outTok: 250_000 },
+        { label: '10M Tokens (3:1 mix)', inTok: 7_500_000, outTok: 2_500_000 },
+        { label: '100M Tokens (3:1 mix)', inTok: 75_000_000, outTok: 25_000_000 },
+      ];
+
+  const canonicalUrl = `https://promptbill.online/cost/${model.slug}`;
+  const summaryText = isNonGen
+    ? `${model.name} (${prov.name}) is a single-pass model billed at ${formatTokenPrice(inRate)} per 1M input tokens (${
+        inRate !== null ? `${formatTokenPrice(inRate * 10)} for 10M tokens, ${formatTokenPrice(inRate * 100)} for 100M tokens` : 'N/A'
+      }).`
+    : `${model.name} (${prov.name}) costs ${formatTokenPrice(inRate)} per 1M input tokens and ${formatTokenPrice(
+        outRate
+      )} per 1M output tokens, equating to ${formatTokenPrice(blendRate)} per 1M tokens at a standard 3:1 input-to-output ratio${
+        cachedRate !== null ? ` (${formatTokenPrice(cachedRate)}/1M for cached input reads)` : ''
+      }.`;
+
+  const faqItems = [
+    {
+      question: `How much does 10M tokens of ${model.name} cost?`,
+      answer:
+        blendRate !== null
+          ? `At ${formatTokenPrice(blendRate)} per 1M ${
+              isNonGen ? 'input' : '3:1 blended'
+            } tokens, 10 million tokens of ${model.name} costs ${formatTokenPrice(blendRate * 10)}.`
+          : `Pricing telemetry for ${model.name} is currently listed as N/A.`,
+    },
+    {
+      question: `Does ${model.name} support prompt caching or batch discounts?`,
+      answer: `${
+        cachedRate !== null
+          ? `Yes — cached input reads are billed at ${formatTokenPrice(cachedRate)} per 1M tokens.`
+          : `${model.name} does not list a separate cached input rate in the current catalog.`
+      } ${
+        model.batchDiscount !== null
+          ? `Asynchronous batch jobs receive a ${Math.round(model.batchDiscount * 100)}% discount.`
+          : ''
+      }`.trim(),
+    },
   ];
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: `${model.name} API Cost Calculator & Token Pricing`,
+        description: summaryText,
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
+        about: { '@id': `https://promptbill.online/models/${model.slug}#model` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-facts="true"]'],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
+          { '@type': 'ListItem', position: 2, name: model.name, item: `https://promptbill.online/models/${model.slug}` },
+          { '@type': 'ListItem', position: 3, name: 'Cost Calculator', item: canonicalUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
+  };
+
   return (
-    <main className="min-h-screen bg-[#fffbf5] text-stone-900 px-4 py-8 sm:px-8">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <section className="rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+    <SiteShell hidePageHeader>
+      <JsonLd data={jsonLd} />
+      <div className="mx-auto max-w-4xl space-y-6 py-4 sm:py-6">
+        <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+          <Link href="/" className="hover:text-slate-900">Home</Link>
+          <span>/</span>
+          <Link href="/models" className="hover:text-slate-900">Models</Link>
+          <span>/</span>
+          <Link href={`/models/${model.slug}`} className="hover:text-slate-900">{model.name}</Link>
+          <span>/</span>
+          <span className="font-medium text-slate-900">Cost</span>
+        </nav>
+
+        <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
           <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
             API Token Cost Calculator
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
             {model.name} API Pricing &amp; Token Cost
           </h1>
-          <p className="text-sm text-stone-700 leading-relaxed">
-            How much does {model.name} ({model.provider}) cost in production? Below are exact token rates and estimated costs for 1M, 10M, and 100M tokens at a standard 3:1 input-to-output ratio.
+          <p data-geo-facts="true" className="text-sm text-slate-700 leading-relaxed">
+            {summaryText}
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-3.5">
-              <div className="text-[11px] font-semibold text-stone-500">Input / 1M</div>
-              <div className="mt-1 font-mono text-base font-black text-stone-950">
-                {inRate !== null ? formatCurrency(inRate) : "N/A"}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold text-slate-500">Input / 1M</div>
+              <div className="mt-1 font-mono text-base font-black text-slate-950">
+                {formatTokenPrice(inRate)}
               </div>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-3.5">
-              <div className="text-[11px] font-semibold text-stone-500">Output / 1M</div>
-              <div className="mt-1 font-mono text-base font-black text-stone-950">
-                {outRate !== null ? formatCurrency(outRate) : "N/A"}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold text-slate-500">Output / 1M</div>
+              <div className="mt-1 font-mono text-base font-black text-slate-950">
+                {isNonGen ? 'Single-pass' : formatTokenPrice(outRate)}
               </div>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-3.5">
-              <div className="text-[11px] font-semibold text-stone-500">3:1 Blended / 1M</div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold text-slate-500">
+                {isNonGen ? 'Effective / 1M' : '3:1 Blended / 1M'}
+              </div>
               <div className="mt-1 font-mono text-base font-black text-emerald-900">
-                {blendRate !== null ? formatCurrency(blendRate) : "N/A"}
+                {formatTokenPrice(blendRate)}
               </div>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-3.5">
-              <div className="text-[11px] font-semibold text-stone-500">Cached Input / 1M</div>
-              <div className="mt-1 font-mono text-base font-black text-stone-950">
-                {cachedRate !== null ? formatCurrency(cachedRate) : "N/A"}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold text-slate-500">Cached Input / 1M</div>
+              <div className="mt-1 font-mono text-base font-black text-slate-950">
+                {formatTokenPrice(cachedRate)}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs space-y-4">
-          <h2 className="text-lg font-extrabold text-stone-950">
-            Estimated Cost by Token Volume (3:1 Input/Output Ratio)
+        <section className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-4">
+          <h2 className="text-lg font-extrabold text-slate-950">
+            {isNonGen
+              ? 'Estimated Cost by Input Token Volume'
+              : 'Estimated Cost by Token Volume (3:1 Input/Output Ratio)'}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {volumes.map((v) => {
               const total =
-                inRate !== null && outRate !== null
+                isNonGen
+                  ? inRate !== null
+                    ? (v.inTok * inRate) / 1_000_000
+                    : null
+                  : inRate !== null && outRate !== null
                   ? (v.inTok * inRate + v.outTok * outRate) / 1_000_000
                   : null;
               return (
-                <div key={v.label} className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 space-y-1">
-                  <div className="text-xs font-bold text-stone-700">{v.label}</div>
-                  <div className="font-mono text-2xl font-black text-stone-950">
-                    {total !== null ? formatCurrency(total) : "N/A"}
+                <div key={v.label} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
+                  <div className="text-xs font-bold text-slate-700">{v.label}</div>
+                  <div className="font-mono text-2xl font-black text-slate-950">
+                    {formatTokenPrice(total)}
                   </div>
-                  <div className="font-mono text-[11px] text-stone-500">
+                  <div className="font-mono text-[11px] text-slate-500">
                     {(v.inTok / 1_000_000).toFixed(2)}M in · {(v.outTok / 1_000_000).toFixed(2)}M out
                   </div>
                 </div>
@@ -95,19 +259,25 @@ export default async function SingleModelCostPage({
           <div className="flex flex-wrap gap-2 pt-2 text-xs">
             <Link
               href={`/models/${model.slug}`}
-              className="rounded-xl bg-stone-900 px-4 py-2 font-bold text-white hover:bg-stone-800"
+              className="rounded-xl bg-slate-900 px-4 py-2 font-bold text-white hover:bg-slate-800"
             >
               Full {model.name} Benchmark &amp; Specs →
             </Link>
             <Link
+              href="/tools/token-counter"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              Interactive Token Counter
+            </Link>
+            <Link
               href="/compare"
-              className="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-stone-800 hover:bg-stone-50"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               Compare Models Side by Side
             </Link>
           </div>
         </section>
       </div>
-    </main>
+    </SiteShell>
   );
 }

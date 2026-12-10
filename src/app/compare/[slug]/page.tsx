@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
   ALL_MODELS,
   getAutoComparisonPairs,
@@ -11,7 +11,7 @@ import {
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
 import { CompareDetailWorkspace } from '../../../components/compare/CompareDetailWorkspace';
 import { JsonLd } from '../../../components/JsonLd';
-import { formatCurrency } from '../../../lib/pricingEngine';
+import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
 import { clampMetaDescription } from '../../../lib/seo';
 
@@ -28,7 +28,7 @@ function fmtScore(val: number | null): string {
 }
 
 function fmtRate(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
+  return formatTokenPrice(val);
 }
 
 function fmtSpeed(val: number | null, isNonGen?: boolean): string {
@@ -50,11 +50,13 @@ function getBlended3to1Number(m: CatalogModel): number | null {
 
 function fmtBlended3to1(m: CatalogModel): string {
   const num = getBlended3to1Number(m);
-  return num !== null ? formatCurrency(num) : 'N/A';
+  return num !== null ? formatTokenPrice(num) : 'N/A';
 }
 
 function fmtScorePerDollar(m: CatalogModel): string {
   if (
+    m.modality === 'text' &&
+    m.pricingUnit === 'per_1m_tokens' &&
     typeof m.score === 'number' &&
     Number.isFinite(m.score) &&
     typeof m.outputPer1M === 'number' &&
@@ -66,7 +68,7 @@ function fmtScorePerDollar(m: CatalogModel): string {
   return 'N/A';
 }
 
-function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string {
+function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string | null {
   const candidates = [
     modelA.pricingProvenance?.lastVerified,
     modelA.benchmarkProvenance?.lastVerified,
@@ -76,7 +78,7 @@ function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string
     .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
     .sort();
 
-  return candidates.length > 0 ? candidates[candidates.length - 1] : new Date().toISOString();
+  return candidates.length > 0 ? candidates[candidates.length - 1] : null;
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -111,8 +113,10 @@ export async function generateMetadata({
   const { modelA, modelB } = pair;
   const title = buildSearchTitle(modelA, modelB);
   const description = buildSearchDescription(modelA, modelB);
-  const canonicalUrl = `https://promptbill.online/compare/${modelA.slug}-vs-${modelB.slug}`;
+  const canonicalSlug = `${modelA.slug}-vs-${modelB.slug}`;
+  const canonicalUrl = `https://promptbill.online/compare/${canonicalSlug}`;
   const lastVerified = resolveLastVerified(modelA, modelB);
+  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
 
   return {
     title,
@@ -131,12 +135,21 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: 'PromptBill',
       type: 'article',
-      modifiedTime: lastVerified,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 512,
+          height: 512,
+          alt: `${modelA.name} vs ${modelB.name} — PromptBill`,
+        },
+      ],
+      ...(lastVerified ? { modifiedTime: lastVerified } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: `${title} | PromptBill`,
       description,
+      images: [ogImageUrl],
     },
   };
 }
@@ -154,9 +167,14 @@ export default async function ComparePage({
   }
 
   const { modelA, modelB } = pair;
+  const canonicalSlug = `${modelA.slug}-vs-${modelB.slug}`;
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/compare/${canonicalSlug}`);
+  }
+
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
-  const canonicalUrl = `https://promptbill.online/compare/${modelA.slug}-vs-${modelB.slug}`;
+  const canonicalUrl = `https://promptbill.online/compare/${canonicalSlug}`;
   const lastVerifiedIso = resolveLastVerified(modelA, modelB);
 
   const blendNumA = getBlended3to1Number(modelA);
@@ -174,9 +192,9 @@ export default async function ComparePage({
       const cheapNum = blendNumA < blendNumB ? blendNumA : blendNumB;
       const priceNum = blendNumA < blendNumB ? blendNumB : blendNumA;
       const pctCheaper = Math.round(((priceNum - cheapNum) / priceNum) * 100);
-      costVerdictSentence = `${cheaper.name} (${normalizeProvider(cheaper.provider).name}) is ${pctCheaper}% cheaper on 3:1 blended token cost at ${formatCurrency(
+      costVerdictSentence = `${cheaper.name} (${normalizeProvider(cheaper.provider).name}) is ${pctCheaper}% cheaper on 3:1 blended token cost at ${formatTokenPrice(
         cheapNum
-      )}/1M tokens versus ${formatCurrency(priceNum)}/1M for ${pricier.name} (${
+      )}/1M tokens versus ${formatTokenPrice(priceNum)}/1M for ${pricier.name} (${
         normalizeProvider(pricier.provider).name
       }).`;
     }
@@ -281,7 +299,7 @@ export default async function ComparePage({
         mainEntityOfPage: canonicalUrl,
         headline: `${modelA.name} vs ${modelB.name}: Which Is Better? API Pricing, Speed & Benchmarks`,
         description: buildSearchDescription(modelA, modelB),
-        dateModified: lastVerifiedIso,
+        ...(lastVerifiedIso ? { dateModified: lastVerifiedIso } : {}),
         inLanguage: 'en-US',
         about: [
           {
@@ -345,9 +363,11 @@ export default async function ComparePage({
                 {modelA.name} vs. {modelB.name}: Key Takeaways &amp; Specs
               </h2>
             </div>
-            <span className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-600">
-              Verified: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
-            </span>
+            {lastVerifiedIso ? (
+              <span className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-600">
+                Verified: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
+              </span>
+            ) : null}
           </div>
 
           <p
