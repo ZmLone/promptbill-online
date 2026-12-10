@@ -11,6 +11,16 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       },
       {
+        userAgent: 'Mediapartners-Google',
+        allow: '/',
+        disallow: DISALLOWED_PATHS,
+      },
+      {
+        userAgent: 'AdsBot-Google',
+        allow: '/',
+        disallow: DISALLOWED_PATHS,
+      },
+      {
         userAgent: [
           'OAI-SearchBot',
           'ChatGPT-User',

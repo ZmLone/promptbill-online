@@ -858,7 +858,7 @@ export function getPinnedComparisonSlugs(): string[] {
     .map((s) => s.trim().toLowerCase());
 }
 
-export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
+export function getAutoComparisonPairs(limit = 120): ComparisonPair[] {
   const eligible = ALL_MODELS.filter(isEligibleForAutoCompare);
   if (eligible.length < 2) return [];
 
@@ -897,7 +897,7 @@ export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
     if (parsed) addPair(parsed.modelA, parsed.modelB);
   }
 
-  const topPool = eligible.filter((m) => !m.isNonGenerative).slice(0, 22);
+  const topPool = eligible.filter((m) => !m.isNonGenerative).slice(0, 18);
   for (let i = 0; i < topPool.length && pairs.length < limit; i++) {
     for (let j = i + 1; j < topPool.length && pairs.length < limit; j++) {
       addPair(topPool[i], topPool[j]);
@@ -917,7 +917,7 @@ export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
           group[i].family &&
           group[j].family &&
           group[i].family!.toLowerCase() === group[j].family!.toLowerCase();
-        if (sameFamily || j <= i + 3) {
+        if (sameFamily || j <= i + 2) {
           addPair(group[i], group[j]);
         }
       }
@@ -941,7 +941,7 @@ export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
             Math.abs((x.score ?? 0) - (m.score ?? 0)) -
             Math.abs((y.score ?? 0) - (m.score ?? 0))
         )
-        .slice(0, 3);
+        .slice(0, 2);
       for (const n of byScore) addPair(m, n);
     }
 
@@ -959,7 +959,7 @@ export function getAutoComparisonPairs(limit = 320): ComparisonPair[] {
             Math.abs((blendedCostForPair(x) ?? Infinity) - costM) -
             Math.abs((blendedCostForPair(y) ?? Infinity) - costM)
         )
-        .slice(0, 3);
+        .slice(0, 2);
       for (const n of byCost) addPair(m, n);
     }
   }

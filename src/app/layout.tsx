@@ -72,6 +72,9 @@ export const metadata: Metadata = {
     description: DEFAULT_DESC,
     images: [`${SITE_URL}/logo.png?v=2`],
   },
+  other: {
+    'google-adsense-account': 'ca-pub-5043922092324792',
+  },
   robots: {
     index: true,
     follow: true,

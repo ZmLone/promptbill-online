@@ -63,10 +63,11 @@ const MORE_COLUMNS: {
     heading: 'Comparisons & Info',
     links: [
       { label: 'Compare Hub (A vs B)', href: '/compare' },
-      { label: 'Fable 5.2 vs Gemini 4 Neon', href: '/compare/claude-fable-5-2-vs-gemini-4-neon' },
-      { label: 'Fable 5.2 vs GPT-6.2 Astra', href: '/compare/claude-fable-5-2-vs-gpt-6-2-astra' },
+      { label: 'Compare Models Directory', href: '/models' },
       { label: 'Advertise', href: '/advertise' },
       { label: 'Methodology', href: '/methodology' },
+      { label: 'Privacy Policy', href: '/privacy-policy' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
 ];
