@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
+import { JsonLd } from '../../components/JsonLd';
 import { ALL_MODELS } from '../../lib/catalog';
 import type { DirectoryModel } from '../../lib/modelDirectory';
 import { normalizeModelModalities } from '../../lib/modelTypes';
@@ -42,28 +43,71 @@ export async function generateMetadata(): Promise<Metadata> {
       ? price
       : lowest;
   }, null);
+  const title = `AI Models Directory (${activeModels.length} Models)`;
   const description = `Browse ${activeModels.length} AI models by creator lab, input modality, capability, context, and API pricing per 1M tokens${
     lowestOutputPrice === null ? '.' : `, from ${formatCurrency(lowestOutputPrice)} output.`
   }`;
 
   return {
-    title: `AI Models Directory (${activeModels.length} Models)`,
+    title,
     description,
     alternates: { canonical: 'https://promptbill.online/models' },
     openGraph: {
-      title: 'AI Models Directory | PromptBill',
+      title: `${title} | PromptBill`,
       description,
       url: 'https://promptbill.online/models',
       siteName: 'PromptBill',
       type: 'website',
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | PromptBill`,
+      description,
+    },
   };
 }
 
 export default function ModelsPage() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': 'https://promptbill.online/models#collection',
+        url: 'https://promptbill.online/models',
+        name: `AI Models Directory (${activeModels.length} Models) | PromptBill`,
+        description: `Browse ${activeModels.length} AI models by creator lab, input modality, capability, context, and API pricing per 1M tokens.`,
+        inLanguage: 'en-US',
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+        mainEntity: { '@id': 'https://promptbill.online/models#itemlist' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
+          { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': 'https://promptbill.online/models#itemlist',
+        name: 'Tracked AI Models Directory',
+        numberOfItems: activeModels.length,
+        itemListElement: activeModels.slice(0, 100).map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: m.name,
+          url: `https://promptbill.online/models/${m.slug}`,
+        })),
+      },
+    ],
+  };
+
   return (
     <SiteShell hidePageHeader fullBleed>
       <div className="min-h-screen">
+        <JsonLd data={jsonLd} />
         <header className="border-b border-slate-200/80 bg-white/70 px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
           <div className="mx-auto w-full max-w-[1800px]">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">

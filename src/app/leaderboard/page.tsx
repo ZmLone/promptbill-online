@@ -105,7 +105,7 @@ function resolveLastVerifiedDate(): string {
   if (dates.length > 0) {
     return dates[dates.length - 1].slice(0, 10);
   }
-  return REGISTRY_SNAPSHOT.generatedMonthYear || '2026-12-05';
+  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
 }
 
 export default function LeaderboardPage() {
@@ -182,11 +182,7 @@ export default function LeaderboardPage() {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-summary="true"]', '[data-geo-facts="true"]'],
         },
-        isPartOf: {
-          '@type': 'WebSite',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -208,20 +204,16 @@ export default function LeaderboardPage() {
       {
         '@type': 'Dataset',
         '@id': 'https://promptbill.online/leaderboard#dataset',
-        name: 'PromptBill LLM Benchmark, API Pricing & Throughput Dataset (2026)',
+        name: 'PromptBill LLM Benchmark, API Pricing & Throughput Dataset',
         description:
           'Structured dataset of active large language model composite benchmark scores (0-100), Score/$ efficiency ratios, official input and output API prices per 1M tokens (USD), context window capacities, licensing, lifecycle status, and output speed in tokens per second.',
         url: 'https://promptbill.online/leaderboard',
         dateModified: lastVerifiedIso,
-        temporalCoverage: '2026',
         measurementTechnique:
           'Cross-verified official provider API pricing schedules, composite evaluation benchmarks, and standardized token throughput telemetry.',
         license: 'https://creativecommons.org/licenses/by/4.0/',
-        creator: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        creator: { '@id': 'https://promptbill.online/#organization' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
         variableMeasured: [
           { '@type': 'PropertyValue', name: 'Composite Benchmark Score', unitText: 'points (0-100 scale)' },
           { '@type': 'PropertyValue', name: 'Score per Dollar Ratio (Score/$)', unitText: 'benchmark points per USD per 1M output tokens' },

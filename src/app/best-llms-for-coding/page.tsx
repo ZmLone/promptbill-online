@@ -2,13 +2,32 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
+import { JsonLd } from '../../components/JsonLd';
+import { clampMetaDescription } from '../../lib/seo';
+
+const PAGE_TITLE = 'Best LLMs for Coding — Benchmark Scores & API Pricing';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC = clampMetaDescription(
+  'Compare models tracked on PromptBill by coding score (CO), overall benchmark score, official API token pricing per 1M tokens, and throughput.'
+);
 
 export const metadata: Metadata = {
-  title: 'Best LLMs for Coding — Benchmark Scores & API Pricing',
-  description:
-    'Compare models tracked on PromptBill by coding score (CO), overall benchmark score, official API token pricing per 1M tokens, and throughput.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   alternates: {
-    canonical: '/best-llms-for-coding',
+    canonical: 'https://promptbill.online/best-llms-for-coding',
+  },
+  openGraph: {
+    title: FULL_TITLE,
+    description: PAGE_DESC,
+    url: 'https://promptbill.online/best-llms-for-coding',
+    siteName: 'PromptBill',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
 };
 
@@ -20,19 +39,55 @@ function compareNullable(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...ALL_MODELS].sort((a, b) => {
-    const byCo = compareNullable(a.co, b.co);
-    if (byCo !== 0) return byCo;
-    return compareNullable(a.score, b.score);
-  });
+  const list: CatalogModel[] = [...ALL_MODELS]
+    .filter((m) => !m.archived)
+    .sort((a, b) => {
+      const byCo = compareNullable(a.co, b.co);
+      if (byCo !== 0) return byCo;
+      return compareNullable(a.score, b.score);
+    });
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        url: 'https://promptbill.online/best-llms-for-coding',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+        mainEntity: { '@id': 'https://promptbill.online/best-llms-for-coding#itemlist' },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': 'https://promptbill.online/best-llms-for-coding#itemlist',
+        numberOfItems: list.length,
+        itemListElement: list.slice(0, 50).map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: m.name,
+          url: `https://promptbill.online/models/${m.slug}`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
+          { '@type': 'ListItem', position: 2, name: 'Best LLMs for Coding', item: 'https://promptbill.online/best-llms-for-coding' },
+        ],
+      },
+    ],
+  };
 
   return (
     <SiteShell
       title="Best LLMs for Coding"
       subtitle="promptbill.online/best-llms-for-coding · Coding Scores, Official API Rates & Speed"
     >
+      <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <p className="text-xs sm:text-sm text-slate-700">
+        <p data-geo-summary="true" className="text-xs sm:text-sm text-slate-700">
           Models are ordered by coding score (CO) where available, with missing or unverified metrics displayed as{' '}
           <strong className="font-semibold">N/A</strong> rather than guessed. See{' '}
           <Link href="/methodology" className="font-semibold text-emerald-800 underline">

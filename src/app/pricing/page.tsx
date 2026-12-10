@@ -56,7 +56,7 @@ function resolvePricingLastModified(): string {
     }
   }
   dates.sort();
-  return dates.length > 0 ? dates[dates.length - 1] : '2026-12-05T00:00:00.000Z';
+  return dates.length > 0 ? dates[dates.length - 1] : new Date().toISOString();
 }
 
 export default function Page() {
@@ -91,6 +91,7 @@ export default function Page() {
         name: TITLE,
         description: DESCRIPTION,
         dateModified: lastModified,
+        isPartOf: { '@id': `${BASE_URL}/#website` },
         speakable: {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-summary="true"]'],
@@ -104,11 +105,8 @@ export default function Page() {
         url: `${BASE_URL}/pricing`,
         dateModified: lastModified,
         license: 'https://creativecommons.org/licenses/by/4.0/',
-        creator: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: BASE_URL,
-        },
+        creator: { '@id': `${BASE_URL}/#organization` },
+        publisher: { '@id': `${BASE_URL}/#organization` },
         variableMeasured: [
           { '@type': 'PropertyValue', name: 'Input Token Price', unitText: 'USD per 1,000,000 tokens' },
           { '@type': 'PropertyValue', name: 'Cached Input Token Price', unitText: 'USD per 1,000,000 tokens' },

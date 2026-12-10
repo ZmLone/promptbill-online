@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { DynamicCompareClient } from '../../components/DynamicCompareClient';
+import { JsonLd } from '../../components/JsonLd';
 import { ALL_MODELS } from '../../lib/catalog';
 import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'Compare LLM API Pricing, Benchmarks & Speed Side by Side';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
-  'Compare 200+ LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
+  'Compare active LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
 );
 
 export async function generateMetadata({
@@ -98,11 +99,7 @@ export default async function ComparePage({
         name: FULL_TITLE,
         description: PAGE_DESC,
         inLanguage: 'en-US',
-        isPartOf: {
-          '@type': 'WebSite',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
         breadcrumb: {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -122,31 +119,14 @@ export default async function ComparePage({
         },
       },
       {
-        '@type': 'SoftwareApplication',
-        '@id': 'https://promptbill.online/compare#app',
-        name: 'PromptBill Side-by-Side LLM API Pricing & Benchmark Comparator',
-        url: 'https://promptbill.online/compare',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web',
-        description: PAGE_DESC,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-      },
-      {
         '@type': 'Dataset',
         '@id': 'https://promptbill.online/compare#dataset',
         name: 'PromptBill Normalized LLM API Pricing & Benchmark Dataset',
         description:
           'Normalized per-1M token input/output API rates, 3:1 blended pricing, benchmark accuracy scores, latency (ms), and throughput (tokens/sec) across first-party and third-party inference providers.',
         url: 'https://promptbill.online/compare',
-        creator: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        creator: { '@id': 'https://promptbill.online/#organization' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
         variableMeasured: [
           'Benchmark Accuracy Score',
           'Input API Cost per 1M Tokens (USD)',
@@ -183,10 +163,7 @@ export default async function ComparePage({
 
   return (
     <SiteShell hidePageHeader>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <DynamicCompareClient
         models={activeModels}
         initialSlugs={requestedSlugs}

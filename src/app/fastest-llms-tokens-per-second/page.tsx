@@ -2,13 +2,32 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
+import { JsonLd } from '../../components/JsonLd';
+import { clampMetaDescription } from '../../lib/seo';
+
+const PAGE_TITLE = 'Fastest LLMs by Tokens Per Second (Tok/s)';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC = clampMetaDescription(
+  'Compare models ordered by recorded tokens per second (tok/s) alongside benchmark scores and official API pricing per 1M tokens.'
+);
 
 export const metadata: Metadata = {
-  title: 'Fastest LLMs by Tokens Per Second (Tok/s)',
-  description:
-    'Compare models ordered by recorded tokens per second (tok/s) alongside benchmark scores and official API pricing per 1M tokens.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   alternates: {
-    canonical: '/fastest-llms-tokens-per-second',
+    canonical: 'https://promptbill.online/fastest-llms-tokens-per-second',
+  },
+  openGraph: {
+    title: FULL_TITLE,
+    description: PAGE_DESC,
+    url: 'https://promptbill.online/fastest-llms-tokens-per-second',
+    siteName: 'PromptBill',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
 };
 
@@ -20,17 +39,51 @@ function compareNullableDesc(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...ALL_MODELS].sort((a, b) =>
-    compareNullableDesc(a.tokPerSec, b.tokPerSec)
-  );
+  const list: CatalogModel[] = [...ALL_MODELS]
+    .filter((m) => !m.archived)
+    .sort((a, b) => compareNullableDesc(a.tokPerSec, b.tokPerSec));
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        url: 'https://promptbill.online/fastest-llms-tokens-per-second',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+        mainEntity: { '@id': 'https://promptbill.online/fastest-llms-tokens-per-second#itemlist' },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': 'https://promptbill.online/fastest-llms-tokens-per-second#itemlist',
+        numberOfItems: list.length,
+        itemListElement: list.slice(0, 50).map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: m.name,
+          url: `https://promptbill.online/models/${m.slug}`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
+          { '@type': 'ListItem', position: 2, name: 'Fastest LLMs (Tok/s)', item: 'https://promptbill.online/fastest-llms-tokens-per-second' },
+        ],
+      },
+    ],
+  };
 
   return (
     <SiteShell
       title="Fastest LLMs by Tokens Per Second"
       subtitle="promptbill.online/fastest-llms-tokens-per-second · Throughput & Provenance Notes"
     >
+      <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <p className="text-xs sm:text-sm text-slate-700">
+        <p data-geo-summary="true" className="text-xs sm:text-sm text-slate-700">
           Ordered by recorded tokens per second (tok/s), with unmeasured models showing{' '}
           <strong className="font-semibold">N/A</strong> at the bottom. Speed varies by prompt length, concurrency, and endpoint hardware.
         </p>

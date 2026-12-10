@@ -105,7 +105,6 @@ export function SiteShell({
         onMouseLeave={() => setMoreOpen(false)}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-          {/* Brand Logo serves as the single clean Home link */}
           <Link
             href="/"
             prefetch={false}
@@ -121,7 +120,6 @@ export function SiteShell({
             </div>
           </Link>
 
-          {/* Uniformly Spaced Desktop Nav (No Home tab clutter) */}
           <nav
             aria-label="Main Navigation"
             className="hidden xl:flex items-center gap-2 text-[13px] font-medium"
@@ -318,6 +316,12 @@ export function SiteShell({
                   className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
                 >
                   llms.txt <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="/llms-full.txt"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
+                >
+                  llms-full.txt <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             </div>

@@ -2,13 +2,32 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
+import { JsonLd } from '../../components/JsonLd';
+import { clampMetaDescription } from '../../lib/seo';
+
+const PAGE_TITLE = 'Best Open-Weight LLMs — Scores, Pricing & Speed';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC = clampMetaDescription(
+  'Open-weight models tracked on PromptBill with benchmark scores, API pricing per 1M tokens, and throughput where recorded.'
+);
 
 export const metadata: Metadata = {
-  title: 'Best Open-Weight LLMs — Scores, Pricing & Speed',
-  description:
-    'Open-weight models tracked on PromptBill with benchmark scores, API pricing per 1M tokens, and throughput where recorded.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   alternates: {
-    canonical: '/best-open-weight-llms',
+    canonical: 'https://promptbill.online/best-open-weight-llms',
+  },
+  openGraph: {
+    title: FULL_TITLE,
+    description: PAGE_DESC,
+    url: 'https://promptbill.online/best-open-weight-llms',
+    siteName: 'PromptBill',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
 };
 
@@ -21,14 +40,48 @@ function compareNullableDesc(a: number | null, b: number | null): number {
 
 export default function Page() {
   const openModels: CatalogModel[] = ALL_MODELS
-    .filter((m) => m.license === 'Open')
+    .filter((m) => !m.archived && m.license === 'Open')
     .sort((a, b) => compareNullableDesc(a.score, b.score));
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        url: 'https://promptbill.online/best-open-weight-llms',
+        name: FULL_TITLE,
+        description: PAGE_DESC,
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+        mainEntity: { '@id': 'https://promptbill.online/best-open-weight-llms#itemlist' },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': 'https://promptbill.online/best-open-weight-llms#itemlist',
+        numberOfItems: openModels.length,
+        itemListElement: openModels.map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: m.name,
+          url: `https://promptbill.online/models/${m.slug}`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
+          { '@type': 'ListItem', position: 2, name: 'Best Open-Weight LLMs', item: 'https://promptbill.online/best-open-weight-llms' },
+        ],
+      },
+    ],
+  };
 
   return (
     <SiteShell
       title="Best Open-Weight LLMs"
       subtitle="promptbill.online/best-open-weight-llms · Verified Open-Weight License Filter"
     >
+      <JsonLd data={jsonLd} />
       {openModels.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700 space-y-2">
           <p className="font-semibold text-slate-900">

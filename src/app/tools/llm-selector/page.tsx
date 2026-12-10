@@ -5,22 +5,40 @@ import { ALL_MODELS } from '../../../lib/catalog';
 import { buildLlmSelectorData } from '../../../lib/llmSelectorData';
 import { SiteShell } from '../../../components/SiteShell';
 import { LlmSelectorClient } from '../../../components/LlmSelectorClient';
+import { JsonLd } from '../../../components/JsonLd';
+import { clampMetaDescription } from '../../../lib/seo';
 
 const models = buildLlmSelectorData(ALL_MODELS);
+const PAGE_TITLE = 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed';
+const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
+const PAGE_DESC = clampMetaDescription(
+  'Filter and compare top LLMs by workload (coding, reasoning, classification, speed), monthly API budget, benchmark score, and open-weight license on PromptBill.'
+);
 
 export const metadata: Metadata = {
-  title: 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed',
-  description:
-    'Filter and compare top LLMs by workload (coding, reasoning, classification, speed), monthly API budget, benchmark score, and open-weight license on PromptBill.',
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
   alternates: {
     canonical: 'https://promptbill.online/tools/llm-selector',
+  },
+  openGraph: {
+    title: FULL_TITLE,
+    description: PAGE_DESC,
+    url: 'https://promptbill.online/tools/llm-selector',
+    siteName: 'PromptBill',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: FULL_TITLE,
+    description: PAGE_DESC,
   },
 };
 
 export default function LlmSelectorPage() {
   const faqItems = [
     {
-      q: 'What is the best open-weight LLM for coding in 2026?',
+      q: 'What is the best open-weight LLM for coding?',
       a: 'Among open-weight models tracked on PromptBill, DeepSeek V4.1 Flash and Qwen 3.7 Flash deliver standout coding and token-efficiency performance under $1.25 per 1M output tokens, while Kimi K2.7 Code specializes in repository-scale code generation and editing.',
     },
     {
@@ -73,8 +91,8 @@ export default function LlmSelectorPage() {
         url: 'https://promptbill.online/tools/llm-selector',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
-        description:
-          'Interactive LLM selection and monthly budget estimation tool filtering models by coding, reasoning, low-cost classification, throughput speed, and open-weight licensing.',
+        description: PAGE_DESC,
+        provider: { '@id': 'https://promptbill.online/#organization' },
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -100,10 +118,7 @@ export default function LlmSelectorPage() {
       title="Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed"
       subtitle="promptbill.online/tools/llm-selector · Workload Filtering, Monthly Budget Estimator & GEO Guide"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
-      />
+      <JsonLd data={jsonLdGraph} />
 
       <div className="space-y-6">
         <nav aria-label="Breadcrumb" className="text-xs text-slate-600 flex flex-wrap items-center gap-1.5">
@@ -127,7 +142,7 @@ export default function LlmSelectorPage() {
               GEO Reference · Declarative Selection Summary
             </div>
             <h2 id="llm-cheat-sheet-heading" className="text-lg sm:text-xl font-bold text-slate-900">
-              November 2026 LLM Selection Cheat Sheet
+              LLM Selection Cheat Sheet
             </h2>
           </div>
 
@@ -149,7 +164,7 @@ export default function LlmSelectorPage() {
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse text-xs">
               <caption className="sr-only">
-                November 2026 LLM Selection Cheat Sheet comparing top models per workload category
+                LLM Selection Cheat Sheet comparing top models per workload category
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-100 text-slate-800 font-semibold">
@@ -197,7 +212,7 @@ export default function LlmSelectorPage() {
         <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
           <div className="space-y-2">
             <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-              How to Choose the Right LLM for Production in 2026
+              How to Choose the Right LLM for Production
             </h2>
             <p>
               Selecting a production large language model requires balancing benchmark accuracy, output token pricing, context window capacity, and latency rather than defaulting to the most expensive flagship model for every endpoint. In real-world applications, output tokens typically cost four to five times more than input tokens, which means verbose responses or uncached system prompts can quickly dominate your monthly cloud bill.
