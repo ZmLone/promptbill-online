@@ -202,6 +202,3 @@ export default function PrivacyPolicyPage() {
     </SiteShell>
   );
 }
-```[cite: 81]
-
-Upload the next file or page whenever you're ready.
