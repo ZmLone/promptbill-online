@@ -405,7 +405,8 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
 export function getRelatedPosts(post: BlogPost): BlogPost[] {
   const bySlug = post.relatedSlugs
     .map((s) => getPostBySlug(s))
-    .filter((p): p is BlogPost => Boolean(p) && p.slug !== post.slug);
+    .filter((p): p is BlogPost => Boolean(p))
+    .filter((p) => p.slug !== post.slug);
 
   if (bySlug.length >= 3) {
     return bySlug.slice(0, 3);
