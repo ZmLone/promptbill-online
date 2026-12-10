@@ -1,17 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { getAllNewsArticles } from '@/lib/news';
-import {
-  ALL_MODELS,
-  getAllProviderSlugs,
-  getAutoComparisonPairs,
-  getProviderMatchups,
-} from '@/lib/catalog';
+import { ALL_MODELS, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
 const SITE_URL = 'https://promptbill.online';
 
 type CatalogModelEntry = {
   slug?: string;
+  providerSlug?: string;
   archived?: boolean;
   pricingProvenance?: { lastVerified?: string };
   benchmarkProvenance?: { lastVerified?: string };
@@ -88,6 +84,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (model) => !model.archived && typeof model.slug === 'string' && model.slug.trim().length > 0
   );
 
+  const uniqueProviderSlugs = Array.from(
+    new Set(
+      activeModels
+        .map((m) => (typeof m.providerSlug === 'string' ? m.providerSlug.trim() : ''))
+        .filter((slug) => slug.length > 0)
+    )
+  ).sort();
+
+  const providerRoutes: MetadataRoute.Sitemap = uniqueProviderSlugs.map((providerSlug) => ({
+    url: `${SITE_URL}/providers/${encodeURIComponent(providerSlug)}`,
+    lastModified: catalogLastModified,
+    changeFrequency: 'weekly',
+    priority: 0.78,
+  }));
+
   const modelRoutes: MetadataRoute.Sitemap = activeModels.map((model) => ({
     url: `${SITE_URL}/models/${encodeURIComponent(model.slug!.trim())}`,
     lastModified: resolveModelLastModified(model) ?? catalogLastModified,
@@ -102,16 +113,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  const providerRoutes: MetadataRoute.Sitemap = getAllProviderSlugs()
-    .map((entry) => (typeof entry === 'string' ? entry : entry.slug))
-    .filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0)
-    .map((slug) => ({
-      url: `${SITE_URL}/providers/${encodeURIComponent(slug.trim())}`,
-      lastModified: catalogLastModified,
-      changeFrequency: 'weekly',
-      priority: 0.78,
-    }));
-
   const bestRoutes: MetadataRoute.Sitemap = [
     'coding-llms',
     'cheapest-rag-models',
@@ -125,7 +126,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const providerCompareRoutes: MetadataRoute.Sitemap = getProviderMatchups().map((m) => ({
-    url: `${SITE_URL}/compare/providers/${m.slug}`,
+    url: `${SITE_URL}/compare/providers/${encodeURIComponent(m.slug)}`,
     lastModified: catalogLastModified,
     changeFrequency: 'weekly',
     priority: 0.76,
@@ -137,7 +138,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const latest =
       modA && modB ? (modA > modB ? modA : modB) : modA ?? modB ?? catalogLastModified;
     return {
-      url: `${SITE_URL}/compare/${pair.slug}`,
+      url: `${SITE_URL}/compare/${encodeURIComponent(pair.slug)}`,
       lastModified: latest,
       changeFrequency: 'weekly',
       priority: 0.74,
@@ -156,7 +157,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.76,
     }));
 
-  return [
+  const combined = [
     ...staticRoutes,
     ...providerRoutes,
     ...modelRoutes,
@@ -166,4 +167,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...compareRoutes,
     ...newsRoutes,
   ];
+
+  const seenUrls = new Set<string>();
+  return combined.filter((entry) => {
+    if (seenUrls.has(entry.url)) return false;
+    seenUrls.add(entry.url);
+    return true;
+  });
 }
