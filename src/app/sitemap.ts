@@ -102,12 +102,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  const providerRoutes: MetadataRoute.Sitemap = getAllProviderSlugs().map((providerSlug) => ({
-    url: `${SITE_URL}/providers/${encodeURIComponent(providerSlug)}`,
-    lastModified: catalogLastModified,
-    changeFrequency: 'weekly',
-    priority: 0.78,
-  }));
+  const providerRoutes: MetadataRoute.Sitemap = getAllProviderSlugs()
+    .map((entry) => (typeof entry === 'string' ? entry : entry.slug))
+    .filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0)
+    .map((slug) => ({
+      url: `${SITE_URL}/providers/${encodeURIComponent(slug.trim())}`,
+      lastModified: catalogLastModified,
+      changeFrequency: 'weekly',
+      priority: 0.78,
+    }));
 
   const bestRoutes: MetadataRoute.Sitemap = [
     'coding-llms',
