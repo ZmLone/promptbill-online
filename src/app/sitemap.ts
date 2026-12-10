@@ -1,9 +1,14 @@
 import type { MetadataRoute } from 'next';
 import { getAllNewsArticles } from '@/lib/news';
-import { ALL_MODELS, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
+import {
+  ALL_MODELS,
+  getAllProviderSlugs,
+  getAutoComparisonPairs,
+  getProviderMatchups,
+} from '@/lib/catalog';
+import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
 const SITE_URL = 'https://promptbill.online';
-const CATALOG_FALLBACK_DATE = new Date('2026-12-05T00:00:00.000Z');
 
 type CatalogModelEntry = {
   slug?: string;
@@ -36,27 +41,47 @@ function parseDateSafe(value?: string): Date | undefined {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const freshness = getRegistryFreshnessSummary();
+  const catalogLastModified =
+    parseDateSafe(freshness.latestVerifiedDate) || new Date();
+
   const articles = getAllNewsArticles();
   const latestArticleDate =
     parseDateSafe(articles[0]?.updatedAt) ||
     parseDateSafe(articles[0]?.publishedAt) ||
-    CATALOG_FALLBACK_DATE;
+    catalogLastModified;
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${SITE_URL}/models`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.95 },
-    { url: `${SITE_URL}/pricing`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/leaderboard`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/compare`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'daily', priority: 0.85 },
-    { url: `${SITE_URL}/tools/llm-selector`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${SITE_URL}/models`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${SITE_URL}/pricing`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.92 },
+    { url: `${SITE_URL}/pricing/cheapest-models`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.85 },
+    { url: `${SITE_URL}/pricing/price-history`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.84 },
+    { url: `${SITE_URL}/pricing/ai-subscriptions`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/pricing/image-models`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/pricing/video-models`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/leaderboard`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/compare`, lastModified: catalogLastModified, changeFrequency: 'daily', priority: 0.86 },
+    { url: `${SITE_URL}/calculator`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${SITE_URL}/tools/llm-selector`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.82 },
+    { url: `${SITE_URL}/tools/token-counter`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/tools/routing-simulator`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/best-llms-for-coding`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.82 },
+    { url: `${SITE_URL}/best-open-weight-llms`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.82 },
+    { url: `${SITE_URL}/cheapest-llms-for-classification`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/fastest-llms-tokens-per-second`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/deals`, lastModified: catalogLastModified, changeFrequency: 'weekly', priority: 0.72 },
     {
       url: `${SITE_URL}/news`,
       lastModified: latestArticleDate,
       changeFrequency: 'daily',
-      priority: 0.85,
+      priority: 0.86,
     },
-    { url: `${SITE_URL}/methodology`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE_URL}/about`, lastModified: CATALOG_FALLBACK_DATE, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/methodology`, lastModified: catalogLastModified, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE_URL}/about`, lastModified: catalogLastModified, changeFrequency: 'monthly', priority: 0.55 },
+    { url: `${SITE_URL}/contact`, lastModified: catalogLastModified, changeFrequency: 'monthly', priority: 0.45 },
+    { url: `${SITE_URL}/privacy-policy`, lastModified: catalogLastModified, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/terms`, lastModified: catalogLastModified, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   const activeModels = (Array.isArray(ALL_MODELS) ? (ALL_MODELS as CatalogModelEntry[]) : []).filter(
@@ -65,16 +90,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const modelRoutes: MetadataRoute.Sitemap = activeModels.map((model) => ({
     url: `${SITE_URL}/models/${encodeURIComponent(model.slug!.trim())}`,
-    lastModified: resolveModelLastModified(model) ?? CATALOG_FALLBACK_DATE,
+    lastModified: resolveModelLastModified(model) ?? catalogLastModified,
     changeFrequency: 'daily',
-    priority: 0.75,
+    priority: 0.78,
   }));
 
   const costRoutes: MetadataRoute.Sitemap = activeModels.map((model) => ({
     url: `${SITE_URL}/cost/${encodeURIComponent(model.slug!.trim())}`,
-    lastModified: resolveModelLastModified(model) ?? CATALOG_FALLBACK_DATE,
+    lastModified: resolveModelLastModified(model) ?? catalogLastModified,
     changeFrequency: 'weekly',
-    priority: 0.74,
+    priority: 0.75,
+  }));
+
+  const providerRoutes: MetadataRoute.Sitemap = getAllProviderSlugs().map((providerSlug) => ({
+    url: `${SITE_URL}/providers/${encodeURIComponent(providerSlug)}`,
+    lastModified: catalogLastModified,
+    changeFrequency: 'weekly',
+    priority: 0.78,
   }));
 
   const bestRoutes: MetadataRoute.Sitemap = [
@@ -84,14 +116,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'reasoning-llms',
   ].map((cat) => ({
     url: `${SITE_URL}/best/${cat}`,
-    lastModified: CATALOG_FALLBACK_DATE,
+    lastModified: catalogLastModified,
     changeFrequency: 'weekly',
     priority: 0.78,
   }));
 
   const providerCompareRoutes: MetadataRoute.Sitemap = getProviderMatchups().map((m) => ({
     url: `${SITE_URL}/compare/providers/${m.slug}`,
-    lastModified: CATALOG_FALLBACK_DATE,
+    lastModified: catalogLastModified,
     changeFrequency: 'weekly',
     priority: 0.76,
   }));
@@ -100,12 +132,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const modA = resolveModelLastModified(pair.modelA as unknown as CatalogModelEntry);
     const modB = resolveModelLastModified(pair.modelB as unknown as CatalogModelEntry);
     const latest =
-      modA && modB ? (modA > modB ? modA : modB) : modA ?? modB ?? CATALOG_FALLBACK_DATE;
+      modA && modB ? (modA > modB ? modA : modB) : modA ?? modB ?? catalogLastModified;
     return {
       url: `${SITE_URL}/compare/${pair.slug}`,
       lastModified: latest,
       changeFrequency: 'weekly',
-      priority: 0.72,
+      priority: 0.74,
     };
   });
 
@@ -116,13 +148,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified:
         parseDateSafe(article.updatedAt) ||
         parseDateSafe(article.publishedAt) ||
-        CATALOG_FALLBACK_DATE,
+        catalogLastModified,
       changeFrequency: 'weekly',
-      priority: 0.75,
+      priority: 0.76,
     }));
 
   return [
     ...staticRoutes,
+    ...providerRoutes,
     ...modelRoutes,
     ...costRoutes,
     ...bestRoutes,

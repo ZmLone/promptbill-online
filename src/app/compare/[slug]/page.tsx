@@ -76,7 +76,7 @@ function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string
     .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
     .sort();
 
-  return candidates.length > 0 ? candidates[candidates.length - 1] : '2026-12-05T00:00:00.000Z';
+  return candidates.length > 0 ? candidates[candidates.length - 1] : new Date().toISOString();
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -86,8 +86,8 @@ function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
     combined.includes('sol') ||
     combined.includes('hydrogen');
   return hasHigh
-    ? `${modelA.name} vs ${modelB.name} (High / API Price, Speed & Winner)`
-    : `${modelA.name} vs ${modelB.name}: Which Is Better? (API Price & Benchmarks)`;
+    ? `${modelA.name} vs ${modelB.name} (API Price, Speed & Winner)`
+    : `${modelA.name} vs ${modelB.name}: API Price, Speed & Benchmarks`;
 }
 
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -104,7 +104,7 @@ export async function generateMetadata({
   const pair = resolvePair(slug);
   if (!pair) {
     return {
-      title: 'Comparison Not Found — PromptBill',
+      title: 'Comparison Not Found',
       robots: { index: false, follow: false },
     };
   }
@@ -278,34 +278,27 @@ export default async function ComparePage({
         '@type': 'TechArticle',
         '@id': `${canonicalUrl}#article`,
         url: canonicalUrl,
+        mainEntityOfPage: canonicalUrl,
         headline: `${modelA.name} vs ${modelB.name}: Which Is Better? API Pricing, Speed & Benchmarks`,
         description: buildSearchDescription(modelA, modelB),
         dateModified: lastVerifiedIso,
         inLanguage: 'en-US',
         about: [
           {
-            '@type': 'Thing',
+            '@type': 'SoftwareApplication',
             '@id': `https://promptbill.online/models/${modelA.slug}#model`,
             name: modelA.name,
             url: `https://promptbill.online/models/${modelA.slug}`,
           },
           {
-            '@type': 'Thing',
+            '@type': 'SoftwareApplication',
             '@id': `https://promptbill.online/models/${modelB.slug}#model`,
             name: modelB.name,
             url: `https://promptbill.online/models/${modelB.slug}`,
           },
         ],
-        author: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        author: { '@id': 'https://promptbill.online/#organization' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
         speakable: {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-facts="true"]'],

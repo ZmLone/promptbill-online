@@ -1,11 +1,16 @@
 /**
  * SEO & Generative Engine Optimization (GEO) metadata helpers for PromptBill.
- * Keeps meta descriptions under ~1,000px desktop SERP width (~145 chars)
- * without mid-word truncation, and caps page titles so `${title} | PromptBill`
- * stays under ~580px.
  */
 
-export function clampMetaDescription(text: string, maxChars = 145): string {
+export const SITE_URL = 'https://promptbill.online';
+export const SITE_NAME = 'PromptBill';
+
+export function canonicalUrl(path = '/'): string {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return cleanPath === '/' ? SITE_URL : `${SITE_URL}${cleanPath.replace(/\/+$/, '')}`;
+}
+
+export function clampMetaDescription(text: string, maxChars = 150): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= maxChars) return clean;
   const sliced = clean.slice(0, maxChars - 1);

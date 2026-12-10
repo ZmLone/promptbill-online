@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, SITE_URL, SITE_NAME } from '@/lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,15 +19,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-const BASE_URL = 'https://promptbill.online';
 const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const DEFAULT_DESC = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
-  applicationName: 'PromptBill',
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: DEFAULT_TITLE,
     template: '%s | PromptBill',
@@ -50,21 +49,17 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'PromptBill',
+    title: SITE_NAME,
     statusBarStyle: 'default',
-  },
-  alternates: {
-    canonical: BASE_URL,
   },
   openGraph: {
     type: 'website',
-    url: BASE_URL,
-    siteName: 'PromptBill',
+    siteName: SITE_NAME,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
     images: [
       {
-        url: `${BASE_URL}/logo.png?v=2`,
+        url: `${SITE_URL}/logo.png?v=2`,
         width: 512,
         height: 512,
         alt: 'PromptBill Logo',
@@ -75,7 +70,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DEFAULT_DESC,
-    images: [`${BASE_URL}/logo.png?v=2`],
+    images: [`${SITE_URL}/logo.png?v=2`],
   },
   robots: {
     index: true,
@@ -97,22 +92,22 @@ const BRAND_ORGANIZATION_JSONLD = {
   '@graph': [
     {
       '@type': 'Organization',
-      '@id': `${BASE_URL}/#organization`,
-      name: 'PromptBill',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
       alternateName: 'promptbill.online',
-      url: BASE_URL,
+      url: SITE_URL,
       description: DEFAULT_DESC,
       logo: {
         '@type': 'ImageObject',
-        '@id': `${BASE_URL}/#logo`,
-        url: `${BASE_URL}/icon-512.png?v=2`,
-        contentUrl: `${BASE_URL}/icon-512.png?v=2`,
+        '@id': `${SITE_URL}/#logo`,
+        url: `${SITE_URL}/icon-512.png?v=2`,
+        contentUrl: `${SITE_URL}/icon-512.png?v=2`,
         width: 512,
         height: 512,
-        caption: 'PromptBill',
+        caption: SITE_NAME,
       },
       image: {
-        '@id': `${BASE_URL}/#logo`,
+        '@id': `${SITE_URL}/#logo`,
       },
       sameAs: [
         'https://github.com/ZmLone/promptbill-online',
@@ -121,19 +116,19 @@ const BRAND_ORGANIZATION_JSONLD = {
     },
     {
       '@type': 'WebSite',
-      '@id': `${BASE_URL}/#website`,
-      url: BASE_URL,
-      name: 'PromptBill',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
       description: DEFAULT_DESC,
       publisher: {
-        '@id': `${BASE_URL}/#organization`,
+        '@id': `${SITE_URL}/#organization`,
       },
       inLanguage: 'en-US',
       potentialAction: {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `${BASE_URL}/models?q={search_term_string}`,
+          urlTemplate: `${SITE_URL}/models?q={search_term_string}`,
         },
         'query-input': 'required name=search_term_string',
       },

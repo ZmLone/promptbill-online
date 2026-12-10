@@ -63,10 +63,6 @@ const nextConfig: NextConfig = {
             key: 'Referrer-Policy',
             value: 'strict-origin-when-cross-origin',
           },
-          {
-            key: 'Last-Modified',
-            value: 'Wed, 25 Nov 2026 09:08:00 GMT',
-          },
         ],
       },
     ];

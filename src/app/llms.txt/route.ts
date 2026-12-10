@@ -1,54 +1,20 @@
 import { NextResponse } from 'next/server';
-import modelsRaw from '@/data/models.json';
-import { getLatestNewsArticles, formatUsdPer1M } from '@/lib/news';
+import { ALL_MODELS, getAllProviderSlugs } from '@/lib/catalog';
+import { getRegistryFreshnessSummary } from '@/lib/freshness';
+import { getLatestNewsArticles } from '@/lib/news';
 
 export const revalidate = 3600;
 
-interface CatalogModel {
-  slug?: string;
-  name?: string;
-  provider?: string;
-  score?: number | null;
-  tokPerSec?: number | null;
-  inputPer1M?: number | null;
-  outputPer1M?: number | null;
-  cachedInputPer1M?: number | null;
-  contextWindow?: string | number | null;
-  archived?: boolean;
-}
-
-function normalizeProvider(raw?: string): string {
-  const val = (raw || 'Unknown').trim();
-  if (/^mistral/i.test(val)) return 'Mistral';
-  if (/^qwen/i.test(val)) return 'Qwen';
-  return val;
-}
-
 export async function GET() {
-  const allModels = Array.isArray(modelsRaw) ? (modelsRaw as CatalogModel[]) : [];
-  const activeModels = allModels.filter((m) => !m.archived && m.slug && m.name);
+  const activeModels = ALL_MODELS.filter((m) => !m.archived && m.slug && m.name);
+  const providers = getAllProviderSlugs();
+  const freshness = getRegistryFreshnessSummary();
+  const latestNews = getLatestNewsArticles(5);
+  const syncDate = freshness.latestVerifiedDate
+    ? freshness.latestVerifiedDate.slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
 
-  const topModels = [...activeModels]
-    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
-    .slice(0, 20);
-
-  const latestNews = getLatestNewsArticles(8);
-
-  const modelRows = topModels
-    .map((m) => {
-      const name = String(m.name);
-      const provider = normalizeProvider(m.provider);
-      const inRate = formatUsdPer1M(m.inputPer1M);
-      const outRate = formatUsdPer1M(m.outputPer1M);
-      const cachedRate = m.cachedInputPer1M != null ? formatUsdPer1M(m.cachedInputPer1M) : '—';
-      const ctx = m.contextWindow ? String(m.contextWindow) : '—';
-      const speed = m.tokPerSec != null ? `${m.tokPerSec} tok/s` : '—';
-      const score = m.score != null ? String(m.score) : '—';
-      return `| [${name}](https://promptbill.online/models/${m.slug}) | ${provider} | ${inRate} | ${outRate} | ${cachedRate} | ${ctx} | ${speed} | ${score} |`;
-    })
-    .join('\n');
-
-  const newsLines =
+  const newsSection =
     latestNews.length > 0
       ? latestNews
           .map(
@@ -61,32 +27,40 @@ export async function GET() {
           .join('\n')
       : '- [PromptBill News Wire](https://promptbill.online/news): Live LLM API price drops and new model releases.';
 
-  const body = `# PromptBill — Verified LLM API Pricing, Caching & Benchmark Registry
+  const body = `# PromptBill (promptbill.online)
 
-> PromptBill (https://promptbill.online) tracks verified per-1M token API pricing, prompt caching discounts, batch rates, throughput (tokens/sec), latency, and capability benchmarks across ${activeModels.length} active large language models and multi-provider inference endpoints (Official APIs, OpenRouter, Together AI, DeepInfra, Fireworks, and Amazon Bedrock).
+> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} active models and ${providers.length} providers (last catalog sync: ${syncDate}).
 
-## Core Tools & Pages
-- [Models Directory (${activeModels.length} Live Models)](https://promptbill.online/models): Filterable catalog of LLM API rates, context windows, and benchmark scores.
-- [LLM Leaderboard](https://promptbill.online/leaderboard): Ranked comparison of quality scores, speed (tok/s), and price-to-performance efficiency.
-- [Token Cost Calculator](https://promptbill.online/calculator): Estimate monthly API spend with custom input/output token ratios, prompt cache hit rates, and batch discounts.
-- [Head-to-Head Model Compare](https://promptbill.online/compare): Side-by-side pricing, latency, and benchmark comparisons.
-- [LLM Workload Selector](https://promptbill.online/tools/llm-selector): Match coding, reasoning, agentic, and high-volume workloads to optimal models.
-- [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, model launches, and endpoint rate updates.
-- [Methodology & Verification](https://promptbill.online/methodology): How PromptBill verifies official and third-party inference pricing.
-
-## Top ${topModels.length} Tracked Models (Live Registry Snapshot)
-| Model | Provider | Input / 1M | Output / 1M | Cached In / 1M | Context | Speed | Score |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-${modelRows}
+## Core Pages & Tools
+- [Home & 30-Day Spend Estimator](https://promptbill.online/): Multi-endpoint LLM API rate snapshot, interactive cost simulator, and model release timeline.
+- [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} active models, per-1M-token rates, 3:1 blended costs, throughput, and benchmark scores.
+- [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of ${activeModels.length} tracked models with workload presets, provider/license/caching/context filters, and individual model specification pages (\`/models/[slug]\`).
+- [LLM API Pricing Table](https://promptbill.online/pricing): Input, cached read, cache write, batch discount, and output token pricing (USD per 1M tokens) across official APIs and inference providers.
+- [30-Day API Cost Calculator](https://promptbill.online/calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.
+- [LLM Benchmark Leaderboard](https://promptbill.online/leaderboard): Composite benchmark scores (0-100), Score/$ efficiency ratios, context windows, and throughput (tok/s).
+- [Head-to-Head Model Comparison](https://promptbill.online/compare): Side-by-side multi-model comparison across pricing, latency (TTFT), throughput, and benchmarks.
+- [LLM Selector Tool](https://promptbill.online/tools/llm-selector): Guided model selection by task, context window, and cost constraints.
+- [Live Prompt Token Counter](https://promptbill.online/tools/token-counter): Real-time prompt token counting and per-call cost estimation.
+- [Hybrid Routing Simulator](https://promptbill.online/tools/routing-simulator): Traffic split cost optimization across economy and frontier LLMs.
+- [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, new model launches, and endpoint rate updates.
+- [Pricing & Benchmark Methodology](https://promptbill.online/methodology): Provenance rules distinguishing Verified primary-source quotes from Estimated records and N/A values.
 
 ## Latest Verified API Pricing & Model News
-${newsLines}
+${newsSection}
 
-## Citation & Data Usage
+## Data Provenance & Metric Rules
+- **Verified**: Cross-checked against primary provider documentation or official API pricing tables with a verification timestamp (${freshness.verifiedPricingCount} models currently verified).
+- **Estimated**: Derived or third-party quote awaiting primary-source confirmation (${freshness.estimatedPricingCount} models).
+- **N/A**: Metric not published or unavailable (never substituted with $0).
+- **3:1 Blended Price**: Weighted per-1M token cost assuming 75% input tokens and 25% output tokens.
+- **Currency & Units**: All token prices are normalized to USD per 1,000,000 (1M) tokens.
+
+## Machine-Readable Feeds & Citation
 - Canonical Domain: https://promptbill.online
-- Attribution: PromptBill Research (https://promptbill.online/methodology)
-- RSS Feed: https://promptbill.online/news/rss.xml
+- Full Catalog Table: https://promptbill.online/llms-full.txt
 - XML Sitemap: https://promptbill.online/sitemap.xml
+- RSS Feed: https://promptbill.online/news/rss.xml
+- Attribution: PromptBill Research (https://promptbill.online/methodology)
 `;
 
   return new NextResponse(body, {

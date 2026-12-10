@@ -14,6 +14,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
+import { clampMetaDescription } from '@/lib/seo';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -147,7 +148,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const rawModel = getModelBySlug(slug);
   if (!rawModel) {
     return {
-      title: 'Model Not Found — PromptBill',
+      title: 'Model Not Found',
       robots: { index: false, follow: false },
     };
   }
@@ -157,14 +158,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const outPrice = fmtMoney(model.outputPer1M);
   const scorePart = model.score !== null ? `, ${model.score} benchmark score` : '';
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
-  const title = `${model.name} API Pricing, Benchmarks & Cost Calculator (${model.provider}) — PromptBill`;
-  const description = `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`;
-  const ogImageUrl = `https://promptbill.online/api/og?title=${encodeURIComponent(
-    `${model.name} (${model.provider})`
-  )}&subtitle=${encodeURIComponent(`${inPrice} In / ${outPrice} Out per 1M tokens`)}`;
+  const baseTitle = `${model.name} API Pricing, Benchmarks & Cost (${model.provider})`;
+  const description = clampMetaDescription(
+    `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
+  );
+  const canonical = `https://promptbill.online/models/${model.slug}`;
+  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
 
   return {
-    title,
+    title: baseTitle,
     description,
     keywords: [
       model.name,
@@ -177,7 +179,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       'LLM API pricing comparison',
       'AI token cost calculator',
     ],
-    authors: [{ name: 'PromptBill Research', url: 'https://promptbill.online' }],
+    authors: [{ name: 'PromptBill Research', url: 'https://promptbill.online/methodology' }],
     creator: 'PromptBill',
     publisher: 'PromptBill',
     category: 'Technology',
@@ -193,20 +195,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     },
     alternates: {
-      canonical: `https://promptbill.online/models/${model.slug}`,
+      canonical,
     },
     openGraph: {
-      title,
+      title: `${baseTitle} | PromptBill`,
       description,
-      url: `https://promptbill.online/models/${model.slug}`,
+      url: canonical,
       siteName: 'PromptBill',
       locale: 'en_US',
       type: 'article',
       images: [
         {
           url: ogImageUrl,
-          width: 1200,
-          height: 630,
+          width: 512,
+          height: 512,
           alt: `${model.name} API Pricing & Benchmarks — PromptBill`,
         },
       ],
@@ -216,7 +218,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${baseTitle} | PromptBill`,
       description,
       images: [ogImageUrl],
     },
@@ -350,12 +352,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { label: 'Math (MA)', value: model.ma },
   ].filter((c) => c.value !== null);
 
-  const speedSummary = isNonGen
-    ? 'Single-pass non-generative execution'
-    : primaryTps !== null
-    ? `~${primaryTps} tok/s throughput`
-    : 'Throughput telemetry N/A';
-
   const geoSummaryText = `${model.name} is a model from the ${model.provider} creator lab${
     model.family ? ` in the ${model.family} family` : ''
   }, available through ${model.hostingEndpoints.length} hosting provider${
@@ -429,7 +425,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const lastVerifiedIso =
     releaseOrUpdated ||
     model.speedProvenance?.lastVerified ||
-    '2026-12-05T00:00:00.000Z';
+    new Date().toISOString();
   const providerOffers = model.hostingEndpoints.flatMap((endpoint) => {
     if (
       endpoint.inputPer1M === null ||
@@ -467,104 +463,97 @@ export default async function ModelDetailPage({ params }: PageProps) {
         }
       : null;
 
-  const pageJsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      '@id': `https://promptbill.online/models/${model.slug}#model`,
-      name: model.name,
-      applicationCategory: 'AI Language Model API',
-      operatingSystem: 'Cloud API',
-      url: `https://promptbill.online/models/${model.slug}`,
-      dateModified: lastVerifiedIso,
-      author: {
-        '@type': 'Organization',
-        name: model.provider,
-        url: `https://promptbill.online/providers/${model.providerSlug}`,
-      },
-      description: overviewDescription,
-      ...(aggregateOffer ? { offers: aggregateOffer } : {}),
-      additionalProperty: [
-        ...(model.score !== null
-          ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
-          : []),
-        ...(scorePerDollar !== 'N/A'
-          ? [{ '@type': 'PropertyValue', name: 'Value Efficiency (Score/$)', value: scorePerDollar }]
-          : []),
-        ...(model.contextWindow
-          ? [{ '@type': 'PropertyValue', name: 'Context Window', value: model.contextWindow }]
-          : []),
-        ...(primaryTps !== null
-          ? [{ '@type': 'PropertyValue', name: 'Throughput (tok/s)', value: String(primaryTps) }]
-          : []),
-        ...(model.family
-          ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
-          : []),
-        {
-          '@type': 'PropertyValue',
-          name: 'Hosting Provider Count',
-          value: String(model.hostingEndpoints.length),
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'TechArticle',
-      '@id': `https://promptbill.online/models/${model.slug}#article`,
-      headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
-      description: geoSummaryText,
-      dateModified: lastVerifiedIso,
-      inLanguage: 'en-US',
-      mainEntityOfPage: `https://promptbill.online/models/${model.slug}`,
-      about: { '@id': `https://promptbill.online/models/${model.slug}#model` },
-      speakable: {
-        '@type': 'SpeakableSpecification',
-        cssSelector: ['[data-geo-facts="true"]', 'h1'],
-      },
-      author: {
-        '@type': 'Organization',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'PromptBill',
-        url: 'https://promptbill.online',
-      },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqItems.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
-        { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
-        {
-          '@type': 'ListItem',
-          position: 3,
+  const canonical = `https://promptbill.online/models/${model.slug}`;
+  const pageJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${canonical}#model`,
+        name: model.name,
+        applicationCategory: 'DeveloperApplication',
+        applicationSubCategory: 'AI Language Model API',
+        operatingSystem: 'Cloud API',
+        url: canonical,
+        dateModified: lastVerifiedIso,
+        author: {
+          '@type': 'Organization',
           name: model.provider,
-          item: `https://promptbill.online/providers/${model.providerSlug}`,
+          url: `https://promptbill.online/providers/${model.providerSlug}`,
         },
-        {
-          '@type': 'ListItem',
-          position: 4,
-          name: model.name,
-          item: `https://promptbill.online/models/${model.slug}`,
+        description: overviewDescription,
+        ...(aggregateOffer ? { offers: aggregateOffer } : {}),
+        additionalProperty: [
+          ...(model.score !== null
+            ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
+            : []),
+          ...(scorePerDollar !== 'N/A'
+            ? [{ '@type': 'PropertyValue', name: 'Value Efficiency (Score/$)', value: scorePerDollar }]
+            : []),
+          ...(model.contextWindow
+            ? [{ '@type': 'PropertyValue', name: 'Context Window', value: model.contextWindow }]
+            : []),
+          ...(primaryTps !== null
+            ? [{ '@type': 'PropertyValue', name: 'Throughput (tok/s)', value: String(primaryTps) }]
+            : []),
+          ...(model.family
+            ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
+            : []),
+          {
+            '@type': 'PropertyValue',
+            name: 'Hosting Provider Count',
+            value: String(model.hostingEndpoints.length),
+          },
+        ],
+      },
+      {
+        '@type': 'TechArticle',
+        '@id': `${canonical}#article`,
+        headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
+        description: geoSummaryText,
+        dateModified: lastVerifiedIso,
+        inLanguage: 'en-US',
+        mainEntityOfPage: canonical,
+        about: { '@id': `${canonical}#model` },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['[data-geo-facts="true"]', 'h1'],
         },
-      ],
-    },
-  ];
+        author: { '@id': 'https://promptbill.online/#organization' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
+          { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: model.provider,
+            item: `https://promptbill.online/providers/${model.providerSlug}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: model.name,
+            item: canonical,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <ModelDetailShell>

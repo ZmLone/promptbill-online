@@ -8,19 +8,20 @@ const PUBLISHER_ORG = {
   url: SITE_URL,
   logo: {
     '@type': 'ImageObject',
-    url: `${SITE_URL}/icon.png`,
+    '@id': `${SITE_URL}/#logo`,
+    url: `${SITE_URL}/icon-512.png?v=2`,
+    contentUrl: `${SITE_URL}/icon-512.png?v=2`,
+    width: 512,
+    height: 512,
+    caption: SITE_NAME,
   },
 };
 
-/**
- * 1. Dataset Schema — Use on /pricing, /leaderboard, and /models
- * Describes PromptBill's structured token pricing & benchmark tables.
- */
 export function buildPricingDatasetSchema(params: {
   pagePath: '/pricing' | '/leaderboard' | '/models';
   name: string;
   description: string;
-  dateModified: string; // ISO 8601 string, e.g. "2026-12-05T00:00:00Z"
+  dateModified: string;
   modelCount?: number;
 }) {
   return {
@@ -30,7 +31,7 @@ export function buildPricingDatasetSchema(params: {
     name: params.name,
     description: params.description,
     url: `${SITE_URL}${params.pagePath}`,
-    inLanguage: 'en',
+    inLanguage: 'en-US',
     isAccessibleForFree: true,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: PUBLISHER_ORG,
@@ -83,10 +84,6 @@ export function buildPricingDatasetSchema(params: {
   };
 }
 
-/**
- * 2. SoftwareApplication Schema — Use on /models/[slug] and /cost/[slug]
- * Maps an individual LLM model, its provider, context window, and verified API token offer.
- */
 export function buildModelSoftwareSchema(params: {
   slug: string;
   name: string;
@@ -95,13 +92,12 @@ export function buildModelSoftwareSchema(params: {
   inputPricePer1M?: number | null;
   outputPricePer1M?: number | null;
   blendedPricePer1M?: number | null;
-  contextWindow?: number | null;
+  contextWindow?: number | string | null;
   license?: string | null;
   dateModified?: string;
 }) {
   const url = `${SITE_URL}/models/${encodeURIComponent(params.slug)}`;
 
-  // Use blended or input rate as the primary numeric Offer price when available
   const numericPrice =
     typeof params.blendedPricePer1M === 'number'
       ? params.blendedPricePer1M
@@ -127,7 +123,7 @@ export function buildModelSoftwareSchema(params: {
       unitText: 'USD',
     });
   }
-  if (typeof params.contextWindow === 'number') {
+  if (params.contextWindow !== null && params.contextWindow !== undefined) {
     additionalProperty.push({
       '@type': 'PropertyValue',
       name: 'Context Window',
@@ -146,7 +142,7 @@ export function buildModelSoftwareSchema(params: {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    '@id': `${url}#software`,
+    '@id': `${url}#model`,
     name: params.name,
     description: params.description,
     url,
@@ -179,16 +175,12 @@ export function buildModelSoftwareSchema(params: {
   };
 }
 
-/**
- * 3. TechArticle Schema — Use on /news/[slug] and /methodology
- * Marks up API pricing announcements, launch guides, and technical breakdowns.
- */
 export function buildTechArticleSchema(params: {
-  path: string; // e.g. `/news/${article.slug}`
+  path: string;
   headline: string;
   description: string;
-  datePublished: string; // ISO 8601
-  dateModified?: string; // ISO 8601
+  datePublished: string;
+  dateModified?: string;
   authorName?: string;
   imageUrl?: string;
   aboutModels?: Array<{ name: string; slug: string }>;
@@ -206,21 +198,22 @@ export function buildTechArticleSchema(params: {
     headline: params.headline,
     description: params.description,
     url,
-    inLanguage: 'en',
+    inLanguage: 'en-US',
     isAccessibleForFree: true,
     datePublished: params.datePublished,
     dateModified: params.dateModified || params.datePublished,
     author: {
-      '@type': 'Person',
-      name: params.authorName || 'Zeeshan Mushtaq Lone',
-      url: `${SITE_URL}/about`,
+      '@type': 'Organization',
+      name: params.authorName || 'PromptBill Editorial',
+      url: `${SITE_URL}/methodology`,
     },
     publisher: PUBLISHER_ORG,
-    image: params.imageUrl || `${SITE_URL}/og-default.png`,
+    image: params.imageUrl || `${SITE_URL}/logo.png?v=2`,
     ...(params.aboutModels && params.aboutModels.length > 0
       ? {
           about: params.aboutModels.map((m) => ({
             '@type': 'SoftwareApplication',
+            '@id': `${SITE_URL}/models/${encodeURIComponent(m.slug)}#model`,
             name: m.name,
             url: `${SITE_URL}/models/${encodeURIComponent(m.slug)}`,
           })),

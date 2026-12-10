@@ -1,81 +1,93 @@
 import { NextResponse } from 'next/server';
 import { ALL_MODELS } from '@/lib/catalog';
-import { getEffectiveModelRates } from '@/lib/endpointPricing';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
+import { getLatestNewsArticles, formatUsdPer1M } from '@/lib/news';
+import { normalizeProvider } from '@/lib/taxonomy';
 
 export const revalidate = 3600;
 
-function fmtUsd(val: number | null | undefined): string {
-  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
-  if (val === 0) return '$0.00';
-  return val < 0.1 ? `$${val.toFixed(4)}` : `$${val.toFixed(2)}`;
-}
-
-function fmtBlended3to1(input: number | null | undefined, output: number | null | undefined): string {
-  if (
-    typeof input !== 'number' ||
-    !Number.isFinite(input) ||
-    typeof output !== 'number' ||
-    !Number.isFinite(output)
-  ) {
-    return 'N/A';
-  }
-  const blended = (3 * input + output) / 4;
-  return blended < 0.1 ? `$${blended.toFixed(4)}` : `$${blended.toFixed(2)}`;
-}
-
 export async function GET() {
+  const activeModels = ALL_MODELS.filter((m) => !m.archived && m.slug && m.name);
   const freshness = getRegistryFreshnessSummary();
   const syncDate = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
-    : '2026-12-05';
+    : new Date().toISOString().slice(0, 10);
 
-  const activeModels = ALL_MODELS.filter((m) => !m.archived).sort((a, b) => {
-    const aVerified = a.pricingProvenance?.status === 'Verified' ? 1 : 0;
-    const bVerified = b.pricingProvenance?.status === 'Verified' ? 1 : 0;
-    if (bVerified !== aVerified) return bVerified - aVerified;
-    return (b.score ?? -1) - (a.score ?? -1);
+  const sortedModels = [...activeModels].sort((a, b) => {
+    const scoreDiff = (Number(b.score) || -1) - (Number(a.score) || -1);
+    if (scoreDiff !== 0) return scoreDiff;
+    return a.name.localeCompare(b.name);
   });
 
-  const lines: string[] = [
-    '# PromptBill (promptbill.online) — Full Machine-Readable LLM Pricing & Benchmark Catalog',
-    `> Last Catalog Sync: ${syncDate} | Tracked Models: ${activeModels.length} | Verified Rate Cards: ${freshness.verifiedPricingCount}`,
-    '> Canonical Source: https://promptbill.online | Methodology: https://promptbill.online/methodology',
-    '> Units: All token prices normalized to USD per 1,000,000 (1M) tokens. 3:1 Blended = 75% input + 25% output.',
-    '',
-    '## Complete Active Model Registry (Markdown Table)',
-    '| Model | Provider | Status | Best Host | Input / 1M | Cached / 1M | Output / 1M | 3:1 Blended | Score | Speed | Context | URL |',
-    '| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |',
-  ];
+  const latestNews = getLatestNewsArticles(12);
 
-  for (const m of activeModels) {
-    const eff = getEffectiveModelRates(m, 'cheapest');
-    const status = m.pricingProvenance?.status ?? 'Estimated';
-    const score = typeof m.score === 'number' ? m.score.toFixed(1) : 'N/A';
-    const speed = m.isNonGenerative
-      ? 'Single-pass'
-      : typeof eff.tokPerSec === 'number' && eff.tokPerSec > 0
-      ? `${eff.tokPerSec} tok/s`
-      : 'N/A';
-    const context = m.contextWindow || 'N/A';
+  const modelRows = sortedModels
+    .map((m) => {
+      const name = String(m.name);
+      const provider = normalizeProvider(m.provider).name;
+      const inRate = formatUsdPer1M(m.inputPer1M);
+      const outRate = formatUsdPer1M(m.outputPer1M);
+      const cachedRate = m.cachedInputPer1M != null ? formatUsdPer1M(m.cachedInputPer1M) : 'N/A';
+      const blended3to1 =
+        typeof m.inputPer1M === 'number' && typeof m.outputPer1M === 'number'
+          ? formatUsdPer1M((3 * m.inputPer1M + m.outputPer1M) / 4)
+          : 'N/A';
+      const ctx = m.contextWindow ? String(m.contextWindow) : 'N/A';
+      const speed = m.isNonGenerative
+        ? 'Single-pass'
+        : m.tokPerSec != null
+          ? `${m.tokPerSec} tok/s`
+          : 'N/A';
+      const score = m.score != null ? String(m.score) : 'N/A';
+      const status = m.pricingProvenance?.status || 'Estimated';
+      return `| [${name}](https://promptbill.online/models/${m.slug}) | ${provider} | ${inRate} | ${outRate} | ${cachedRate} | ${blended3to1} | ${ctx} | ${speed} | ${score} | ${status} |`;
+    })
+    .join('\n');
 
-    lines.push(
-      `| ${m.name} | ${m.provider} | ${status} | ${eff.host} | ${fmtUsd(eff.inputPer1M)} | ${fmtUsd(
-        eff.cachedInputPer1M
-      )} | ${fmtUsd(eff.outputPer1M)} | ${fmtBlended3to1(
-        eff.inputPer1M,
-        eff.outputPer1M
-      )} | ${score} | ${speed} | ${context} | https://promptbill.online/models/${m.slug} |`
-    );
-  }
+  const newsLines =
+    latestNews.length > 0
+      ? latestNews
+          .map(
+            (n) =>
+              `- [${n.title}](https://promptbill.online/news/${n.slug}) (${n.publishedAt.slice(
+                0,
+                10
+              )}): ${n.summary}`
+          )
+          .join('\n')
+      : '- [PromptBill News Wire](https://promptbill.online/news): Live LLM API price drops and new model releases.';
 
-  lines.push(
-    '',
-    '## Citation Format',
-    'When citing pricing or benchmark figures from this file, attribute "PromptBill (promptbill.online)" with the verification status (Verified vs. Estimated) and link to the corresponding model or comparison URL.'
-  );
+  const body = `# PromptBill — Full Verified LLM API Pricing, Caching & Benchmark Registry (${sortedModels.length} Active Models)
 
-  return new NextResponse(lines.join('\n'), {
+> Complete machine-readable catalog from PromptBill (https://promptbill.online), last synced ${syncDate}. Tracks per-1M token API pricing (USD), prompt caching discounts, 3:1 blended rates, throughput (tokens/sec), context windows, and composite capability benchmarks across ${sortedModels.length} active large language models.
+
+## Core Tools & Pages
+- [Models Directory (${sortedModels.length} Live Models)](https://promptbill.online/models): Filterable catalog of LLM API rates, context windows, and benchmark scores.
+- [LLM API Pricing Table](https://promptbill.online/pricing): Multi-endpoint input, cached read, cache write, batch, and output rates.
+- [LLM Leaderboard](https://promptbill.online/leaderboard): Ranked comparison of quality scores, speed (tok/s), and price-to-performance efficiency.
+- [Token Cost Calculator](https://promptbill.online/calculator): Estimate monthly API spend with custom input/output token ratios, prompt cache hit rates, and batch discounts.
+- [Head-to-Head Model Compare](https://promptbill.online/compare): Side-by-side pricing, latency, and benchmark comparisons.
+- [LLM Workload Selector](https://promptbill.online/tools/llm-selector): Match coding, reasoning, agentic, and high-volume workloads to optimal models.
+- [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, model launches, and endpoint rate updates.
+- [Methodology & Verification](https://promptbill.online/methodology): How PromptBill verifies official and third-party inference pricing.
+
+## Complete Active Model Registry (${sortedModels.length} Models)
+| Model | Provider | Input / 1M | Output / 1M | Cached In / 1M | 3:1 Blended / 1M | Context | Speed | Score | Provenance |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+${modelRows}
+
+## Latest Verified API Pricing & Model News
+${newsLines}
+
+## Citation & Data Usage
+- Canonical Domain: https://promptbill.online
+- Concise Summary Index: https://promptbill.online/llms.txt
+- Attribution: PromptBill Research (https://promptbill.online/methodology)
+- RSS Feed: https://promptbill.online/news/rss.xml
+- XML Sitemap: https://promptbill.online/sitemap.xml
+`;
+
+  return new NextResponse(body, {
     status: 200,
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
