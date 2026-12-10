@@ -859,25 +859,7 @@ export default function HomePage() {
             <div className="space-y-2">
               <h3 className="font-bold text-slate-950">How are official provider rates verified?</h3>
               <p className="leading-relaxed text-slate-700">
-                Verified entries cross-check primary provider rate cards such as{' '}
-                <a
-                  href="https://platform.openai.com/docs/pricing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-emerald-900 underline underline-offset-2"
-                >
-                  OpenAI API Pricing Docs
-                </a>{' '}
-                and{' '}
-                <a
-                  href="https://docs.anthropic.com/en/docs/about-claude/pricing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-emerald-900 underline underline-offset-2"
-                >
-                  Anthropic Claude Pricing Docs
-                </a>
-                ; unverified quotes remain clearly labeled Estimated.
+                Verified entries cross-check primary provider rate cards and official documentation; unverified quotes remain clearly labeled Estimated, and missing fields display N/A rather than zero.
               </p>
             </div>
           </div>

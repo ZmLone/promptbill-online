@@ -56,7 +56,7 @@ function resolvePricingLastModified(): string {
     }
   }
   dates.sort();
-  return dates.length > 0 ? dates[dates.length - 1] : new Date().toISOString();
+  return dates.length > 0 ? dates[dates.length - 1] : '2026-12-10';
 }
 
 export default function Page() {

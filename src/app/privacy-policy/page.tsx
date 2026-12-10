@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
                 <strong>Contact form messages:</strong> When you submit the contact form on <code>/contact</code>, we collect your name, email address, topic, and message content so we can reply or address your inquiry.
               </li>
               <li>
-                <strong>Usage &amp; diagnostic telemetry:</strong> Standard server logs, performance metrics, and product analytics help measure page speed, route reliability, and feature usage.
+                <strong>Usage &amp; diagnostic telemetry:</strong> Standard server logs, performance metrics, and Google Analytics (GA4) help measure page speed, route reliability, and aggregate traffic patterns.
               </li>
               <li>
                 <strong>Calculator &amp; session inputs:</strong> Token counts, model selections, or routing assumptions entered into interactive calculators are used to compute estimates in your session.
@@ -60,16 +60,14 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Analytics, Cookies &amp; Advertising</h3>
-            <p>
-            </p>
             <p className="text-slate-600">
-              Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet. PromptBill also uses analytics tools (such as Vercel Analytics / Speed Insights and PostHog) to understand aggregate site performance and traffic patterns.
+              Third-party vendors, including Google, use cookies to serve and personalize ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to PromptBill and/or other sites on the Internet. PromptBill also uses Google Analytics (GA4) and hosting telemetry to understand aggregate site performance and traffic patterns.
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
               <li>
                 Learn more about{' '}
                 <a
-                  href="https://google.com"
+                  href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-emerald-800 underline hover:text-emerald-950"
@@ -81,7 +79,7 @@ export default function PrivacyPolicyPage() {
               <li>
                 Manage ad personalization via{' '}
                 <a
-                  href="https://google.com"
+                  href="https://adssettings.google.com/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-emerald-800 underline hover:text-emerald-950"
@@ -93,7 +91,7 @@ export default function PrivacyPolicyPage() {
               <li>
                 Opt out of participating third-party ad network cookies through the{' '}
                 <a
-                  href="https://aboutads.info"
+                  href="https://optout.aboutads.info/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-emerald-800 underline hover:text-emerald-950"
@@ -104,7 +102,7 @@ export default function PrivacyPolicyPage() {
               </li>
             </ul>
             <p className="text-xs sm:text-sm text-slate-500">
-              Ad scripts and popups are excluded from rendering on this Privacy Policy page so you can read these disclosures without interruption.
+              Ad placements and popups are suppressed on this Privacy Policy page so you can read these disclosures without interruption.
             </p>
           </section>
 
@@ -134,7 +132,7 @@ export default function PrivacyPolicyPage() {
                 <p className="mt-1">
                   Under the California Consumer Privacy Act as amended by the California Privacy Rights Act (CCPA/CPRA), PromptBill never sells contact form submissions. However, allowing third-party advertising cookies or analytics tags to operate may constitute &ldquo;sharing&rdquo; for cross-context behavioral advertising under California law. California residents have the right to know what personal information is collected, request deletion or correction, not be discriminated against for exercising privacy rights, and opt out of cross-context behavioral advertising or &ldquo;sharing&rdquo; using the{' '}
                   <a
-                    href="https://google.com"
+                    href="https://adssettings.google.com/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-emerald-800 underline hover:text-emerald-950"
@@ -143,7 +141,7 @@ export default function PrivacyPolicyPage() {
                   </a>{' '}
                   and{' '}
                   <a
-                    href="https://aboutads.info"
+                    href="https://optout.aboutads.info/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-emerald-800 underline hover:text-emerald-950"

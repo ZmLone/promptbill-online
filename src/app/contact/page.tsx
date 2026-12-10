@@ -53,13 +53,13 @@ export default function ContactPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-slate-600">
-            Looking to advertise, sponsor a placement, or inquire as a company or individual?
+            Looking to sponsor a placement or inquire about editorial/data partnerships?
           </p>
           <Link
-            href="/enquiry"
+            href="/advertise"
             className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition-colors shrink-0"
           >
-            <span>Open Enquiry &amp; Advertise Form</span>
+            <span>View Sponsorship &amp; Advertise Info</span>
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>

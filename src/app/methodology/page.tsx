@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
+import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { getRegistryFreshnessSummary } from '../../lib/freshness';
 
 export const metadata: Metadata = {
@@ -21,6 +22,8 @@ export default function MethodologyPage() {
       subtitle="promptbill.online/methodology · Pricing Sources, Evidence Rules & Evaluation Caveats"
     >
       <div className="space-y-6 text-sm text-slate-700">
+        <BreadcrumbSchema items={[{ name: 'Methodology', href: '/methodology' }]} />
+
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">1. Evidence &amp; Provenance Rules</h2>
           <p className="leading-relaxed">
@@ -48,7 +51,7 @@ export default function MethodologyPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">2. Official API vs. Third-Party Hosting &amp; Router Pricing</h2>
           <p className="leading-relaxed">
-            A price listed on an API router (such as OpenRouter) or third-party inference host is not treated as the model creator&apos;s official direct API price. Official provider rates and third-party/router endpoints are stored separately with their own rates, batch discount terms, and verification status.
+            A price listed on an API router or third-party inference host is not treated as the model creator&apos;s official direct API price. Official provider rates and third-party/router endpoints are stored separately with their own rates, batch discount terms, and verification status.
           </p>
           <p className="leading-relaxed">
             Always verify current rates and billing terms directly on the provider&apos;s official documentation before committing production spend.

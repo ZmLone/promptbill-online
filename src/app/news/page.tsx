@@ -70,7 +70,7 @@ function categoryBadgeStyle(category: NewsCategory): string {
 export default function NewsIndexPage() {
   const articles = getAllNewsArticles();
   const latestArticleDate =
-    articles[0]?.updatedAt || articles[0]?.publishedAt || new Date().toISOString();
+    articles[0]?.updatedAt || articles[0]?.publishedAt || '2026-12-10';
 
   const jsonLd = {
     '@context': 'https://schema.org',

@@ -27,7 +27,7 @@ export async function generateMetadata({
       'side by side AI model comparison',
       'LLM benchmark and token cost comparison',
       'cheapest LLM API endpoints',
-      'GPT vs Claude vs Gemini API pricing',
+      'LLM API rate comparison',
       'PromptBill compare',
     ],
     alternates: {
