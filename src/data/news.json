@@ -5,7 +5,7 @@
     "summary": "Google: Gemini Neon Latest (Google) rate updated: input $3 -> $1.5/1M, output $15 -> $7.5/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -46,7 +46,7 @@
     "summary": "MoonshotAI: Kimi Pro Latest (Moonshot AI) rate updated: input $4 -> $0.2403/1M, output $20 -> $8.1523/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -87,7 +87,7 @@
     "summary": "Inkling 2 Mini Uncensored TEE (Independent / Stealth) rate updated: input $0.1 -> $0.0248/1M, output $0.4 -> $0.099/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -128,7 +128,7 @@
     "summary": "Ergo TEE (Independent / Stealth) rate updated: input $0.85 -> $1/1M, output $2.65 -> $3/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -169,7 +169,7 @@
     "summary": "Reflection: Beam 1.0 Contributor (Reflection) rate updated: input $0 -> $0.3/1M, output $0 -> $1/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -210,7 +210,7 @@
     "summary": "ScaleDown: Toolcall (ScaleDown) rate updated: input $0 -> $0.04/1M, output $0 -> $0/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -251,7 +251,7 @@
     "summary": "Amazon Ergo 1.0 (Amazon) rate updated: input N/A -> $1/1M, output N/A -> $3/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.516Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -292,7 +292,7 @@
     "summary": "Ling 3.1 Flash Uncensored (Lyber) (InclusionAI) rate updated: input N/A -> $0.3/1M, output N/A -> $0.9/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.515Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -333,7 +333,7 @@
     "summary": "Ling 3.2 Air (InclusionAI) rate updated: input $0.5275 -> $0.5/1M, output $1.055 -> $1/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.515Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -374,7 +374,7 @@
     "summary": "Amazon Ergo Abliterated (morph) (Amazon) rate updated: input $2 -> $1/1M, output $6 -> $3/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.515Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -415,7 +415,7 @@
     "summary": "GLM 5.1 (Z.ai) rate updated: input $1.4 -> $0.8498/1M, output $4.4 -> $2.6708/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.514Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -456,7 +456,7 @@
     "summary": "GLM 5.3 Flash (Z.ai) rate updated: input $0.0356 -> $0.0399/1M, output $0.0815 -> $0.0784/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.514Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -497,7 +497,7 @@
     "summary": "MiniMax M3.1 Flash (MiniMax) rate updated: input $0.15 -> $0.075/1M, output $0.6 -> $0.3/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.513Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -538,7 +538,7 @@
     "summary": "DeepSeek V3 (DeepSeek) rate updated: input $0.27 -> $0.32/1M, output $1.1 -> $0.89/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.513Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -579,7 +579,7 @@
     "summary": "Gemma 3 27B (Google Gemini) rate updated: input $0.08 -> $0.08/1M, output $0.45 -> $0.16/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.512Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -620,7 +620,7 @@
     "summary": "Qwen3.5-9B (Alibaba / Qwen) rate updated: input $0.085 -> $0.085/1M, output $0.124 -> $0.125/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.512Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -661,7 +661,7 @@
     "summary": "Gemma 4 26B A4B (Google Gemini) rate updated: input $0.0675 -> $0.0445/1M, output $0.225 -> $0.1633/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.512Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -702,7 +702,7 @@
     "summary": "DeepSeek V4 Pro 0423 (DeepSeek) rate updated: input $0.89 -> $0.595/1M, output $1.5069 -> $1.5075/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.511Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -743,7 +743,7 @@
     "summary": "Qwen3.6 27B (Qwen) rate updated: input $0.25 -> $0.25/1M, output $2 -> $2.43/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.511Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -784,7 +784,7 @@
     "summary": "Qwen3.6 35B A3B (Qwen) rate updated: input $0.113 -> $0.12/1M, output $0.845 -> $0.9/1M.",
     "category": "Endpoint Update",
     "publishedAt": "2026-12-08T08:00:55.511Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": false,
     "relatedModelSlugs": [
@@ -825,7 +825,7 @@
     "summary": "DeepSeek V4 Pro 0813 (DeepSeek) rate updated: input $0.1307 -> $0.1259/1M, output $4.4 -> $4.4/1M.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T08:00:55.510Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
@@ -866,7 +866,7 @@
     "summary": "What’s Actually Happening  • First-month deal only: Select users—reportedly mostly existing Plus subscribers—are seeing an 80% discount on their first month of Pro 100, dropping it from $100 to $20. • Auto-renews at full price: Starting in month two, it renews at the standard $100/month rate unless you cancel.",
     "category": "Price Drop",
     "publishedAt": "2026-12-08T07:53:37.374Z",
-    "updatedAt": "2026-12-11T20:04:49.374Z",
+    "updatedAt": "2026-12-11T20:20:54.017Z",
     "authorUrl": "https://promptbill.online/about",
     "featured": true,
     "relatedModelSlugs": [
