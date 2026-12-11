@@ -1,5 +1,1809 @@
 [
   {
+    "slug": "kilo-thinkingmachines-inkling-2-mini-new-model-2026-12-09",
+    "title": "Thinking Machines: Inkling 2 Mini Added to PromptBill Catalog",
+    "summary": "New model Thinking Machines: Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.0241 / $0.0965 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kilo-thinkingmachines-inkling-2-mini"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-thinkingmachines-inkling-2-mini",
+        "modelName": "Thinking Machines: Inkling 2 Mini",
+        "provider": "Independent / Stealth",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.0241,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.0965
+      }
+    ],
+    "keyTakeaways": [
+      "New model Thinking Machines: Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.0241 / $0.0965 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/kilo-thinkingmachines-inkling-2-mini."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Thinking Machines: Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.0241 / $0.0965 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "llmgateway-kimi-k3-1-pro-prime-new-model-2026-12-09",
+    "title": "Kimi K3.1 Pro Prime Added to PromptBill Catalog",
+    "summary": "New model Kimi K3.1 Pro Prime (Moonshot AI) approved and added to the PromptBill catalog at $4 / $20 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-kimi-k3-1-pro-prime"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-kimi-k3-1-pro-prime",
+        "modelName": "Kimi K3.1 Pro Prime",
+        "provider": "Moonshot AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 4,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 20
+      }
+    ],
+    "keyTakeaways": [
+      "New model Kimi K3.1 Pro Prime (Moonshot AI) approved and added to the PromptBill catalog at $4 / $20 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/llmgateway-kimi-k3-1-pro-prime."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Kimi K3.1 Pro Prime (Moonshot AI) approved and added to the PromptBill catalog at $4 / $20 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-orca-orcacyber-inkling-2-mini-new-model-2026-12-09",
+    "title": "OrcaCyber Inkling 2 Mini Added to PromptBill Catalog",
+    "summary": "New model OrcaCyber Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.2 / $0.5 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-orca-orcacyber-inkling-2-mini"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-orca-orcacyber-inkling-2-mini",
+        "modelName": "OrcaCyber Inkling 2 Mini",
+        "provider": "Independent / Stealth",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.5
+      }
+    ],
+    "keyTakeaways": [
+      "New model OrcaCyber Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.2 / $0.5 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-orca-orcacyber-inkling-2-mini."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model OrcaCyber Inkling 2 Mini (Independent / Stealth) approved and added to the PromptBill catalog at $0.2 / $0.5 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-orca-orcacyber-step-5-preview-new-model-2026-12-09",
+    "title": "OrcaCyber Step 5 Preview Added to PromptBill Catalog",
+    "summary": "New model OrcaCyber Step 5 Preview (StepFun) approved and added to the PromptBill catalog at $2 / $5.4 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-orca-orcacyber-step-5-preview"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-orca-orcacyber-step-5-preview",
+        "modelName": "OrcaCyber Step 5 Preview",
+        "provider": "StepFun",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 5.4
+      }
+    ],
+    "keyTakeaways": [
+      "New model OrcaCyber Step 5 Preview (StepFun) approved and added to the PromptBill catalog at $2 / $5.4 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-orca-orcacyber-step-5-preview."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model OrcaCyber Step 5 Preview (StepFun) approved and added to the PromptBill catalog at $2 / $5.4 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-orca-orcacyber-ling-3-2-flash-new-model-2026-12-09",
+    "title": "OrcaCyber Ling 3.2 Flash Added to PromptBill Catalog",
+    "summary": "New model OrcaCyber Ling 3.2 Flash (InclusionAI) approved and added to the PromptBill catalog at $0.6 / $1.8 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-orca-orcacyber-ling-3-2-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-orca-orcacyber-ling-3-2-flash",
+        "modelName": "OrcaCyber Ling 3.2 Flash",
+        "provider": "InclusionAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.6,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 1.8
+      }
+    ],
+    "keyTakeaways": [
+      "New model OrcaCyber Ling 3.2 Flash (InclusionAI) approved and added to the PromptBill catalog at $0.6 / $1.8 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-orca-orcacyber-ling-3-2-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model OrcaCyber Ling 3.2 Flash (InclusionAI) approved and added to the PromptBill catalog at $0.6 / $1.8 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-orca-orcacyber-hy4-flash-new-model-2026-12-09",
+    "title": "OrcaCyber Hy4 Flash Added to PromptBill Catalog",
+    "summary": "New model OrcaCyber Hy4 Flash (Tencent) approved and added to the PromptBill catalog at $0.07 / $0.281 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-orca-orcacyber-hy4-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-orca-orcacyber-hy4-flash",
+        "modelName": "OrcaCyber Hy4 Flash",
+        "provider": "Tencent",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.07,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.281
+      }
+    ],
+    "keyTakeaways": [
+      "New model OrcaCyber Hy4 Flash (Tencent) approved and added to the PromptBill catalog at $0.07 / $0.281 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-orca-orcacyber-hy4-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model OrcaCyber Hy4 Flash (Tencent) approved and added to the PromptBill catalog at $0.07 / $0.281 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "openai-gpt-6-1-sol-healthcare-new-model-2026-12-09",
+    "title": "GPT-6.1 Sol Healthcare Added to PromptBill Catalog",
+    "summary": "New model GPT-6.1 Sol Healthcare (OpenAI) approved and added to the PromptBill catalog at $2 / $10 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "openai-gpt-6-1-sol-healthcare"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "openai-gpt-6-1-sol-healthcare",
+        "modelName": "GPT-6.1 Sol Healthcare",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 2,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 10
+      }
+    ],
+    "keyTakeaways": [
+      "New model GPT-6.1 Sol Healthcare (OpenAI) approved and added to the PromptBill catalog at $2 / $10 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/openai-gpt-6-1-sol-healthcare."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model GPT-6.1 Sol Healthcare (OpenAI) approved and added to the PromptBill catalog at $2 / $10 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "openai-gpt-6-astra-healthcare-new-model-2026-12-09",
+    "title": "GPT-6 Astra Healthcare Added to PromptBill Catalog",
+    "summary": "New model GPT-6 Astra Healthcare (OpenAI) approved and added to the PromptBill catalog at $10 / $50 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "openai-gpt-6-astra-healthcare"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "openai-gpt-6-astra-healthcare",
+        "modelName": "GPT-6 Astra Healthcare",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 10,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 50
+      }
+    ],
+    "keyTakeaways": [
+      "New model GPT-6 Astra Healthcare (OpenAI) approved and added to the PromptBill catalog at $10 / $50 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/openai-gpt-6-astra-healthcare."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model GPT-6 Astra Healthcare (OpenAI) approved and added to the PromptBill catalog at $10 / $50 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "opencode-go-hungerg-free-new-model-2026-12-09",
+    "title": "HungerG Free Added to PromptBill Catalog",
+    "summary": "New model HungerG Free (Independent / Stealth) approved and added to the PromptBill catalog at $0 / $0 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "opencode-go-hungerg-free"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "opencode-go-hungerg-free",
+        "modelName": "HungerG Free",
+        "provider": "Independent / Stealth",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "New model HungerG Free (Independent / Stealth) approved and added to the PromptBill catalog at $0 / $0 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/opencode-go-hungerg-free."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model HungerG Free (Independent / Stealth) approved and added to the PromptBill catalog at $0 / $0 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "tencent-tokenhub-hy-mt3-lite-new-model-2026-12-09",
+    "title": "Hy-MT3 Lite Added to PromptBill Catalog",
+    "summary": "New model Hy-MT3 Lite (Tencent) approved and added to the PromptBill catalog at $0.044 / $0.177 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "tencent-tokenhub-hy-mt3-lite"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "tencent-tokenhub-hy-mt3-lite",
+        "modelName": "Hy-MT3 Lite",
+        "provider": "Tencent",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.044,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.177
+      }
+    ],
+    "keyTakeaways": [
+      "New model Hy-MT3 Lite (Tencent) approved and added to the PromptBill catalog at $0.044 / $0.177 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/tencent-tokenhub-hy-mt3-lite."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Hy-MT3 Lite (Tencent) approved and added to the PromptBill catalog at $0.044 / $0.177 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "tencent-tokenhub-hy-mt3-plus-new-model-2026-12-09",
+    "title": "Hy-MT3 Plus Added to PromptBill Catalog",
+    "summary": "New model Hy-MT3 Plus (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "tencent-tokenhub-hy-mt3-plus"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "tencent-tokenhub-hy-mt3-plus",
+        "modelName": "Hy-MT3 Plus",
+        "provider": "Tencent",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.074,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.295
+      }
+    ],
+    "keyTakeaways": [
+      "New model Hy-MT3 Plus (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/tencent-tokenhub-hy-mt3-plus."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Hy-MT3 Plus (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "tencent-tokenhub-hy-mt3-pro-new-model-2026-12-09",
+    "title": "Hy-MT3 Pro Added to PromptBill Catalog",
+    "summary": "New model Hy-MT3 Pro (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "tencent-tokenhub-hy-mt3-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "tencent-tokenhub-hy-mt3-pro",
+        "modelName": "Hy-MT3 Pro",
+        "provider": "Tencent",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.074,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.295
+      }
+    ],
+    "keyTakeaways": [
+      "New model Hy-MT3 Pro (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/tencent-tokenhub-hy-mt3-pro."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Hy-MT3 Pro (Tencent) approved and added to the PromptBill catalog at $0.074 / $0.295 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "meta-muse-ember-1-1-new-model-2026-12-09",
+    "title": "Muse Ember 1.1 Added to PromptBill Catalog",
+    "summary": "New model Muse Ember 1.1 (Meta) approved and added to the PromptBill catalog at $0.07 / $0.35 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "meta-muse-ember-1-1"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "meta-muse-ember-1-1",
+        "modelName": "Muse Ember 1.1",
+        "provider": "Meta",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.07,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.35
+      }
+    ],
+    "keyTakeaways": [
+      "New model Muse Ember 1.1 (Meta) approved and added to the PromptBill catalog at $0.07 / $0.35 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/meta-muse-ember-1-1."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Muse Ember 1.1 (Meta) approved and added to the PromptBill catalog at $0.07 / $0.35 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-lyber-ling-3-2-flash-abliterated-new-model-2026-12-09",
+    "title": "Ling 3.2 Flash Uncensored Added to PromptBill Catalog",
+    "summary": "New model Ling 3.2 Flash Uncensored (InclusionAI) approved and added to the PromptBill catalog at $0.232 / $0.792 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-lyber-ling-3-2-flash-abliterated"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-lyber-ling-3-2-flash-abliterated",
+        "modelName": "Ling 3.2 Flash Uncensored",
+        "provider": "InclusionAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.232,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.792
+      }
+    ],
+    "keyTakeaways": [
+      "New model Ling 3.2 Flash Uncensored (InclusionAI) approved and added to the PromptBill catalog at $0.232 / $0.792 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-lyber-ling-3-2-flash-abliterated."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Ling 3.2 Flash Uncensored (InclusionAI) approved and added to the PromptBill catalog at $0.232 / $0.792 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "llmgateway-glm-5-3-flash-cybersecurity-new-model-2026-12-09",
+    "title": "GLM 5.3 Flash Cybersecurity Added to PromptBill Catalog",
+    "summary": "New model GLM 5.3 Flash Cybersecurity (Z.ai) approved and added to the PromptBill catalog at $0.1 / $0.3 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-glm-5-3-flash-cybersecurity"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-glm-5-3-flash-cybersecurity",
+        "modelName": "GLM 5.3 Flash Cybersecurity",
+        "provider": "Z.ai",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.3
+      }
+    ],
+    "keyTakeaways": [
+      "New model GLM 5.3 Flash Cybersecurity (Z.ai) approved and added to the PromptBill catalog at $0.1 / $0.3 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/llmgateway-glm-5-3-flash-cybersecurity."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model GLM 5.3 Flash Cybersecurity (Z.ai) approved and added to the PromptBill catalog at $0.1 / $0.3 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://models.dev/"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-moonshotai-kimi-pro-latest-price-drop-2026-12-09",
+    "title": "MoonshotAI: Kimi Pro Latest API Price Drop on OpenRouter",
+    "summary": "MoonshotAI: Kimi Pro Latest (Moonshot AI) rate updated: input $4 -> $0.2403/1M, output $20 -> $8.1523/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "kilo-moonshotai-kimi-pro-latest"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-moonshotai-kimi-pro-latest",
+        "modelName": "MoonshotAI: Kimi Pro Latest",
+        "provider": "Moonshot AI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 4,
+        "newInputPer1M": 0.2403,
+        "oldOutputPer1M": 20,
+        "newOutputPer1M": 8.1523
+      }
+    ],
+    "keyTakeaways": [
+      "MoonshotAI: Kimi Pro Latest (Moonshot AI) rate updated: input $4 -> $0.2403/1M, output $20 -> $8.1523/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/kilo-moonshotai-kimi-pro-latest."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "MoonshotAI: Kimi Pro Latest (Moonshot AI) rate updated: input $4 -> $0.2403/1M, output $20 -> $8.1523/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "chutes-amazon-fmr-ergo-tee-endpoint-update-2026-12-09",
+    "title": "Ergo TEE API Rate Update",
+    "summary": "Ergo TEE (Independent / Stealth) rate updated: input $0.85 -> $1/1M, output $2.65 -> $3/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "chutes-amazon-fmr-ergo-tee"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "chutes-amazon-fmr-ergo-tee",
+        "modelName": "Ergo TEE",
+        "provider": "Independent / Stealth",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.85,
+        "newInputPer1M": 1,
+        "oldOutputPer1M": 2.65,
+        "newOutputPer1M": 3
+      }
+    ],
+    "keyTakeaways": [
+      "Ergo TEE (Independent / Stealth) rate updated: input $0.85 -> $1/1M, output $2.65 -> $3/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/chutes-amazon-fmr-ergo-tee."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Ergo TEE (Independent / Stealth) rate updated: input $0.85 -> $1/1M, output $2.65 -> $3/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-reflection-beam-contributor-endpoint-update-2026-12-09",
+    "title": "Reflection: Beam 1.0 Contributor API Rate Update",
+    "summary": "Reflection: Beam 1.0 Contributor (Reflection) rate updated: input $0 -> $0.3/1M, output $0 -> $1/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "kilo-reflection-beam-contributor"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-reflection-beam-contributor",
+        "modelName": "Reflection: Beam 1.0 Contributor",
+        "provider": "Reflection",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0,
+        "newInputPer1M": 0.3,
+        "oldOutputPer1M": 0,
+        "newOutputPer1M": 1
+      }
+    ],
+    "keyTakeaways": [
+      "Reflection: Beam 1.0 Contributor (Reflection) rate updated: input $0 -> $0.3/1M, output $0 -> $1/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/kilo-reflection-beam-contributor."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Reflection: Beam 1.0 Contributor (Reflection) rate updated: input $0 -> $0.3/1M, output $0 -> $1/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-scaledown-toolcall-endpoint-update-2026-12-09",
+    "title": "ScaleDown: Toolcall API Rate Update",
+    "summary": "ScaleDown: Toolcall (ScaleDown) rate updated: input $0 -> $0.04/1M, output $0 -> $0/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "kilo-scaledown-toolcall"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-scaledown-toolcall",
+        "modelName": "ScaleDown: Toolcall",
+        "provider": "ScaleDown",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0,
+        "newInputPer1M": 0.04,
+        "oldOutputPer1M": 0,
+        "newOutputPer1M": 0
+      }
+    ],
+    "keyTakeaways": [
+      "ScaleDown: Toolcall (ScaleDown) rate updated: input $0 -> $0.04/1M, output $0 -> $0/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/kilo-scaledown-toolcall."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "ScaleDown: Toolcall (ScaleDown) rate updated: input $0 -> $0.04/1M, output $0 -> $0/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "venice-amazon-ergo-1-0-endpoint-update-2026-12-09",
+    "title": "Amazon Ergo 1.0 API Rate Update",
+    "summary": "Amazon Ergo 1.0 (Amazon) rate updated: input N/A -> $1/1M, output N/A -> $3/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "venice-amazon-ergo-1-0"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "venice-amazon-ergo-1-0",
+        "modelName": "Amazon Ergo 1.0",
+        "provider": "Amazon",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 3
+      }
+    ],
+    "keyTakeaways": [
+      "Amazon Ergo 1.0 (Amazon) rate updated: input N/A -> $1/1M, output N/A -> $3/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/venice-amazon-ergo-1-0."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Amazon Ergo 1.0 (Amazon) rate updated: input N/A -> $1/1M, output N/A -> $3/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-lyber-ling-3-1-flash-abliterated-endpoint-update-2026-12-09",
+    "title": "Ling 3.1 Flash Uncensored (Lyber) API Rate Update",
+    "summary": "Ling 3.1 Flash Uncensored (Lyber) (InclusionAI) rate updated: input N/A -> $0.3/1M, output N/A -> $0.9/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "nano-gpt-lyber-ling-3-1-flash-abliterated"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-lyber-ling-3-1-flash-abliterated",
+        "modelName": "Ling 3.1 Flash Uncensored (Lyber)",
+        "provider": "InclusionAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 0.3,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 0.9
+      }
+    ],
+    "keyTakeaways": [
+      "Ling 3.1 Flash Uncensored (Lyber) (InclusionAI) rate updated: input N/A -> $0.3/1M, output N/A -> $0.9/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-lyber-ling-3-1-flash-abliterated."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Ling 3.1 Flash Uncensored (Lyber) (InclusionAI) rate updated: input N/A -> $0.3/1M, output N/A -> $0.9/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-inclusionai-ling-3-2-air-price-drop-2026-12-09",
+    "title": "Ling 3.2 Air API Price Drop on OpenRouter",
+    "summary": "Ling 3.2 Air (InclusionAI) rate updated: input $0.5275 -> $0.5/1M, output $1.055 -> $1/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "nano-gpt-inclusionai-ling-3-2-air"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-inclusionai-ling-3-2-air",
+        "modelName": "Ling 3.2 Air",
+        "provider": "InclusionAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.5275,
+        "newInputPer1M": 0.5,
+        "oldOutputPer1M": 1.055,
+        "newOutputPer1M": 1
+      }
+    ],
+    "keyTakeaways": [
+      "Ling 3.2 Air (InclusionAI) rate updated: input $0.5275 -> $0.5/1M, output $1.055 -> $1/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-inclusionai-ling-3-2-air."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Ling 3.2 Air (InclusionAI) rate updated: input $0.5275 -> $0.5/1M, output $1.055 -> $1/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "llmgateway-providers-morph-ergo-1-0-abliterated-price-drop-2026-12-09",
+    "title": "Amazon Ergo Abliterated (morph) API Price Drop on OpenRouter",
+    "summary": "Amazon Ergo Abliterated (morph) (Amazon) rate updated: input $2 -> $1/1M, output $6 -> $3/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "llmgateway-providers-morph-ergo-1-0-abliterated"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "llmgateway-providers-morph-ergo-1-0-abliterated",
+        "modelName": "Amazon Ergo Abliterated (morph)",
+        "provider": "Amazon",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 2,
+        "newInputPer1M": 1,
+        "oldOutputPer1M": 6,
+        "newOutputPer1M": 3
+      }
+    ],
+    "keyTakeaways": [
+      "Amazon Ergo Abliterated (morph) (Amazon) rate updated: input $2 -> $1/1M, output $6 -> $3/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/llmgateway-providers-morph-ergo-1-0-abliterated."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Amazon Ergo Abliterated (morph) (Amazon) rate updated: input $2 -> $1/1M, output $6 -> $3/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-chat-price-drop-2026-12-09",
+    "title": "DeepSeek V3 API Price Drop on OpenRouter",
+    "summary": "DeepSeek V3 (DeepSeek) rate updated: input $0.27 -> $0.32/1M, output $1.1 -> $0.89/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-chat"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-chat",
+        "modelName": "DeepSeek V3",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.27,
+        "newInputPer1M": 0.32,
+        "oldOutputPer1M": 1.1,
+        "newOutputPer1M": 0.89
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V3 (DeepSeek) rate updated: input $0.27 -> $0.32/1M, output $1.1 -> $0.89/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/deepseek-chat."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "DeepSeek V3 (DeepSeek) rate updated: input $0.27 -> $0.32/1M, output $1.1 -> $0.89/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemma-3-27b-it-price-drop-2026-12-09",
+    "title": "Gemma 3 27B API Price Drop on OpenRouter",
+    "summary": "Gemma 3 27B (Google Gemini) rate updated: input $0.08 -> $0.08/1M, output $0.45 -> $0.16/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gemma-3-27b-it"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemma-3-27b-it",
+        "modelName": "Gemma 3 27B",
+        "provider": "Google Gemini",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.08,
+        "newInputPer1M": 0.08,
+        "oldOutputPer1M": 0.45,
+        "newOutputPer1M": 0.16
+      }
+    ],
+    "keyTakeaways": [
+      "Gemma 3 27B (Google Gemini) rate updated: input $0.08 -> $0.08/1M, output $0.45 -> $0.16/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/gemma-3-27b-it."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Gemma 3 27B (Google Gemini) rate updated: input $0.08 -> $0.08/1M, output $0.45 -> $0.16/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-5-9b-endpoint-update-2026-12-09",
+    "title": "Qwen3.5-9B API Rate Update",
+    "summary": "Qwen3.5-9B (Alibaba / Qwen) rate updated: input $0.085 -> $0.085/1M, output $0.124 -> $0.125/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "qwen3-5-9b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-5-9b",
+        "modelName": "Qwen3.5-9B",
+        "provider": "Alibaba / Qwen",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.085,
+        "newInputPer1M": 0.085,
+        "oldOutputPer1M": 0.124,
+        "newOutputPer1M": 0.125
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.5-9B (Alibaba / Qwen) rate updated: input $0.085 -> $0.085/1M, output $0.124 -> $0.125/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-5-9b."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3.5-9B (Alibaba / Qwen) rate updated: input $0.085 -> $0.085/1M, output $0.124 -> $0.125/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemma-3-4b-it-price-drop-2026-12-09",
+    "title": "Gemma 3 4B API Price Drop on OpenRouter",
+    "summary": "Gemma 3 4B (Google) rate updated: input $0.05 -> $0.04/1M, output $0.1 -> $0.05/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gemma-3-4b-it"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemma-3-4b-it",
+        "modelName": "Gemma 3 4B",
+        "provider": "Google",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.05,
+        "newInputPer1M": 0.04,
+        "oldOutputPer1M": 0.1,
+        "newOutputPer1M": 0.05
+      }
+    ],
+    "keyTakeaways": [
+      "Gemma 3 4B (Google) rate updated: input $0.05 -> $0.04/1M, output $0.1 -> $0.05/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/gemma-3-4b-it."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Gemma 3 4B (Google) rate updated: input $0.05 -> $0.04/1M, output $0.1 -> $0.05/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemini-nano-banana-3-new-model-2026-12-09",
+    "title": "Nano Banana 3 Added to PromptBill Catalog",
+    "summary": "New model Nano Banana 3 (Google) approved and added to the PromptBill catalog at $1.5 / $7.5 per 1M tokens.",
+    "category": "New Model",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "gemini-nano-banana-3"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemini-nano-banana-3",
+        "modelName": "Nano Banana 3",
+        "provider": "Google",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": null,
+        "newInputPer1M": 1.5,
+        "oldOutputPer1M": null,
+        "newOutputPer1M": 7.5
+      }
+    ],
+    "keyTakeaways": [
+      "New model Nano Banana 3 (Google) approved and added to the PromptBill catalog at $1.5 / $7.5 per 1M tokens.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/gemini-nano-banana-3."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "New model Nano Banana 3 (Google) approved and added to the PromptBill catalog at $1.5 / $7.5 per 1M tokens. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "kilo-google-gemini-neon-latest-endpoint-update-2026-12-09",
+    "title": "Google: Gemini Neon Latest API Rate Update",
+    "summary": "Google: Gemini Neon Latest (Google) rate updated: input $1.5 -> $3/1M, output $7.5 -> $15/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "kilo-google-gemini-neon-latest"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "kilo-google-gemini-neon-latest",
+        "modelName": "Google: Gemini Neon Latest",
+        "provider": "Google",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 1.5,
+        "newInputPer1M": 3,
+        "oldOutputPer1M": 7.5,
+        "newOutputPer1M": 15
+      }
+    ],
+    "keyTakeaways": [
+      "Google: Gemini Neon Latest (Google) rate updated: input $1.5 -> $3/1M, output $7.5 -> $15/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/kilo-google-gemini-neon-latest."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Google: Gemini Neon Latest (Google) rate updated: input $1.5 -> $3/1M, output $7.5 -> $15/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "nano-gpt-tee-inkling-2-mini-uncensored-endpoint-update-2026-12-09",
+    "title": "Inkling 2 Mini Uncensored TEE API Rate Update",
+    "summary": "Inkling 2 Mini Uncensored TEE (Stealth) rate updated: input $0.0248 -> $0.06/1M, output $0.099 -> $0.24/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "nano-gpt-tee-inkling-2-mini-uncensored"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "nano-gpt-tee-inkling-2-mini-uncensored",
+        "modelName": "Inkling 2 Mini Uncensored TEE",
+        "provider": "Stealth",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.0248,
+        "newInputPer1M": 0.06,
+        "oldOutputPer1M": 0.099,
+        "newOutputPer1M": 0.24
+      }
+    ],
+    "keyTakeaways": [
+      "Inkling 2 Mini Uncensored TEE (Stealth) rate updated: input $0.0248 -> $0.06/1M, output $0.099 -> $0.24/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/nano-gpt-tee-inkling-2-mini-uncensored."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Inkling 2 Mini Uncensored TEE (Stealth) rate updated: input $0.0248 -> $0.06/1M, output $0.099 -> $0.24/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "glm-5-1-endpoint-update-2026-12-09",
+    "title": "GLM 5.1 API Rate Update",
+    "summary": "GLM 5.1 (Z.ai) rate updated: input $0.8498 -> $1.4/1M, output $2.6708 -> $4.4/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "glm-5-1"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "glm-5-1",
+        "modelName": "GLM 5.1",
+        "provider": "Z.ai",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.8498,
+        "newInputPer1M": 1.4,
+        "oldOutputPer1M": 2.6708,
+        "newOutputPer1M": 4.4
+      }
+    ],
+    "keyTakeaways": [
+      "GLM 5.1 (Z.ai) rate updated: input $0.8498 -> $1.4/1M, output $2.6708 -> $4.4/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/glm-5-1."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "GLM 5.1 (Z.ai) rate updated: input $0.8498 -> $1.4/1M, output $2.6708 -> $4.4/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "glm-5-3-flash-endpoint-update-2026-12-09",
+    "title": "GLM 5.3 Flash API Rate Update",
+    "summary": "GLM 5.3 Flash (Z.ai) rate updated: input $0.0399 -> $0.042/1M, output $0.0784 -> $0.184/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "glm-5-3-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "glm-5-3-flash",
+        "modelName": "GLM 5.3 Flash",
+        "provider": "Z.ai",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.0399,
+        "newInputPer1M": 0.042,
+        "oldOutputPer1M": 0.0784,
+        "newOutputPer1M": 0.184
+      }
+    ],
+    "keyTakeaways": [
+      "GLM 5.3 Flash (Z.ai) rate updated: input $0.0399 -> $0.042/1M, output $0.0784 -> $0.184/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/glm-5-3-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "GLM 5.3 Flash (Z.ai) rate updated: input $0.0399 -> $0.042/1M, output $0.0784 -> $0.184/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "minimax-m3-1-flash-endpoint-update-2026-12-09",
+    "title": "MiniMax M3.1 Flash API Rate Update",
+    "summary": "MiniMax M3.1 Flash (MiniMax) rate updated: input $0.075 -> $0.15/1M, output $0.3 -> $0.6/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "minimax-m3-1-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "minimax-m3-1-flash",
+        "modelName": "MiniMax M3.1 Flash",
+        "provider": "MiniMax",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.075,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": 0.3,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "MiniMax M3.1 Flash (MiniMax) rate updated: input $0.075 -> $0.15/1M, output $0.3 -> $0.6/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/minimax-m3-1-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "MiniMax M3.1 Flash (MiniMax) rate updated: input $0.075 -> $0.15/1M, output $0.3 -> $0.6/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-coder-30b-a3b-instruct-endpoint-update-2026-12-09",
+    "title": "Qwen3 Coder 30B A3B Instruct API Rate Update",
+    "summary": "Qwen3 Coder 30B A3B Instruct (Alibaba) rate updated: input $0.07 -> $0.15/1M, output $0.28 -> $0.6/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "qwen3-coder-30b-a3b-instruct"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-coder-30b-a3b-instruct",
+        "modelName": "Qwen3 Coder 30B A3B Instruct",
+        "provider": "Alibaba",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.07,
+        "newInputPer1M": 0.15,
+        "oldOutputPer1M": 0.28,
+        "newOutputPer1M": 0.6
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3 Coder 30B A3B Instruct (Alibaba) rate updated: input $0.07 -> $0.15/1M, output $0.28 -> $0.6/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-coder-30b-a3b-instruct."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3 Coder 30B A3B Instruct (Alibaba) rate updated: input $0.07 -> $0.15/1M, output $0.28 -> $0.6/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gemma-4-26b-a4b-it-endpoint-update-2026-12-09",
+    "title": "Gemma 4 26B A4B API Rate Update",
+    "summary": "Gemma 4 26B A4B (Google) rate updated: input $0.0445 -> $0.0765/1M, output $0.1633 -> $0.2295/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.797Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "gemma-4-26b-a4b-it"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gemma-4-26b-a4b-it",
+        "modelName": "Gemma 4 26B A4B",
+        "provider": "Google",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.0445,
+        "newInputPer1M": 0.0765,
+        "oldOutputPer1M": 0.1633,
+        "newOutputPer1M": 0.2295
+      }
+    ],
+    "keyTakeaways": [
+      "Gemma 4 26B A4B (Google) rate updated: input $0.0445 -> $0.0765/1M, output $0.1633 -> $0.2295/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/gemma-4-26b-a4b-it."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Gemma 4 26B A4B (Google) rate updated: input $0.0445 -> $0.0765/1M, output $0.1633 -> $0.2295/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-pro-price-drop-2026-12-09",
+    "title": "DeepSeek V4 Pro 0423 API Price Drop on OpenRouter",
+    "summary": "DeepSeek V4 Pro 0423 (DeepSeek) rate updated: input $0.595 -> $0.89/1M, output $1.5075 -> $1.5069/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v4-pro"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-pro",
+        "modelName": "DeepSeek V4 Pro 0423",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.595,
+        "newInputPer1M": 0.89,
+        "oldOutputPer1M": 1.5075,
+        "newOutputPer1M": 1.5069
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Pro 0423 (DeepSeek) rate updated: input $0.595 -> $0.89/1M, output $1.5075 -> $1.5069/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/deepseek-v4-pro."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "DeepSeek V4 Pro 0423 (DeepSeek) rate updated: input $0.595 -> $0.89/1M, output $1.5075 -> $1.5069/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-6-27b-price-drop-2026-12-09",
+    "title": "Qwen3.6 27B API Price Drop on OpenRouter",
+    "summary": "Qwen3.6 27B (Alibaba) rate updated: input $0.25 -> $0.249/1M, output $2.43 -> $2.43/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-6-27b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-6-27b",
+        "modelName": "Qwen3.6 27B",
+        "provider": "Alibaba",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.25,
+        "newInputPer1M": 0.249,
+        "oldOutputPer1M": 2.43,
+        "newOutputPer1M": 2.43
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.6 27B (Alibaba) rate updated: input $0.25 -> $0.249/1M, output $2.43 -> $2.43/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-6-27b."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3.6 27B (Alibaba) rate updated: input $0.25 -> $0.249/1M, output $2.43 -> $2.43/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-6-35b-a3b-price-drop-2026-12-09",
+    "title": "Qwen3.6 35B A3B API Price Drop on OpenRouter",
+    "summary": "Qwen3.6 35B A3B (Alibaba) rate updated: input $0.12 -> $0.1/1M, output $0.9 -> $0.9/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-6-35b-a3b"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-6-35b-a3b",
+        "modelName": "Qwen3.6 35B A3B",
+        "provider": "Alibaba",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.12,
+        "newInputPer1M": 0.1,
+        "oldOutputPer1M": 0.9,
+        "newOutputPer1M": 0.9
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.6 35B A3B (Alibaba) rate updated: input $0.12 -> $0.1/1M, output $0.9 -> $0.9/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-6-35b-a3b."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3.6 35B A3B (Alibaba) rate updated: input $0.12 -> $0.1/1M, output $0.9 -> $0.9/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-7-plus-price-drop-2026-12-09",
+    "title": "Qwen3.7 Plus API Price Drop on OpenRouter",
+    "summary": "Qwen3.7 Plus (Alibaba) rate updated: input $0.32 -> $0.2208/1M, output $1.28 -> $0.8808/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-7-plus"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-7-plus",
+        "modelName": "Qwen3.7 Plus",
+        "provider": "Alibaba",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.32,
+        "newInputPer1M": 0.2208,
+        "oldOutputPer1M": 1.28,
+        "newOutputPer1M": 0.8808
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.7 Plus (Alibaba) rate updated: input $0.32 -> $0.2208/1M, output $1.28 -> $0.8808/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-7-plus."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3.7 Plus (Alibaba) rate updated: input $0.32 -> $0.2208/1M, output $1.28 -> $0.8808/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "gpt-5-6-sol-endpoint-update-2026-12-09",
+    "title": "GPT-5.6 Sol API Rate Update",
+    "summary": "GPT-5.6 Sol (OpenAI) rate updated: input $5 -> $5.5/1M, output $30 -> $33/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "gpt-5-6-sol"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "gpt-5-6-sol",
+        "modelName": "GPT-5.6 Sol",
+        "provider": "OpenAI",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 5,
+        "newInputPer1M": 5.5,
+        "oldOutputPer1M": 30,
+        "newOutputPer1M": 33
+      }
+    ],
+    "keyTakeaways": [
+      "GPT-5.6 Sol (OpenAI) rate updated: input $5 -> $5.5/1M, output $30 -> $33/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/gpt-5-6-sol."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "GPT-5.6 Sol (OpenAI) rate updated: input $5 -> $5.5/1M, output $30 -> $33/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-flash-0731-price-drop-2026-12-09",
+    "title": "DeepSeek V4 Flash 0731 API Price Drop on OpenRouter",
+    "summary": "DeepSeek V4 Flash 0731 (DeepSeek) rate updated: input $0.06 -> $0.0458/1M, output $0.18 -> $0.27/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "deepseek-v4-flash-0731"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-flash-0731",
+        "modelName": "DeepSeek V4 Flash 0731",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.06,
+        "newInputPer1M": 0.0458,
+        "oldOutputPer1M": 0.18,
+        "newOutputPer1M": 0.27
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Flash 0731 (DeepSeek) rate updated: input $0.06 -> $0.0458/1M, output $0.18 -> $0.27/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/deepseek-v4-flash-0731."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "DeepSeek V4 Flash 0731 (DeepSeek) rate updated: input $0.06 -> $0.0458/1M, output $0.18 -> $0.27/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-pro-0813-endpoint-update-2026-12-09",
+    "title": "DeepSeek V4 Pro 0813 API Rate Update",
+    "summary": "DeepSeek V4 Pro 0813 (DeepSeek) rate updated: input $0.1259 -> $0.3/1M, output $4.4 -> $4.4/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "deepseek-v4-pro-0813"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-pro-0813",
+        "modelName": "DeepSeek V4 Pro 0813",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.1259,
+        "newInputPer1M": 0.3,
+        "oldOutputPer1M": 4.4,
+        "newOutputPer1M": 4.4
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4 Pro 0813 (DeepSeek) rate updated: input $0.1259 -> $0.3/1M, output $4.4 -> $4.4/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/deepseek-v4-pro-0813."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "DeepSeek V4 Pro 0813 (DeepSeek) rate updated: input $0.1259 -> $0.3/1M, output $4.4 -> $4.4/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "qwen3-8-flash-price-drop-2026-12-09",
+    "title": "Qwen3.8 Flash API Price Drop on OpenRouter",
+    "summary": "Qwen3.8 Flash (Alibaba) rate updated: input $0.15 -> $0.113/1M, output $0.47 -> $0.382/1M.",
+    "category": "Price Drop",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": true,
+    "relatedModelSlugs": [
+      "qwen3-8-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "qwen3-8-flash",
+        "modelName": "Qwen3.8 Flash",
+        "provider": "Alibaba",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.15,
+        "newInputPer1M": 0.113,
+        "oldOutputPer1M": 0.47,
+        "newOutputPer1M": 0.382
+      }
+    ],
+    "keyTakeaways": [
+      "Qwen3.8 Flash (Alibaba) rate updated: input $0.15 -> $0.113/1M, output $0.47 -> $0.382/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/qwen3-8-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "Qwen3.8 Flash (Alibaba) rate updated: input $0.15 -> $0.113/1M, output $0.47 -> $0.382/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
+    "slug": "deepseek-v4-1-flash-endpoint-update-2026-12-09",
+    "title": "DeepSeek V4.1 Flash API Rate Update",
+    "summary": "DeepSeek V4.1 Flash (DeepSeek) rate updated: input $0.0503 -> $0.12/1M, output $0.48 -> $0.48/1M.",
+    "category": "Endpoint Update",
+    "publishedAt": "2026-12-09T04:03:12.796Z",
+    "updatedAt": "2026-12-11T05:12:56.068Z",
+    "authorUrl": "https://promptbill.online/about",
+    "featured": false,
+    "relatedModelSlugs": [
+      "deepseek-v4-1-flash"
+    ],
+    "priceDeltas": [
+      {
+        "modelSlug": "deepseek-v4-1-flash",
+        "modelName": "DeepSeek V4.1 Flash",
+        "provider": "DeepSeek",
+        "endpointHost": "OpenRouter",
+        "oldInputPer1M": 0.0503,
+        "newInputPer1M": 0.12,
+        "oldOutputPer1M": 0.48,
+        "newOutputPer1M": 0.48
+      }
+    ],
+    "keyTakeaways": [
+      "DeepSeek V4.1 Flash (DeepSeek) rate updated: input $0.0503 -> $0.12/1M, output $0.48 -> $0.48/1M.",
+      "Inspect live pricing, endpoints, and token cost estimates at /models/deepseek-v4-1-flash."
+    ],
+    "sections": [
+      {
+        "heading": "Approved Registry Change",
+        "body": "DeepSeek V4.1 Flash (DeepSeek) rate updated: input $0.0503 -> $0.12/1M, output $0.48 -> $0.48/1M. View full endpoint comparisons and token calculations on PromptBill."
+      }
+    ],
+    "sourceUrls": [
+      {
+        "label": "Source Reference",
+        "url": "https://openrouter.ai/api/v1/models"
+      }
+    ]
+  },
+  {
     "slug": "nano-gpt-lyber-ling-3-1-flash-abliterated-endpoint-update-2026-12-07",
     "title": "Ling 3.1 Flash Uncensored (Lyber) API Rate Update",
     "summary": "Ling 3.1 Flash Uncensored (Lyber) (NanoGPT) rate updated: input N/A -> $0.3/1M, output N/A -> $0.9/1M.",
