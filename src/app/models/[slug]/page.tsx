@@ -9,8 +9,8 @@ import {
   isCatalogIncluded,
   type CatalogModel,
 } from '@/lib/catalog';
-import { ProvidersAndEndpoints } from '@/components/models/ProvidersAndEndpoints';
-import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
+import { LazyProvidersAndEndpoints as ProvidersAndEndpoints } from '@/components/models/LazyProvidersAndEndpoints';
+import { LazyModelChartsSuite } from '@/components/models/LazyModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
@@ -702,7 +702,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             <ProvidersAndEndpoints model={model} />
 
             <section id="benchmarks-charts" className="min-w-0 scroll-mt-24">
-              <ModelChartsSuite primarySlug={model.slug} models={chartModels} />
+              <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
             {capabilityItems.length > 0 && (

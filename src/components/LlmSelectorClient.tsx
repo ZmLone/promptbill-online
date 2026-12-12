@@ -345,7 +345,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
                   hasUserInteracted.current = true;
                   setMonthlyCallsPreset(preset.val);
                 }}
-                className={`min-h-[36px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                className={`min-h-[40px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
                   monthlyCallsPreset === preset.val
                     ? 'bg-emerald-800 text-white'
                     : 'text-slate-700 hover:bg-white'
@@ -521,7 +521,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
             <button
               type="button"
               onClick={() => setSelectedForCompare([])}
-              className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+              className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
             >
               Clear ({selectedForCompare.length})
             </button>

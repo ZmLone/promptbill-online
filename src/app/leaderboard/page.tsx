@@ -118,7 +118,7 @@ function resolveLastVerifiedDate(): string {
   if (dates.length > 0) {
     return dates[dates.length - 1].slice(0, 10);
   }
-  return REGISTRY_SNAPSHOT.generatedMonthYear || new Date().toISOString().slice(0, 10);
+  return REGISTRY_SNAPSHOT.generatedMonthYear || '2026-12-10';
 }
 
 export default function LeaderboardPage() {
@@ -272,7 +272,7 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/leaderboard" hidePageHeader>
       <JsonLd data={jsonLd} />
       <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
         <Link href="/" className="hover:text-slate-900">Home</Link>

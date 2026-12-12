@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
-import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { LazyLlmPricingTableClient } from '../../components/LazyLlmPricingTableClient';
 import { PricingHighlights } from '../../components/PricingHighlights';
 import { JsonLd } from '../../components/JsonLd';
 import { formatTokenPrice } from '../../lib/formatPrice';
@@ -148,7 +148,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/pricing" hidePageHeader>
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
         <JsonLd data={jsonLd} />
 
@@ -176,7 +176,7 @@ export default function Page() {
           </div>
         </header>
 
-        <LlmPricingTableClient models={activeModels} defaultTier="all" />
+        <LazyLlmPricingTableClient models={activeModels} defaultTier="all" />
 
         <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
           <h2 className="text-sm font-semibold text-slate-950">

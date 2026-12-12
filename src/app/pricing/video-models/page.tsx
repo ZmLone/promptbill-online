@@ -35,7 +35,7 @@ export default function Page() {
   );
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/pricing" hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
         <PricingSectionNav active="video-models" />
         <PricingHighlights models={videoModels} />

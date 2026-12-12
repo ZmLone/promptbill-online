@@ -4,7 +4,7 @@ import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
-import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
+import { LazyLlmPricingTableClient } from '../../../components/LazyLlmPricingTableClient';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
@@ -110,7 +110,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/pricing" hidePageHeader>
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
         <script
           type="application/ld+json"
@@ -137,7 +137,7 @@ export default function Page() {
           </div>
         </header>
 
-        <LlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
+        <LazyLlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
 
         <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
           <h2 className="text-base font-bold text-slate-950">Frequently Asked Questions</h2>

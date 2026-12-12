@@ -83,6 +83,8 @@ export default function EnquiryPage() {
     <SiteShell
       title="Enquiry & Advertise"
       subtitle="promptbill.online · Companies, Individuals & Sponsorships"
+    
+      currentPath="/enquiry"
     >
       <div className="space-y-5 sm:space-y-6">
         <BreadcrumbSchema items={[{ name: 'Enquiry & Advertise', href: '/enquiry' }]} />

@@ -22,6 +22,8 @@ export default function TermsPage() {
     <SiteShell
       title="Terms of Use"
       subtitle="promptbill.online · Service Terms & Pricing Disclaimer"
+    
+      currentPath="/terms"
     >
       <div className="space-y-6">
         <BreadcrumbSchema items={[{ name: 'Terms of Use', href: '/terms' }]} />

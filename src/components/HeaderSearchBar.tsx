@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
 import { formatCurrency } from '../lib/pricingEngine';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
@@ -112,7 +112,7 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
           setOpen(true);
           ensureLoaded();
         }}
-        className="flex h-9 cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
+        className="flex min-h-[44px] cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <input
@@ -133,9 +133,10 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
           aria-label="Search models"
           className="w-full bg-transparent text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:outline-none"
         />
-        <kbd className="hidden shrink-0 select-none items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 lg:inline-flex">
-          ⌘K
-        </kbd>
+        <span className="hidden shrink-0 items-center gap-1 lg:inline-flex" aria-hidden="true">
+          <kbd className="select-none rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:hidden">Ctrl K</kbd>
+          <kbd className="hidden select-none rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:inline-flex">⌘K</kbd>
+        </span>
       </div>
 
       {open && (
@@ -190,7 +191,7 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
             <Link
               href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
               onClick={() => setOpen(false)}
-              className="text-emerald-900 hover:underline"
+              className="inline-flex min-h-[40px] items-center text-emerald-900 hover:underline"
             >
               Browse all models →
             </Link>

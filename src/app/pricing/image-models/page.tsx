@@ -87,7 +87,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/pricing" hidePageHeader>
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
         <script
           type="application/ld+json"

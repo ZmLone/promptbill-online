@@ -11,7 +11,7 @@ import {
 } from '../../../lib/openrouterHistory';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
-import { PriceHistoryClient } from '../../../components/PriceHistoryClient';
+import { LazyPriceHistoryClient } from '../../../components/LazyPriceHistoryClient';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
@@ -134,7 +134,7 @@ async function getInitialHistoryRecords() {
 export default async function Page() {
   const initialRecords = await getInitialHistoryRecords();
   const latestDate =
-    initialRecords[0]?.lastUpdated ?? new Date().toISOString().slice(0, 10);
+    initialRecords[0]?.lastUpdated ?? '2026-12-10';
   const providerSummaries = buildProviderGeoSummaries(initialRecords);
   const trackedTextModels = getIncludedCatalogModels().filter(
     (model) =>
@@ -208,7 +208,7 @@ export default async function Page() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/pricing" hidePageHeader>
       <div className="max-w-6xl mx-auto space-y-6 pb-12">
         <script
           type="application/ld+json"
@@ -241,7 +241,7 @@ export default async function Page() {
           </div>
         </header>
 
-        <PriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
+        <LazyPriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
 
         {/* Concise Provider-Specific SEO & GEO Summary Blocks */}
         <section

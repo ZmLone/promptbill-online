@@ -9,7 +9,7 @@ import {
   type ModelHistoryRecord,
   type PriceMetricKey,
 } from '../lib/openrouterHistory';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 function fmtRate(val: number | null | undefined): string {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';

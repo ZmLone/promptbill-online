@@ -79,6 +79,8 @@ export default function Page() {
     <SiteShell
       title="Fastest LLMs by Tokens Per Second"
       subtitle="promptbill.online/fastest-llms-tokens-per-second · Throughput & Provenance Notes"
+    
+      currentPath="/fastest-llms-tokens-per-second"
     >
       <JsonLd data={jsonLd} />
       <div className="space-y-4">

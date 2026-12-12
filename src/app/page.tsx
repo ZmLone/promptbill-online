@@ -10,8 +10,9 @@ import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
-import { HomeCalculatorWorkbench, type HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
-import { HomeBelowFold } from '../components/HomeBelowFold';
+import { LazyHomeCalculatorWorkbench as HomeCalculatorWorkbench } from '../components/LazyHomeCalculatorWorkbench';
+import { LazyHomeBelowFold as HomeBelowFold } from '../components/LazyHomeBelowFold';
+import type { HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -335,7 +336,7 @@ export default function HomePage() {
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/" hidePageHeader>
       <div className="space-y-8 sm:space-y-10">
         <JsonLd data={structuredGraph} />
 

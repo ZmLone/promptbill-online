@@ -510,7 +510,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               <span className="font-medium text-stone-600">
                 Daily Volume:{" "}
                 <strong className="font-mono text-stone-900">
-                  {dailyReqs.toLocaleString()} requests/day
+                  {dailyReqs.toLocaleString('en-US')} requests/day
                 </strong>
               </span>
               <input

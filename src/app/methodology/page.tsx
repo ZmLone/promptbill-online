@@ -20,6 +20,8 @@ export default function MethodologyPage() {
     <SiteShell
       title="Methodology, Data Provenance & Limitations"
       subtitle="promptbill.online/methodology · Pricing Sources, Evidence Rules & Evaluation Caveats"
+    
+      currentPath="/methodology"
     >
       <div className="space-y-6 text-sm text-slate-700">
         <BreadcrumbSchema items={[{ name: 'Methodology', href: '/methodology' }]} />

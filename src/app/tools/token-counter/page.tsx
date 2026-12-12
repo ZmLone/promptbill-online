@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildToolModelData } from '../../../lib/toolModelData';
-import TokenCounterClient from '../../../components/TokenCounterClient';
+import { LazyTokenCounterClient } from '../../../components/LazyTokenCounterClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
@@ -59,7 +59,7 @@ export default function TokenCounterPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <TokenCounterClient models={models} />
+      <LazyTokenCounterClient models={models} />
     </>
   );
 }

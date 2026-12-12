@@ -22,7 +22,13 @@ export function DeferredGtag() {
     const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     events.forEach((event) => window.addEventListener(event, enable, { passive: true, once: true }));
 
-    idleCallbackId = window.requestIdleCallback(enable, { timeout: 10000 });
+    // Safari < 26 has no requestIdleCallback — fall back to a timer so
+    // analytics still loads (no crash, no main-thread work during paint).
+    if (typeof window.requestIdleCallback === 'function') {
+      idleCallbackId = window.requestIdleCallback(enable, { timeout: 10000 });
+    } else {
+      idleCallbackId = window.setTimeout(enable, 4000) as unknown as number;
+    }
 
     return () => {
       if (idleCallbackId !== null) window.cancelIdleCallback(idleCallbackId);

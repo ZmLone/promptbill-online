@@ -68,7 +68,7 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
               href={`#${item.id}`}
               onClick={(e) => handleClick(e, item.id)}
               aria-current={isActive ? 'location' : undefined}
-              className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
                 isActive
                   ? 'border-amber-700 text-stone-950'
                   : 'border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-900'

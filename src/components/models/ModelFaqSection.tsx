@@ -59,7 +59,7 @@ export function ModelFaqSection({
         <button
           type="button"
           onClick={() => copyText(fullGeoSnippet, "all-geo")}
-          className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
+          className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
         >
           {copiedKey === "all-geo" ? "Copied GEO Summary" : "Copy GEO Summary"}
         </button>
@@ -84,7 +84,7 @@ export function ModelFaqSection({
                 <button
                   type="button"
                   onClick={() => copyText(formattedAnswer, key)}
-                  className="shrink-0 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition-colors hover:bg-stone-50 hover:text-stone-900 cursor-pointer"
+                  className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition-colors hover:bg-stone-50 hover:text-stone-900 cursor-pointer"
                   aria-label={`Copy answer for: ${item.question}`}
                 >
                   {isCopied ? "Copied" : "Copy Answer"}

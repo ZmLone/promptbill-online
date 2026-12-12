@@ -26,6 +26,8 @@ export default function AboutPage() {
     <SiteShell
       title="About PromptBill"
       subtitle="promptbill.online · LLM API Pricing & Token Cost Transparency"
+    
+      currentPath="/about"
     >
       <div className="space-y-6">
         <BreadcrumbSchema items={[{ name: 'About', href: '/about' }]} />

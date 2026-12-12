@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import Link from 'next/link';
 import { Check, Copy, Search } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';

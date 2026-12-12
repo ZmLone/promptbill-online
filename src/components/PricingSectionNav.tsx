@@ -51,7 +51,7 @@ export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
               key={item.key}
               href={item.href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`h-9 inline-flex items-center px-3 text-sm transition-colors border-b-2 -mb-[13px] ${
+              className={`min-h-[44px] inline-flex items-center px-3 text-sm transition-colors border-b-2 -mb-[13px] ${
                 isCurrent
                   ? `${activeColors[item.key]} font-semibold`
                   : 'border-transparent font-medium text-slate-600 hover:text-slate-950'

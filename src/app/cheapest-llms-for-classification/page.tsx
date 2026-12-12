@@ -91,6 +91,8 @@ export default function Page() {
     <SiteShell
       title="Lowest-Cost LLMs for Classification & High-Volume Workloads"
       subtitle="promptbill.online/cheapest-llms-for-classification · Sorted by Official In + Out Rate"
+    
+      currentPath="/cheapest-llms-for-classification"
     >
       <JsonLd data={jsonLd} />
       <div className="space-y-4">

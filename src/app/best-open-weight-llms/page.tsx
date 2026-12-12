@@ -80,6 +80,8 @@ export default function Page() {
     <SiteShell
       title="Best Open-Weight LLMs"
       subtitle="promptbill.online/best-open-weight-llms · Verified Open-Weight License Filter"
+    
+      currentPath="/best-open-weight-llms"
     >
       <JsonLd data={jsonLd} />
       {openModels.length === 0 ? (

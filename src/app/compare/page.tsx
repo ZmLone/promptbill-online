@@ -197,7 +197,7 @@ export default async function ComparePage({
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <SiteShell currentPath="/compare" hidePageHeader>
       <JsonLd data={jsonLd} />
       <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
         <Link href="/" className="hover:text-slate-900">Home</Link>

@@ -605,7 +605,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
             <div className="text-xs text-slate-600">
               {smartRecommendation.savingsPct > 0
                 ? `${smartRecommendation.savingsPct}% lower monthly bill at current sliders`
-                : `${callsPerDay.toLocaleString()} calls/day simulated`}
+                : `${callsPerDay.toLocaleString('en-US')} calls/day simulated`}
             </div>
           </div>
 
@@ -755,7 +755,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
           <label className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
             <div className="flex justify-between font-bold text-slate-800">
               <span>Requests / Day</span>
-              <span className="font-mono text-emerald-900">{callsPerDay.toLocaleString()}</span>
+              <span className="font-mono text-emerald-900">{callsPerDay.toLocaleString('en-US')}</span>
             </div>
             <input
               type="range"
@@ -771,7 +771,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
           <label className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
             <div className="flex justify-between font-bold text-slate-800">
               <span>Input Tokens / Req</span>
-              <span className="font-mono text-emerald-900">{inputTokensPerCall.toLocaleString()}</span>
+              <span className="font-mono text-emerald-900">{inputTokensPerCall.toLocaleString('en-US')}</span>
             </div>
             <input
               type="range"
@@ -787,7 +787,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
           <label className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
             <div className="flex justify-between font-bold text-slate-800">
               <span>Output Tokens / Req</span>
-              <span className="font-mono text-emerald-900">{outputTokensPerCall.toLocaleString()}</span>
+              <span className="font-mono text-emerald-900">{outputTokensPerCall.toLocaleString('en-US')}</span>
             </div>
             <input
               type="range"
@@ -877,7 +877,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
                 : 'Costs are closely matched for this workload'}
             </div>
             <div className="mt-2 font-mono text-[11px] text-slate-600">
-              {(callsPerDay * 30).toLocaleString()} total monthly requests
+              {(callsPerDay * 30).toLocaleString('en-US')} total monthly requests
             </div>
           </div>
         </div>

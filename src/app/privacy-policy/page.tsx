@@ -22,6 +22,8 @@ export default function PrivacyPolicyPage() {
     <SiteShell
       title="Privacy Policy"
       subtitle="promptbill.online · Data & Privacy Disclosures"
+    
+      currentPath="/privacy-policy"
     >
       <div className="space-y-6" data-ad-exclusion="privacy-policy">
         <BreadcrumbSchema items={[{ name: 'Privacy Policy', href: '/privacy-policy' }]} />

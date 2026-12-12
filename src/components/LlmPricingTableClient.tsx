@@ -7,7 +7,7 @@ import {
   evaluateModelEndpoints,
   type EndpointSelectionMode,
 } from '../lib/endpointPricing';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 type TierKey = 'all' | 'frontier' | 'workhorse' | 'economy' | 'open';
 type SortKey = 'blended' | 'input' | 'output' | 'cached';

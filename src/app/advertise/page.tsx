@@ -111,6 +111,8 @@ export default function AdvertisePage() {
     <SiteShell
       title="Advertise on PromptBill"
       subtitle="promptbill.online · Sponsorships, Placements & Partnerships"
+    
+      currentPath="/advertise"
     >
       <script
         type="application/ld+json"

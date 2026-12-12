@@ -26,7 +26,7 @@ import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpo
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 function fmtPrice(v: unknown): string {
   if (typeof v !== 'number' || !Number.isFinite(v)) return 'N/A';
@@ -276,7 +276,7 @@ function SearchableModelSelect({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={`${
-          compact ? 'h-8 px-2.5 text-xs' : 'h-10 px-3 text-xs'
+          compact ? 'min-h-[40px] px-2.5 text-xs' : 'min-h-[44px] px-3 text-xs'
         } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
       >
         <span className="truncate">{displayLabel}</span>
@@ -313,7 +313,7 @@ function SearchableModelSelect({
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="text-slate-600 hover:text-slate-900 cursor-pointer"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -341,7 +341,7 @@ function SearchableModelSelect({
                         onChange(slug);
                         setOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+                      className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-emerald-50/80 font-semibold text-emerald-950'
                           : 'text-slate-800 hover:bg-slate-50'
@@ -723,7 +723,7 @@ export function DynamicCompareClient({
               onClick={handleSwapModels}
               aria-label="Swap Model A and Model B"
               title="Swap Model A and Model B"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors cursor-pointer"
             >
               <ArrowLeftRight className="w-4 h-4" />
             </button>
@@ -747,7 +747,7 @@ export function DynamicCompareClient({
             <button
               type="button"
               onClick={() => setShowAddRow((prev) => !prev)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Model</span>
@@ -770,7 +770,7 @@ export function DynamicCompareClient({
                       type="button"
                       onClick={() => handleRemoveExtraModel(slug)}
                       aria-label={`Remove ${found?.name || slug}`}
-                      className="text-slate-500 hover:text-slate-950 font-bold cursor-pointer"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center text-slate-500 hover:text-slate-950 font-bold cursor-pointer"
                     >
                       ×
                     </button>
@@ -795,7 +795,7 @@ export function DynamicCompareClient({
               <button
                 type="button"
                 onClick={() => handleAddExtraModel(pickerSlug)}
-                className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
+                className="min-h-[40px] rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
                 Add
               </button>

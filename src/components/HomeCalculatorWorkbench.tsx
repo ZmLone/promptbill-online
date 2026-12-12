@@ -21,7 +21,7 @@ import {
 } from '../lib/catalogClient';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
 import { modelSupportsModality, type ModelModality } from '../lib/modelTypes';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 export interface HomeSpeedHint {
   tokPerSec: number | null;
@@ -260,7 +260,7 @@ export function HomeCalculatorWorkbench({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setModality(tab.id)}
-                className={`h-8 rounded-lg px-3 text-xs font-bold transition-colors ${
+                className={`min-h-[40px] rounded-lg px-3 text-xs font-bold transition-colors ${
                   active ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -306,8 +306,8 @@ export function HomeCalculatorWorkbench({
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              title={`${p.inputTokens.toLocaleString()} in · ${p.outputTokens.toLocaleString()} out · ${p.callsPerDay.toLocaleString()}/day · ${p.cachePct}% cache`}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900"
+              title={`${p.inputTokens.toLocaleString('en-US')} in · ${p.outputTokens.toLocaleString('en-US')} out · ${p.callsPerDay.toLocaleString('en-US')}/day · ${p.cachePct}% cache`}
+              className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900"
             >
               {p.label}
             </button>
@@ -317,7 +317,7 @@ export function HomeCalculatorWorkbench({
             onClick={() => setBatchOn((on) => !on)}
             aria-pressed={batchOn}
             title="Apply each model's batch discount to the 30-day estimate"
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition-colors ${
               batchOn
                 ? 'border-slate-950 bg-slate-950 text-white'
                 : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'
@@ -355,7 +355,7 @@ export function HomeCalculatorWorkbench({
             value={sortKey}
             onChange={(e) => toggleSort(e.target.value as SortKey)}
             aria-label="Sort model cards"
-            className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none"
+            className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.key} value={opt.key}>{opt.label}</option>
@@ -365,13 +365,13 @@ export function HomeCalculatorWorkbench({
             type="button"
             onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
             aria-label={`Sort ${sortDir === 'asc' ? 'descending' : 'ascending'}`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900"
           >
             {sortDir === 'asc' ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />}
           </button>
         </label>
         {query && (
-          <button type="button" onClick={() => setQuery('')} className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-300 px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={() => setQuery('')} className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-slate-300 px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             <X className="h-3 w-3" /> Clear
           </button>
         )}
@@ -408,7 +408,7 @@ export function HomeCalculatorWorkbench({
                       <ProviderLogo provider={entry.provider ?? ''} providerSlug={entry.providerSlug ?? undefined} modelId={entry.id} modelName={entry.name ?? ''} modelSlug={entry.slug} size="sm" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/models/${entry.slug}`} className="block truncate text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline">
+                      <Link href={`/models/${entry.slug}`} className="block min-h-[28px] truncate text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline">
                         {entry.name ?? entry.slug}
                       </Link>
                       <p className="truncate text-[11px] text-slate-600">
@@ -468,7 +468,7 @@ export function HomeCalculatorWorkbench({
                           type="button"
                           onClick={() => toggleCompare(entry.slug)}
                           aria-pressed={inCompare}
-                          className={`inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs font-bold transition-colors ${
+                          className={`inline-flex min-h-[40px] items-center gap-1 rounded-md border px-2.5 text-xs font-bold transition-colors ${
                             inCompare
                               ? 'border-emerald-800 bg-emerald-800 text-white'
                               : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'
@@ -477,7 +477,7 @@ export function HomeCalculatorWorkbench({
                           {inCompare ? <Check className="h-3.5 w-3.5" /> : <Scale className="h-3.5 w-3.5" />}
                           {inCompare ? 'Added' : 'Compare'}
                         </button>
-                        <Link href={`/models/${entry.slug}`} className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-800 hover:border-emerald-700 hover:text-emerald-900">
+                        <Link href={`/models/${entry.slug}`} className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-800 hover:border-emerald-700 hover:text-emerald-900">
                           Model page <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -500,13 +500,13 @@ export function HomeCalculatorWorkbench({
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {compareHref ? (
-            <Link href={compareHref} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-800 px-4 text-xs font-bold text-white hover:bg-emerald-900">
+            <Link href={compareHref} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-800 px-4 text-xs font-bold text-white hover:bg-emerald-900">
               <Scale className="h-3.5 w-3.5" /> Compare {compareSlugs.length} models →
             </Link>
           ) : compareSlugs.length > 0 ? (
             <span className="text-xs font-semibold text-slate-600">Select one more model to compare</span>
           ) : null}
-          <Link href="/models" className="text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
+          <Link href="/models" className="inline-flex min-h-[40px] items-center text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
             View all models →
           </Link>
           <Link href="/pricing" className="text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">

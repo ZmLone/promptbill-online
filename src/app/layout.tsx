@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
@@ -12,12 +12,9 @@ const inter = Inter({
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: 'variable',
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
+// JetBrains Mono intentionally not loaded: no CSS variable consumed it
+// (font-mono resolves to the system mono stack), so its preload was pure
+// render-blocking weight on every route's LCP.
 
 const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const DEFAULT_DESC = clampMetaDescription(
@@ -148,7 +145,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <DeferredGtag />

@@ -83,6 +83,8 @@ export default function Page() {
     <SiteShell
       title="Best LLMs for Coding"
       subtitle="promptbill.online/best-llms-for-coding · Coding Scores, Official API Rates & Speed"
+    
+      currentPath="/best-llms-for-coding"
     >
       <JsonLd data={jsonLd} />
       <div className="space-y-4">

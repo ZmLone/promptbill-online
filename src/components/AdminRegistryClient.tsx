@@ -2758,7 +2758,7 @@ export function AdminRegistryClient({
           <div className="text-xs font-semibold text-slate-600">
             Last GitHub Sync:{' '}
             {initialPending.updatedAt
-              ? new Date(initialPending.updatedAt).toLocaleString()
+              ? new Date(initialPending.updatedAt).toLocaleString('en-US')
               : 'Not run yet'}{' '}
             · Live Models: {models.length}
           </div>

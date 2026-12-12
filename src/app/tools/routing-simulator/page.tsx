@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildToolModelData } from '../../../lib/toolModelData';
-import RoutingSimulatorClient from '../../../components/RoutingSimulatorClient';
+import { LazyRoutingSimulatorClient } from '../../../components/LazyRoutingSimulatorClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
@@ -59,7 +59,7 @@ export default function RoutingSimulatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <RoutingSimulatorClient models={models} />
+      <LazyRoutingSimulatorClient models={models} />
     </>
   );
 }

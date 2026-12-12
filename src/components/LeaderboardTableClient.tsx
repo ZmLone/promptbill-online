@@ -1,5 +1,7 @@
 'use client';
 
+import { formatIsoDateUpper, isoDateOnly } from '../lib/deterministicFormat';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,7 +19,7 @@ import {
 import type { EndpointSelectionMode } from '../lib/endpointPricing';
 import type { LeaderboardModel } from '../lib/leaderboardData';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
-import { ProviderLogo } from './ProviderLogo';
+import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import {
   modelSupportsModality,
   pricingUnitLabel,
@@ -520,16 +522,10 @@ export function LeaderboardTableClient({
   }, [enrichedModels]);
 
   const formattedVerifiedDate = useMemo(() => {
-    const raw = lastVerifiedDate || new Date().toISOString().slice(0, 10);
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) return raw.toUpperCase();
-    return parsed
-      .toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-      .toUpperCase();
+    // Deterministic: derived from the ISO string itself — no Date/timezone,
+    // so server HTML and the first client render are identical (no #418).
+    const raw = (lastVerifiedDate ?? '').trim();
+    return raw ? formatIsoDateUpper(raw) : '—';
   }, [lastVerifiedDate]);
 
   const hasActiveFilters =
@@ -1077,7 +1073,7 @@ export function LeaderboardTableClient({
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="inline-flex h-8 items-center rounded-lg bg-emerald-800 px-3.5 font-bold text-white hover:bg-emerald-900 transition-colors cursor-pointer"
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-800 px-3.5 font-bold text-white hover:bg-emerald-900 transition-colors cursor-pointer"
             >
               {selectedSlugs.length >= 2
                 ? `Compare ${selectedSlugs.length} Now →`
@@ -1118,7 +1114,7 @@ export function LeaderboardTableClient({
                   setModalityFilter(modality);
                   setCurrentPage(1);
                 }}
-                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                   active
                     ? theme.activeTab
                     : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -1143,7 +1139,7 @@ export function LeaderboardTableClient({
                 }}
                 placeholder="Search models..."
                 aria-label="Search models intelligently"
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -1170,7 +1166,7 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by provider"
-                className="h-9 appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All Providers</option>
                 {providersWithCounts.map((p) => (
@@ -1192,7 +1188,7 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by license"
-                className="h-9 appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">License: Open/Closed</option>
                 <option value="Closed">License: Closed</option>
@@ -1211,7 +1207,7 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by task"
-                className="h-9 appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">Task: All</option>
                 <option value="Coding">Task: Coding</option>
@@ -1229,7 +1225,7 @@ export function LeaderboardTableClient({
                 type="button"
                 onClick={() => setColumnsOpen((prev) => !prev)}
                 aria-expanded={columnsOpen}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:border-slate-300 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:border-slate-300 cursor-pointer"
               >
                 <Columns3 className="w-3.5 h-3.5 text-slate-500" />
                 <span>Columns</span>
@@ -1322,7 +1318,7 @@ export function LeaderboardTableClient({
             type="button"
             onClick={resetAllFilters}
             disabled={!hasActiveFilters && sortBy === 'score' && sortDir === 'desc'}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
             <span>Reset</span>
@@ -1338,7 +1334,7 @@ export function LeaderboardTableClient({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex h-10 items-center rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
             >
               Clear all filters
             </button>
@@ -1617,7 +1613,7 @@ export function LeaderboardTableClient({
                           <button
                             type="button"
                             onClick={() => handleCompareClick(m.slug)}
-                            className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                            className={`inline-flex min-h-[40px] items-center rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer ${
                               isCompareAnchor
                                 ? 'border-amber-300 bg-amber-50 text-amber-950'
                                 : isSelected
@@ -1710,7 +1706,7 @@ export function LeaderboardTableClient({
                       <button
                         type="button"
                         onClick={() => handleCompareClick(m.slug)}
-                        className={`h-9 flex-1 rounded-full border font-semibold cursor-pointer ${
+                        className={`min-h-[40px] flex-1 rounded-full border font-semibold cursor-pointer ${
                           isSelected
                             ? 'border-emerald-800 bg-emerald-800 text-white'
                             : 'border-slate-200 bg-white text-slate-800'
@@ -1720,7 +1716,7 @@ export function LeaderboardTableClient({
                       </button>
                       <Link
                         href={`/models/${m.slug}`}
-                        className="h-9 flex-1 inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 font-semibold text-slate-900"
+                        className="min-h-[40px] flex-1 inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 font-semibold text-slate-900"
                       >
                         Specs &amp; Cost →
                       </Link>
@@ -1747,7 +1743,7 @@ export function LeaderboardTableClient({
                     setCurrentPage(1);
                   }}
                   aria-label="Rows per page"
-                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800"
+                  className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800"
                 >
                   {DESKTOP_PAGE_SIZES.map((sz) => (
                     <option key={sz} value={sz}>
@@ -1771,7 +1767,7 @@ export function LeaderboardTableClient({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+              className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
             >
               ← Prev
             </button>
@@ -1779,7 +1775,7 @@ export function LeaderboardTableClient({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+              className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
             >
               Next →
             </button>
@@ -1801,14 +1797,14 @@ export function LeaderboardTableClient({
                 setSelectedSlugs([]);
                 setQuickCompareBase(null);
               }}
-              className="h-8 rounded-lg px-2.5 text-slate-300 hover:text-white"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg px-2.5 text-slate-300 hover:text-white"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="h-8 inline-flex items-center rounded-xl bg-emerald-500 px-3.5 font-bold text-slate-950 cursor-pointer"
+              className="min-h-[40px] inline-flex items-center rounded-xl bg-emerald-500 px-3.5 font-bold text-slate-950 cursor-pointer"
             >
               Compare →
             </button>
@@ -1834,7 +1830,7 @@ export function LeaderboardTableClient({
               promptbill.online/leaderboard
             </a>
             ) evaluates {enrichedModels.length} language models ({verifiedCount} Verified) as of{' '}
-            <time dateTime={lastVerifiedDate || formattedVerifiedDate}>{formattedVerifiedDate}</time>
+            <time dateTime={isoDateOnly(lastVerifiedDate) || undefined}>{formattedVerifiedDate}</time>
             . Rankings combine composite capability benchmarks, official API token pricing per 1
             million tokens, context window limits, and measured generation throughput.
           </p>

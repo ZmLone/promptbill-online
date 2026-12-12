@@ -20,7 +20,8 @@ export function formatTokenPrice(
 
   const rounded = roundTokenPrice(val);
   if (opts?.compactLarge && Math.abs(rounded) >= 100) {
-    return `$${Math.round(rounded).toLocaleString()}${suffix}`;
+    // Pinned 'en-US' so SSR and hydration render identical text (React #418).
+    return `$${Math.round(rounded).toLocaleString('en-US')}${suffix}`;
   }
 
   const twoDec = Number(rounded.toFixed(2));

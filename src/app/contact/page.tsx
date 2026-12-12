@@ -20,6 +20,8 @@ export default function ContactPage() {
     <SiteShell
       title="Contact PromptBill"
       subtitle="promptbill.online · Feedback, Corrections & Direct Support"
+    
+      currentPath="/contact"
     >
       <div className="space-y-5 sm:space-y-6">
         <BreadcrumbSchema items={[{ name: 'Contact', href: '/contact' }]} />

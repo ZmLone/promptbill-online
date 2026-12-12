@@ -117,7 +117,7 @@ export default function ModelsPage() {
   };
 
   return (
-    <SiteShell hidePageHeader fullBleed>
+    <SiteShell currentPath="/models" hidePageHeader fullBleed>
       <div className="min-h-screen">
         <JsonLd data={jsonLd} />
         <header className="border-b border-slate-200/80 bg-white/70 px-4 py-10 sm:px-8 sm:py-14 lg:px-12">

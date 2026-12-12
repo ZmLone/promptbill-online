@@ -10,7 +10,7 @@ import {
   type CatalogModel,
 } from '../../../lib/catalog';
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
-import { CompareDetailWorkspace } from '../../../components/compare/CompareDetailWorkspace';
+import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetailWorkspace';
 import { JsonLd } from '../../../components/JsonLd';
 import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
@@ -358,7 +358,7 @@ export default async function ComparePage({
   return (
     <ModelDetailShell>
       <JsonLd data={jsonLd} />
-      <CompareDetailWorkspace
+      <LazyCompareDetailWorkspace
         modelA={modelA}
         modelB={modelB}
         allModels={getIncludedCatalogModels()}

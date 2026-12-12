@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildLlmSelectorData } from '../../../lib/llmSelectorData';
 import { SiteShell } from '../../../components/SiteShell';
-import { LlmSelectorClient } from '../../../components/LlmSelectorClient';
+import { LazyLlmSelectorClient } from '../../../components/LazyLlmSelectorClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
@@ -114,7 +114,7 @@ export default function LlmSelectorPage() {
   };
 
   return (
-    <SiteShell
+    <SiteShell currentPath="/tools/llm-selector"
       title="Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed"
       subtitle="promptbill.online/tools/llm-selector · Workload Filtering, Monthly Budget Estimator & GEO Guide"
     >
@@ -131,7 +131,7 @@ export default function LlmSelectorPage() {
           <span className="font-semibold text-slate-900">LLM Selector</span>
         </nav>
 
-        <LlmSelectorClient models={models} />
+        <LazyLlmSelectorClient models={models} />
 
         <section
           className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4"

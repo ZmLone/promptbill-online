@@ -68,6 +68,8 @@ export default function NotFound() {
     <SiteShell
       title="404 — Page Not Found"
       subtitle="promptbill.online · Route Unavailable"
+    
+      currentPath="/404"
     >
       <div className="space-y-6">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs">

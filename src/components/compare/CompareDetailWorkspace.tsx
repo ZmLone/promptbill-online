@@ -10,7 +10,7 @@ import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
 import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
-import { ProviderLogo } from "@/components/ProviderLogo";
+import { LazyProviderLogo as ProviderLogo } from "../LazyProviderLogo";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
 import {
   Play,
@@ -987,25 +987,25 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               <div className="flex flex-col gap-1.5 text-xs">
                 <Link
                   href={`/models/${modelA.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelA.name} Specs →
                 </Link>
                 <Link
                   href={`/models/${modelB.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelB.name} Specs →
                 </Link>
                 <Link
                   href={`/cost/${modelA.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelA.name} Cost Calculator →
                 </Link>
                 <Link
                   href={`/cost/${modelB.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelB.name} Cost Calculator →
                 </Link>
@@ -1158,7 +1158,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       onChange={(e) => setSwapQuery(e.target.value)}
                       placeholder="Filter models..."
                       aria-label="Filter models to swap"
-                      className="h-9 w-full sm:w-48 rounded-xl border border-stone-300 bg-white pl-8 pr-3 text-xs text-stone-900"
+                      className="min-h-[40px] w-full sm:w-48 rounded-xl border border-stone-300 bg-white pl-8 pr-3 text-xs text-stone-900"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1167,7 +1167,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         key={c.slug}
                         type="button"
                         onClick={() => handleSwapSelect(c.slug)}
-                        className="h-9 rounded-xl border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:border-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        className="min-h-[40px] rounded-xl border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:border-emerald-700 hover:text-emerald-900 cursor-pointer"
                       >
                         vs {c.name}
                       </button>
@@ -1349,7 +1349,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={startRace}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{isRacing ? "Running..." : "Run Live Race"}</span>
@@ -1357,7 +1357,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={resetRace}
-                    className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -1375,7 +1375,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         setScenarioId(sc.id);
                         resetRace();
                       }}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                      className={`inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                         scenarioId === sc.id
                           ? "bg-stone-900 text-white"
                           : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -1492,7 +1492,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Calls / Day</span>
-                      <span className="font-mono">{callsPerDay.toLocaleString()}</span>
+                      <span className="font-mono">{callsPerDay.toLocaleString('en-US')}</span>
                     </div>
                     <input
                       type="range"
@@ -1507,7 +1507,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Input Tokens / Call</span>
-                      <span className="font-mono">{inputTokensPerCall.toLocaleString()}</span>
+                      <span className="font-mono">{inputTokensPerCall.toLocaleString('en-US')}</span>
                     </div>
                     <input
                       type="range"
@@ -1522,7 +1522,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Output Tokens / Call</span>
-                      <span className="font-mono">{outputTokensPerCall.toLocaleString()}</span>
+                      <span className="font-mono">{outputTokensPerCall.toLocaleString('en-US')}</span>
                     </div>
                     <input
                       type="range"
@@ -1574,10 +1574,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     <div className="text-xs font-bold text-emerald-950">30-Day Cost Summary</div>
                     <p className="mt-1 text-xs font-semibold text-stone-900 leading-relaxed">
                       {cheaperMonthlyModel && monthlyDiff !== null
-                        ? `At ${callsPerDay.toLocaleString()} requests/day (${inputTokensPerCall.toLocaleString()} in / ${outputTokensPerCall.toLocaleString()} out, ${cacheHitPercent}% cache), ${
+                        ? `At ${callsPerDay.toLocaleString('en-US')} requests/day (${inputTokensPerCall.toLocaleString('en-US')} in / ${outputTokensPerCall.toLocaleString('en-US')} out, ${cacheHitPercent}% cache), ${
                             cheaperMonthlyModel.name
                           } saves ${formatCurrency(monthlyDiff)} per month.`
-                        : `Both models incur comparable monthly spend at ${callsPerDay.toLocaleString()} requests/day.`}
+                        : `Both models incur comparable monthly spend at ${callsPerDay.toLocaleString('en-US')} requests/day.`}
                     </p>
                   </div>
                 </div>
@@ -1762,51 +1762,51 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               <div className="flex flex-wrap gap-2 pt-2 text-xs">
                 <Link
                   href={`/providers/${provA.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {provA.name} API Pricing
                 </Link>
                 {!sameProvider ? (
                   <Link
                     href={`/providers/${provB.slug}`}
-                    className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                    className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                   >
                     {provB.name} API Pricing
                   </Link>
                 ) : null}
                 <Link
                   href={`/models/${modelA.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelA.name} Specs
                 </Link>
                 <Link
                   href={`/models/${modelB.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelB.name} Specs
                 </Link>
                 <Link
                   href={`/cost/${modelA.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelA.name} Cost Calculator
                 </Link>
                 <Link
                   href={`/cost/${modelB.slug}`}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelB.name} Cost Calculator
                 </Link>
                 <Link
                   href="/leaderboard"
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   Full Leaderboard
                 </Link>
                 <Link
                   href="/pricing"
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   Cost Calculator
                 </Link>

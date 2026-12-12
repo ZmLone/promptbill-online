@@ -19,7 +19,7 @@ export function EndpointModeSwitcher({
       <button
         type="button"
         onClick={() => onChange('cheapest')}
-        className={`min-h-[32px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
+        className={`min-h-[40px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
           mode === 'cheapest'
             ? 'bg-white text-slate-900 shadow-xs'
             : 'text-slate-600 hover:text-slate-900'
@@ -30,7 +30,7 @@ export function EndpointModeSwitcher({
       <button
         type="button"
         onClick={() => onChange('first-party')}
-        className={`min-h-[32px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
+        className={`min-h-[40px] rounded-md px-2.5 py-1 font-semibold transition-colors ${
           mode === 'first-party'
             ? 'bg-white text-slate-900 shadow-xs'
             : 'text-slate-600 hover:text-slate-900'
