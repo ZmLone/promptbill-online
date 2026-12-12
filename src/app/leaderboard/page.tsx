@@ -281,6 +281,23 @@ export default function LeaderboardPage() {
         <span aria-hidden="true">·</span>
         <span>{leaderboardModels.length} actively-tracked models</span>
       </nav>
+      {/* Server-rendered GEO summary + h1 fallback: agentic crawlers and
+          AI answer engines that don't execute JS still get a clean heading
+          and an extractable fact block. The client hero h1 (tagged
+          data-leaderboard-h1) replaces this once hydrated. */}
+      <div className="mb-6">
+        <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
+          LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
+        </h1>
+        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+          PromptBill ranks {leaderboardModels.length} actively-tracked LLMs by composite benchmark
+          score (0–100), Score/$ efficiency (benchmark points per USD per 1M output tokens), API
+          price in USD per 1M tokens, context window, and throughput in tokens per second (tok/s).
+          Missing metrics display as N/A rather than zero, and every record carries Verified or
+          Estimated provenance with a last-verified date (
+          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>).
+        </p>
+      </div>
       <LeaderboardTableClient
         models={leaderboardModels}
         lastVerifiedDate={lastVerifiedIso}

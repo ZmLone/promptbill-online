@@ -832,7 +832,7 @@ export function LeaderboardTableClient({
           <p className={`text-[11px] font-bold uppercase tracking-[0.06em] ${theme.eyebrow}`}>
             PROMPTBILL.ONLINE/LEADERBOARD · {MODALITY_LABELS[modalityFilter]} CATALOG
           </p>
-          <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
+          <p className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
             {modalityFilter === 'text'
               ? 'Text Model Leaderboard'
               : modalityFilter === 'all'
@@ -848,7 +848,7 @@ export function LeaderboardTableClient({
               : modalityFilter === 'embedding'
               ? 'Embedding Models & Native Rates'
               : 'Benchmarks, Pricing & Speed'}
-          </h1>
+          </p>
           <p className={`max-w-2xl text-xs sm:text-sm ${theme.accent}`}>
             Filtered by supported modalities. Prices include each model&apos;s native billing unit;
             missing benchmark scores remain unbenchmarked.

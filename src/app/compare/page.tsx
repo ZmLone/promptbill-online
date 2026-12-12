@@ -206,6 +206,24 @@ export default async function ComparePage({
         <span aria-hidden="true">·</span>
         <span>{activeModels.length} actively-tracked models</span>
       </nav>
+      {/* Server-rendered h1 + GEO summary so no-JS agentic crawlers get a
+          clean heading and extractable facts; the client header replaces
+          this block once hydrated (it carries data-compare-h1). */}
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+          PromptBill.online/compare · Official API pricing, benchmarks &amp; speed
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">
+          Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
+        </h1>
+        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+          Compare {activeModels.length} actively-tracked LLMs side by side: benchmark accuracy
+          scores, official vs. cheapest-endpoint API token pricing (USD per 1M tokens), 3:1 blended
+          cost, latency in milliseconds, and throughput in tokens per second (tok/s). Missing
+          metrics display as N/A rather than zero. Select any two models for a dedicated
+          head-to-head page with category winners and cost simulators.
+        </p>
+      </div>
       <DynamicCompareClient
         models={activeModels}
         initialSlugs={requestedSlugs}

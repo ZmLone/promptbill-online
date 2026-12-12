@@ -687,9 +687,9 @@ export function DynamicCompareClient({
           <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-800">
             PROMPTBILL.ONLINE/COMPARE · OFFICIAL API PRICING, BENCHMARKS &amp; SPEED
           </p>
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950 leading-tight">
+          <p className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950 leading-tight">
             Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
-          </h1>
+          </p>
           <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
             Evaluate token costs per 1M tokens, benchmark accuracy, latency, and throughput across{' '}
             {trackedModels.length} actively-tracked AI models—or open the full head-to-head breakdown for any pair.

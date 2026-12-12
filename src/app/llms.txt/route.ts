@@ -26,21 +26,23 @@ export async function GET() {
 - [LLM Selector Tool](https://promptbill.online/tools/llm-selector): Guided model selection by task, context window, and cost constraints.
 - [Live Prompt Token Counter](https://promptbill.online/tools/token-counter): Real-time prompt token counting and per-call cost estimation.
 - [Hybrid Routing Simulator](https://promptbill.online/tools/routing-simulator): Traffic split cost optimization across economy and frontier LLMs.
-- [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, new model launches, and endpoint rate updates.
 - [Pricing & Benchmark Methodology](https://promptbill.online/methodology): Provenance rules distinguishing Verified primary-source quotes from Estimated records and N/A values.
+- [About PromptBill](https://promptbill.online/about): Platform overview and data governance.
 
 ## Data Provenance & Metric Rules
 - **Verified**: Cross-checked against primary provider documentation or official API pricing tables with a verification timestamp (${freshness.verifiedPricingCount} models currently verified).
 - **Estimated**: Derived or third-party quote awaiting primary-source confirmation (${freshness.estimatedPricingCount} models).
 - **N/A**: Metric not published or unavailable (never substituted with $0).
+- **Input-Only ($0 Out)**: Indicates models with $0.00 output pricing where Score/$ does not divide by a paid output rate.
+- **Single-pass**: Indicates non-generative models (such as classifiers, rerankers, or single-pass evaluators) where continuous output token generation speed (tok/s) does not apply.
 - **3:1 Blended Price**: Weighted per-1M token cost assuming 75% input tokens and 25% output tokens.
+- **Est. 10K Calls/Day**: Monthly cost estimate across 300,000 requests (1,500 input tokens and 500 output tokens per call).
 - **Currency & Units**: All token prices are normalized to USD per 1,000,000 (1M) tokens.
 
 ## Machine-Readable Feeds & Citation
 - Canonical Domain: https://promptbill.online
 - Full Catalog Table: https://promptbill.online/llms-full.txt
 - XML Sitemap: https://promptbill.online/sitemap.xml
-- RSS Feed: https://promptbill.online/news/rss.xml
 - Attribution: PromptBill Research (https://promptbill.online/methodology)
 `;
 

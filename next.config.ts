@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   experimental: {
     workerThreads: false,
     cpus: 1,
+    // Inline route CSS into the HTML <head> (supported by Next 15.5.x in
+    // production) so initial render / LCP never waits on separate
+    // /_next/static/css/*.css requests (PageSpeed render-blocking chain).
+    inlineCss: true,
   },
   // Server code reads the split catalog via synchronous fs (src/lib/catalog.ts),
   // so ship public/data/** with serverless functions.

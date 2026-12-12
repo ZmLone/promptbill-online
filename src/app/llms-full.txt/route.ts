@@ -53,8 +53,10 @@ export async function GET() {
 - [Token Cost Calculator](https://promptbill.online/calculator): Estimate monthly API spend with custom input/output token ratios, prompt cache hit rates, and batch discounts.
 - [Head-to-Head Model Compare](https://promptbill.online/compare): Side-by-side pricing, latency, and benchmark comparisons.
 - [LLM Workload Selector](https://promptbill.online/tools/llm-selector): Match coding, reasoning, agentic, and high-volume workloads to optimal models.
-- [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, model launches, and endpoint rate updates.
 - [Methodology & Verification](https://promptbill.online/methodology): How PromptBill verifies official and third-party inference pricing.
+- [LLM Benchmark Leaderboard](https://promptbill.online/leaderboard): Composite benchmark scores (0-100), Score/$ efficiency ratios, context windows, and throughput (tok/s).
+- [Head-to-Head Compare](https://promptbill.online/compare): Side-by-side pricing, latency, and benchmark comparisons.
+- [Single-Model Cost Pages](https://promptbill.online/cost): Per-model 1M/10M/100M-token cost breakdowns at /cost/[slug].
 
 ## Complete Active Model Registry (${sortedModels.length} Models)
 | Model | Provider | Input / 1M | Output / 1M | Cached In / 1M | 3:1 Blended / 1M | Context | Speed | Score | Provenance |
@@ -66,7 +68,6 @@ ${modelRows}
 - Canonical Domain: https://promptbill.online
 - Concise Summary Index: https://promptbill.online/llms.txt
 - Attribution: PromptBill Research (https://promptbill.online/methodology)
-- RSS Feed: https://promptbill.online/news/rss.xml
 - XML Sitemap: https://promptbill.online/sitemap.xml
 `;
 

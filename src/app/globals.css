@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Responsive guard: never allow a page-level horizontal scrollbar at
+   mobile (375-430px) or laptop widths. Wide tables keep their own
+   overflow-x-auto wrappers; this only stops body-level overflow. */
+html,
+body {
+  overflow-x: clip;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -34,108 +42,12 @@
   background-color: #f8fafc;
 }
 
-:root[data-modality="text"] [data-site-shell] {
-  background-color: #f7fcf8;
-  transition: background-color 450ms ease, background-image 450ms ease;
-  background-image:
-    linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 185, 129, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
 
-:root[data-modality="image"] [data-site-shell] {
-  background-color: #fdf9ff;
-  background-image:
-    linear-gradient(135deg, rgba(217, 70, 239, 0.035) 25%, transparent 25%),
-    linear-gradient(315deg, rgba(217, 70, 239, 0.035) 25%, transparent 25%);
-  background-size: 36px 36px;
-}
-
-:root[data-modality="video"] [data-site-shell] {
-  background-color: #f7f8ff;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 54px,
-    rgba(99, 102, 241, 0.04) 55px,
-    rgba(99, 102, 241, 0.04) 56px
-  );
-}
-
-:root[data-modality="audio"] [data-site-shell] {
-  background-color: #f5fdff;
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent 17px,
-    rgba(6, 182, 212, 0.035) 18px,
-    transparent 19px
-  );
-}
-
-:root[data-modality="embedding"] [data-site-shell] {
-  background-color: #fffcf4;
-  background-image:
-    linear-gradient(rgba(245, 158, 11, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-:root[data-modality="all"] [data-site-shell] {
-  background-color: #fafbfc;
-  background-image: radial-gradient(rgba(100, 116, 139, 0.07) 0.7px, transparent 0.7px);
-  background-size: 18px 18px;
-}
-
-:root[data-pricing-route] [data-site-shell] {
-  transition: background-color 350ms ease, background-image 350ms ease;
-}
-
-:root[data-pricing-route="llm-pricing"] [data-site-shell] {
-  background-color: #f5fcf8;
-  background-image: radial-gradient(rgba(16, 185, 129, 0.08) 0.8px, transparent 0.8px);
-  background-size: 20px 20px;
-}
-
-:root[data-pricing-route="cheapest-models"] [data-site-shell] {
-  background-color: #f9fdf1;
-  background-image: linear-gradient(135deg, rgba(132, 204, 22, 0.06) 25%, transparent 25%);
-  background-size: 26px 26px;
-}
-
-:root[data-pricing-route="image-models"] [data-site-shell] {
-  background-color: #fdf7ff;
-  background-image: radial-gradient(rgba(217, 70, 239, 0.09) 0.8px, transparent 0.8px);
-  background-size: 18px 18px;
-}
-
-:root[data-pricing-route="video-models"] [data-site-shell] {
-  background-color: #f6f7ff;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 70px,
-    rgba(99, 102, 241, 0.045) 71px,
-    transparent 72px
-  );
-}
-
-:root[data-pricing-route="ai-subscriptions"] [data-site-shell] {
-  background-color: #f3fcfd;
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent 23px,
-    rgba(6, 182, 212, 0.045) 24px,
-    transparent 25px
-  );
-}
-
-:root[data-pricing-route="price-history"] [data-site-shell] {
-  background-color: #fffaf0;
-  background-image: linear-gradient(rgba(245, 158, 11, 0.045) 1px, transparent 1px);
-  background-size: 100% 24px;
-}
+/* NOTE: per-modality / per-pricing-route shell backgrounds were trimmed.
+   The consolidated [data-site-shell] rules below (radial washes via
+   --page-wash-a/--page-wash-b) already override every block that used to
+   live here, so those shadowed declarations were dead weight in the
+   render-blocking stylesheet. Only the CSS variables are still set. */
 
 @property --page-wash-a {
   syntax: "<color>";
@@ -293,78 +205,6 @@ body {
     linear-gradient(0deg, rgba(2, 6, 23, 0.16), transparent 68%);
 }
 
-[data-pricing-hero="true"] {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--pricing-hero-border, #d1d5db);
-  border-radius: 1.5rem;
-  background:
-    linear-gradient(112deg, var(--pricing-hero-tint, rgba(148, 163, 184, 0.08)), rgba(255, 255, 255, 0.94) 70%),
-    #fff;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.045);
-  transition: background 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
-}
-
-[data-pricing-hero="true"]::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.28), transparent 55%);
-}
-
-[data-pricing-hero="true"] > * {
-  position: relative;
-  z-index: 1;
-}
-
-:root[data-pricing-route="llm-pricing"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #a7f3d0;
-  --pricing-hero-tint: rgba(16, 185, 129, 0.11);
-}
-
-:root[data-pricing-route="cheapest-models"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #bef264;
-  --pricing-hero-tint: rgba(132, 204, 22, 0.13);
-}
-
-:root[data-pricing-route="image-models"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #f0abfc;
-  --pricing-hero-tint: rgba(217, 70, 239, 0.11);
-}
-
-:root[data-pricing-route="video-models"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #c7d2fe;
-  --pricing-hero-tint: rgba(99, 102, 241, 0.12);
-}
-
-:root[data-pricing-route="ai-subscriptions"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #a5f3fc;
-  --pricing-hero-tint: rgba(6, 182, 212, 0.12);
-}
-
-:root[data-pricing-route="price-history"] [data-pricing-hero="true"] {
-  --pricing-hero-border: #fde68a;
-  --pricing-hero-tint: rgba(245, 158, 11, 0.12);
-}
-
-@keyframes leaderboard-filmstrip {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-14px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .leaderboard-video-filmstrip {
-    animation: none;
-  }
-}
 
 :root[data-modality="text"] [data-site-shell],
 :root[data-modality="image"] [data-site-shell],

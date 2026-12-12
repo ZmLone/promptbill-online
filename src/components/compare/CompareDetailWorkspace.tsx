@@ -1015,7 +1015,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         </FixedSideRail>
 
         {/* Main Content Column */}
-        <main className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
+        <div className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
           <div className="mx-auto max-w-5xl space-y-8">
             {!sameModality ? (
               <div
@@ -1813,7 +1813,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </section>
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );

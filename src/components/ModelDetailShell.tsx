@@ -5,7 +5,7 @@ import { SiteShell } from "@/components/SiteShell";
 
 export function ModelDetailShell({ children }: { children: React.ReactNode }) {
   return (
-    <SiteShell hidePageHeader={true}>
+    <SiteShell hidePageHeader={true} fullBleed>
       <style jsx global>{`
         body header {
           position: fixed !important;
@@ -16,7 +16,11 @@ export function ModelDetailShell({ children }: { children: React.ReactNode }) {
           z-index: 40 !important;
         }
       `}</style>
-      <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -my-6 w-[100vw] max-w-[100vw] overflow-x-clip pt-[64px] sm:-my-10 sm:pt-[64px]">
+      {/* Full-bleed breakout without 100vw (which overflows by the scrollbar
+          width): SiteShell fullBleed makes <main> span the viewport, and
+          min-w-0 lets wide inner sections scroll internally instead of
+          pushing the page sideways on mobile. */}
+      <div className="relative w-full min-w-0 overflow-x-clip pt-[64px]">
         {children}
       </div>
     </SiteShell>

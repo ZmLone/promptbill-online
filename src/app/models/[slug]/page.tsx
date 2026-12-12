@@ -605,7 +605,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
       <div className="min-h-screen w-full bg-[#fffbf5] text-stone-900">
         <JsonLd data={pageJsonLd} />
 
-        <main className="w-full min-w-0 bg-[#fffbf5]">
+        <div className="w-full min-w-0 bg-[#fffbf5]">
           <div className="sticky top-[64px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} />
           </div>
@@ -860,7 +860,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </p>
             </section>
           </article>
-        </main>
+        </div>
       </div>
     </ModelDetailShell>
   );
