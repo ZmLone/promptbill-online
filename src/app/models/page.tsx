@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: 'https://promptbill.online/api/og/race',
+          url: 'https://promptbill.online/api/og/race?view=models',
           width: 1200,
           height: 630,
           alt: 'PromptBill AI Models Directory',
@@ -71,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: `${title} | PromptBill`,
       description,
-      images: ['https://promptbill.online/api/og/race'],
+      images: ['https://promptbill.online/api/og/race?view=models'],
     },
   };
 }

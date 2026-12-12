@@ -25,7 +25,7 @@ const DEFAULT_DESC = clampMetaDescription(
 );
 const DEFAULT_OG_DESC =
   'Compare verified LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/api/og/race`;
+const DEFAULT_OG_IMAGE = `${SITE_URL}/api/og/race?view=home`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

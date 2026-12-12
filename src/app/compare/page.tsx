@@ -5,7 +5,7 @@ import { JsonLd } from '../../components/JsonLd';
 import { ALL_MODELS } from '../../lib/catalog';
 import { clampMetaDescription } from '../../lib/seo';
 
-const PAGE_TITLE = 'Compare LLM API Pricing, Benchmarks & Speed Side by Side';
+const PAGE_TITLE = 'Compare LLM API Pricing & Benchmarks Side by Side';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'

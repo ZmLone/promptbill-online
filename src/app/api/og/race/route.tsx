@@ -42,10 +42,305 @@ function getSimSummary(model: any) {
   };
 }
 
+type OgView = 'home' | 'leaderboard' | 'models';
+
+function fmtUsd(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value) ? `$${value.toFixed(2)}` : 'N/A';
+}
+
+function CtaPill({ label }: { label: string }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        backgroundColor: '#0f172a',
+        color: '#ffffff',
+        fontSize: '17px',
+        fontWeight: 700,
+        padding: '12px 24px',
+        borderRadius: '999px',
+        letterSpacing: '0.01em',
+      }}
+    >
+      {label}
+    </div>
+  );
+}
+
+function OgShell({
+  badge,
+  tagline,
+  title,
+  subtitle,
+  footerUrl,
+  ctaLabel,
+  children,
+}: {
+  badge: string;
+  tagline: string;
+  title: string;
+  subtitle: string;
+  footerUrl: string;
+  ctaLabel: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        width: '1200px',
+        height: '630px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        backgroundColor: '#fffbf5',
+        padding: '44px 52px',
+        fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              display: 'flex',
+              backgroundColor: '#0f172a',
+              color: '#ffffff',
+              fontSize: '15px',
+              fontWeight: 700,
+              padding: '6px 14px',
+              borderRadius: '999px',
+              letterSpacing: '0.04em',
+            }}
+          >
+            PROMPTBILL.ONLINE
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              backgroundColor: '#fef3c7',
+              color: '#78350f',
+              fontSize: '15px',
+              fontWeight: 700,
+              padding: '6px 14px',
+              borderRadius: '999px',
+              border: '1px solid #fcd34d',
+            }}
+          >
+            {badge}
+          </div>
+        </div>
+        <div style={{ display: 'flex', fontSize: '16px', color: '#64748b', fontWeight: 600 }}>
+          {tagline}
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+        <div style={{ display: 'flex', fontSize: '42px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
+          {title}
+        </div>
+        <div style={{ display: 'flex', fontSize: '20px', color: '#475569' }}>{subtitle}</div>
+      </div>
+      {children}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', fontWeight: 600 }}>
+            Verified API Pricing, Latency &amp; Token Cost Directory
+          </span>
+          <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', fontWeight: 600 }}>
+            {footerUrl}
+          </span>
+        </div>
+        <CtaPill label={ctaLabel} />
+      </div>
+    </div>
+  );
+}
+
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const modelSlug = searchParams.get('model') || 'liquid-d1-3-ultra';
   const rivalParam = searchParams.get('rival') || '';
+  const viewParam = searchParams.get('view');
+  // ?model=/?rival= (1v1 race) wins over ?view= so model/compare pages keep
+  // their head-to-head cards; only a bare ?view= gets a tailored layout.
+  const view: OgView | null =
+    !searchParams.get('model') && !searchParams.get('rival') &&
+    (viewParam === 'home' || viewParam === 'leaderboard' || viewParam === 'models')
+      ? viewParam
+      : null;
+
+  if (view) {
+    const activeModels = ALL_MODELS.filter((m: any) => !m.archived);
+    const providerCount = new Set(activeModels.map((m: any) => m.providerSlug || m.provider)).size;
+
+    if (view === 'home') {
+      const topScore = [...activeModels]
+        .filter((m: any) => typeof m.score === 'number')
+        .sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0))[0];
+      const cheapest = [...activeModels]
+        .filter((m: any) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
+        .sort((a: any, b: any) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))[0];
+      const fastest = [...activeModels]
+        .filter((m: any) => typeof m.tokPerSec === 'number' && m.tokPerSec > 0)
+        .sort((a: any, b: any) => (b.tokPerSec ?? 0) - (a.tokPerSec ?? 0))[0];
+      const highlights = [
+        { label: 'TOP BENCHMARK', value: topScore ? `${topScore.score} — ${topScore.name}` : 'N/A', sub: topScore?.provider ?? '' },
+        { label: 'CHEAPEST OUTPUT', value: cheapest ? `${fmtUsd(cheapest.outputPer1M)}/1M` : 'N/A', sub: cheapest?.name ?? '' },
+        { label: 'FASTEST THROUGHPUT', value: fastest ? `~${fastest.tokPerSec} tok/s` : 'N/A', sub: fastest?.name ?? '' },
+      ];
+      return new ImageResponse(
+        <OgShell
+          badge="LLM API PRICING & TOKEN CALCULATOR"
+          tagline={`${activeModels.length} models · ${providerCount} providers`}
+          title="LLM API Pricing & Token Calculator"
+          subtitle="Verified USD/1M rates, 30-day cost estimates & benchmarks"
+          footerUrl="promptbill.online"
+          ctaLabel="Calculate API Costs →"
+        >
+          <div style={{ display: 'flex', gap: '24px', marginTop: '18px', marginBottom: '12px' }}>
+            {highlights.map((h) => (
+              <div
+                key={h.label}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#ffffff',
+                  borderRadius: '20px',
+                  padding: '26px 28px',
+                  border: '1.5px solid #e2e8f0',
+                }}
+              >
+                <span style={{ display: 'flex', fontSize: '14px', fontWeight: 700, color: '#64748b', letterSpacing: '0.06em' }}>
+                  {h.label}
+                </span>
+                <span style={{ display: 'flex', fontSize: '27px', fontWeight: 800, color: '#0f172a', marginTop: '10px' }}>
+                  {h.value}
+                </span>
+                <span style={{ display: 'flex', fontSize: '15px', color: '#047857', fontWeight: 600, marginTop: '6px' }}>
+                  {h.sub}
+                </span>
+              </div>
+            ))}
+          </div>
+        </OgShell>,
+        { width: 1200, height: 630 }
+      );
+    }
+
+    if (view === 'leaderboard') {
+      const leaders = [...activeModels]
+        .filter((m: any) => typeof m.score === 'number')
+        .sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0))
+        .slice(0, 5);
+      return new ImageResponse(
+        <OgShell
+          badge="LLM LEADERBOARD 2026"
+          tagline="Benchmarks · Pricing · Speed"
+          title="LLM Leaderboard 2026"
+          subtitle="Ranked by composite score, Score/$ value & throughput"
+          footerUrl="promptbill.online/leaderboard"
+          ctaLabel="View Full Rankings →"
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              padding: '10px 28px',
+              border: '1.5px solid #e2e8f0',
+              marginTop: '18px',
+              marginBottom: '12px',
+            }}
+          >
+            {leaders.map((m: any, i: number) => (
+              <div
+                key={m.slug}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '11px 0',
+                  borderTop: i === 0 ? 'none' : '1px solid #f1f5f9',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <span style={{ display: 'flex', fontSize: '18px', fontWeight: 800, color: '#059669', minWidth: '34px' }}>
+                    #{i + 1}
+                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ display: 'flex', fontSize: '20px', fontWeight: 800, color: '#0f172a' }}>{m.name}</span>
+                    <span style={{ display: 'flex', fontSize: '14px', color: '#64748b', marginTop: '2px' }}>
+                      {m.provider} · {fmtUsd(m.inputPer1M)}/{fmtUsd(m.outputPer1M)} per 1M
+                    </span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                  {typeof m.tokPerSec === 'number' ? (
+                    <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', fontWeight: 600 }}>~{m.tokPerSec} tok/s</span>
+                  ) : null}
+                  <span style={{ display: 'flex', fontSize: '21px', fontWeight: 800, color: '#0f172a' }}>{m.score}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </OgShell>,
+        { width: 1200, height: 630 }
+      );
+    }
+
+
+    // view === 'models'
+    const cheapestModels = [...activeModels]
+      .filter((m: any) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
+      .sort((a: any, b: any) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))
+      .slice(0, 3);
+    return new ImageResponse(
+      <OgShell
+        badge="AI MODELS DIRECTORY"
+        tagline={`${activeModels.length} models · ${providerCount} labs & hosts`}
+        title={`Browse ${activeModels.length} AI Models`}
+        subtitle="Filter by lab, modality, context window & API pricing"
+        footerUrl="promptbill.online/models"
+        ctaLabel="Browse All Models →"
+      >
+        <div style={{ display: 'flex', gap: '24px', marginTop: '18px', marginBottom: '12px' }}>
+          {cheapestModels.map((m: any) => (
+            <div
+              key={m.slug}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                backgroundColor: '#ffffff',
+                borderRadius: '20px',
+                padding: '24px 26px',
+                border: '1.5px solid #e2e8f0',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ display: 'flex', fontSize: '14px', fontWeight: 700, color: '#047857', letterSpacing: '0.06em' }}>
+                  CHEAPEST OUTPUT
+                </span>
+                <span style={{ display: 'flex', fontSize: '22px', fontWeight: 800, color: '#0f172a', marginTop: '8px' }}>
+                  {m.name}
+                </span>
+                <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', marginTop: '4px' }}>{m.provider}</span>
+              </div>
+              <span style={{ display: 'flex', fontSize: '19px', fontWeight: 800, color: '#047857', marginTop: '16px' }}>
+                {fmtUsd(m.inputPer1M)} in · {fmtUsd(m.outputPer1M)} out /1M
+              </span>
+            </div>
+          ))}
+        </div>
+      </OgShell>,
+      { width: 1200, height: 630 }
+    );
+
+    }
 
   const generativeModels = ALL_MODELS.filter(
     (m) => !m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0
@@ -236,13 +531,19 @@ export async function GET(request: Request) {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontSize: '15px',
-            color: '#64748b',
-            fontWeight: 600,
+            alignItems: 'center',
+            marginTop: '4px',
           }}
         >
-          <span>Verified API Pricing, Latency &amp; Token Cost Directory</span>
-          <span style={{ display: 'flex' }}>promptbill.online/models/{primaryModel?.slug}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', fontWeight: 600 }}>
+              Verified API Pricing, Latency &amp; Token Cost Directory
+            </span>
+            <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', fontWeight: 600 }}>
+              promptbill.online/models/{primaryModel?.slug}
+            </span>
+          </div>
+          <CtaPill label="Compare Side by Side →" />
         </div>
       </div>
     ),

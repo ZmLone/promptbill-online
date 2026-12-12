@@ -14,7 +14,7 @@ const PAGE_DESC = clampMetaDescription(
 );
 const OG_DESC =
   'Rank active LLMs by benchmark score, Score/$, API price (USD/1M), context window, and speed (tok/s).';
-const OG_IMAGE_URL = 'https://promptbill.online/api/og/race';
+const OG_IMAGE_URL = 'https://promptbill.online/api/og/race?view=leaderboard';
 const leaderboardModels = buildLeaderboardData(ALL_MODELS);
 
 export const metadata: Metadata = {

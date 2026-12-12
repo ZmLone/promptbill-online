@@ -37,7 +37,7 @@ const HOME_DESCRIPTION = clampMetaDescription(
 );
 const HOME_OG_DESCRIPTION =
   'Compare verified LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
-const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race';
+const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
 export const metadata: Metadata = {
   title: {
