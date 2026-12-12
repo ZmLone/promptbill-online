@@ -5,7 +5,6 @@ import pendingJson from '../../data/pending-registry.json';
 import pendingModelsJson from '../../data/pending-models.json';
 import presetsJson from '../../data/presets.json';
 import dealsJson from '../../data/deals.json';
-import newsJson from '../../data/news.json';
 import priceChangelogJson from '../../data/priceChangelog.json';
 import releasesJson from '../../data/releases.json';
 import leaderboardJson from '../../data/leaderboard.json';
@@ -46,7 +45,6 @@ export default function AdminRegistryPage() {
     'pending-models.json': pendingModelsJson,
     'presets.json': presetsJson,
     'deals.json': dealsJson,
-    'news.json': newsJson,
     'priceChangelog.json': priceChangelogJson,
     'releases.json': releasesJson,
     'leaderboard.json': leaderboardJson,
@@ -67,3 +65,4 @@ export default function AdminRegistryPage() {
     </SiteShell>
   );
 }
+

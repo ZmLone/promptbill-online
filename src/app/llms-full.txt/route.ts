@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ALL_MODELS } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
-import { getLatestNewsArticles, formatUsdPer1M } from '@/lib/news';
+import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
 
 export const revalidate = 3600;
@@ -19,18 +19,16 @@ export async function GET() {
     return a.name.localeCompare(b.name);
   });
 
-  const latestNews = getLatestNewsArticles(12);
-
   const modelRows = sortedModels
     .map((m) => {
       const name = String(m.name);
       const provider = normalizeProvider(m.provider).name;
-      const inRate = formatUsdPer1M(m.inputPer1M);
-      const outRate = formatUsdPer1M(m.outputPer1M);
-      const cachedRate = m.cachedInputPer1M != null ? formatUsdPer1M(m.cachedInputPer1M) : 'N/A';
+      const inRate = formatTokenPrice(m.inputPer1M);
+      const outRate = formatTokenPrice(m.outputPer1M);
+      const cachedRate = m.cachedInputPer1M != null ? formatTokenPrice(m.cachedInputPer1M) : 'N/A';
       const blended3to1 =
         typeof m.inputPer1M === 'number' && typeof m.outputPer1M === 'number'
-          ? formatUsdPer1M((3 * m.inputPer1M + m.outputPer1M) / 4)
+          ? formatTokenPrice((3 * m.inputPer1M + m.outputPer1M) / 4)
           : 'N/A';
       const ctx = m.contextWindow ? String(m.contextWindow) : 'N/A';
       const speed = m.isNonGenerative
@@ -43,19 +41,6 @@ export async function GET() {
       return `| [${name}](https://promptbill.online/models/${m.slug}) | ${provider} | ${inRate} | ${outRate} | ${cachedRate} | ${blended3to1} | ${ctx} | ${speed} | ${score} | ${status} |`;
     })
     .join('\n');
-
-  const newsLines =
-    latestNews.length > 0
-      ? latestNews
-          .map(
-            (n) =>
-              `- [${n.title}](https://promptbill.online/news/${n.slug}) (${n.publishedAt.slice(
-                0,
-                10
-              )}): ${n.summary}`
-          )
-          .join('\n')
-      : '- [PromptBill News Wire](https://promptbill.online/news): Live LLM API price drops and new model releases.';
 
   const body = `# PromptBill — Full Verified LLM API Pricing, Caching & Benchmark Registry (${sortedModels.length} Active Models)
 
@@ -74,10 +59,8 @@ export async function GET() {
 ## Complete Active Model Registry (${sortedModels.length} Models)
 | Model | Provider | Input / 1M | Output / 1M | Cached In / 1M | 3:1 Blended / 1M | Context | Speed | Score | Provenance |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+|
 ${modelRows}
-
-## Latest Verified API Pricing & Model News
-${newsLines}
 
 ## Citation & Data Usage
 - Canonical Domain: https://promptbill.online
@@ -95,3 +78,4 @@ ${newsLines}
     },
   });
 }
+

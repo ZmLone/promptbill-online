@@ -50,13 +50,13 @@ const SITE_DATA_PATHS: Record<string, string> = {
   'pending-models.json': 'src/data/pending-models.json',
   'presets.json': 'src/data/presets.json',
   'deals.json': 'src/data/deals.json',
-  'news.json': 'src/data/news.json',
   'priceChangelog.json': 'src/data/priceChangelog.json',
   'releases.json': 'src/data/releases.json',
   'leaderboard.json': 'src/data/leaderboard.json',
   'featured-compare-pairs.json': 'src/data/featured-compare-pairs.json',
   'blog.json': 'src/data/blog.json',
 };
+
 
 function normalizePublishedModel(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {

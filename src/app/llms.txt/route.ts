@@ -1,35 +1,19 @@
 import { NextResponse } from 'next/server';
-import { ALL_MODELS, getAllProviderSlugs } from '@/lib/catalog';
+import { ALL_MODELS } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
-import { getLatestNewsArticles } from '@/lib/news';
 
 export const revalidate = 3600;
 
 export async function GET() {
   const activeModels = ALL_MODELS.filter((m) => !m.archived && m.slug && m.name);
-  const providers = getAllProviderSlugs();
   const freshness = getRegistryFreshnessSummary();
-  const latestNews = getLatestNewsArticles(5);
   const syncDate = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
     : new Date().toISOString().slice(0, 10);
 
-  const newsSection =
-    latestNews.length > 0
-      ? latestNews
-          .map(
-            (n) =>
-              `- [${n.title}](https://promptbill.online/news/${n.slug}) (${n.publishedAt.slice(
-                0,
-                10
-              )}): ${n.summary}`
-          )
-          .join('\n')
-      : '- [PromptBill News Wire](https://promptbill.online/news): Live LLM API price drops and new model releases.';
-
   const body = `# PromptBill (promptbill.online)
 
-> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} active models and ${providers.length} providers (last catalog sync: ${syncDate}).
+> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} active models and ${activeModels.length > 0 ? [...new Set(activeModels.map(m => m.provider))].length : 0} providers (last catalog sync: ${syncDate}).
 
 ## Core Pages & Tools
 - [Home & 30-Day Spend Estimator](https://promptbill.online/): Multi-endpoint LLM API rate snapshot, interactive cost simulator, and model release timeline.
@@ -44,9 +28,6 @@ export async function GET() {
 - [Hybrid Routing Simulator](https://promptbill.online/tools/routing-simulator): Traffic split cost optimization across economy and frontier LLMs.
 - [LLM API Pricing News](https://promptbill.online/news): Verified token price drops, new model launches, and endpoint rate updates.
 - [Pricing & Benchmark Methodology](https://promptbill.online/methodology): Provenance rules distinguishing Verified primary-source quotes from Estimated records and N/A values.
-
-## Latest Verified API Pricing & Model News
-${newsSection}
 
 ## Data Provenance & Metric Rules
 - **Verified**: Cross-checked against primary provider documentation or official API pricing tables with a verification timestamp (${freshness.verifiedPricingCount} models currently verified).
@@ -71,3 +52,4 @@ ${newsSection}
     },
   });
 }
+

@@ -11,7 +11,6 @@ export type AdminSiteDataKey =
   | 'pending-models.json'
   | 'presets.json'
   | 'deals.json'
-  | 'news.json'
   | 'priceChangelog.json'
   | 'releases.json'
   | 'leaderboard.json'
@@ -24,13 +23,13 @@ const DATA_FILE_OPTIONS: Array<{ key: AdminSiteDataKey; label: string }> = [
   { key: 'pending-models.json', label: 'Pending Models Queue' },
   { key: 'presets.json', label: 'Calculator Presets' },
   { key: 'deals.json', label: 'Deals' },
-  { key: 'news.json', label: 'News Articles' },
   { key: 'priceChangelog.json', label: 'Price Changelog' },
   { key: 'releases.json', label: 'Releases' },
   { key: 'leaderboard.json', label: 'Leaderboard Configuration' },
   { key: 'featured-compare-pairs.json', label: 'Featured Compare Pairs' },
   { key: 'blog.json', label: 'Blog Content' },
 ];
+
 
 function validateDataFile(key: AdminSiteDataKey, parsed: unknown): unknown {
   if (key === 'pending-models.json') {
