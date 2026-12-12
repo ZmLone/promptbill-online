@@ -3,18 +3,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
 import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
 
 export const dynamicParams = false;
 
-type RawCatalogModel = HubModelItem & {
-  archived?: boolean;
-};
+type RawCatalogModel = HubModelItem;
 
 export function generateStaticParams() {
-  return getUniqueProviders(ALL_MODELS).map((p) => ({ provider: p.slug }));
+  return getUniqueProviders(getIncludedCatalogModels()).map((p) => ({ provider: p.slug }));
 }
 
 function isFiniteNum(v: unknown): v is number {
@@ -26,8 +24,8 @@ function fmtUsd(v: unknown): string {
 }
 
 function getProviderModels(providerSlug: string): HubModelItem[] {
-  return (ALL_MODELS as RawCatalogModel[])
-    .filter((m) => !m.archived && slugifyProvider(String(m.provider || '')) === providerSlug)
+  return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
+    .filter((m) => slugifyProvider(String(m.provider || '')) === providerSlug)
     .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
 }
 
@@ -37,7 +35,7 @@ export async function generateMetadata({
   params: Promise<{ provider: string }>;
 }): Promise<Metadata> {
   const { provider: providerSlug } = await params;
-  const prov = getUniqueProviders(ALL_MODELS).find((p) => p.slug === providerSlug);
+  const prov = getUniqueProviders(getIncludedCatalogModels()).find((p) => p.slug === providerSlug);
   if (!prov) {
     return { title: 'Provider Not Found | PromptBill' };
   }
@@ -92,7 +90,7 @@ export default async function ProviderHubPage({
   params: Promise<{ provider: string }>;
 }) {
   const { provider: providerSlug } = await params;
-  const providers = getUniqueProviders(ALL_MODELS);
+  const providers = getUniqueProviders(getIncludedCatalogModels());
   const currentProv = providers.find((p) => p.slug === providerSlug);
   if (!currentProv) notFound();
 

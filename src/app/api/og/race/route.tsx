@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageResponse } from 'next/og';
-import { getModelBySlug, ALL_MODELS } from '@/lib/catalog';
+import { getModelBySlug, getIncludedCatalogModels, getIncludedModelBySlug } from '@/lib/catalog';
 
 export const runtime = 'nodejs';
 
@@ -170,7 +170,7 @@ export async function GET(request: Request) {
       : null;
 
   if (view) {
-    const activeModels = ALL_MODELS.filter((m: any) => !m.archived);
+    const activeModels = getIncludedCatalogModels();
     const providerCount = new Set(activeModels.map((m: any) => m.providerSlug || m.provider)).size;
 
     if (view === 'home') {
@@ -342,23 +342,27 @@ export async function GET(request: Request) {
 
     }
 
-  const generativeModels = ALL_MODELS.filter(
+  const includedModels = getIncludedCatalogModels();
+  const generativeModels = includedModels.filter(
     (m) => !m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0
   );
 
-  const requestedModel = getModelBySlug(modelSlug);
+  const requestedModel =
+    getIncludedModelBySlug(modelSlug) ?? getModelBySlug(modelSlug);
   const primaryModel =
     requestedModel && !requestedModel.isNonGenerative && typeof requestedModel.tokPerSec === 'number' && requestedModel.tokPerSec > 0
       ? requestedModel
-      : generativeModels[0] ?? requestedModel ?? ALL_MODELS[0];
+      : generativeModels[0] ?? requestedModel ?? includedModels[0];
 
-  const rivalCandidate = rivalParam ? getModelBySlug(rivalParam) : null;
+  const rivalCandidate = rivalParam
+    ? getIncludedModelBySlug(rivalParam) ?? getModelBySlug(rivalParam)
+    : null;
   const rivalModel =
     (rivalCandidate && !rivalCandidate.isNonGenerative && typeof rivalCandidate.tokPerSec === 'number' && rivalCandidate.tokPerSec > 0
       ? rivalCandidate
       : null) ??
     generativeModels.find((m) => m.slug !== primaryModel?.slug) ??
-    ALL_MODELS.find((m) => m.slug !== primaryModel?.slug) ??
+    includedModels.find((m) => m.slug !== primaryModel?.slug) ??
     primaryModel;
 
   const left = getSimSummary(primaryModel);

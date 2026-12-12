@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { DynamicCompareClient } from '../../components/DynamicCompareClient';
+import Link from 'next/link';
 import { JsonLd } from '../../components/JsonLd';
-import { ALL_MODELS } from '../../lib/catalog';
+import { getIncludedCatalogModels } from '../../lib/catalog';
 import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'Compare LLM API Pricing & Benchmarks Side by Side';
@@ -102,7 +103,7 @@ export default async function ComparePage({
 }) {
   const resolved = await searchParams;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeModels = (ALL_MODELS as any[]).filter((m) => !m.archived);
+  const activeModels = getIncludedCatalogModels() as any[];
 
   const rawModels = Array.isArray(resolved?.models)
     ? resolved.models.join(',')
@@ -198,6 +199,13 @@ export default async function ComparePage({
   return (
     <SiteShell hidePageHeader>
       <JsonLd data={jsonLd} />
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
+        <Link href="/" className="hover:text-slate-900">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-slate-900" aria-current="page">Compare LLMs</span>
+        <span aria-hidden="true">·</span>
+        <span>{activeModels.length} actively-tracked models</span>
+      </nav>
       <DynamicCompareClient
         models={activeModels}
         initialSlugs={requestedSlugs}

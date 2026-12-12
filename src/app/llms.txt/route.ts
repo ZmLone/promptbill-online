@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { ALL_MODELS } from '@/lib/catalog';
+import { getIncludedCatalogModels } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const activeModels = ALL_MODELS.filter((m) => !m.archived && m.slug && m.name);
+  const activeModels = getIncludedCatalogModels().filter((m) => m.slug && m.name);
   const freshness = getRegistryFreshnessSummary();
   const syncDate = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)

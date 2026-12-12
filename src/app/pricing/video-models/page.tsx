@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { modelSupportsModality, pricingUnitLabel } from '../../../lib/modelTypes';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { PricingHighlights } from '../../../components/PricingHighlights';
@@ -30,8 +30,8 @@ function fmtRate(value: number | null): string {
 }
 
 export default function Page() {
-  const videoModels = ALL_MODELS.filter(
-    (model) => !model.archived && modelSupportsModality(model, 'video')
+  const videoModels = getIncludedCatalogModels().filter((model) =>
+    modelSupportsModality(model, 'video'),
   );
 
   return (

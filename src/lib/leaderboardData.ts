@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { isActivelyTrackedModel } from './catalogClient';
 import { getEffectiveModelRates } from './endpointPricing';
 import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
 
@@ -142,7 +143,9 @@ function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): Leader
 }
 
 export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[] {
-  return models.filter((model) => !model.archived).map((model) => ({
+  // Same actively-tracked catalog as the homepage, /models, and the slim
+  // index — Deprecated / Retired / Superseded models never rank publicly.
+  return models.filter(isActivelyTrackedModel).map((model) => ({
     id: model.id,
     slug: model.slug,
     name: model.name,

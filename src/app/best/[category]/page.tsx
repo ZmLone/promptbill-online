@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getAllCatalogModels } from '@/lib/catalog';
+import { getIncludedCatalogModels } from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { clampMetaDescription } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
@@ -26,8 +26,8 @@ const BEST_CATEGORIES: Record<
     label: string;
     title: string;
     description: string;
-    filter?: (m: ReturnType<typeof getAllCatalogModels>[number]) => boolean;
-    pickMetric: (m: ReturnType<typeof getAllCatalogModels>[number]) => number;
+    filter?: (m: ReturnType<typeof getIncludedCatalogModels>[number]) => boolean;
+    pickMetric: (m: ReturnType<typeof getIncludedCatalogModels>[number]) => number;
     sortAsc?: boolean;
   }
 > = {
@@ -124,7 +124,7 @@ export default async function BestWorkloadPage({
   const cfg = BEST_CATEGORIES[category];
   if (!cfg) notFound();
 
-  const models = getAllCatalogModels().filter((m) => !m.archived && !m.isNonGenerative);
+  const models = getIncludedCatalogModels().filter((m) => !m.isNonGenerative);
   const ranked = [...models]
     .filter((m) => (cfg.filter ? cfg.filter(m) : true))
     .filter((m) => Number.isFinite(cfg.pickMetric(m)) && cfg.pickMetric(m) >= 0)

@@ -6,6 +6,7 @@ import type { CatalogModel } from '../lib/catalog';
 import {
   loadCatalogIndex,
   loadModalitySlice,
+  getActivelyTrackedModels,
   type CatalogIndexEntry,
 } from '../lib/catalogClient';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
@@ -181,7 +182,8 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
   }, [modelsProp]);
 
   const ALL_MODELS: readonly LeaderboardRowModel[] = useMemo(
-    () => (modelsProp ?? fetchedModels ?? []).map(toLeaderboardRowModel),
+    () =>
+      getActivelyTrackedModels(modelsProp ?? fetchedModels ?? []).map(toLeaderboardRowModel),
     [modelsProp, fetchedModels]
   );
 
@@ -213,7 +215,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
     const map = new Map<string, { providerSlug: string; providerName: string; modelCount: number }>();
     for (const m of ALL_MODELS) {
       const slug = String(m.providerSlug ?? '').trim();
-      if (!slug || (m as { archived?: boolean }).archived) continue;
+      if (!slug) continue;
       const existing = map.get(slug);
       if (existing) existing.modelCount += 1;
       else

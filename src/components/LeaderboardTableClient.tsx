@@ -862,7 +862,7 @@ export function LeaderboardTableClient({
               DATA LAST VERIFIED: {formattedVerifiedDate}
             </span>
             <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
-              {verifiedCount} of {modalityModels.length} Active Models Verified
+              {verifiedCount} of {modalityModels.length} models in this view verified · {enrichedModels.length} actively-tracked models total
             </span>
           </div>
 

@@ -27,7 +27,18 @@ export {
   loadModelDetail,
   loadModalitySlice,
   loadCategorySlice,
+  getActivelyTrackedModels,
+  isActivelyTrackedModel,
+  catalogLifecycleStatus,
+  EXCLUDED_LIFECYCLE_STATUSES,
   type CatalogIndexEntry,
+  type CatalogLifecycleRecord,
+} from './catalogClient';
+import {
+  getActivelyTrackedModels,
+  isActivelyTrackedModel,
+  EXCLUDED_LIFECYCLE_STATUSES,
+  type CatalogLifecycleRecord,
 } from './catalogClient';
 
 export interface PriceHistoryEntry {
@@ -63,7 +74,7 @@ export interface CatalogHostingEndpoint {
   temperature?: boolean | null;
 }
 
-export interface CatalogModel {
+export interface CatalogModel extends CatalogLifecycleRecord {
   id: string;
   slug: string;
   rank: number | null;
@@ -79,6 +90,7 @@ export interface CatalogModel {
   family: string | null;
   releaseDate?: string | null;
   updatedAt?: string | null;
+  successorSlug?: string | null;
   license: 'Open' | 'Closed' | null;
   licenseLabel: string | null;
   lifecycleStatus: string | null;
@@ -651,6 +663,9 @@ function normalizeRecord(
     family: nonEmptyStringOrNull(rec.family),
     releaseDate: nonEmptyStringOrNull(rec.releaseDate),
     updatedAt,
+    successorSlug: nonEmptyStringOrNull(
+      (rec as { successorSlug?: unknown }).successorSlug,
+    ),
     license:
       typeof rec.license === 'string' && rec.license.trim().length > 0
         ? /^open/i.test(rec.license.trim())
@@ -758,7 +773,7 @@ function blendedCostSortKey(m: CatalogModel): number {
 
 export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel[] {
   const scoredActive = models
-    .filter((m) => !m.archived && typeof m.score === 'number' && Number.isFinite(m.score))
+    .filter((m) => isActivelyTrackedModel(m) && typeof m.score === 'number' && Number.isFinite(m.score))
     .sort((a, b) => {
       const scoreDiff = (b.score ?? -Infinity) - (a.score ?? -Infinity);
       if (scoreDiff !== 0) return scoreDiff;
@@ -827,30 +842,47 @@ export function getAllCatalogModels(): CatalogModel[] {
 }
 
 /**
- * Single source of truth for catalog inclusion. Mirrors
- * scripts/build-split-data.mjs: Archived / Deprecated / Retired /
- * Superseded records never reach public/data/models-index.json, so the
- * homepage, /models, and provider counts all describe the same catalog
- * (and therefore show the same model count).
+ * The actively-tracked PUBLIC catalog. Archived / Deprecated / Retired /
+ * Superseded records stay in ALL_MODELS only so their old URLs can 308 to a
+ * successor; they never count in public totals. The predicate lives in
+ * ./catalogClient (browser-safe) so server pages, client components, and
+ * scripts/build-split-data.mjs all apply the exact same rule — homepage,
+ * /models, /leaderboard, /compare, and the sitemap therefore show one
+ * consistent model count (189 of 294 source records).
  */
-export const EXCLUDED_LIFECYCLE_STATUSES = new Set([
-  'archived',
-  'deprecated',
-  'retired',
-  'superseded',
-]);
-
-export function isCatalogIncluded(
-  m: Pick<CatalogModel, 'archived' | 'lifecycleStatus'>,
-): boolean {
-  if (m.archived) return false;
-  const status = (m.lifecycleStatus ?? '').trim().toLowerCase();
-  return !EXCLUDED_LIFECYCLE_STATUSES.has(status);
+export function isCatalogIncluded(m: CatalogModel): boolean {
+  return isActivelyTrackedModel(m);
 }
 
-/** Models included in the slim index — the count shown site-wide. */
+/** Actively-tracked models — the count shown site-wide. */
 export function getIncludedCatalogModels(): CatalogModel[] {
-  return ALL_MODELS.filter(isCatalogIncluded);
+  return getActivelyTrackedModels(ALL_MODELS);
+}
+
+/** Actively-tracked model lookup for public pages (detail, cost, compare). */
+export function getIncludedModelBySlug(slug: string): CatalogModel | undefined {
+  const model = getModelBySlug(slug);
+  return model && isCatalogIncluded(model) ? model : undefined;
+}
+
+/**
+ * Follow successorSlug chains until an actively-tracked model is found.
+ * Inactive records (Deprecated / Retired / Superseded) have no public page —
+ * their URLs 308 to the resolved successor, or to /models when the chain
+ * ends at a missing record (18 of 105 inactive slugs; 87 resolve).
+ */
+export function getActiveSuccessorSlug(slug: string): string | null {
+  let current = getModelBySlug(slug);
+  const visited = new Set<string>();
+  while (current && !isCatalogIncluded(current)) {
+    if (visited.has(current.slug)) return null;
+    visited.add(current.slug);
+    const next = current.successorSlug?.trim();
+    if (!next) return null;
+    current = getModelBySlug(next);
+    if (!current) return null;
+  }
+  return current?.slug ?? null;
 }
 
 export function getModelBySlug(slug: string): CatalogModel | undefined {
@@ -865,7 +897,7 @@ export function getModelsByProvider(providerSlug: string): CatalogModel[] {
   const fallbackSlug = toSlug(providerSlug);
   return ALL_MODELS.filter(
     (m) =>
-      !m.archived &&
+      isCatalogIncluded(m) &&
       (m.providerSlug === providerSlug ||
         m.providerSlug === canonicalSlug ||
         m.providerSlug === fallbackSlug ||
@@ -912,7 +944,7 @@ function blendedCostForPair(m: CatalogModel): number | null {
 }
 
 export function isEligibleForAutoCompare(m: CatalogModel): boolean {
-  if (!m || m.archived) return false;
+  if (!m || !isCatalogIncluded(m)) return false;
   if (!m.slug || !m.slug.trim()) return false;
   const blob = `${m.tier || ''} ${m.notes || ''} ${m.bestFor || ''}`.toLowerCase();
   if (/\b(deprecated|retired|end[- ]of[- ]life|discontinued|legacy[- ]archived)\b/.test(blob)) {
@@ -941,7 +973,7 @@ export function getPinnedComparisonSlugs(): string[] {
 }
 
 export function getAutoComparisonPairs(limit = 120): ComparisonPair[] {
-  const eligible = ALL_MODELS.filter(isEligibleForAutoCompare);
+  const eligible = getIncludedCatalogModels().filter(isEligibleForAutoCompare);
   if (eligible.length < 2) return [];
 
   const seenKeys = new Set<string>();
@@ -1055,11 +1087,11 @@ export function parseComparisonSlug(
   if (!pairSlug) return null;
   const clean = pairSlug.toLowerCase();
 
-  for (const a of ALL_MODELS) {
+  for (const a of getIncludedCatalogModels()) {
     const prefix = `${a.slug}-vs-`;
     if (clean.startsWith(prefix)) {
       const rest = clean.slice(prefix.length);
-      const b = getModelBySlug(rest);
+      const b = getIncludedModelBySlug(rest);
       if (b && b.slug !== a.slug) {
         return { modelA: a, modelB: b, slug: `${a.slug}-vs-${b.slug}` };
       }
@@ -1068,8 +1100,8 @@ export function parseComparisonSlug(
 
   const parts = clean.split('-vs-');
   if (parts.length === 2) {
-    const a = getModelBySlug(parts[0]);
-    const b = getModelBySlug(parts[1]);
+    const a = getIncludedModelBySlug(parts[0]);
+    const b = getIncludedModelBySlug(parts[1]);
     if (a && b && a.slug !== b.slug) {
       return { modelA: a, modelB: b, slug: `${a.slug}-vs-${b.slug}` };
     }

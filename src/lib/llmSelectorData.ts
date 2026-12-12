@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { isActivelyTrackedModel } from './catalogClient';
 import type { FieldProvenance } from './liveRegistryBridge';
 
 export type LlmSelectorModel = Pick<
@@ -35,7 +36,7 @@ export type LlmSelectorModel = Pick<
 };
 
 export function buildLlmSelectorData(models: CatalogModel[]): LlmSelectorModel[] {
-  return models.map((model) => ({
+  return models.filter(isActivelyTrackedModel).map((model) => ({
     id: model.id,
     slug: model.slug,
     rank: model.rank,

@@ -3,12 +3,13 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ALL_MODELS, getAutoComparisonPairs } from '../lib/catalog';
+import type { CatalogModel } from '../lib/catalog';
+import type { getAutoComparisonPairs } from '../lib/catalog';
 import { normalizeProvider } from '../lib/taxonomy';
 import { ArrowRight, Flame, Code2, Sparkles, Filter } from 'lucide-react';
 import { ProviderLogo } from './ProviderLogo';
 
-export type CatalogModelItem = (typeof ALL_MODELS)[number];
+export type CatalogModelItem = CatalogModel;
 export type ComparisonPairItem = ReturnType<typeof getAutoComparisonPairs>[number];
 
 interface CompareHubClientProps {

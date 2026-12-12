@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { PricingHighlights } from '../../../components/PricingHighlights';
@@ -35,9 +35,7 @@ function fmtRate(val: number | null): string {
 }
 
 export default function Page() {
-  const visionModels = ALL_MODELS.filter(
-    (m) => !m.archived && modelSupportsModality(m, 'image')
-  );
+  const visionModels = getIncludedCatalogModels().filter((m) => modelSupportsModality(m, 'image'));
 
   const jsonLd = {
     '@context': 'https://schema.org',

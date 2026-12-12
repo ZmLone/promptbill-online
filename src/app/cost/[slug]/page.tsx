@@ -2,7 +2,12 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getAllCatalogModels, getModelBySlug } from '@/lib/catalog';
+import {
+  getActiveSuccessorSlug,
+  getIncludedCatalogModels,
+  getModelBySlug,
+  isCatalogIncluded,
+} from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
 import { clampMetaDescription } from '@/lib/seo';
@@ -10,7 +15,7 @@ import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
 export function generateStaticParams() {
-  return getAllCatalogModels().map((m) => ({ slug: m.slug }));
+  return getIncludedCatalogModels().map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({
@@ -72,6 +77,12 @@ export default async function SingleModelCostPage({
   const { slug } = await params;
   const model = getModelBySlug(slug);
   if (!model) notFound();
+
+  // Inactive records 308 down the successorSlug chain (or the directory).
+  if (!isCatalogIncluded(model)) {
+    const successorSlug = getActiveSuccessorSlug(model.slug);
+    permanentRedirect(successorSlug ? `/cost/${successorSlug}` : '/models');
+  }
 
   if (model.slug !== slug) {
     permanentRedirect(`/cost/${model.slug}`);
@@ -156,8 +167,9 @@ export default async function SingleModelCostPage({
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
-          { '@type': 'ListItem', position: 2, name: model.name, item: `https://promptbill.online/models/${model.slug}` },
-          { '@type': 'ListItem', position: 3, name: 'Cost Calculator', item: canonicalUrl },
+          { '@type': 'ListItem', position: 2, name: 'Models', item: 'https://promptbill.online/models' },
+          { '@type': 'ListItem', position: 3, name: model.name, item: `https://promptbill.online/models/${model.slug}` },
+          { '@type': 'ListItem', position: 4, name: 'Cost Calculator', item: canonicalUrl },
         ],
       },
       {
@@ -274,6 +286,18 @@ export default async function SingleModelCostPage({
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               Compare Models Side by Side
+            </Link>
+            <Link
+              href="/leaderboard"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              View Leaderboard →
+            </Link>
+            <Link
+              href="/models"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              All Models →
             </Link>
           </div>
         </section>

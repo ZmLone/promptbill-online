@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
+import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
@@ -39,8 +39,7 @@ function compareNullable(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...ALL_MODELS]
-    .filter((m) => !m.archived)
+  const list: CatalogModel[] = [...getIncludedCatalogModels()]
     .sort((a, b) => {
       const byCo = compareNullable(a.co, b.co);
       if (byCo !== 0) return byCo;

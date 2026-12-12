@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
-import { ALL_MODELS } from '../../lib/catalog';
+import Link from 'next/link';
+import { getIncludedCatalogModels } from '../../lib/catalog';
 import { buildLeaderboardData } from '../../lib/leaderboardData';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
@@ -15,7 +16,7 @@ const PAGE_DESC = clampMetaDescription(
 const OG_DESC =
   'Rank active LLMs by benchmark score, Score/$, API price (USD/1M), context window, and speed (tok/s).';
 const OG_IMAGE_URL = 'https://promptbill.online/api/og/race?view=leaderboard';
-const leaderboardModels = buildLeaderboardData(ALL_MODELS);
+const leaderboardModels = buildLeaderboardData(getIncludedCatalogModels());
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -108,7 +109,7 @@ function resolveLifecycle(m: any): 'Active' | 'Preview' | 'Deprecated' | 'Legacy
 function resolveLastVerifiedDate(): string {
   const dates: string[] = [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  for (const m of ALL_MODELS as any[]) {
+  for (const m of getIncludedCatalogModels() as any[]) {
     if (m.pricingProvenance?.lastVerified) dates.push(String(m.pricingProvenance.lastVerified));
     if (m.benchmarkProvenance?.lastVerified) dates.push(String(m.benchmarkProvenance.lastVerified));
     if (m.speedProvenance?.lastVerified) dates.push(String(m.speedProvenance.lastVerified));
@@ -122,7 +123,7 @@ function resolveLastVerifiedDate(): string {
 
 export default function LeaderboardPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeModels = (ALL_MODELS as any[]).filter((m) => !m.archived);
+  const activeModels = getIncludedCatalogModels() as any[];
   const lastVerifiedIso = resolveLastVerifiedDate();
 
   const sortedForSchema = [...activeModels].sort(
@@ -273,6 +274,13 @@ export default function LeaderboardPage() {
   return (
     <SiteShell hidePageHeader>
       <JsonLd data={jsonLd} />
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
+        <Link href="/" className="hover:text-slate-900">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-slate-900" aria-current="page">LLM Leaderboard</span>
+        <span aria-hidden="true">·</span>
+        <span>{leaderboardModels.length} actively-tracked models</span>
+      </nav>
       <LeaderboardTableClient
         models={leaderboardModels}
         lastVerifiedDate={lastVerifiedIso}

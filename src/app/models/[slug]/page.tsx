@@ -2,7 +2,13 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllCatalogModels, getModelBySlug, type CatalogModel } from '@/lib/catalog';
+import {
+  getActiveSuccessorSlug,
+  getIncludedCatalogModels,
+  getModelBySlug,
+  isCatalogIncluded,
+  type CatalogModel,
+} from '@/lib/catalog';
 import { ProvidersAndEndpoints } from '@/components/models/ProvidersAndEndpoints';
 import { ModelChartsSuite } from '@/components/models/ModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
@@ -21,7 +27,9 @@ type PageProps = {
 };
 
 export function generateStaticParams() {
-  return getAllCatalogModels().map((m) => ({ slug: m.slug }));
+  // Only the actively-tracked public catalog gets an indexable page;
+  // inactive records 308 to their successor (handled in the page below).
+  return getIncludedCatalogModels().map((m) => ({ slug: m.slug }));
 }
 
 function fmtMoney(val: number | null): string {
@@ -39,7 +47,7 @@ function sanitizeDisplayField(raw: string | null | undefined): string | null {
   return cleaned.length > 0 ? cleaned : null;
 }
 
-type CatalogModelItem = ReturnType<typeof getAllCatalogModels>[number];
+type CatalogModelItem = CatalogModel;
 
 function buildModelOverviewCopy(
   model: CatalogModelItem,
@@ -230,6 +238,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const rawModel = getModelBySlug(slug);
   if (!rawModel) notFound();
 
+  // Inactive records (Deprecated / Retired / Superseded) have no public page:
+  // 308 down the successorSlug chain, or back to the directory when none applies.
+  if (!isCatalogIncluded(rawModel)) {
+    const successorSlug = getActiveSuccessorSlug(rawModel.slug);
+    permanentRedirect(successorSlug ? `/models/${successorSlug}` : '/models');
+  }
+
   if (rawModel.slug !== slug) {
     permanentRedirect(`/models/${rawModel.slug}`);
   }
@@ -243,7 +258,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     notes: sanitizeDisplayField(rawModel.notes),
   };
 
-  const allModels = getAllCatalogModels();
+  const allModels = getIncludedCatalogModels();
   const isNonGen = Boolean(model.isNonGenerative);
 
   const peers =
@@ -595,6 +610,15 @@ export default async function ModelDetailPage({ params }: PageProps) {
             <ModelStickyNav items={navItems} />
           </div>
           <article className="mx-auto w-full max-w-[1900px] space-y-9 px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
+            <nav aria-label="Breadcrumb" className="text-xs text-stone-500 flex flex-wrap items-center gap-2">
+              <Link href="/" className="hover:text-stone-900">Home</Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/models" className="hover:text-stone-900">Models</Link>
+              <span aria-hidden="true">/</span>
+              <Link href={`/providers/${model.providerSlug}`} className="hover:text-stone-900">{model.provider}</Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-stone-900" aria-current="page">{model.name}</span>
+            </nav>
             <section id="overview" className="scroll-mt-32">
               <div className="flex flex-wrap items-center gap-2">
                 <ProviderBrandBadge
@@ -611,12 +635,26 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 {model.rank !== null ? (
                   <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
                 ) : null}
-                <Link
-                  href={`/cost/${model.slug}`}
-                  className="ml-auto rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
-                >
-                  Open Cost Calculator →
-                </Link>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/leaderboard"
+                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
+                  >
+                    Leaderboard →
+                  </Link>
+                  <Link
+                    href="/compare"
+                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
+                  >
+                    Compare Models →
+                  </Link>
+                  <Link
+                    href={`/cost/${model.slug}`}
+                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
+                  >
+                    Open Cost Calculator →
+                  </Link>
+                </div>
               </div>
 
               <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">

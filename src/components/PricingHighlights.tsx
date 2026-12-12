@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { CatalogModel } from '../lib/catalog';
+import { isActivelyTrackedModel } from '../lib/catalogClient';
 import { pricingUnitLabel } from '../lib/modelTypes';
 
 function formatRate(rate: number, precision: number): string {
@@ -11,7 +12,7 @@ function ratePrecision(rate: number): number {
 }
 
 export function PricingHighlights({ models }: { models: CatalogModel[] }) {
-  const activeModels = models.filter((model) => !model.archived);
+  const activeModels = models.filter(isActivelyTrackedModel);
   const cheapest = activeModels
     .flatMap((model) =>
       [model.inputPer1M, model.outputPer1M]

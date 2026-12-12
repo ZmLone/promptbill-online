@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { JsonLd } from '../../components/JsonLd';
+import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
 import type { DirectoryModel } from '../../lib/modelDirectory';
 import { normalizeModelModalities } from '../../lib/modelTypes';
@@ -121,16 +122,28 @@ export default function ModelsPage() {
         <JsonLd data={jsonLd} />
         <header className="border-b border-slate-200/80 bg-white/70 px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
           <div className="mx-auto w-full max-w-[1800px]">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              PromptBill / Models
+            <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+              <Link href="/" className="hover:text-slate-900">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-slate-900" aria-current="page">Models</span>
+            </nav>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              PromptBill / Models · {activeModels.length} actively-tracked models
             </p>
-            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-5xl">
+            <h1 className="mt-2 text-4xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-5xl">
               Model directory
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-              Explore canonical models across creator labs and compare their hosting, capabilities,
-              input modalities, context limits, and per-token pricing.
+              Explore {activeModels.length} actively-tracked models across creator labs — compare
+              hosting, capabilities, input modalities, context limits, and per-token pricing.
+              Deprecated or superseded models redirect to their successor.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <Link href="/leaderboard" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Leaderboard →</Link>
+              <Link href="/compare" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Compare Models →</Link>
+              <Link href="/pricing" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">API Pricing →</Link>
+              <Link href="/#calculator" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Cost Calculator →</Link>
+            </div>
           </div>
         </header>
 

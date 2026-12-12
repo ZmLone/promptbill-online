@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { ALL_MODELS, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
+import { getIncludedCatalogModels, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
 const SITE_URL = 'https://promptbill.online';
@@ -69,9 +69,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/terms`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'yearly', priority: 0.3 },
   ];
 
-  const activeModels = (Array.isArray(ALL_MODELS) ? (ALL_MODELS as CatalogModelEntry[]) : []).filter(
-    (model) => !model.archived && typeof model.slug === 'string' && model.slug.trim().length > 0
-  );
+  // Sitemap lists only the actively-tracked public catalog (189) — inactive
+  // records 308 to their successor and must not appear as indexable URLs.
+  const activeModels = getIncludedCatalogModels().filter(
+    (model) => typeof model.slug === 'string' && model.slug.trim().length > 0
+  ) as CatalogModelEntry[];
 
   const uniqueProviderSlugs = Array.from(
     new Set(

@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  ALL_MODELS,
+  getActiveSuccessorSlug,
+  getIncludedCatalogModels,
   getAutoComparisonPairs,
   parseComparisonSlug,
   type CatalogModel,
@@ -172,6 +173,17 @@ export default async function ComparePage({
     permanentRedirect(`/compare/${canonicalSlug}`);
   }
 
+  // Pairs naming inactive models redirect to the successor-vs-opponent page
+  // when both sides resolve to actively-tracked models, else to /compare.
+  const nextA = getActiveSuccessorSlug(modelA.slug);
+  const nextB = getActiveSuccessorSlug(modelB.slug);
+  if (!nextA || !nextB || nextA === nextB) {
+    permanentRedirect('/compare');
+  }
+  if (nextA !== modelA.slug || nextB !== modelB.slug) {
+    permanentRedirect(`/compare/${nextA}-vs-${nextB}`);
+  }
+
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
   const canonicalUrl = `https://promptbill.online/compare/${canonicalSlug}`;
@@ -327,7 +339,9 @@ export default async function ComparePage({
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online' },
           { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://promptbill.online/compare' },
-          { '@type': 'ListItem', position: 3, name: `${modelA.name} vs ${modelB.name}`, item: canonicalUrl },
+          { '@type': 'ListItem', position: 3, name: modelA.name, item: `https://promptbill.online/models/${modelA.slug}` },
+          { '@type': 'ListItem', position: 4, name: modelB.name, item: `https://promptbill.online/models/${modelB.slug}` },
+          { '@type': 'ListItem', position: 5, name: `${modelA.name} vs ${modelB.name}`, item: canonicalUrl },
         ],
       },
       {
@@ -344,9 +358,29 @@ export default async function ComparePage({
   return (
     <ModelDetailShell>
       <JsonLd data={jsonLd} />
-      <CompareDetailWorkspace modelA={modelA} modelB={modelB} allModels={ALL_MODELS} />
+      <CompareDetailWorkspace
+        modelA={modelA}
+        modelB={modelB}
+        allModels={getIncludedCatalogModels()}
+      />
 
       <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="mx-auto max-w-5xl pt-5 text-xs text-stone-500 flex flex-wrap items-center gap-2"
+        >
+          <Link href="/" className="hover:text-stone-900">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/compare" className="hover:text-stone-900">Compare</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/models/${modelA.slug}`} className="hover:text-stone-900">{modelA.name}</Link>
+          <span aria-hidden="true">vs</span>
+          <Link href={`/models/${modelB.slug}`} className="hover:text-stone-900">{modelB.name}</Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-medium text-stone-900" aria-current="page">
+            {modelA.name} vs {modelB.name}
+          </span>
+        </nav>
         <section
           aria-labelledby="compare-geo-summary-heading"
           className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"

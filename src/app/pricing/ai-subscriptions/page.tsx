@@ -4,7 +4,7 @@ import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { ProviderLogo } from '../../../components/ProviderLogo';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
@@ -66,9 +66,8 @@ const PLANS = [
 ];
 
 export default function Page() {
-  const tokenTextModels = ALL_MODELS.filter(
+  const tokenTextModels = getIncludedCatalogModels().filter(
     (model) =>
-      !model.archived &&
       modelSupportsModality(model, 'text') &&
       model.pricingUnit === 'per_1m_tokens'
   );

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { CatalogModel } from '../lib/catalog';
+import { isActivelyTrackedModel } from '../lib/catalogClient';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { formatCurrency } from '../lib/pricingEngine';
 import { normalizeProvider } from '../lib/taxonomy';
@@ -228,7 +229,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
   const swapCandidates = useMemo(() => {
     const q = quickSwapQuery.trim().toLowerCase();
     return allModels
-      .filter((m) => !m.archived && m.slug !== modelA.slug && m.slug !== modelB.slug)
+      .filter((m) => isActivelyTrackedModel(m) && m.slug !== modelA.slug && m.slug !== modelB.slug)
       .filter((m) => {
         if (!q) return true;
         return (
@@ -262,7 +263,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
 
   const relatedMatchups = useMemo(() => {
     const candidates = allModels
-      .filter((m) => !m.archived && m.slug !== modelA.slug && m.slug !== modelB.slug)
+      .filter((m) => isActivelyTrackedModel(m) && m.slug !== modelA.slug && m.slug !== modelB.slug)
       .slice(0, 8);
 
     const list: Array<{

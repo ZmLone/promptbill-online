@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildToolModelData } from '../../../lib/toolModelData';
 import TokenCounterClient from '../../../components/TokenCounterClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
-const models = buildToolModelData(ALL_MODELS);
+const models = buildToolModelData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Live LLM Prompt Token Counter & Cost Estimator';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(

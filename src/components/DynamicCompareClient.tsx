@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ModelEntry } from '../lib/catalog';
+import { getActivelyTrackedModels } from '../lib/catalogClient';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
@@ -439,23 +440,26 @@ export function DynamicCompareClient({
 }) {
   const router = useRouter();
 
+  // Defense in depth: only the actively-tracked public catalog is comparable.
+  const trackedModels = useMemo(() => getActivelyTrackedModels(models), [models]);
+
   const sortedCatalog = useMemo(() => {
-    return [...models].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  }, [models]);
+    return [...trackedModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  }, [trackedModels]);
 
   const [modelASlug, setModelASlug] = useState<string>(() => {
-    if (initialA && models.some((m) => String(m.slug) === initialA)) return initialA;
-    if (initialSlugs[0] && models.some((m) => String(m.slug) === initialSlugs[0])) return initialSlugs[0];
-    return String(sortedCatalog[0]?.slug || models[0]?.slug || '');
+    if (initialA && trackedModels.some((m) => String(m.slug) === initialA)) return initialA;
+    if (initialSlugs[0] && trackedModels.some((m) => String(m.slug) === initialSlugs[0])) return initialSlugs[0];
+    return String(sortedCatalog[0]?.slug || trackedModels[0]?.slug || '');
   });
 
   const [modelBSlug, setModelBSlug] = useState<string>(() => {
-    if (initialB && models.some((m) => String(m.slug) === initialB)) return initialB;
-    if (initialSlugs[1] && models.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
+    if (initialB && trackedModels.some((m) => String(m.slug) === initialB)) return initialB;
+    if (initialSlugs[1] && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
     const second = sortedCatalog.find(
       (m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug)
     );
-    return String(second?.slug || sortedCatalog[1]?.slug || models[1]?.slug || models[0]?.slug || '');
+    return String(second?.slug || sortedCatalog[1]?.slug || trackedModels[1]?.slug || trackedModels[0]?.slug || '');
   });
 
   const [extraSlugs, setExtraSlugs] = useState<string[]>(() => initialSlugs.slice(2, 6));
@@ -471,15 +475,15 @@ export function DynamicCompareClient({
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
 
   useEffect(() => {
-    if (initialA && models.some((m) => String(m.slug) === initialA)) {
+    if (initialA && trackedModels.some((m) => String(m.slug) === initialA)) {
       setModelASlug(initialA);
-    } else if (initialSlugs[0] && models.some((m) => String(m.slug) === initialSlugs[0])) {
+    } else if (initialSlugs[0] && trackedModels.some((m) => String(m.slug) === initialSlugs[0])) {
       setModelASlug(initialSlugs[0]);
     }
 
-    if (initialB && models.some((m) => String(m.slug) === initialB)) {
+    if (initialB && trackedModels.some((m) => String(m.slug) === initialB)) {
       setModelBSlug(initialB);
-    } else if (initialSlugs[1] && models.some((m) => String(m.slug) === initialSlugs[1])) {
+    } else if (initialSlugs[1] && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) {
       setModelBSlug(initialSlugs[1]);
     }
 
@@ -487,7 +491,7 @@ export function DynamicCompareClient({
       setExtraSlugs(initialSlugs.slice(2, 6));
       setShowAddRow(true);
     }
-  }, [initialA, initialB, initialSlugs, models]);
+  }, [initialA, initialB, initialSlugs, trackedModels]);
 
   const activeSlugs = useMemo(() => {
     return Array.from(new Set([modelASlug, modelBSlug, ...extraSlugs].filter(Boolean)));
@@ -495,7 +499,7 @@ export function DynamicCompareClient({
 
   const comparedModels = useMemo(() => {
     return activeSlugs
-      .map((slug) => models.find((m) => String(m.slug) === slug))
+      .map((slug) => trackedModels.find((m) => String(m.slug) === slug))
       .filter(Boolean)
       .map((m) => {
         const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
@@ -523,16 +527,16 @@ export function DynamicCompareClient({
           _activeHost: eff.host || `${providerInfo.name} API Pricing`,
         };
       });
-  }, [activeSlugs, models, endpointMode]);
+  }, [activeSlugs, trackedModels, endpointMode]);
 
   const modelA = useMemo(
-    () => comparedModels[0] || models.find((m) => String(m.slug) === modelASlug),
-    [models, modelASlug, comparedModels]
+    () => comparedModels[0] || trackedModels.find((m) => String(m.slug) === modelASlug),
+    [trackedModels, modelASlug, comparedModels]
   );
 
   const modelB = useMemo(
-    () => comparedModels[1] || models.find((m) => String(m.slug) === modelBSlug),
-    [models, modelBSlug, comparedModels]
+    () => comparedModels[1] || trackedModels.find((m) => String(m.slug) === modelBSlug),
+    [trackedModels, modelBSlug, comparedModels]
   );
 
   const comparedModalities = useMemo(
@@ -626,7 +630,7 @@ export function DynamicCompareClient({
 
   const dedicatedCanonicalHref =
     modelA && modelB && String(modelA.slug) !== String(modelB.slug)
-      ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), models)}`
+      ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), trackedModels)}`
       : null;
 
   const geoVerdict = useMemo(() => {
@@ -688,7 +692,7 @@ export function DynamicCompareClient({
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
             Evaluate token costs per 1M tokens, benchmark accuracy, latency, and throughput across{' '}
-            {models.length}+ AI models—or open the full head-to-head breakdown for any pair.
+            {trackedModels.length} actively-tracked AI models—or open the full head-to-head breakdown for any pair.
           </p>
         </div>
         <Link
@@ -1112,7 +1116,7 @@ export function DynamicCompareClient({
             const pairHref = `/compare/${toCanonicalPairSlug(
               String(a.slug),
               String(b.slug),
-              models
+              trackedModels
             )}`;
             return (
               <div
@@ -1220,7 +1224,7 @@ export function DynamicCompareClient({
                   const pairHref = `/compare/${toCanonicalPairSlug(
                     String(primary.slug),
                     String(opp.slug),
-                    models
+                    trackedModels
                   )}`;
                   return (
                     <li key={opp.slug} className="flex items-center justify-between gap-2">

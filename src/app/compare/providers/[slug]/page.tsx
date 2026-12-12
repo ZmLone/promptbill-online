@@ -27,8 +27,8 @@ function resolveProviders(slug: string) {
   const provBSlug = normalizeProvider(clean.slice(idx + 4)).slug;
   if (!provASlug || !provBSlug || provASlug === provBSlug) return null;
 
-  const modelsA = getModelsByProvider(provASlug).filter((m) => !m.archived && !m.isNonGenerative);
-  const modelsB = getModelsByProvider(provBSlug).filter((m) => !m.archived && !m.isNonGenerative);
+  const modelsA = getModelsByProvider(provASlug).filter((m) => !m.isNonGenerative);
+  const modelsB = getModelsByProvider(provBSlug).filter((m) => !m.isNonGenerative);
   if (modelsA.length === 0 && modelsB.length === 0) return null;
 
   const allProvs = getAllProviderSlugs();

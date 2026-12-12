@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { isActivelyTrackedModel } from './catalogClient';
 import type { LLMModel } from './pricingEngine';
 
 export type ToolModelData = Pick<
@@ -21,7 +22,7 @@ export type ToolModelData = Pick<
 >;
 
 export function buildToolModelData(models: CatalogModel[]): ToolModelData[] {
-  return models.map((model) => ({
+  return models.filter(isActivelyTrackedModel).map((model) => ({
     id: model.id,
     slug: model.slug,
     name: model.name,

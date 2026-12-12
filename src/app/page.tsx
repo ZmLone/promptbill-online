@@ -14,10 +14,11 @@ import { HomeCalculatorWorkbench, type HomeSpeedHint } from '../components/HomeC
 import { HomeBelowFold } from '../components/HomeBelowFold';
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
+  Calculator,
   CheckCircle2,
   FileText,
+  Gauge,
   GitBranch,
   Layers,
   Scale,
@@ -338,56 +339,120 @@ export default function HomePage() {
       <div className="space-y-8 sm:space-y-10">
         <JsonLd data={structuredGraph} />
 
-        {/* Hero — max-w-6xl, integrated accent surface, calculator above the fold */}
+        {/* Hero — structured two-column surface: value prop/CTAs + catalog snapshot */}
         <section className="mx-auto w-full max-w-6xl">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-[linear-gradient(180deg,#f6faf7_0%,#ffffff_68%)] px-5 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-10 sm:py-10">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/50 to-transparent" />
-            <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950">
-              <CheckCircle2 className="h-3.5 w-3.5" /> USD per 1M tokens
+          <div className="relative overflow-hidden rounded-2xl border border-emerald-900/15 bg-[linear-gradient(135deg,#ecfdf5_0%,#ffffff_45%,#f8fafc_100%)] shadow-[0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-16px_rgba(6,78,59,0.25)]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/60 to-transparent" />
+            <div className="grid gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-10">
+            {/* Left — value proposition + primary actions */}
+            <div>
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950 shadow-2xs">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> USD per 1M tokens · verified &amp; estimated rates labeled
             </p>
-            <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
+            <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
-            <p data-geo-summary="true" className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p data-geo-summary="true" className="mt-3 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
               Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-              <a href="#calculator" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-900">
-                Calculate your cost <ArrowDown className="h-4 w-4" />
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <a href="#calculator" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-900">
+                <Calculator className="h-4 w-4" /> Calculate your cost <ArrowDown className="h-4 w-4" />
               </a>
-              <Link href="/models" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition-colors hover:border-emerald-700 hover:text-emerald-950">
-                Browse models <ArrowRight className="h-4 w-4" />
+              <Link href="/leaderboard" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-emerald-700 hover:text-emerald-950">
+                <Trophy className="h-4 w-4 text-emerald-800" /> View leaderboard
+              </Link>
+              <Link href="/compare" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-emerald-700 hover:text-emerald-950">
+                <Scale className="h-4 w-4 text-emerald-800" /> Compare models
               </Link>
             </div>
-            <dl className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-slate-200/80 pt-4 font-mono text-xs text-slate-600">
-              <span>
-                <dt className="sr-only">Models in catalog</dt>
-                <dd>
-                  <strong className="font-bold text-slate-950">{includedModels.length}</strong> models
-                </dd>
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>
-                <dt className="sr-only">Verified endpoints</dt>
-                <dd>
-                  <strong className="font-bold text-emerald-900">{verifiedEndpoints}</strong> verified endpoints
-                </dd>
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>
-                <dt className="sr-only">Last catalog sync</dt>
-                <dd>
-                  Last sync <strong className="font-bold text-slate-950">{syncDateIso}</strong>
-                </dd>
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>
-                <dt className="sr-only">Providers</dt>
-                <dd>
-                  <strong className="font-bold text-slate-950">{providers.length}</strong> providers
-                </dd>
-              </span>
-            </dl>
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700">
+              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Input, cached read &amp; output rates</li>
+              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> 30-day spend with cache &amp; batch math</li>
+              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Benchmarks, tok/s &amp; context side by side</li>
+            </ul>
+            </div>
+            {/* Right — catalog snapshot panel (one actively-tracked count everywhere) */}
+            <aside aria-labelledby="hero-catalog-heading" className="self-start rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xs sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="hero-catalog-heading" className="text-xs font-extrabold uppercase tracking-wider text-slate-950">
+                  Catalog snapshot
+                </h2>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-700/15">
+                  Actively tracked
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                One public catalog — the same{' '}
+                <strong className="text-slate-950">{includedModels.length} models</strong> power the
+                calculator, directory, leaderboard &amp; compare. Deprecated or superseded models
+                redirect to their successor.
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Models</dt>
+                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{includedModels.length}</dd>
+                </div>
+                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Providers</dt>
+                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{providers.length}</dd>
+                </div>
+                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Verified endpoints</dt>
+                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-emerald-900">{verifiedEndpoints}</dd>
+                </div>
+                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Last sync</dt>
+                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{syncDateIso}</dd>
+                </div>
+              </dl>
+              {topBenchmarkLeaders[0] ? (
+                <div className="mt-3 flex items-center gap-2.5 border-t border-slate-200 pt-3">
+                  <ProviderLogo
+                    provider={topBenchmarkLeaders[0].provider}
+                    providerSlug={topBenchmarkLeaders[0].providerSlug}
+                    modelId={topBenchmarkLeaders[0].id}
+                    modelName={topBenchmarkLeaders[0].name}
+                    modelSlug={topBenchmarkLeaders[0].slug}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <Trophy className="h-3 w-3 text-emerald-800" /> Benchmark leader
+                    </p>
+                    <Link href={`/models/${topBenchmarkLeaders[0].slug}`} className="block truncate text-sm font-bold text-slate-950 hover:text-emerald-900">
+                      {topBenchmarkLeaders[0].name}
+                      <span className="ml-1.5 font-mono text-xs font-semibold text-slate-500">{topBenchmarkLeaders[0].score?.toFixed(1)}</span>
+                    </Link>
+                  </div>
+                  <Link href="/leaderboard" className="shrink-0 text-xs font-bold text-emerald-900 hover:underline">
+                    Rankings →
+                  </Link>
+                </div>
+              ) : null}
+              {topSpeedLeaders[0] ? (
+                <div className="mt-2.5 flex items-center gap-2.5">
+                  <ProviderLogo
+                    provider={topSpeedLeaders[0].model.provider}
+                    providerSlug={topSpeedLeaders[0].model.providerSlug}
+                    modelId={topSpeedLeaders[0].model.id}
+                    modelName={topSpeedLeaders[0].model.name}
+                    modelSlug={topSpeedLeaders[0].model.slug}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <Gauge className="h-3 w-3 text-emerald-800" /> Fastest throughput
+                    </p>
+                    <Link href={`/models/${topSpeedLeaders[0].model.slug}`} className="block truncate text-sm font-bold text-slate-950 hover:text-emerald-900">
+                      {topSpeedLeaders[0].model.name}
+                      <span className="ml-1.5 font-mono text-xs font-semibold text-slate-500">~{topSpeedLeaders[0].effective.tokPerSec} tok/s</span>
+                    </Link>
+                  </div>
+                </div>
+              ) : null}
+            </aside>
+            </div>
           </div>
 
           {latestReleases.length > 0 && (

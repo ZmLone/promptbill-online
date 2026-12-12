@@ -52,6 +52,75 @@ export interface CatalogIndexEntry {
   featured: boolean;
 }
 
+/**
+ * Single source of truth for which catalog records are ACTIVELY TRACKED.
+ *
+ * `src/data/models.json` holds every record ever published (294 at last
+ * count), including Deprecated / Retired / Superseded models retained only
+ * so their old URLs can redirect to a successor. The public site — homepage
+ * stats, calculator, /models, /leaderboard, /compare, /sitemap, llms.txt —
+ * shows ONE catalog: the actively-tracked subset (189). These helpers mirror
+ * the inclusion rule in scripts/build-split-data.mjs (which produces
+ * models-index.json) and src/lib/catalog.ts (getIncludedCatalogModels) so
+ * every surface reports the same count. Browser-safe: pure functions over
+ * plain records, no fs and no bundled JSON.
+ */
+export const EXCLUDED_LIFECYCLE_STATUSES = new Set([
+  'archived',
+  'deprecated',
+  'retired',
+  'superseded',
+]);
+
+export interface CatalogLifecycleRecord {
+  archived?: boolean | null;
+  active?: boolean | null;
+  deprecated?: boolean | null;
+  lifecycleStatus?: string | null;
+  lifecycle?: string | null;
+  status?: string | null;
+  modelStatus?: string | null;
+  availability?: string | null;
+  tier?: string | null;
+}
+
+export function catalogLifecycleStatus(
+  model: CatalogLifecycleRecord | null | undefined,
+): string | null {
+  if (!model) return null;
+  const candidates = [
+    model.lifecycleStatus,
+    model.lifecycle,
+    model.status,
+    model.modelStatus,
+    model.availability,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+  }
+  return typeof model.tier === 'string' && model.tier.trim().toLowerCase() === 'legacy'
+    ? 'Legacy'
+    : null;
+}
+
+/**
+ * True when a record belongs to the actively-tracked public catalog:
+ * not Archived / Deprecated / Retired / Superseded (Preview and Legacy stay
+ * included — same rule as scripts/build-split-data.mjs).
+ */
+export function isActivelyTrackedModel(model: CatalogLifecycleRecord): boolean {
+  if (model.archived === true) return false;
+  if (model.active === false) return false;
+  if (model.deprecated === true) return false;
+  const status = catalogLifecycleStatus(model);
+  return !(status && EXCLUDED_LIFECYCLE_STATUSES.has(status.trim().toLowerCase()));
+}
+
+/** The actively-tracked public catalog — the one count shown site-wide. */
+export function getActivelyTrackedModels<T extends CatalogLifecycleRecord>(models: readonly T[]): T[] {
+  return models.filter(isActivelyTrackedModel);
+}
+
 function slugifySegment(value: string): string {
   return String(value)
     .trim()

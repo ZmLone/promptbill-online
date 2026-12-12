@@ -1,5 +1,5 @@
 import modelsJson from '../data/models.json';
-import { ALL_MODELS } from './catalog';
+import { getIncludedCatalogModels } from './catalog';
 import { type LiveModelRecord } from './liveRegistryBridge';
 import { computeBlendedPrice, formatCurrency } from './pricingEngine';
 
@@ -80,7 +80,7 @@ export function computeDerivedMetrics(
 }
 
 export function buildDynamicSeoCopy(monthYear = REGISTRY_SNAPSHOT.generatedMonthYear) {
-  const withScoreAndPrice = ALL_MODELS.filter(
+  const withScoreAndPrice = getIncludedCatalogModels().filter(
     (m): m is typeof m & { score: number; outputPer1M: number; inputPer1M: number } =>
       typeof m.score === 'number' && typeof m.outputPer1M === 'number' && typeof m.inputPer1M === 'number'
   );
@@ -88,7 +88,7 @@ export function buildDynamicSeoCopy(monthYear = REGISTRY_SNAPSHOT.generatedMonth
   const topValue = [...withScoreAndPrice]
     .filter((m) => m.outputPer1M > 0)
     .sort((a, b) => b.score / b.outputPer1M - a.score / a.outputPer1M)[0];
-  const withSpeed = ALL_MODELS.filter(
+  const withSpeed = getIncludedCatalogModels().filter(
     (m): m is typeof m & { tokPerSec: number; inputPer1M: number; outputPer1M: number } =>
       typeof m.tokPerSec === 'number' && typeof m.inputPer1M === 'number' && typeof m.outputPer1M === 'number'
   );

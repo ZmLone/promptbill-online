@@ -1,4 +1,5 @@
 import type { CatalogModel } from './catalog';
+import { isActivelyTrackedModel } from './catalogClient';
 import { modelSupportsModality, type ModelModalities, type ModelModality, type ModelPricingUnit } from './modelTypes';
 
 export type PriceMetricKey = 'input' | 'output';
@@ -505,6 +506,8 @@ export function toModelHistoryRecords(
   storedMap: Record<string, StoredModelHistory>,
   fallbackCatalog: CatalogModel[]
 ): ModelHistoryRecord[] {
+  // Public history tracks the actively-tracked catalog only.
+  fallbackCatalog = fallbackCatalog.filter(isActivelyTrackedModel);
   const mergedBySlug = new Map<string, StoredModelHistory>();
 
   for (const item of Object.values(storedMap)) {
@@ -531,7 +534,7 @@ export function toModelHistoryRecords(
 
   for (const m of fallbackCatalog) {
     if (
-      m.archived ||
+      !isActivelyTrackedModel(m) ||
       !modelSupportsModality(m, 'text') ||
       m.pricingUnit !== 'per_1m_tokens'
     ) {
@@ -579,7 +582,7 @@ export function toModelHistoryRecords(
     const currentModel = catalogBySlug.get(normalizeSlugKey(item.slug || item.id));
     return Boolean(
       currentModel &&
-        !currentModel.archived &&
+        isActivelyTrackedModel(currentModel) &&
         modelSupportsModality(currentModel, 'text') &&
         currentModel.pricingUnit === 'per_1m_tokens'
     );

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import {
   fetchOpenRouterLiveModels,
   mergeLiveWithStoredHistory,
@@ -40,10 +40,10 @@ export async function GET() {
   try {
     const liveModels = await fetchOpenRouterLiveModels();
     const { updatedMap } = mergeLiveWithStoredHistory(stored, liveModels, todayIso);
-    const series = toModelHistoryRecords(updatedMap, ALL_MODELS);
+    const series = toModelHistoryRecords(updatedMap, getIncludedCatalogModels());
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   } catch {
-    const series = toModelHistoryRecords(stored, ALL_MODELS);
+    const series = toModelHistoryRecords(stored, getIncludedCatalogModels());
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   }
 }

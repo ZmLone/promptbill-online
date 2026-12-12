@@ -4,7 +4,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { CatalogModel } from '../lib/catalog';
-import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
+import {
+  loadCatalogIndex,
+  isActivelyTrackedModel,
+  type CatalogIndexEntry,
+} from '../lib/catalogClient';
 
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
@@ -442,7 +446,7 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
   const enrichedModels = useMemo<EnrichedModel[]>(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return ((modelsProp ?? fetchedModels ?? []) as any[])
-      .filter((m) => !m.archived)
+      .filter((m) => isActivelyTrackedModel(m))
       .map((m) => {
         const evidenceNorm = normalizeEvidence(m);
         const licenseNorm = normalizeLicense(m.license);

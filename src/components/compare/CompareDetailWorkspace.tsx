@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CatalogModel } from "@/lib/catalog";
+import { isActivelyTrackedModel } from "@/lib/catalogClient";
 import { getEffectiveModelRates, type EndpointSelectionMode } from "@/lib/endpointPricing";
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
@@ -697,7 +698,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const swapCandidates = useMemo(() => {
     const q = swapQuery.trim().toLowerCase();
     return allModels
-      .filter((m) => !m.archived && m.slug !== modelA.slug && m.slug !== modelB.slug)
+      .filter((m) => isActivelyTrackedModel(m) && m.slug !== modelA.slug && m.slug !== modelB.slug)
       .filter((m) => {
         if (!q) return true;
         return (
@@ -794,7 +795,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const relatedMatchups = useMemo(() => {
     const list: { slug: string; label: string; meta: string }[] = [];
     for (const m of allModels) {
-      if (m.archived || m.slug === modelA.slug || m.slug === modelB.slug) continue;
+      if (!isActivelyTrackedModel(m) || m.slug === modelA.slug || m.slug === modelB.slug) continue;
       const canon = buildCanonicalSlug(modelA.slug, m.slug, allModels);
       if (list.some((x) => x.slug === canon)) continue;
       list.push({
@@ -995,6 +996,18 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelB.name} Specs →
+                </Link>
+                <Link
+                  href={`/cost/${modelA.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                >
+                  {modelA.name} Cost Calculator →
+                </Link>
+                <Link
+                  href={`/cost/${modelB.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                >
+                  {modelB.name} Cost Calculator →
                 </Link>
               </div>
             </div>
@@ -1761,6 +1774,36 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     {provB.name} API Pricing
                   </Link>
                 ) : null}
+                <Link
+                  href={`/models/${modelA.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                >
+                  {modelA.name} Specs
+                </Link>
+                <Link
+                  href={`/models/${modelB.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                >
+                  {modelB.name} Specs
+                </Link>
+                <Link
+                  href={`/cost/${modelA.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                >
+                  {modelA.name} Cost Calculator
+                </Link>
+                <Link
+                  href={`/cost/${modelB.slug}`}
+                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                >
+                  {modelB.name} Cost Calculator
+                </Link>
+                <Link
+                  href="/leaderboard"
+                  className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                >
+                  Full Leaderboard
+                </Link>
                 <Link
                   href="/pricing"
                   className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"

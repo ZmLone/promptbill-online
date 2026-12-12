@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../lib/catalog';
+import { getIncludedCatalogModels } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
@@ -45,9 +45,8 @@ function fmtRate(val: number | null): string {
 
 function resolvePricingLastModified(): string {
   const dates: string[] = [];
-  for (const m of ALL_MODELS.filter(
+  for (const m of getIncludedCatalogModels().filter(
     (model) =>
-      !model.archived &&
       modelSupportsModality(model, 'text') &&
       model.pricingUnit === 'per_1m_tokens'
   )) {
@@ -60,8 +59,8 @@ function resolvePricingLastModified(): string {
 }
 
 export default function Page() {
-  const activeModels = ALL_MODELS.filter(
-    (m) => !m.archived && modelSupportsModality(m, 'text') && m.pricingUnit === 'per_1m_tokens'
+  const activeModels = getIncludedCatalogModels().filter(
+    (m) => modelSupportsModality(m, 'text') && m.pricingUnit === 'per_1m_tokens'
   );
   const lastModified = resolvePricingLastModified();
 

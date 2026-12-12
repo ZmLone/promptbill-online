@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import {
   fetchOpenRouterLiveModels,
   mergeLiveWithStoredHistory,
@@ -125,9 +125,9 @@ async function getInitialHistoryRecords() {
   try {
     const liveModels = await fetchOpenRouterLiveModels();
     const { updatedMap } = mergeLiveWithStoredHistory(stored, liveModels, todayIso);
-    return toModelHistoryRecords(updatedMap, ALL_MODELS);
+    return toModelHistoryRecords(updatedMap, getIncludedCatalogModels());
   } catch {
-    return toModelHistoryRecords(stored, ALL_MODELS);
+    return toModelHistoryRecords(stored, getIncludedCatalogModels());
   }
 }
 
@@ -136,9 +136,8 @@ export default async function Page() {
   const latestDate =
     initialRecords[0]?.lastUpdated ?? new Date().toISOString().slice(0, 10);
   const providerSummaries = buildProviderGeoSummaries(initialRecords);
-  const trackedTextModels = ALL_MODELS.filter(
+  const trackedTextModels = getIncludedCatalogModels().filter(
     (model) =>
-      !model.archived &&
       modelSupportsModality(model, 'text') &&
       model.pricingUnit === 'per_1m_tokens'
   );
@@ -242,7 +241,7 @@ export default async function Page() {
           </div>
         </header>
 
-        <PriceHistoryClient models={ALL_MODELS} initialRecords={initialRecords} />
+        <PriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
 
         {/* Concise Provider-Specific SEO & GEO Summary Blocks */}
         <section

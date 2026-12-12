@@ -1,14 +1,14 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS } from '../../../lib/catalog';
+import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildLlmSelectorData } from '../../../lib/llmSelectorData';
 import { SiteShell } from '../../../components/SiteShell';
 import { LlmSelectorClient } from '../../../components/LlmSelectorClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
-const models = buildLlmSelectorData(ALL_MODELS);
+const models = buildLlmSelectorData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(

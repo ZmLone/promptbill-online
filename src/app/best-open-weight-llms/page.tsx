@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, type CatalogModel } from '../../lib/catalog';
+import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
@@ -39,8 +39,8 @@ function compareNullableDesc(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const openModels: CatalogModel[] = ALL_MODELS
-    .filter((m) => !m.archived && m.license === 'Open')
+  const openModels: CatalogModel[] = getIncludedCatalogModels()
+    .filter((m) => m.license === 'Open')
     .sort((a, b) => compareNullableDesc(a.score, b.score));
 
   const jsonLd = {

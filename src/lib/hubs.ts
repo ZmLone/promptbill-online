@@ -56,7 +56,15 @@ export function slugifyProvider(provider: string): string {
 export function getUniqueProviders(models: any[]): Array<{ slug: string; name: string; count: number }> {
   const map = new Map<string, { slug: string; name: string; count: number }>();
   for (const m of models) {
-    if (m?.archived) continue;
+    // Count only the actively-tracked public catalog (broad record shape —
+    // duck-typed here so this helper stays free of catalog imports).
+    if (!m || m.archived === true || m.active === false || m.deprecated === true) continue;
+    const status = String(
+      m.lifecycleStatus ?? m.lifecycle ?? m.status ?? m.modelStatus ?? m.availability ?? '',
+    )
+      .trim()
+      .toLowerCase();
+    if (['archived', 'deprecated', 'retired', 'superseded'].includes(status)) continue;
     const name = String(m.provider || 'Other');
     const slug = slugifyProvider(name);
     const existing = map.get(slug);
