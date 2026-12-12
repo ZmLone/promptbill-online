@@ -1,5 +1,5 @@
-import modelsJson from '../data/models.json';
-import featuredPairsJson from '../data/featured-compare-pairs.json';
+import fs from 'node:fs';
+import path from 'node:path';
 import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
 import {
   extractGatewayEndpoint,
@@ -19,6 +19,16 @@ import {
 } from './modelTypes';
 
 export type { FieldProvenance };
+
+// Browser-safe async fetch helpers (implemented in ./catalogClient so client
+// bundles never pull in the server-only fs loader below or the raw catalog).
+export {
+  loadCatalogIndex,
+  loadModelDetail,
+  loadModalitySlice,
+  loadCategorySlice,
+  type CatalogIndexEntry,
+} from './catalogClient';
 
 export interface PriceHistoryEntry {
   date: string;
@@ -760,7 +770,39 @@ export function computeCanonicalScoreRanks(models: CatalogModel[]): CatalogModel
   }));
 }
 
-const rawRecords = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
+// Server-side catalog data is read synchronously from public/data/ (written by
+// scripts/build-split-data.mjs during prebuild) instead of bundling
+// src/data/models.json, so client bundles stay slim. `models-full.json` carries
+// every source record verbatim, preserving ALL_MODELS behavior exactly; if it is
+// missing we fall back to the per-model detail files.
+const PUBLIC_DATA_DIR = path.join(process.cwd(), 'public', 'data');
+
+function readJsonFileSync(filePath: string): unknown {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+function loadServerCatalogRecords(): LiveModelRecord[] {
+  const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
+  if (fs.existsSync(fullPath)) {
+    const parsed = readJsonFileSync(fullPath);
+    if (Array.isArray(parsed)) return parsed as LiveModelRecord[];
+  }
+
+  const modelsDir = path.join(PUBLIC_DATA_DIR, 'models');
+  if (fs.existsSync(modelsDir)) {
+    return fs
+      .readdirSync(modelsDir)
+      .filter((name) => name.endsWith('.json'))
+      .sort()
+      .map((name) => readJsonFileSync(path.join(modelsDir, name)) as LiveModelRecord);
+  }
+
+  throw new Error(
+    `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
+  );
+}
+
+const rawRecords = loadServerCatalogRecords();
 const normalizedRecords = rawRecords.map((record, index) =>
   normalizeRecord(record, index, rawRecords)
 );
@@ -849,10 +891,16 @@ function isSameModality(a: CatalogModel, b: CatalogModel): boolean {
   return Boolean(a.isNonGenerative) === Boolean(b.isNonGenerative);
 }
 
+function loadFeaturedPairs(): { pinnedPairs?: unknown } {
+  const pairsPath = path.join(PUBLIC_DATA_DIR, 'featured-compare-pairs.json');
+  if (!fs.existsSync(pairsPath)) return {};
+  const parsed = readJsonFileSync(pairsPath);
+  return parsed && typeof parsed === 'object' ? (parsed as { pinnedPairs?: unknown }) : {};
+}
+
 export function getPinnedComparisonSlugs(): string[] {
-  const raw = Array.isArray((featuredPairsJson as { pinnedPairs?: unknown }).pinnedPairs)
-    ? ((featuredPairsJson as { pinnedPairs: unknown[] }).pinnedPairs)
-    : [];
+  const featuredPairsJson = loadFeaturedPairs();
+  const raw = Array.isArray(featuredPairsJson.pinnedPairs) ? featuredPairsJson.pinnedPairs : [];
   return raw
     .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
     .map((s) => s.trim().toLowerCase());

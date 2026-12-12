@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { computeDerivedMetrics } from '../lib/modelRegistry';
+import { computeBlendedPrice } from '../lib/pricingEngine';
 
 export interface HubModelItem {
   slug: string;
@@ -143,7 +143,11 @@ export function ProviderHubClient({
       const out = isNum(m.outputPer1M) ? m.outputPer1M : null;
       const sc = isNum(m.score) ? m.score : null;
       const spd = isNum(m.tokPerSec) ? m.tokPerSec : null;
-      const derived = computeDerivedMetrics(sc, inp, out, spd);
+      const derived = {
+        blendedPricePer1M: computeBlendedPrice(inp, out, 3, 1),
+        valueRatio:
+          sc !== null && out !== null && out > 0 ? Number((sc / out).toFixed(2)) : null,
+      };
       return {
         ...m,
         category: classifyCategory(m),

@@ -2,20 +2,54 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ALL_MODELS } from '../lib/catalog';
 import { TrendingUp, Copy, Check, ArrowUpRight, Sparkles } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
+import type { CatalogIndexEntry } from '../lib/catalogClient';
 
-export type CatalogModel = (typeof ALL_MODELS)[number];
+/**
+ * Structural model shape plotted by this chart. Server CatalogModel objects
+ * and slim CatalogIndexEntry objects (from /data/models-index.json) both
+ * satisfy it, so callers can pass slim props instead of bundling the full
+ * catalog. This is a type-only definition — no catalog runtime import.
+ */
+export interface ParetoChartModel {
+  id: string;
+  slug: string;
+  name: string;
+  provider: string;
+  score: number | null;
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+  tokPerSec: number | null;
+  contextWindow: string | null;
+  bestFor: string | null;
+}
+
+export type CatalogModel = ParetoChartModel;
 
 interface ParetoFrontierChartProps {
-  models: readonly CatalogModel[];
+  models: readonly ParetoChartModel[] | readonly CatalogIndexEntry[];
+}
+
+function toParetoChartModel(m: ParetoChartModel | CatalogIndexEntry): ParetoChartModel {
+  return {
+    id: m.id,
+    slug: m.slug,
+    name: m.name ?? m.slug,
+    provider: m.provider ?? 'Unknown Provider',
+    score: m.score ?? null,
+    inputPer1M: m.inputPer1M ?? null,
+    outputPer1M: m.outputPer1M ?? null,
+    tokPerSec: m.tokPerSec ?? null,
+    contextWindow: m.contextWindow ?? null,
+    bestFor: (m as { bestFor?: string | null }).bestFor ?? null,
+  };
 }
 
 type ChartMode = 'price' | 'speed';
 
 interface RankedModel {
-  model: CatalogModel;
+  model: ParetoChartModel;
   blendedPrice: number | null;
   xRaw: number;
   yRaw: number;
@@ -34,7 +68,11 @@ function fmtSpeed(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `${val} tok/s` : 'N/A';
 }
 
-export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models }) => {
+export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models: modelsInput }) => {
+  const models = useMemo<ParetoChartModel[]>(
+    () => (modelsInput ?? []).map(toParetoChartModel),
+    [modelsInput]
+  );
   const [mode, setMode] = useState<ChartMode>('price');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);

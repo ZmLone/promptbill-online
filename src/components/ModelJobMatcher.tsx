@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ALL_MODELS } from '../lib/catalog';
+import type { CatalogModel } from '../lib/catalog';
+import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
 
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
@@ -398,7 +399,12 @@ function scoreModelsForJob(query: string, models: EnrichedModel[]): TaskMatchRes
   return top3;
 }
 
-export function ModelJobMatcher() {
+interface ModelJobMatcherProps {
+  /** Optional slim/server models. When omitted they are fetched on demand. */
+  models?: readonly (CatalogModel | CatalogIndexEntry)[];
+}
+
+export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {}) {
   const router = useRouter();
   const [jobPrompt, setJobPrompt] = useState<string>('');
   const [submittedJob, setSubmittedJob] = useState<string>('');
@@ -416,9 +422,26 @@ export function ModelJobMatcher() {
     };
   }, []);
 
+  const [fetchedModels, setFetchedModels] = useState<CatalogIndexEntry[] | null>(null);
+
+  useEffect(() => {
+    if (modelsProp) return;
+    let cancelled = false;
+    loadCatalogIndex()
+      .then((entries) => {
+        if (!cancelled) setFetchedModels(entries);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedModels([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelsProp]);
+
   const enrichedModels = useMemo<EnrichedModel[]>(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (ALL_MODELS as any[])
+    return ((modelsProp ?? fetchedModels ?? []) as any[])
       .filter((m) => !m.archived)
       .map((m) => {
         const evidenceNorm = normalizeEvidence(m);
@@ -437,7 +460,7 @@ export function ModelJobMatcher() {
           contextTokens,
         };
       });
-  }, []);
+  }, [modelsProp, fetchedModels]);
 
   function navigateToCompare(slugs: string[]) {
     const unique = Array.from(new Set(slugs.filter(Boolean)));

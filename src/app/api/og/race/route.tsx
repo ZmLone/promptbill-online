@@ -2,7 +2,7 @@ import React from 'react';
 import { ImageResponse } from 'next/og';
 import { getModelBySlug, ALL_MODELS } from '@/lib/catalog';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 const RACE_TOKENS = 240;
 const RACE_INPUT_TOKENS = 3000;

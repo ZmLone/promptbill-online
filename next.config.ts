@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
     workerThreads: false,
     cpus: 1,
   },
+  // Server code reads the split catalog via synchronous fs (src/lib/catalog.ts),
+  // so ship public/data/** with serverless functions.
+  outputFileTracingIncludes: {
+    '/*': ['./public/data/**/*'],
+  },
   async redirects() {
     return [
       {

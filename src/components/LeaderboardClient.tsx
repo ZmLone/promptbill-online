@@ -1,16 +1,26 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
+import type { CatalogModel } from '../lib/catalog';
+import {
+  loadCatalogIndex,
+  loadModalitySlice,
+  type CatalogIndexEntry,
+} from '../lib/catalogClient';
 import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
 import { SiteShell } from './SiteShell';
 import { ProviderLogo } from './ProviderLogo';
 import { Search, ArrowUpDown, Calculator, Share2, Check, Sparkles } from 'lucide-react';
 import {
   modelSupportsModality,
+  normalizeModelModalities,
+  normalizeModelModality,
+  normalizeModelPricingUnit,
   pricingUnitLabel,
+  type ModelModalities,
   type ModelModality,
+  type ModelPricingUnit,
 } from '../lib/modelTypes';
 
 type SortKey = 'score' | 'value' | 'price' | 'elo' | 'tokPerSec';
@@ -30,7 +40,89 @@ function compareNullable(a: number | null, b: number | null, ascending: boolean)
   return ascending ? a - b : b - a;
 }
 
-function computeScorePerDollar(m: CatalogModel): number | null {
+/** Structural shape used by this table; satisfied by CatalogModel and CatalogIndexEntry. */
+interface LeaderboardRowModel {
+  id: string;
+  slug: string;
+  rank: number | null;
+  name: string;
+  modality: ModelModality;
+  modalities: ModelModalities;
+  pricingUnit: ModelPricingUnit;
+  provider: string;
+  providerSlug: string;
+  family: string | null;
+  license: 'Open' | 'Closed' | null;
+  evidence: 'Verified' | 'Estimated' | 'Unavailable';
+  score: number | null;
+  elo: number | null;
+  inputPer1M: number | null;
+  cachedInputPer1M: number | null;
+  cacheWritePer1M: number | null;
+  outputPer1M: number | null;
+  batchDiscount: number | null;
+  contextWindow: string | null;
+  tokPerSec: number | null;
+  ag: number | null;
+  co: number | null;
+  re: number | null;
+  mm: number | null;
+  kn: number | null;
+  ml: number | null;
+  if: number | null;
+  ma: number | null;
+  bestFor: string | null;
+  archived?: boolean;
+}
+
+function toLeaderboardRowModel(m: LeaderboardModelInput): LeaderboardRowModel {
+  const entry = m as CatalogIndexEntry;
+  const catalog = m as CatalogModel;
+  const license = entry.license;
+  return {
+    id: m.id,
+    slug: m.slug,
+    rank: m.rank ?? null,
+    name: m.name ?? catalog.name ?? m.slug,
+    modality: normalizeModelModality(m.modality),
+    modalities: normalizeModelModalities(m.modalities, m.modality),
+    pricingUnit: normalizeModelPricingUnit(m.pricingUnit),
+    provider: m.provider ?? catalog.provider ?? 'Unknown Provider',
+    providerSlug: m.providerSlug ?? catalog.providerSlug ?? '',
+    family: (m as { family?: string | null }).family ?? null,
+    license:
+      license === 'Open' || license === 'Closed'
+        ? license
+        : catalog.license === 'Open' || catalog.license === 'Closed'
+        ? catalog.license
+        : null,
+    evidence:
+      entry.evidence === 'Verified' || entry.evidence === 'Estimated' || entry.evidence === 'Unavailable'
+        ? entry.evidence
+        : catalog.evidence,
+    score: m.score ?? null,
+    elo: m.elo ?? null,
+    inputPer1M: m.inputPer1M ?? null,
+    cachedInputPer1M: m.cachedInputPer1M ?? catalog.cachedInputPer1M ?? null,
+    cacheWritePer1M: m.cacheWritePer1M ?? catalog.cacheWritePer1M ?? null,
+    outputPer1M: m.outputPer1M ?? null,
+    batchDiscount: m.batchDiscount ?? catalog.batchDiscount ?? null,
+    contextWindow: m.contextWindow ?? null,
+    tokPerSec: m.tokPerSec ?? null,
+    ag: m.ag ?? null,
+    co: m.co ?? null,
+    re: m.re ?? null,
+    mm: m.mm ?? null,
+    kn: m.kn ?? null,
+    ml: m.ml ?? null,
+    if: m.if ?? null,
+    ma: m.ma ?? null,
+    bestFor: (m as { bestFor?: string | null }).bestFor ?? null,
+    archived: (m as { archived?: boolean }).archived,
+  };
+}
+
+function computeScorePerDollar(m: LeaderboardRowModel): number | null {
   if (!modelSupportsModality(m, 'text') || m.pricingUnit !== 'per_1m_tokens') return null;
   if (typeof m.score !== 'number' || !Number.isFinite(m.score)) return null;
   if (typeof m.outputPer1M !== 'number' || !Number.isFinite(m.outputPer1M) || m.outputPer1M <= 0) {
@@ -39,7 +131,7 @@ function computeScorePerDollar(m: CatalogModel): number | null {
   return Number((m.score / m.outputPer1M).toFixed(2));
 }
 
-function blendedPrice(m: CatalogModel): number | null {
+function blendedPrice(m: LeaderboardRowModel): number | null {
   if (m.pricingUnit !== 'per_1m_tokens') return null;
   if (
     typeof m.inputPer1M !== 'number' ||
@@ -52,7 +144,14 @@ function blendedPrice(m: CatalogModel): number | null {
   return (m.inputPer1M + m.outputPer1M) / 2;
 }
 
-export function LeaderboardClient() {
+type LeaderboardModelInput = CatalogModel | CatalogIndexEntry;
+
+interface LeaderboardClientProps {
+  /** Optional slim/server models. When omitted they are fetched on demand. */
+  models?: readonly LeaderboardModelInput[];
+}
+
+export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps = {}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [modalityFilter, setModalityFilter] = useState<ModelModality | 'all'>('text');
   const [licenseFilter, setLicenseFilter] = useState<'All' | 'Open' | 'Closed' | 'Unavailable'>('All');
@@ -60,11 +159,45 @@ export function LeaderboardClient() {
   const [sortBy, setSortBy] = useState<SortKey>('score');
   const [sortAsc, setSortAsc] = useState(false);
 
-  const tokenModels = ALL_MODELS.filter(
-    (model) => modelSupportsModality(model, 'text') && model.pricingUnit === 'per_1m_tokens'
+  const [fetchedModels, setFetchedModels] = useState<LeaderboardModelInput[] | null>(null);
+  const [isLoadingModels, setIsLoadingModels] = useState<boolean>(!modelsProp);
+
+  useEffect(() => {
+    if (modelsProp) return;
+    let cancelled = false;
+    loadCatalogIndex()
+      .then((entries) => {
+        if (!cancelled) {
+          setFetchedModels(entries);
+          setIsLoadingModels(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setIsLoadingModels(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelsProp]);
+
+  const ALL_MODELS: readonly LeaderboardRowModel[] = useMemo(
+    () => (modelsProp ?? fetchedModels ?? []).map(toLeaderboardRowModel),
+    [modelsProp, fetchedModels]
+  );
+
+  const tokenModels = useMemo(
+    () =>
+      ALL_MODELS.filter(
+        (model) => modelSupportsModality(model, 'text') && model.pricingUnit === 'per_1m_tokens'
+      ),
+    [ALL_MODELS]
   );
   const defaultModelId = tokenModels[0]?.id ?? '';
   const [selectedModelId, setSelectedModelId] = useState<string>(defaultModelId);
+
+  useEffect(() => {
+    if (!selectedModelId && defaultModelId) setSelectedModelId(defaultModelId);
+  }, [defaultModelId, selectedModelId]);
   const [dailyRequests, setDailyRequests] = useState<number>(5000);
   const [inputTokensPerReq, setInputTokensPerReq] = useState<number>(1500);
   const [outputTokensPerReq, setOutputTokensPerReq] = useState<number>(600);
@@ -76,7 +209,24 @@ export function LeaderboardClient() {
   const [hoveredModelId, setHoveredModelId] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
 
-  const providers = useMemo(() => getAllProviderSlugs(), []);
+  const providers = useMemo(() => {
+    const map = new Map<string, { providerSlug: string; providerName: string; modelCount: number }>();
+    for (const m of ALL_MODELS) {
+      const slug = String(m.providerSlug ?? '').trim();
+      if (!slug || (m as { archived?: boolean }).archived) continue;
+      const existing = map.get(slug);
+      if (existing) existing.modelCount += 1;
+      else
+        map.set(slug, {
+          providerSlug: slug,
+          providerName: String(m.provider ?? slug),
+          modelCount: 1,
+        });
+    }
+    return [...map.values()].sort(
+      (a, b) => b.modelCount - a.modelCount || a.providerName.localeCompare(b.providerName)
+    );
+  }, [ALL_MODELS]);
 
   const selectedModel = useMemo(
     () => tokenModels.find((m) => m.id === selectedModelId) ?? tokenModels[0],
@@ -138,9 +288,34 @@ export function LeaderboardClient() {
     monthlyPricePerSeatOrPlan,
   ]);
 
+  const [modalitySliceModels, setModalitySliceModels] = useState<CatalogIndexEntry[] | null>(null);
+
+  useEffect(() => {
+    if (modelsProp || modalityFilter === 'all') {
+      setModalitySliceModels(null);
+      return;
+    }
+    let cancelled = false;
+    loadModalitySlice(modalityFilter)
+      .then((entries) => {
+        if (!cancelled) setModalitySliceModels(entries);
+      })
+      .catch(() => {
+        if (!cancelled) setModalitySliceModels(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelsProp, modalityFilter]);
+
+  const rowsSource: readonly LeaderboardRowModel[] = useMemo(() => {
+    if (modelsProp || modalityFilter === 'all' || !modalitySliceModels) return ALL_MODELS;
+    return modalitySliceModels.map(toLeaderboardRowModel);
+  }, [ALL_MODELS, modelsProp, modalityFilter, modalitySliceModels]);
+
   const rows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ALL_MODELS
+    return rowsSource
       .filter((m) => {
         if (modalityFilter !== 'all' && !modelSupportsModality(m, modalityFilter)) return false;
         if (q) {
@@ -173,12 +348,12 @@ export function LeaderboardClient() {
         if (sortBy === 'elo') return compareNullable(a.model.elo, b.model.elo, sortAsc);
         return compareNullable(a.model.tokPerSec, b.model.tokPerSec, sortAsc);
       });
-  }, [searchQuery, modalityFilter, licenseFilter, evidenceFilter, sortBy, sortAsc]);
+  }, [rowsSource, searchQuery, modalityFilter, licenseFilter, evidenceFilter, sortBy, sortAsc]);
 
   const chartPoints = useMemo(() => {
     if (modalityFilter === 'all') return [];
-    const eligible = ALL_MODELS.filter(
-      (m): m is CatalogModel & { score: number } =>
+    const eligible = rowsSource.filter(
+      (m): m is LeaderboardRowModel & { score: number } =>
         modelSupportsModality(m, modalityFilter) &&
         typeof m.score === 'number' &&
         Number.isFinite(m.score) &&
@@ -219,7 +394,7 @@ export function LeaderboardClient() {
       const cy = padTop + (1 - normY) * plotH;
       return { model: m, rawX, rawY, cx, cy };
     });
-  }, [chartMode, modalityFilter]);
+  }, [rowsSource, chartMode, modalityFilter]);
 
   const activePoint = useMemo(() => {
     if (hoveredModelId) {
@@ -262,6 +437,14 @@ export function LeaderboardClient() {
       subtitle="promptbill.online · 30-Day Cost Calculator, Scatter View & Leaderboard"
     >
       <div className="space-y-6">
+        {isLoadingModels ? (
+          <div
+            role="status"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600"
+          >
+            Loading catalog models…
+          </div>
+        ) : null}
         <section
           aria-label="30-Day API Cost Calculator"
           className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"

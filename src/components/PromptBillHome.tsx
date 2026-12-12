@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import modelsJson from '../data/models.json';
 import presetsJson from '../data/presets.json';
+import { loadCatalogIndex, loadModelDetail, type CatalogIndexEntry } from '../lib/catalogClient';
 import {
   type LLMModel,
   type CostInputs,
@@ -36,22 +36,100 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-const models = Array.isArray(modelsJson)
-  ? (modelsJson as LLMModel[]).filter(
-      (model) =>
-        modelSupportsModality(model, 'text') &&
-        normalizeModelPricingUnit(model.pricingUnit) === 'per_1m_tokens'
-    )
-  : [];
 const presets = Array.isArray(presetsJson) ? presetsJson : [];
+
+type PromptBillHomeModelDetail = Partial<LLMModel> & Partial<CatalogIndexEntry> & {
+  hostingEndpoints?: LLMModel['hostingEndpoints'];
+};
+
+function toLLMModel(entry: CatalogIndexEntry): LLMModel {
+  return {
+    id: entry.id,
+    slug: entry.slug,
+    name: entry.name ?? entry.slug,
+    provider: entry.provider ?? 'Unknown Provider',
+    modality: entry.modality as LLMModel['modality'],
+    modalities: entry.modalities as LLMModel['modalities'],
+    pricingUnit: normalizeModelPricingUnit(entry.pricingUnit) as LLMModel['pricingUnit'],
+    family: entry.family,
+    inputPer1M: entry.inputPer1M,
+    cachedInputPer1M: entry.cachedInputPer1M,
+    cacheWritePer1M: entry.cacheWritePer1M,
+    outputPer1M: entry.outputPer1M,
+    batchDiscount: entry.batchDiscount,
+    longContextMultiplierInput: entry.longContextMultiplierInput,
+    longContextMultiplierOutput: entry.longContextMultiplierOutput,
+    longContextThresholdTokens: entry.longContextThresholdTokens,
+    contextWindow: entry.contextWindow,
+    qualityScore: entry.score,
+    score: entry.score,
+    tokPerSec: entry.tokPerSec,
+    tier: entry.tier,
+    notes: entry.notes,
+  };
+}
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
-export default function PromptBillHome() {
+interface PromptBillHomeProps {
+  /** Optional slim models. When omitted they are fetched on demand. */
+  models?: readonly LLMModel[];
+}
+
+export default function PromptBillHome({ models: modelsProp }: PromptBillHomeProps = {}) {
+  const [fetchedModels, setFetchedModels] = useState<LLMModel[] | null>(null);
+  const [modelDetails, setModelDetails] = useState<Record<string, PromptBillHomeModelDetail>>({});
+
+  useEffect(() => {
+    if (modelsProp) return;
+    let cancelled = false;
+    loadCatalogIndex()
+      .then((entries) => {
+        if (cancelled) return;
+        setFetchedModels(
+          entries
+            .filter(
+              (entry) =>
+                modelSupportsModality(entry, 'text') &&
+                normalizeModelPricingUnit(entry.pricingUnit) === 'per_1m_tokens'
+            )
+            .map(toLLMModel)
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedModels([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelsProp]);
+
+  const models: LLMModel[] = useMemo(() => {
+    const base = (modelsProp ?? fetchedModels ?? []) as LLMModel[];
+    return base.map((model) => {
+      const detail = modelDetails[model.id];
+      if (!detail) return model;
+      return {
+        ...model,
+        ...detail,
+        id: model.id,
+        slug: model.slug ?? detail.slug,
+        name: model.name || detail.name || model.id,
+        provider: model.provider || detail.provider || 'Unknown Provider',
+        inputPer1M: detail.inputPer1M ?? model.inputPer1M,
+        outputPer1M: detail.outputPer1M ?? model.outputPer1M,
+        cachedInputPer1M: detail.cachedInputPer1M ?? model.cachedInputPer1M,
+        cacheWritePer1M: detail.cacheWritePer1M ?? model.cacheWritePer1M ?? null,
+        batchDiscount: detail.batchDiscount ?? model.batchDiscount ?? null,
+        hostingEndpoints: detail.hostingEndpoints ?? model.hostingEndpoints,
+      } as LLMModel;
+    });
+  }, [modelsProp, fetchedModels, modelDetails]);
+
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('calculator');
-  const [selectedModelId, setSelectedModelId] = useState<string>(models[0]?.id ?? '');
+  const [selectedModelId, setSelectedModelId] = useState<string>(modelsProp?.[0]?.id ?? '');
   const [activePresetId, setActivePresetId] = useState<string>(presets[0]?.id ?? 'custom');
   const [unitMode, setUnitMode] = useState<InputUnitMode>('tokens');
   const [cacheWriteSharePct, setCacheWriteSharePct] = useState<number>(0);
@@ -73,7 +151,7 @@ export default function PromptBillHome() {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const m = params.get('m');
-    if (m && models.some((item) => item.id === m)) {
+    if (m && modelsProp?.some((item) => item.id === m)) {
       setSelectedModelId(m);
     }
     const inTok = params.get('in');
@@ -104,12 +182,35 @@ export default function PromptBillHome() {
           : prev.retriesPercent,
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!selectedModelId && models[0]) setSelectedModelId(models[0].id);
+  }, [models, selectedModelId]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.id === selectedModelId) || models[0],
-    [selectedModelId]
+    [models, selectedModelId]
   );
+
+  useEffect(() => {
+    const slug = selectedModel?.slug;
+    if (!slug || modelDetails[selectedModel.id]) return;
+    let cancelled = false;
+    loadModelDetail<PromptBillHomeModelDetail>(slug)
+      .then((detail) => {
+        if (!cancelled && detail && typeof detail === 'object') {
+          setModelDetails((prev) => ({ ...prev, [selectedModel.id]: detail }));
+        }
+      })
+      .catch(() => {
+        // Slim index values remain usable if the detail file is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedModel, modelDetails]);
 
   const effectiveCostInputs = useMemo<CostInputs>(
     () => ({
@@ -136,7 +237,7 @@ export default function PromptBillHome() {
       )
       .sort((a, b) => a.calc.monthlyTotalCost - b.calc.monthlyTotalCost);
     return priced[0] ?? null;
-  }, [effectiveCostInputs]);
+  }, [effectiveCostInputs, models]);
 
   const hostingComparisons = useMemo(() => {
     if (!selectedModel) return [];
