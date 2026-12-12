@@ -6,69 +6,76 @@ import { usePathname } from 'next/navigation';
 import {
   ArrowUpDown,
   Calculator,
-  Sparkles,
-  FileText,
-  GitBranch,
   Megaphone,
-  Code2,
+  BookOpen,
   Cpu,
   Scale,
+  Wrench,
   ChevronDown,
   ExternalLink,
   Menu,
   X,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { HeaderSearchBar } from './HeaderSearchBar';
 
+// Decluttered header: four distinct top-level destinations only.
+// Everything else lives once, in exactly one grouped dropdown below.
 const PRIMARY_NAV: {
   href: string;
   label: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
+  { href: '/pricing', label: 'Pricing', icon: Calculator },
   { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
   { href: '/compare', label: 'Compare', icon: Scale },
-  { href: '/pricing', label: 'API Pricing', icon: Calculator },
-  { href: '/tools/llm-selector', label: 'Selector', icon: Sparkles },
-  { href: '/best-llms-for-coding', label: 'Coding', icon: Code2 },
-  { href: '/tools/token-counter', label: 'Tokenizer', icon: FileText },
-  { href: '/tools/routing-simulator', label: 'Routing', icon: GitBranch },
   { href: '/models', label: 'Models', icon: Cpu },
 ];
 
-const MORE_COLUMNS: {
-  heading: string;
-  links: { label: string; href: string }[];
-}[] = [
+type NavGroup = {
+  id: string;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+  hrefs: string[];
+  links: { label: string; href: string; hint: string }[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    heading: 'Tools & Calculators',
+    id: 'tools',
+    label: 'Tools',
+    icon: Wrench,
+    hrefs: ['/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
     links: [
-      { label: 'API Pricing & Rates', href: '/pricing' },
-      { label: 'LLM Selector', href: '/tools/llm-selector' },
-      { label: 'Token Counter', href: '/tools/token-counter' },
-      { label: 'Routing Simulator', href: '/tools/routing-simulator' },
-      { label: 'Models Directory', href: '/models' },
+      { label: 'LLM Selector', href: '/tools/llm-selector', hint: 'Match a model to your workload & budget' },
+      { label: 'Token Counter', href: '/tools/token-counter', hint: 'Count tokens in any prompt instantly' },
+      { label: 'Routing Simulator', href: '/tools/routing-simulator', hint: 'Split traffic to cut monthly spend' },
     ],
   },
   {
-    heading: 'Use-Case Hubs',
+    id: 'guides',
+    label: 'Guides',
+    icon: BookOpen,
+    hrefs: [
+      '/best-llms-for-coding',
+      '/best-open-weight-llms',
+      '/cheapest-llms-for-classification',
+      '/fastest-llms-tokens-per-second',
+    ],
     links: [
-      { label: 'Best LLMs for Coding', href: '/best-llms-for-coding' },
-      { label: 'Best Open-Weight LLMs', href: '/best-open-weight-llms' },
-      { label: 'Cheapest for Classification', href: '/cheapest-llms-for-classification' },
-      { label: 'Fastest LLMs (Tok/s)', href: '/fastest-llms-tokens-per-second' },
+      { label: 'Best for Coding', href: '/best-llms-for-coding', hint: 'Ranked by coding benchmark' },
+      { label: 'Best Open-Weight', href: '/best-open-weight-llms', hint: 'MIT & Apache 2.0 models' },
+      { label: 'Cheapest Classification', href: '/cheapest-llms-for-classification', hint: 'Lowest-cost high-volume picks' },
+      { label: 'Fastest (tok/s)', href: '/fastest-llms-tokens-per-second', hint: 'Highest-throughput endpoints' },
     ],
   },
-  {
-    heading: 'Comparisons & Info',
-    links: [
-      { label: 'Compare Hub (A vs B)', href: '/compare' },
-      { label: 'Compare Models Directory', href: '/models' },
-      { label: 'Advertise', href: '/advertise' },
-      { label: 'Methodology', href: '/methodology' },
-      { label: 'Privacy Policy', href: '/privacy-policy' },
-      { label: 'Contact', href: '/contact' },
-    ],
-  },
+];
+
+const INFO_LINKS: { label: string; href: string }[] = [
+  { label: 'Methodology', href: '/methodology' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Advertise', href: '/advertise' },
 ];
 
 export function SiteShell({
@@ -85,14 +92,26 @@ export function SiteShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isPrivacyPolicyPage = pathname === '/privacy-policy';
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    setMoreOpen(false);
+    setOpenGroup(null);
   }, [pathname]);
+
+  const pillCls = (active: boolean) =>
+    `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 transition-colors whitespace-nowrap ${
+      active
+        ? 'bg-slate-950 text-white font-semibold shadow-2xs'
+        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+    }`;
+
+  const isGroupActive = (group: NavGroup) =>
+    group.hrefs.some(
+      (h) => pathname === h || (pathname?.startsWith(`${h}/`) ?? false),
+    );
 
   return (
     <div
@@ -102,7 +121,7 @@ export function SiteShell({
     >
       <header
         className="sticky top-0 z-30 border-b border-slate-200/45 bg-white/45 backdrop-blur-xl"
-        onMouseLeave={() => setMoreOpen(false)}
+        onMouseLeave={() => setOpenGroup(null)}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link
@@ -120,9 +139,11 @@ export function SiteShell({
             </div>
           </Link>
 
+          <HeaderSearchBar className="hidden min-w-0 flex-1 max-w-xs lg:block xl:max-w-sm" />
+
           <nav
             aria-label="Main Navigation"
-            className="hidden xl:flex items-center gap-2 text-[13px] font-medium"
+            className="hidden xl:flex items-center gap-1.5 text-[13px] font-medium"
           >
             {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
@@ -134,11 +155,7 @@ export function SiteShell({
                   key={item.href}
                   href={item.href}
                   prefetch={false}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 transition-colors whitespace-nowrap ${
-                    active
-                      ? 'bg-slate-950 text-white font-semibold shadow-2xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                  }`}
+                  className={pillCls(active)}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{item.label}</span>
@@ -146,49 +163,61 @@ export function SiteShell({
               );
             })}
 
-            <div className="relative" onMouseEnter={() => setMoreOpen(true)}>
-              <button
-                type="button"
-                aria-expanded={moreOpen}
-                onClick={() => setMoreOpen((prev) => !prev)}
-                className={`inline-flex h-9 items-center gap-1 rounded-full px-3.5 transition-colors whitespace-nowrap ${
-                  moreOpen
-                    ? 'bg-slate-100 text-slate-950 font-semibold'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-                }`}
-              >
-                <span>More</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
+            {NAV_GROUPS.map((group) => {
+              const Icon = group.icon;
+              const isOpen = openGroup === group.id;
+              const groupActive = isGroupActive(group);
+              const active = isOpen || groupActive;
+              return (
+                <div
+                  key={group.id}
+                  className="relative"
+                  onMouseEnter={() => setOpenGroup(group.id)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                    onClick={() => setOpenGroup(isOpen ? null : group.id)}
+                    className={`inline-flex h-9 items-center gap-1 rounded-full px-3.5 transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-slate-950 text-white font-semibold shadow-2xs'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
 
-              {moreOpen && (
-                <div className="absolute right-0 mt-2 w-[580px] rounded-2xl border border-slate-200/90 bg-white/98 backdrop-blur-md p-6 shadow-xl grid grid-cols-3 gap-6 z-40">
-                  {MORE_COLUMNS.map((col) => (
-                    <div key={col.heading} className="space-y-2.5">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        {col.heading}
-                      </div>
-                      <ul className="space-y-1.5 text-xs">
-                        {col.links.map((lnk) => (
-                          <li key={lnk.label}>
+                  {isOpen && (
+                    <div className="absolute right-0 z-40 mt-2 w-[300px] rounded-2xl border border-slate-200/90 bg-white/98 p-2 shadow-xl backdrop-blur-md">
+                      <ul className="space-y-0.5 text-xs">
+                        {group.links.map((lnk) => (
+                          <li key={lnk.href}>
                             <Link
                               href={lnk.href}
                               prefetch={true}
-                              onClick={() => setMoreOpen(false)}
-                              className="flex min-h-[34px] items-center rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 hover:text-slate-950 font-medium transition-colors"
+                              onClick={() => setOpenGroup(null)}
+                              className="block rounded-xl px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
                             >
-                              {lnk.label}
+                              <span className="block text-[13px] font-semibold text-slate-900">
+                                {lnk.label}
+                              </span>
+                              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                                {lnk.hint}
+                              </span>
                             </Link>
                           </li>
                         ))}
                       </ul>
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
@@ -215,7 +244,8 @@ export function SiteShell({
 
         {mobileMenuOpen && (
           <div className="xl:hidden border-t border-slate-200/80 bg-white px-4 py-5 shadow-xl max-h-[78vh] overflow-y-auto space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <HeaderSearchBar className="lg:hidden" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {PRIMARY_NAV.map((item) => {
                 const Icon = item.icon;
                 const active =
@@ -240,14 +270,14 @@ export function SiteShell({
               })}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100">
-              {MORE_COLUMNS.map((col) => (
-                <div key={col.heading} className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+              {NAV_GROUPS.map((group) => (
+                <div key={group.id} className="space-y-1.5">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
-                    {col.heading}
+                    {group.label}
                   </div>
                   <div className="flex flex-col gap-1">
-                    {col.links.map((lnk) => (
+                    {group.links.map((lnk) => (
                       <Link
                         key={lnk.href}
                         href={lnk.href}
@@ -261,6 +291,24 @@ export function SiteShell({
                   </div>
                 </div>
               ))}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
+                  Info
+                </div>
+                <div className="flex flex-col gap-1">
+                  {INFO_LINKS.map((lnk) => (
+                    <Link
+                      key={lnk.href}
+                      href={lnk.href}
+                      prefetch={true}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[40px] items-center rounded-xl bg-slate-50/70 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                    >
+                      {lnk.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -271,7 +319,7 @@ export function SiteShell({
         className={
           fullBleed
             ? 'w-full flex-1'
-            : 'mx-auto w-full max-w-7xl flex-1 space-y-12 sm:space-y-16 px-4 py-6 sm:py-10 sm:px-6 lg:px-8'
+            : 'mx-auto w-full max-w-7xl flex-1 space-y-8 sm:space-y-10 px-4 py-5 sm:py-8 sm:px-6 lg:px-8'
         }
       >
         {!hidePageHeader && title ? (

@@ -1,0 +1,209 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
+import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
+import { formatCurrency } from '../lib/pricingEngine';
+import { ProviderLogo } from './ProviderLogo';
+
+function fmtRate(val: number | null | undefined): string {
+  return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
+}
+
+/**
+ * Compact header search. Fetches the slim /data/models-index.json index
+ * lazily on first focus/query (via catalogClient) — never imports
+ * src/data/models.json into the client bundle.
+ */
+export function HeaderSearchBar({ className = '' }: { className?: string }) {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [entries, setEntries] = useState<CatalogIndexEntry[] | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const ensureLoaded = useCallback(() => {
+    if (entries) return;
+    loadCatalogIndex()
+      .then((fresh) => {
+        if (Array.isArray(fresh)) setEntries(fresh);
+      })
+      .catch(() => {
+        /* full catalog remains available at /models */
+      });
+  }, [entries]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+        ensureLoaded();
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+        inputRef.current?.blur();
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [ensureLoaded]);
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const pool = entries ?? [];
+    if (!q) return pool.slice(0, 6);
+    return pool
+      .filter(
+        (item) =>
+          (item.name ?? '').toLowerCase().includes(q) ||
+          (item.provider ?? '').toLowerCase().includes(q) ||
+          item.slug.toLowerCase().includes(q),
+      )
+      .slice(0, 8);
+  }, [query, entries]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+      setOpen(true);
+      ensureLoaded();
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (matches.length > 0 ? (prev + 1) % matches.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) =>
+        matches.length > 0 ? (prev - 1 + matches.length) % matches.length : 0,
+      );
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      setOpen(false);
+      if (matches[activeIndex]) {
+        router.push(`/models/${matches[activeIndex].slug}`);
+      } else if (query.trim()) {
+        router.push(`/models?q=${encodeURIComponent(query.trim())}`);
+      }
+    }
+  };
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <div
+        onClick={() => {
+          inputRef.current?.focus();
+          setOpen(true);
+          ensureLoaded();
+        }}
+        className="flex h-9 cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
+      >
+        <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onFocus={() => {
+            setOpen(true);
+            ensureLoaded();
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            ensureLoaded();
+          }}
+          onKeyDown={handleInputKeyDown}
+          placeholder="Search models…"
+          aria-label="Search models"
+          className="w-full bg-transparent text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:outline-none"
+        />
+        <kbd className="hidden shrink-0 select-none items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 lg:inline-flex">
+          ⌘K
+        </kbd>
+      </div>
+
+      {open && (
+        <div className="absolute left-0 top-full z-50 mt-2 w-[min(420px,92vw)] overflow-hidden rounded-xl border border-slate-300 bg-white text-left shadow-xl">
+          {!entries ? (
+            <div className="px-4 py-4 text-center text-xs text-slate-600">Loading catalog…</div>
+          ) : matches.length > 0 ? (
+            <ul className="max-h-[320px] divide-y divide-slate-100 overflow-y-auto">
+              {matches.map((item, idx) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/models/${item.slug}`}
+                    onClick={() => setOpen(false)}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors ${
+                      idx === activeIndex ? 'bg-emerald-50' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <ProviderLogo
+                        provider={item.provider ?? ''}
+                        providerSlug={item.providerSlug ?? undefined}
+                        modelId={item.id}
+                        modelName={item.name ?? ''}
+                        modelSlug={item.slug}
+                        size="xs"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate font-bold text-slate-950">
+                          {item.name ?? item.slug}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-600">
+                          {item.provider ?? 'Unknown'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] font-semibold text-slate-800">
+                      <span>{fmtRate(item.inputPer1M)}</span>
+                      <span className="text-slate-300">/</span>
+                      <span>{fmtRate(item.outputPer1M)}</span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-4 py-4 text-center text-xs text-slate-600">
+              No matching models for &ldquo;{query}&rdquo;.
+            </div>
+          )}
+          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3.5 py-2 text-[11px] font-semibold">
+            <Link
+              href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
+              onClick={() => setOpen(false)}
+              className="text-emerald-900 hover:underline"
+            >
+              Browse all models →
+            </Link>
+            <Link
+              href="/pricing"
+              onClick={() => setOpen(false)}
+              className="text-slate-600 hover:text-slate-950"
+            >
+              Full pricing table
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -14,6 +14,8 @@ import { HeroSearchBar, type HeroSearchItem } from '../components/HeroSearchBar'
 import { HomeCalculatorWorkbench, type HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
 import { HomeBelowFold } from '../components/HomeBelowFold';
 import {
+  ArrowDown,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   FileText,
@@ -132,6 +134,12 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
     openWeight: m.license === 'Open',
     featured: m.featured,
   };
+}
+
+/** Short timeline label (YYYY-MM-DD) for a release date string. */
+function fmtShortDate(iso: string): string {
+  const d = (iso ?? '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '—';
 }
 
 /** Newest verification/release timestamp available for a model. */
@@ -350,22 +358,34 @@ export default function HomePage() {
 
   return (
     <SiteShell hidePageHeader>
-      <div className="space-y-10 sm:space-y-14">
+      <div className="space-y-8 sm:space-y-10">
         <JsonLd data={structuredGraph} />
 
-        {/* Slim terminal hero — search + inline stats, calculator above the fold */}
-        <section className="-mt-1 sm:-mt-2">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+        {/* Hero — max-w-6xl, integrated accent surface, calculator above the fold */}
+        <section className="mx-auto w-full max-w-6xl">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-[linear-gradient(180deg,#f6faf7_0%,#ffffff_68%)] px-5 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-10 sm:py-10">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/50 to-transparent" />
+            <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-950">
+              <Sparkles className="h-3.5 w-3.5" /> Verified USD-per-1M pricing
+            </p>
+            <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
-            <p data-geo-summary="true" className="mx-auto mt-2 max-w-xl text-sm leading-snug text-slate-700 sm:text-[15px]">
-              Compare verified USD-per-1M rates across official APIs, clouds &amp; routers — with caching, batch &amp; latency math.
+            <p data-geo-summary="true" className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
+              Compare verified rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
-            <div className="mt-4">
+            <div className="mt-5">
               <HeroSearchBar totalModels={includedModels.length} searchItems={heroSearchItems} />
             </div>
-            <dl className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs text-slate-600">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <a href="#calculator" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-900">
+                Calculate your cost <ArrowDown className="h-4 w-4" />
+              </a>
+              <Link href="/models" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition-colors hover:border-emerald-700 hover:text-emerald-950">
+                Browse models <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <dl className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-slate-200/80 pt-4 font-mono text-xs text-slate-600">
               <span>
                 <dt className="sr-only">Active models</dt>
                 <dd>
@@ -397,42 +417,51 @@ export default function HomePage() {
           </div>
 
           {latestReleases.length > 0 && (
-            <div className="mt-5">
-              <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Latest releases">
-                <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-emerald-800/25 bg-emerald-50 px-3 text-[11px] font-bold uppercase tracking-wide text-emerald-950">
-                  <Sparkles className="h-3.5 w-3.5" /> Latest Releases
+            <div className="mt-4 rounded-xl border border-slate-200/90 bg-white px-4 py-3 sm:px-5">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-950">
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-800" /> Latest releases
                 </span>
-                {latestReleases.map(({ model: m, inputPer1M, outputPer1M }) => (
-                  <Link
-                    key={m.id}
-                    href={`/models/${m.slug}`}
-                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-xs transition-colors hover:border-emerald-700 hover:bg-emerald-50/60"
-                  >
-                    <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="xs" />
-                    <span className="font-bold text-slate-950">{m.name}</span>
-                    <span className="font-mono text-[11px] tabular-nums text-slate-600">
-                      {fmtRate(inputPer1M)} / {fmtRate(outputPer1M)}
-                    </span>
-                  </Link>
-                ))}
-                <Link href="/models" className="inline-flex h-9 shrink-0 items-center text-xs font-bold text-emerald-900 hover:underline">
-                  All models →
+                <Link href="/models" className="shrink-0 text-xs font-bold text-emerald-900 hover:underline">
+                  View all models →
                 </Link>
               </div>
+              {/* Connected-node timeline: colored track + nodes, date above, one-line callout below (~100px). */}
+              <ol className="relative grid grid-cols-3 gap-0 sm:grid-cols-6" aria-label="Latest releases timeline">
+                <span aria-hidden="true" className="absolute left-[8%] right-[8%] top-[26px] h-[3px] rounded-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-sky-500" />
+                {latestReleases.map(({ model: m, inputPer1M, outputPer1M }, i) => (
+                  <li key={m.id} className={`relative min-w-0 px-1 text-center ${i >= 3 ? 'hidden sm:block' : ''}`}>
+                    <Link href={`/models/${m.slug}`} className="group block py-1">
+                      <span className="block truncate font-mono text-[10px] font-semibold tabular-nums text-slate-500">
+                        {fmtShortDate(newestModelDate(m))}
+                      </span>
+                      <span className="relative z-10 mx-auto mt-1 flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-emerald-600 transition-shadow group-hover:ring-emerald-800">
+                        <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="xs" />
+                      </span>
+                      <span className="mt-1.5 block truncate px-0.5 text-[11px] font-bold text-slate-950 group-hover:text-emerald-900">
+                        {m.name}
+                      </span>
+                      <span className="block truncate font-mono text-[10px] tabular-nums text-slate-600">
+                        {fmtRate(inputPer1M)} / {fmtRate(outputPer1M)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
             </div>
           )}
         </section>
 
-        {/* Above-the-fold calculator */}
+        {/* Above-the-fold calculator — curated Top-10 shortlist */}
         <div id="calculator" className="scroll-mt-24">
           <HomeCalculatorWorkbench initialEntries={initialEntries} initialSpeed={initialSpeed} />
         </div>
 
-        {/* Task matcher + price/quality frontier (lazy; fetches slim index client-side) */}
+        {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}
         <HomeBelowFold />
 
         {/* Live Leaderboard Pulse */}
-        <section aria-labelledby="leaderboard-pulse-heading" className="space-y-6">
+        <section aria-labelledby="leaderboard-pulse-heading" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
@@ -453,7 +482,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-slate-200 border-y border-slate-200 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-slate-200 border-y border-slate-200 py-4">
             <div className="md:pr-8 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -464,7 +493,7 @@ export default function HomePage() {
               </div>
               <ul className="divide-y divide-slate-200">
                 {topBenchmarkLeaders.map((m, i) => (
-                  <li key={m.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
+                  <li key={m.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
@@ -504,7 +533,7 @@ export default function HomePage() {
               </div>
               <ul className="divide-y divide-slate-200">
                 {topValueLeaders.map((m, i) => (
-                  <li key={m.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
+                  <li key={m.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
@@ -544,7 +573,7 @@ export default function HomePage() {
               </div>
               <ul className="divide-y divide-slate-200">
                 {topSpeedLeaders.map(({ model: m, effective }, i) => (
-                  <li key={m.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
+                  <li key={m.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
                         provider={m.provider}
@@ -577,8 +606,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Core Engineering Tools */}
-        <section aria-labelledby="platform-tools-heading" className="space-y-6">
+        {/* Tools + use-case hubs — one tight merged section */}
+        <section aria-labelledby="platform-tools-heading" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
@@ -588,98 +617,58 @@ export default function HomePage() {
                 id="platform-tools-heading"
                 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
               >
-                Six Focused Tools for LLM Cost &amp; Routing
-              </h2>
-            </div>
-            <Link
-              href="/methodology"
-              className="text-xs sm:text-sm font-semibold text-emerald-900 underline underline-offset-4"
-            >
-              Provenance Rules
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8">
-            {CORE_TOOLS.map((tool) => {
-              const Icon = tool.icon;
-              return (
-                <article
-                  key={tool.href}
-                  className="group flex flex-col justify-between gap-3 border-t border-slate-200 pt-5"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950/5 text-slate-900 group-hover:bg-slate-950 group-hover:text-white transition-colors">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700">
-                          {tool.badge}
-                        </span>
-                      </div>
-                      <ArrowUpRight className="h-4 w-4 text-slate-600 group-hover:text-emerald-800 transition-colors" />
-                    </div>
-                    <h3 className="text-base font-bold text-slate-950">
-                      <Link
-                        href={tool.href}
-                        className="group-hover:text-emerald-900 transition-colors"
-                      >
-                        {tool.title}
-                      </Link>
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                      {tool.description}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Curated Task Hubs */}
-        <section aria-labelledby="curated-views-heading" className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                Workload Shortlists
-              </p>
-              <h2
-                id="curated-views-heading"
-                className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
-              >
-                Explore Models by Production Use Case
+                Tools &amp; Shortlists by Use Case
               </h2>
             </div>
             <Link
               href="/models"
-              className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-950"
+              className="text-xs sm:text-sm font-semibold text-emerald-900 underline underline-offset-4"
             >
-              Browse Full Directory →
+              View all models →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-y border-slate-200 py-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
+            {CORE_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="group flex items-start gap-3 border-t border-slate-200 pt-3.5"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950/5 text-slate-900 transition-colors group-hover:bg-slate-950 group-hover:text-white">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-slate-950 group-hover:text-emerald-900">
+                        {tool.title}
+                      </h3>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 transition-colors group-hover:text-emerald-800" />
+                    </div>
+                    <p className="text-xs leading-relaxed text-slate-700">{tool.description}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-slate-200 py-4 lg:grid-cols-4" aria-label="Workload shortlists">
             {CURATED_HUBS.map((hub) => (
-              <Link
-                key={hub.href}
-                href={hub.href}
-                className="group space-y-1.5"
-              >
+              <Link key={hub.href} href={hub.href} className="group space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-950 group-hover:text-emerald-900 transition-colors">
-                    {hub.title}
-                  </h3>
-                  <ArrowUpRight className="h-4 w-4 text-slate-600 group-hover:text-emerald-800 shrink-0" />
+                  <h3 className="text-sm font-bold text-slate-950 group-hover:text-emerald-900">{hub.title}</h3>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-emerald-800" />
                 </div>
-                <p className="text-xs text-slate-700 leading-relaxed">{hub.subtitle}</p>
+                <p className="text-xs leading-relaxed text-slate-700">{hub.subtitle}</p>
               </Link>
             ))}
           </div>
         </section>
 
         {/* Data Provenance & FAQ */}
-        <section aria-labelledby="home-faq-heading" className="space-y-6 pb-4">
+        <section aria-labelledby="home-faq-heading" className="space-y-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 id="home-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
@@ -695,7 +684,7 @@ export default function HomePage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs sm:text-sm text-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-700">
             <div className="space-y-2">
               <h3 className="font-bold text-slate-950">What does PromptBill offer?</h3>
               <p className="leading-relaxed text-slate-700">

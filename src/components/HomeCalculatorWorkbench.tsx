@@ -41,7 +41,8 @@ const PRESETS = [
   { id: 'batch', label: 'Batch', inputTokens: 1200, outputTokens: 80, callsPerDay: 25000, cachePct: 0 },
 ] as const;
 
-const PAGE_SIZE = 15;
+/** Curated homepage shortlist size — the full catalog lives at /models. */
+const SHORTLIST_SIZE = 10;
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
@@ -85,7 +86,6 @@ export function HomeCalculatorWorkbench({
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('cost');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const [showAll, setShowAll] = useState(false);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
   const [inputTokens, setInputTokens] = useState(8000);
   const [outputTokens, setOutputTokens] = useState(600);
@@ -180,7 +180,8 @@ export function HomeCalculatorWorkbench({
     return [...list].sort((a, b) => byKey(a, b) * dir);
   }, [entries, modality, query, inputTokens, outputTokens, callsPerDay, cachePct, sortKey, sortDir, initialSpeed]);
 
-  const visibleRows = showAll ? rows : rows.slice(0, PAGE_SIZE);
+  // Curated Top-10 at the current workload/sort — never dump the full catalog here.
+  const visibleRows = rows.slice(0, SHORTLIST_SIZE);
 
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) {
@@ -246,10 +247,10 @@ export function HomeCalculatorWorkbench({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
         <div>
           <h2 id="home-calculator-heading" className="text-base font-extrabold tracking-tight text-slate-950 sm:text-lg">
-            Pricing &amp; Cost Calculator
+            Curated Top 10 · Pricing &amp; Cost Calculator
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            Live 30-day cost at your workload · USD per 1M tokens · cached-input &amp; batch-aware
+            Cheapest 30-day cost at your workload · USD per 1M tokens · cached-input &amp; batch-aware
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Model modality">
@@ -261,10 +262,7 @@ export function HomeCalculatorWorkbench({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => {
-                  setModality(tab.id);
-                  setShowAll(false);
-                }}
+                onClick={() => setModality(tab.id)}
                 className={`h-8 rounded-lg px-3 text-xs font-bold transition-colors ${
                   active ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
@@ -326,17 +324,14 @@ export function HomeCalculatorWorkbench({
           <input
             type="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setShowAll(false);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter models in this tab…"
             aria-label="Filter models"
             className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:border-emerald-700 focus:outline-none"
           />
         </div>
         <span className="text-xs text-slate-600">
-          Showing <strong className="text-slate-950">{visibleRows.length}</strong> of {rows.length} {modality} models
+          Top <strong className="text-slate-950">{visibleRows.length}</strong> of {rows.length} {modality} models at this workload
           {compareSlugs.length > 0 && (
             <>
               {' '}· <strong className="text-emerald-900">{compareSlugs.length}/2</strong> selected to compare
@@ -456,11 +451,9 @@ export function HomeCalculatorWorkbench({
           ) : compareSlugs.length > 0 ? (
             <span className="text-xs font-semibold text-slate-600">Select one more model to compare</span>
           ) : null}
-          {!showAll && rows.length > PAGE_SIZE && (
-            <button type="button" onClick={() => setShowAll(true)} className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-800 hover:bg-slate-50">
-              Show all {rows.length} {modality} models
-            </button>
-          )}
+          <Link href="/models" className="text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
+            View all models →
+          </Link>
           <Link href="/pricing" className="text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
             Full pricing table →
           </Link>

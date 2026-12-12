@@ -16,17 +16,9 @@ const ModelJobMatcher = dynamic(
   },
 );
 
-const ParetoFrontierChart = dynamic(
-  () => import('./ParetoFrontierChart').then((mod) => mod.ParetoFrontierChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="rounded-xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-600">
-        Loading price vs. quality frontier…
-      </div>
-    ),
-  },
-);
+// ParetoFrontierChart intentionally not rendered on the homepage:
+// the slim Top-10 shortlist in the calculator above already covers
+// price-vs-quality. The chart component remains available for other pages.
 
 export function HomeBelowFold() {
   const ref = useRef<HTMLDivElement>(null);
@@ -52,8 +44,8 @@ export function HomeBelowFold() {
   useEffect(() => {
     if (!shouldLoad || entries) return;
     let cancelled = false;
-    // Module-cached in catalogClient; the calculator above the fold already
-    // triggered this fetch, so this resolves immediately in practice.
+    // Slim index from catalogClient (models-index.json); module-cached, so
+    // this resolves immediately once the calculator above the fold fetched it.
     loadCatalogIndex()
       .then((fresh) => {
         if (!cancelled) setEntries(fresh);
@@ -67,18 +59,15 @@ export function HomeBelowFold() {
   }, [shouldLoad, entries]);
 
   return (
-    <div ref={ref} className="space-y-10 sm:space-y-12">
+    <div ref={ref}>
       {shouldLoad && entries && entries.length > 0 ? (
-        <>
-          <ModelJobMatcher models={entries} />
-          <ParetoFrontierChart models={entries} />
-        </>
+        <ModelJobMatcher models={entries} />
       ) : (
         <div
           aria-hidden="true"
-          className="min-h-40 rounded-xl border border-slate-200 bg-white/70 px-5 py-8 text-sm text-slate-500"
+          className="min-h-32 rounded-xl border border-slate-200 bg-white/70 px-5 py-6 text-sm text-slate-500"
         >
-          Task matcher and price–quality frontier load as you scroll.
+          Task matcher loads as you scroll.
         </div>
       )}
     </div>
