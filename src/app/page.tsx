@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
+import { getAllProviderSlugs, getIncludedCatalogModels, type CatalogModel } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
@@ -10,7 +10,6 @@ import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
-import { HeroSearchBar, type HeroSearchItem } from '../components/HeroSearchBar';
 import { HomeCalculatorWorkbench, type HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
 import { HomeBelowFold } from '../components/HomeBelowFold';
 import {
@@ -32,10 +31,10 @@ import {
 const HOME_URL = 'https://promptbill.online';
 const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION = clampMetaDescription(
-  'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
+  'Compare LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
 const HOME_OG_DESCRIPTION =
-  'Compare verified LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
+  'Compare LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
 const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
 export const metadata: Metadata = {
@@ -74,18 +73,10 @@ function fmtRate(val: number | null | undefined): string {
 }
 
 /**
- * Mirrors scripts/build-split-data.mjs inclusion: excluded lifecycle
- * statuses never reach public/data/models-index.json, so server-rendered
- * initial rows use the same filter and swap seamlessly on hydration.
+ * Included models come from getIncludedCatalogModels() — the same rule
+ * scripts/build-split-data.mjs applies to public/data/models-index.json
+ * and /models applies to its directory, so every count on the site agrees.
  */
-const EXCLUDED_LIFECYCLE = new Set(['archived', 'deprecated', 'retired', 'superseded']);
-
-function isIncludedInIndex(m: CatalogModel): boolean {
-  if (m.archived) return false;
-  const status = (m.lifecycleStatus ?? '').trim().toLowerCase();
-  return !EXCLUDED_LIFECYCLE.has(status);
-}
-
 function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
   const licenseLabel = m.licenseLabel ?? m.license ?? null;
   return {
@@ -229,8 +220,8 @@ const CURATED_HUBS = [
 ];
 
 export default function HomePage() {
-  const activeModels = ALL_MODELS.filter((m) => !m.archived);
-  const includedModels = activeModels.filter(isIncludedInIndex);
+  // Same included-catalog set as models-index.json and /models — one count everywhere.
+  const includedModels = getIncludedCatalogModels();
   const initialEntries = includedModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
@@ -246,20 +237,6 @@ export default function HomePage() {
         : 0),
     0,
   );
-
-  const heroSearchItems: HeroSearchItem[] = includedModels.map((m) => {
-    const eff = getEffectiveModelRates(m, 'cheapest');
-    return {
-      id: m.id,
-      slug: m.slug,
-      name: m.name,
-      provider: m.provider,
-      providerSlug: m.providerSlug,
-      hosts: Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.map((e) => e.host) : [],
-      inputPer1M: fmtRate(eff.inputPer1M),
-      outputPer1M: fmtRate(eff.outputPer1M),
-    };
-  });
 
   const initialSpeed: Record<string, HomeSpeedHint> = {};
   for (const m of includedModels) {
@@ -365,19 +342,16 @@ export default function HomePage() {
         <section className="mx-auto w-full max-w-6xl">
           <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-[linear-gradient(180deg,#f6faf7_0%,#ffffff_68%)] px-5 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-10 sm:py-10">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/50 to-transparent" />
-            <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-950">
-              <Sparkles className="h-3.5 w-3.5" /> Verified USD-per-1M pricing
+            <p className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950">
+              <CheckCircle2 className="h-3.5 w-3.5" /> USD per 1M tokens
             </p>
             <h1 className="mx-auto mt-4 max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
             <p data-geo-summary="true" className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
-              Compare verified rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
+              Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
-            <div className="mt-5">
-              <HeroSearchBar totalModels={includedModels.length} searchItems={heroSearchItems} />
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <a href="#calculator" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-900">
                 Calculate your cost <ArrowDown className="h-4 w-4" />
               </a>
@@ -387,9 +361,9 @@ export default function HomePage() {
             </div>
             <dl className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-slate-200/80 pt-4 font-mono text-xs text-slate-600">
               <span>
-                <dt className="sr-only">Active models</dt>
+                <dt className="sr-only">Models in catalog</dt>
                 <dd>
-                  <strong className="font-bold text-slate-950">{includedModels.length}</strong> active models
+                  <strong className="font-bold text-slate-950">{includedModels.length}</strong> models
                 </dd>
               </span>
               <span aria-hidden="true" className="text-slate-300">·</span>

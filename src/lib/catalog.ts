@@ -826,6 +826,33 @@ export function getAllCatalogModels(): CatalogModel[] {
   return ALL_MODELS;
 }
 
+/**
+ * Single source of truth for catalog inclusion. Mirrors
+ * scripts/build-split-data.mjs: Archived / Deprecated / Retired /
+ * Superseded records never reach public/data/models-index.json, so the
+ * homepage, /models, and provider counts all describe the same catalog
+ * (and therefore show the same model count).
+ */
+export const EXCLUDED_LIFECYCLE_STATUSES = new Set([
+  'archived',
+  'deprecated',
+  'retired',
+  'superseded',
+]);
+
+export function isCatalogIncluded(
+  m: Pick<CatalogModel, 'archived' | 'lifecycleStatus'>,
+): boolean {
+  if (m.archived) return false;
+  const status = (m.lifecycleStatus ?? '').trim().toLowerCase();
+  return !EXCLUDED_LIFECYCLE_STATUSES.has(status);
+}
+
+/** Models included in the slim index — the count shown site-wide. */
+export function getIncludedCatalogModels(): CatalogModel[] {
+  return ALL_MODELS.filter(isCatalogIncluded);
+}
+
 export function getModelBySlug(slug: string): CatalogModel | undefined {
   const normalized = toSlug(slug);
   return ALL_MODELS.find(
@@ -852,8 +879,7 @@ export function getModelsByProviderSlug(providerSlug: string): CatalogModel[] {
 
 export function getAllProviderSlugs(): ProviderSummary[] {
   const map = new Map<string, ProviderSummary>();
-  for (const m of ALL_MODELS) {
-    if (m.archived) continue;
+  for (const m of getIncludedCatalogModels()) {
     const canon = normalizeProvider(m.provider);
     const key = canon.slug || m.providerSlug;
     if (!key) continue;

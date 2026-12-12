@@ -139,7 +139,7 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
       </div>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-[min(420px,92vw)] overflow-hidden rounded-xl border border-slate-300 bg-white text-left shadow-xl">
+        <div className="absolute right-0 top-full z-50 mt-2 w-[min(420px,92vw)] overflow-hidden rounded-xl border border-slate-300 bg-white text-left shadow-xl">
           {!entries ? (
             <div className="px-4 py-4 text-center text-xs text-slate-600">Loading catalog…</div>
           ) : matches.length > 0 ? (

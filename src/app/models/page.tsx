@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { JsonLd } from '../../components/JsonLd';
-import { ALL_MODELS } from '../../lib/catalog';
+import { getIncludedCatalogModels } from '../../lib/catalog';
 import type { DirectoryModel } from '../../lib/modelDirectory';
 import { normalizeModelModalities } from '../../lib/modelTypes';
 import { formatCurrency } from '../../lib/pricingEngine';
 
-const activeModels = ALL_MODELS.filter((model) => !model.archived);
+// Same inclusion rule as the slim index + homepage, so /models, the
+// homepage hero, and search all report one consistent model count.
+const activeModels = getIncludedCatalogModels();
 const directoryModels: DirectoryModel[] = activeModels.map((model) => {
   const description = [model.name, model.family, model.bestFor, model.notes]
     .filter((value): value is string => Boolean(value))
