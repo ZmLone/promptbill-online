@@ -163,6 +163,8 @@ function editDistanceWithin(a: string, b: string, maxDist: number): boolean {
 
 type EnrichedModel = Omit<LeaderboardModel, 'rates'> & {
   inputPer1M: number | null;
+  cachedInputPer1M: number | null;
+  batchDiscount: number | null;
   outputPer1M: number | null;
   tokPerSec: number | null;
   scorePerDollar: number | null;
@@ -383,6 +385,7 @@ export function LeaderboardTableClient({
     context: false,
     elo: false,
     badges: false,
+    breakdown: false,
   });
 
   // Fixed desktop column bar when scrolled past table header
@@ -431,6 +434,8 @@ export function LeaderboardTableClient({
       return {
         ...model,
         inputPer1M: rates.inputPer1M,
+        cachedInputPer1M: rates.cachedInputPer1M,
+        batchDiscount: rates.batchDiscount,
         outputPer1M: rates.outputPer1M,
         tokPerSec: rates.tokPerSec,
         scorePerDollar: rates.scorePerDollar,
@@ -771,11 +776,12 @@ export function LeaderboardTableClient({
         </div>
       ) : null}
 
-      {/* 1. Hero Header matching screenshot */}
-      <header
+      {/* Toolbar below the single server h1/GEO summary in page.tsx.
+          No heading and no data-geo-summary here: one h1 and one GEO
+          summary per route keep SEO/GEO extraction unambiguous. */}
+      <div
         data-modality={modalityFilter}
-        data-geo-summary="true"
-        className={`leaderboard-modality-hero relative isolate flex flex-col lg:flex-row lg:items-start justify-between gap-4 overflow-hidden rounded-3xl border px-5 py-5 sm:px-7 sm:py-7 transition-colors duration-500 ${theme.header}`}
+        className="relative isolate flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-2xs sm:px-5 lg:flex-row lg:items-center"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
@@ -824,30 +830,13 @@ export function LeaderboardTableClient({
             </div>
           ) : null}
         </div>
-        <div className="relative z-10 space-y-1.5">
-          <p className={`text-[11px] font-bold uppercase tracking-[0.06em] ${theme.eyebrow}`}>
-            PROMPTBILL.ONLINE/LEADERBOARD · {MODALITY_LABELS[modalityFilter]} CATALOG
+        <div className="relative z-10 space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-700">
+            Viewing: {MODALITY_LABELS[modalityFilter]} catalog
           </p>
-          <p className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
-            {modalityFilter === 'text'
-              ? 'Text Model Leaderboard'
-              : modalityFilter === 'all'
-              ? 'AI Model Leaderboard'
-              : `${MODALITY_LABELS[modalityFilter]} Model Leaderboard`}
-            <br />
-            {modalityFilter === 'video'
-              ? 'Video Capabilities & Native Rates'
-              : modalityFilter === 'image'
-              ? 'Vision Capabilities & Native Rates'
-              : modalityFilter === 'audio'
-              ? 'Audio Capabilities & Native Rates'
-              : modalityFilter === 'embedding'
-              ? 'Embedding Models & Native Rates'
-              : 'Benchmarks, Pricing & Speed'}
-          </p>
-          <p className={`max-w-2xl text-xs sm:text-sm ${theme.accent}`}>
-            Filtered by supported modalities. Prices include each model&apos;s native billing unit;
-            missing benchmark scores remain unbenchmarked.
+          <p className="max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm">
+            Prices use each model&apos;s native billing unit; switch endpoint mode to compare official
+            vs. cheapest-host rates. Models without a benchmark score stay unbenchmarked.
           </p>
         </div>
 
@@ -872,14 +861,14 @@ export function LeaderboardTableClient({
             />
             <Link
               href="/pricing"
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-900 hover:border-slate-300 hover:bg-slate-50 transition-colors shadow-2xs"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-900 shadow-2xs transition-colors hover:border-slate-950 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               API Pricing Table
             </Link>
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-950 px-4 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-950 px-4 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               {selectedSlugs.length >= 2
                 ? `Compare ${selectedSlugs.length} Models →`
@@ -887,7 +876,7 @@ export function LeaderboardTableClient({
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* 2. Three KPI Highlight Cards with Sparklines */}
       {showTextMetrics ? (
@@ -911,7 +900,7 @@ export function LeaderboardTableClient({
                 >
                   {highlights.byScore.name}
                 </Link>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {highlights.byScore.provider} · {highlights.byScore.licenseNorm} ·{' '}
                   {highlights.byScore.lifecycleNorm}
                 </p>
@@ -950,7 +939,7 @@ export function LeaderboardTableClient({
                 >
                   {highlights.byValue.name}
                 </Link>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {highlights.byValue.provider} · Score {highlights.byValue.score} ·{' '}
                   {highlights.byValue.tokPerSec ?? '—'} tok/s
                 </p>
@@ -989,7 +978,7 @@ export function LeaderboardTableClient({
                 >
                   {highlights.bySpeed.name}
                 </Link>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {highlights.bySpeed.provider} · {highlights.bySpeed.licenseNorm} · Score{' '}
                   {highlights.bySpeed.score ?? '—'}
                 </p>
@@ -1086,13 +1075,14 @@ export function LeaderboardTableClient({
       {/* 3. Unified Filter Bar + Table Card matching screenshot */}
       <div
         ref={tableTopRef}
-        className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-visible"
+        className="overflow-visible rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
       >
-        {/* Filter Bar */}
+        {/* Modality filter: a wrapped button group (not tablist — filtering
+            does not swap tab panels, so role=tab would be incorrect ARIA). */}
         <div
-          role="tablist"
+          role="group"
           aria-label="Filter models by modality"
-          className="flex gap-2 overflow-x-auto border-b border-slate-200/80 px-4 py-3"
+          className="flex flex-wrap gap-2 border-b border-slate-200/80 px-4 py-3"
         >
           {([
             ['text', 'Text LLMs'],
@@ -1108,16 +1098,15 @@ export function LeaderboardTableClient({
               <button
                 key={modality}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => {
                   setModalityFilter(modality);
                   setCurrentPage(1);
                 }}
-                className={`inline-flex min-h-[40px] shrink-0 items-center rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                   active
-                    ? theme.activeTab
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border border-emerald-900 bg-emerald-900 text-white'
+                    : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-800 hover:text-emerald-950'
                 }`}
               >
                 {label} ({count})
@@ -1272,6 +1261,17 @@ export function LeaderboardTableClient({
                       className="rounded border-slate-300 text-emerald-700"
                     />
                   </label>
+                  <label className="flex items-center justify-between gap-2 cursor-pointer">
+                    <span className="text-slate-700">Cost Breakdown (cached / batch)</span>
+                    <input
+                      type="checkbox"
+                      checked={visibleCols.breakdown}
+                      onChange={(e) =>
+                        setVisibleCols((prev) => ({ ...prev, breakdown: e.target.checked }))
+                      }
+                      className="rounded border-slate-300 text-emerald-700"
+                    />
+                  </label>
                   <div className="pt-1 border-t border-slate-100 space-y-1.5">
                     <span className="block text-[11px] font-semibold text-slate-500">
                       Evidence Filter
@@ -1421,6 +1421,9 @@ export function LeaderboardTableClient({
                         </button>
                       </th>
                     ) : null}
+                    {visibleCols.breakdown ? (
+                      <th className="py-3.5 px-4 whitespace-nowrap">Cached / Batch</th>
+                    ) : null}
                     <th className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
@@ -1473,17 +1476,17 @@ export function LeaderboardTableClient({
                                 <span className="relative inline-flex items-center group/ev">
                                   <span
                                     tabIndex={0}
-                                    aria-describedby="evidence-tooltip"
+                                    aria-label={"Evidence: " + evInfo.title + ". " + evInfo.meaning}
                                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                                       m.evidenceNorm === 'Verified'
                                         ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                                        : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                                        : 'bg-amber-50 text-amber-950 ring-1 ring-amber-300'
                                     }`}
                                   >
                                     {m.evidenceNorm}
                                   </span>
                                   <span
-                                    id="evidence-tooltip"
+                                    data-tooltip="evidence" aria-hidden="true"
                                     className="pointer-events-none opacity-0 group-hover/ev:opacity-100 group-focus-within/ev:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-emerald-300">
@@ -1497,12 +1500,12 @@ export function LeaderboardTableClient({
 
                                 <span className="relative inline-flex items-center group/lc">
                                   <span tabIndex={0}
-                                    aria-describedby="lifecycle-tooltip"
+                                    aria-label={"Lifecycle: " + lcInfo.title + ". " + lcInfo.meaning}
                                     className="rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 ring-1 ring-sky-200 cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                                     {m.lifecycleNorm}
                                   </span>
                                   <span
-                                    id="lifecycle-tooltip"
+                                    data-tooltip="lifecycle" aria-hidden="true"
                                     className="pointer-events-none opacity-0 group-hover/lc:opacity-100 group-focus-within/lc:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-sky-300">
@@ -1516,12 +1519,12 @@ export function LeaderboardTableClient({
 
                                 <span className="relative inline-flex items-center group/lic">
                                   <span tabIndex={0}
-                                    aria-describedby="license-tooltip"
+                                    aria-label={"License: " + licInfo.title + ". " + licInfo.meaning}
                                     className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
                                     {m.licenseNorm}
                                   </span>
                                   <span
-                                    id="license-tooltip"
+                                    data-tooltip="license" aria-hidden="true"
                                     className="pointer-events-none opacity-0 group-hover/lic:opacity-100 group-focus-within/lic:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-amber-300">
@@ -1535,7 +1538,7 @@ export function LeaderboardTableClient({
                                   </>
                                 ) : null}
                               </div>
-                              <div className="text-xs text-slate-500 mt-0.5">{m.provider}</div>
+                              <div className="text-xs text-slate-600 mt-0.5">{m.provider}</div>
                             </div>
                           </div>
                         </td>
@@ -1609,16 +1612,29 @@ export function LeaderboardTableClient({
                           </td>
                         ) : null}
 
+                        {visibleCols.breakdown ? (
+                          <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">
+                            <div>Cache read {formatPrice(m.cachedInputPer1M)}</div>
+                            <div className="font-sans text-[10px] font-normal text-slate-600">
+                              {typeof m.batchDiscount === 'number' && m.batchDiscount > 0
+                                ? `Batch −${Math.round(m.batchDiscount * 100)}%`
+                                : 'No batch discount listed'}
+                            </div>
+                          </td>
+                        ) : null}
+
                         <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => handleCompareClick(m.slug)}
-                            className={`inline-flex min-h-[40px] items-center rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                            aria-pressed={isSelected}
+                            aria-label={isSelected ? `Remove ${m.name} from compare queue` : `Add ${m.name} to compare queue`}
+                            className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                               isCompareAnchor
-                                ? 'border-amber-300 bg-amber-50 text-amber-950'
+                                ? 'border-amber-700 bg-amber-100 text-amber-950'
                                 : isSelected
-                                ? 'border-emerald-800 bg-emerald-800 text-white'
-                                : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                                ? 'border-emerald-900 bg-emerald-900 text-white'
+                                : 'border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:bg-slate-50'
                             }`}
                           >
                             {isCompareAnchor
@@ -1706,7 +1722,9 @@ export function LeaderboardTableClient({
                       <button
                         type="button"
                         onClick={() => handleCompareClick(m.slug)}
-                        className={`min-h-[40px] flex-1 rounded-full border font-semibold cursor-pointer ${
+                        aria-pressed={isSelected}
+                        aria-label={isSelected ? `Remove ${m.name} from compare queue` : `Add ${m.name} to compare queue`}
+                        className={`min-h-[44px] flex-1 rounded-full border font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                           isSelected
                             ? 'border-emerald-800 bg-emerald-800 text-white'
                             : 'border-slate-200 bg-white text-slate-800'

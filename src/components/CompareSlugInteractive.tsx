@@ -1,4 +1,10 @@
 "use client";
+/**
+ * @deprecated Superseded by components/compare/CompareDetailWorkspace.tsx
+ * (lazy-loaded by /compare/[slug]). Retained for reference only; no route
+ * imports this component. Do not re-link without the heading/ARIA fixes
+ * already applied to the live workspace.
+ */
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';

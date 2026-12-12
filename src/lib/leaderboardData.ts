@@ -9,6 +9,9 @@ export type LeaderboardLifecycle = 'Active' | 'Preview' | 'Deprecated' | 'Legacy
 
 export interface LeaderboardRates {
   inputPer1M: number | null;
+  cachedInputPer1M: number | null;
+  cacheWritePer1M: number | null;
+  batchDiscount: number | null;
   outputPer1M: number | null;
   tokPerSec: number | null;
   host: string;
@@ -132,6 +135,9 @@ function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): Leader
   const outputPer1M = rates.outputPer1M ?? model.outputPer1M;
   return {
     inputPer1M,
+    cachedInputPer1M: rates.cachedInputPer1M ?? model.cachedInputPer1M,
+    cacheWritePer1M: rates.cacheWritePer1M ?? model.cacheWritePer1M,
+    batchDiscount: rates.batchDiscount ?? model.batchDiscount,
     outputPer1M,
     tokPerSec: rates.tokPerSec ?? model.tokPerSec,
     host: rates.host,

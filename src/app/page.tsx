@@ -10,9 +10,8 @@ import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
-import { LazyHomeCalculatorWorkbench as HomeCalculatorWorkbench } from '../components/LazyHomeCalculatorWorkbench';
+import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../components/LazyHomeCommunityPlayground';
 import { LazyHomeBelowFold as HomeBelowFold } from '../components/LazyHomeBelowFold';
-import type { HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -240,12 +239,6 @@ export default function HomePage() {
     0,
   );
 
-  const initialSpeed: Record<string, HomeSpeedHint> = {};
-  for (const m of includedModels) {
-    const eff = getEffectiveModelRates(m, 'cheapest');
-    initialSpeed[m.slug] = { tokPerSec: eff.tokPerSec, latencyMs: eff.latencyMs };
-  }
-
   const latestReleases = [...includedModels]
     .filter((m) => !m.archived)
     .sort((a, b) => {
@@ -311,7 +304,7 @@ export default function HomePage() {
             name: 'What does PromptBill offer developers and AI teams?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'PromptBill provides a multi-endpoint LLM API token pricing table, 30-day API cost estimator with prompt caching and batch discounts, benchmark leaderboard, head-to-head model comparisons, prompt token counter, model selector, and hybrid routing simulator.',
+              text: 'PromptBill provides a multi-endpoint LLM API token pricing table, a Community Voting section and Try Model playground (no API key required) with standard, cached, and batch cost math, a benchmark leaderboard, head-to-head model comparisons, prompt token counter, model selector, and hybrid routing simulator.',
             },
           },
           {
@@ -319,7 +312,7 @@ export default function HomePage() {
             name: 'How are LLM API costs calculated on PromptBill?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'PromptBill calculates monthly spend from daily request volume, input tokens, cached input read share, output tokens, and endpoint-specific batch discounts per 1 million tokens. When a rate is unavailable, it displays N/A rather than zero.',
+              text: 'PromptBill calculates monthly spend from daily request volume, input tokens, cached input read share, output tokens, and endpoint-specific batch discounts per 1 million tokens. The Try Model playground applies the same math in the browser with pre-written sample output. When a rate is unavailable, it displays N/A rather than zero.',
             },
           },
           {
@@ -357,8 +350,8 @@ export default function HomePage() {
               Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <a href="#calculator" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-900">
-                <Calculator className="h-4 w-4" /> Calculate your cost <ArrowDown className="h-4 w-4" />
+              <a href="#community-playground" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">
+                <Calculator className="h-4 w-4" aria-hidden="true" /> Try a model — no API key <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link href="/leaderboard" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-emerald-700 hover:text-emerald-950">
                 <Trophy className="h-4 w-4 text-emerald-800" /> View leaderboard
@@ -492,10 +485,8 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Above-the-fold calculator — curated Top-10 shortlist */}
-        <div id="calculator" className="scroll-mt-24">
-          <HomeCalculatorWorkbench initialEntries={initialEntries} initialSpeed={initialSpeed} />
-        </div>
+        {/* Community Voting + Try Model Playground (no API keys; slim catalog index). */}
+        <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} />
 
         {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}
         <HomeBelowFold />
@@ -728,7 +719,7 @@ export default function HomePage() {
             <div className="space-y-2">
               <h3 className="font-bold text-slate-950">What does PromptBill offer?</h3>
               <p className="leading-relaxed text-slate-700">
-                PromptBill combines a multi-endpoint API token pricing table, 30-day spend calculator, benchmark leaderboard, model comparison matrix, prompt tokenizer, and hybrid routing simulator.
+                PromptBill combines a multi-endpoint API token pricing table, Community Voting and a Try Model playground (no API key required), benchmark leaderboard, model comparison matrix, prompt tokenizer, and hybrid routing simulator.
               </p>
             </div>
 

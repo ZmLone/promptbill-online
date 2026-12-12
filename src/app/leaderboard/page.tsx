@@ -219,7 +219,7 @@ export default function LeaderboardPage() {
         '@id': 'https://promptbill.online/leaderboard#dataset',
         name: 'PromptBill LLM Benchmark, API Pricing & Throughput Dataset',
         description:
-          'Structured dataset of active large language model composite benchmark scores (0-100), Score/$ efficiency ratios, official input and output API prices per 1M tokens (USD), context window capacities, licensing, lifecycle status, and output speed in tokens per second.',
+          'Structured dataset of active large language model composite benchmark scores (0-100), Score/$ efficiency ratios, official input, cached-input, and output API prices per 1M tokens (USD) with batch discounts, context window capacities, licensing, lifecycle status, and output speed in tokens per second.',
         url: 'https://promptbill.online/leaderboard',
         dateModified: lastVerifiedIso,
         measurementTechnique:
@@ -274,22 +274,20 @@ export default function LeaderboardPage() {
   return (
     <SiteShell currentPath="/leaderboard" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
-        <Link href="/" className="hover:text-slate-900">Home</Link>
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
-        <span className="font-medium text-slate-900" aria-current="page">LLM Leaderboard</span>
+        <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">LLM Leaderboard</span>
         <span aria-hidden="true">·</span>
-        <span>{leaderboardModels.length} actively-tracked models</span>
+        <span className="inline-flex min-h-[40px] items-center">{leaderboardModels.length} actively-tracked models</span>
       </nav>
-      {/* Server-rendered GEO summary + h1 fallback: agentic crawlers and
-          AI answer engines that don't execute JS still get a clean heading
-          and an extractable fact block. The client hero h1 (tagged
-          data-leaderboard-h1) replaces this once hydrated. */}
+      {/* The single server-rendered h1 + GEO summary for this route. The
+          client table below must not render a second h1 or GEO summary. */}
       <div className="mb-6">
         <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
           LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
         </h1>
-        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
           PromptBill ranks {leaderboardModels.length} actively-tracked LLMs by composite benchmark
           score (0–100), Score/$ efficiency (benchmark points per USD per 1M output tokens), API
           price in USD per 1M tokens, context window, and throughput in tokens per second (tok/s).

@@ -358,6 +358,24 @@ export default async function ComparePage({
   return (
     <ModelDetailShell>
       <JsonLd data={jsonLd} />
+      <div className="bg-[#fffbf5] px-4 pt-6 sm:px-8 lg:pr-8">
+        <div className="mx-auto max-w-5xl lg:pl-[268px]">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-stone-700">
+            <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/compare" className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Compare</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/models/${modelA.slug}`} className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{modelA.name}</Link>
+            <span aria-hidden="true">vs</span>
+            <Link href={`/models/${modelB.slug}`} className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{modelB.name}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-stone-950">{modelA.name} vs {modelB.name}</span>
+          </nav>
+          {/* The single server-rendered h1 + GEO facts block for this route.
+              The client workspace below renders its title as a p, not an h1. */}
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
+        </div>
+      </div>
       <LazyCompareDetailWorkspace
         modelA={modelA}
         modelB={modelB}
@@ -365,22 +383,6 @@ export default async function ComparePage({
       />
 
       <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
-        <nav
-          aria-label="Breadcrumb"
-          className="mx-auto max-w-5xl pt-5 text-xs text-stone-500 flex flex-wrap items-center gap-2"
-        >
-          <Link href="/" className="hover:text-stone-900">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/compare" className="hover:text-stone-900">Compare</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/models/${modelA.slug}`} className="hover:text-stone-900">{modelA.name}</Link>
-          <span aria-hidden="true">vs</span>
-          <Link href={`/models/${modelB.slug}`} className="hover:text-stone-900">{modelB.name}</Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-medium text-stone-900" aria-current="page">
-            {modelA.name} vs {modelB.name}
-          </span>
-        </nav>
         <section
           className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
         >
@@ -410,8 +412,8 @@ export default async function ComparePage({
             {answerFirstSummary}
           </p>
 
-          <div className="overflow-x-auto rounded-2xl border border-stone-200">
-            <table className="min-w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
+          <div className="rounded-2xl border border-stone-300">
+            <table className="w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
               <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">

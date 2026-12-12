@@ -424,16 +424,19 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             scoreB
           )} for ${modelB.name}.`;
 
-    const costWinner =
-      blendA !== null && blendB !== null && Math.abs(blendA - blendB) >= 0.0001
-        ? blendA < blendB
-          ? modelA
-          : modelB
-        : valA !== null && valB !== null && valA !== valB
-        ? valA > valB
-          ? modelA
-          : modelB
-        : null;
+    const blendedTie =
+      blendA !== null && blendB !== null && Math.abs(blendA - blendB) < 0.0001;
+    const costWinner = blendedTie
+      ? null
+      : blendA !== null && blendB !== null
+      ? blendA < blendB
+        ? modelA
+        : modelB
+      : valA !== null && valB !== null && valA !== valB
+      ? valA > valB
+        ? modelA
+        : modelB
+      : null;
 
     const costRunnerUp =
       costWinner?.slug === modelA.slug
@@ -449,8 +452,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         ? Math.round(((loseBlend - winBlend) / loseBlend) * 100)
         : null;
 
-    const costProof =
-      costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
+    const costProof = blendedTie
+      ? `${modelA.name} and ${modelB.name} tie on 3:1 blended pricing at ${formatCurrency(blendA ?? loseBlend ?? 0)}/1M. Neither model is cheaper on this basis; compare cached-input and batch rates below.`
+      : costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
         ? `${costWinner.name} costs ${formatCurrency(winBlend)}/1M on a 3:1 blended basis versus ${formatCurrency(
             loseBlend
           )}/1M for ${costRunnerUp.name}${
@@ -599,6 +603,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       qualityWinner,
       qualityProof,
       costWinner,
+      blendedTie,
       costProof,
       speedWinner,
       speedProof,
@@ -938,6 +943,21 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       b: effB.host,
       win: "none",
     },
+    {
+      label: "Standard vs Cached vs Batch (30-day)",
+      meaning:
+        "Monthly spend at current sliders: standard rates, cached rate with your cache-hit %, and batch rate with each model's listed discount. Equal totals are reported as a tie.",
+      a: `${effA.monthlyTotalCost !== null ? formatCurrency(effA.monthlyTotalCost) : "N/A"} cached · ${effA.batchDiscount !== null && effA.batchDiscount !== undefined ? `batch −${Math.round(effA.batchDiscount * 100)}%` : "no batch discount"}`,
+      b: `${effB.monthlyTotalCost !== null ? formatCurrency(effB.monthlyTotalCost) : "N/A"} cached · ${effB.batchDiscount !== null && effB.batchDiscount !== undefined ? `batch −${Math.round(effB.batchDiscount * 100)}%` : "no batch discount"}`,
+      win:
+        effA.monthlyTotalCost !== null &&
+        effB.monthlyTotalCost !== null &&
+        Math.abs(effA.monthlyTotalCost - effB.monthlyTotalCost) >= 0.01
+          ? effA.monthlyTotalCost < effB.monthlyTotalCost
+            ? "A"
+            : "B"
+          : "none",
+    },
   ];
 
   const monthlyDiff =
@@ -1051,9 +1071,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="space-y-4">
-                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
+                {/* Not an h1: the server page renders the route's single h1. */}
+                <p className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
                   {modelA.name} vs {modelB.name}
-                </h1>
+                </p>
 
                 {/* Unlabeled, clean, elaborate answer block for users, SEO, and GEO */}
                 <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-4 sm:p-6 space-y-2.5 border-l-4 border-l-emerald-700">
@@ -1127,8 +1148,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </span>
                   <button
                     type="button"
+                    aria-pressed={swapTarget === "A"}
                     onClick={() => setSwapTarget("A")}
-                    className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
+                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                       swapTarget === "A"
                         ? "bg-stone-900 text-white"
                         : "bg-white text-stone-700 border border-stone-200"
@@ -1138,8 +1160,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </button>
                   <button
                     type="button"
+                    aria-pressed={swapTarget === "B"}
                     onClick={() => setSwapTarget("B")}
-                    className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
+                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                       swapTarget === "B"
                         ? "bg-stone-900 text-white"
                         : "bg-white text-stone-700 border border-stone-200"
@@ -1221,7 +1244,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Cost &amp; Token Value Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {analysis.costWinner ? analysis.costWinner.name : "Comparable"}
+                      {analysis.blendedTie
+                        ? "Tied pricing"
+                        : analysis.costWinner
+                        ? analysis.costWinner.name
+                        : "Comparable"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1670,7 +1697,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </p>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-stone-200">
+              <div className="rounded-2xl border border-stone-300">
                 <table className="w-full text-left border-collapse">
                   <caption className="sr-only">
                     Detailed comparison of {modelA.name} and {modelB.name} specifications, API token pricing, and metric definitions.

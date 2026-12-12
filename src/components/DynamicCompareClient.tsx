@@ -518,6 +518,8 @@ export function DynamicCompareClient({
           providerName: providerInfo.name,
           providerSlug: providerInfo.slug,
           inputPer1M: inputRate,
+          cachedInputPer1M: eff.cachedInputPer1M ?? m.cachedInputPer1M ?? null,
+          batchDiscount: eff.batchDiscount ?? m.batchDiscount ?? null,
           outputPer1M: outputRate,
           blendedPer1M:
             pricingUnit === 'per_1m_tokens' ? computeBlended3to1(inputRate, outputRate) : null,
@@ -655,20 +657,28 @@ export function DynamicCompareClient({
 
     const blendA = modelA.blendedPer1M;
     const blendB = modelB.blendedPer1M;
-    const cheaperModel =
+    const blendedTie =
       modelA.pricingUnit === 'per_1m_tokens' &&
       modelB.pricingUnit === 'per_1m_tokens' &&
       blendA !== null &&
-      blendB !== null
-        ? blendA <= blendB
-          ? modelA
-          : modelB
-        : null;
+      blendB !== null &&
+      Math.abs(blendA - blendB) < 1e-6;
+    const cheaperModel =
+      blendedTie ||
+      modelA.pricingUnit !== 'per_1m_tokens' ||
+      modelB.pricingUnit !== 'per_1m_tokens' ||
+      blendA === null ||
+      blendB === null
+        ? null
+        : blendA < blendB
+        ? modelA
+        : modelB;
 
     return {
       scoreLeader,
       scoreRunnerUp,
       cheaperModel,
+      blendedTie,
       pairHasSameModality,
       modeLabel: endpointMode === 'official' ? 'First-Party Official API' : 'Cheapest Endpoint',
     };
@@ -680,23 +690,14 @@ export function DynamicCompareClient({
     <section
       className="space-y-6 pb-14"
     >
-      {/* SEO & GEO Optimized Page Header */}
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-emerald-800">
-            PROMPTBILL.ONLINE/COMPARE · OFFICIAL API PRICING, BENCHMARKS &amp; SPEED
-          </p>
-          <p className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950 leading-tight">
-            Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
-          </p>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
-            Evaluate token costs per 1M tokens, benchmark accuracy, latency, and throughput across{' '}
-            {trackedModels.length} actively-tracked AI models—or open the full head-to-head breakdown for any pair.
-          </p>
-        </div>
+      {/* Toolbar only: the single h1 + GEO summary live in compare/page.tsx. */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-700 sm:text-sm">
+          Evaluating <strong className="text-slate-950">{trackedModels.length} actively-tracked models</strong> — pick any two, then open the full head-to-head report below.
+        </p>
         <Link
           href="/leaderboard"
-          className="text-xs font-semibold text-emerald-800 hover:underline"
+          className="inline-flex min-h-[44px] items-center rounded-full px-2 text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
         >
           ← Back to Leaderboard
         </Link>
@@ -861,8 +862,34 @@ export function DynamicCompareClient({
         })}
       </div>
 
-      {/* Comparison Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+      {/* Comparison matrix: stacked per-metric rows on mobile (no horizontal
+          scrollbar), full table from sm up. */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-2xs sm:hidden">
+        <div className="space-y-3 p-3">
+          {comparedModels.map((m) => (
+            <article key={m.slug} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+              <div className="flex items-center gap-2">
+                <ProviderLogo provider={m.providerName} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="sm" />
+                <Link href={`/models/${m.slug}`} className="min-h-[40px] min-w-0 flex-1 truncate text-sm font-bold text-slate-950 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
+                  {m.name}
+                </Link>
+              </div>
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                <div><dt className="font-bold text-slate-700">Score</dt><dd className="font-mono font-bold text-slate-950">{fmtScore(m.score)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Blended</dt><dd className="font-mono font-bold text-slate-950">{fmtPrice(m.blendedPer1M)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Input</dt><dd className="font-mono text-slate-900">{fmtPrice(m.inputPer1M)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Cached</dt><dd className="font-mono text-slate-900">{fmtPrice(m.cachedInputPer1M)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Output</dt><dd className="font-mono text-slate-900">{fmtPrice(m.outputPer1M)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Speed</dt><dd className="font-mono text-slate-900">{fmtThroughput(m.tokPerSec, m.isNonGenerative)} tok/s · {fmtLatency(m._activeLatencyMs)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Context</dt><dd className="font-mono text-slate-900">{fmtContext(m.contextWindow)}</dd></div>
+                <div><dt className="font-bold text-slate-700">Batch</dt><dd className="text-slate-900">{typeof m.batchDiscount === 'number' && m.batchDiscount > 0 ? `−${Math.round(m.batchDiscount * 100)}%` : 'Standard rate'}</dd></div>
+              </dl>
+              <p className="mt-1.5 text-[11px] text-slate-600">via {m._activeHost}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div className="hidden rounded-xl border border-slate-200 bg-white shadow-2xs sm:block">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70">
@@ -973,6 +1000,26 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
+                  <ArrowDownToLine className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                  <span>Cached Input</span>
+                </span>
+              </td>
+              {comparedModels.map((m) => (
+                <td key={m.slug} className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900">
+                  {fmtPrice(m.cachedInputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
+                  <span className="block font-sans text-[11px] font-normal text-slate-600">
+                    {typeof m.batchDiscount === 'number' && m.batchDiscount > 0
+                      ? `Batch −${Math.round(m.batchDiscount * 100)}% when batch applies`
+                      : 'Standard rate — no batch discount listed'}
+                    {' · '}via {m._activeHost}
+                  </span>
+                </td>
+              ))}
+            </tr>
+
+            <tr>
+              <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-2">
                   <Timer className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Latency (avg)</span>
                 </span>
@@ -1064,17 +1111,10 @@ export function DynamicCompareClient({
               ) : (
                 <>Benchmark comparison pending because scores are not available for both models.</>
               )}
-              {geoVerdict.cheaperModel
-                ? ` ${geoVerdict.cheaperModel.name} offers ${
-                    geoVerdict.cheaperModel.blendedPer1M ===
-                    (geoVerdict.cheaperModel.slug === modelA.slug
-                      ? modelB.blendedPer1M
-                      : modelA.blendedPer1M)
-                      ? 'equal'
-                      : 'lower'
-                  } 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(
-                    modelB.blendedPer1M
-                  )}/1M).`
+              {geoVerdict.blendedTie
+                ? ` ${modelA.name} and ${modelB.name} tie on 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(modelB.blendedPer1M)}/1M). Neither model is cheaper on this basis.`
+                : geoVerdict.cheaperModel
+                ? ` ${geoVerdict.cheaperModel.name} offers lower 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(modelB.blendedPer1M)}/1M).`
                 : ''}
             </p>
             <p className="text-xs text-slate-600">
@@ -1085,12 +1125,12 @@ export function DynamicCompareClient({
 
           <Link
             href={dedicatedCanonicalHref}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-900 transition-colors shadow-2xs"
+            aria-label={`Open Full Head-to-Head Report: ${modelA.name} vs ${modelB.name}`}
+            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-emerald-950 bg-emerald-900 px-6 py-3 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 sm:text-base"
           >
-            <span>
-              Detailed Comparison: {modelA.name} vs {modelB.name}
-            </span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>Open Full Head-to-Head Report</span>
+            <span className="hidden font-semibold text-emerald-100 sm:inline">{modelA.name} vs {modelB.name}</span>
+            <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </article>
       ) : null}
@@ -1102,9 +1142,9 @@ export function DynamicCompareClient({
           {dedicatedCanonicalHref && modelA && modelB ? (
             <Link
               href={dedicatedCanonicalHref}
-              className="text-xs font-semibold text-emerald-800 hover:underline"
+              className="inline-flex min-h-[44px] items-center rounded-full border-2 border-emerald-900 bg-emerald-900 px-4 text-xs font-extrabold text-white hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
             >
-              Open detailed comparison: {modelA.name} vs {modelB.name} →
+              Open Full Head-to-Head Report: {modelA.name} vs {modelB.name} →
             </Link>
           ) : null}
         </div>
@@ -1149,9 +1189,10 @@ export function DynamicCompareClient({
                   </button>
                   <Link
                     href={pairHref}
-                    className="text-xs font-semibold text-emerald-800 hover:underline"
+                    aria-label={`Open Full Head-to-Head Report: ${a.name} vs ${b.name}`}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-emerald-900 bg-emerald-900 px-3.5 text-xs font-extrabold text-white hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
                   >
-                    Detailed Comparison →
+                    Open Full Head-to-Head Report →
                   </Link>
                 </div>
               </div>
@@ -1172,14 +1213,15 @@ export function DynamicCompareClient({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter matchups by provider">
             <button
               type="button"
+              aria-pressed={providerTab === 'ALL'}
               onClick={() => setProviderTab('ALL')}
-              className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
+              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                 providerTab === 'ALL'
                   ? 'bg-slate-950 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'border border-slate-300 bg-white text-slate-800 hover:border-slate-950 hover:text-slate-950'
               }`}
             >
               All
@@ -1188,11 +1230,12 @@ export function DynamicCompareClient({
               <button
                 key={prov}
                 type="button"
+                aria-pressed={providerTab === prov}
                 onClick={() => setProviderTab(prov)}
-                className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
+                className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                   providerTab === prov
-                    ? 'bg-emerald-800 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-emerald-900 text-white'
+                    : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-800 hover:text-emerald-950'
                 }`}
               >
                 {prov}

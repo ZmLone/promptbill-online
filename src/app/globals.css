@@ -305,3 +305,19 @@ body:has([data-model-shell]) [data-site-shell] > header {
   width: 100% !important;
   z-index: 40 !important;
 }
+
+/* Section targets clear the fixed site header on model/compare detail
+   pages so anchored sections are never hidden underneath it. */
+[data-model-shell] section[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+/* Legacy desktop tables that legitimately exceed the viewport keep their
+   own scroll region, but never show a raw browser scrollbar track and
+   never push the page itself sideways. */
+[data-table-scroll] {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+  overscroll-behavior-x: contain;
+}

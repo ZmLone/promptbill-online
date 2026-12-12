@@ -158,7 +158,7 @@ export default async function ComparePage({
         '@id': 'https://promptbill.online/compare#dataset',
         name: 'PromptBill Normalized LLM API Pricing & Benchmark Dataset',
         description:
-          'Normalized per-1M token input/output API rates, 3:1 blended pricing, benchmark accuracy scores, latency (ms), and throughput (tokens/sec) across first-party and third-party inference providers.',
+          'Normalized per-1M token input, cached-input, and output API rates with batch discounts, 3:1 blended pricing, benchmark accuracy scores, latency (ms), and throughput (tokens/sec) across first-party and third-party inference providers.',
         url: 'https://promptbill.online/compare',
         creator: { '@id': 'https://promptbill.online/#organization' },
         publisher: { '@id': 'https://promptbill.online/#organization' },
@@ -199,24 +199,20 @@ export default async function ComparePage({
   return (
     <SiteShell currentPath="/compare" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex flex-wrap items-center gap-2">
-        <Link href="/" className="hover:text-slate-900">Home</Link>
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
-        <span className="font-medium text-slate-900" aria-current="page">Compare LLMs</span>
+        <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">Compare LLMs</span>
         <span aria-hidden="true">·</span>
-        <span>{activeModels.length} actively-tracked models</span>
+        <span className="inline-flex min-h-[40px] items-center">{activeModels.length} actively-tracked models</span>
       </nav>
-      {/* Server-rendered h1 + GEO summary so no-JS agentic crawlers get a
-          clean heading and extractable facts; the client header replaces
-          this block once hydrated (it carries data-compare-h1). */}
+      {/* The single server-rendered h1 + GEO summary for this route. The
+          client comparator below must not render a second heading block. */}
       <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          PromptBill.online/compare · Official API pricing, benchmarks &amp; speed
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">
           Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
         </h1>
-        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
           Compare {activeModels.length} actively-tracked LLMs side by side: benchmark accuracy
           scores, official vs. cheapest-endpoint API token pricing (USD per 1M tokens), 3:1 blended
           cost, latency in milliseconds, and throughput in tokens per second (tok/s). Missing

@@ -142,7 +142,7 @@ export default function ModelsPage() {
               <Link href="/leaderboard" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Leaderboard →</Link>
               <Link href="/compare" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Compare Models →</Link>
               <Link href="/pricing" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">API Pricing →</Link>
-              <Link href="/#calculator" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Cost Calculator →</Link>
+              <Link href="/#community-playground" className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Try Model Playground →</Link>
             </div>
           </div>
         </header>

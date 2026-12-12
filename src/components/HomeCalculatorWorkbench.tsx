@@ -1,4 +1,10 @@
 'use client';
+/**
+ * @deprecated The homepage Top-10 curated calculator was removed and replaced
+ * by HomeCommunityPlayground (Community Voting + Try Model Playground).
+ * This module is retained only for the HomeSpeedHint type; it is no longer
+ * imported by any route and must not be re-linked from the homepage.
+ */
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
