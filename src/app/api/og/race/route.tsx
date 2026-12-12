@@ -89,6 +89,7 @@ export async function GET(request: Request) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div
               style={{
+                display: 'flex',
                 backgroundColor: '#0f172a',
                 color: '#ffffff',
                 fontSize: '15px',
@@ -102,6 +103,7 @@ export async function GET(request: Request) {
             </div>
             <div
               style={{
+                display: 'flex',
                 backgroundColor: '#fef3c7',
                 color: '#78350f',
                 fontSize: '15px',
@@ -115,17 +117,17 @@ export async function GET(request: Request) {
             </div>
           </div>
 
-          <div style={{ fontSize: '16px', color: '#64748b', fontWeight: 600 }}>
+          <div style={{ display: 'flex', fontSize: '16px', color: '#64748b', fontWeight: 600 }}>
             3,000 In + 240 Out Tokens
           </div>
         </div>
 
         {/* Title */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
-          <div style={{ fontSize: '40px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
+          <div style={{ display: 'flex', fontSize: '40px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
             {left.name} vs. {right.name}
           </div>
-          <div style={{ fontSize: '20px', color: '#475569' }}>
+          <div style={{ display: 'flex', fontSize: '20px', color: '#475569' }}>
             Verified TTFT + live token generation speed &amp; API cost comparison
           </div>
         </div>
@@ -166,7 +168,7 @@ export async function GET(request: Request) {
                     <span style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>
                       {data.name}
                     </span>
-                    <span style={{ fontSize: '15px', color: '#64748b', marginTop: '4px' }}>
+                    <span style={{ display: 'flex', fontSize: '15px', color: '#64748b', marginTop: '4px' }}>
                       {ttftText}{speedText}
                     </span>
                   </div>
@@ -198,6 +200,7 @@ export async function GET(request: Request) {
                 >
                   <div
                     style={{
+                      display: 'flex',
                       width: `${widthPct}%`,
                       height: '100%',
                       backgroundColor: highlight ? '#059669' : '#1e293b',
@@ -219,9 +222,9 @@ export async function GET(request: Request) {
                     color: '#0f172a',
                   }}
                 >
-                  <span>Time: {data.totalSec !== null ? `${data.totalSec.toFixed(2)}s` : 'N/A'}</span>
-                  <span>Tokens: {data.isNonGen ? '1 pass' : RACE_TOKENS}</span>
-                  <span style={{ color: '#047857' }}>Cost: ${data.costUsd.toFixed(5)}</span>
+                  <span style={{ display: 'flex' }}>Time: {data.totalSec !== null ? `${data.totalSec.toFixed(2)}s` : 'N/A'}</span>
+                  <span style={{ display: 'flex' }}>Tokens: {data.isNonGen ? '1 pass' : RACE_TOKENS}</span>
+                  <span style={{ display: 'flex', color: '#047857' }}>Cost: ${data.costUsd.toFixed(5)}</span>
                 </div>
               </div>
             );
@@ -239,7 +242,7 @@ export async function GET(request: Request) {
           }}
         >
           <span>Verified API Pricing, Latency &amp; Token Cost Directory</span>
-          <span>promptbill.online/models/{primaryModel?.slug}</span>
+          <span style={{ display: 'flex' }}>promptbill.online/models/{primaryModel?.slug}</span>
         </div>
       </div>
     ),
