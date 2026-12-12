@@ -296,7 +296,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         {/* 1. Pareto Efficiency Map */}
         <figure
           id="pareto-efficiency-chart"
-          aria-label={`Benchmark score versus 3:1 blended token price for ${primaryModel?.name ?? "model"} and peer LLMs`}
+          aria-labelledby="pareto-chart-title"
           className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -304,7 +304,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                 Pareto Efficiency Map
               </div>
-              <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+              <h2 id="pareto-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
                 Benchmark Score vs. Blended Token Price
               </h2>
             </div>
@@ -336,7 +336,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                     style={{ top: `${tick.topPct}%` }}
                     className="pointer-events-none absolute inset-x-0 z-0 -translate-y-1/2 flex items-center"
                   >
-                    <span className="w-10 pr-2 text-right font-mono text-[10px] font-semibold text-stone-400">
+                    <span className="w-10 pr-2 text-right font-mono text-[10px] font-semibold text-stone-600">
                       {tick.score}
                     </span>
                     <div className="h-px flex-1 border-t border-dashed border-stone-200/90" />
@@ -407,7 +407,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 })}
 
                 {/* Bottom Axis Price Markers */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex items-center justify-between px-11 font-mono text-[10px] text-stone-400">
+                <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex items-center justify-between px-11 font-mono text-[10px] text-stone-600">
                   <span>{xTicks[0]?.label}</span>
                   <span>{xTicks[1]?.label}</span>
                   <span>{xTicks[2]?.label}</span>
@@ -468,7 +468,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         {/* 2. 30-Day Spend Across Peer Models */}
         <figure
           id="peer-spend-chart"
-          aria-label={`Estimated 30-day API spend for ${primaryModel?.name ?? "model"} and peer models`}
+          aria-labelledby="peer-spend-chart-title"
           className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
         >
           <div>
@@ -477,7 +477,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                   Real-World Economics
                 </div>
-                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+                <h2 id="peer-spend-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
                   30-Day Spend Across Peer Models
                 </h2>
               </div>
@@ -567,7 +567,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         {/* 3. End-to-End UX Latency */}
         <figure
           id="ux-latency-chart"
-          aria-label={`Time to complete 240-token reply for ${primaryModel?.name ?? "model"} and peer models`}
+          aria-labelledby="ux-latency-chart-title"
           className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
         >
           <div>
@@ -576,7 +576,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
                   End-to-End UX Latency
                 </div>
-                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+                <h2 id="ux-latency-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
                   Time to Complete 240-Token Reply
                 </h2>
               </div>
@@ -618,9 +618,9 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                       </div>
                       <div className="font-mono text-[11px] text-stone-600">
                         <span>{fmtSec(bar.ttftSec)} TTFT</span>
-                        <span className="mx-1 text-stone-400">+</span>
+                        <span className="mx-1 text-stone-600">+</span>
                         <span>{fmtSec(bar.genSec)} gen</span>
-                        <span className="mx-1 text-stone-400">=</span>
+                        <span className="mx-1 text-stone-600">=</span>
                         <strong className="font-bold text-stone-900">
                           {fmtSec(bar.totalSec)}
                         </strong>
@@ -670,7 +670,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         {/* 4. Live 240-Token Stream Race */}
         <figure
           id="live-token-race"
-          aria-label={`Live 240-token stream race simulation for ${primaryModel?.name ?? "model"} and peer models`}
+          aria-labelledby="live-race-chart-title"
           className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
         >
           <div>
@@ -679,7 +679,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                   Real-Time Throughput Simulation
                 </div>
-                <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+                <h2 id="live-race-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
                   Live 240-Token Stream Race
                 </h2>
               </div>

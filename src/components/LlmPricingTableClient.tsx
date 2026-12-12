@@ -226,7 +226,7 @@ export function LlmPricingTableClient({
               <option value={80}>80%</option>
             </select>
           </label>
-          <span className="text-slate-300">/</span>
+          <span className="text-slate-600">/</span>
           <label className="flex items-center gap-1">
             <span>Out</span>
             <select

@@ -280,7 +280,6 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
       </div>
 
       <section
-        aria-labelledby="curated-matchups-heading"
         className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
       >
         <div className="flex items-center gap-2">
@@ -312,7 +311,6 @@ export const CompareHubClient: React.FC<CompareHubClientProps> = ({ models, pair
       </section>
 
       <section
-        aria-labelledby="all-matchups-heading"
         className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

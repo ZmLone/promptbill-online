@@ -290,7 +290,7 @@ function SearchableModelSelect({
       {open ? (
         <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden min-w-[260px]">
           <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 bg-slate-50/70">
-            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <Search className="w-3.5 h-3.5 text-slate-600 shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -306,14 +306,14 @@ function SearchableModelSelect({
               }}
               placeholder={placeholder}
               aria-label={placeholder}
-              className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="text-slate-600 hover:text-slate-900 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -349,7 +349,7 @@ function SearchableModelSelect({
                     >
                       <div className="min-w-0">
                         <div className="truncate font-semibold text-slate-900">{m.name}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-slate-600">
                           {provName} · Score {fmtScore(m.score)} · {fmtPrice(m.inputPer1M)}/
                           {fmtPrice(m.outputPer1M)}
                         </div>
@@ -679,7 +679,6 @@ export function DynamicCompareClient({
   return (
     <section
       className="space-y-6 pb-14"
-      aria-label="Side-by-Side LLM API Pricing & Benchmark Comparison"
     >
       {/* SEO & GEO Optimized Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -904,7 +903,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <Award className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Award className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Benchmark Score</span>
                 </span>
               </td>
@@ -940,7 +939,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <ArrowDownToLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ArrowDownToLine className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Input Cost</span>
                 </span>
               </td>
@@ -957,7 +956,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <ArrowUpFromLine className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ArrowUpFromLine className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Output Cost</span>
                 </span>
               </td>
@@ -974,7 +973,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <Timer className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Timer className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Latency (avg)</span>
                 </span>
               </td>
@@ -991,7 +990,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <Zap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Zap className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Throughput (t/s)</span>
                 </span>
               </td>
@@ -1008,7 +1007,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <Maximize2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Maximize2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Context Window</span>
                 </span>
               </td>
@@ -1025,7 +1024,7 @@ export function DynamicCompareClient({
             <tr>
               <td className="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">
                 <span className="inline-flex items-center gap-2">
-                  <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Building2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                   <span>Provider</span>
                 </span>
               </td>
@@ -1045,7 +1044,6 @@ export function DynamicCompareClient({
       {/* GEO Summary & Detailed Comparison CTA Banner */}
       {dedicatedCanonicalHref && modelA && modelB && geoVerdict ? (
         <article
-          aria-label={`${modelA.name} vs ${modelB.name} Detailed Comparison & Analysis`}
           className="rounded-xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
           <div className="space-y-1.5 max-w-3xl">
@@ -1213,7 +1211,7 @@ export function DynamicCompareClient({
                 <span className="text-xs font-bold text-slate-950">
                   {primary.name} Comparisons
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="font-mono text-[11px] text-slate-600">
                   Score {primary.score === null ? 'Unbenchmarked' : fmtScore(primary.score)} ·{' '}
                   {fmtPrice(primary.inputPer1M)}/{fmtPrice(primary.outputPer1M)}{' '}
                   {pricingUnitLabel(primary.pricingUnit)}
@@ -1234,7 +1232,7 @@ export function DynamicCompareClient({
                       >
                         {primary.name} vs. {opp.name}
                       </Link>
-                      <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                      <span className="font-mono text-[11px] text-slate-600 shrink-0">
                         {fmtScore(primary.score)} vs {fmtScore(opp.score)}
                       </span>
                     </li>

@@ -303,7 +303,7 @@ export default function LeaderboardPage() {
         lastVerifiedDate={lastVerifiedIso}
       />
 
-      <section aria-labelledby="leaderboard-faq-heading" className="mt-12 border-t border-slate-200 pt-8 space-y-4">
+      <section className="mt-12 border-t border-slate-200 pt-8 space-y-4">
         <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
           LLM Leaderboard Methodology &amp; FAQ
         </h2>

@@ -9,7 +9,7 @@ export function ContactArtworkCard() {
       <svg
         viewBox="0 0 360 210"
         className="w-full h-auto block rounded-xl"
-        role="presentation"
+        aria-hidden="true" focusable="false"
       >
         <defs>
           <linearGradient id="pbArtCanvas" x1="0" y1="0" x2="1" y2="1">

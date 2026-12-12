@@ -54,15 +54,18 @@ function price(value: number | null, model: DirectoryModel): string {
 }
 
 function CapabilityMark({ enabled, label }: { enabled: boolean; label: string }) {
+  const status = enabled ? 'available' : 'not listed';
   return (
     <span
-      aria-label={`${label}: ${enabled ? 'available' : 'not listed'}`}
-      title={`${label}: ${enabled ? 'available' : 'not listed'}`}
+      title={`${label}: ${status}`}
       className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${
-        enabled ? 'bg-[var(--models-accent)]/10 text-[var(--models-accent)]' : 'text-slate-300'
+        enabled ? 'bg-[var(--models-accent)]/10 text-[var(--models-accent)]' : 'text-slate-600'
       }`}
     >
-      {enabled ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <span aria-hidden="true">—</span>}
+      <span aria-hidden="true" className="inline-flex items-center justify-center">
+        {enabled ? <Check className="h-3.5 w-3.5" /> : '—'}
+      </span>
+      <span className="sr-only">{`${label}: ${status}`}</span>
     </span>
   );
 }
@@ -138,7 +141,6 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
 
   return (
     <section
-      aria-label="Searchable AI model directory"
       className="px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
     >
       <div className="mx-auto max-w-[1800px]">
@@ -147,7 +149,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
             <span className="sr-only">Search model, slug, or lab</span>
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
             />
             <input
               type="search"
@@ -262,14 +264,14 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                       >
                         {model.name}
                       </Link>
-                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
                         <span className="truncate">{identity}</span>
                         <button
                           type="button"
                           aria-label={`Copy canonical model ID ${identity}`}
                           title="Copy canonical model ID"
                           onClick={() => void copyModelId(identity)}
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--models-accent)]"
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--models-accent)]"
                         >
                           {copiedId === identity ? (
                             <Check aria-hidden="true" className="h-3.5 w-3.5" />
@@ -291,7 +293,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     </td>
                     <td className="px-4 py-4 align-top text-xs leading-5 text-slate-600">
                       <span className="block">{model.contextWindow || '—'} context</span>
-                      <span className="block text-slate-400">
+                      <span className="block text-slate-600">
                         {model.maxOutputTokens ? `${model.maxOutputTokens} output` : '— output'}
                       </span>
                     </td>
@@ -318,7 +320,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     </td>
                     <td className="py-4 pl-4 text-right font-mono text-xs tabular-nums text-slate-700">
                       <span>{price(model.inputPer1M, model)}</span>
-                      <span className="px-1 text-slate-300">/</span>
+                      <span className="px-1 text-slate-600">/</span>
                       <span>{price(model.outputPer1M, model)}</span>
                     </td>
                   </tr>
@@ -368,7 +370,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
           </nav>
         ) : null}
 
-        <p className="mt-3 text-right text-[11px] text-slate-500">
+        <p className="mt-3 text-right text-[11px] text-slate-600">
           Prices shown as input / output USD per 1M tokens where available.
         </p>
       </div>

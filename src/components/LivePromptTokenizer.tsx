@@ -80,7 +80,7 @@ export const LivePromptTokenizer: React.FC<Props> = ({
             value={promptText}
             onChange={(e) => setPromptText(e.target.value)}
             placeholder="Paste your prompt or context text here..."
-            className="w-full rounded-xl border border-slate-700 bg-[#111827] p-4 font-mono text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none leading-relaxed"
+            className="w-full rounded-xl border border-slate-700 bg-[#111827] p-4 font-mono text-xs sm:text-sm text-slate-100 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none leading-relaxed"
           />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <div className="flex items-center gap-4 font-mono">
@@ -110,13 +110,13 @@ export const LivePromptTokenizer: React.FC<Props> = ({
             </div>
             <div className="mt-2 flex items-baseline justify-between">
               <div>
-                <div className="text-[11px] text-slate-500">Per call</div>
+                <div className="text-[11px] text-slate-400">Per call</div>
                 <div className="font-mono text-lg font-bold text-white tabular-nums">
                   {formatCurrency(stats.singlePromptCost)}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] text-slate-500">At 100,000 calls/mo</div>
+                <div className="text-[11px] text-slate-400">At 100,000 calls/mo</div>
                 <div className="font-mono text-lg font-bold text-emerald-400 tabular-nums">
                   {formatCurrency(stats.costAt100kCalls)}
                 </div>
@@ -135,7 +135,7 @@ export const LivePromptTokenizer: React.FC<Props> = ({
                 className="flex items-center justify-between text-xs py-1 border-b border-slate-800/60 last:border-none"
               >
                 <span className="text-slate-300">
-                  {model.name} <span className="text-slate-500">(~{toks} tok)</span>
+                  {model.name} <span className="text-slate-400">(~{toks} tok)</span>
                 </span>
                 <span className="font-mono font-semibold text-emerald-300 tabular-nums">
                   {formatCurrency(cost100k)}

@@ -243,7 +243,7 @@ export function PriceHistoryClient({
   const avgLabel = `${avgChange > 0 ? '+' : ''}${avgChange.toFixed(1)}%`;
   const avgColor =
     avgChange < -0.05
-      ? 'text-emerald-600'
+      ? 'text-emerald-700'
       : avgChange > 0.05
       ? 'text-rose-600'
       : 'text-slate-950';
@@ -253,7 +253,6 @@ export function PriceHistoryClient({
   return (
     <div className="space-y-8">
       <section
-        aria-label="OpenRouter & Provider Pricing History"
         className="border border-slate-200 rounded-xl bg-white p-5 sm:p-8"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
@@ -451,7 +450,7 @@ export function PriceHistoryClient({
         </div>
       </section>
 
-      <section aria-label="Tracked OpenRouter & Provider Models" className="space-y-4">
+      <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-base font-semibold text-slate-950">

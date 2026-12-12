@@ -230,7 +230,7 @@ export default async function Page() {
             <div>
               <Link
                 href="/pricing"
-                className="text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline underline-offset-4"
+                className="text-sm font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-4"
               >
                 Click here to see the current prices for the major LLM APIs
               </Link>
@@ -245,7 +245,6 @@ export default async function Page() {
 
         {/* Concise Provider-Specific SEO & GEO Summary Blocks */}
         <section
-          aria-label="Provider Pricing History Overview"
           className="border-t border-slate-200 pt-8 space-y-4"
         >
           <div className="text-center max-w-2xl mx-auto space-y-1">

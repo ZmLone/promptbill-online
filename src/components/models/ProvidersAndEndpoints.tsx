@@ -33,15 +33,15 @@ function CapabilityValue({ value, label }: { value?: boolean | null; label: stri
   }
   if (value === false) {
     return (
-      <span className="inline-flex items-center gap-1 text-slate-400" title={`${label}: not supported`}>
+      <span className="inline-flex items-center gap-1 text-slate-600" title={`${label}: not supported`}>
         <X aria-hidden="true" className="h-3.5 w-3.5" />
         <span className="sr-only">Not supported</span>
       </span>
     );
   }
   return (
-    <span className="text-slate-300" title={`${label}: not listed`}>
-      —
+    <span className="text-slate-600" title={`${label}: not listed`}>
+      <span aria-hidden="true">—</span>
       <span className="sr-only">Not listed</span>
     </span>
   );
@@ -105,7 +105,6 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
   return (
     <section
       id="hosting-endpoints"
-      aria-labelledby="providers-endpoints-heading"
       className="min-w-0 scroll-mt-28 border-y border-stone-300/80 py-8 sm:py-10"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -220,7 +219,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
                         aria-label={`Copy ${endpoint.host} endpoint model ID`}
                         title="Copy endpoint model ID"
                         onClick={() => void copyEndpointModelId(modelId)}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-stone-400 hover:bg-stone-200/70 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-stone-600 hover:bg-stone-200/70 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
                       >
                         {copiedModelId === modelId ? (
                           <Check aria-hidden="true" className="h-3.5 w-3.5" />
@@ -232,7 +231,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
                   </td>
                   <td className="px-3 py-4 leading-5 text-stone-600">
                     <span className="block">{endpoint.contextWindow || model.contextWindow || '—'}</span>
-                    <span className="block text-stone-400">
+                    <span className="block text-stone-600">
                       {endpoint.maxOutputTokens || model.maxOutputTokens || '—'} max output
                     </span>
                   </td>

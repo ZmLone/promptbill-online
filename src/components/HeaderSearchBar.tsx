@@ -174,7 +174,7 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] font-semibold text-slate-800">
                       <span>{fmtRate(item.inputPer1M)}</span>
-                      <span className="text-slate-300">/</span>
+                      <span className="text-slate-600">/</span>
                       <span>{fmtRate(item.outputPer1M)}</span>
                     </div>
                   </Link>

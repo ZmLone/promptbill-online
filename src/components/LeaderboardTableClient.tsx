@@ -704,7 +704,7 @@ export function LeaderboardTableClient({
     <section
       data-modality={modalityFilter}
       className={`relative isolate space-y-6 pb-28 md:pb-16 ${theme.page}`}
-      aria-label="LLM Benchmark, Pricing and Throughput Leaderboard"
+     
     >
       {/* Fixed Top Column Bar on Scroll */}
       {showFloatingHeader ? (
@@ -722,7 +722,7 @@ export function LeaderboardTableClient({
                   onClick={() => handleSortToggle('score')}
                   className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
                 >
-                  Benchmark Score <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                  Benchmark Score <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
                 </button>
               </div>
               <div className="col-span-1">
@@ -1054,7 +1054,7 @@ export function LeaderboardTableClient({
                     type="button"
                     onClick={() => toggleSelectionOnly(slug)}
                     aria-label={`Remove ${found?.name || slug}`}
-                    className="text-slate-400 hover:text-slate-900 cursor-pointer"
+                    className="text-slate-600 hover:text-slate-900 cursor-pointer"
                   >
                     ×
                   </button>
@@ -1133,7 +1133,7 @@ export function LeaderboardTableClient({
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             {/* Intelligent Search Box */}
             <div className="relative w-full sm:w-64 lg:w-72">
-              <Search className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-600 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -1143,7 +1143,7 @@ export function LeaderboardTableClient({
                 }}
                 placeholder="Search models..."
                 aria-label="Search models intelligently"
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -1153,7 +1153,7 @@ export function LeaderboardTableClient({
                     setCurrentPage(1);
                   }}
                   aria-label="Clear model search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1179,7 +1179,7 @@ export function LeaderboardTableClient({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
             </div>
 
             {/* License Dropdown */}
@@ -1198,7 +1198,7 @@ export function LeaderboardTableClient({
                 <option value="Closed">License: Closed</option>
                 <option value="Open Weight">License: Open Weight</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
             </div>
 
             {/* Task Dropdown */}
@@ -1220,7 +1220,7 @@ export function LeaderboardTableClient({
                 <option value="Budget">Task: Budget (≤$2/1M)</option>
                 <option value="Real-Time">Task: Real-Time (120+ tok/s)</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
             </div>
 
             {/* Columns Popover */}
@@ -1233,7 +1233,7 @@ export function LeaderboardTableClient({
               >
                 <Columns3 className="w-3.5 h-3.5 text-slate-500" />
                 <span>Columns</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
               </button>
 
               {columnsOpen ? (
@@ -1357,7 +1357,7 @@ export function LeaderboardTableClient({
                         className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
                       >
                         <span>Rank</span>
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
                       </button>
                     </th>
                     <th className="py-3.5 px-4 min-w-[200px]">Model Name</th>
@@ -1368,7 +1368,7 @@ export function LeaderboardTableClient({
                         className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
                       >
                         <span>Benchmark Score</span>
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
                       </button>
                     </th>
                     {showTextMetrics ? (
@@ -1476,7 +1476,9 @@ export function LeaderboardTableClient({
                                   <>
                                 <span className="relative inline-flex items-center group/ev">
                                   <span
-                                    className={`rounded-md px-2 py-0.5 text-[10px] font-semibold cursor-help ${
+                                    tabIndex={0}
+                                    aria-describedby="evidence-tooltip"
+                                    className={`rounded-md px-2 py-0.5 text-[10px] font-semibold cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                                       m.evidenceNorm === 'Verified'
                                         ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
                                         : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
@@ -1485,8 +1487,8 @@ export function LeaderboardTableClient({
                                     {m.evidenceNorm}
                                   </span>
                                   <span
-                                    role="tooltip"
-                                    className="pointer-events-none opacity-0 group-hover/ev:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    id="evidence-tooltip"
+                                    className="pointer-events-none opacity-0 group-hover/ev:opacity-100 group-focus-within/ev:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-emerald-300">
                                       {evInfo.title}
@@ -1498,12 +1500,14 @@ export function LeaderboardTableClient({
                                 </span>
 
                                 <span className="relative inline-flex items-center group/lc">
-                                  <span className="rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 ring-1 ring-sky-200 cursor-help">
+                                  <span tabIndex={0}
+                                    aria-describedby="lifecycle-tooltip"
+                                    className="rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 ring-1 ring-sky-200 cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">
                                     {m.lifecycleNorm}
                                   </span>
                                   <span
-                                    role="tooltip"
-                                    className="pointer-events-none opacity-0 group-hover/lc:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    id="lifecycle-tooltip"
+                                    className="pointer-events-none opacity-0 group-hover/lc:opacity-100 group-focus-within/lc:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-sky-300">
                                       {lcInfo.title}
@@ -1515,12 +1519,14 @@ export function LeaderboardTableClient({
                                 </span>
 
                                 <span className="relative inline-flex items-center group/lic">
-                                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-help">
+                                  <span tabIndex={0}
+                                    aria-describedby="license-tooltip"
+                                    className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
                                     {m.licenseNorm}
                                   </span>
                                   <span
-                                    role="tooltip"
-                                    className="pointer-events-none opacity-0 group-hover/lic:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    id="license-tooltip"
+                                    className="pointer-events-none opacity-0 group-hover/lic:opacity-100 group-focus-within/lic:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-amber-300">
                                       {licInfo.title}
@@ -1565,7 +1571,7 @@ export function LeaderboardTableClient({
                                 {m.scorePerDollar.toFixed(1)} pts/$
                               </span>
                             ) : (
-                              <span className="font-mono text-xs text-slate-400">—</span>
+                              <span className="font-mono text-xs text-slate-600">—</span>
                             )}
                           </td>
                         ) : null}
@@ -1671,7 +1677,7 @@ export function LeaderboardTableClient({
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] font-semibold text-slate-400 uppercase">
+                        <div className="text-[10px] font-semibold text-slate-600 uppercase">
                           Score
                         </div>
                       </div>
@@ -1679,13 +1685,13 @@ export function LeaderboardTableClient({
 
                     <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
                       <div>
-                        <div className="text-[10px] text-slate-500">Efficiency</div>
+                        <div className="text-[10px] text-slate-600">Efficiency</div>
                         <div className="font-mono font-bold text-emerald-800 mt-0.5">
                           {m.scorePerDollar !== null ? `${m.scorePerDollar.toFixed(1)} pts/$` : '—'}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-500">
+                        <div className="text-[10px] text-slate-600">
                           In / Out ({pricingUnitLabel(m.pricingUnit)})
                         </div>
                         <div className="font-mono font-bold text-slate-900 mt-0.5">
@@ -1693,7 +1699,7 @@ export function LeaderboardTableClient({
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-500">Speed</div>
+                        <div className="text-[10px] text-slate-600">Speed</div>
                         <div className="font-mono font-bold text-slate-900 mt-0.5">
                           {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : '—'}
                         </div>

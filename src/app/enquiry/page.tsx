@@ -16,8 +16,7 @@ function EnquirySketch() {
     <svg
       viewBox="0 0 360 220"
       className="w-full max-w-[340px] h-auto block select-none"
-      role="presentation"
-      aria-hidden="true"
+      aria-hidden="true" focusable="false"
     >
       {/* Minimalist ink line-art inspired by the split editorial layout */}
       <line x1="168" y1="176" x2="296" y2="176" stroke="#1e293b" strokeWidth="1.5" strokeLinecap="round" />
@@ -113,30 +112,30 @@ export default function EnquiryPage() {
 
             <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center">
               <div className="space-y-1">
-                <p className="text-[11px] font-medium text-slate-400">General support</p>
+                <p className="text-[11px] font-medium text-slate-600">General support</p>
                 <Link
                   href="/contact"
-                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-[#059669] transition-colors"
+                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors"
                 >
                   Contact Form
                 </Link>
               </div>
 
               <div className="space-y-1">
-                <p className="text-[11px] font-medium text-slate-400">Live token rates</p>
+                <p className="text-[11px] font-medium text-slate-600">Live token rates</p>
                 <Link
                   href="/pricing"
-                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-[#059669] transition-colors"
+                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors"
                 >
                   API Pricing Table
                 </Link>
               </div>
 
               <div className="space-y-1">
-                <p className="text-[11px] font-medium text-slate-400">About &amp; policies</p>
+                <p className="text-[11px] font-medium text-slate-600">About &amp; policies</p>
                 <Link
                   href="/about"
-                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-[#059669] transition-colors"
+                  className="inline-block text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 transition-colors"
                 >
                   About PromptBill
                 </Link>

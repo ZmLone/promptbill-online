@@ -239,7 +239,6 @@ export function HomeCalculatorWorkbench({
   return (
     <section
       id="estimator"
-      aria-labelledby="home-calculator-heading"
       className="scroll-mt-24 rounded-xl border border-slate-300 bg-white shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
@@ -266,7 +265,7 @@ export function HomeCalculatorWorkbench({
                 }`}
               >
                 {tab.label}
-                <span className={`ml-1.5 font-mono text-[10px] ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                <span className={`ml-1.5 font-mono text-[10px] ${active ? 'text-slate-300' : 'text-slate-600'}`}>
                   {counts[tab.id]}
                 </span>
               </button>
@@ -381,7 +380,7 @@ export function HomeCalculatorWorkbench({
       {/* Model Cost Cards — live 30-day cost at the workload above. */}
       <div className="bg-slate-50/70 px-4 py-4 sm:px-5">
         {visibleRows.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-label="Model cost cards">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {visibleRows.map(({ entry, breakdown, tokPerSec, latencyMs }, i) => {
               const inCompare = compareSlugs.includes(entry.slug);
               const monthly = breakdown.monthlyTotalCost;
@@ -416,24 +415,24 @@ export function HomeCalculatorWorkbench({
                         {entry.provider ?? 'N/A'} · {entry.evidence === 'Verified' ? 'Verified pricing' : entry.evidence === 'Estimated' ? 'Estimated pricing' : 'Pricing unavailable'}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-400">#{i + 1}</span>
+                    <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-600">#{i + 1}</span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg bg-slate-50 px-3 py-2.5">
                     <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Input / 1M</span>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">Input / 1M</span>
                       <span className="font-mono text-sm font-semibold tabular-nums text-slate-950">{fmtRate(entry.inputPer1M)}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Output / 1M</span>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">Output / 1M</span>
                       <span className="font-mono text-sm font-semibold tabular-nums text-slate-950">{fmtRate(entry.outputPer1M)}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Cached read / 1M</span>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">Cached read / 1M</span>
                       <span className="font-mono text-sm font-semibold tabular-nums text-slate-950">{fmtRate(entry.cachedInputPer1M)}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">BenchLM score</span>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">BenchLM score</span>
                       <span className="font-mono text-sm font-semibold tabular-nums text-slate-950">{typeof entry.score === 'number' ? entry.score.toFixed(1) : 'N/A'}</span>
                     </div>
                   </div>
@@ -447,20 +446,20 @@ export function HomeCalculatorWorkbench({
 
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
                     {contextLabel && (
-                      <span className="inline-flex items-center gap-1"><Layers className="h-3.5 w-3.5 text-slate-400" />{contextLabel} context</span>
+                      <span className="inline-flex items-center gap-1"><Layers className="h-3.5 w-3.5 text-slate-600" />{contextLabel} context</span>
                     )}
                     {speedLabel && (
-                      <span className="inline-flex items-center gap-1"><Zap className="h-3.5 w-3.5 text-slate-400" />{speedLabel}</span>
+                      <span className="inline-flex items-center gap-1"><Zap className="h-3.5 w-3.5 text-slate-600" />{speedLabel}</span>
                     )}
                     {typeof latencyMs === 'number' && (
-                      <span className="inline-flex items-center gap-1"><Gauge className="h-3.5 w-3.5 text-slate-400" />&lt;{latencyMs}ms TTFT</span>
+                      <span className="inline-flex items-center gap-1"><Gauge className="h-3.5 w-3.5 text-slate-600" />&lt;{latencyMs}ms TTFT</span>
                     )}
                   </div>
 
                   <div className="mt-auto pt-4">
                     <div className="flex items-end justify-between gap-3 border-t border-slate-100 pt-3">
                       <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Your workload · 30 days</span>
+                        <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">Your workload · 30 days</span>
                         <span className="block font-mono text-lg font-bold leading-tight tabular-nums text-slate-950">{typeof monthly === 'number' ? formatCurrency(monthly) : 'N/A'}</span>
                         {typeof monthly === 'number' && <span className="block font-mono text-[11px] text-slate-500">{formatCurrency(monthly / 30)}/day</span>}
                       </div>

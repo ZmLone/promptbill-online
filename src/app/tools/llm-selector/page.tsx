@@ -134,7 +134,6 @@ export default function LlmSelectorPage() {
         <LlmSelectorClient models={models} />
 
         <section
-          aria-labelledby="llm-cheat-sheet-heading"
           className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4"
         >
           <div className="space-y-1">

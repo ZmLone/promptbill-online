@@ -177,7 +177,7 @@ export function ModelsDirectoryClient({ models, pageSize = 24 }: Props) {
           }}
           placeholder="Search models, providers, context windows, or capabilities..."
           aria-label="Search models"
-          className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:bg-white focus:outline-none sm:max-w-md"
+          className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-amber-500 focus:bg-white focus:outline-none sm:max-w-md"
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -323,19 +323,19 @@ export function ModelsDirectoryClient({ models, pageSize = 24 }: Props) {
 
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-stone-100 pt-3 font-mono text-xs">
                 <div>
-                  <div className="font-sans text-[10px] text-stone-400">Input / 1M</div>
+                  <div className="font-sans text-[10px] text-stone-600">Input / 1M</div>
                   <div className="font-bold text-stone-900">
                     {formatTokenPrice(model.inputPer1M)}
                   </div>
                 </div>
                 <div>
-                  <div className="font-sans text-[10px] text-stone-400">Output / 1M</div>
+                  <div className="font-sans text-[10px] text-stone-600">Output / 1M</div>
                   <div className="font-bold text-stone-900">
                     {formatTokenPrice(model.outputPer1M)}
                   </div>
                 </div>
                 <div>
-                  <div className="font-sans text-[10px] text-stone-400">Speed</div>
+                  <div className="font-sans text-[10px] text-stone-600">Speed</div>
                   <div className="font-bold text-stone-700">
                     {model.isNonGenerative
                       ? "Single-pass"

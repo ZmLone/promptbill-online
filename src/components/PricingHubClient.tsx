@@ -334,7 +334,6 @@ export function PricingHubClient({ models }: { models: CatalogModel[] }) {
       {/* Provider Quick Directory Strip (Visible in Provider Directory tab or as quick jump) */}
       {activeTab === 'providers' && (
         <section
-          aria-labelledby="provider-directory-heading"
           className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-2xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">

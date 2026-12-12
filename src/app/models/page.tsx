@@ -151,7 +151,6 @@ export default function ModelsPage() {
 
         <section
           data-geo-facts="true"
-          aria-labelledby="models-method-heading"
           className="border-t border-slate-200/80 bg-white/55 px-4 py-10 sm:px-8 lg:px-12"
         >
           <div className="mx-auto max-w-[1800px]">

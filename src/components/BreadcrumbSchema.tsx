@@ -34,7 +34,7 @@ export function BreadcrumbSchema({ items }: { items: BreadcrumbCrumb[] }) {
             const isLast = idx === fullTrail.length - 1;
             return (
               <li key={crumb.href} className="inline-flex items-center gap-1.5">
-                {idx > 0 ? <span className="text-slate-400">/</span> : null}
+                {idx > 0 ? <span className="text-slate-600">/</span> : null}
                 {isLast ? (
                   <span className="font-semibold text-slate-900" aria-current="page">
                     {crumb.name}

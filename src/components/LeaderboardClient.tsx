@@ -448,7 +448,6 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
           </div>
         ) : null}
         <section
-          aria-label="30-Day API Cost Calculator"
           className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -592,7 +591,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
               <div className="text-xl font-bold text-slate-900 mt-0.5">
                 {costBreakdown.hasPricingData ? formatCurrency(costBreakdown.total30DayCost) : 'N/A'}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-600 mt-0.5">
                 In: {formatCurrency(costBreakdown.inputCost)} · Out: {formatCurrency(costBreakdown.outputCost)}
               </div>
             </div>
@@ -603,7 +602,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
                 {(costBreakdown.monthlyInputTokens / 1_000_000).toFixed(1)}M in /{' '}
                 {(costBreakdown.monthlyOutputTokens / 1_000_000).toFixed(1)}M out
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-600 mt-0.5">
                 Speed:{' '}
                 {selectedModel?.tokPerSec !== null && selectedModel?.tokPerSec !== undefined
                   ? `${selectedModel.tokPerSec} tok/s`
@@ -624,7 +623,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
                   ? formatCurrency(costBreakdown.estimatedMargin)
                   : '—'}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-[11px] text-slate-600 mt-0.5">
                 {monthlyPricePerSeatOrPlan > 0 && costBreakdown.hasPricingData
                   ? 'Budget minus 30-day API estimate'
                   : 'Enter a budget to calculate margin'}
@@ -634,7 +633,6 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
         </section>
 
         <section
-          aria-label="Benchmark Scatter Graph"
           className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -686,7 +684,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
               >
                 {copiedShare ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -752,7 +750,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-2 text-xs">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Highlighted Model
               </div>
               {activePoint ? (
@@ -819,7 +817,7 @@ export function LeaderboardClient({ models: modelsProp }: LeaderboardClientProps
           </div>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="relative w-full lg:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}

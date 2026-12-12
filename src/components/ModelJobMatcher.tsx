@@ -521,7 +521,6 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
 
   return (
     <section
-      aria-label="Which model is right for your job?"
       className="pb-apple-card rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-5"
     >
       <style>{`
@@ -681,7 +680,7 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
               value={jobPrompt}
               onChange={(e) => setJobPrompt(e.target.value)}
               placeholder="Type the job, e.g. 500k context legal review under $5/1M or fast open-weight coding..."
-              className="w-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              className="w-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-500 focus:outline-none"
             />
             {jobPrompt ? (
               <button
@@ -695,7 +694,7 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
                   setShowExamples(true);
                 }}
                 aria-label="Clear job description"
-                className="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1 transition-colors"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1 transition-colors"
               >
                 Clear
               </button>

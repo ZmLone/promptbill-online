@@ -338,7 +338,6 @@ export function SiteShell({
       </main>
 
       <footer
-        aria-label="Site footer"
         className="border-t border-slate-200/45 bg-white/30 py-12 text-xs text-slate-600 backdrop-blur-sm"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">

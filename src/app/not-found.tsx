@@ -128,7 +128,7 @@ export default function NotFound() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-800 group-hover:bg-emerald-800 group-hover:text-white transition-colors">
                       <Icon className="w-4 h-4" />
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-800" />
+                    <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-emerald-800" />
                   </div>
                   <div className="mt-3 font-semibold text-slate-900 group-hover:text-emerald-900">
                     {item.title}

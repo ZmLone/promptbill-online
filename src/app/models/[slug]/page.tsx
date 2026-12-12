@@ -847,7 +847,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <section
               data-geo-facts="true"
-              aria-labelledby="model-facts-heading"
               className="border-t border-stone-300/80 py-8"
             >
               <h2 id="model-facts-heading" className="text-sm font-semibold text-stone-900">

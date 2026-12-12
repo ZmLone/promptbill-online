@@ -658,7 +658,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={quickSwapQuery}
@@ -876,7 +876,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
                   )}/mo (${smartRecommendation.savingsPct}%)`
                 : 'Costs are closely matched for this workload'}
             </div>
-            <div className="mt-2 font-mono text-[11px] text-slate-400">
+            <div className="mt-2 font-mono text-[11px] text-slate-600">
               {(callsPerDay * 30).toLocaleString()} total monthly requests
             </div>
           </div>
@@ -927,7 +927,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-900">
-                    {dm.label} <span className="font-mono text-slate-400">({dm.code})</span>
+                    {dm.label} <span className="font-mono text-slate-600">({dm.code})</span>
                   </span>
                   <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200">
                     {leadLabel}

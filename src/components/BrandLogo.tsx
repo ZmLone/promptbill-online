@@ -28,7 +28,7 @@ export function BrandLogo({
       />
       {showWordmark && (
         <span className="text-base sm:text-lg font-bold tracking-tight">
-          Prompt<span className="text-emerald-500">Bill</span>
+          Prompt<span className="text-emerald-700">Bill</span>
         </span>
       )}
     </Link>

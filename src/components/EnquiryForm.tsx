@@ -92,7 +92,7 @@ export function EnquiryForm() {
   }
 
   const underlineField =
-    'w-full border-0 border-b border-slate-300 bg-transparent px-0 py-2.5 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#10b981] focus:outline-none transition-colors rounded-none';
+    'w-full border-0 border-b border-slate-300 bg-transparent px-0 py-2.5 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#10b981] focus:outline-none transition-colors rounded-none';
 
   return (
     <form

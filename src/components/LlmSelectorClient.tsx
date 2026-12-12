@@ -288,7 +288,6 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
 
   return (
     <section
-      aria-label="Interactive LLM Filter and Budget Tool"
       className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
     >
       <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs">

@@ -69,7 +69,7 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
   ];
 
   return (
-    <section aria-label="Pricing highlights" className="grid gap-3 sm:grid-cols-3">
+    <section className="grid gap-3 sm:grid-cols-3">
       {cards.map((card) => (
         <div key={card.label} className={`rounded-2xl border p-4 shadow-sm ${card.color}`}>
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">{card.label}</p>

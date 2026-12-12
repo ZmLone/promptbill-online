@@ -258,7 +258,6 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
 
   return (
     <section
-      aria-labelledby="pareto-frontier-heading"
       className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -405,7 +404,7 @@ export const ParetoFrontierChart: React.FC<ParetoFrontierChartProps> = ({ models
 
                       {isHovered && (
                         <div
-                          role="tooltip"
+                          aria-hidden="true"
                           className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-64 rounded-xl border border-slate-200 bg-slate-950 text-white p-3 text-left shadow-xl z-50 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">

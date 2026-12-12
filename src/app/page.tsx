@@ -466,7 +466,7 @@ export default function HomePage() {
                 </Link>
               </div>
               {/* Connected-node timeline: colored track + nodes, date above, one-line callout below (~100px). */}
-              <ol className="relative grid grid-cols-3 gap-0 sm:grid-cols-6" aria-label="Latest releases timeline">
+              <ol className="relative grid grid-cols-3 gap-0 sm:grid-cols-6">
                 <span aria-hidden="true" className="absolute left-[8%] right-[8%] top-[26px] h-[3px] rounded-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-sky-500" />
                 {latestReleases.map(({ model: m, inputPer1M, outputPer1M }, i) => (
                   <li key={m.id} className={`relative min-w-0 px-1 text-center ${i >= 3 ? 'hidden sm:block' : ''}`}>
@@ -500,7 +500,7 @@ export default function HomePage() {
         <HomeBelowFold />
 
         {/* Live Leaderboard Pulse */}
-        <section aria-labelledby="leaderboard-pulse-heading" className="space-y-4">
+        <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
@@ -646,7 +646,7 @@ export default function HomePage() {
         </section>
 
         {/* Tools + use-case hubs — one tight merged section */}
-        <section aria-labelledby="platform-tools-heading" className="space-y-4">
+        <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
@@ -693,7 +693,7 @@ export default function HomePage() {
             })}
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-slate-200 py-4 lg:grid-cols-4" aria-label="Workload shortlists">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-slate-200 py-4 lg:grid-cols-4">
             {CURATED_HUBS.map((hub) => (
               <Link key={hub.href} href={hub.href} className="group space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
@@ -707,7 +707,7 @@ export default function HomePage() {
         </section>
 
         {/* Data Provenance & FAQ */}
-        <section aria-labelledby="home-faq-heading" className="space-y-4 pb-2">
+        <section className="space-y-4 pb-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 id="home-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">

@@ -758,7 +758,7 @@ export function ModelComparisonCharts({
                   </div>
 
                   <div className="flex items-center gap-3 font-mono text-xs sm:text-sm">
-                    <span className="text-[11px] text-slate-500 hidden sm:inline">
+                    <span className="text-[11px] text-slate-600 hidden sm:inline">
                       {item.model.inputPer1M !== null && item.model.outputPer1M !== null
                         ? `${formatCurrency(item.model.inputPer1M)}/${formatCurrency(item.model.outputPer1M)}`
                         : ''}

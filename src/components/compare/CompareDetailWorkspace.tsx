@@ -964,7 +964,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 <ProviderMark provider={provA.name} providerSlug={provA.slug} size="sm" />
                 {!sameProvider ? (
                   <>
-                    <span className="font-mono text-[10px] font-bold text-stone-400">/</span>
+                    <span className="font-mono text-[10px] font-bold text-stone-600">/</span>
                     <ProviderMark provider={provB.name} providerSlug={provB.slug} size="sm" />
                   </>
                 ) : null}
@@ -1039,7 +1039,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <ProviderMark provider={provA.name} providerSlug={provA.slug} size="md" />
                   {!sameProvider ? (
                     <>
-                      <span className="font-mono text-xs font-bold text-stone-400">/</span>
+                      <span className="font-mono text-xs font-bold text-stone-600">/</span>
                       <ProviderMark provider={provB.name} providerSlug={provB.slug} size="md" />
                     </>
                   ) : null}
@@ -1080,7 +1080,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="text-[11px] font-semibold text-stone-500">Input / 1M</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {typeof inA === "number" ? formatCurrency(inA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-600">vs</span>{" "}
                     {typeof inB === "number" ? formatCurrency(inB) : "N/A"}
                   </div>
                 </div>
@@ -1088,7 +1088,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="text-[11px] font-semibold text-stone-500">Output / 1M</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {typeof outA === "number" ? formatCurrency(outA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-600">vs</span>{" "}
                     {typeof outB === "number" ? formatCurrency(outB) : "N/A"}
                   </div>
                 </div>
@@ -1096,7 +1096,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="text-[11px] font-semibold text-stone-500">3:1 Blended / 1M</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-emerald-900">
                     {blendA !== null ? formatCurrency(blendA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-600">vs</span>{" "}
                     {blendB !== null ? formatCurrency(blendB) : "N/A"}
                   </div>
                 </div>
@@ -1104,7 +1104,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="text-[11px] font-semibold text-stone-500">Throughput</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}{" "}
-                    <span className="font-normal text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-600">vs</span>{" "}
                     {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
                   </div>
                 </div>
@@ -1112,7 +1112,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="text-[11px] font-semibold text-stone-500">Context Window</div>
                   <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
                     {modelA.contextWindow ?? "N/A"}{" "}
-                    <span className="font-normal text-stone-400">vs</span>{" "}
+                    <span className="font-normal text-stone-600">vs</span>{" "}
                     {modelB.contextWindow ?? "N/A"}
                   </div>
                 </div>
@@ -1151,7 +1151,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-stone-600 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={swapQuery}

@@ -382,7 +382,6 @@ export default async function ComparePage({
           </span>
         </nav>
         <section
-          aria-labelledby="compare-geo-summary-heading"
           className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">

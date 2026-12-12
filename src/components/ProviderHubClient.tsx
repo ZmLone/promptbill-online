@@ -771,25 +771,25 @@ export function ProviderHubClient({
 
                             <div className="grid grid-cols-4 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
                               <div>
-                                <div className="text-[11px] text-slate-500">Input</div>
+                                <div className="text-[11px] text-slate-600">Input</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {fmtUsd(m.inputPer1M)}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[11px] text-slate-500">Output</div>
+                                <div className="text-[11px] text-slate-600">Output</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {fmtUsd(m.outputPer1M)}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[11px] text-slate-500">Score</div>
+                                <div className="text-[11px] text-slate-600">Score</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {isNum(m.score) ? m.score.toFixed(1) : '—'}
                                 </div>
                               </div>
                               <div>
-                                <div className="text-[11px] text-slate-500">Speed</div>
+                                <div className="text-[11px] text-slate-600">Speed</div>
                                 <div className="font-mono font-bold text-slate-950">
                                   {isNum(m.tokPerSec) ? `${m.tokPerSec} t/s` : '—'}
                                 </div>
@@ -892,7 +892,7 @@ export function ProviderHubClient({
                                       <span className="text-xs text-slate-600">Benchmark</span>
                                     </span>
                                   ) : (
-                                    <span className="text-slate-500">—</span>
+                                    <span className="text-slate-600">—</span>
                                   )}
                                 </td>
 
