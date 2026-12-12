@@ -81,6 +81,7 @@ export interface CatalogModel {
   updatedAt?: string | null;
   license: 'Open' | 'Closed' | null;
   licenseLabel: string | null;
+  lifecycleStatus: string | null;
   evidence: 'Verified' | 'Estimated' | 'Unavailable';
   score: number | null;
   qualityScore: number | null;
@@ -657,6 +658,13 @@ function normalizeRecord(
           : 'Closed'
         : null,
     licenseLabel: nonEmptyStringOrNull(rec.license),
+    lifecycleStatus:
+      [rec.lifecycleStatus, rec.lifecycle, rec.status, rec.modelStatus, rec.availability]
+        .find((value) => typeof value === 'string' && value.trim().length > 0)
+        ?.trim() ??
+      (typeof rec.tier === 'string' && rec.tier.trim().toLowerCase() === 'legacy'
+        ? 'Legacy'
+        : null),
     evidence: evidenceStatus,
     score,
     qualityScore: score,

@@ -75,6 +75,11 @@ export interface LiveModelRecord {
   releaseDate?: string | null;
   updatedAt?: string | null;
   license?: 'Open' | 'Closed' | string | null;
+  lifecycleStatus?: string | null;
+  lifecycle?: string | null;
+  status?: string | null;
+  modelStatus?: string | null;
+  availability?: string | null;
   evidence?: ProvenanceStatus | string | null;
   score?: number | null;
   qualityScore?: number | null;

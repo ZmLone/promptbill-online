@@ -1,33 +1,30 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ALL_MODELS, getAllProviderSlugs } from '../lib/catalog';
+import { ALL_MODELS, getAllProviderSlugs, type CatalogModel } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
 import { clampMetaDescription } from '../lib/seo';
+import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
-import { DeferredHomeInteractiveHub } from '../components/DeferredHomeInteractiveHub';
+import { HeroSearchBar, type HeroSearchItem } from '../components/HeroSearchBar';
+import { HomeCalculatorWorkbench, type HomeSpeedHint } from '../components/HomeCalculatorWorkbench';
+import { HomeBelowFold } from '../components/HomeBelowFold';
 import {
-  HeroSearchAndPreview,
-  type HeroSearchItem,
-  type HeroPreviewRow,
-} from '../components/HeroSearchAndPreview';
-import {
+  ArrowUpRight,
+  CheckCircle2,
+  FileText,
+  GitBranch,
+  Layers,
+  Scale,
+  SlidersHorizontal,
+  Sparkles,
   Table2,
   Trophy,
-  Scale,
-  FileText,
-  SlidersHorizontal,
-  GitBranch,
-  ArrowUpRight,
-  ShieldCheck,
   Zap,
-  Sparkles,
-  Layers,
-  CheckCircle2,
 } from 'lucide-react';
 
 const HOME_URL = 'https://promptbill.online';
@@ -74,31 +71,79 @@ function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
 }
 
-function toSlimClientModel(m: (typeof ALL_MODELS)[number]): (typeof ALL_MODELS)[number] {
+/**
+ * Mirrors scripts/build-split-data.mjs inclusion: excluded lifecycle
+ * statuses never reach public/data/models-index.json, so server-rendered
+ * initial rows use the same filter and swap seamlessly on hydration.
+ */
+const EXCLUDED_LIFECYCLE = new Set(['archived', 'deprecated', 'retired', 'superseded']);
+
+function isIncludedInIndex(m: CatalogModel): boolean {
+  if (m.archived) return false;
+  const status = (m.lifecycleStatus ?? '').trim().toLowerCase();
+  return !EXCLUDED_LIFECYCLE.has(status);
+}
+
+function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
+  const licenseLabel = m.licenseLabel ?? m.license ?? null;
   return {
     id: m.id,
     slug: m.slug,
     name: m.name,
     provider: m.provider,
     providerSlug: m.providerSlug,
+    modality: m.modality,
+    modalities: m.modalities,
+    pricingUnit: m.pricingUnit,
+    category: m.tier ? m.tier.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'general' : 'general',
+    tier: m.tier,
+    license: licenseLabel,
+    evidence: m.evidence,
+    lifecycleStatus: m.lifecycleStatus,
+    rank: m.rank,
+    elo: m.elo,
+    score: m.score,
+    inputPer1M: m.inputPer1M,
+    outputPer1M: m.outputPer1M,
+    cachedInputPer1M: m.cachedInputPer1M,
+    cacheWritePer1M: m.cacheWritePer1M,
+    batchDiscount: m.batchDiscount,
+    tokPerSec: m.tokPerSec,
     contextWindow: m.contextWindow,
-    pricingProvenance: m.pricingProvenance,
-    hostingEndpoints: Array.isArray(m.hostingEndpoints)
-      ? m.hostingEndpoints.map((endpoint) => ({
-          host: endpoint.host,
-          providerType: endpoint.providerType,
-          inputPer1M: endpoint.inputPer1M,
-          cachedInputPer1M: endpoint.cachedInputPer1M,
-          cacheWritePer1M: endpoint.cacheWritePer1M,
-          outputPer1M: endpoint.outputPer1M,
-          batchDiscount: endpoint.batchDiscount,
-          tokPerSec: endpoint.tokPerSec,
-          latencyMs: endpoint.latencyMs,
-          notes: endpoint.notes,
-          evidenceStatus: endpoint.evidenceStatus,
-        }))
-      : [],
-  } as (typeof ALL_MODELS)[number];
+    longContextMultiplierInput: m.longContextMultiplierInput,
+    longContextMultiplierOutput: m.longContextMultiplierOutput,
+    longContextThresholdTokens: m.longContextThresholdTokens,
+    ag: m.ag,
+    co: m.co,
+    re: m.re,
+    mm: m.mm,
+    kn: m.kn,
+    ml: m.ml,
+    if: m.if,
+    ma: m.ma,
+    bestFor: m.bestFor,
+    notes: m.notes,
+    family: m.family,
+    isNonGenerative: m.isNonGenerative,
+    inputPrice: null,
+    outputPrice: null,
+    speed: null,
+    context: null,
+    openWeight: m.license === 'Open',
+    featured: m.featured,
+  };
+}
+
+/** Newest verification/release timestamp available for a model. */
+function newestModelDate(m: CatalogModel): string {
+  const candidates = [
+    m.releaseDate,
+    m.updatedAt,
+    m.pricingProvenance?.lastVerified,
+    m.benchmarkProvenance?.lastVerified,
+    m.speedProvenance?.lastVerified,
+  ].filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+  return candidates.sort().at(-1) ?? '';
 }
 
 const CORE_TOOLS = [
@@ -175,56 +220,26 @@ const CURATED_HUBS = [
   },
 ];
 
-const HERO_PILL_STYLES = [
-  { pillBg: 'bg-purple-200/80', pillText: 'text-purple-950' },
-  { pillBg: 'bg-amber-200/80', pillText: 'text-amber-950' },
-  { pillBg: 'bg-sky-200/80', pillText: 'text-sky-950' },
-];
-
 export default function HomePage() {
   const activeModels = ALL_MODELS.filter((m) => !m.archived);
-  const slimClientModels = activeModels.map(toSlimClientModel);
+  const includedModels = activeModels.filter(isIncludedInIndex);
+  const initialEntries = includedModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
   const syncDateIso = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
     : '2026-12-05';
 
-  const totalEndpoints = activeModels.reduce(
-    (sum, m) => sum + (Array.isArray(m.hostingEndpoints) ? m.hostingEndpoints.length : 1),
-    0
+  const verifiedEndpoints = includedModels.reduce(
+    (sum, m) =>
+      sum +
+      (Array.isArray(m.hostingEndpoints)
+        ? m.hostingEndpoints.filter((e) => e.evidenceStatus === 'Verified').length
+        : 0),
+    0,
   );
 
-  const snapshotModels = (() => {
-    const preferredSlugs = [
-      'gpt-6-2-astra',
-      'claude-fable-5-2',
-      'gemini-4-argon',
-      'claude-sonnet-5-5',
-      'gpt-6-2-sol',
-      'kimi-k3-1-pro',
-      'deepseek-v4-1-flash',
-      'mistral-large-4-0',
-      'gemini-4-hydrogen',
-      'qwen-3-7-flash',
-    ];
-    const picked: typeof activeModels = [];
-    for (const slug of preferredSlugs) {
-      const found = activeModels.find((m) => m.slug === slug);
-      if (found) picked.push(found);
-    }
-    if (picked.length < 10) {
-      for (const m of activeModels) {
-        if (!picked.some((p) => p.slug === m.slug)) {
-          picked.push(m);
-        }
-        if (picked.length >= 10) break;
-      }
-    }
-    return picked;
-  })();
-
-  const heroSearchItems: HeroSearchItem[] = activeModels.map((m) => {
+  const heroSearchItems: HeroSearchItem[] = includedModels.map((m) => {
     const eff = getEffectiveModelRates(m, 'cheapest');
     return {
       id: m.id,
@@ -238,54 +253,33 @@ export default function HomePage() {
     };
   });
 
-  const heroPreviewRows: HeroPreviewRow[] = (() => {
-    const preferredHeroSlugs = [
-      'gpt-4o',
-      'claude-3-5-sonnet',
-      'llama-3-1-70b',
-      'claude-sonnet-5-5',
-      'gpt-6-2-astra',
-      'gemini-4-argon',
-    ];
-    const picked: typeof activeModels = [];
-    for (const slug of preferredHeroSlugs) {
-      const found = activeModels.find((m) => m.slug === slug || m.slug.includes(slug));
-      if (found && !picked.some((p) => p.id === found.id)) {
-        picked.push(found);
-      }
-      if (picked.length >= 3) break;
-    }
-    if (picked.length < 3) {
-      for (const m of snapshotModels) {
-        if (!picked.some((p) => p.id === m.id)) {
-          picked.push(m);
-        }
-        if (picked.length >= 3) break;
-      }
-    }
-    return picked.slice(0, 3).map((m, idx) => {
-      const eff = getEffectiveModelRates(m, 'cheapest');
-      const style = HERO_PILL_STYLES[idx % HERO_PILL_STYLES.length];
-      return {
-        id: m.id,
-        slug: m.slug,
-        name: m.name,
-        provider: m.provider,
-        providerSlug: m.providerSlug,
-        inputPer1M: fmtRate(eff.inputPer1M),
-        outputPer1M: fmtRate(eff.outputPer1M),
-        pillBg: style.pillBg,
-        pillText: style.pillText,
-      };
-    });
-  })();
+  const initialSpeed: Record<string, HomeSpeedHint> = {};
+  for (const m of includedModels) {
+    const eff = getEffectiveModelRates(m, 'cheapest');
+    initialSpeed[m.slug] = { tokPerSec: eff.tokPerSec, latencyMs: eff.latencyMs };
+  }
 
-  const topBenchmarkLeaders = [...activeModels]
+  const latestReleases = [...includedModels]
+    .filter((m) => !m.archived)
+    .sort((a, b) => {
+      const dateDiff = newestModelDate(b).localeCompare(newestModelDate(a));
+      if (dateDiff !== 0) return dateDiff;
+      const scoreDiff = (b.score ?? -1) - (a.score ?? -1);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.name.localeCompare(b.name);
+    })
+    .slice(0, 6)
+    .map((m) => {
+      const eff = getEffectiveModelRates(m, 'cheapest');
+      return { model: m, inputPer1M: eff.inputPer1M, outputPer1M: eff.outputPer1M };
+    });
+
+  const topBenchmarkLeaders = [...includedModels]
     .filter((m) => typeof m.score === 'number')
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 3);
 
-  const topValueLeaders = [...activeModels]
+  const topValueLeaders = [...includedModels]
     .filter(
       (m) =>
         typeof m.score === 'number' &&
@@ -295,7 +289,7 @@ export default function HomePage() {
     .sort((a, b) => (b.score ?? 0) / (b.outputPer1M ?? 1) - (a.score ?? 0) / (a.outputPer1M ?? 1))
     .slice(0, 3);
 
-  const topSpeedLeaders = [...activeModels]
+  const topSpeedLeaders = [...includedModels]
     .map((m) => ({
       model: m,
       effective: getEffectiveModelRates(m, 'cheapest'),
@@ -356,238 +350,86 @@ export default function HomePage() {
 
   return (
     <SiteShell hidePageHeader>
-      <div className="space-y-16 sm:space-y-24">
+      <div className="space-y-10 sm:space-y-14">
         <JsonLd data={structuredGraph} />
 
-        {/* Hero — Centered Editorial Layout with Soft Mint Radial Glow & Above-the-Fold Telemetry */}
-        <section className="relative isolate -mt-1 sm:-mt-3 space-y-5">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 -z-10 h-[400px] w-[96%] max-w-[820px] rounded-full"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 52%, rgba(110, 231, 183, 0.42) 0%, rgba(167, 243, 208, 0.24) 44%, rgba(251, 251, 253, 0) 74%)',
-            }}
-          />
-
-          <div className="mx-auto max-w-4xl flex flex-col items-center text-center space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-900">
-              <ShieldCheck className="h-4 w-4 shrink-0" />
-              <span>
-                {freshness.totalModels} Models · {totalEndpoints} Endpoints · Verified vs. Estimated Provenance
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-slate-950 leading-[1.06]">
-              LLM API pricing, multi-endpoint
-              <br className="hidden sm:inline" /> rates &amp; token cost math.
+        {/* Slim terminal hero — search + inline stats, calculator above the fold */}
+        <section className="-mt-1 sm:-mt-2">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+              LLM API pricing &amp; token cost calculator
             </h1>
-
-            <p
-              data-geo-summary="true"
-              className="max-w-2xl text-[14.5px] sm:text-[16px] text-slate-700 leading-snug"
-            >
-              Compare per-1M-token rates in USD across official provider APIs, inference clouds, and routers. Simulate prompt caching, batch discounts, and latency before deploying to production.
+            <p data-geo-summary="true" className="mx-auto mt-2 max-w-xl text-sm leading-snug text-slate-700 sm:text-[15px]">
+              Compare verified USD-per-1M rates across official APIs, clouds &amp; routers — with caching, batch &amp; latency math.
             </p>
-
-            <div className="w-full pt-0.5">
-              <HeroSearchAndPreview
-                totalModels={freshness.totalModels}
-                searchItems={heroSearchItems}
-                previewRows={heroPreviewRows}
-              />
+            <div className="mt-4">
+              <HeroSearchBar totalModels={includedModels.length} searchItems={heroSearchItems} />
             </div>
+            <dl className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs text-slate-600">
+              <span>
+                <dt className="sr-only">Active models</dt>
+                <dd>
+                  <strong className="font-bold text-slate-950">{includedModels.length}</strong> active models
+                </dd>
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>
+                <dt className="sr-only">Verified endpoints</dt>
+                <dd>
+                  <strong className="font-bold text-emerald-900">{verifiedEndpoints}</strong> verified endpoints
+                </dd>
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>
+                <dt className="sr-only">Last catalog sync</dt>
+                <dd>
+                  Last sync <strong className="font-bold text-slate-950">{syncDateIso}</strong>
+                </dd>
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>
+                <dt className="sr-only">Providers</dt>
+                <dd>
+                  <strong className="font-bold text-slate-950">{providers.length}</strong> providers
+                </dd>
+              </span>
+            </dl>
           </div>
 
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-8 border-y border-slate-200 py-3.5 list-none m-0 p-0">
-            <li>
-              <div className="text-xs font-semibold text-slate-700">Tracked Models</div>
-              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
-                {freshness.totalModels}
-              </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-700">
-                Across {providers.length} providers
-              </div>
-            </li>
-
-            <li className="lg:border-l lg:border-slate-200 lg:pl-8">
-              <div className="text-xs font-semibold text-slate-700">Verified Rate Cards</div>
-              <div className="mt-0.5 font-mono text-2xl font-bold text-emerald-900 leading-tight">
-                {freshness.verifiedPricingCount}
-              </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-700">
-                {freshness.estimatedPricingCount} estimated · {freshness.unavailablePricingCount} N/A
-              </div>
-            </li>
-
-            <li className="lg:border-l lg:border-slate-200 lg:pl-8">
-              <div className="text-xs font-semibold text-slate-700">Hosting Endpoints</div>
-              <div className="mt-0.5 font-mono text-2xl font-bold text-slate-950 leading-tight">
-                {totalEndpoints}
-              </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-700">
-                Official APIs, Clouds &amp; Routers
-              </div>
-            </li>
-
-            <li className="lg:border-l lg:border-slate-200 lg:pl-8">
-              <div className="text-xs font-semibold text-slate-700">Last Catalog Sync</div>
-              <div className="mt-0.5 font-mono text-xl sm:text-2xl font-bold text-slate-950 leading-tight">
-                {syncDateIso}
-              </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-700">
-                <Link href="/methodology" className="text-emerald-900 font-bold hover:underline">
-                  Provenance rules →
+          {latestReleases.length > 0 && (
+            <div className="mt-5">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Latest releases">
+                <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-emerald-800/25 bg-emerald-50 px-3 text-[11px] font-bold uppercase tracking-wide text-emerald-950">
+                  <Sparkles className="h-3.5 w-3.5" /> Latest Releases
+                </span>
+                {latestReleases.map(({ model: m, inputPer1M, outputPer1M }) => (
+                  <Link
+                    key={m.id}
+                    href={`/models/${m.slug}`}
+                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-xs transition-colors hover:border-emerald-700 hover:bg-emerald-50/60"
+                  >
+                    <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="xs" />
+                    <span className="font-bold text-slate-950">{m.name}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-600">
+                      {fmtRate(inputPer1M)} / {fmtRate(outputPer1M)}
+                    </span>
+                  </Link>
+                ))}
+                <Link href="/models" className="inline-flex h-9 shrink-0 items-center text-xs font-bold text-emerald-900 hover:underline">
+                  All models →
                 </Link>
               </div>
-            </li>
-          </ul>
+            </div>
+          )}
         </section>
 
-        {/* Interactive Timeline & Calculator */}
+        {/* Above-the-fold calculator */}
         <div id="calculator" className="scroll-mt-24">
-          <DeferredHomeInteractiveHub models={slimClientModels} />
+          <HomeCalculatorWorkbench initialEntries={initialEntries} initialSpeed={initialSpeed} />
         </div>
 
-        {/* Live Catalog Snapshot */}
-        <section aria-labelledby="catalog-snapshot-heading" className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                Multi-Endpoint Rate Snapshot
-              </p>
-              <h2
-                id="catalog-snapshot-heading"
-                className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
-              >
-                Frontier, Balanced &amp; Economy API Rates (USD / 1M Tokens)
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
-                Lowest available endpoint rate alongside official host coverage and output speed.
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs sm:text-sm font-semibold">
-              <Link
-                href="/models"
-                className="text-slate-700 hover:text-slate-950 transition-colors"
-              >
-                Models Directory →
-              </Link>
-              <Link
-                href="/pricing"
-                className="text-emerald-900 hover:text-emerald-950 underline underline-offset-4"
-              >
-                All {activeModels.length} Models →
-              </Link>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto border-y border-slate-300 bg-white">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <caption className="sr-only">
-                Representative LLM API rates per 1 million tokens, endpoint hosts, and throughput on PromptBill
-              </caption>
-              <thead className="sticky top-0 z-10 bg-[#fbfbfd]/95 backdrop-blur border-b border-slate-200 text-xs font-semibold text-slate-700">
-                <tr>
-                  <th scope="col" className="py-3.5 px-3 sm:px-4">Model</th>
-                  <th scope="col" className="py-3.5 px-3 hidden lg:table-cell">Best Endpoint</th>
-                  <th scope="col" className="py-3.5 px-3">Input / 1M</th>
-                  <th scope="col" className="py-3.5 px-3 hidden md:table-cell">Cached / 1M</th>
-                  <th scope="col" className="py-3.5 px-3">Output / 1M</th>
-                  <th scope="col" className="py-3.5 px-3 hidden sm:table-cell text-right">Speed</th>
-                  <th scope="col" className="py-3.5 px-3 sm:px-4 text-right">Context</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {snapshotModels.map((m) => {
-                  const eff = getEffectiveModelRates(m, 'cheapest');
-                  const extraHosts = Math.max(0, eff.endpointCount - 1);
-                  return (
-                    <tr key={m.id} className="pb-clean-row">
-                      <th scope="row" className="py-3.5 px-3 sm:px-4 text-left font-normal">
-                        <div className="flex items-center gap-2.5">
-                          <ProviderLogo
-                            provider={m.provider}
-                            providerSlug={m.providerSlug}
-                            modelId={m.id}
-                            modelName={m.name}
-                            modelSlug={m.slug}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <Link
-                                href={`/models/${m.slug}`}
-                                className="font-bold text-slate-950 hover:text-emerald-900 hover:underline truncate"
-                              >
-                                {m.name}
-                              </Link>
-                              {m.license === 'Open' && (
-                                <span className="hidden sm:inline-flex rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                                  Open
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700">
-                              <span>{m.provider}</span>
-                              <span>·</span>
-                              <span
-                                className={
-                                  m.pricingProvenance.status === 'Verified'
-                                    ? 'text-emerald-900 font-semibold'
-                                    : 'text-amber-800 font-semibold'
-                                }
-                              >
-                                {m.pricingProvenance.status}
-                              </span>
-                              {extraHosts > 0 && (
-                                <span className="lg:hidden text-slate-700">
-                                  · +{extraHosts} {extraHosts === 1 ? 'host' : 'hosts'}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </th>
-
-                      <td className="py-3.5 px-3 hidden lg:table-cell">
-                        <div className="text-xs font-semibold text-slate-900">{eff.host}</div>
-                        <div className="text-[11px] text-slate-700">
-                          {eff.endpointCount} {eff.endpointCount === 1 ? 'endpoint' : 'endpoints'}
-                          {eff.savingsPercent > 0 ? (
-                            <span className="ml-1.5 text-emerald-800 font-semibold">
-                              (-{eff.savingsPercent}% vs official)
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
-
-                      <td className="py-3.5 px-3 font-mono font-medium text-slate-950">
-                        {fmtRate(eff.inputPer1M)}
-                      </td>
-
-                      <td className="py-3.5 px-3 font-mono font-medium text-emerald-900 hidden md:table-cell">
-                        {fmtRate(eff.cachedInputPer1M)}
-                      </td>
-
-                      <td className="py-3.5 px-3 font-mono font-medium text-slate-950">
-                        {fmtRate(eff.outputPer1M)}
-                      </td>
-
-                      <td className="py-3.5 px-3 hidden sm:table-cell text-right font-mono text-xs text-slate-700">
-                        {typeof eff.tokPerSec === 'number' ? `~${eff.tokPerSec} tok/s` : 'N/A'}
-                      </td>
-
-                      <td className="py-3.5 px-3 sm:px-4 font-mono text-right text-slate-700">
-                        {m.contextWindow ?? 'N/A'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        {/* Task matcher + price/quality frontier (lazy; fetches slim index client-side) */}
+        <HomeBelowFold />
 
         {/* Live Leaderboard Pulse */}
         <section aria-labelledby="leaderboard-pulse-heading" className="space-y-6">
