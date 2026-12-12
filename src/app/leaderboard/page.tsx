@@ -12,6 +12,9 @@ const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
 );
+const OG_DESC =
+  'Rank active LLMs by benchmark score, Score/$, API price (USD/1M), context window, and speed (tok/s).';
+const OG_IMAGE_URL = 'https://promptbill.online/api/og/race';
 const leaderboardModels = buildLeaderboardData(ALL_MODELS);
 
 export const metadata: Metadata = {
@@ -31,16 +34,25 @@ export const metadata: Metadata = {
     canonical: 'https://promptbill.online/leaderboard',
   },
   openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
+    title: PAGE_TITLE,
+    description: OG_DESC,
     url: 'https://promptbill.online/leaderboard',
     siteName: 'PromptBill',
     type: 'website',
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: 'PromptBill LLM Leaderboard 2026 — Benchmarks, Pricing & Speed',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
+    title: PAGE_TITLE,
+    description: OG_DESC,
+    images: [OG_IMAGE_URL],
   },
   robots: {
     index: true,

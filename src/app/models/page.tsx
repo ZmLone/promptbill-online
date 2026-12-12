@@ -58,11 +58,20 @@ export async function generateMetadata(): Promise<Metadata> {
       url: 'https://promptbill.online/models',
       siteName: 'PromptBill',
       type: 'website',
+      images: [
+        {
+          url: 'https://promptbill.online/api/og/race',
+          width: 1200,
+          height: 630,
+          alt: 'PromptBill AI Models Directory',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${title} | PromptBill`,
       description,
+      images: ['https://promptbill.online/api/og/race'],
     },
   };
 }

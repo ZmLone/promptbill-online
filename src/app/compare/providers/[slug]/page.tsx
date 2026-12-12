@@ -66,7 +66,11 @@ export async function generateMetadata({
     `Compare ${nameA} (${modelsA.length} models) vs ${nameB} (${modelsB.length} models) across official API token pricing per 1M tokens, 3:1 blended cost, context limits, and benchmark scores.`
   );
   const canonicalUrl = `https://promptbill.online/compare/providers/${canonicalSlug}`;
-  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
+  const raceParams = new URLSearchParams();
+  if (modelsA[0]?.slug) raceParams.set('model', modelsA[0].slug);
+  if (modelsB[0]?.slug) raceParams.set('rival', modelsB[0].slug);
+  const raceQuery = raceParams.toString();
+  const ogImageUrl = `https://promptbill.online/api/og/race${raceQuery ? `?${raceQuery}` : ''}`;
 
   return {
     title,
@@ -84,7 +88,7 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: 'PromptBill',
       type: 'article',
-      images: [{ url: ogImageUrl, width: 512, height: 512, alt: `${nameA} vs ${nameB} — PromptBill` }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${nameA} vs ${nameB} — PromptBill` }],
     },
     twitter: {
       card: 'summary_large_image',

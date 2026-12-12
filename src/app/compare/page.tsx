@@ -10,6 +10,8 @@ const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
 );
+const OG_DESC =
+  'Compare active LLMs side by side: benchmark scores, API pricing (USD/1M), 3:1 blended cost, latency, and tok/s.';
 
 export async function generateMetadata({
   searchParams,
@@ -18,6 +20,29 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const resolved = await searchParams;
   const hasQueryParams = Boolean(resolved?.models || resolved?.a || resolved?.b);
+
+  const rawModelsParam = Array.isArray(resolved?.models)
+    ? resolved.models.join(',')
+    : resolved?.models || '';
+  const rawAParam = Array.isArray(resolved?.a) ? resolved.a[0] || '' : resolved?.a || '';
+  const rawBParam = Array.isArray(resolved?.b) ? resolved.b[0] || '' : resolved?.b || '';
+  const raceSlugs = Array.from(
+    new Set(
+      [
+        ...rawModelsParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+        rawAParam.trim(),
+        rawBParam.trim(),
+      ].filter(Boolean)
+    )
+  );
+  const raceParams = new URLSearchParams();
+  if (raceSlugs[0]) raceParams.set('model', raceSlugs[0]);
+  if (raceSlugs[1]) raceParams.set('rival', raceSlugs[1]);
+  const raceQuery = raceParams.toString();
+  const ogImageUrl = `https://promptbill.online/api/og/race${raceQuery ? `?${raceQuery}` : ''}`;
 
   return {
     title: PAGE_TITLE,
@@ -34,16 +59,25 @@ export async function generateMetadata({
       canonical: 'https://promptbill.online/compare',
     },
     openGraph: {
-      title: FULL_TITLE,
-      description: PAGE_DESC,
+      title: PAGE_TITLE,
+      description: OG_DESC,
       url: 'https://promptbill.online/compare',
       siteName: 'PromptBill',
       type: 'website',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: 'PromptBill — Compare LLM API Pricing, Benchmarks & Speed',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: FULL_TITLE,
-      description: PAGE_DESC,
+      title: PAGE_TITLE,
+      description: OG_DESC,
+      images: [ogImageUrl],
     },
     robots: hasQueryParams
       ? {

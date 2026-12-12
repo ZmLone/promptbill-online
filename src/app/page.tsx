@@ -35,6 +35,9 @@ const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
+const HOME_OG_DESCRIPTION =
+  'Compare verified LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
+const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race';
 
 export const metadata: Metadata = {
   title: {
@@ -46,15 +49,24 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    description: HOME_OG_DESCRIPTION,
     url: HOME_URL,
     siteName: 'PromptBill',
     type: 'website',
+    images: [
+      {
+        url: HOME_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'PromptBill — LLM API Pricing & Token Calculator',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    description: HOME_OG_DESCRIPTION,
+    images: [HOME_OG_IMAGE],
   },
 };
 

@@ -23,6 +23,9 @@ const DEFAULT_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const DEFAULT_DESC = clampMetaDescription(
   'Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
+const DEFAULT_OG_DESC =
+  'Compare verified LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
+const DEFAULT_OG_IMAGE = `${SITE_URL}/api/og/race`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -56,21 +59,21 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: SITE_NAME,
     title: DEFAULT_TITLE,
-    description: DEFAULT_DESC,
+    description: DEFAULT_OG_DESC,
     images: [
       {
-        url: `${SITE_URL}/logo.png?v=2`,
-        width: 512,
-        height: 512,
-        alt: 'PromptBill Logo',
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'PromptBill — LLM API Pricing & Token Calculator',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: DEFAULT_TITLE,
-    description: DEFAULT_DESC,
-    images: [`${SITE_URL}/logo.png?v=2`],
+    description: DEFAULT_OG_DESC,
+    images: [DEFAULT_OG_IMAGE],
   },
   other: {
     'google-adsense-account': 'ca-pub-5043922092324792',

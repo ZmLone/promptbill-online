@@ -35,7 +35,7 @@ export async function generateMetadata({
     `Calculate ${model.name} (${prov}) API spend for 1M, 10M, and 100M tokens. Current rates: ${inStr} input / ${outStr} output per 1M tokens with caching & batch discounts.`
   );
   const canonicalUrl = `https://promptbill.online/cost/${model.slug}`;
-  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
+  const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
 
   return {
     title,
@@ -53,7 +53,7 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: 'PromptBill',
       type: 'article',
-      images: [{ url: ogImageUrl, width: 512, height: 512, alt: `${model.name} API Cost — PromptBill` }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${model.name} API Cost — PromptBill` }],
     },
     twitter: {
       card: 'summary_large_image',

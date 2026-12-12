@@ -163,7 +163,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
   const canonical = `https://promptbill.online/models/${model.slug}`;
-  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
+  const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
 
   return {
     title: baseTitle,
@@ -207,8 +207,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [
         {
           url: ogImageUrl,
-          width: 512,
-          height: 512,
+          width: 1200,
+          height: 630,
           alt: `${model.name} API Pricing & Benchmarks — PromptBill`,
         },
       ],

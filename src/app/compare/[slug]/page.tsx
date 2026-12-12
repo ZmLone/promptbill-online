@@ -116,7 +116,7 @@ export async function generateMetadata({
   const canonicalSlug = `${modelA.slug}-vs-${modelB.slug}`;
   const canonicalUrl = `https://promptbill.online/compare/${canonicalSlug}`;
   const lastVerified = resolveLastVerified(modelA, modelB);
-  const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
+  const ogImageUrl = `https://promptbill.online/api/og/race?model=${modelA.slug}&rival=${modelB.slug}`;
 
   return {
     title,
@@ -138,8 +138,8 @@ export async function generateMetadata({
       images: [
         {
           url: ogImageUrl,
-          width: 512,
-          height: 512,
+          width: 1200,
+          height: 630,
           alt: `${modelA.name} vs ${modelB.name} — PromptBill`,
         },
       ],
