@@ -340,8 +340,6 @@ const ARENA_PRESETS: Array<{ id: string; label: string; slugs: string[] }> = [
   { id: 'open-weight', label: 'Open-Weight', slugs: ['deepseek-v4-pro-0813', 'llama-4-maverick', 'qwen3-8-flash', 'deepseek-v4-1-flash'] },
 ];
 
-const PLAYGROUND_HANDOFF_KEY = 'promptbill:playground-models';
-
 export function LLMPlayground({
   initialEntries,
   initialVotes = {},
@@ -396,9 +394,7 @@ export function LLMPlayground({
     setByokKey(readByokKey());
   }, []);
 
-  // Handoff from the homepage model matcher: “Test Top Matches in
-  // Playground” deep-links with ?models=a,b,c and stashes the same list
-  // in session storage. Pre-select up to 4 valid catalog models once.
+  // Deep-link support: ?models=a,b,c pre-selects arena models.
   const handoffAppliedRef = useRef(false);
   useEffect(() => {
     if (handoffAppliedRef.current) return;
@@ -408,13 +404,6 @@ export function LLMPlayground({
     try {
       const param = new URLSearchParams(window.location.search).get('models');
       if (param) slugs = param.split(',').map((s) => s.trim()).filter(Boolean);
-      if (slugs.length === 0) {
-        const stored = window.sessionStorage.getItem(PLAYGROUND_HANDOFF_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored) as unknown;
-          if (Array.isArray(parsed)) slugs = parsed.filter((s): s is string => typeof s === 'string');
-        }
-      }
     } catch {
       slugs = [];
     }

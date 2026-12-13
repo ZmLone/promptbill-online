@@ -10,6 +10,8 @@ const inter = Inter({
   weight: 'variable',
   variable: '--font-inter',
   display: 'swap',
+  preload: true,
+  adjustFontFallback: true,
 });
 
 // JetBrains Mono intentionally not loaded: no CSS variable consumed it

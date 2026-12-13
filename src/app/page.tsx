@@ -12,9 +12,7 @@ import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
 import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../components/LazyHomeCommunityPlayground';
-import { LazyLLMPlayground as LLMPlayground } from '../components/LazyLLMPlayground';
-import { getVoteCounts } from '../lib/votesServer';
-import { LazyHomeBelowFold as HomeBelowFold } from '../components/LazyHomeBelowFold';
+import { HomePlaygroundDeferred } from '../components/HomePlaygroundDeferred';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -42,6 +40,8 @@ const HOME_OG_DESCRIPTION =
 const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across 189 models and 25 providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
+
+export const revalidate = 3600;
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
@@ -194,11 +194,10 @@ const CURATED_HUBS = [
   },
 ];
 
-export default async function HomePage() {
+export default function HomePage() {
   // Same included-catalog set as models-index.json and /models — one count everywhere.
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
   const includedModels = getIncludedCatalogModels();
-  const homeVotes = await getVoteCounts(includedModels.map((m) => m.slug)).catch(() => ({}));
   const initialEntries = includedModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
@@ -460,14 +459,12 @@ export default async function HomePage() {
           )}
         </section>
 
-        {/* Community Voting (persistent store) + shared LLM Playground embed. */}
-        <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} communityVotes={homeVotes} />
+        {/* Community Voting + deferred LLM Playground embed (mounts on scroll/idle). */}
+        <HomeCommunityPlayground initialEntries={initialEntries} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
-          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
+          <HomePlaygroundDeferred initialEntries={initialEntries} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
         </section>
 
-        {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}
-        <HomeBelowFold />
 
         {/* Live Leaderboard Pulse */}
         <section className="space-y-4">

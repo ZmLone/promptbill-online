@@ -23,7 +23,6 @@ import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
-import { LazyModelJobMatcher } from '@/components/models/LazyModelJobMatcher';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -443,7 +442,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : []),
     { id: 'specifications', label: 'Specs & Limits' },
     ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare Peers' }] : []),
-    { id: 'find-my-model', label: 'Find My Model' },
     { id: 'faq', label: 'FAQ' },
   ];
 
@@ -838,13 +836,6 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </div>
               </section>
             )}
-
-            <section id="find-my-model" className="scroll-mt-24">
-              <LazyModelJobMatcher
-                currentSlug={model.slug}
-                currentModelName={model.name}
-              />
-            </section>
 
             <ModelFaqSection
               modelName={model.name}
