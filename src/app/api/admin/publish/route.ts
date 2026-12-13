@@ -11,6 +11,8 @@ import {
   type StoredModelHistory,
 } from '../../../../lib/openrouterHistory';
 import { normalizeModelIconKey } from '../../../../lib/modelTypes';
+import { toAdminParityRecord } from '../../../../lib/adminModelSchema';
+import { verifyAdminRequest } from '../../../../lib/adminAuth';
 import {
   extractGatewayEndpoint,
   normalizeModelIdentity,
@@ -23,10 +25,12 @@ const GITHUB_BRANCH = 'main';
 
 interface PublishRequestBody {
   adminPassword?: string;
+  /** Preferred: structured records (no double-stringify). */
+  modelsRecords?: unknown[];
+  pendingRecords?: unknown[];
+  /** Legacy string payloads, still accepted for trusted scripts. */
   modelsJsonContent?: string;
   pendingJsonContent?: string;
-  newsJsonContent?: string;
-  siteDataJsonContents?: Record<string, unknown>;
 }
 
 interface PendingRegistryPayload {
@@ -35,11 +39,7 @@ interface PendingRegistryPayload {
   [key: string]: unknown;
 }
 
-interface ExistingNewsArticle {
-  slug?: string;
-  publishedAt?: string;
-  [key: string]: unknown;
-}
+
 
 const CATALOG_MODALITIES = new Set(['text', 'image', 'video', 'audio', 'embedding']);
 const CATALOG_PRICING_UNITS = new Set([
@@ -49,16 +49,7 @@ const CATALOG_PRICING_UNITS = new Set([
   'per_minute',
   'per_1m_chars',
 ]);
-const SITE_DATA_PATHS: Record<string, string> = {
-  'pending-models.json': 'src/data/pending-models.json',
-  'presets.json': 'src/data/presets.json',
-  'deals.json': 'src/data/deals.json',
-  'priceChangelog.json': 'src/data/priceChangelog.json',
-  'releases.json': 'src/data/releases.json',
-  'leaderboard.json': 'src/data/leaderboard.json',
-  'featured-compare-pairs.json': 'src/data/featured-compare-pairs.json',
-  'blog.json': 'src/data/blog.json',
-};
+
 
 
 function normalizePublishedModel(value: unknown): Record<string, unknown> {
@@ -480,35 +471,6 @@ async function getFileSha(token: string, filePath: string): Promise<string | nul
   return data.sha || null;
 }
 
-async function fetchExistingNewsArticles(token: string): Promise<ExistingNewsArticle[]> {
-  const filePath = 'src/data/news.json';
-  const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${filePath}?ref=${GITHUB_BRANCH}`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-    cache: 'no-store',
-  });
-
-  if (res.status === 404) return [];
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Failed reading existing ${filePath} (${res.status}): ${errText}`);
-  }
-
-  const data = (await res.json()) as { content?: string };
-  if (!data.content) return [];
-  try {
-    const decoded = Buffer.from(data.content, 'base64').toString('utf-8');
-    const parsed = JSON.parse(decoded);
-    return Array.isArray(parsed) ? (parsed as ExistingNewsArticle[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 async function putFileToGitHub(
   token: string,
   filePath: string,
@@ -571,59 +533,51 @@ export async function POST(req: NextRequest) {
   const headerPass =
     req.headers.get('x-admin-password') ||
     req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  const providedPassword = (payload.adminPassword || headerPass || '').trim();
-
-  if (!providedPassword || providedPassword !== expectedPassword) {
+  const providedPassword = String(payload.adminPassword || headerPass || '').trim();
+  const bodyPasswordValid =
+    providedPassword.length > 0 && providedPassword === expectedPassword;
+  if (!bodyPasswordValid && !verifyAdminRequest(req)) {
     return NextResponse.json({ ok: false, error: 'Invalid admin password.' }, { status: 401 });
   }
 
   let publishedModels: Record<string, unknown>[] | null = null;
   let publishedPending: PendingRegistryPayload | null = null;
-  let publishedNews: unknown = null;
-  const publishedSiteData = new Map<string, unknown>();
   try {
-    if (typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()) {
-      const parsed = JSON.parse(payload.modelsJsonContent);
-      if (!Array.isArray(parsed)) {
+    const rawModels = Array.isArray(payload.modelsRecords)
+      ? payload.modelsRecords
+      : typeof payload.modelsJsonContent === 'string' && payload.modelsJsonContent.trim()
+        ? JSON.parse(payload.modelsJsonContent)
+        : null;
+    if (rawModels !== null) {
+      if (!Array.isArray(rawModels)) {
         return NextResponse.json({ ok: false, error: 'Models data must be a JSON array.' }, { status: 400 });
       }
-      publishedModels = parsed.map(normalizePublishedModel);
+      publishedModels = rawModels.map((record) =>
+        toAdminParityRecord(normalizePublishedModel(record))
+      );
     }
-    if (typeof payload.pendingJsonContent === 'string' && payload.pendingJsonContent.trim()) {
-      publishedPending = normalizePendingRegistry(JSON.parse(payload.pendingJsonContent));
+    const rawPending = Array.isArray(payload.pendingRecords)
+      ? { updatedAt: new Date().toISOString(), items: payload.pendingRecords }
+      : typeof payload.pendingJsonContent === 'string' && payload.pendingJsonContent.trim()
+        ? JSON.parse(payload.pendingJsonContent)
+        : null;
+    if (rawPending !== null) {
+      const normalized = normalizePendingRegistry(rawPending);
+      publishedPending = {
+        ...normalized,
+        items: normalized.items.map((item) => {
+          const draft = (item as Record<string, unknown>).draftModel;
+          return draft && typeof draft === 'object' && !Array.isArray(draft)
+            ? { ...item, draftModel: toAdminParityRecord(draft) }
+            : item;
+        }),
+      };
     }
-    if (typeof payload.newsJsonContent === 'string' && payload.newsJsonContent.trim()) {
-      publishedNews = JSON.parse(payload.newsJsonContent);
-      if (!Array.isArray(publishedNews)) {
-        return NextResponse.json({ ok: false, error: 'News data must be a JSON array.' }, { status: 400 });
-      }
-    }
-    if (payload.siteDataJsonContents !== undefined) {
-      if (
-        !payload.siteDataJsonContents ||
-        typeof payload.siteDataJsonContents !== 'object' ||
-        Array.isArray(payload.siteDataJsonContents)
-      ) {
-        return NextResponse.json({ ok: false, error: 'Site data payload must be a filename-to-JSON map.' }, { status: 400 });
-      }
-      for (const [filename, content] of Object.entries(payload.siteDataJsonContents)) {
-        if (!SITE_DATA_PATHS[filename]) {
-          throw new Error(`Unsupported site data file: ${filename}`);
-        }
-        if (typeof content !== 'string' || !content.trim()) {
-          throw new Error(`Site data file ${filename} must contain JSON text.`);
-        }
-        const parsed = JSON.parse(content);
-        publishedSiteData.set(
-          filename,
-          filename === 'pending-models.json'
-            ? normalizePendingRegistry(parsed)
-            : parsed
-        );
-        if (filename !== 'pending-models.json' && !Array.isArray(parsed)) {
-          throw new Error(`${filename} must contain a JSON array.`);
-        }
-      }
+    if (!publishedModels && !publishedPending) {
+      return NextResponse.json(
+        { ok: false, error: 'No valid JSON payloads provided to publish.' },
+        { status: 400 }
+      );
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Invalid JSON payload.';
@@ -663,62 +617,6 @@ export async function POST(req: NextRequest) {
       updatedFiles.push('src/data/pending-registry.json');
     }
 
-    const directNews = publishedSiteData.get('news.json');
-    const stagedArticles = Array.isArray(publishedNews)
-      ? (publishedNews as ExistingNewsArticle[])
-      : [];
-    if (directNews !== undefined || stagedArticles.length > 0) {
-      const baseArticles = Array.isArray(directNews)
-        ? (directNews as ExistingNewsArticle[])
-        : await fetchExistingNewsArticles(githubToken);
-      const existingBySlug = new Map<string, ExistingNewsArticle>();
-      for (const article of baseArticles) {
-        if (article?.slug) existingBySlug.set(String(article.slug), article);
-      }
-      const merged: ExistingNewsArticle[] = [];
-      const seenSlugs = new Set<string>();
-      for (const item of stagedArticles) {
-        if (!item?.slug) continue;
-        const slug = String(item.slug);
-        const previous = existingBySlug.get(slug);
-        merged.push({
-          ...previous,
-          ...item,
-          publishedAt:
-            previous?.publishedAt ||
-            item.publishedAt ||
-            new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        });
-        seenSlugs.add(slug);
-      }
-      for (const article of baseArticles) {
-        const slug = article?.slug ? String(article.slug) : '';
-        if (slug && !seenSlugs.has(slug)) merged.push(article);
-      }
-      const newsToWrite = stagedArticles.length > 0 ? merged : baseArticles;
-      await putFileToGitHub(
-        githubToken,
-        SITE_DATA_PATHS['news.json'],
-        JSON.stringify(newsToWrite, null, 2) + '\n',
-        'chore(admin): publish news data from PromptBill admin'
-      );
-      updatedFiles.push(SITE_DATA_PATHS['news.json']);
-    }
-
-    for (const [filename, value] of publishedSiteData) {
-      if (filename === 'news.json') continue;
-      const targetPath = SITE_DATA_PATHS[filename];
-      if (!targetPath) throw new Error(`Unsupported site data file: ${filename}`);
-      await putFileToGitHub(
-        githubToken,
-        targetPath,
-        JSON.stringify(value, null, 2) + '\n',
-        `chore(admin): publish ${filename}`
-      );
-      updatedFiles.push(targetPath);
-    }
-
     if (updatedFiles.length === 0) {
       return NextResponse.json(
         { ok: false, error: 'No valid JSON payloads provided to publish.' },
@@ -730,6 +628,8 @@ export async function POST(req: NextRequest) {
       ok: true,
       updatedFiles,
       redisHistorySynced,
+      modelsCount: publishedModels ? publishedModels.length : null,
+      pendingCount: publishedPending ? publishedPending.items.length : null,
       message: `Committed ${updatedFiles.join(', ')} to ZmLone/promptbill-online (main)${
         redisHistorySynced ? ' and synced Redis price history' : ''
       }. Render/Vercel will rebuild automatically.`,

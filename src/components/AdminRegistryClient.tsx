@@ -895,32 +895,8 @@ function EndpointEditorList({
     </div>
   );
 }
-
-export interface AdminNewsArticleInput {
-  slug: string;
-  title: string;
-  summary: string;
-  category: 'Price Drop' | 'New Model' | 'Benchmark Shift' | 'Deprecation' | 'Endpoint Update';
-  publishedAt: string;
-  updatedAt?: string;
-  authorName?: string;
-  authorUrl?: string;
-  featured?: boolean;
-  relatedModelSlugs: string[];
-  priceDeltas: {
-    modelSlug: string;
-    modelName: string;
-    provider: string;
-    endpointHost?: string;
-    oldInputPer1M?: number | null;
-    newInputPer1M: number | null;
-    oldOutputPer1M?: number | null;
-    newOutputPer1M: number | null;
-  }[];
-  keyTakeaways: string[];
-  sections: { heading: string; body: string }[];
-  sourceUrls: { label: string; url: string }[];
-}
+import { toAdminParityRecord } from '@/lib/adminModelSchema';
+import { AdminChunkTransfer } from './admin/AdminChunkTransfer';
 
 const ADMIN_DRAFT_STORAGE_KEY = 'promptbill_admin_staged_draft_v1';
 
@@ -931,37 +907,11 @@ export function AdminRegistryClient({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialModels: any[];
   initialPending: PendingQueuePayload;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  initialSiteData?: Record<string, any>;
 }) {
-  const [adminPassword, setAdminPassword] = useState<string>('');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [unlocked, setUnlocked] = useState<boolean>(false);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [models, setModels] = useState<any[]>(initialModels);
   const [pendingItems, setPendingItems] = useState<PendingQueueItem[]>(initialPending.items || []);
-  const [newsItems, setNewsItems] = useState<AdminNewsArticleInput[]>([]);
-  const [newsForm, setNewsForm] = useState({
-    title: '',
-    slug: '',
-    category: 'Price Drop' as AdminNewsArticleInput['category'],
-    summary: '',
-    relatedModelSlugs: '',
-    modelName: '',
-    provider: '',
-    endpointHost: 'OpenRouter',
-    oldInput: '',
-    newInput: '',
-    oldOutput: '',
-    newOutput: '',
-    keyTakeawaysText: '',
-    sectionHeading: 'Pricing & Workload Impact',
-    sectionBody: '',
-    sourceLabel: 'OpenRouter Models API',
-    sourceUrl: 'https://openrouter.ai/api/v1/models',
-    featured: true,
-  });
   const [activeTab, setActiveTab] = useState<
     | 'all'
     | 'new_model'
@@ -970,7 +920,6 @@ export function AdminRegistryClient({
     | 'catalog'
     | 'bulk_import'
     | 'manual_add'
-    | 'news'
   >('all');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -1046,7 +995,7 @@ export function AdminRegistryClient({
   const [draftRestored, setDraftRestored] = useState<boolean>(false);
 
   React.useEffect(() => {
-    if (!unlocked || draftRestored) return;
+    if (draftRestored) return;
     try {
       const raw = window.localStorage.getItem(ADMIN_DRAFT_STORAGE_KEY);
       if (raw) {
@@ -1063,9 +1012,6 @@ export function AdminRegistryClient({
         if (typeof saved.dismissedCount === 'number') {
           setDismissedCount(saved.dismissedCount);
         }
-        if (Array.isArray(saved.newsItems)) {
-          setNewsItems(saved.newsItems);
-        }
         if (typeof saved.hasUnpublishedChanges === 'boolean') {
           setHasUnpublishedChanges(saved.hasUnpublishedChanges);
         }
@@ -1081,12 +1027,12 @@ export function AdminRegistryClient({
     } finally {
       setDraftRestored(true);
     }
-  }, [unlocked, draftRestored]);
+  }, [draftRestored]);
 
   React.useEffect(() => {
-    if (!unlocked || !draftRestored) return;
+    if (!draftRestored) return;
     try {
-      if (!hasUnpublishedChanges && newsItems.length === 0 && dismissedCount === 0) {
+      if (!hasUnpublishedChanges && dismissedCount === 0) {
         window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         return;
       }
@@ -1097,7 +1043,6 @@ export function AdminRegistryClient({
           pendingItems,
           overrides,
           dismissedCount,
-          newsItems,
           hasUnpublishedChanges,
         })
       );
@@ -1105,14 +1050,12 @@ export function AdminRegistryClient({
       // Ignore storage write errors
     }
   }, [
-    unlocked,
     draftRestored,
     hasUnpublishedChanges,
     models,
     pendingItems,
     overrides,
     dismissedCount,
-    newsItems,
   ]);
 
   const allProviders = useMemo(() => {
@@ -1755,103 +1698,6 @@ export function AdminRegistryClient({
     return n > 1 ? Number((n / 100).toFixed(4)) : Number(n.toFixed(4));
   }
 
-  function buildAutoNewsDraftForApprovedItem(
-    item: PendingQueueItem,
-    edits: EditableOverrides
-  ): AdminNewsArticleInput {
-    const nowIso = new Date().toISOString();
-    const dateStamp = nowIso.slice(0, 10);
-    const cur = item.currentValues || {};
-    const prop = item.proposedValues || {};
-    const resolvedSlug = String(
-      item.draftModel?.slug || item.modelSlug || slugify(item.modelName || item.modelId)
-    );
-
-    const oldIn = parseOptionalNum(String(cur.routerInputPer1M ?? cur.inputPer1M ?? ''));
-    const newIn =
-      parseOptionalNum(edits.routerInput) ??
-      parseOptionalNum(edits.officialInput) ??
-      parseOptionalNum(String(prop.routerInputPer1M ?? prop.inputPer1M ?? ''));
-    const oldOut = parseOptionalNum(String(cur.routerOutputPer1M ?? cur.outputPer1M ?? ''));
-    const newOut =
-      parseOptionalNum(edits.routerOutput) ??
-      parseOptionalNum(edits.officialOutput) ??
-      parseOptionalNum(String(prop.routerOutputPer1M ?? prop.outputPer1M ?? ''));
-
-    const isPriceDrop =
-      (oldIn !== null && newIn !== null && newIn < oldIn) ||
-      (oldOut !== null && newOut !== null && newOut < oldOut);
-
-    const category: AdminNewsArticleInput['category'] =
-      item.type === 'new_model'
-        ? 'New Model'
-        : isPriceDrop
-        ? 'Price Drop'
-        : item.type === 'benchmark_update'
-        ? 'Benchmark Shift'
-        : 'Endpoint Update';
-
-    const title =
-      item.type === 'new_model'
-        ? `${item.modelName} Added to PromptBill Catalog`
-        : isPriceDrop
-        ? `${item.modelName} API Price Drop on OpenRouter`
-        : `${item.modelName} ${item.type === 'benchmark_update' ? 'Benchmark & Speed Update' : 'API Rate Update'}`;
-
-    const summary =
-      item.type === 'new_model'
-        ? `New model ${item.modelName} (${item.provider}) approved and added to the PromptBill catalog${
-            newIn !== null && newOut !== null ? ` at $${newIn} / $${newOut} per 1M tokens` : ''
-          }.`
-        : newIn !== null || newOut !== null
-        ? `${item.modelName} (${item.provider}) rate updated: input ${
-            oldIn !== null ? `$${oldIn}` : 'N/A'
-          } -> ${newIn !== null ? `$${newIn}` : 'N/A'}/1M, output ${
-            oldOut !== null ? `$${oldOut}` : 'N/A'
-          } -> ${newOut !== null ? `$${newOut}` : 'N/A'}/1M.`
-        : item.summary || `Approved ${item.type.replace('_', ' ')} for ${item.modelName} (${item.provider}).`;
-
-    return {
-      slug: `${resolvedSlug}-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${dateStamp}`,
-      title,
-      summary,
-      category,
-      publishedAt: nowIso,
-      updatedAt: nowIso,
-      authorUrl: 'https://promptbill.online/about',
-      featured: isPriceDrop || item.type === 'new_model',
-      relatedModelSlugs: [resolvedSlug],
-      priceDeltas:
-        newIn !== null || newOut !== null
-          ? [
-              {
-                modelSlug: resolvedSlug,
-                modelName: item.modelName,
-                provider: item.provider,
-                endpointHost: 'OpenRouter',
-                oldInputPer1M: oldIn,
-                newInputPer1M: newIn,
-                oldOutputPer1M: oldOut,
-                newOutputPer1M: newOut,
-              },
-            ]
-          : [],
-      keyTakeaways: [
-        summary,
-        `Inspect live pricing, endpoints, and token cost estimates at /models/${resolvedSlug}.`,
-      ],
-      sections: [
-        {
-          heading: 'Approved Registry Change',
-          body: `${summary} View full endpoint comparisons and token calculations on PromptBill.`,
-        },
-      ],
-      sourceUrls: item.sourceUrl
-        ? [{ label: 'Source Reference', url: item.sourceUrl }]
-        : [{ label: 'OpenRouter Models API', url: 'https://openrouter.ai/api/v1/models' }],
-    };
-  }
-
   function approveItem(item: PendingQueueItem) {
     const edits = getItemEdits(item);
     const nowIso = new Date().toISOString();
@@ -2054,19 +1900,11 @@ export function AdminRegistryClient({
       return next;
     });
 
-    const autoDraft = buildAutoNewsDraftForApprovedItem(item, edits);
-    setNewsItems((prev) => {
-      const existingIdx = prev.findIndex((a) => a.slug === autoDraft.slug);
-      if (existingIdx >= 0) {
-        return prev.map((a, i) => (i === existingIdx ? autoDraft : a));
-      }
-      return [autoDraft, ...prev];
-    });
 
     setPendingItems((prev) => prev.filter((p) => p.queueId !== item.queueId));
     setHasUnpublishedChanges(true);
     setStatusLog((prev) => [
-      `Approved: ${item.modelName} (${item.type.replace('_', ' ')}) + staged news draft "${autoDraft.title}"`,
+      `Approved: ${item.modelName} (${item.type.replace('_', ' ')})`,
       ...prev,
     ]);
   }
@@ -2450,37 +2288,41 @@ export function AdminRegistryClient({
     setActiveTab('catalog');
   }
 
+  async function handleLock() {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' });
+    } catch {
+      // Session cookie clears on reload if this request fails.
+    }
+    window.location.reload();
+  }
+
+  function openCatalogForItem(modelSlug: string) {
+    const key = slugify(modelSlug);
+    setSearchQuery('');
+    setProviderFilter('ALL');
+    setActiveTab('catalog');
+    setEditingLiveSlug(key);
+    setStatusLog((prev) => [`Opened catalog record for ${key}. Save edits, then publish.`, ...prev]);
+  }
+
   async function publishToGitHub() {
     setPublishing(true);
     setPublishBanner(null);
 
-    const modelsJsonContent =
-      JSON.stringify(
-        models.map((m, i) => normalizeFullModelSchema(m, m.rank ?? i + 1)),
-        null,
-        2
-      ) + '\n';
-    const pendingJsonContent =
-      JSON.stringify(
-        {
-          updatedAt: new Date().toISOString(),
-          items: pendingItems,
-        },
-        null,
-        2
-      ) + '\n';
-    const newsJsonContent = JSON.stringify(newsItems, null, 2) + '\n';
+    const modelsRecords = models.map((m, idx) =>
+      toAdminParityRecord(normalizeFullModelSchema(m, m.rank ?? idx + 1))
+    );
+    const pendingRecords = pendingItems.map((item) => ({
+      ...item,
+      draftModel: item.draftModel ? toAdminParityRecord(item.draftModel) : item.draftModel,
+    }));
 
     try {
       const res = await fetch('/api/admin/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          adminPassword,
-          modelsJsonContent,
-          pendingJsonContent,
-          newsJsonContent,
-        }),
+        body: JSON.stringify({ modelsRecords, pendingRecords }),
       });
       const data = await res.json();
       if (res.ok && data.ok) {
@@ -2501,7 +2343,7 @@ export function AdminRegistryClient({
     } catch {
       setPublishBanner({
         type: 'error',
-        text: 'Network error while publishing. You can still download models.json below.',
+        text: 'Network error while publishing. Chunk downloads below still have the latest data.',
       });
     } finally {
       setPublishing(false);
@@ -2578,181 +2420,23 @@ export function AdminRegistryClient({
     [bulkPreview]
   );
 
-  if (!unlocked) {
-    return (
-      <div className="max-w-md mx-auto rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Unlock PromptBill Admin</h2>
-        <p className="text-xs text-slate-600 leading-relaxed">
-          Enter your <code className="font-mono">ADMIN_PASSWORD</code> (configured in Render / Vercel Environment Variables) to review and publish model, pricing, and benchmark updates.
-        </p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (adminPassword.trim()) setUnlocked(true);
-          }}
-          className="space-y-3"
-        >
-          <div className="relative">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Enter admin password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-slate-300 px-3 pr-16 py-2 text-sm text-slate-900"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-600 hover:text-slate-900"
-            >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
-          </div>
-          <button
-            type="submit"
-            className="w-full min-h-[42px] rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900"
-          >
-            Open Approval Dashboard
-          </button>
-        </form>
-      </div>
-    );
-  }
-
-  function draftNewsFromPendingItem(item: PendingQueueItem) {
-    const cur = item.currentValues || {};
-    const prop = item.proposedValues || {};
-    const resolvedSlug = String(
-      item.draftModel?.slug || item.modelSlug || slugify(item.modelName || item.modelId)
-    );
-    const category: AdminNewsArticleInput['category'] =
-      item.type === 'new_model'
-        ? 'New Model'
-        : item.type === 'benchmark_update'
-        ? 'Benchmark Shift'
-        : 'Endpoint Update';
-
-    const rawOldIn = cur.routerInputPer1M ?? cur.inputPer1M;
-    const rawNewIn = prop.routerInputPer1M ?? prop.inputPer1M;
-    const rawOldOut = cur.routerOutputPer1M ?? cur.outputPer1M;
-    const rawNewOut = prop.routerOutputPer1M ?? prop.outputPer1M;
-
-    setNewsForm({
-      title: `${item.modelName} ${item.type === 'new_model' ? 'API Launch' : 'Rate & Endpoint Update'}`,
-      slug: `${resolvedSlug}-update-${new Date().toISOString().slice(0, 10)}`,
-      category,
-      summary:
-        item.summary ||
-        `Tracked ${item.type.replace('_', ' ')} for ${item.modelName} (${item.provider}) on PromptBill.`,
-      relatedModelSlugs: resolvedSlug,
-      modelName: item.modelName,
-      provider: item.provider,
-      endpointHost: 'OpenRouter',
-      oldInput: rawOldIn != null ? String(rawOldIn) : '',
-      newInput: rawNewIn != null ? String(rawNewIn) : '',
-      oldOutput: rawOldOut != null ? String(rawOldOut) : '',
-      newOutput: rawNewOut != null ? String(rawNewOut) : '',
-      keyTakeawaysText: [
-        `${item.modelName} (${item.provider}) recorded a ${item.type.replace('_', ' ')} staged via PromptBill sync.`,
-        `Compare endpoint pricing and token calculator estimates directly on /models/${resolvedSlug}.`,
-      ].join('\n'),
-      sectionHeading: 'What Changed & Workload Impact',
-      sectionBody:
-        item.summary ||
-        `Review updated per-1M token rates, context window, and endpoint availability for ${item.modelName} on PromptBill.`,
-      sourceLabel: 'Source Reference',
-      sourceUrl: item.sourceUrl || 'https://openrouter.ai/api/v1/models',
-      featured: true,
-    });
-    setActiveTab('news');
-  }
-
-  function handleAddNewsArticle(e: React.FormEvent) {
-    e.preventDefault();
-    const cleanTitle = newsForm.title.trim();
-    const cleanSummary = newsForm.summary.trim();
-    if (!cleanTitle || !cleanSummary) return;
-
-    const resolvedSlug = slugify(newsForm.slug.trim() || cleanTitle);
-    if (!resolvedSlug) return;
-
-    const nowIso = new Date().toISOString();
-    const slugs = newsForm.relatedModelSlugs
-      .split(',')
-      .map((s) => slugify(s.trim()))
-      .filter(Boolean);
-
-    const nIn = parseOptionalNum(newsForm.newInput);
-    const nOut = parseOptionalNum(newsForm.newOutput);
-    const oIn = parseOptionalNum(newsForm.oldInput);
-    const oOut = parseOptionalNum(newsForm.oldOutput);
-
-    const priceDeltas =
-      nIn !== null || nOut !== null
-        ? [
-            {
-              modelSlug: slugs[0] || resolvedSlug,
-              modelName: newsForm.modelName.trim() || cleanTitle,
-              provider: newsForm.provider.trim() || 'Provider',
-              endpointHost: newsForm.endpointHost.trim() || undefined,
-              oldInputPer1M: oIn,
-              newInputPer1M: nIn,
-              oldOutputPer1M: oOut,
-              newOutputPer1M: nOut,
-            },
-          ]
-        : [];
-
-    const takeaways = newsForm.keyTakeawaysText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-
-    const article: AdminNewsArticleInput = {
-      slug: resolvedSlug,
-      title: cleanTitle,
-      summary: cleanSummary,
-      category: newsForm.category,
-      publishedAt: nowIso,
-      updatedAt: nowIso,
-      authorUrl: 'https://promptbill.online/about',
-      featured: newsForm.featured,
-      relatedModelSlugs: slugs,
-      priceDeltas,
-      keyTakeaways:
-        takeaways.length > 0
-          ? takeaways
-          : [cleanSummary, 'Check full per-1M endpoint rates and calculator tools on PromptBill.'],
-      sections: [
-        {
-          heading: newsForm.sectionHeading.trim() || 'Update Summary',
-          body:
-            newsForm.sectionBody.trim() ||
-            `${cleanSummary} View full model pricing and comparisons on PromptBill.`,
-        },
-      ],
-      sourceUrls: newsForm.sourceUrl.trim()
-        ? [
-            {
-              label: newsForm.sourceLabel.trim() || 'Source',
-              url: newsForm.sourceUrl.trim(),
-            },
-          ]
-        : [],
-    };
-
-    setNewsItems((prev) => {
-      const idx = prev.findIndex((a) => a.slug === resolvedSlug);
-      return idx >= 0
-        ? prev.map((a, i) => (i === idx ? { ...article, publishedAt: a.publishedAt } : a))
-        : [article, ...prev];
-    });
-    setHasUnpublishedChanges(true);
-    setStatusLog((prev) => [`Staged news post: "${cleanTitle}" (/news/${resolvedSlug})`, ...prev]);
-  }
-
   return (
     <div className="space-y-6">
+      <AdminChunkTransfer
+        models={models}
+        pendingItems={pendingItems as unknown as Record<string, unknown>[]}
+        onMergeModels={(merged) => {
+          setModels(merged);
+          setHasUnpublishedChanges(true);
+        }}
+        onMergePending={(merged) => {
+          setPendingItems(merged as unknown as PendingQueueItem[]);
+          setHasUnpublishedChanges(true);
+        }}
+        onNotify={(type, text) => setPublishBanner({ type, text })}
+        onActivity={(text) => setStatusLog((prev) => [text, ...prev])}
+      />
+
       <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-xs font-semibold text-slate-600">
@@ -2793,50 +2477,8 @@ export function AdminRegistryClient({
           </button>
           <button
             type="button"
-            onClick={() =>
-              downloadJsonFile(
-                'models.json',
-                JSON.stringify(
-                  models.map((m, i) => normalizeFullModelSchema(m, m.rank ?? i + 1)),
-                  null,
-                  2
-                ) + '\n'
-              )
-            }
-            className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-          >
-            Download JSON Data
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              downloadJsonFile(
-                'pending-models.json',
-                JSON.stringify(
-                  pendingItems.map((item, idx) => pendingItemToUnifiedModel(item, models, idx)),
-                  null,
-                  2
-                ) + '\n'
-              )
-            }
-            className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-          >
-            Download Pending JSON Data
-          </button>
-          <label className="inline-flex min-h-[42px] cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
-            <span>Upload Pending JSON</span>
-            <input
-              type="file"
-              accept=".json"
-              onChange={handlePendingJsonUpload}
-              className="hidden"
-            />
-          </label>
-          <button
-            type="button"
             onClick={() => {
-              setUnlocked(false);
-              setAdminPassword('');
+              void handleLock();
             }}
             className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
@@ -2883,17 +2525,6 @@ export function AdminRegistryClient({
               {tab.label}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => setActiveTab('news')}
-            className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold border ${
-              activeTab === 'news'
-                ? 'bg-emerald-900 text-white border-emerald-900'
-                : 'bg-white text-emerald-900 border-emerald-300 hover:bg-emerald-50'
-            }`}
-          >
-            News Posts ({newsItems.length})
-          </button>
         </div>
 
         {activeTab !== 'catalog' &&
@@ -2983,7 +2614,7 @@ export function AdminRegistryClient({
                 Bulk Import Benchmarks, Capability Scores, Endpoints &amp; Metadata
               </h3>
               <p className="text-slate-600 mt-0.5 leading-relaxed">
-                Upload a <strong>.csv</strong> / <strong>.tsv</strong> / <strong>.json</strong> file (including exported <code className="font-mono">models.json</code> or <code className="font-mono">pending-models.json</code> arrays) or paste a Markdown/spreadsheet table. Existing models are updated and new JSON models are added directly to the catalog.
+                Upload a <strong>.csv</strong> / <strong>.tsv</strong> / <strong>.json</strong> file (including exported <code className="font-mono">models.json</code> or <code className="font-mono">pending-registry.json</code> arrays) or paste a Markdown/spreadsheet table. Existing models are updated and new JSON models are added directly to the catalog.
               </p>
             </div>
             <button
@@ -3347,7 +2978,7 @@ export function AdminRegistryClient({
             </button>
           </div>
         </form>
-      ) : activeTab !== 'catalog' && activeTab !== 'news' ? (
+      ) : activeTab !== 'catalog' ? (
         filteredPending.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
             No pending items match the current tab/filters. GitHub Actions checks daily at 04:00 UTC (or you can run the workflow manually in GitHub Actions).
@@ -3446,10 +3077,10 @@ export function AdminRegistryClient({
                       </button>
                       <button
                         type="button"
-                        onClick={() => draftNewsFromPendingItem(item)}
+                        onClick={() => openCatalogForItem(item.modelSlug)}
                         className="min-h-[38px] rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
                       >
-                        Draft News
+                        Edit Catalog Record
                       </button>
                     </div>
                   </div>
@@ -4006,269 +3637,6 @@ export function AdminRegistryClient({
         </div>
       ) : null}
 
-      {activeTab === 'news' ? (
-        <div className="space-y-6">
-          <form
-            onSubmit={handleAddNewsArticle}
-            className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5 text-xs"
-          >
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                Create or Stage /news Article (src/data/news.json)
-              </h3>
-              <p className="text-slate-600 mt-0.5">
-                Draft a pricing or model update here—or click <strong>Draft News</strong> on any
-                pending queue item—then publish changes to GitHub.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">Headline / Title *</span>
-                <input
-                  type="text"
-                  required
-                  value={newsForm.title}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, title: e.target.value }))}
-                  placeholder="DeepSeek V4.1 Flash Rate Shift"
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">URL Slug (/news/[slug])</span>
-                <input
-                  type="text"
-                  value={newsForm.slug}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, slug: e.target.value }))}
-                  placeholder="auto-generated from title"
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 px-3 py-2 font-mono text-slate-900"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">Category</span>
-                <select
-                  value={newsForm.category}
-                  onChange={(e) =>
-                    setNewsForm((f) => ({
-                      ...f,
-                      category: e.target.value as AdminNewsArticleInput['category'],
-                    }))
-                  }
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900"
-                >
-                  <option value="Price Drop">Price Drop</option>
-                  <option value="New Model">New Model</option>
-                  <option value="Endpoint Update">Endpoint Update</option>
-                  <option value="Benchmark Shift">Benchmark Shift</option>
-                  <option value="Deprecation">Deprecation</option>
-                </select>
-              </label>
-
-              <label className="block space-y-1 sm:col-span-2">
-                <span className="font-semibold text-slate-700">Summary *</span>
-                <input
-                  type="text"
-                  required
-                  value={newsForm.summary}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, summary: e.target.value }))}
-                  placeholder="Concise summary of the rate or model update..."
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">
-                  Related Model Slugs (comma-separated)
-                </span>
-                <input
-                  type="text"
-                  value={newsForm.relatedModelSlugs}
-                  onChange={(e) =>
-                    setNewsForm((f) => ({ ...f, relatedModelSlugs: e.target.value }))
-                  }
-                  placeholder="deepseek-v4-1-flash"
-                  className="w-full min-h-[40px] rounded-lg border border-slate-300 px-3 py-2 font-mono text-slate-900"
-                />
-              </label>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
-              <div className="font-bold text-slate-800">
-                Optional Rate Delta Row (USD per 1M Tokens)
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono">
-                <label className="block space-y-1 font-sans">
-                  <span className="text-[11px] font-semibold text-slate-600">Model Name</span>
-                  <input
-                    type="text"
-                    value={newsForm.modelName}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, modelName: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1 font-sans">
-                  <span className="text-[11px] font-semibold text-slate-600">Endpoint</span>
-                  <input
-                    type="text"
-                    value={newsForm.endpointHost}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, endpointHost: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-sans font-semibold text-slate-600">
-                    Old In / 1M
-                  </span>
-                  <input
-                    type="text"
-                    value={newsForm.oldInput}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, oldInput: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-sans font-semibold text-slate-600">
-                    New In / 1M
-                  </span>
-                  <input
-                    type="text"
-                    value={newsForm.newInput}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, newInput: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-sans font-semibold text-slate-600">
-                    Old Out / 1M
-                  </span>
-                  <input
-                    type="text"
-                    value={newsForm.oldOutput}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, oldOutput: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-sans font-semibold text-slate-600">
-                    New Out / 1M
-                  </span>
-                  <input
-                    type="text"
-                    value={newsForm.newOutput}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, newOutput: e.target.value }))}
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-900"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">
-                  Key Takeaways (one per line)
-                </span>
-                <textarea
-                  rows={4}
-                  value={newsForm.keyTakeawaysText}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, keyTakeawaysText: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                />
-              </label>
-
-              <div className="space-y-2.5">
-                <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Section Heading</span>
-                  <input
-                    type="text"
-                    value={newsForm.sectionHeading}
-                    onChange={(e) =>
-                      setNewsForm((f) => ({ ...f, sectionHeading: e.target.value }))
-                    }
-                    className="w-full min-h-[38px] rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="font-semibold text-slate-700">Article Body</span>
-                  <textarea
-                    rows={3}
-                    value={newsForm.sectionBody}
-                    onChange={(e) => setNewsForm((f) => ({ ...f, sectionBody: e.target.value }))}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">Source Label</span>
-                <input
-                  type="text"
-                  value={newsForm.sourceLabel}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, sourceLabel: e.target.value }))}
-                  className="w-full min-h-[38px] rounded-lg border border-slate-300 px-3 py-1.5 text-slate-900"
-                />
-              </label>
-              <label className="block space-y-1">
-                <span className="font-semibold text-slate-700">Source URL</span>
-                <input
-                  type="url"
-                  value={newsForm.sourceUrl}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, sourceUrl: e.target.value }))}
-                  className="w-full min-h-[38px] rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-slate-900"
-                />
-              </label>
-              <label className="inline-flex min-h-[38px] items-center gap-2 font-semibold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={newsForm.featured}
-                  onChange={(e) => setNewsForm((f) => ({ ...f, featured: e.target.checked }))}
-                  className="rounded border-slate-300"
-                />
-                <span>Feature at top of /news</span>
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              className="min-h-[42px] rounded-xl bg-emerald-900 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
-            >
-              Stage News Post
-            </button>
-          </form>
-
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 text-xs">
-            <h4 className="font-bold text-slate-900">Staged News Posts ({newsItems.length})</h4>
-            <div className="divide-y divide-slate-100">
-              {newsItems.map((art) => (
-                <div
-                  key={art.slug}
-                  className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="font-bold text-slate-900">{art.title}</div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      /news/{art.slug} · {art.category}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewsItems((prev) => prev.filter((x) => x.slug !== art.slug));
-                      setHasUnpublishedChanges(true);
-                    }}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const DISALLOWED_PATHS = ['/admin', '/admin/', '/api/'];
+const DISALLOWED_PATHS = ['/admin', '/admin/', '/api/admin/', '/api/'];
 
 export default function robots(): MetadataRoute.Robots {
   return {

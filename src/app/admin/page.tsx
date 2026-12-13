@@ -2,31 +2,35 @@ import React from 'react';
 import type { Metadata } from 'next';
 import modelsJson from '../../data/models.json';
 import pendingJson from '../../data/pending-registry.json';
-import pendingModelsJson from '../../data/pending-models.json';
-import presetsJson from '../../data/presets.json';
-import dealsJson from '../../data/deals.json';
-import priceChangelogJson from '../../data/priceChangelog.json';
-import releasesJson from '../../data/releases.json';
-import leaderboardJson from '../../data/leaderboard.json';
-import featuredComparePairsJson from '../../data/featured-compare-pairs.json';
-import blogJson from '../../data/blog.json';
-import { SiteShell } from '../../components/SiteShell';
 import { AdminRegistryClient, type PendingQueuePayload } from '../../components/AdminRegistryClient';
-import type { AdminSiteData } from '../../components/admin/AdminSiteDataEditor';
+import { AdminLoginForm } from '../../components/admin/AdminLoginForm';
+import { isRequestAdminAuthenticated } from '../../lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Registry Approval Admin · PromptBill',
-  description: 'Review and approve staged LLM models, pricing updates, and benchmark changes.',
+  title: 'Admin',
+  description: 'Model registry review and publishing.',
   robots: {
     index: false,
     follow: false,
     nocache: true,
+    noarchive: true,
+    nosnippet: true,
   },
 };
 
-export default function AdminRegistryPage() {
+export default async function AdminRegistryPage() {
+  const authenticated = await isRequestAdminAuthenticated();
+
+  if (!authenticated) {
+    return (
+      <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
+        <AdminLoginForm />
+      </main>
+    );
+  }
+
   const initialModels = Array.isArray(modelsJson) ? modelsJson : [];
   const rawPending = pendingJson as unknown as
     | PendingQueuePayload
@@ -41,28 +45,24 @@ export default function AdminRegistryPage() {
         items: rawPending.items,
       }
     : { updatedAt: null, items: [] };
-  const initialSiteData: AdminSiteData = {
-    'pending-models.json': pendingModelsJson,
-    'presets.json': presetsJson,
-    'deals.json': dealsJson,
-    'priceChangelog.json': priceChangelogJson,
-    'releases.json': releasesJson,
-    'leaderboard.json': leaderboardJson,
-    'featured-compare-pairs.json': featuredComparePairsJson,
-    'blog.json': blogJson,
-  };
 
   return (
-    <SiteShell
-      title="PromptBill Admin — Approve Models, Prices & Benchmarks"
-      subtitle="Review GitHub-staged updates, edit scores/prices if needed, and publish to promptbill.online"
-    >
-      <AdminRegistryClient
-        initialModels={initialModels}
-        initialPending={initialPending}
-        initialSiteData={initialSiteData}
-      />
-    </SiteShell>
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl border-b border-slate-200 pb-5 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Review staged updates, edit scores and prices if needed, then publish
+        </p>
+        <h1 className="mt-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          PromptBill Admin — Approve Models, Prices &amp; Benchmarks
+        </h1>
+      </div>
+      <div className="mt-6">
+        <AdminRegistryClient
+          initialModels={initialModels}
+          initialPending={initialPending}
+        />
+      </div>
+    </main>
   );
 }
 

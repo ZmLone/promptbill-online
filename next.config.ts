@@ -55,6 +55,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/admin/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' }],
+      },
+      {
+        source: '/admin',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' }],
+      },
+      {
         source: '/:path*',
         headers: [
           {

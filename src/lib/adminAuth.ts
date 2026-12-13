@@ -64,3 +64,36 @@ export async function isRequestAdminAuthenticated(): Promise<boolean> {
   const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
   return verifyAdminSessionToken(token);
 }
+
+function parseCookieValue(cookieHeader: string | null, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf('=');
+    if (eq > 0 && trimmed.slice(0, eq) === name) {
+      return decodeURIComponent(trimmed.slice(eq + 1));
+    }
+  }
+  return null;
+}
+
+/**
+ * Verifies an incoming API request either by the signed admin session
+ * cookie or by an `Authorization: Bearer <ADMIN_PASSWORD>` /
+ * `x-admin-password` header (used by trusted scripts).
+ */
+export function verifyAdminRequest(request: {
+  headers: { get(name: string): string | null };
+}): boolean {
+  const cookieToken = parseCookieValue(
+    request.headers.get('cookie'),
+    ADMIN_SESSION_COOKIE
+  );
+  if (verifyAdminSessionToken(cookieToken)) return true;
+  const headerPassword = (
+    request.headers.get('x-admin-password') ||
+    request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||
+    ''
+  ).trim();
+  return headerPassword.length > 0 && verifyAdminPassword(headerPassword);
+}
