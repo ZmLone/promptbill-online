@@ -145,9 +145,9 @@ export type ScaleFactor = 1 | 10000 | 100000 | 1000000;
 
 export const SCALE_OPTIONS: Array<{ value: ScaleFactor; label: string }> = [
   { value: 1, label: '1 req' },
-  { value: 10000, label: '10K reqs' },
-  { value: 100000, label: '100K reqs' },
-  { value: 1000000, label: '1M reqs' },
+  { value: 10000, label: '10K' },
+  { value: 100000, label: '100K' },
+  { value: 1000000, label: '1M' },
 ];
 
 /** Scale a per-request USD cost to the selected request volume. */

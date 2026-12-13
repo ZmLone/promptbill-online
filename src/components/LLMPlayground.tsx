@@ -3,24 +3,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowBigUp,
   ArrowUp,
   Check,
   ChevronDown,
-  Coins,
   Copy,
-  Gauge,
-  Hash,
   KeyRound,
   MessageSquareText,
   Play,
   Plus,
   RefreshCw,
-  RotateCcw,
   Search,
-  Trophy,
   X,
-  Zap,
 } from 'lucide-react';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { loadCatalogIndex } from '../lib/catalogClient';
@@ -50,9 +43,6 @@ const DEFAULT_SYSTEM_PROMPT = 'You are a helpful assistant.';
 // sit on the open canvas with no outer container box.
 const ARENA_CLS =
   'rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(15,23,42,0.18)]';
-const PILL_CLS =
-  'inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold tabular-nums text-slate-800 ring-1 ring-slate-200/70';
-
 interface ModelRunState {
   slug: string;
   status: 'idle' | 'loading' | 'streaming' | 'done' | 'error';
@@ -93,6 +83,30 @@ function writeByokKey(value: string) {
     else window.sessionStorage.removeItem(BYOK_STORAGE_KEY);
   } catch {
     /* storage unavailable */
+  }
+}
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
+
+interface TurnstileRenderOptions {
+  sitekey: string;
+  appearance?: 'always' | 'execute' | 'interaction-only';
+  size?: 'normal' | 'compact' | 'flexible';
+  callback?: (token: string) => void;
+  'error-callback'?: () => void;
+  'expired-callback'?: () => void;
+}
+
+interface TurnstileApi {
+  render: (container: HTMLElement, options: TurnstileRenderOptions) => string;
+  reset: (widgetId?: string) => void;
+  execute: (widgetId?: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
   }
 }
 
@@ -354,7 +368,7 @@ export function LLMPlayground({
   });
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
   const [systemOpen, setSystemOpen] = useState(false);
-  const [draft, setDraft] = useState(SAMPLE_PROMPTS[0].prompt);
+  const [draft, setDraft] = useState('');
   // Per-model threads — each slug keeps ONLY its own conversation.
   const [threads, setThreads] = useState<Record<string, PlaygroundTurn[]>>({});
   const [runs, setRuns] = useState<Record<string, ModelRunState>>({});
@@ -366,8 +380,13 @@ export function LLMPlayground({
   const [byokOpen, setByokOpen] = useState(false);
   const [byokKey, setByokKey] = useState('');
   const [rateNote, setRateNote] = useState<string | null>(null);
+  const [quota, setQuota] = useState<{ remaining: number; limit: number } | null>(null);
+  const [verifyNote, setVerifyNote] = useState<string | null>(null);
   const timersRef = useRef<number[]>([]);
   const promptRef = useRef<HTMLTextAreaElement | null>(null);
+  const turnstileHostRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const turnstileTokenRef = useRef('');
 
   useEffect(() => {
     setByokKey(readByokKey());
@@ -434,12 +453,15 @@ export function LLMPlayground({
     .filter((m): m is PlaygroundModelView => Boolean(m));
   const hasAnyThread = Object.values(threads).some((t) => t.length > 0);
   const isFollowUp = hasAnyThread;
+  const quotaLabel = byokKey
+    ? null
+    : `${quota?.remaining ?? 15}/${quota?.limit ?? 15} free runs remaining`;
   const runLabel =
     selectedSlugs.length === 0
       ? 'Select a model'
       : isFollowUp
-        ? `Send follow-up · ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`
-        : `Run ${selectedSlugs.length} Model${selectedSlugs.length === 1 ? '' : 's'}`;
+        ? 'Send Follow-Up'
+        : `Run ${selectedSlugs.length} Model${selectedSlugs.length === 1 ? '' : 's'} (Ctrl+Enter)`;
 
   const toggleModel = (slug: string) => {
     setSelectedSlugs((prev) => {
@@ -466,13 +488,102 @@ export function LLMPlayground({
     }
   };
 
+  // Cloudflare Turnstile (interaction-only): the widget stays invisible
+  // unless a challenge is needed. Tokens are single-use, so reset after
+  // every run to mint a fresh token for follow-up turns.
+  const resetTurnstile = () => {
+    turnstileTokenRef.current = '';
+    const api = window.turnstile;
+    if (api && turnstileWidgetIdRef.current !== null) {
+      try {
+        api.reset(turnstileWidgetIdRef.current);
+      } catch {
+        /* widget unavailable */
+      }
+    }
+  };
+
+  const getTurnstileToken = async (): Promise<string> => {
+    if (turnstileTokenRef.current) return turnstileTokenRef.current;
+    const api = window.turnstile;
+    if (!api || turnstileWidgetIdRef.current === null) return '';
+    try {
+      api.execute(turnstileWidgetIdRef.current);
+    } catch {
+      return '';
+    }
+    const deadline = Date.now() + 4000;
+    while (Date.now() < deadline) {
+      if (turnstileTokenRef.current) return turnstileTokenRef.current;
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+    }
+    return turnstileTokenRef.current;
+  };
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+    let cancelled = false;
+    const tryRender = () => {
+      const host = turnstileHostRef.current;
+      const api = window.turnstile;
+      if (cancelled || !host || !api || turnstileWidgetIdRef.current !== null) return;
+      try {
+        turnstileWidgetIdRef.current = api.render(host, {
+          sitekey: TURNSTILE_SITE_KEY,
+          appearance: 'interaction-only',
+          size: 'compact',
+          callback: (token) => {
+            turnstileTokenRef.current = token;
+          },
+          'error-callback': () => {
+            turnstileTokenRef.current = '';
+          },
+          'expired-callback': () => {
+            turnstileTokenRef.current = '';
+          },
+        });
+      } catch {
+        /* widget unavailable — runs proceed without a token */
+      }
+    };
+    if (window.turnstile) {
+      tryRender();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = tryRender;
+      document.head.appendChild(script);
+    }
+    const poll = window.setInterval(tryRender, 300);
+    const stopPoll = window.setTimeout(() => window.clearInterval(poll), 8000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+      window.clearTimeout(stopPoll);
+      const api = window.turnstile;
+      if (api && turnstileWidgetIdRef.current !== null) {
+        try {
+          api.remove(turnstileWidgetIdRef.current);
+        } catch {
+          /* already gone */
+        }
+      }
+      turnstileWidgetIdRef.current = null;
+    };
+  }, []);
+
   const clearChat = () => {
     timersRef.current.forEach((t) => window.clearInterval(t));
     timersRef.current = [];
     setThreads({});
     setRuns({});
     setStreaming(false);
-    setDraft(SAMPLE_PROMPTS[0].prompt);
+    setDraft('');
+    setQuota(null);
+    setVerifyNote(null);
+    resetTurnstile();
   };
 
   const executeRun = async (targetSlugs: string[], promptText: string, isRetry: boolean) => {
@@ -483,6 +594,7 @@ export function LLMPlayground({
 
     setStreaming(true);
     setRateNote(null);
+    setVerifyNote(null);
     setRuns((prev) => {
       const next = { ...prev };
       for (const model of models) {
@@ -500,15 +612,21 @@ export function LLMPlayground({
     const threadPayload: Record<string, PlaygroundTurn[]> = {};
     for (const model of models) threadPayload[model.slug] = threads[model.slug] ?? [];
 
+    let turnstileUsed = false;
     try {
       const storedKey = readByokKey();
+      let turnstileVal = '';
+      if (TURNSTILE_SITE_KEY && !storedKey) {
+        turnstileVal = await getTurnstileToken();
+        turnstileUsed = Boolean(turnstileVal);
+      }
       const res = await fetch('/api/playground', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(storedKey ? { 'x-openrouter-key': storedKey } : {}),
         },
-        body: JSON.stringify({ slugs: models.map((m) => m.slug), systemPrompt, threads: threadPayload, prompt: promptText }),
+        body: JSON.stringify({ slugs: models.map((m) => m.slug), systemPrompt, threads: threadPayload, prompt: promptText, ...(turnstileVal ? { turnstileToken: turnstileVal } : {}) }),
       });
       const payload = (await res.json().catch(() => null)) as {
         results?: Record<string, LiveModelResult>;
@@ -518,6 +636,25 @@ export function LLMPlayground({
       } | null;
 
       if (!res.ok || !payload?.results) {
+        if (res.status === 403) {
+          setVerifyNote(payload?.message ?? 'Please complete the verification check and try again.');
+          setRuns((prev) => {
+            const next = { ...prev };
+            for (const model of models) {
+              next[model.slug] = {
+                slug: model.slug,
+                status: 'error',
+                result: prev[model.slug]?.result ?? null,
+                shownChars: 0,
+                attempts: prev[model.slug]?.attempts ?? 1,
+                error: payload?.message ?? 'Please complete the verification check and try again.',
+              };
+            }
+            return next;
+          });
+          setStreaming(false);
+          return;
+        }
         if (res.status === 429) {
           setRateNote(
             payload?.message ??
@@ -546,9 +683,7 @@ export function LLMPlayground({
       }
 
       if (payload.rateLimit) {
-        setRateNote(
-          `${payload.rateLimit.remaining}/${payload.rateLimit.limit} free runs remaining this hour.`,
-        );
+        setQuota(payload.rateLimit);
       }
 
       const results = new Map<string, PlaygroundResult>();
@@ -620,6 +755,8 @@ export function LLMPlayground({
         return next;
       });
       setStreaming(false);
+    } finally {
+      if (turnstileUsed) resetTurnstile();
     }
   };
 
@@ -640,19 +777,19 @@ export function LLMPlayground({
 
   return (
     <section aria-labelledby={headingId} data-arena="true" className="mx-auto w-full max-w-5xl space-y-8">
-      <div className="border-b border-slate-200 px-1 pb-5 pt-1">
+      <div className="px-1 pt-1">
         {showHeader ? (
           <div className="mx-auto max-w-3xl text-center">
             <h2 id={headingId} className="text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
-              LLM Playground — compare up to 4 models in one thread
+              LLM Playground
             </h2>
             <p className="mx-auto mt-1 max-w-2xl text-balance text-xs leading-relaxed text-slate-600 sm:text-sm">
-              One prompt, streamed answers, and measured latency, tokens, and cost for every model.
+              Test and compare up to 4 models side-by-side in one thread
             </p>
           </div>
         ) : (
           <h2 id={headingId} className="sr-only">
-            LLM Playground — compare up to 4 models in one thread
+            LLM Playground
           </h2>
         )}
 
@@ -661,21 +798,10 @@ export function LLMPlayground({
           onRemove={toggleModel}
           onClearAll={() => setSelectedSlugs([])}
           onBrowse={() => setDrawerOpen(true)}
+          scale={scale}
+          onScale={setScale}
+          quotaLabel={quotaLabel}
         />
-
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Preset matchups">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Matchups</span>
-          {ARENA_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => applyPreset(preset.slugs)}
-              className={`inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
 
         <PromptComposer
           headingId={headingId}
@@ -686,16 +812,17 @@ export function LLMPlayground({
           draft={draft}
           onDraft={setDraft}
           promptRef={promptRef}
-          scale={scale}
-          onScale={setScale}
           isFollowUp={isFollowUp}
           runLabel={runLabel}
           streaming={streaming}
           selectedCount={selectedSlugs.length}
           onRun={runTurn}
+          onClear={clearChat}
+          hasHistory={hasAnyThread}
           byokOpen={byokOpen}
           onToggleByok={() => setByokOpen((v) => !v)}
           byokHasKey={Boolean(byokKey)}
+          turnstileHostRef={turnstileHostRef}
         />
 
         {byokOpen ? (
@@ -716,6 +843,11 @@ export function LLMPlayground({
             {rateNote}
           </p>
         ) : null}
+        {verifyNote ? (
+          <p className="mt-3 text-center text-xs font-semibold text-slate-700" role="status">
+            {verifyNote}
+          </p>
+        ) : null}
       </div>
 
       <ModelDrawer
@@ -728,6 +860,10 @@ export function LLMPlayground({
         totalCount={entries.length}
         query={drawerQuery}
         onQuery={setDrawerQuery}
+        onApplyPreset={(slugs) => {
+          applyPreset(slugs);
+          setDrawerOpen(false);
+        }}
       />
 
       <ResponseArena
@@ -738,9 +874,7 @@ export function LLMPlayground({
         copiedSlug={copiedSlug}
         scale={scale}
         onCopy={copyResponse}
-        onClear={clearChat}
         onRetry={retryModel}
-        hasHistory={hasAnyThread}
       />
     </section>
   );
@@ -753,35 +887,53 @@ function ArenaBar(props: {
   onRemove: (slug: string) => void;
   onClearAll: () => void;
   onBrowse: () => void;
+  scale: ScaleFactor;
+  onScale: (v: ScaleFactor) => void;
+  quotaLabel: string | null;
 }) {
-  const { selectedModels, onRemove, onClearAll, onBrowse } = props;
+  const { selectedModels, onRemove, onClearAll, onBrowse, scale, onScale, quotaLabel } = props;
   return (
-    <div className="mt-4">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arena</span>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-700/20">
-          {selectedModels.length}/4
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <span className="mr-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+          Arena ({selectedModels.length} of 4)
         </span>
         {selectedModels.length === 0 ? (
-          <span className="text-xs font-semibold text-slate-500">No models yet — browse the catalog to add up to 4.</span>
+          <span className="text-xs font-medium text-slate-500">No models yet</span>
         ) : null}
         {selectedModels.map((model) => (
-          <span key={model.slug} className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1.5 pl-2.5 pr-1.5 text-xs font-bold text-white shadow-sm">
+          <span key={model.slug} className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1 pl-2.5 pr-1 text-xs font-bold text-white shadow-sm">
             <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="xs" />
-            <span className="max-w-[180px] truncate">{model.name}</span>
+            <span className="max-w-[170px] truncate">{model.name}</span>
             <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-emerald-200">{priceLabel(model)}</span>
             <button type="button" onClick={() => onRemove(model.slug)} aria-label={`Remove ${model.name} from arena`} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white ${FOCUS}`}>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </span>
         ))}
-        <button type="button" onClick={onBrowse} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Select Models
+        <button type="button" onClick={onBrowse} className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Model
         </button>
         {selectedModels.length > 0 ? (
           <button type="button" onClick={onClearAll} className={`text-xs font-bold text-slate-500 underline underline-offset-2 hover:text-slate-900 ${FOCUS}`}>
             Clear arena
           </button>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Scale:</span>
+        <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Request scale">
+          {SCALE_OPTIONS.map((option) => {
+            const active = scale === option.value;
+            return (
+              <button key={option.value} type="button" aria-pressed={active} onClick={() => onScale(option.value)} className={`inline-flex min-h-[32px] items-center rounded-full px-2.5 text-[11px] font-bold tabular-nums transition-colors ${FOCUS} ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+        {quotaLabel ? (
+          <span className="text-[11px] font-medium text-slate-500" role="status">{quotaLabel}</span>
         ) : null}
       </div>
     </div>
@@ -797,28 +949,29 @@ function PromptComposer(props: {
   draft: string;
   onDraft: (v: string) => void;
   promptRef: React.RefObject<HTMLTextAreaElement | null>;
-  scale: ScaleFactor;
-  onScale: (v: ScaleFactor) => void;
   isFollowUp: boolean;
   runLabel: string;
   streaming: boolean;
   selectedCount: number;
   onRun: () => void;
+  onClear: () => void;
+  hasHistory: boolean;
   byokOpen: boolean;
   onToggleByok: () => void;
   byokHasKey: boolean;
+  turnstileHostRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const {
     headingId, systemOpen, onToggleSystem, systemPrompt, onSystemPrompt,
-    draft, onDraft, promptRef, scale, onScale, isFollowUp, runLabel,
-    streaming, selectedCount, onRun, byokOpen, onToggleByok, byokHasKey,
+    draft, onDraft, promptRef, isFollowUp, runLabel,
+    streaming, selectedCount, onRun, onClear, hasHistory, byokOpen,
+    onToggleByok, byokHasKey,
   } = props;
   const systemId = `${headingId}-system-instruction`;
   return (
-    <div className="mt-4 space-y-3">
-      <div>
-        <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
-        <div className="relative">
+    <div className="mt-3">
+      <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
+      <div className="overflow-hidden rounded-3xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <textarea
             id={`${headingId}-prompt-input`}
             ref={promptRef}
@@ -826,68 +979,52 @@ function PromptComposer(props: {
             rows={2}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onRun(); }}
-            placeholder={isFollowUp ? 'Reply in context — e.g. “Now optimize that for latency”, “Give me a shorter version”, “Compare cost at 1M requests”…' : 'Ask anything…'}
-            className={`max-h-[240px] min-h-[56px] w-full resize-none overflow-y-auto rounded-3xl border border-slate-200 bg-white px-4 py-3 pr-28 text-sm leading-relaxed text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ${FOCUS}`}
+            placeholder="Ask anything or Enter your prompt here"
+            className="max-h-[240px] min-h-[64px] w-full resize-none overflow-y-auto border-0 bg-transparent px-4 py-3.5 text-sm leading-relaxed text-slate-950 outline-none placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-800"
           />
-          <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
-            <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} title="System prompt" className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 px-3 py-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} title="System prompt" className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
               System Prompt
               {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
               ) : null}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
-            <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
+            <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
               {byokHasKey ? (
                 <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-700 ring-2 ring-white" aria-hidden="true" />
               ) : null}
             </button>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
+              {SAMPLE_PROMPTS.slice(0, 3).map((sample) => (
+                <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[36px] items-center rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+            </div>
+            {TURNSTILE_SITE_KEY ? <div ref={props.turnstileHostRef} className="shrink-0" aria-hidden="true" /> : null}
+            <div className="flex shrink-0 items-center gap-2">
+              {hasHistory ? (
+                <button type="button" disabled={streaming} onClick={onClear} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Clear
+                </button>
+              ) : null}
+              <button type="button" disabled={streaming || selectedCount === 0 || !draft.trim()} onClick={onRun} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
+                {isFollowUp ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                {streaming ? 'Running…' : runLabel}
+              </button>
+            </div>
           </div>
         </div>
         {systemOpen ? (
           <div id={systemId} className="mt-2">
             <label htmlFor={`${headingId}-system-input`} className="sr-only">System prompt</label>
-            <input id={`${headingId}-system-input`} type="text" value={systemPrompt} onChange={(e) => onSystemPrompt(e.target.value)} placeholder={DEFAULT_SYSTEM_PROMPT} className={`min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm text-slate-950 ${FOCUS}`} />
+            <input id={`${headingId}-system-input`} type="text" value={systemPrompt} onChange={(e) => onSystemPrompt(e.target.value)} placeholder={DEFAULT_SYSTEM_PROMPT} className={`min-h-[44px] w-full rounded-2xl border border-[#e2e8f0] bg-white px-3.5 text-sm text-slate-950 ${FOCUS}`} />
           </div>
         ) : null}
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Prompt presets">
-          {SAMPLE_PROMPTS.map((sample) => (
-            <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-              {sample.label}
-            </button>
-          ))}
-        </div>
-        <span className="hidden items-center gap-1 text-[11px] font-semibold text-slate-400 sm:inline-flex" aria-hidden="true">
-          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">Ctrl</kbd>+
-          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">Enter</kbd>
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 border-t border-slate-200 pt-3 sm:justify-between">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Scale preview</span>
-          <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request scale preview">
-            {SCALE_OPTIONS.map((option) => {
-              const active = scale === option.value;
-              return (
-                <button key={option.value} type="button" aria-pressed={active} onClick={() => onScale(option.value)} className={`inline-flex min-h-[40px] items-center rounded-full px-3 text-[11px] font-bold transition-colors ${FOCUS} ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-          <span className="text-[11px] font-medium text-slate-500">costs scale to volume</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500">{selectedCount}/4 models</span>
-          <button type="button" disabled={streaming || selectedCount === 0 || !draft.trim()} onClick={onRun} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
-            {isFollowUp ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-            {streaming ? 'Running…' : runLabel}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -962,52 +1099,33 @@ function TelemetryStrip(props: {
   scale: ScaleFactor;
   fastest: boolean;
   cheapest: boolean;
-  copied: boolean;
-  onCopy: () => void;
 }) {
-  const { run, result, scale, fastest, cheapest, copied, onCopy } = props;
-  const busy = (run?.status === 'loading' || run?.status === 'streaming') && !result;
+  const { run, result, scale, fastest, cheapest } = props;
+  const busy = run?.status === 'loading' || run?.status === 'streaming';
   const scaled = scaledCostUsd(result?.costUsd ?? null, scale);
+  const line = !result
+    ? busy
+      ? '…'
+      : '—'
+    : [
+        `${result.latencyMs.toLocaleString('en-US')}ms`,
+        `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tokens (${result.totalTokens.toLocaleString('en-US')} total)`,
+        scale > 1 ? `${fmtCost(scaled)}/${scale.toLocaleString('en-US')}` : fmtCost(scaled),
+      ].join(' · ');
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className={PILL_CLS} title="Measured latency">
-        <Gauge className="h-3 w-3 text-emerald-800" aria-hidden="true" />
-        {result ? `${result.latencyMs.toLocaleString('en-US')}ms` : busy ? '…' : '—'}
-      </span>
-      <span className={PILL_CLS} title="Input → output tokens (total)">
-        <Hash className="h-3 w-3 text-emerald-800" aria-hidden="true" />
-        {result
-          ? `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tok (${result.totalTokens.toLocaleString('en-US')} total)`
-          : busy
-            ? '…'
-            : '—'}
-      </span>
-      <span className={PILL_CLS} title={scale === 1 ? 'Cost for this request' : `Cost at ${scale.toLocaleString('en-US')} requests`}>
-        <Coins className="h-3 w-3 text-emerald-800" aria-hidden="true" />
-        {result ? fmtCost(scaled) : busy ? '…' : '—'}
-        {scale > 1 && result ? <span className="font-semibold text-slate-500">/{scale.toLocaleString('en-US')}</span> : null}
-      </span>
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-medium tabular-nums text-slate-600">
+      <span title="Measured latency · input → output tokens (total) · cost">{line}</span>
       {fastest ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-900 px-2.5 py-1 text-[11px] font-bold text-white">
-          <Zap className="h-3 w-3" aria-hidden="true" /> Fastest
+        <span className="inline-flex items-center rounded-full bg-emerald-900 px-2 py-0.5 text-[10px] font-bold text-white">
+          Fastest
         </span>
       ) : null}
       {cheapest ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-950 px-2.5 py-1 text-[11px] font-bold text-white">
-          <Trophy className="h-3 w-3" aria-hidden="true" /> Lowest cost
+        <span className="inline-flex items-center rounded-full bg-slate-950 px-2 py-0.5 text-[10px] font-bold text-white">
+          Lowest Cost
         </span>
       ) : null}
-      <button
-        type="button"
-        disabled={!result}
-        onClick={onCopy}
-        aria-label="Copy response"
-        className={`ml-auto inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
-      >
-        {copied ? <Check className="h-3 w-3 text-emerald-800" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
-        {copied ? 'Copied' : 'Copy'}
-      </button>
-    </div>
+    </p>
   );
 }
 
@@ -1063,11 +1181,9 @@ function ResponseArena(props: {
   copiedSlug: string | null;
   scale: ScaleFactor;
   onCopy: (slug: string, text: string) => void;
-  onClear: () => void;
   onRetry: (slug: string) => void;
-  hasHistory: boolean;
 }) {
-  const { selectedModels, runs, threads, initialVotes, copiedSlug, scale, onCopy, onClear, onRetry, hasHistory } = props;
+  const { selectedModels, runs, threads, initialVotes, copiedSlug, scale, onCopy, onRetry } = props;
   const hasRuns = Object.keys(runs).length > 0;
   const finished = selectedModels
     .map((m) => ({ slug: m.slug, result: runs[m.slug]?.result ?? null }))
@@ -1087,14 +1203,7 @@ function ResponseArena(props: {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
-        {hasHistory || hasRuns ? (
-          <button type="button" onClick={onClear} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-800 transition-colors hover:border-slate-900 hover:text-slate-950 ${FOCUS}`}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Clear / New Chat
-          </button>
-        ) : null}
-      </div>
+      <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
       {selectedModels.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-600">
           Your arena is empty — browse the catalog above and add up to 4 models.
@@ -1124,6 +1233,8 @@ function ResponseArena(props: {
                 model={model}
                 result={result}
                 initialVote={initialVotes[model.slug] ?? 0}
+                copied={copiedSlug === model.slug}
+                onCopy={() => result && onCopy(model.slug, result.text)}
               />
               <div className="mt-3">
                 <TelemetryStrip
@@ -1132,13 +1243,11 @@ function ResponseArena(props: {
                   scale={scale}
                   fastest={fastestSlug === model.slug}
                   cheapest={cheapestSlug === model.slug}
-                  copied={copiedSlug === model.slug}
-                  onCopy={() => result && onCopy(model.slug, result.text)}
                 />
               </div>
               <div className="mt-4 flex-1 space-y-4 border-t border-slate-100 pt-4">
-                <TurnHistory turns={thread} />
                 <ArenaCardBody run={run} result={result} shownText={shownText} modelName={model.name} onRetry={() => onRetry(model.slug)} />
+                <TurnHistory turns={thread} />
                 {result?.truncated ? (
                   <p className="border-t border-slate-100 pt-2.5 text-[11px] italic text-slate-500" role="status">
                     Response reached token limit — ask “continue” to read more.
@@ -1222,8 +1331,9 @@ function ModelDrawer(props: {
   totalCount: number;
   query: string;
   onQuery: (q: string) => void;
+  onApplyPreset: (slugs: string[]) => void;
 }) {
-  const { open, onClose, entries, modelsBySlug, selectedSlugs, onToggle, totalCount, query, onQuery } = props;
+  const { open, onClose, entries, modelsBySlug, selectedSlugs, onToggle, totalCount, query, onQuery, onApplyPreset } = props;
   const [speedFilter, setSpeedFilter] = useState<SpeedTierId | 'all'>('all');
   const [priceFilter, setPriceFilter] = useState<PriceTierId | 'all'>('all');
   const grouped = useMemo(() => {
@@ -1279,6 +1389,19 @@ function ModelDrawer(props: {
             />
           </div>
           <FilterChips speed={speedFilter} price={priceFilter} onSpeed={setSpeedFilter} onPrice={setPriceFilter} />
+          <div className="flex flex-wrap items-center gap-1.5 pt-1" role="group" aria-label="Preset matchups">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Matchups</span>
+            {ARENA_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onApplyPreset(preset.slugs)}
+                className={`inline-flex min-h-[36px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5">
           {grouped.length === 0 ? (
@@ -1313,8 +1436,10 @@ function ArenaCardHeader(props: {
   model: PlaygroundModelView;
   result: PlaygroundResult | null;
   initialVote: number;
+  copied: boolean;
+  onCopy: () => void;
 }) {
-  const { model, result, initialVote } = props;
+  const { model, result, initialVote, copied, onCopy } = props;
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -1326,9 +1451,7 @@ function ArenaCardHeader(props: {
             </Link>
           </h4>
           <p className="truncate text-[11px] font-medium text-slate-500">
-            {model.provider}
-            {model.contextWindow ? ` · ${model.contextWindow} context` : ''}
-            {model.tokPerSec ? ` · ~${model.tokPerSec} tok/s` : ''}
+            {model.contextWindow ? `${model.contextWindow} context` : model.provider}
           </p>
           {result?.speedNote ? (
             <p className="mt-1">
@@ -1339,7 +1462,19 @@ function ArenaCardHeader(props: {
           ) : null}
         </div>
       </div>
-      <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={initialVote} size="sm" />
+      <div className="flex shrink-0 items-center gap-1.5">
+        <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={initialVote} size="sm" />
+        <button
+          type="button"
+          disabled={!result}
+          onClick={onCopy}
+          aria-label={`Copy ${model.name} response`}
+          className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+        >
+          {copied ? <Check className="h-3 w-3 text-emerald-800" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
     </div>
   );
 }

@@ -48,6 +48,10 @@ export const dynamic = 'force-dynamic';
  * Free-tier usage is protected by a per-IP rate limit (15 runs/hour) in
  * Upstash via KV_REST_API_URL / KV_REST_API_TOKEN, with an in-memory
  * fallback when KV is not configured.
+ * Free-quota runs are additionally protected by Cloudflare Turnstile: when
+ * TURNSTILE_SECRET_KEY is set (and the visitor is not using their own BYOK
+ * key), a valid `turnstileToken` is verified via siteverify before any
+ * inference call. Without the secret configured, requests pass through.
  */
 
 const MAX_MODELS = 4;
@@ -203,6 +207,45 @@ function rateKeyFor(req: NextRequest): string {
     req.headers.get('cf-connecting-ip') ||
     'unknown-ip';
   return createHash('sha256').update(ip).digest('hex').slice(0, 24);
+}
+
+// ---------------------------------------------------------------------------
+// Cloudflare Turnstile bot protection (free-quota runs only)
+// ---------------------------------------------------------------------------
+
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+function clientIpFor(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for') || '';
+  return (
+    forwarded.split(',')[0]?.trim() ||
+    req.headers.get('x-real-ip') ||
+    req.headers.get('cf-connecting-ip') ||
+    ''
+  );
+}
+
+async function verifyTurnstileToken(token: string, remoteIp: string): Promise<boolean> {
+  const secret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+  // Graceful local fallback: no secret configured -> allow the request so
+  // local development and builds never break.
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const form = new URLSearchParams({ secret, response: token });
+    if (remoteIp) form.set('remoteip', remoteIp);
+    const res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form,
+      cache: 'no-store',
+    });
+    if (!res.ok) return false;
+    const json = (await res.json()) as { success?: boolean };
+    return json?.success === true;
+  } catch {
+    return false;
+  }
 }
 
 
@@ -550,6 +593,7 @@ export async function POST(req: NextRequest) {
     threads?: unknown;
     prompt?: unknown;
     messages?: unknown;
+    turnstileToken?: unknown;
   } = {};
   try {
     body = (await req.json()) as typeof body;
@@ -603,6 +647,24 @@ export async function POST(req: NextRequest) {
 
   const byokHeader = (req.headers.get('x-openrouter-key') || '').trim();
   const byokKey = byokHeader.length >= 8 ? byokHeader : null;
+
+  const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken : '';
+
+  // Bot protection for free-quota runs: verify before any inference call.
+  // Skipped for BYOK requests (visitor pays with their own key) and when
+  // TURNSTILE_SECRET_KEY is not configured (local development fallback).
+  if (!byokKey && (process.env.TURNSTILE_SECRET_KEY || '').trim()) {
+    const verified = await verifyTurnstileToken(turnstileToken, clientIpFor(req));
+    if (!verified) {
+      return jsonNoStore(
+        {
+          error: 'Verification failed',
+          message: 'Please complete the verification check and try again.',
+        },
+        403,
+      );
+    }
+  }
 
   const rateKey = rateKeyFor(req);
   let rate: RateDecision;

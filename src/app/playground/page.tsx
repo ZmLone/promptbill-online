@@ -79,6 +79,25 @@ export default async function PlaygroundPage() {
     : '2026-12-10';
   const initialVotes = await getVoteCounts(included.map((m) => m.slug)).catch(() => ({}));
 
+  const faqItems = [
+    {
+      q: 'How many models can I test at once in the PromptBill playground?',
+      a: `You can select up to 4 models from the ${included.length}-model PromptBill catalog and run the same system and user prompts against all of them in one session.`,
+    },
+    {
+      q: 'Do I need an API key to use the LLM playground?',
+      a: 'No account or API key is required to start. Responses run as live provider calls on PromptBill inference keys, and an optional “Use My Key” drawer lets you run paid models on your own OpenRouter quota.',
+    },
+    {
+      q: 'How are latency, tokens, and cost calculated in the playground?',
+      a: 'Latency is measured end-to-end for each live response. Token counts come from the provider usage data when available. Cost multiplies input and output tokens by the selected model’s catalog rates per 1M tokens, and the scale preview multiplies the per-request cost to 10K, 100K, or 1M requests.',
+    },
+    {
+      q: 'Do follow-up messages stay separate for each model?',
+      a: 'Yes. Each model keeps its own conversation thread. A follow-up is sent with only that model’s previous user and assistant turns, so answers are never mixed across models.',
+    },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -150,40 +169,11 @@ export default async function PlaygroundPage() {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'How many models can I test at once in the PromptBill playground?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `You can select up to 4 models from the ${included.length}-model PromptBill catalog and run the same system and user prompts against all of them in one session.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Do I need an API key to use the LLM playground?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'No account or API key is required to start. Responses run as live provider calls on PromptBill inference keys, and an optional “Use My Key” drawer lets you run paid models on your own OpenRouter quota.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'How are latency, tokens, and cost calculated in the playground?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Latency is measured end-to-end for each live response. Token counts come from the provider usage data when available. Cost multiplies input and output tokens by the selected model’s catalog rates per 1M tokens, and the scale preview multiplies the per-request cost to 10K, 100K, or 1M requests.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Do follow-up messages stay separate for each model?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Yes. Each model keeps its own conversation thread. A follow-up is sent with only that model’s previous user and assistant turns, so answers are never mixed across models.',
-            },
-          },
-        ],
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
       },
     ],
   };
@@ -200,53 +190,31 @@ export default async function PlaygroundPage() {
           <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">
             LLM Playground
           </span>
-          <span aria-hidden="true">·</span>
-          <span className="inline-flex min-h-[40px] items-center">{included.length} models available</span>
         </nav>
 
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-            LLM Playground — test &amp; compare models side by side
+            LLM Playground
           </h1>
-          <p data-summary="true" className="mt-3 text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
-            Run one prompt across up to 4 of {included.length} models and compare latency, tokens,
-            and cost. No API key required.
+          <p data-summary="true" className="mt-2 text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
+            Test and compare up to 4 models side-by-side in one thread
           </p>
         </div>
 
         <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} />
 
-        <section aria-label="Playground details" className="mx-auto grid w-full max-w-5xl gap-4 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-700 md:grid-cols-3">
-          <div>
-            <h2 className="font-bold text-slate-950">One prompt, four models</h2>
-            <p className="mt-1 text-xs sm:text-sm">
-              Pick any combination — frontier reasoning models, fast flash tiers, or open-weight
-              options — and send identical system and user prompts to each. Differences in latency,
-              verbosity, and cost show up immediately.
-            </p>
-          </div>
-          <div>
-            <h2 className="font-bold text-slate-950">Separate threads per model</h2>
-            <p className="mt-1 text-xs sm:text-sm">
-              After the first replies, send follow-ups such as “now optimize that for latency” or
-              “compare cost at 1M requests”. Each model answers in context of its own conversation
-              only — answers are never mixed across models.
-            </p>
-          </div>
-          <div>
-            <h2 className="font-bold text-slate-950">Priced from the catalog</h2>
-            <p className="mt-1 text-xs sm:text-sm">
-              Every cost figure uses the same USD per 1M input/output rates as the{' '}
-              <Link href="/pricing" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
-                pricing table
-              </Link>{' '}
-              and{' '}
-              <Link href="/leaderboard" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
-                leaderboard
-              </Link>
-              , so playground numbers reconcile with production estimates.
-            </p>
-          </div>
+        <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
+          <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">
+            Frequently asked questions
+          </h2>
+          <dl className="mt-4 space-y-4">
+            {faqItems.map((item) => (
+              <div key={item.q}>
+                <dt className="text-sm font-bold text-slate-950">{item.q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate-600">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </div>
     </SiteShell>
