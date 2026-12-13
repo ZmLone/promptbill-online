@@ -177,11 +177,12 @@ export function SiteShell({
           </Link>
 
           {/* Center zone: Pricing · Playground · Models · Compare · More
-              in one designed pill track, items spread apart (gap-2,
-              px-4) so the full header width feels intentional. */}
+              in one designed pill track. Tablet band (768–1023px):
+              compact pills (px-2.5, gap-1) so brand + track fit an
+              768px viewport without clipping; lg+ spreads apart. */}
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 p-1.5 text-sm font-semibold shadow-[0_2px_10px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] md:flex lg:gap-2"
+            className="hidden min-w-0 items-center gap-1 rounded-full border border-slate-200 bg-white/80 p-1.5 text-sm font-semibold shadow-[0_2px_10px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] md:flex lg:gap-2 [&_a]:px-2.5 lg:[&_a]:px-4"
           >
             {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
 
@@ -197,7 +198,7 @@ export function SiteShell({
               baseline. Search is wide at rest and grows on focus;
               the container's min-w-0 lets it yield gracefully. */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <HeaderSearchBar className="hidden w-52 min-w-[180px] shrink transition-[width] duration-300 focus-within:w-72 lg:block xl:w-64 xl:focus-within:w-80" />
+            <HeaderSearchBar className="hidden w-48 min-w-[160px] shrink transition-[width] duration-300 focus-within:w-64 lg:block xl:w-64 xl:focus-within:w-80" />
             <NavLink
               href="/advertise"
               aria-current={currentPath === '/advertise' ? 'page' : undefined}
@@ -279,7 +280,6 @@ export function SiteShell({
                     <li key={lnk.href}>
                       <Link
                         href={lnk.href}
-                        prefetch={true}
                         className="inline-flex min-h-[40px] items-center hover:text-slate-950"
                       >
                         {lnk.label}

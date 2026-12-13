@@ -20,20 +20,27 @@ import { usePathname, useSearchParams } from 'next/navigation';
 function NavigationProgressInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [active, setActive] = useState(false);
-  const [widthPct, setWidthPct] = useState(0);
+  const [visible, setVisible] = useState(false);
   const [done, setDone] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const delayRef = useRef<number | null>(null);
+  const failsafeRef = useRef<number | null>(null);
+  const hideRef = useRef<number | null>(null);
   const firstRef = useRef(true);
   const targetRef = useRef<string | null>(null);
+  const startedAtRef = useRef(0);
+
+  const clearAll = () => {
+    if (delayRef.current !== null) window.clearTimeout(delayRef.current);
+    if (failsafeRef.current !== null) window.clearTimeout(failsafeRef.current);
+    if (hideRef.current !== null) window.clearTimeout(hideRef.current);
+    delayRef.current = failsafeRef.current = hideRef.current = null;
+  };
 
   // Start on any internal anchor click (capture phase = pre-fetch).
+  // DELAY-BEFORE-SHOW: the bar only appears if navigation is still
+  // pending after 200ms — instant (prefetched) navigations never
+  // flash it, so it never interferes with a normal tap.
   useEffect(() => {
-    const clearTimers = () => {
-      if (timerRef.current !== null) window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    };
-
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const anchor = (e.target as HTMLElement | null)?.closest?.('a[href]');
@@ -50,65 +57,67 @@ function NavigationProgressInner() {
       // Same-page anchor/hash or current URL: nothing to load.
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
+      clearAll();
       targetRef.current = `${url.pathname}${url.search}`;
+      startedAtRef.current = Date.now();
       setDone(false);
-      setActive(true);
-      setWidthPct(8);
-      clearTimers();
-      // Creep toward 90% with diminishing steps; holds there until
-      // the route commits, then completes to 100% and fades.
-      timerRef.current = window.setInterval(() => {
-        setWidthPct((prev) => (prev >= 90 ? prev : prev + Math.max(1, (90 - prev) * 0.12)));
-      }, 140);
+      setVisible(false);
+      delayRef.current = window.setTimeout(() => setVisible(true), 200);
+      // Failsafe: never stay stuck (cancelled nav, back button, error).
+      failsafeRef.current = window.setTimeout(() => {
+        targetRef.current = null;
+        setDone(true);
+        hideRef.current = window.setTimeout(() => setVisible(false), 300);
+      }, 8000);
     };
 
     document.addEventListener('click', onClick, true);
     return () => {
       document.removeEventListener('click', onClick, true);
-      clearTimers();
+      clearAll();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Complete when the route actually changes.
-  const routeKey = `${pathname}?${searchParams?.toString() ?? ''}`;
+  // Complete when the route actually changes. Match on the NORMALISED
+  // key (search is appended only when non-empty) — the old version
+  // compared "/pricing?" against "/pricing" and never matched, which
+  // left the bar stuck at 90% forever.
+  const search = searchParams?.toString() ?? '';
+  const routeKey = search ? `${pathname}?${search}` : pathname;
   useEffect(() => {
     if (firstRef.current) {
       firstRef.current = false;
       return;
     }
-    if (targetRef.current === null) {
-      // Navigation not started by a tracked click (popstate, router
-      // push from a handler): flash a quick completion anyway.
-      setActive(true);
-      setWidthPct(100);
-      setDone(true);
-      const t = window.setTimeout(() => setActive(false), 420);
-      return () => window.clearTimeout(t);
-    }
+    if (targetRef.current === null) return;
     if (routeKey !== targetRef.current) return;
     targetRef.current = null;
-    setWidthPct(100);
+    if (delayRef.current !== null) window.clearTimeout(delayRef.current);
+    if (failsafeRef.current !== null) window.clearTimeout(failsafeRef.current);
+    delayRef.current = failsafeRef.current = null;
+    // Navigations faster than the delay: bar never appeared, and now
+    // never will — no flicker, no leftover timers.
+    if (Date.now() - startedAtRef.current < 200) {
+      setVisible(false);
+      return;
+    }
     setDone(true);
-    const t = window.setTimeout(() => {
-      setActive(false);
-      setWidthPct(0);
+    hideRef.current = window.setTimeout(() => {
+      setVisible(false);
       setDone(false);
-    }, 320);
-    return () => window.clearTimeout(t);
+    }, 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey]);
 
-  if (!active) return null;
+  if (!visible) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]">
       <div
-        className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500 shadow-[0_0_10px_rgba(16,185,129,0.55)] transition-[width,opacity] ease-out"
-        style={{
-          width: `${widthPct}%`,
-          opacity: done ? 0 : 1,
-          transitionDuration: done ? '320ms, 260ms' : '140ms, 150ms',
-        }}
+        className={`h-full origin-left bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500 shadow-[0_0_10px_rgba(16,185,129,0.55)] ease-out ${
+          done ? 'nav-progress-done' : 'nav-progress-run'
+        }`}
       />
     </div>
   );

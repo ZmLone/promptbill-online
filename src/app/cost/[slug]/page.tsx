@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  ALL_MODELS,
   getModelBySlug,
   getSuccessorModel,
 } from '@/lib/catalog';
@@ -14,9 +13,12 @@ import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
-export function generateStaticParams() {
-  return ALL_MODELS.map((m) => ({ slug: m.slug }));
-}
+// On-demand ISR instead of prerendering all 309 cost pages at build:
+// identical URLs/content, generated on first hit (with the delayed
+// skeleton covering the wait), then cached for `revalidate` seconds.
+// Keeps the Render build's peak memory well under the instance limit.
+export const dynamicParams = true;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

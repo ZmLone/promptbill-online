@@ -5,7 +5,6 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import {
   getIncludedCatalogModels,
   getModelStatusBadge,
-  getAutoComparisonPairs,
   parseComparisonSlug,
   type CatalogModel,
 } from '../../../lib/catalog';
@@ -17,9 +16,13 @@ import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
-export function generateStaticParams() {
-  return getAutoComparisonPairs(300).map((pair) => ({ slug: pair.slug }));
-}
+// On-demand ISR instead of prerendering 300 compare pages at build:
+// identical URLs/content, generated on first hit (with the delayed
+// skeleton covering the wait), then cached for `revalidate` seconds.
+// This is the single biggest build-memory reducer — the Render build
+// no longer holds ~300 × 1.5MB page payloads in worker memory.
+export const dynamicParams = true;
+export const revalidate = 3600;
 
 function resolvePair(slug: string): { slug: string; modelA: CatalogModel; modelB: CatalogModel } | null {
   return parseComparisonSlug(slug);

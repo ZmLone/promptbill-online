@@ -30,20 +30,44 @@ function PendingSpinner({ className = 'h-3.5 w-3.5 animate-spin' }: { className?
   return <LoaderCircle className={className} aria-hidden="true" />;
 }
 
+/**
+ * Delay-before-show spinner: renders the normal icon immediately;
+ * only if navigation is still pending after 200ms does it swap to a
+ * spinner SIZED TO THE ICON SLOT, so fast navigations never flash
+ * and slow ones never shift layout. Settles back to the icon the
+ * moment pending clears.
+ */
 function LinkStatusSlot({
   icon,
   showSpinner,
+  spinnerClassName,
   children,
 }: {
   icon?: React.ReactNode;
   showSpinner: boolean;
+  spinnerClassName: string;
   children: React.ReactNode | ((pending: boolean) => React.ReactNode);
 }) {
   const { pending } = useLinkStatus();
+  const [slowPending, setSlowPending] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!pending) {
+      setSlowPending(false);
+      return;
+    }
+    const t = window.setTimeout(() => setSlowPending(true), 200);
+    return () => window.clearTimeout(t);
+  }, [pending]);
+
   return (
     <>
-      {showSpinner && pending ? <PendingSpinner /> : showSpinner ? icon : null}
-      {typeof children === 'function' ? children(pending) : children}
+      {showSpinner && slowPending ? (
+        <PendingSpinner className={spinnerClassName} />
+      ) : showSpinner ? (
+        icon
+      ) : null}
+      {typeof children === 'function' ? children(slowPending) : children}
     </>
   );
 }
@@ -52,6 +76,8 @@ type NavLinkProps = Omit<React.ComponentProps<typeof Link>, 'href' | 'children'>
   href: string;
   /** Leading icon node, swapped for a spinner while navigation is pending. */
   icon?: React.ReactNode;
+  /** Spinner classes; size it to match `icon` so the swap never shifts layout. */
+  spinnerClassName?: string;
   /** Swap the leading icon for a spinner on pending. Default true. */
   showPendingSpinner?: boolean;
   children: React.ReactNode | ((pending: boolean) => React.ReactNode);
@@ -60,6 +86,7 @@ type NavLinkProps = Omit<React.ComponentProps<typeof Link>, 'href' | 'children'>
 export function NavLink({
   href,
   icon,
+  spinnerClassName = 'h-3.5 w-3.5 shrink-0 animate-spin',
   showPendingSpinner = true,
   children,
   className,
@@ -67,7 +94,7 @@ export function NavLink({
 }: NavLinkProps) {
   return (
     <Link href={href} className={className} {...rest}>
-      <LinkStatusSlot icon={icon} showSpinner={showPendingSpinner}>
+      <LinkStatusSlot icon={icon} showSpinner={showPendingSpinner} spinnerClassName={spinnerClassName}>
         {children}
       </LinkStatusSlot>
     </Link>

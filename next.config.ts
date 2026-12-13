@@ -21,17 +21,38 @@ const nextConfig: NextConfig = {
   },
   staticPageGenerationTimeout: 180,
   experimental: {
-    workerThreads: false,
-    cpus: 1,
-    // Inline route CSS into the HTML <head> (supported by Next 15.5.x in
-    // production) so initial render / LCP never waits on separate
-    // /_next/static/css/*.css requests (PageSpeed render-blocking chain).
-    inlineCss: true,
+    // NOTE: workerThreads/cpus were pinned to 1 when this site still
+    // prerendered ~1000 pages (build-peak memory on the Render free
+    // 512MB instance). With compare/cost detail pages generated
+    // on-demand (ISR), the prerender set is small enough that the
+    // default parallelism is safe AND much faster; raising the cap
+    // here would bring the OOM back. Keep defaults.
+    //
+    // inlineCss REMOVED: it inlined the ~110KB stylesheet into every
+    // one of ~1000 HTML files (no cross-page caching, +~110KB on
+    // every navigation). As a linked stylesheet it is downloaded
+    // once, cached immutably, and reused on every subsequent page.
+    // (localStorage tracking below ensures this stays intentional.)
   },
-  // Server code reads the split catalog via synchronous fs (src/lib/catalog.ts),
-  // so ship public/data/** with serverless functions.
+  // Server code reads the split catalog via synchronous fs
+  // (src/lib/catalog.ts reads public/data/models-full.json at module
+  // load). Scope the traced include to the routes that actually run
+  // the server catalog — previously '/*' shipped the whole data dir
+  // into EVERY serverless function, inflating the deploy by
+  // megabytes per function and pushing Render's memory limit.
   outputFileTracingIncludes: {
-    '/*': ['./public/data/**/*'],
+    '/api/*': ['./public/data/**/*'],
+    '/models/*': ['./public/data/**/*'],
+    '/compare/*': ['./public/data/**/*'],
+    '/cost/*': ['./public/data/**/*'],
+    '/providers/*': ['./public/data/**/*'],
+    '/pricing/*': ['./public/data/**/*'],
+    '/leaderboard': ['./public/data/**/*'],
+    '/playground': ['./public/data/**/*'],
+    '/tools/*': ['./public/data/**/*'],
+    '/best/*': ['./public/data/**/*'],
+    '/tiers/*': ['./public/data/**/*'],
+    '/': ['./public/data/**/*'],
   },
   async redirects() {
     return [

@@ -27,12 +27,21 @@ export function PlaygroundNavButton({
   className = '',
   prefetch,
   onClick,
+  compact = false,
 }: {
   href?: string;
   active?: boolean;
   className?: string;
   prefetch?: boolean;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  /**
+   * Tray-compact variant for the mobile bottom bar: NO Sparkles,
+   * smaller disc, tighter gaps, and the label can shrink (min-w-0
+   * truncate) instead of forcing the pill wider than its grid cell
+   * (≈138px of nowrap content in a ≈100px cell was what pushed the
+   * Play disc out of frame on 320–390px phones).
+   */
+  compact?: boolean;
 }) {
   return (
     <NavLink
@@ -41,22 +50,38 @@ export function PlaygroundNavButton({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       showPendingSpinner={false}
-      className={`galaxy-playground-btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-white transition-transform duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${className}`}
+      className={`galaxy-playground-btn inline-flex h-10 items-center rounded-full font-bold text-white transition-transform duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
+        compact
+          ? 'min-w-0 gap-1.5 overflow-hidden whitespace-normal px-2.5 text-[12px]'
+          : 'shrink-0 gap-1.5 whitespace-nowrap px-4 text-[13px]'
+      } ${className}`}
     >
       {(pending) => (
         <>
           <span
             aria-hidden="true"
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-[2px]"
+            className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-[2px] ${
+              compact ? 'h-6 w-6' : 'h-5 w-5'
+            }`}
           >
             {pending ? (
-              <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              <span
+                className={`animate-spin rounded-full border-2 border-white/40 border-t-white ${
+                  compact ? 'h-3.5 w-3.5' : 'h-3 w-3'
+                }`}
+              />
             ) : (
-              <Play className="h-3 w-3 translate-x-px" fill="currentColor" aria-hidden="true" />
+              <Play
+                className={compact ? 'h-3.5 w-3.5 translate-x-px' : 'h-3 w-3 translate-x-px'}
+                fill="currentColor"
+                aria-hidden="true"
+              />
             )}
           </span>
-          <span>Playground</span>
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
+          <span className={compact ? 'min-w-0 truncate' : undefined}>Playground</span>
+          {compact ? null : (
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
+          )}
         </>
       )}
     </NavLink>

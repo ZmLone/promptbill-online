@@ -69,7 +69,7 @@ export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
           return (
             <div
               key={update.id}
-              className="fixed bottom-20 right-4 z-50 max-w-sm rounded-xl border border-slate-300 bg-white p-4 shadow-lg lg:bottom-6"
+              className="fixed right-4 z-50 max-w-sm rounded-xl border border-slate-300 bg-white p-4 shadow-lg bottom-[calc(6.5rem+env(safe-area-inset-bottom))] md:bottom-6"
               role="status"
             >
               <div className="flex items-start justify-between gap-3">
