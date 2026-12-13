@@ -7,6 +7,7 @@ import { getIncludedCatalogModels } from '../../lib/catalog';
 import { buildLeaderboardData } from '../../lib/leaderboardData';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
+import { getVoteCounts, voteInteractionStatistic } from '../../lib/votesServer';
 
 const PAGE_TITLE = 'LLM Leaderboard 2026 — Benchmarks, Pricing & Speed';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
@@ -121,10 +122,11 @@ function resolveLastVerifiedDate(): string {
   return REGISTRY_SNAPSHOT.generatedMonthYear || '2026-12-10';
 }
 
-export default function LeaderboardPage() {
+export default async function LeaderboardPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const activeModels = getIncludedCatalogModels() as any[];
   const lastVerifiedIso = resolveLastVerifiedDate();
+  const initialVotes: Record<string, number> = await getVoteCounts(activeModels.map((m) => m.slug)).catch(() => ({}));
 
   const sortedForSchema = [...activeModels].sort(
     (a, b) => (b.score ?? -1) - (a.score ?? -1)
@@ -247,6 +249,16 @@ export default function LeaderboardPage() {
           position: idx + 1,
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
+          item: {
+            '@type': 'SoftwareApplication',
+            '@id': `https://promptbill.online/models/${m.slug}#model`,
+            name: m.name,
+            url: `https://promptbill.online/models/${m.slug}`,
+            interactionStatistic: voteInteractionStatistic(
+              initialVotes[m.slug] ?? 0,
+              `https://promptbill.online/playground`,
+            ),
+          } as never,
           description: `${m.provider} · ${normalizeLicense(m.license)} · Lifecycle: ${resolveLifecycle(
             m
           )} · Score: ${m.score ?? 'N/A'} · API Price: $${m.inputPer1M ?? 'N/A'}/$${
@@ -293,12 +305,17 @@ export default function LeaderboardPage() {
           price in USD per 1M tokens, context window, and throughput in tokens per second (tok/s).
           Missing metrics display as N/A rather than zero, and every record carries Verified or
           Estimated provenance with a last-verified date (
-          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>).
+          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>). Community votes from the{' '}
+          <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
+            LLM playground
+          </Link>{' '}
+          update live here — use the Community Top sort to rank by real upvotes.
         </p>
       </div>
       <LeaderboardTableClient
         models={leaderboardModels}
         lastVerifiedDate={lastVerifiedIso}
+        initialVotes={initialVotes}
       />
 
       <section className="mt-12 border-t border-slate-200 pt-8 space-y-4">

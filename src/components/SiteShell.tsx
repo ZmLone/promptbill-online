@@ -7,6 +7,7 @@ import {
   Cpu,
   ExternalLink,
   Megaphone,
+  Play,
   Scale,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
@@ -34,6 +35,7 @@ const PRIMARY_NAV: {
 }[] = [
   { href: '/pricing', label: 'Pricing', icon: Calculator },
   { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
+  { href: '/playground', label: 'Playground', icon: Play },
   { href: '/compare', label: 'Compare', icon: Scale },
   { href: '/models', label: 'Models', icon: Cpu },
 ];
@@ -49,6 +51,7 @@ const FOOTER_GROUPS: {
     links: [
       { label: 'Models Directory', href: '/models' },
       { label: 'Leaderboard', href: '/leaderboard' },
+      { label: 'LLM Playground', href: '/playground' },
       { label: 'Compare Models', href: '/compare' },
       { label: 'API Pricing', href: '/pricing' },
     ],

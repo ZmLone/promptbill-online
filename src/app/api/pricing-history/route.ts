@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import {
+  assertPlainHistoryMap,
   fetchOpenRouterLiveModels,
   mergeLiveWithStoredHistory,
   REDIS_HISTORY_KEY,
+  safeJsonParse,
   toModelHistoryRecords,
   trimModelHistoryRecords,
   trimStoredHistoryMap,
@@ -33,9 +35,9 @@ export async function GET() {
       if (res.ok) {
         const data = (await res.json()) as { result?: string | null };
         if (data.result) {
-          stored = trimStoredHistoryMap(
-            JSON.parse(data.result) as Record<string, StoredModelHistory>
-          );
+          // One clean parse (+ legacy double-encode unwrap); corrupted or
+          // character-indexed payloads reset to {} instead of being merged.
+          stored = trimStoredHistoryMap(assertPlainHistoryMap(safeJsonParse(data.result)));
         }
       }
     } catch {

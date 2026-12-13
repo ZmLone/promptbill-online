@@ -21,6 +21,8 @@ import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription } from '@/lib/seo';
+import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
+import { ModelVoteButton } from '@/components/ModelVoteButton';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -260,6 +262,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const allModels = getIncludedCatalogModels();
   const isNonGen = Boolean(model.isNonGenerative);
+  const voteCounts: Record<string, number> = await getVoteCounts([model.slug]).catch(() => ({}));
+  const modelVoteCount = voteCounts[model.slug] ?? 0;
 
   const peers =
     model.score === null
@@ -527,6 +531,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
           url: `https://promptbill.online/providers/${model.providerSlug}`,
         },
         description: overviewDescription,
+        interactionStatistic: voteInteractionStatistic(
+          modelVoteCount,
+          `https://promptbill.online/playground?model=${model.slug}`,
+        ),
         ...(aggregateOffer ? { offers: aggregateOffer } : {}),
         additionalProperty: [
           ...(model.score !== null
@@ -636,6 +644,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
                 ) : null}
                 <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={modelVoteCount} size="sm" />
                   <Link
                     href="/leaderboard"
                     className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"

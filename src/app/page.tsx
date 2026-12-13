@@ -11,6 +11,8 @@ import { SiteShell } from '../components/SiteShell';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
 import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../components/LazyHomeCommunityPlayground';
+import { LazyLLMPlayground as LLMPlayground } from '../components/LazyLLMPlayground';
+import { getVoteCounts } from '../lib/votesServer';
 import { LazyHomeBelowFold as HomeBelowFold } from '../components/LazyHomeBelowFold';
 import {
   ArrowDown,
@@ -220,9 +222,10 @@ const CURATED_HUBS = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   // Same included-catalog set as models-index.json and /models — one count everywhere.
   const includedModels = getIncludedCatalogModels();
+  const homeVotes = await getVoteCounts(includedModels.map((m) => m.slug)).catch(() => ({}));
   const initialEntries = includedModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
@@ -485,8 +488,25 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Community Voting + Try Model Playground (no API keys; slim catalog index). */}
-        <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} />
+        {/* Community Voting (persistent store) + shared LLM Playground embed. */}
+        <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} communityVotes={homeVotes} />
+        <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">LLM Playground</p>
+            <h2 id="home-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
+              Compare up to 4 models in one thread
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+              The same keyless playground as{' '}
+              <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
+                promptbill.online/playground
+              </Link>{' '}
+              — multi-turn follow-ups, streamed replies, and per-model latency, token, and cost
+              figures from catalog rates.
+            </p>
+          </div>
+          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-llm-playground-heading" />
+        </section>
 
         {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}
         <HomeBelowFold />

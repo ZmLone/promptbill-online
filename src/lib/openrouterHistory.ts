@@ -51,6 +51,75 @@ export const REDIS_HISTORY_KEY = 'promptbill:openrouter:history:v1';
 export const REDIS_META_KEY = 'promptbill:openrouter:history:meta:v1';
 
 /**
+ * Upstash REST serialization contract for the history blob (and meta key):
+ *
+ * WRITE (exactly one JSON.stringify):
+ *   POST {KV_REST_API_URL}/set/{encodeURIComponent(key)}
+ *   body: JSON.stringify(value)          <-- stored Redis string
+ *   The previous `JSON.stringify(JSON.stringify(value))` stored a
+ *   double-encoded JSON string; readers that parsed once got a string,
+ *   treated it as an indexable record, and spread it into a
+ *   character-indexed object ({"0":"{","1":"\"","2":"q"...}) which was then
+ *   merged back and re-persisted, inflating the key on every cycle.
+ *
+ * READ (exactly one JSON.parse, plus one defensive unwrap):
+ *   GET {KV_REST_API_URL}/get/{encodeURIComponent(key)}
+ *   value = JSON.parse(await res.json().result)
+ *   If `value` is still a string (legacy double-encoded payload), unwrap it
+ *   with ONE more parse. If the result is unparseable, not a plain object,
+ *   or a character-indexed artifact (keys "0","1","2",... from spreading a
+ *   string), discard it and return {} — corrupted keys must never be merged
+ *   back into the history map or re-persisted.
+ */
+export function isCharIndexedCorruption(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    '0' in value &&
+    '1' in value
+  );
+}
+
+/** Parse a raw Upstash `/get` result string exactly once (plus one legacy unwrap). */
+export function safeJsonParse(raw: string | null | undefined): unknown {
+  if (!raw) return null;
+  try {
+    let parsed: unknown = JSON.parse(raw);
+    // Legacy double-encoded value: the stored string was itself JSON text.
+    if (typeof parsed === 'string') {
+      try {
+        parsed = JSON.parse(parsed);
+      } catch {
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Guard for the history map: only a plain, non-array object passes. Anything
+ * else (null, string, array, char-indexed corruption) resets to {} so the
+ * caller rebuilds from live OpenRouter + catalog instead of merging garbage.
+ */
+export function assertPlainHistoryMap(
+  value: unknown,
+): Record<string, StoredModelHistory> {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    isCharIndexedCorruption(value)
+  ) {
+    return {};
+  }
+  return value as Record<string, StoredModelHistory>;
+}
+
+/**
  * The full Redis history blob is ~6MB (5,959,958 bytes in production logs),
  * which exceeds Next.js's 2MB Data Cache limit — every Upstash `/get/` for
  * this key MUST use `cache: 'no-store'` and never `next: { revalidate }`.
@@ -72,8 +141,10 @@ export function trimPricePoints<T extends { date: string }>(
 export function trimStoredHistoryMap(
   stored: Record<string, StoredModelHistory>
 ): Record<string, StoredModelHistory> {
+  // Defensive: a corrupted/character-indexed blob must never flow through.
+  const safeStored = assertPlainHistoryMap(stored);
   const trimmed: Record<string, StoredModelHistory> = {};
-  for (const [key, rec] of Object.entries(stored ?? {})) {
+  for (const [key, rec] of Object.entries(safeStored)) {
     if (!rec || !Array.isArray(rec.points) || rec.points.length === 0) continue;
     trimmed[key] = { ...rec, points: trimPricePoints(rec.points) };
   }
@@ -456,7 +527,9 @@ export function mergeLiveWithStoredHistory(
   let changesDetected = 0;
   let newModelsAdded = 0;
 
-  for (const [k, prevRec] of Object.entries(storedMap)) {
+  // Defensive: never merge corrupted character keys back into Redis.
+  const safeStoredMap = assertPlainHistoryMap(storedMap);
+  for (const [k, prevRec] of Object.entries(safeStoredMap)) {
     if (prevRec && Array.isArray(prevRec.points) && prevRec.points.length > 0) {
       updatedMap[k] = {
         ...prevRec,
@@ -470,7 +543,7 @@ export function mergeLiveWithStoredHistory(
   for (const live of liveModels) {
     const normalizedProvider = formatProviderName(live.provider);
     const seed = findArchiveSeed(live.id, live.name, normalizedProvider);
-    const existing = storedMap[live.id];
+    const existing = safeStoredMap[live.id];
 
     const pointByDate = new Map<string, PricePoint>();
 

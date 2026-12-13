@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import {
+  assertPlainHistoryMap,
   fetchOpenRouterLiveModels,
+  isCharIndexedCorruption,
   mergeLiveWithStoredHistory,
   REDIS_HISTORY_KEY,
   REDIS_META_KEY,
+  safeJsonParse,
   trimStoredHistoryMap,
   type StoredModelHistory,
 } from '@/lib/openrouterHistory';
@@ -37,24 +40,33 @@ async function redisGet<T>(key: string): Promise<T | null> {
   if (!res.ok) return null;
   const data = (await res.json()) as { result?: string | null };
   if (!data.result) return null;
-  const parsed = JSON.parse(data.result) as T;
+  // Exactly one JSON.parse (+ one defensive unwrap of a legacy
+  // double-encoded string). Unparseable/corrupted payloads reset safely:
+  // history -> {}, anything else -> null. Never merge garbage back.
+  const parsed = safeJsonParse(data.result);
+  if (parsed === null || isCharIndexedCorruption(parsed)) {
+    return (key === REDIS_HISTORY_KEY ? {} : null) as T | null;
+  }
   // Bound memory when reading the large history key; other keys pass through.
   return key === REDIS_HISTORY_KEY
-    ? (trimStoredHistoryMap(parsed as Record<string, StoredModelHistory>) as T)
-    : parsed;
+    ? (trimStoredHistoryMap(assertPlainHistoryMap(parsed)) as T)
+    : (parsed as T);
 }
 
 async function redisSet(key: string, value: unknown): Promise<boolean> {
   const { url, token } = getRedisWriteConfig();
   if (!url || !token) return false;
 
+  // Exactly ONE JSON.stringify: the stored Redis string IS
+  // JSON.stringify(value). (Double-stringifying previously stored a
+  // JSON-encoded string that readers spread into {"0":...} corruption.)
   const res = await fetch(`${url}/set/${encodeURIComponent(key)}`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(JSON.stringify(value)),
+    body: JSON.stringify(value),
     cache: 'no-store',
   });
   return res.ok;

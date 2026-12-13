@@ -37,7 +37,7 @@ export function ModelFaqSection({
     }
   };
 
-  const fullGeoSnippet = `${modelName} (${provider}) — promptbill.online/models/${modelSlug}\n\nSummary: ${summaryText}\n\n${faqs
+  const fullSummarySnippet = `${modelName} (${provider}) — promptbill.online/models/${modelSlug}\n\nSummary: ${summaryText}\n\n${faqs
     .map((f) => `Q: ${f.question}\nA: ${f.answer}`)
     .join("\n\n")}`;
 
@@ -58,16 +58,16 @@ export function ModelFaqSection({
 
         <button
           type="button"
-          onClick={() => copyText(fullGeoSnippet, "all-geo")}
+          onClick={() => copyText(fullSummarySnippet, "all-summary")}
           className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
         >
-          {copiedKey === "all-geo" ? "Copied GEO Summary" : "Copy GEO Summary"}
+          {copiedKey === "all-summary" ? "Copied Summary" : "Copy Summary"}
         </button>
       </div>
 
-      {/* Concise GEO Summary Block */}
+      {/* Concise model fact summary */}
       <div className="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 text-xs leading-relaxed text-stone-700">
-        <span className="font-bold text-stone-900">AI / GEO Fact Summary: </span>
+        <span className="font-bold text-stone-900">Model Fact Summary: </span>
         <span>{summaryText}</span>
       </div>
 

@@ -116,7 +116,7 @@ export default function LlmSelectorPage() {
   return (
     <SiteShell currentPath="/tools/llm-selector"
       title="Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed"
-      subtitle="promptbill.online/tools/llm-selector · Workload Filtering, Monthly Budget Estimator & GEO Guide"
+      subtitle="promptbill.online/tools/llm-selector · Workload Filtering, Monthly Budget Estimator & Selection Reference"
     >
       <JsonLd data={jsonLdGraph} />
 
@@ -138,7 +138,7 @@ export default function LlmSelectorPage() {
         >
           <div className="space-y-1">
             <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              GEO Reference · Declarative Selection Summary
+              Selection Reference · Workload Summary
             </div>
             <h2 id="llm-cheat-sheet-heading" className="text-lg sm:text-xl font-bold text-slate-900">
               LLM Selection Cheat Sheet

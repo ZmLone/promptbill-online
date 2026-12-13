@@ -11,6 +11,7 @@ import {
   Cpu,
   ExternalLink,
   Menu,
+  Play,
   Scale,
   Wrench,
   X,
@@ -32,6 +33,7 @@ const PRIMARY_MOBILE_NAV: {
 }[] = [
   { href: '/pricing', label: 'Pricing', icon: Calculator },
   { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
+  { href: '/playground', label: 'Playground', icon: Play },
   { href: '/compare', label: 'Compare', icon: Scale },
   { href: '/models', label: 'Models', icon: Cpu },
 ];
@@ -47,6 +49,7 @@ const MOBILE_NAV_GROUPS: {
     label: 'Tools',
     icon: Wrench,
     links: [
+      { label: 'LLM Playground', href: '/playground' },
       { label: 'LLM Selector', href: '/tools/llm-selector' },
       { label: 'Token Counter', href: '/tools/token-counter' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator' },

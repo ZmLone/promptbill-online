@@ -26,8 +26,9 @@ const NAV_GROUPS: NavGroup[] = [
     id: 'tools',
     label: 'Tools',
     icon: Wrench,
-    hrefs: ['/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
+    hrefs: ['/playground', '/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
     links: [
+      { label: 'LLM Playground', href: '/playground', hint: 'Test up to 4 models side by side' },
       { label: 'LLM Selector', href: '/tools/llm-selector', hint: 'Match a model to your workload & budget' },
       { label: 'Token Counter', href: '/tools/token-counter', hint: 'Count tokens in any prompt instantly' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator', hint: 'Split traffic to cut monthly spend' },

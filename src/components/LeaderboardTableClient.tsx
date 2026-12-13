@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { EndpointSelectionMode } from '../lib/endpointPricing';
 import type { LeaderboardModel } from '../lib/leaderboardData';
+import { useVoteCounts } from '../lib/votesClient';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import {
@@ -28,7 +29,7 @@ import {
   type ModelPricingUnit,
 } from '../lib/modelTypes';
 
-type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo';
+type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo' | 'community';
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 type LicenseStatus = 'Closed' | 'Open Weight';
@@ -357,9 +358,11 @@ function Sparkline({
 export function LeaderboardTableClient({
   models,
   lastVerifiedDate,
+  initialVotes = {},
 }: {
   models: LeaderboardModel[];
   lastVerifiedDate?: string;
+  initialVotes?: Record<string, number>;
 }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
@@ -375,6 +378,8 @@ export function LeaderboardTableClient({
   const [desktopPageSize, setDesktopPageSize] = useState<number>(25);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(false);
+  const voteSlugs = useMemo(() => models.map((m) => m.slug), [models]);
+  const { counts: liveVoteCounts, voted: votedSlugs, toggle: toggleVote } = useVoteCounts(voteSlugs);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
   const [quickCompareBase, setQuickCompareBase] = useState<string | null>(null);
 
@@ -640,6 +645,12 @@ export function LeaderboardTableClient({
           const bv = mb.elo ?? -Infinity;
           return (av - bv) * dir;
         }
+        if (sortBy === 'community') {
+          const av = liveVoteCounts[ma.slug] ?? initialVotes[ma.slug] ?? 0;
+          const bv = liveVoteCounts[mb.slug] ?? initialVotes[mb.slug] ?? 0;
+          if (av !== bv) return (av - bv) * dir;
+          return (mb.score ?? -Infinity) - (ma.score ?? -Infinity);
+        }
         return 0;
       })
       .map((entry) => entry.model);
@@ -654,6 +665,8 @@ export function LeaderboardTableClient({
     taskFilter,
     sortBy,
     sortDir,
+    liveVoteCounts,
+    initialVotes,
   ]);
 
   const effectivePageSize = isMobileViewport ? MOBILE_PAGE_SIZE : desktopPageSize;
@@ -1313,6 +1326,30 @@ export function LeaderboardTableClient({
             </div>
           </div>
 
+          {/* Community Top sort */}
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <span>Sort</span>
+            <select
+              value={sortBy === 'community' ? 'community' : '__other__'}
+              onChange={(e) => {
+                if (e.target.value === 'community') {
+                  setSortBy('community');
+                  setSortDir('desc');
+                  setCurrentPage(1);
+                } else {
+                  setSortBy('score');
+                  setSortDir('desc');
+                  setCurrentPage(1);
+                }
+              }}
+              aria-label="Sort by community votes"
+              className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5 font-semibold text-slate-800"
+            >
+              <option value="__other__">Benchmark</option>
+              <option value="community">Community Top</option>
+            </select>
+          </label>
+
           {/* Reset Button */}
           <button
             type="button"
@@ -1421,6 +1458,16 @@ export function LeaderboardTableClient({
                         </button>
                       </th>
                     ) : null}
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => handleSortToggle('community')}
+                        className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                      >
+                        <span>Community</span>
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
+                      </button>
+                    </th>
                     {visibleCols.breakdown ? (
                       <th className="py-3.5 px-4 whitespace-nowrap">Cached / Batch</th>
                     ) : null}
@@ -1612,6 +1659,22 @@ export function LeaderboardTableClient({
                           </td>
                         ) : null}
 
+                        <td className="py-4 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => toggleVote(m.slug)}
+                            aria-pressed={votedSlugs.has(m.slug)}
+                            aria-label={`Upvote ${m.name} (${(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')} community votes)`}
+                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                              votedSlugs.has(m.slug)
+                                ? 'border-emerald-900 bg-emerald-900 text-white'
+                                : 'border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'
+                            }`}
+                          >
+                            ▲ {(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')}
+                          </button>
+                        </td>
+
                         {visibleCols.breakdown ? (
                           <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">
                             <div>Cache read {formatPrice(m.cachedInputPer1M)}</div>
@@ -1717,6 +1780,23 @@ export function LeaderboardTableClient({
                         </div>
                       </div>
                     </div>
+
+                    <p className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-600">Community votes</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleVote(m.slug)}
+                        aria-pressed={votedSlugs.has(m.slug)}
+                        aria-label={`Upvote ${m.name} (${(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')} community votes)`}
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                          votedSlugs.has(m.slug)
+                            ? 'border-emerald-900 bg-emerald-900 text-white'
+                            : 'border-slate-300 bg-white text-slate-900'
+                        }`}
+                      >
+                        ▲ {(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')}
+                      </button>
+                    </p>
 
                     <div className="flex items-center gap-2 text-xs">
                       <button
