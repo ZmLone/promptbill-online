@@ -536,7 +536,7 @@ export function LLMPlayground({
           sitekey: turnstileSiteKeyValue,
           appearance: 'always',
           theme: 'light',
-          size: 'compact',
+          size: 'normal',
           callback: (token) => {
             turnstileTokenRef.current = token;
             setTurnstileToken(token);
@@ -837,8 +837,18 @@ export function LLMPlayground({
           byokHasKey={Boolean(byokKey)}
           turnstileSiteKey={turnstileSiteKeyValue}
           turnstileToken={turnstileToken}
-          turnstileHostRef={turnstileHostRef}
         />
+
+        {turnstileSiteKeyValue ? (
+          <div className="my-3 flex min-h-[65px] justify-center">
+            <div ref={turnstileHostRef} data-turnstile-widget />
+          </div>
+        ) : null}
+        {turnstileSiteKeyValue && !byokKey && !turnstileToken ? (
+          <p id="turnstile-verification-note" className="-mt-1 mb-3 text-center text-xs font-semibold text-slate-600" role="status">
+            Complete the verification check above to enable running models.
+          </p>
+        ) : null}
 
         {byokOpen ? (
           <ByokDrawer
@@ -974,7 +984,6 @@ function PromptComposer(props: {
   byokOpen: boolean;
   onToggleByok: () => void;
   byokHasKey: boolean;
-  turnstileHostRef: React.RefObject<HTMLDivElement | null>;
   turnstileSiteKey: string;
   turnstileToken: string;
 }) {
@@ -1000,7 +1009,7 @@ function PromptComposer(props: {
             placeholder="Ask anything or Enter your prompt here"
             className="max-h-[240px] min-h-[64px] w-full resize-none overflow-y-auto border-0 bg-transparent px-4 py-3.5 text-sm leading-relaxed text-slate-950 outline-none placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-800"
           />
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 px-3 py-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} title="System prompt" className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
               System Prompt
@@ -1023,9 +1032,6 @@ function PromptComposer(props: {
               ))}
             </div>
             </div>
-            {turnstileSiteKey ? (
-              <div ref={props.turnstileHostRef} className="min-h-[65px] shrink-0" data-turnstile-widget />
-            ) : null}
             <div className="flex shrink-0 items-center gap-2">
               {hasHistory ? (
                 <button type="button" disabled={streaming} onClick={onClear} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
@@ -1045,11 +1051,6 @@ function PromptComposer(props: {
             </div>
           </div>
         </div>
-        {turnstileSiteKey && !byokHasKey && !turnstileToken ? (
-          <p id="turnstile-verification-note" className="mt-2 text-center text-xs font-semibold text-slate-600" role="status">
-            Complete the verification check above to enable running models.
-          </p>
-        ) : null}
         {systemOpen ? (
           <div id={systemId} className="mt-2">
             <label htmlFor={`${headingId}-system-input`} className="sr-only">System prompt</label>
