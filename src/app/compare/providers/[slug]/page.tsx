@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getAllProviderSlugs, getModelsByProvider, getProviderMatchups } from '@/lib/catalog';
 import { normalizeProvider } from '@/lib/taxonomy';
 import { formatTokenPrice } from '@/lib/formatPrice';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -61,7 +61,7 @@ export async function generateMetadata({
   }
 
   const { canonicalSlug, nameA, nameB, modelsA, modelsB } = resolved;
-  const title = `${nameA} vs ${nameB} API Pricing, Models & Benchmarks`;
+  const title = clampPageTitle(`${nameA} vs ${nameB} API Pricing, Models & Benchmarks`);
   const description = clampMetaDescription(
     `Compare ${nameA} (${modelsA.length} models) vs ${nameB} (${modelsB.length} models) across official API token pricing per 1M tokens, 3:1 blended cost, context limits, and benchmark scores.`
   );

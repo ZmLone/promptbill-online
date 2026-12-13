@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -40,36 +41,7 @@ const HOME_OG_DESCRIPTION =
   'Compare LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
 const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
-export const metadata: Metadata = {
-  title: {
-    absolute: HOME_TITLE,
-  },
-  description: HOME_DESCRIPTION,
-  alternates: {
-    canonical: HOME_URL,
-  },
-  openGraph: {
-    title: HOME_TITLE,
-    description: HOME_OG_DESCRIPTION,
-    url: HOME_URL,
-    siteName: 'PromptBill',
-    type: 'website',
-    images: [
-      {
-        url: HOME_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'PromptBill — LLM API Pricing & Token Calculator',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: HOME_TITLE,
-    description: HOME_OG_DESCRIPTION,
-    images: [HOME_OG_IMAGE],
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across 189 models and 25 providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
@@ -336,23 +308,22 @@ export default async function HomePage() {
       <div className="space-y-8 sm:space-y-10">
         <JsonLd data={structuredGraph} />
 
-        {/* Hero — structured two-column surface: value prop/CTAs + catalog snapshot */}
+        {/* Hero — open canvas: centered value prop/CTAs + catalog snapshot */}
         <section className="mx-auto w-full max-w-6xl">
-          <div className="relative overflow-hidden rounded-2xl border border-emerald-900/15 bg-[linear-gradient(135deg,#ecfdf5_0%,#ffffff_45%,#f8fafc_100%)] shadow-[0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-16px_rgba(6,78,59,0.25)]">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/60 to-transparent" />
-            <div className="grid gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-10">
+          <div className="border-b border-slate-200 pb-8">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-10">
             {/* Left — value proposition + primary actions */}
-            <div className="text-center lg:text-left">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950 shadow-2xs">
+            <div className="text-center">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> USD per 1M tokens · verified &amp; estimated rates labeled
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
+            <h1 className="mx-auto mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
-            <p data-geo-summary="true" className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0">
+            <p data-geo-summary="true" className="mx-auto mt-3 max-w-xl text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
               Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <a href="#community-playground" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">
                 <Calculator className="h-4 w-4" aria-hidden="true" /> Try a model — no API key <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -363,7 +334,7 @@ export default async function HomePage() {
                 <Scale className="h-4 w-4 text-emerald-800" /> Compare models
               </Link>
             </div>
-            <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700 lg:justify-start">
+            <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700">
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Input, cached read &amp; output rates</li>
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> 30-day spend with cache &amp; batch math</li>
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Benchmarks, tok/s &amp; context side by side</li>
@@ -491,21 +462,7 @@ export default async function HomePage() {
         {/* Community Voting (persistent store) + shared LLM Playground embed. */}
         <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} communityVotes={homeVotes} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">LLM Playground</p>
-            <h2 id="home-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
-              Compare up to 4 models in one thread
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              The same keyless playground as{' '}
-              <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
-                promptbill.online/playground
-              </Link>{' '}
-              — multi-turn follow-ups, streamed replies, and per-model latency, token, and cost
-              figures from catalog rates.
-            </p>
-          </div>
-          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-llm-playground-heading" />
+          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-playground-heading" />
         </section>
 
         {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}
@@ -513,21 +470,19 @@ export default async function HomePage() {
 
         {/* Live Leaderboard Pulse */}
         <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                Catalog Intelligence
-              </p>
-              <h2
-                id="leaderboard-pulse-heading"
-                className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
-              >
-                Current Leaders by Quality, Value &amp; Speed
-              </h2>
-            </div>
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+              Catalog Intelligence
+            </p>
+            <h2
+              id="leaderboard-pulse-heading"
+              className="mt-1 text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
+            >
+              Current Leaders by Quality, Value &amp; Speed
+            </h2>
             <Link
               href="/leaderboard"
-              className="text-xs sm:text-sm font-semibold text-emerald-900 hover:text-emerald-950 underline underline-offset-4"
+              className="mt-2 inline-flex min-h-[40px] items-center text-xs font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 sm:text-sm"
             >
               Open Full Leaderboard →
             </Link>
@@ -659,21 +614,19 @@ export default async function HomePage() {
 
         {/* Tools + use-case hubs — one tight merged section */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                Developer Suite
-              </p>
-              <h2
-                id="platform-tools-heading"
-                className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950"
-              >
-                Tools &amp; Shortlists by Use Case
-              </h2>
-            </div>
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+              Developer Suite
+            </p>
+            <h2
+              id="platform-tools-heading"
+              className="mt-1 text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
+            >
+              Tools &amp; Shortlists by Use Case
+            </h2>
             <Link
               href="/models"
-              className="text-xs sm:text-sm font-semibold text-emerald-900 underline underline-offset-4"
+              className="mt-2 inline-flex min-h-[40px] items-center text-xs font-semibold text-emerald-900 underline underline-offset-4 sm:text-sm"
             >
               View all models →
             </Link>
@@ -719,18 +672,16 @@ export default async function HomePage() {
         </section>
 
         {/* Data Provenance & FAQ */}
-        <section className="space-y-4 pb-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 id="home-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
-                Pricing Methodology &amp; FAQ
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-700 mt-0.5">
-                How PromptBill normalizes token math, multi-host quotes, and provenance labels.
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
-              <CheckCircle2 className="h-4 w-4" />
+        <section className="space-y-4 border-t border-slate-200 pb-2 pt-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 id="home-faq-heading" className="text-balance text-lg font-extrabold text-slate-950 sm:text-xl">
+              Pricing Methodology &amp; FAQ
+            </h2>
+            <p className="mt-0.5 text-balance text-xs text-slate-700 sm:text-sm">
+              How PromptBill normalizes token math, multi-host quotes, and provenance labels.
+            </p>
+            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               Zero fabricated numbers
             </span>
           </div>

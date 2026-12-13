@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildToolModelData } from '../../../lib/toolModelData';
@@ -8,29 +9,9 @@ import { clampMetaDescription } from '../../../lib/seo';
 const models = buildToolModelData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Hybrid LLM Routing Simulator & Spend Optimizer';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend on PromptBill.'
-);
+const PAGE_DESC = clampMetaDescription('Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend, with live per-1M pricing across 189 models on PromptBill.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/tools/routing-simulator',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/tools/routing-simulator',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Hybrid LLM Routing Simulator & Spend Optimizer', description: 'Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend, with live per-1M pricing across 189 models on PromptBill.', path: '/tools/routing-simulator' });
 
 export default function RoutingSimulatorPage() {
   const jsonLd = {

@@ -29,11 +29,25 @@ export async function generateMetadata({
       canonical: `https://promptbill.online/tiers/${hub.slug}`,
     },
     openGraph: {
-      title: hub.title,
+      title: hub.title.endsWith('PromptBill') ? hub.title : `${hub.title} | PromptBill`,
       description: hub.description,
       url: `https://promptbill.online/tiers/${hub.slug}`,
       siteName: 'PromptBill',
       type: 'website',
+      images: [
+        {
+          url: 'https://promptbill.online/api/og/race?view=home',
+          width: 1200,
+          height: 630,
+          alt: `${hub.title} | PromptBill`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: hub.title.endsWith('PromptBill') ? hub.title : `${hub.title} | PromptBill`,
+      description: hub.description,
+      images: ['https://promptbill.online/api/og/race?view=home'],
     },
     robots: {
       index: true,

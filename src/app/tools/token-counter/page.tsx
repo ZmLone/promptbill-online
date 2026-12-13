@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildToolModelData } from '../../../lib/toolModelData';
@@ -8,29 +9,9 @@ import { clampMetaDescription } from '../../../lib/seo';
 const models = buildToolModelData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Live LLM Prompt Token Counter & Cost Estimator';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Count tokens and estimate per-request and monthly LLM API costs across model families on PromptBill.'
-);
+const PAGE_DESC = clampMetaDescription('Count prompt tokens instantly and estimate per-request and monthly LLM API costs across 189 model families with live per-1M pricing on PromptBill.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/tools/token-counter',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/tools/token-counter',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Live LLM Prompt Token Counter & Cost Estimator', description: 'Count prompt tokens instantly and estimate per-request and monthly LLM API costs across 189 model families with live per-1M pricing on PromptBill.', path: '/tools/token-counter' });
 
 export default function TokenCounterPage() {
   const jsonLd = {

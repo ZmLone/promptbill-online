@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
@@ -7,29 +8,9 @@ import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'Fastest LLMs by Tokens Per Second (Tok/s)';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Compare models ordered by recorded tokens per second (tok/s) alongside benchmark scores and official API pricing per 1M tokens.'
-);
+const PAGE_DESC = clampMetaDescription('Compare models ordered by recorded tokens per second (tok/s), alongside benchmark scores, context windows, and official API pricing per 1M tokens.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/fastest-llms-tokens-per-second',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/fastest-llms-tokens-per-second',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Fastest LLMs by Tokens Per Second (Tok/s)', description: 'Compare models ordered by recorded tokens per second (tok/s), alongside benchmark scores, context windows, and official API pricing per 1M tokens.', path: '/fastest-llms-tokens-per-second' });
 
 function compareNullableDesc(a: number | null, b: number | null): number {
   if (a === null && b === null) return 0;

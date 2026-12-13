@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -12,14 +13,7 @@ import {
   Scale,
 } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'About PromptBill',
-  description:
-    'Learn how PromptBill compares LLM API token rates per 1M tokens, prompt caching and batch discounts, throughput, and model benchmarks for engineering teams.',
-  alternates: {
-    canonical: '/about',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'About PromptBill — Token Pricing & Benchmarks', description: 'Learn how PromptBill compares LLM API token rates per 1M tokens, prompt caching and batch discounts, throughput, and benchmarks for engineering teams — 189 models tracked.', path: '/about' });
 
 export default function AboutPage() {
   return (

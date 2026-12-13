@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getIncludedCatalogModels, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
+import { TIER_HUBS, slugifyProvider } from '@/lib/hubs';
 
 const SITE_URL = 'https://promptbill.online';
 
@@ -54,7 +55,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/playground`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.88 },
     { url: `${SITE_URL}/leaderboard`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/compare`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.86 },
-    { url: `${SITE_URL}/calculator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.85 },
     { url: `${SITE_URL}/tools/llm-selector`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.82 },
     { url: `${SITE_URL}/tools/token-counter`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/tools/routing-simulator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
@@ -62,7 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/best-open-weight-llms`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.82 },
     { url: `${SITE_URL}/cheapest-llms-for-classification`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/fastest-llms-tokens-per-second`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${SITE_URL}/deals`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.72 },
+    { url: `${SITE_URL}/advertise`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/enquiry`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.55 },
     { url: `${SITE_URL}/methodology`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/about`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.55 },
     { url: `${SITE_URL}/contact`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.45 },
@@ -79,7 +80,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const uniqueProviderSlugs = Array.from(
     new Set(
       activeModels
-        .map((m) => (typeof m.providerSlug === 'string' ? m.providerSlug.trim() : ''))
+        .map((m) =>
+          typeof m.providerSlug === 'string' && m.providerSlug.trim().length > 0
+            ? m.providerSlug.trim()
+            : typeof (m as CatalogModelEntry & { provider?: string }).provider === 'string'
+              ? slugifyProvider((m as CatalogModelEntry & { provider: string }).provider)
+              : ''
+        )
         .filter((slug) => slug.length > 0)
     )
   ).sort();
@@ -110,6 +117,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     };
   });
+
+  const tierRoutes: MetadataRoute.Sitemap = TIER_HUBS.map((hub) => ({
+    url: `${SITE_URL}/tiers/${encodeURIComponent(hub.slug)}`,
+    ...(catalogLastModified ? { lastModified: catalogLastModified } : {}),
+    changeFrequency: 'weekly',
+    priority: 0.78,
+  }));
 
   const bestRoutes: MetadataRoute.Sitemap = [
     'coding-llms',
@@ -148,6 +162,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...providerRoutes,
     ...modelRoutes,
     ...costRoutes,
+    ...tierRoutes,
     ...bestRoutes,
     ...providerCompareRoutes,
     ...compareRoutes,

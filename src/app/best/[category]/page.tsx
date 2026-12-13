@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getIncludedCatalogModels } from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -61,7 +61,7 @@ const BEST_CATEGORIES: Record<
     label: 'Reasoning LLMs',
     title: 'Best Reasoning & Agentic LLMs (RE & AG Scores)',
     description:
-      'Models leading multi-step reasoning (RE), quantitative math (MA), and tool-calling workflows (AG).',
+      'Models leading multi-step reasoning (RE), quantitative math (MA), and tool-calling workflows (AG), with per-1M API pricing.',
     pickMetric: (m) => m.re ?? m.score ?? -1,
   },
 };
@@ -88,8 +88,9 @@ export async function generateMetadata({
   const description = clampMetaDescription(cfg.description);
   const ogImageUrl = 'https://promptbill.online/logo.png?v=2';
 
+  const title = clampPageTitle(cfg.title);
   return {
-    title: cfg.title,
+    title,
     description,
     alternates: { canonical: canonicalUrl },
     robots: {
@@ -99,16 +100,16 @@ export async function generateMetadata({
       'max-image-preview': 'large',
     },
     openGraph: {
-      title: `${cfg.title} | PromptBill`,
+      title: `${title} | PromptBill`,
       description,
       url: canonicalUrl,
       siteName: 'PromptBill',
       type: 'website',
-      images: [{ url: ogImageUrl, width: 512, height: 512, alt: `${cfg.title} — PromptBill` }],
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${title} — PromptBill` }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${cfg.title} | PromptBill`,
+      title: `${title} | PromptBill`,
       description,
       images: [ogImageUrl],
     },

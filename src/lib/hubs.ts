@@ -12,7 +12,7 @@ export interface TierHubConfig {
 export const TIER_HUBS: TierHubConfig[] = [
   {
     slug: 'under-1-dollar-per-1m',
-    title: 'LLMs Under $1 / 1M Output Tokens — Budget & High-Volume APIs',
+    title: 'LLMs Under $1/1M Output — Budget APIs',
     shortTitle: 'Under $1 / 1M Output',
     description:
       'Compare LLMs priced under $1.00 per 1M output tokens across benchmark scores, Score/$ efficiency, context windows, and tokens per second.',
@@ -23,7 +23,7 @@ export const TIER_HUBS: TierHubConfig[] = [
   },
   {
     slug: 'flagship-reasoning',
-    title: 'Flagship & High-Score LLMs — Frontier Benchmarks & Reasoning',
+    title: 'Flagship LLMs — Frontier Benchmarks & Reasoning',
     shortTitle: 'Flagship & High-Score',
     description:
       'Explore top-scoring LLMs for complex reasoning, multi-step analysis, and architecture tasks with full API pricing and throughput comparisons.',
@@ -34,10 +34,10 @@ export const TIER_HUBS: TierHubConfig[] = [
   },
   {
     slug: 'high-throughput-speed',
-    title: 'Fastest LLMs by Output Speed (tok/s) — Low-Latency APIs',
+    title: 'Fastest LLMs by tok/s — Low-Latency APIs',
     shortTitle: 'Fastest Throughput (tok/s)',
     description:
-      'Rank high-speed LLMs by recorded output tokens per second (tok/s) alongside per-1M-token pricing and context window capacity.',
+      'Rank high-speed LLMs by recorded output tokens per second (tok/s) alongside per-1M-token pricing, benchmark scores, and context window capacity.',
     headline: 'High-Throughput LLMs Ranked by Output Speed (tok/s)',
     summary:
       'High tokens-per-second throughput helps reduce perceived latency in interactive assistants, streaming UIs, and real-time agent loops. Always validate latency under your actual prompt length.',

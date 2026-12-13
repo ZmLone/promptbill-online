@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
@@ -5,31 +6,11 @@ import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
-const PAGE_TITLE = 'Lowest-Cost LLMs for Classification & High-Volume Tasks';
+const PAGE_TITLE = 'Lowest-Cost LLMs for Classification Tasks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Compare models ordered by combined input and output API price per 1M tokens along with benchmark scores and throughput.'
-);
+const PAGE_DESC = clampMetaDescription('Compare models ordered by combined input and output API price per 1M tokens, with benchmark scores, context windows, and throughput.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/cheapest-llms-for-classification',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/cheapest-llms-for-classification',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Lowest-Cost LLMs for Classification Tasks', description: 'Compare models ordered by combined input and output API price per 1M tokens, with benchmark scores, context windows, and throughput.', path: '/cheapest-llms-for-classification' });
 
 function combinedRate(m: CatalogModel): number | null {
   if (

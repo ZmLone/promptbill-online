@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -15,25 +16,7 @@ const PAGE_DESC = clampMetaDescription(
   'Filter and compare top LLMs by workload (coding, reasoning, classification, speed), monthly API budget, benchmark score, and open-weight license on PromptBill.'
 );
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/tools/llm-selector',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/tools/llm-selector',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM Model Selector by Task, Price & Speed', description: 'Describe your workload and get the top 5 matching LLMs from 189 tracked models, scored by benchmark, exact $/1M price, context, and tok/s — then test or compare.', path: '/tools/llm-selector' });
 
 export default function LlmSelectorPage() {
   const faqItems = [

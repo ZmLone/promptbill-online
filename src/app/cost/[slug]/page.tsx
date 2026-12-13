@@ -10,7 +10,7 @@ import {
 } from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -35,17 +35,17 @@ export async function generateMetadata({
   const prov = normalizeProvider(model.provider).name;
   const inStr = formatTokenPrice(model.inputPer1M);
   const outStr = formatTokenPrice(model.outputPer1M);
-  const title = `${model.name} API Cost Calculator & Token Pricing (${prov})`;
+  const title = clampPageTitle(`${model.name} API Cost Calculator & Token Pricing (${prov})`);
   const description = clampMetaDescription(
     `Calculate ${model.name} (${prov}) API spend for 1M, 10M, and 100M tokens. Current rates: ${inStr} input / ${outStr} output per 1M tokens with caching & batch discounts.`
   );
-  const canonicalUrl = `https://promptbill.online/cost/${model.slug}`;
+  const canonical = canonicalUrl(`/cost/${model.slug}`);
   const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical },
     robots: {
       index: true,
       follow: true,
@@ -55,7 +55,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | PromptBill`,
       description,
-      url: canonicalUrl,
+      url: canonical,
       siteName: 'PromptBill',
       type: 'article',
       images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${model.name} API Cost — PromptBill` }],

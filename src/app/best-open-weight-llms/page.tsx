@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
@@ -5,31 +6,11 @@ import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
-const PAGE_TITLE = 'Best Open-Weight LLMs — Scores, Pricing & Speed';
+const PAGE_TITLE = 'Best Open-Weight LLMs — Scores & API Price';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Open-weight models tracked on PromptBill with benchmark scores, API pricing per 1M tokens, and throughput where recorded.'
-);
+const PAGE_DESC = clampMetaDescription('Open-weight models tracked on PromptBill with benchmark scores, API pricing per 1M tokens, context windows, and throughput where recorded.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/best-open-weight-llms',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/best-open-weight-llms',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Best Open-Weight LLMs — Scores & API Price', description: 'Open-weight models tracked on PromptBill with benchmark scores, API pricing per 1M tokens, context windows, and throughput where recorded.', path: '/best-open-weight-llms' });
 
 function compareNullableDesc(a: number | null, b: number | null): number {
   if (a === null && b === null) return 0;

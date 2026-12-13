@@ -230,7 +230,6 @@ function ModelLogoServer({
   const displayName = brand?.label ?? (rawProvider.trim() || rawName.trim() || 'AI');
   const Icon = brand ? BRAND_ICONS[brand.key].component : null;
   const iconColor = brand?.color ?? '#0f172a';
-  const logoNeedsSelection = !Icon && !logoUrl;
 
   return (
     <span
@@ -269,14 +268,6 @@ function ModelLogoServer({
       {showBadge ? (
         <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200/80">
           {displayName}
-        </span>
-      ) : null}
-      {logoNeedsSelection ? (
-        <span
-          title="Assign a logo URL or choose a known icon in the admin catalog editor."
-          className="inline-flex items-center rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-amber-800 ring-1 ring-amber-200"
-        >
-          Logo needs selection
         </span>
       ) : null}
     </span>

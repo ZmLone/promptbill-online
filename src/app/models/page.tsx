@@ -7,6 +7,7 @@ import { getIncludedCatalogModels } from '../../lib/catalog';
 import type { DirectoryModel } from '../../lib/modelDirectory';
 import { normalizeModelModalities } from '../../lib/modelTypes';
 import { formatCurrency } from '../../lib/pricingEngine';
+import { pageMetadata } from '@/lib/seo';
 
 // Same inclusion rule as the slim index + homepage, so /models, the
 // homepage hero, and search all report one consistent model count.
@@ -46,37 +47,16 @@ export async function generateMetadata(): Promise<Metadata> {
       ? price
       : lowest;
   }, null);
-  const title = `AI Models Directory (${activeModels.length} Models)`;
-  const description = `Browse ${activeModels.length} AI models by creator lab, input modality, capability, context, and API pricing per 1M tokens${
-    lowestOutputPrice === null ? '.' : `, from ${formatCurrency(lowestOutputPrice)} output.`
+  const description = `Browse all ${activeModels.length} active AI models by provider, modality, and capability, with live API pricing per 1M tokens${
+    lowestOutputPrice === null ? '.' : ` from ${formatCurrency(lowestOutputPrice)} output, context windows, and benchmark scores.`
   }`;
 
-  return {
-    title,
+  return pageMetadata({
+    title: 'AI Models Directory — LLMs & API Prices',
     description,
-    alternates: { canonical: 'https://promptbill.online/models' },
-    openGraph: {
-      title: `${title} | PromptBill`,
-      description,
-      url: 'https://promptbill.online/models',
-      siteName: 'PromptBill',
-      type: 'website',
-      images: [
-        {
-          url: 'https://promptbill.online/api/og/race?view=models',
-          width: 1200,
-          height: 630,
-          alt: 'PromptBill AI Models Directory',
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} | PromptBill`,
-      description,
-      images: ['https://promptbill.online/api/og/race?view=models'],
-    },
-  };
+    path: '/models',
+    ogImage: 'https://promptbill.online/api/og/race?view=models',
+  });
 }
 
 export default function ModelsPage() {

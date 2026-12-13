@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -5,14 +6,7 @@ import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { FileText, ArrowUpRight } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Terms of Use & Pricing Disclaimer',
-  description:
-    'Terms of Use for PromptBill (promptbill.online), including disclaimers for LLM token pricing estimates, latency/throughput benchmarks, and cost calculators.',
-  alternates: {
-    canonical: '/terms',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Terms of Use & LLM Pricing Disclaimer', description: 'Terms of Use for PromptBill (promptbill.online), including disclaimers for LLM token pricing estimates, latency benchmarks, and cost calculators.', path: '/terms' });
 
 const EFFECTIVE_DATE = 'December 4, 2026';
 const SUPPORT_EMAIL = 'contact@promptbill.online';

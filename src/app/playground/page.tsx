@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '@/lib/catalog';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, pageMetadata } from '@/lib/seo';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import type { CatalogIndexEntry } from '@/lib/catalogClient';
 import { SiteShell } from '@/components/SiteShell';
@@ -18,32 +18,7 @@ const OG_DESC =
   'Compare up to 4 LLMs side by side: streamed responses with latency, token counts, and exact cost from catalog rates.';
 const OG_IMAGE = 'https://promptbill.online/api/og/race?view=playground';
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: { canonical: PAGE_URL },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: OG_DESC,
-    url: PAGE_URL,
-    siteName: 'PromptBill',
-    type: 'website',
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: PAGE_TITLE }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: PAGE_TITLE,
-    description: OG_DESC,
-    images: [OG_IMAGE],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-    'max-video-preview': -1,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM Playground — Test & Compare Models Live', description: 'Run one prompt across up to 4 of 189 LLMs at once and compare streamed replies, latency, token usage, and exact cost per request. No API key required.', path: '/playground' });
 
 function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
   const licenseLabel = m.licenseLabel ?? m.license ?? null;
@@ -230,16 +205,16 @@ export default async function PlaygroundPage() {
         </nav>
 
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
             LLM Playground — test &amp; compare models side by side
           </h1>
-          <p data-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          <p data-summary="true" className="mt-3 text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
             Run one prompt across up to 4 of {included.length} models and compare latency, tokens,
             and cost. No API key required.
           </p>
         </div>
 
-        <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" />
+        <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} />
 
         <section aria-label="Playground details" className="mx-auto grid w-full max-w-5xl gap-4 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-700 md:grid-cols-3">
           <div>

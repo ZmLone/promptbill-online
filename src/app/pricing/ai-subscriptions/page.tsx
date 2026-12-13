@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../../components/SiteShell';
@@ -8,27 +9,11 @@ import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'AI Subscriptions Pricing — ChatGPT Plus, Claude Pro, Google AI Pro & Perplexity Pro | PromptBill';
+const TITLE = 'AI Subscriptions Pricing vs Pay-As-You-Go APIs';
 const DESCRIPTION =
-  'Compare flat monthly AI subscription plans against pay-as-you-go LLM token APIs on PromptBill.';
+  'Compare flat monthly AI subscription plans like ChatGPT Plus and Claude Pro against pay-as-you-go LLM token APIs priced per 1M on PromptBill.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/ai-subscriptions` },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/ai-subscriptions`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'AI Subscriptions Pricing vs Pay-As-You-Go APIs', description: 'Compare flat monthly AI subscription plans like ChatGPT Plus and Claude Pro against pay-as-you-go LLM token APIs priced per 1M on PromptBill.', path: '/pricing/ai-subscriptions' });
 
 const PLANS = [
   {

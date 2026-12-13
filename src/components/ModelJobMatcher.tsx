@@ -9,6 +9,14 @@ import {
   isActivelyTrackedModel,
   type CatalogIndexEntry,
 } from '../lib/catalogClient';
+import {
+  recommendModels,
+  compareUrlForSlugs,
+  playgroundUrlForSlugs,
+  formatContextTokens,
+  type ModelRecommendation,
+  type WorkloadConstraints,
+} from '../lib/llmSelectorData';
 
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
@@ -19,6 +27,9 @@ const SAMPLE_JOBS = [
   'Fast low-cost JSON extraction & routing',
   'Multi-file coding & deep architecture refactoring',
   'High-volume RAG support chatbot under $2/1M',
+  'Vision model for screenshots, under $3/1M',
+  'Open-weight coding model I can self-host',
+  '1M context model for a full codebase',
 ];
 
 function sanitizeBlurb(raw: string | null | undefined): string {
@@ -75,332 +86,25 @@ function normalizeEvidence(m: {
   return 'Estimated';
 }
 
-function computeScorePerDollar(score: number | null | undefined, outputPer1M: number | null | undefined): number | null {
-  if (typeof score !== 'number' || typeof outputPer1M !== 'number' || outputPer1M <= 0) return null;
-  return Number((score / outputPer1M).toFixed(1));
-}
-
 function formatPrice(val: number | null | undefined): string {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
+  if (val > 0 && val < 0.01) return `$${val.toFixed(4)}`;
   return `$${val.toFixed(2)}`;
 }
 
-function parseContextTokens(ctx: string | number | null | undefined): number {
-  if (typeof ctx === 'number') return ctx;
-  if (!ctx) return 0;
-  const s = String(ctx).trim().toUpperCase();
-  const num = parseFloat(s.replace(/[^0-9.]/g, ''));
-  if (Number.isNaN(num)) return 0;
-  if (s.includes('M')) return num * 1_000_000;
-  if (s.includes('K')) return num * 1_000;
-  return num;
-}
+const PLAYGROUND_HANDOFF_KEY = 'promptbill:playground-models';
 
-interface EnrichedModel {
-  slug: string;
-  name: string;
-  provider: string;
-  score?: number | null;
-  inputPer1M?: number | null;
-  outputPer1M?: number | null;
-  tokPerSec?: number | null;
-  elo?: number | null;
-  contextWindow?: string | null;
-  bestFor?: string | null;
-  notes?: string | null;
-  license?: string | null;
-  evidenceNorm: EvidenceStatus;
-  licenseNorm: LicenseStatus;
-  lifecycleNorm: LifecycleStatus;
-  scorePerDollar: number | null;
-  cleanSummary: string;
-  contextTokens: number;
-}
-
-interface WorkloadConstraints {
-  minContextTokens: number | null;
-  maxOutputPrice: number | null;
-  maxInputPrice: number | null;
-  minSpeedTokPerSec: number | null;
-  minScore: number | null;
-  requireOpenWeight: boolean;
-  preferClosed: boolean;
-  requireActive: boolean;
-  requireVerified: boolean;
-  weights: {
-    capability: number;
-    value: number;
-    speed: number;
-    context: number;
-    reliability: number;
-  };
-  detectedIntents: string[];
-  extractedSpecs: string[];
-}
-
-interface TaskMatchResult {
-  model: EnrichedModel;
-  fitScore: number;
-  matchPercent: number;
-  reasons: string[];
-  tradeoffs: string[];
-  badge: string;
-}
-
-function parseWorkloadQuery(query: string): WorkloadConstraints {
-  const q = query.trim().toLowerCase();
-  const specs: string[] = [];
-  const intents: string[] = [];
-
-  let minContextTokens: number | null = null;
-  const ctxMatch = q.match(/(\d+(?:\.\d+)?)\s*(m|million|k|thousand)\s*(?:context|window|tokens?)?/i);
-  if (ctxMatch) {
-    const base = parseFloat(ctxMatch[1]);
-    const unit = ctxMatch[2].toLowerCase();
-    minContextTokens = unit.startsWith('m') ? base * 1_000_000 : base * 1_000;
-    specs.push(`Context ≥ ${base}${unit.startsWith('m') ? 'M' : 'K'}`);
-  } else if (/contract|document|pdf|book|codebase|repo|monorepo|entire\s+(?:codebase|repo|book)|long\s+(?:context|doc|pdf|transcript)/.test(q)) {
-    minContextTokens = 256_000;
-    specs.push('Extended context (≥256K)');
-  }
-
-  let maxOutputPrice: number | null = null;
-  let maxInputPrice: number | null = null;
-  const priceCapMatch = q.match(/(?:under|below|less\s+than|max(?:imum)?|at\s+most|<|<=|budget\s+of?)\s*\$\s*(\d+(?:\.\d+)?)|(?:under|below|less\s+than|max(?:imum)?|at\s+most|budget\s+of?)\s*(\d+(?:\.\d+)?)\s*(?:\/1m|per\s*1m|usd|\$)/i);
-  if (priceCapMatch) {
-    const rawCap = priceCapMatch[1] || priceCapMatch[2];
-    const cap = parseFloat(rawCap);
-    if (Number.isFinite(cap) && cap > 0) {
-      maxOutputPrice = cap;
-      maxInputPrice = cap * 0.6;
-      specs.push(`Budget cap ≤ $${cap.toFixed(2)}/1M`);
-    }
-  }
-
-  let minSpeedTokPerSec: number | null = null;
-  const speedNumMatch = q.match(/(?:over|above|at\s+least|>|>=|min(?:imum)?)\s*(\d{2,4})\s*(?:tok(?:ens)?\s*\/?\s*s(?:ec)?)/i);
-  if (speedNumMatch) {
-    minSpeedTokPerSec = parseInt(speedNumMatch[1], 10);
-    specs.push(`Speed ≥ ${minSpeedTokPerSec} tok/s`);
-  }
-
-  let minScore: number | null = null;
-  const scoreMatch = q.match(/(?:score\s*(?:above|over|>=|>|at\s+least)\s*(\d{2,3}(?:\.\d+)?)|(\d{2,3})\+\s*score)/i);
-  if (scoreMatch) {
-    minScore = parseFloat(scoreMatch[1] || scoreMatch[2]);
-    specs.push(`Score ≥ ${minScore}`);
-  }
-
-  const isCoding = /\b(code|coding|refactor|debug|typescript|javascript|python|rust|go|sql|bug|pr|pull\s*request|repo|compiler|test|unit\s*test|fullstack|backend|frontend)\b/i.test(q);
-  const isReasoning = /\b(reason|reasoning|math|theorem|proof|logic|complex|analy[sz]e|legal|contract|compliance|audit|research|synthesis|multi[- ]?step|hard|frontier|deep)\b/i.test(q);
-  const isCostSensitive = /\b(cheap|cheapest|budget|low[- ]?cost|inexpensive|affordable|bulk|batch|high[- ]?volume|scale|volume|classif\w*|extract\w*|tag\w*|rout\w*|summar\w*|fallback|micro|mini|flash|lite)\b/i.test(q) || maxOutputPrice !== null;
-  const isLatencySensitive = /\b(fast|fastest|real[- ]?time|voice|live|stream\w*|low[- ]?latency|instant|quick|sub[- ]?second|interactive|autocomplete|agent\w*)\b/i.test(q) || minSpeedTokPerSec !== null;
-  const isExtractionOrJson = /\b(json|schema|structured|extract|parse|csv|xml|sql|entity|classif|tag|label|format)\b/i.test(q);
-  const isRagOrSearch = /\b(rag|retrieval|ground\w*|citation\w*|knowledge\s*base|search|q&a|qa|support\s*(?:bot|agent|desk)|customer\s*service)\b/i.test(q);
-  const requireOpenWeight = /\b(open[- ]?weight|open[- ]?source|self[- ]?host\w*|private\s*(?:cloud|gpu|vpc)|on[- ]?prem\w*|weights|llama|qwen|deepseek|mistral|gemma)\b/i.test(q);
-  const preferClosed = /\b(closed|proprietary|managed\s*api|enterprise\s*sla|official\s*api)\b/i.test(q) && !requireOpenWeight;
-  const requireActive = /\b(production|prod|live|mission[- ]?critical|sla|stable|active)\b/i.test(q);
-  const requireVerified = /\b(verified|audited|reliable|accurate|precision|exact|high[- ]?accuracy)\b/i.test(q);
-
-  if (isCoding) intents.push('Software Engineering & Code');
-  if (isReasoning) intents.push('Deep Reasoning & Analysis');
-  if (isCostSensitive) intents.push('Cost & Token Efficiency');
-  if (isLatencySensitive) intents.push('Low-Latency Throughput');
-  if (isExtractionOrJson) intents.push('Structured Data & Extraction');
-  if (isRagOrSearch) intents.push('RAG & Knowledge Grounding');
-  if (minContextTokens) intents.push('Long-Context Processing');
-  if (requireOpenWeight) intents.push('Open-Weight / Self-Hostable');
-
-  const weights = {
-    capability: 1.0 + (isReasoning ? 0.65 : 0) + (isCoding ? 0.5 : 0) + (isRagOrSearch ? 0.3 : 0),
-    value: 0.75 + (isCostSensitive ? 1.15 : 0) + (isExtractionOrJson ? 0.45 : 0),
-    speed: 0.65 + (isLatencySensitive ? 1.15 : 0) + (isExtractionOrJson ? 0.25 : 0),
-    context: 0.5 + (minContextTokens ? 1.2 : 0) + (isRagOrSearch ? 0.45 : 0),
-    reliability: 0.65 + (requireActive ? 0.5 : 0) + (requireVerified ? 0.5 : 0),
-  };
-
-  return {
-    minContextTokens,
-    maxOutputPrice,
-    maxInputPrice,
-    minSpeedTokPerSec,
-    minScore,
-    requireOpenWeight,
-    preferClosed,
-    requireActive,
-    requireVerified,
-    weights,
-    detectedIntents: intents.length > 0 ? intents : ['General Production Workload'],
-    extractedSpecs: specs,
-  };
-}
-
-function scoreModelsForJob(query: string, models: EnrichedModel[]): TaskMatchResult[] {
-  const c = parseWorkloadQuery(query);
-  const qLower = query.trim().toLowerCase();
-  const tokens = qLower
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 3 && !['the', 'and', 'for', 'with', 'from', 'that', 'this', 'model', 'models', 'need', 'want', 'best', 'good'].includes(t));
-
-  const wantsDeprecated = /deprecat|legacy|old|retired/.test(qLower);
-  const candidatePool = wantsDeprecated
-    ? models
-    : models.filter((m) => m.lifecycleNorm !== 'Deprecated');
-  const pool = candidatePool.length > 0 ? candidatePool : models;
-
-  const maxCtxInPool = Math.max(1_000_000, ...pool.map((m) => m.contextTokens));
-  const maxValInPool = Math.max(10, ...pool.map((m) => m.scorePerDollar ?? 0));
-  const maxSpdInPool = Math.max(100, ...pool.map((m) => m.tokPerSec ?? 0));
-
-  const evaluated = pool.map((m) => {
-    const scoreNorm = typeof m.score === 'number' ? Math.max(0, Math.min(100, m.score)) : 65;
-    const valNorm = m.scorePerDollar !== null ? Math.min(100, (m.scorePerDollar / maxValInPool) * 100) : 40;
-    const spdNorm = typeof m.tokPerSec === 'number' ? Math.min(100, (m.tokPerSec / maxSpdInPool) * 100) : 45;
-    const ctxNorm = m.contextTokens > 0 ? Math.min(100, (Math.log10(m.contextTokens + 1) / Math.log10(maxCtxInPool + 1)) * 100) : 35;
-
-    let relNorm = 60;
-    if (m.lifecycleNorm === 'Active') relNorm += 22;
-    else if (m.lifecycleNorm === 'Preview') relNorm += 8;
-    else if (m.lifecycleNorm === 'Legacy') relNorm -= 18;
-    else relNorm -= 35;
-
-    if (m.evidenceNorm === 'Verified') relNorm += 18;
-    else if (m.evidenceNorm === 'Estimated') relNorm += 4;
-
-    const totalWeight =
-      c.weights.capability +
-      c.weights.value +
-      c.weights.speed +
-      c.weights.context +
-      c.weights.reliability;
-
-    let weightedPts =
-      (scoreNorm * c.weights.capability +
-        valNorm * c.weights.value +
-        spdNorm * c.weights.speed +
-        ctxNorm * c.weights.context +
-        relNorm * c.weights.reliability) /
-      totalWeight;
-
-    const reasons: string[] = [];
-    const tradeoffs: string[] = [];
-
-    if (c.minContextTokens !== null) {
-      if (m.contextTokens >= c.minContextTokens) {
-        weightedPts += 14;
-        reasons.push(`${m.contextWindow} context fits ≥${Math.round(c.minContextTokens / 1000)}K requirement`);
-      } else {
-        weightedPts -= 26;
-        tradeoffs.push(`Context (${m.contextWindow || 'N/A'}) is below target window`);
-      }
-    }
-
-    if (c.maxOutputPrice !== null) {
-      const outP = m.outputPer1M ?? Infinity;
-      if (outP <= c.maxOutputPrice) {
-        weightedPts += 15;
-        reasons.push(`Output rate ${formatPrice(m.outputPer1M)}/1M meets ≤${formatPrice(c.maxOutputPrice)} budget`);
-      } else {
-        weightedPts -= 28;
-        tradeoffs.push(`Output cost ${formatPrice(m.outputPer1M)}/1M exceeds $${c.maxOutputPrice.toFixed(2)} cap`);
-      }
-    }
-
-    if (c.minSpeedTokPerSec !== null) {
-      const spd = m.tokPerSec ?? 0;
-      if (spd >= c.minSpeedTokPerSec) {
-        weightedPts += 14;
-        reasons.push(`Speed ${spd} tok/s exceeds ${c.minSpeedTokPerSec} tok/s threshold`);
-      } else {
-        weightedPts -= 22;
-        tradeoffs.push(`Speed (${spd || '—'} tok/s) is below target throughput`);
-      }
-    }
-
-    if (c.minScore !== null) {
-      const sc = m.score ?? 0;
-      if (sc >= c.minScore) {
-        weightedPts += 12;
-        reasons.push(`Benchmark score ${sc.toFixed(1)} clears ${c.minScore}+ bar`);
-      } else {
-        weightedPts -= 20;
-        tradeoffs.push(`Score (${sc.toFixed(1)}) is below ${c.minScore}`);
-      }
-    }
-
-    if (c.requireOpenWeight) {
-      if (m.licenseNorm === 'Open Weight') {
-        weightedPts += 18;
-        reasons.push('Open-weight license allows custom/private deployment');
-      } else {
-        weightedPts -= 30;
-        tradeoffs.push('Closed API only (not open-weight)');
-      }
-    } else if (c.preferClosed && m.licenseNorm === 'Closed') {
-      weightedPts += 6;
-      reasons.push('Managed closed API with provider SLA');
-    }
-
-    if (c.requireActive && m.lifecycleNorm !== 'Active') {
-      weightedPts -= 16;
-      tradeoffs.push(`Lifecycle is ${m.lifecycleNorm} rather than Active`);
-    }
-
-    if (c.requireVerified && m.evidenceNorm !== 'Verified') {
-      weightedPts -= 12;
-      tradeoffs.push(`Provenance is ${m.evidenceNorm} rather than Verified`);
-    }
-
-    const corpus = `${m.name} ${m.provider} ${m.cleanSummary} ${m.licenseNorm}`.toLowerCase();
-    let keywordHits = 0;
-    for (const kw of tokens) {
-      if (corpus.includes(kw)) keywordHits += 1;
-    }
-    if (keywordHits > 0) {
-      weightedPts += Math.min(12, keywordHits * 3.5);
-    }
-
-    if (typeof m.scorePerDollar === 'number' && m.scorePerDollar >= 25 && c.weights.value > 1.1) {
-      reasons.push(`High ${m.scorePerDollar.toFixed(1)} Score/$ efficiency (${formatPrice(m.inputPer1M)} / ${formatPrice(m.outputPer1M)})`);
-    }
-    if (typeof m.tokPerSec === 'number' && m.tokPerSec >= 150 && c.weights.speed > 1.0) {
-      reasons.push(`Fast ${m.tokPerSec} tok/s generation for responsive UX`);
-    }
-    if (typeof m.score === 'number' && m.score >= 88 && c.weights.capability > 1.2) {
-      reasons.push(`Frontier ${m.score.toFixed(1)} composite capability score`);
-    }
-
-    if (reasons.length === 0) {
-      if (typeof m.score === 'number') reasons.push(`Score ${m.score.toFixed(1)} · ${m.lifecycleNorm} (${m.evidenceNorm})`);
-      if (m.cleanSummary) reasons.push(m.cleanSummary);
-    }
-
-    const clampedFit = Math.max(25, Math.min(99, Math.round(weightedPts)));
-
-    return {
-      model: m,
-      fitScore: weightedPts,
-      matchPercent: clampedFit,
-      reasons: reasons.slice(0, 3),
-      tradeoffs: tradeoffs.slice(0, 2),
-      badge: '',
-    };
-  });
-
-  evaluated.sort((a, b) => b.fitScore - a.fitScore);
-  const top3 = evaluated.slice(0, 3);
-
-  if (top3[0]) top3[0].badge = 'Best Overall Match';
-  if (top3[1]) {
-    top3[1].badge =
-      c.weights.value > c.weights.capability ? 'Best Budget Alternative' : 'Strong Runner-Up';
-  }
-  if (top3[2]) {
-    top3[2].badge =
-      c.weights.speed > c.weights.capability ? 'Fastest Alternative' : 'High-Efficiency Option';
-  }
-
-  return top3;
+function specChips(c: WorkloadConstraints): string[] {
+  const chips: string[] = [];
+  if (c.maxPricePer1M !== null) chips.push(`≤ $${c.maxPricePer1M.toFixed(2)}/1M`);
+  if (c.minContextTokens !== null) chips.push(`Context ≥ ${formatContextTokens(c.minContextTokens)}`);
+  if (c.minTokPerSec !== null) chips.push(`Speed ≥ ${c.minTokPerSec} tok/s`);
+  if (c.minScore !== null) chips.push(`Score ≥ ${c.minScore}`);
+  if (c.licenseNeed === 'mit') chips.push('MIT license');
+  else if (c.licenseNeed === 'apache') chips.push('Apache 2.0');
+  else if (c.licenseNeed === 'open') chips.push('Open-weight');
+  if (c.requireMultimodal) chips.push(`${c.requireMultimodal} input`);
+  return chips;
 }
 
 interface ModelJobMatcherProps {
@@ -415,9 +119,8 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
   const [showExamples, setShowExamples] = useState<boolean>(true);
   const [isMatching, setIsMatching] = useState<boolean>(false);
   const [activeAnalysis, setActiveAnalysis] = useState<WorkloadConstraints | null>(null);
-  const [matchedResults, setMatchedResults] = useState<TaskMatchResult[]>([]);
+  const [matchedResults, setMatchedResults] = useState<ModelRecommendation[]>([]);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
-  const [quickCompareBase, setQuickCompareBase] = useState<string | null>(null);
   const matchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -443,51 +146,17 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
     };
   }, [modelsProp]);
 
-  const enrichedModels = useMemo<EnrichedModel[]>(() => {
+  const matchableModels = useMemo(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return ((modelsProp ?? fetchedModels ?? []) as any[])
-      .filter((m) => isActivelyTrackedModel(m))
-      .map((m) => {
-        const evidenceNorm = normalizeEvidence(m);
-        const licenseNorm = normalizeLicense(m.license);
-        const lifecycleNorm = normalizeLifecycle(m);
-        const scorePerDollar = computeScorePerDollar(m.score, m.outputPer1M);
-        const cleanSummary = sanitizeBlurb(m.bestFor || m.notes);
-        const contextTokens = parseContextTokens(m.contextWindow);
-        return {
-          ...m,
-          evidenceNorm,
-          licenseNorm,
-          lifecycleNorm,
-          scorePerDollar,
-          cleanSummary,
-          contextTokens,
-        };
-      });
-  }, [modelsProp, fetchedModels]);
-
-  function navigateToCompare(slugs: string[]) {
-    const unique = Array.from(new Set(slugs.filter(Boolean)));
-    const params = new URLSearchParams();
-    params.set('models', unique.join(','));
-    if (unique[0]) params.set('a', unique[0]);
-    if (unique[1]) params.set('b', unique[1]);
-    router.push(`/compare?${params.toString()}`);
-  }
+    () => ((modelsProp ?? fetchedModels ?? []) as any[]).filter((m) => isActivelyTrackedModel(m)),
+    [modelsProp, fetchedModels],
+  );
 
   function handleCompareClick(slug: string) {
     setSelectedSlugs((prev) => {
       if (prev.includes(slug)) return prev.filter((s) => s !== slug);
       return prev.length >= 4 ? [...prev.slice(1), slug] : [...prev, slug];
     });
-
-    if (quickCompareBase && quickCompareBase !== slug) {
-      const pair = [quickCompareBase, slug];
-      setQuickCompareBase(null);
-      navigateToCompare(pair);
-    } else {
-      setQuickCompareBase((prev) => (prev === slug ? null : slug));
-    }
   }
 
   function runJobMatcher(rawText: string) {
@@ -509,20 +178,17 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
     setMatchedResults([]);
     setIsMatching(true);
 
-    const parsed = parseWorkloadQuery(clean);
-    setActiveAnalysis(parsed);
-
     matchTimerRef.current = setTimeout(() => {
-      const results = scoreModelsForJob(clean, enrichedModels);
-      setMatchedResults(results);
+      const { constraints, recommendations } = recommendModels(clean, matchableModels, 5);
+      setActiveAnalysis(constraints);
+      setMatchedResults(recommendations);
+      setSelectedSlugs(recommendations.slice(0, 2).map((r) => r.model.slug));
       setIsMatching(false);
-    }, 1150);
+    }, 450);
   }
 
   return (
-    <section
-      className="pb-apple-card rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-5"
-    >
+    <section className="space-y-5 border-t border-slate-200 pt-8">
       <style>{`
         @keyframes pbAppleEnter {
           0% {
@@ -631,18 +297,19 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
         }
       `}</style>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
+      <div className="mx-auto max-w-3xl space-y-1 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 sm:flex-row sm:justify-between">
           <label
             htmlFor="pb-job-matcher-input"
-            className="block text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900"
+            className="block text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
           >
             Which model is right for your job?
           </label>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Describe your workload, context window, speed, budget, or hosting needs—scored across all factors locally.
-          </p>
         </div>
+        <p className="text-balance text-xs text-slate-600 sm:text-sm">
+          Describe your workload in plain words — budget, long context, speed, license, or task —
+          and get the best matches from the live catalog with exact per-1M pricing.
+        </p>
         {isMatching ? (
           <span className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-1.5 text-[11px] font-semibold text-white w-fit shrink-0">
             <span className="pb-siri-orb h-2.5 w-2.5 rounded-full" aria-hidden="true" />
@@ -651,15 +318,15 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
         ) : null}
       </div>
 
-      <div className={`pb-neon-perimeter ${isMatching ? 'pb-neon-perimeter-thinking' : ''}`}>
+      <div className="mx-auto w-full max-w-3xl">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             runJobMatcher(jobPrompt);
           }}
-          className="group flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-[1rem] bg-white p-2.5"
+          className="group flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center"
         >
-          <div className="flex items-center gap-3.5 flex-1 px-3.5 py-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-900/10">
             <svg
               className="h-5 w-5 shrink-0 text-slate-500 group-focus-within:text-indigo-600 transition-colors duration-300"
               viewBox="0 0 24 24"
@@ -680,7 +347,7 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
               value={jobPrompt}
               onChange={(e) => setJobPrompt(e.target.value)}
               placeholder="Type the job, e.g. 500k context legal review under $5/1M or fast open-weight coding..."
-              className="w-full bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-500 focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-sm text-slate-950 placeholder:text-slate-500 focus:outline-none sm:text-base"
             />
             {jobPrompt ? (
               <button
@@ -703,7 +370,7 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
 
           <button
             type="submit"
-            className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-6 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-900 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+            className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
           >
             <span>{isMatching ? 'Searching...' : 'Find my model'}</span>
             <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
@@ -714,14 +381,14 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
       </div>
 
       {showExamples && !isMatching && matchedResults.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-slate-500">Examples:</span>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="font-semibold text-slate-500">Try:</span>
           {SAMPLE_JOBS.map((sample) => (
             <button
               key={sample}
               type="button"
               onClick={() => runJobMatcher(sample)}
-              className="rounded-full border border-slate-200/90 bg-slate-50/80 px-3.5 py-1.5 text-slate-700 hover:border-cyan-500 hover:bg-cyan-50/40 hover:text-slate-950 transition-all duration-200 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-medium text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               {sample}
             </button>
@@ -730,18 +397,18 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
       ) : null}
 
       {isMatching ? (
-        <div className="space-y-4 pt-2" aria-live="polite">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-cyan-50/70 via-indigo-50/70 to-fuchsia-50/70 px-4 py-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="pb-siri-orb h-3 w-3 rounded-full shrink-0" aria-hidden="true" />
-              <span className="font-bold text-slate-900">
+        <div className="space-y-4" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 px-1 py-3 text-xs">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="pb-siri-orb h-3 w-3 shrink-0 rounded-full" aria-hidden="true" />
+              <span className="truncate font-bold text-slate-950">
                 Analyzing requirements for “{submittedJob}”
               </span>
             </div>
             {activeAnalysis ? (
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-indigo-900">
-                {activeAnalysis.detectedIntents.slice(0, 2).map((intent) => (
-                  <span key={intent} className="rounded-full bg-white/90 px-2.5 py-0.5 ring-1 ring-indigo-200">
+              <div className="hidden flex-wrap items-center gap-1.5 text-[11px] font-semibold text-emerald-900 sm:flex">
+                {activeAnalysis.intents.slice(0, 3).map((intent) => (
+                  <span key={intent} className="rounded-full bg-emerald-50 px-2.5 py-0.5 ring-1 ring-emerald-700/20">
                     {intent}
                   </span>
                 ))}
@@ -749,41 +416,43 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
             ) : null}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                style={{ animationDelay: `${i * 120}ms` }}
-                className="pb-coloured-beam-card h-40 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-cyan-50/50 via-white to-fuchsia-50/40 p-5 flex flex-col justify-between"
+                aria-hidden="true"
+                className="flex h-40 flex-col justify-between rounded-2xl bg-white p-5 ring-1 ring-slate-200"
               >
-                <div className="flex items-center justify-between">
-                  <div className="h-4 w-24 rounded-full bg-indigo-100/90" />
-                  <div className="h-4 w-14 rounded-full bg-cyan-100/90" />
+                <div className="flex animate-pulse items-center justify-between">
+                  <div className="h-4 w-24 rounded-full bg-slate-100" />
+                  <div className="h-4 w-14 rounded-full bg-slate-100" />
                 </div>
                 <div className="space-y-2">
-                  <div className="h-5 w-44 rounded-lg bg-slate-200/80" />
-                  <div className="h-3 w-32 rounded bg-slate-200/70" />
+                  <div className="h-5 w-44 animate-pulse rounded-lg bg-slate-100" />
+                  <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
                 </div>
-                <div className="h-3 w-full rounded bg-fuchsia-100/70" />
+                <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
               </div>
             ))}
           </div>
         </div>
       ) : matchedResults.length > 0 ? (
-        <div className="space-y-4 pt-2" aria-live="polite">
+        <div className="space-y-4" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <div className="flex flex-wrap items-center gap-2">
               <span>
-                Matches for <strong className="text-slate-900">“{submittedJob}”</strong>
+                Best matches for <strong className="text-slate-950">“{submittedJob}”</strong>
               </span>
-              {activeAnalysis?.extractedSpecs.map((spec) => (
-                <span
-                  key={spec}
-                  className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-900 ring-1 ring-indigo-200"
-                >
-                  {spec}
-                </span>
-              ))}
+              {activeAnalysis
+                ? specChips(activeAnalysis).map((spec) => (
+                    <span
+                      key={spec}
+                      className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-900 ring-1 ring-emerald-700/20"
+                    >
+                      {spec}
+                    </span>
+                  ))
+                : null}
             </div>
             <button
               type="button"
@@ -791,40 +460,43 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
                 setSubmittedJob('');
                 setMatchedResults([]);
                 setActiveAnalysis(null);
+                setSelectedSlugs([]);
                 setShowExamples(true);
               }}
-              className="font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+              className="min-h-[40px] font-semibold text-slate-500 transition-colors hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
               Show examples &amp; reset
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {matchedResults.map((item, idx) => (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {matchedResults.map((item) => (
               <div
                 key={item.model.slug}
-                style={{ animationDelay: `${idx * 110}ms` }}
-                className="pb-apple-card rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/50 via-white to-slate-50/80 p-5 shadow-xs hover:shadow-md flex flex-col justify-between gap-4"
+                className="flex flex-col justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition-shadow hover:shadow-sm"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-emerald-800 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <span className="rounded-full bg-emerald-900 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                       {item.badge}
                     </span>
-                    <span className="font-mono text-xs font-extrabold text-emerald-900">
-                      {item.matchPercent}% Fit · Score {item.model.score?.toFixed(1) ?? '—'}
+                    <span className="font-mono text-xs font-extrabold tabular-nums text-emerald-900">
+                      {item.fitScore}% fit
                     </span>
                   </div>
 
                   <div className="pt-0.5">
                     <Link
                       href={`/models/${item.model.slug}`}
-                      className="text-base font-extrabold text-slate-900 hover:text-emerald-800 transition-colors"
+                      className="text-base font-extrabold text-slate-950 transition-colors hover:text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                     >
                       {item.model.name}
                     </Link>
-                    <div className="text-xs font-medium text-slate-500 mt-0.5">
-                      {item.model.provider} · {item.model.contextWindow || '—'} ctx · {formatPrice(item.model.inputPer1M)}/{formatPrice(item.model.outputPer1M)} · {item.model.tokPerSec ?? '—'} tok/s
+                    <div className="mt-0.5 text-xs font-medium text-slate-500">
+                      {item.model.provider} · {item.model.contextWindow || '—'} ctx ·{' '}
+                      {formatPrice(item.model.inputPer1M)}/{formatPrice(item.model.outputPer1M)} ·{' '}
+                      {item.model.tokPerSec ?? '—'} tok/s
+                      {typeof item.model.score === 'number' ? ` · score ${item.model.score.toFixed(1)}` : ''}
                     </div>
                   </div>
 
@@ -844,23 +516,51 @@ export function ModelJobMatcher({ models: modelsProp }: ModelJobMatcherProps = {
                   </ul>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs">
                   <button
                     type="button"
+                    aria-pressed={selectedSlugs.includes(item.model.slug)}
                     onClick={() => handleCompareClick(item.model.slug)}
-                    className="font-semibold text-slate-700 hover:text-emerald-800 transition-colors cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center font-semibold text-slate-700 transition-colors hover:text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                   >
                     {selectedSlugs.includes(item.model.slug) ? '✓ Selected' : '+ Compare'}
                   </button>
                   <Link
                     href={`/models/${item.model.slug}`}
-                    className="font-bold text-emerald-800 hover:underline"
+                    className="inline-flex min-h-[40px] items-center font-bold text-emerald-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
                   >
                     Inspect →
                   </Link>
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-200 pt-4">
+            <Link
+              href={playgroundUrlForSlugs(matchedResults.map((r) => r.model.slug))}
+              onClick={() => {
+                try {
+                  window.sessionStorage.setItem(
+                    PLAYGROUND_HANDOFF_KEY,
+                    JSON.stringify(matchedResults.map((r) => r.model.slug)),
+                  );
+                } catch {
+                  /* storage unavailable */
+                }
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-900 px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+            >
+              Test Top Matches in Playground →
+            </Link>
+            <Link
+              href={compareUrlForSlugs(
+                selectedSlugs.length >= 2 ? selectedSlugs : matchedResults.map((r) => r.model.slug),
+              )}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition-colors hover:border-emerald-700 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+            >
+              Compare Side-by-Side →
+            </Link>
           </div>
         </div>
       ) : null}

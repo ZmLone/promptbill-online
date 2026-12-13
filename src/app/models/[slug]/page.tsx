@@ -20,7 +20,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
-import { clampMetaDescription } from '@/lib/seo';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 
@@ -168,11 +168,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const outPrice = fmtMoney(model.outputPer1M);
   const scorePart = model.score !== null ? `, ${model.score} benchmark score` : '';
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
-  const baseTitle = `${model.name} API Pricing, Benchmarks & Cost (${model.provider})`;
+  const baseTitle = clampPageTitle(`${model.name} API Pricing, Benchmarks & Cost (${model.provider})`);
   const description = clampMetaDescription(
     `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
-  const canonical = `https://promptbill.online/models/${model.slug}`;
+  const canonical = canonicalUrl(`/models/${model.slug}`);
   const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
 
   return {

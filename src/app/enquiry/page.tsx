@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -5,11 +6,7 @@ import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { EnquiryForm } from '../../components/EnquiryForm';
 
-export const metadata: Metadata = {
-  title: 'Enquiry & Advertise on PromptBill',
-  description:
-    'Company and individual enquiries, sponsorship packages, and advertising opportunities on PromptBill (promptbill.online) for LLM API & developer audiences.',
-};
+export const metadata: Metadata = pageMetadata({ title: 'Enquiries & Advertising on PromptBill', description: 'Company and individual enquiries, sponsorship packages, and advertising opportunities on PromptBill for LLM API and developer audiences.', path: '/enquiry' });
 
 function EnquirySketch() {
   return (

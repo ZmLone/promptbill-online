@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
@@ -5,31 +6,11 @@ import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
-const PAGE_TITLE = 'Best LLMs for Coding — Benchmark Scores & API Pricing';
+const PAGE_TITLE = 'Best LLMs for Coding — Scores & API Pricing';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription(
-  'Compare models tracked on PromptBill by coding score (CO), overall benchmark score, official API token pricing per 1M tokens, and throughput.'
-);
+const PAGE_DESC = clampMetaDescription('Compare 189 tracked models by coding score (CO), overall benchmark, official API token pricing per 1M tokens, context window, and throughput.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  alternates: {
-    canonical: 'https://promptbill.online/best-llms-for-coding',
-  },
-  openGraph: {
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-    url: 'https://promptbill.online/best-llms-for-coding',
-    siteName: 'PromptBill',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: PAGE_DESC,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Best LLMs for Coding — Scores & API Pricing', description: 'Compare 189 tracked models by coding score (CO), overall benchmark, official API token pricing per 1M tokens, context window, and throughput.', path: '/best-llms-for-coding' });
 
 function compareNullable(a: number | null, b: number | null): number {
   if (a === null && b === null) return 0;

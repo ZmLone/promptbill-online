@@ -4,9 +4,9 @@ import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import Link from 'next/link';
 import { JsonLd } from '../../components/JsonLd';
 import { getIncludedCatalogModels } from '../../lib/catalog';
-import { clampMetaDescription } from '../../lib/seo';
+import { clampMetaDescription, pageMetadata } from '../../lib/seo';
 
-const PAGE_TITLE = 'Compare LLM API Pricing & Benchmarks Side by Side';
+const PAGE_TITLE = 'Compare LLM API Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
@@ -46,8 +46,13 @@ export async function generateMetadata({
   const ogImageUrl = `https://promptbill.online/api/og/race${raceQuery ? `?${raceQuery}` : ''}`;
 
   return {
-    title: PAGE_TITLE,
-    description: PAGE_DESC,
+    ...pageMetadata({
+      title: PAGE_TITLE,
+      description: PAGE_DESC,
+      path: '/compare',
+      ogImage: ogImageUrl,
+      robotsIndex: !hasQueryParams,
+    }),
     keywords: [
       'compare LLM API pricing',
       'side by side AI model comparison',
@@ -56,43 +61,6 @@ export async function generateMetadata({
       'LLM API rate comparison',
       'PromptBill compare',
     ],
-    alternates: {
-      canonical: 'https://promptbill.online/compare',
-    },
-    openGraph: {
-      title: PAGE_TITLE,
-      description: OG_DESC,
-      url: 'https://promptbill.online/compare',
-      siteName: 'PromptBill',
-      type: 'website',
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: 'PromptBill — Compare LLM API Pricing, Benchmarks & Speed',
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: PAGE_TITLE,
-      description: OG_DESC,
-      images: [ogImageUrl],
-    },
-    robots: hasQueryParams
-      ? {
-          index: false,
-          follow: true,
-          'max-snippet': -1,
-          'max-image-preview': 'large',
-        }
-      : {
-          index: true,
-          follow: true,
-          'max-snippet': -1,
-          'max-image-preview': 'large',
-        },
   };
 }
 

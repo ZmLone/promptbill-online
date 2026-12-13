@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -6,14 +7,7 @@ import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { ContactForm } from '../../components/ContactForm';
 import { Mail, ArrowUpRight } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Contact PromptBill',
-  description:
-    'Send feedback, report a broken link or outdated token rate, or ask a question about PromptBill (promptbill.online).',
-  alternates: {
-    canonical: '/contact',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Contact PromptBill — Support & Corrections', description: 'Send feedback, report a broken link or outdated token rate, suggest a missing model, or ask PromptBill a question at promptbill.online.', path: '/contact' });
 
 export default function ContactPage() {
   return (

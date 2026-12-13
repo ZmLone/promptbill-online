@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -17,21 +18,14 @@ import {
   ArrowDownRight,
 } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Advertise & Sponsor on PromptBill',
-  description:
-    'Reach AI engineers, founders, and technical buyers comparing LLM API pricing, token costs, and benchmarks on PromptBill (promptbill.online). Explore placements, sponsorships, and submit an enquiry.',
-  alternates: {
-    canonical: 'https://promptbill.online/advertise',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Advertise & Sponsor PromptBill to Developers', description: 'Reach AI engineers, founders, and technical buyers comparing LLM API pricing, token costs, and benchmarks on PromptBill. Explore placements and sponsorships.', path: '/advertise' });
 
 const advertiseJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   '@id': 'https://promptbill.online/advertise#webpage',
   url: 'https://promptbill.online/advertise',
-  name: 'Advertise & Sponsor on PromptBill',
+  name: 'Advertise & Sponsor PromptBill to Developers',
   inLanguage: 'en',
   dateModified: '2026-11-25',
   description:

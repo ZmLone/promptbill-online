@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
@@ -8,27 +9,11 @@ import { ProviderLogo } from '../../../components/ProviderLogo';
 import { modelSupportsModality, pricingUnitLabel } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'Image & Vision Model API Pricing — Token & Per-Image Rates | PromptBill';
+const TITLE = 'Image & Vision Model API Pricing per 1M';
 const DESCRIPTION =
-  'Review vision-capable and multimodal catalog models with per-1M token rates and per-image pricing availability on PromptBill.';
+  'Review vision-capable and multimodal catalog models with per-1M token rates, per-image pricing, context windows, and benchmark scores on PromptBill.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/image-models` },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/image-models`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Image & Vision Model API Pricing per 1M', description: 'Review vision-capable and multimodal catalog models with per-1M token rates, per-image pricing, context windows, and benchmark scores on PromptBill.', path: '/pricing/image-models' });
 
 function fmtRate(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';

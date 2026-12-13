@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
@@ -11,33 +12,9 @@ import { modelSupportsModality } from '../../../lib/modelTypes';
 const BASE_URL = 'https://promptbill.online';
 const PAGE_TITLE = 'Cheapest LLM APIs — Lowest Cost per 1M Tokens';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const DESCRIPTION = clampMetaDescription(
-  'Compare the cheapest LLM APIs under $0.50 per 1M input tokens (USD), ranked by blended cost, cached read rate, and output price.'
-);
+const DESCRIPTION = clampMetaDescription('Compare the cheapest LLM APIs under $0.50 per 1M input tokens (USD), ranked by blended cost, cached read rate, output price, and benchmark score.');
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/cheapest-models` },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-  },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/cheapest-models`,
-    siteName: 'PromptBill',
-    title: FULL_TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: FULL_TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Cheapest LLM APIs — Lowest Cost per 1M Tokens', description: 'Compare the cheapest LLM APIs under $0.50 per 1M input tokens (USD), ranked by blended cost, cached read rate, output price, and benchmark score.', path: '/pricing/cheapest-models' });
 
 function fmtRate(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';

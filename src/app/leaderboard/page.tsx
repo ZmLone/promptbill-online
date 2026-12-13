@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
@@ -9,7 +10,7 @@ import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '../../lib/votesServer';
 
-const PAGE_TITLE = 'LLM Leaderboard 2026 — Benchmarks, Pricing & Speed';
+const PAGE_TITLE = 'LLM Leaderboard 2026 — Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
@@ -19,51 +20,7 @@ const OG_DESC =
 const OG_IMAGE_URL = 'https://promptbill.online/api/og/race?view=leaderboard';
 const leaderboardModels = buildLeaderboardData(getIncludedCatalogModels());
 
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  description: PAGE_DESC,
-  keywords: [
-    'LLM leaderboard 2026',
-    'AI model benchmark comparison',
-    'LLM API pricing per 1M tokens',
-    'best value LLM Score per dollar',
-    'cheapest LLM API',
-    'fastest LLM tokens per second',
-    'open weight vs proprietary LLM',
-    'PromptBill leaderboard',
-  ],
-  alternates: {
-    canonical: 'https://promptbill.online/leaderboard',
-  },
-  openGraph: {
-    title: PAGE_TITLE,
-    description: OG_DESC,
-    url: 'https://promptbill.online/leaderboard',
-    siteName: 'PromptBill',
-    type: 'website',
-    images: [
-      {
-        url: OG_IMAGE_URL,
-        width: 1200,
-        height: 630,
-        alt: 'PromptBill LLM Leaderboard 2026 — Benchmarks, Pricing & Speed',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: PAGE_TITLE,
-    description: OG_DESC,
-    images: [OG_IMAGE_URL],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-    'max-video-preview': -1,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM Leaderboard 2026 — Pricing & Benchmarks', description: 'Compare all 189 active LLMs by benchmark score, Score/$ efficiency, live API price per 1M tokens, context window, latency, and tok/s throughput.', path: '/leaderboard', ogImage: 'https://promptbill.online/api/og/race?view=leaderboard' });
 
 function sanitizeDescription(raw: string | null | undefined): string {
   if (!raw) return '';

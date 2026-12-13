@@ -1,17 +1,11 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { getRegistryFreshnessSummary } from '../../lib/freshness';
 
-export const metadata: Metadata = {
-  title: 'Methodology & Data Provenance',
-  description:
-    'How PromptBill handles official vs. router API pricing, evidence statuses, missing data, benchmark limitations, and verification timestamps.',
-  alternates: {
-    canonical: '/methodology',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'PromptBill Methodology & Data Provenance', description: 'How PromptBill handles official vs. router API pricing, evidence statuses, missing data, benchmark limitations, and verification timestamps.', path: '/methodology' });
 
 export default function MethodologyPage() {
   const freshness = getRegistryFreshnessSummary();

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
@@ -6,24 +7,14 @@ import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { SiteShell } from '../../../components/SiteShell';
 import { ProviderLogo } from '../../../components/ProviderLogo';
+import { JsonLd } from '../../../components/JsonLd';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'Video Model API Pricing — Native Billing Units | PromptBill';
+const TITLE = 'Video Model API Pricing — Billing Units';
 const DESCRIPTION =
-  'Compare catalog pricing and billing units for models with video understanding or generation capabilities.';
+  'Compare catalog pricing and billing units for models with video understanding or generation capabilities, with live per-unit rates on PromptBill.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/video-models` },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/video-models`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Video Model API Pricing — Billing Units', description: 'Compare catalog pricing and billing units for models with video understanding or generation capabilities, with live per-unit rates on PromptBill.', path: '/pricing/video-models' });
 
 function fmtRate(value: number | null): string {
   return typeof value === 'number' && Number.isFinite(value) ? `$${value.toFixed(4)}` : 'N/A';
@@ -34,8 +25,42 @@ export default function Page() {
     modelSupportsModality(model, 'video'),
   );
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${BASE_URL}/pricing/video-models#webpage`,
+        url: `${BASE_URL}/pricing/video-models`,
+        name: `${TITLE} | PromptBill`,
+        description: DESCRIPTION,
+        isPartOf: { '@id': `${BASE_URL}/#website` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'LLM Pricing', item: `${BASE_URL}/pricing` },
+          { '@type': 'ListItem', position: 3, name: 'Video Models', item: `${BASE_URL}/pricing/video-models` },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Video Model API Pricing',
+        numberOfItems: videoModels.length,
+        itemListElement: videoModels.map((m, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${BASE_URL}/models/${m.slug}`,
+          name: `${m.name} (${m.provider})`,
+        })),
+      },
+    ],
+  };
+
   return (
     <SiteShell currentPath="/pricing" hidePageHeader>
+      <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
         <PricingSectionNav active="video-models" />
         <PricingHighlights models={videoModels} />

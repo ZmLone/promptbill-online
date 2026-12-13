@@ -14,7 +14,7 @@ import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetai
 import { JsonLd } from '../../../components/JsonLd';
 import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
-import { clampMetaDescription } from '../../../lib/seo';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
 export function generateStaticParams() {
   return getAutoComparisonPairs(60).map((pair) => ({ slug: pair.slug }));
@@ -83,6 +83,10 @@ function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
+  return clampPageTitle(buildRawSearchTitle(modelA, modelB));
+}
+
+function buildRawSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
   const combined = `${modelA.slug} ${modelA.name} ${modelB.slug} ${modelB.name}`.toLowerCase();
   const hasHigh =
     combined.includes('high') ||
@@ -115,14 +119,14 @@ export async function generateMetadata({
   const title = buildSearchTitle(modelA, modelB);
   const description = buildSearchDescription(modelA, modelB);
   const canonicalSlug = `${modelA.slug}-vs-${modelB.slug}`;
-  const canonicalUrl = `https://promptbill.online/compare/${canonicalSlug}`;
+  const canonical = canonicalUrl(`/compare/${canonicalSlug}`);
   const lastVerified = resolveLastVerified(modelA, modelB);
   const ogImageUrl = `https://promptbill.online/api/og/race?model=${modelA.slug}&rival=${modelB.slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: canonicalUrl },
+    alternates: { canonical },
     robots: {
       index: true,
       follow: true,
@@ -133,7 +137,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${title} | PromptBill`,
       description,
-      url: canonicalUrl,
+      url: canonical,
       siteName: 'PromptBill',
       type: 'article',
       images: [

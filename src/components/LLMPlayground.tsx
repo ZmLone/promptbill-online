@@ -18,7 +18,6 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  Sparkles,
   Trophy,
   X,
   Zap,
@@ -327,14 +326,18 @@ const ARENA_PRESETS: Array<{ id: string; label: string; slugs: string[] }> = [
   { id: 'open-weight', label: 'Open-Weight', slugs: ['deepseek-v4-pro-0813', 'llama-4-maverick', 'qwen3-8-flash', 'deepseek-v4-1-flash'] },
 ];
 
+const PLAYGROUND_HANDOFF_KEY = 'promptbill:playground-models';
+
 export function LLMPlayground({
   initialEntries,
   initialVotes = {},
   headingId = 'llm-playground-heading',
+  showHeader = true,
 }: {
   initialEntries: CatalogIndexEntry[];
   initialVotes?: Record<string, number>;
   headingId?: string;
+  showHeader?: boolean;
 }) {
   const [entries, setEntries] = useState<CatalogIndexEntry[]>(initialEntries);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => {
@@ -369,6 +372,32 @@ export function LLMPlayground({
   useEffect(() => {
     setByokKey(readByokKey());
   }, []);
+
+  // Handoff from the homepage model matcher: “Test Top Matches in
+  // Playground” deep-links with ?models=a,b,c and stashes the same list
+  // in session storage. Pre-select up to 4 valid catalog models once.
+  const handoffAppliedRef = useRef(false);
+  useEffect(() => {
+    if (handoffAppliedRef.current) return;
+    handoffAppliedRef.current = true;
+    const valid = new Set(initialEntries.map((e) => e.slug));
+    let slugs: string[] = [];
+    try {
+      const param = new URLSearchParams(window.location.search).get('models');
+      if (param) slugs = param.split(',').map((s) => s.trim()).filter(Boolean);
+      if (slugs.length === 0) {
+        const stored = window.sessionStorage.getItem(PLAYGROUND_HANDOFF_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as unknown;
+          if (Array.isArray(parsed)) slugs = parsed.filter((s): s is string => typeof s === 'string');
+        }
+      }
+    } catch {
+      slugs = [];
+    }
+    const picked = slugs.filter((s) => valid.has(s)).slice(0, MAX_MODELS);
+    if (picked.length > 0) setSelectedSlugs(picked);
+  }, [initialEntries]);
 
   useEffect(() => {
     const el = promptRef.current;
@@ -611,19 +640,21 @@ export function LLMPlayground({
 
   return (
     <section aria-labelledby={headingId} data-arena="true" className="mx-auto w-full max-w-5xl space-y-8">
-      <div className="-mx-4 border-b border-slate-200 bg-slate-50/70 px-4 py-5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="text-center">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LLM Arena
-          </p>
-          <h2 id={headingId} className="mt-1 text-lg font-extrabold tracking-tight text-slate-950">
-            One prompt. Up to four models. Measured live.
+      <div className="border-b border-slate-200 px-1 pb-5 pt-1">
+        {showHeader ? (
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 id={headingId} className="text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
+              LLM Playground — compare up to 4 models in one thread
+            </h2>
+            <p className="mx-auto mt-1 max-w-2xl text-balance text-xs leading-relaxed text-slate-600 sm:text-sm">
+              One prompt, streamed answers, and measured latency, tokens, and cost for every model.
+            </p>
+          </div>
+        ) : (
+          <h2 id={headingId} className="sr-only">
+            LLM Playground — compare up to 4 models in one thread
           </h2>
-          <p className="mx-auto mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-            Every answer below is a real provider call — latency, tokens, and cost come from the
-            live response and each model&apos;s catalog rates.
-          </p>
-        </div>
+        )}
 
         <ArenaBar
           selectedModels={selectedModels}

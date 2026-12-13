@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
@@ -22,27 +23,11 @@ import { modelSupportsModality } from '../../../lib/modelTypes';
 export const revalidate = 3600;
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'LLM API Pricing History — Historical Input & Output Rate Changes Across Providers | PromptBill';
+const TITLE = 'LLM API Pricing History & Rate Changes';
 const DESCRIPTION =
   'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, DeepSeek, Mistral, and OpenRouter models, updated daily.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing/price-history` },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing/price-history`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing History & Rate Changes', description: 'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, and other providers, updated daily.', path: '/pricing/price-history' });
 
 function fmtRate(val: number): string {
   if (!Number.isFinite(val)) return 'N/A';
@@ -182,7 +167,7 @@ export default async function Page() {
         '@type': 'Dataset',
         name: 'PromptBill LLM API Pricing History Dataset',
         description:
-          'Historical input and output token pricing shifts per 1M tokens across OpenAI, Anthropic, Google, and OpenRouter models.',
+    'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, and other providers, updated daily.',
         url: `${BASE_URL}/pricing/price-history`,
         dateModified: latestDate,
         creator: {

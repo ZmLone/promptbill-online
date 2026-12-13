@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -5,14 +6,7 @@ import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { FileLock2, ArrowUpRight } from 'lucide-react';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description:
-    'Privacy Policy for PromptBill (promptbill.online), covering Google advertising disclosures, DoubleClick and DART cookies, GDPR/UK/EEA and CCPA/CPRA rights, and privacy contact handling.',
-  alternates: {
-    canonical: '/privacy-policy',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'Privacy Policy — PromptBill Data Practices', description: 'Privacy Policy for PromptBill (promptbill.online), covering advertising disclosures, cookies, GDPR and CCPA rights, and privacy contact handling.', path: '/privacy-policy' });
 
 const EFFECTIVE_DATE = 'December 4, 2026';
 const PRIVACY_EMAIL = 'privacy@promptbill.online';
@@ -26,7 +20,7 @@ export default function PrivacyPolicyPage() {
       currentPath="/privacy-policy"
     >
       <div className="space-y-6" data-ad-exclusion="privacy-policy">
-        <BreadcrumbSchema items={[{ name: 'Privacy Policy', href: '/privacy-policy' }]} />
+        <BreadcrumbSchema items={[{ name: 'Privacy Policy — PromptBill Data Practices', href: '/privacy-policy' }]} />
 
         <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
           <div className="border-b border-slate-100 pb-4 space-y-2">

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
@@ -10,34 +11,11 @@ import { formatTokenPrice } from '../../lib/formatPrice';
 import { modelSupportsModality } from '../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'LLM API Token Pricing — Input, Cached & Output Rates per 1M | PromptBill';
+const TITLE = 'LLM API Token Pricing — Input & Output per 1M';
 const DESCRIPTION =
-  'Compare LLM API token pricing per 1 million input, cached input, output, and blended tokens across official APIs and inference endpoints on PromptBill.';
+  'Compare all 189 active LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${BASE_URL}/pricing` },
-  robots: {
-    index: true,
-    follow: true,
-    'max-snippet': -1,
-    'max-image-preview': 'large',
-    'max-video-preview': -1,
-  },
-  openGraph: {
-    type: 'website',
-    url: `${BASE_URL}/pricing`,
-    siteName: 'PromptBill',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({ title: 'LLM API Token Pricing — Input & Output per 1M', description: 'Compare all 189 active LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.', path: '/pricing', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
 function fmtRate(val: number | null): string {
   return formatTokenPrice(val);

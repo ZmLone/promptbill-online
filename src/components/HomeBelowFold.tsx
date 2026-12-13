@@ -9,7 +9,7 @@ const ModelJobMatcher = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="rounded-xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-600">
+      <div className="border-t border-slate-200 px-1 py-8 text-sm text-slate-600">
         Loading task matcher…
       </div>
     ),
@@ -65,7 +65,7 @@ export function HomeBelowFold() {
       ) : (
         <div
           aria-hidden="true"
-          className="min-h-32 rounded-xl border border-slate-200 bg-white/70 px-5 py-6 text-sm text-slate-500"
+          className="min-h-32 border-t border-slate-200 px-1 py-6 text-sm text-slate-500"
         >
           Task matcher loads as you scroll.
         </div>

@@ -6,6 +6,7 @@ import { ProviderHubClient, type HubModelItem } from '../../../components/Provid
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
 // dynamicParams must stay true: with `false`, any slug not returned by
 // generateStaticParams (stale links, catalog churn between deploys, typos,
@@ -77,11 +78,15 @@ export async function generateMetadata({
   const pricedInputs = models.map((m) => m.inputPer1M).filter(isFiniteNum);
   const minInput = pricedInputs.length > 0 ? Math.min(...pricedInputs) : null;
 
-  const title = `${prov.name} LLM API Pricing, Models & Benchmarks (${REGISTRY_SNAPSHOT.generatedMonthYear}) | PromptBill`;
-  const description =
+  const title = clampPageTitle(
+    `${prov.name} LLM API Pricing, Models & Benchmarks (${REGISTRY_SNAPSHOT.generatedMonthYear})`,
+  );
+  const description = clampMetaDescription(
     minInput !== null
       ? `Compare all ${models.length} ${prov.name} API models starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
-      : `Compare all ${models.length} tracked ${prov.name} models on PromptBill—per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`;
+      : `Compare all ${models.length} tracked ${prov.name} models on PromptBill — per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`,
+  );
+  const ogImage = `https://promptbill.online/api/og/race?view=models`;
 
   return {
     title,
@@ -94,19 +99,21 @@ export async function generateMetadata({
       'LLM API pricing comparison',
     ],
     alternates: {
-      canonical: `https://promptbill.online/providers/${prov.slug}`,
+      canonical: canonicalUrl(`/providers/${prov.slug}`),
     },
     openGraph: {
-      title,
+      title: `${title} | PromptBill`,
       description,
-      url: `https://promptbill.online/providers/${prov.slug}`,
+      url: canonicalUrl(`/providers/${prov.slug}`),
       siteName: 'PromptBill',
       type: 'website',
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${prov.name} LLM API Pricing — PromptBill` }],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | PromptBill`,
       description,
+      images: [ogImage],
     },
     robots: {
       index: true,
