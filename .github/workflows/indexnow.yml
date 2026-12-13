@@ -1,30 +1,56 @@
 name: Submit IndexNow
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
     paths:
-      - 'src/app/sitemap.ts'
-      - 'public/llms.txt'
+      - 'src/data/models.json'
+      - 'src/data/site-updates.json'
+      - 'src/app/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'IndexNow submission mode (diff = changed URLs only; core = 5 entry pages; sitemap = full dump, recovery only; cleanup-dead-news = one-time dead /news/ batch)'
+        required: true
+        default: 'core'
+        type: choice
+        options:
+          - core
+          - diff
+          - sitemap
+          - cleanup-dead-news
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
 
 jobs:
   ping-indexnow:
     runs-on: ubuntu-latest
     steps:
-      - name: Submit sitemap to PromptBill IndexNow API
-        env:
-          SITE_URL: https://promptbill.online
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          if [ -z "${ADMIN_PASSWORD}" ]; then
-            echo "Missing ADMIN_PASSWORD secret" >&2
-            exit 1
-          fi
+      - name: Checkout repository (full history for diffs)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-          curl --fail-with-body -sS -X POST "${SITE_URL}/api/indexnow" \
-            -H "Content-Type: application/json; charset=utf-8" \
-            -H "Authorization: Bearer ${ADMIN_PASSWORD}" \
-            -d '{"fromSitemap":true}'
-          echo ""
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Collect and submit IndexNow URLs
+        env:
+          INDEXNOW_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'diff' }}
+          INDEXNOW_BEFORE: ${{ github.event.before }}
+          INDEXNOW_AFTER: ${{ github.event.after || github.sha }}
+        run: |
+          set -euo pipefail
+          ARGS=(--mode "$INDEXNOW_MODE" --after "$INDEXNOW_AFTER")
+          if [ -n "$INDEXNOW_BEFORE" ]; then
+            ARGS+=(--before "$INDEXNOW_BEFORE")
+          fi
+          echo "Dry run (mode=$INDEXNOW_MODE before=$INDEXNOW_BEFORE after=$INDEXNOW_AFTER):"
+          node scripts/indexnow-collect.mjs "${ARGS[@]}" --dry-run | tee /tmp/indexnow-plan.json
+          echo "Submitting:"
+          node scripts/indexnow-collect.mjs "${ARGS[@]}" --submit
