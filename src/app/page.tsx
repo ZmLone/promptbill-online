@@ -342,17 +342,17 @@ export default async function HomePage() {
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-emerald-600/60 to-transparent" />
             <div className="grid gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-10">
             {/* Left — value proposition + primary actions */}
-            <div>
+            <div className="text-center lg:text-left">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950 shadow-2xs">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> USD per 1M tokens · verified &amp; estimated rates labeled
             </p>
             <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
-            <p data-geo-summary="true" className="mt-3 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p data-geo-summary="true" className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0">
               Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
               <a href="#community-playground" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">
                 <Calculator className="h-4 w-4" aria-hidden="true" /> Try a model — no API key <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -363,14 +363,14 @@ export default async function HomePage() {
                 <Scale className="h-4 w-4 text-emerald-800" /> Compare models
               </Link>
             </div>
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700">
+            <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700 lg:justify-start">
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Input, cached read &amp; output rates</li>
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> 30-day spend with cache &amp; batch math</li>
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Benchmarks, tok/s &amp; context side by side</li>
             </ul>
             </div>
             {/* Right — catalog snapshot panel (one actively-tracked count everywhere) */}
-            <aside aria-labelledby="hero-catalog-heading" className="self-start rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-2xs sm:p-5">
+            <aside aria-labelledby="hero-catalog-heading" className="self-start border-t border-slate-200 pt-4 lg:border-t-0 lg:pt-0">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="hero-catalog-heading" className="text-xs font-extrabold uppercase tracking-wider text-slate-950">
                   Catalog snapshot
@@ -386,19 +386,19 @@ export default async function HomePage() {
                 redirect to their successor.
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                <div className="px-1 py-2.5">
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Models</dt>
                   <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{includedModels.length}</dd>
                 </div>
-                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                <div className="px-1 py-2.5">
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Providers</dt>
                   <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{providers.length}</dd>
                 </div>
-                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                <div className="px-1 py-2.5">
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Verified endpoints</dt>
                   <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-emerald-900">{verifiedEndpoints}</dd>
                 </div>
-                <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
+                <div className="px-1 py-2.5">
                   <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Last sync</dt>
                   <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{syncDateIso}</dd>
                 </div>
@@ -453,7 +453,7 @@ export default async function HomePage() {
           </div>
 
           {latestReleases.length > 0 && (
-            <div className="mt-4 rounded-xl border border-slate-200/90 bg-white px-4 py-3 sm:px-5">
+            <div className="mt-4 border-t border-slate-200 px-1 py-3 sm:px-2">
               <div className="mb-1 flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-950">
                   <Sparkles className="h-3.5 w-3.5 text-emerald-800" /> Latest releases
@@ -491,12 +491,12 @@ export default async function HomePage() {
         {/* Community Voting (persistent store) + shared LLM Playground embed. */}
         <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} communityVotes={homeVotes} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
-          <div className="max-w-3xl">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">LLM Playground</p>
             <h2 id="home-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">
               Compare up to 4 models in one thread
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
               The same keyless playground as{' '}
               <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
                 promptbill.online/playground

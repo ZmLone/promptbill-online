@@ -704,7 +704,7 @@ export function DynamicCompareClient({
       </div>
 
       {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
+      <div className="space-y-3 border-b border-slate-200 pb-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5 flex-1">
             <SearchableModelSelect
@@ -827,7 +827,7 @@ export function DynamicCompareClient({
           return (
             <div
               key={m.slug}
-              className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4 sm:gap-5"
+              className="flex items-center gap-4 border-t border-slate-200 px-1 py-4 sm:gap-5"
             >
               <ProviderLogo
                 provider={m.providerName}
@@ -864,7 +864,7 @@ export function DynamicCompareClient({
 
       {/* Comparison matrix: stacked per-metric rows on mobile (no horizontal
           scrollbar), full table from sm up. */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-2xs sm:hidden">
+      <div className="border-y border-slate-200 sm:hidden">
         <div className="space-y-3 p-3">
           {comparedModels.map((m) => (
             <article key={m.slug} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
@@ -889,7 +889,7 @@ export function DynamicCompareClient({
           ))}
         </div>
       </div>
-      <div className="hidden rounded-xl border border-slate-200 bg-white shadow-2xs sm:block">
+      <div className="hidden overflow-x-auto border-y border-slate-200 sm:block">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70">

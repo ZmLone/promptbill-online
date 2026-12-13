@@ -286,7 +286,7 @@ export default async function LeaderboardPage() {
   return (
     <SiteShell currentPath="/leaderboard" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-slate-600">
         <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">LLM Leaderboard</span>
@@ -295,21 +295,18 @@ export default async function LeaderboardPage() {
       </nav>
       {/* The single server-rendered heading and summary for this route. The
           client table below must not render a second heading block. */}
-      <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 leading-[1.15] sm:text-[32px]">
+      <div className="mx-auto max-w-3xl text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
           LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
         </h1>
-        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
-          PromptBill ranks {leaderboardModels.length} actively-tracked LLMs by composite benchmark
-          score (0–100), Score/$ efficiency (benchmark points per USD per 1M output tokens), API
-          price in USD per 1M tokens, context window, and throughput in tokens per second (tok/s).
-          Missing metrics display as N/A rather than zero, and every record carries Verified or
-          Estimated provenance with a last-verified date (
-          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>). Community votes from the{' '}
+        <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          {leaderboardModels.length} LLMs ranked by benchmark score, Score/$, price per 1M tokens,
+          context, and tok/s. Missing metrics show N/A;{' '}
           <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
-            LLM playground
+            playground
           </Link>{' '}
-          update live here — use the Community Top sort to rank by real upvotes.
+          votes update live. Verified{' '}
+          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>.
         </p>
       </div>
       <LeaderboardTableClient

@@ -80,7 +80,7 @@ function CommunityVoting({
   const visible = ranked.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const myVotes = Object.values(votes).reduce((n, v) => n + Object.values(v).filter(Boolean).length, 0);
   return (
-    <section aria-labelledby="community-voting-heading" className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm sm:p-5">
+    <section aria-labelledby="community-voting-heading" className="border-t border-slate-200 pt-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900"><Heart className="h-3.5 w-3.5" aria-hidden="true" /> Community voting</p>
@@ -150,7 +150,7 @@ export function HomeCommunityPlayground({
   }, []);
   return (
     <section id="community-playground" aria-labelledby="community-playground-heading" className="scroll-mt-24 space-y-4">
-      <div className="max-w-3xl">
+      <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">Community &amp; playground</p>
         <h2 id="community-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Community voting &amp; Try Model playground</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {entries.length} actively tracked models, then test any prompt against real catalog rates — standard, cached, and batch — with no API key required.</p>

@@ -199,7 +199,7 @@ export default async function ComparePage({
   return (
     <SiteShell currentPath="/compare" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-slate-600">
         <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">Compare LLMs</span>
@@ -208,16 +208,13 @@ export default async function ComparePage({
       </nav>
       {/* The single server-rendered heading and summary for this route. The
           client comparator below must not render a second heading block. */}
-      <div>
-        <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 leading-[1.15] sm:text-[32px]">
+      <div className="mx-auto max-w-3xl text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
           Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
         </h1>
-        <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
-          Compare {activeModels.length} actively-tracked LLMs side by side: benchmark accuracy
-          scores, official vs. cheapest-endpoint API token pricing (USD per 1M tokens), 3:1 blended
-          cost, latency in milliseconds, and throughput in tokens per second (tok/s). Missing
-          metrics display as N/A rather than zero. Select any two models for a dedicated
-          head-to-head page with category winners and cost simulators.
+        <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+          {activeModels.length} LLMs side by side: benchmark scores, prices per 1M tokens, blended
+          cost, latency, and tok/s. Pick any two for a full head-to-head report.
         </p>
       </div>
       <DynamicCompareClient

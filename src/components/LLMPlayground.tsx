@@ -47,6 +47,8 @@ const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
 const MAX_MODELS = 4;
 const DEFAULT_SYSTEM_PROMPT = 'You are a helpful assistant.';
+// Response cards keep their designed surface; the controls around them
+// sit on the open canvas with no outer container box.
 const ARENA_CLS =
   'rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(15,23,42,0.18)]';
 const PILL_CLS =
@@ -71,6 +73,7 @@ interface LiveModelResult {
   latencyMs: number;
   costUsd: number | null;
   providerNote: string | null;
+  truncated?: boolean;
   route: 'gemini' | 'openrouter-free' | 'openrouter-byok' | 'preview' | 'fallback';
   error?: string;
 }
@@ -321,7 +324,7 @@ function MarkdownBody({ text, compact = false }: { text: string; compact?: boole
 const ARENA_PRESETS: Array<{ id: string; label: string; slugs: string[] }> = [
   { id: 'speed-intel', label: 'Speed vs. Intelligence', slugs: ['gemini-3-5-flash-lite', 'deepseek-v4-1-flash', 'claude-sonnet-5-5', 'gpt-5-4-mini'] },
   { id: 'budget-flash', label: 'Budget Flash', slugs: ['gemini-2-5-flash-lite', 'deepseek-v4-1-flash', 'qwen3-8-flash', 'llama-4-scout'] },
-  { id: 'open-duel', label: 'Open-Weight Duel', slugs: ['deepseek-v4-pro-0813', 'llama-4-maverick', 'qwen3-8-flash', 'deepseek-v4-1-flash'] },
+  { id: 'open-weight', label: 'Open-Weight', slugs: ['deepseek-v4-pro-0813', 'llama-4-maverick', 'qwen3-8-flash', 'deepseek-v4-1-flash'] },
 ];
 
 export function LLMPlayground({
@@ -532,6 +535,7 @@ export function LLMPlayground({
             latencyMs: live.latencyMs,
             costUsd: live.costUsd,
             speedNote: live.providerNote ?? '',
+            truncated: live.truncated === true,
           });
         } else {
           errorSlugs.add(model.slug);
@@ -606,25 +610,19 @@ export function LLMPlayground({
   };
 
   return (
-    <section aria-labelledby={headingId} data-arena="true" className="space-y-4">
-      <div className={`${ARENA_CLS} p-4 sm:p-5`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LLM Arena
-            </p>
-            <h2 id={headingId} className="mt-1 text-lg font-extrabold tracking-tight text-slate-950">
-              One prompt. Up to four models. Measured live.
-            </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm">
-              Every answer below is a real provider call — latency, token usage, and cost come from
-              the live response and each model&apos;s catalog rates. Give a model a follow-up and it
-              continues its own thread.
-            </p>
-          </div>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-700/20">
-            {selectedSlugs.length}/4 in arena
-          </span>
+    <section aria-labelledby={headingId} data-arena="true" className="mx-auto w-full max-w-5xl space-y-8">
+      <div className="-mx-4 border-b border-slate-200 bg-slate-50/70 px-4 py-5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="text-center">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LLM Arena
+          </p>
+          <h2 id={headingId} className="mt-1 text-lg font-extrabold tracking-tight text-slate-950">
+            One prompt. Up to four models. Measured live.
+          </h2>
+          <p className="mx-auto mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+            Every answer below is a real provider call — latency, tokens, and cost come from the
+            live response and each model&apos;s catalog rates.
+          </p>
         </div>
 
         <ArenaBar
@@ -634,7 +632,7 @@ export function LLMPlayground({
           onBrowse={() => setDrawerOpen(true)}
         />
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Preset matchups">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Preset matchups">
           <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Matchups</span>
           {ARENA_PRESETS.map((preset) => (
             <button
@@ -664,21 +662,26 @@ export function LLMPlayground({
           streaming={streaming}
           selectedCount={selectedSlugs.length}
           onRun={runTurn}
+          byokOpen={byokOpen}
+          onToggleByok={() => setByokOpen((v) => !v)}
+          byokHasKey={Boolean(byokKey)}
         />
 
-        <ByokDrawer
-          headingId={headingId}
-          open={byokOpen}
-          onOpenChange={setByokOpen}
-          value={byokKey}
-          onSave={(value) => {
-            const trimmed = value.trim();
-            setByokKey(trimmed);
-            writeByokKey(trimmed);
-          }}
-        />
+        {byokOpen ? (
+          <ByokDrawer
+            headingId={headingId}
+            open={byokOpen}
+            onOpenChange={setByokOpen}
+            value={byokKey}
+            onSave={(value) => {
+              const trimmed = value.trim();
+              setByokKey(trimmed);
+              writeByokKey(trimmed);
+            }}
+          />
+        ) : null}
         {rateNote ? (
-          <p className="mt-2 text-xs font-semibold text-slate-600" role="status">
+          <p className="mt-3 text-center text-xs font-semibold text-slate-600" role="status">
             {rateNote}
           </p>
         ) : null}
@@ -723,8 +726,11 @@ function ArenaBar(props: {
   const { selectedModels, onRemove, onClearAll, onBrowse } = props;
   return (
     <div className="mt-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arena</span>
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-700/20">
+          {selectedModels.length}/4
+        </span>
         {selectedModels.length === 0 ? (
           <span className="text-xs font-semibold text-slate-500">No models yet — browse the catalog to add up to 4.</span>
         ) : null}
@@ -739,7 +745,7 @@ function ArenaBar(props: {
           </span>
         ))}
         <button type="button" onClick={onBrowse} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Browse models
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Select Models
         </button>
         {selectedModels.length > 0 ? (
           <button type="button" onClick={onClearAll} className={`text-xs font-bold text-slate-500 underline underline-offset-2 hover:text-slate-900 ${FOCUS}`}>
@@ -767,45 +773,56 @@ function PromptComposer(props: {
   streaming: boolean;
   selectedCount: number;
   onRun: () => void;
+  byokOpen: boolean;
+  onToggleByok: () => void;
+  byokHasKey: boolean;
 }) {
   const {
     headingId, systemOpen, onToggleSystem, systemPrompt, onSystemPrompt,
     draft, onDraft, promptRef, scale, onScale, isFollowUp, runLabel,
-    streaming, selectedCount, onRun,
+    streaming, selectedCount, onRun, byokOpen, onToggleByok, byokHasKey,
   } = props;
   const systemId = `${headingId}-system-instruction`;
   return (
     <div className="mt-4 space-y-3">
       <div>
-        <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-          System Instruction
-          {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-          ) : null}
-          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-        </button>
+        <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
+        <div className="relative">
+          <textarea
+            id={`${headingId}-prompt-input`}
+            ref={promptRef}
+            value={draft}
+            rows={2}
+            onChange={(e) => onDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onRun(); }}
+            placeholder={isFollowUp ? 'Reply in context — e.g. “Now optimize that for latency”, “Give me a shorter version”, “Compare cost at 1M requests”…' : 'Ask anything…'}
+            className={`max-h-[240px] min-h-[56px] w-full resize-none overflow-y-auto rounded-3xl border border-slate-200 bg-white px-4 py-3 pr-28 text-sm leading-relaxed text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ${FOCUS}`}
+          />
+          <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
+            <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} title="System prompt" className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+              System Prompt
+              {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+              ) : null}
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              {byokHasKey ? (
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-700 ring-2 ring-white" aria-hidden="true" />
+              ) : null}
+            </button>
+          </div>
+        </div>
         {systemOpen ? (
           <div id={systemId} className="mt-2">
-            <label htmlFor={`${headingId}-system-input`} className="sr-only">System instruction</label>
+            <label htmlFor={`${headingId}-system-input`} className="sr-only">System prompt</label>
             <input id={`${headingId}-system-input`} type="text" value={systemPrompt} onChange={(e) => onSystemPrompt(e.target.value)} placeholder={DEFAULT_SYSTEM_PROMPT} className={`min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm text-slate-950 ${FOCUS}`} />
           </div>
         ) : null}
       </div>
-      <div>
-        <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
-        <textarea
-          id={`${headingId}-prompt-input`}
-          ref={promptRef}
-          value={draft}
-          rows={2}
-          onChange={(e) => onDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onRun(); }}
-          placeholder={isFollowUp ? 'Reply in context — e.g. “Now optimize that for latency”, “Give me a shorter version”, “Compare cost at 1M requests”…' : 'Ask anything…'}
-          className={`max-h-[240px] min-h-[56px] w-full resize-none overflow-y-auto rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ${FOCUS}`}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Prompt presets">
           {SAMPLE_PROMPTS.map((sample) => (
             <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
               {sample.label}
@@ -817,8 +834,8 @@ function PromptComposer(props: {
           <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">Enter</kbd>
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 border-t border-slate-200 pt-3 sm:justify-between">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Scale preview</span>
           <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request scale preview">
             {SCALE_OPTIONS.map((option) => {
@@ -858,21 +875,6 @@ function ByokDrawer(props: {
   const inputId = `${props.headingId}-byok-input`;
   return (
     <div className="mt-3">
-      <button
-        type="button"
-        aria-expanded={props.open}
-        aria-controls={`${props.headingId}-byok-panel`}
-        onClick={() => props.onOpenChange(!props.open)}
-        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-800 hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}
-      >
-        <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-        Use My Key
-        {props.value ? (
-          <span className="rounded-full bg-emerald-900 px-2 py-0.5 text-[10px] font-bold text-white">
-            Active
-          </span>
-        ) : null}
-      </button>
       {props.open ? (
         <div
           id={`${props.headingId}-byok-panel`}
@@ -1106,6 +1108,11 @@ function ResponseArena(props: {
               <div className="mt-4 flex-1 space-y-4 border-t border-slate-100 pt-4">
                 <TurnHistory turns={thread} />
                 <ArenaCardBody run={run} result={result} shownText={shownText} modelName={model.name} onRetry={() => onRetry(model.slug)} />
+                {result?.truncated ? (
+                  <p className="border-t border-slate-100 pt-2.5 text-[11px] italic text-slate-500" role="status">
+                    Response reached token limit — ask “continue” to read more.
+                  </p>
+                ) : null}
               </div>
             </article>
           );

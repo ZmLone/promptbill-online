@@ -120,25 +120,23 @@ export default function ModelsPage() {
     <SiteShell currentPath="/models" hidePageHeader fullBleed>
       <div className="min-h-screen">
         <JsonLd data={jsonLd} />
-        <header className="border-b border-slate-200 bg-white px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
-          <div className="mx-auto w-full max-w-[1800px]">
-            <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+        <header className="border-b border-slate-200 px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
+          <div className="mx-auto w-full max-w-3xl text-center">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
               <Link href="/" className="inline-flex min-h-[40px] items-center hover:text-slate-900">Home</Link>
               <span aria-hidden="true">/</span>
               <span className="font-medium text-slate-900" aria-current="page">Models</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex min-h-[40px] items-center">{activeModels.length} actively-tracked models</span>
             </nav>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              PromptBill / Models · {activeModels.length} actively-tracked models
-            </p>
-            <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-slate-950 sm:text-[36px]">
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
               Model directory
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-              Explore {activeModels.length} actively-tracked models across creator labs — compare
-              hosting, capabilities, input modalities, context limits, and per-token pricing.
-              Deprecated or superseded models redirect to their successor.
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              {activeModels.length} models by lab — compare hosting, capabilities, context, and
+              pricing per 1M tokens.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+            <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
               <Link href="/leaderboard" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Leaderboard →</Link>
               <Link href="/compare" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Compare Models →</Link>
               <Link href="/pricing" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">API Pricing →</Link>
@@ -151,13 +149,13 @@ export default function ModelsPage() {
 
         <section
           data-geo-facts="true"
-          className="border-t border-slate-200 bg-white px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
+          className="border-t border-slate-200 px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
         >
-          <div className="mx-auto max-w-[1800px]">
+          <div className="mx-auto max-w-3xl text-center">
             <h2 id="models-method-heading" className="text-sm font-semibold text-slate-900">
               How this directory is organized
             </h2>
-            <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-slate-600">
               PromptBill tracks each model under its canonical creator lab and model identity.
               Hosting providers and gateways are listed separately, so a route or API host does not
               replace the lab that created the model. Pricing is shown in USD per 1M tokens when

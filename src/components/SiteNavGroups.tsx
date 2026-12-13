@@ -1,22 +1,27 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, ChevronDown, Wrench } from 'lucide-react';
+import { ChevronDown, Ellipsis } from 'lucide-react';
 
 /**
- * Desktop "Tools" / "Guides" dropdown groups for the SiteShell header.
+ * Desktop "More" dropdown for the SiteShell header: the Tools and Guides
+ * link groups, presented as one compact menu so the single-row header
+ * stays spacious.
  *
- * Kept in a small client island so the (server-rendered) header itself stays
- * out of the client bundle. Open state is interaction-driven only: the
- * initial render is always closed, so SSR and hydration agree exactly.
+ * `/playground` is deliberately NOT part of the active-route matching
+ * here — Playground is its own primary nav item, so on /playground only
+ * that pill highlights and this trigger never lights up alongside it.
+ *
+ * Kept in a small client island so the (server-rendered) header itself
+ * stays out of the client bundle. Open state is interaction-driven only:
+ * the initial render is always closed, so SSR and hydration agree exactly.
  */
 
 type NavGroup = {
   id: string;
   label: string;
-  icon: React.FC<{ className?: string }>;
   hrefs: string[];
   links: { label: string; href: string; hint: string }[];
 };
@@ -25,10 +30,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: 'tools',
     label: 'Tools',
-    icon: Wrench,
-    hrefs: ['/playground', '/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
+    hrefs: ['/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
     links: [
-      { label: 'LLM Playground', href: '/playground', hint: 'Test up to 4 models side by side' },
       { label: 'LLM Selector', href: '/tools/llm-selector', hint: 'Match a model to your workload & budget' },
       { label: 'Token Counter', href: '/tools/token-counter', hint: 'Count tokens in any prompt instantly' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator', hint: 'Split traffic to cut monthly spend' },
@@ -37,7 +40,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: 'guides',
     label: 'Guides',
-    icon: BookOpen,
     hrefs: [
       '/best-llms-for-coding',
       '/best-open-weight-llms',
@@ -53,59 +55,78 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const ALL_HREFS = NAV_GROUPS.flatMap((group) => group.hrefs);
+
 export function SiteNavGroups() {
   const pathname = usePathname();
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setOpenGroup(null);
+    setOpen(false);
   }, [pathname]);
 
-  const isGroupActive = (group: NavGroup) =>
-    group.hrefs.some((h) => pathname === h || (pathname?.startsWith(`${h}/`) ?? false));
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  const routeActive = (href: string) => pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
+  const active = open || ALL_HREFS.some(routeActive);
 
   return (
-    <>
-      {NAV_GROUPS.map((group) => {
-        const Icon = group.icon;
-        const isOpen = openGroup === group.id;
-        const active = isOpen || isGroupActive(group);
-        return (
-          <div
-            key={group.id}
-            className="relative"
-            onMouseEnter={() => setOpenGroup(group.id)}
-            onMouseLeave={() => setOpenGroup(null)}
-          >
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-haspopup="true"
-              onClick={() => setOpenGroup(isOpen ? null : group.id)}
-              className={`inline-flex h-11 items-center gap-1 rounded-full px-3.5 transition-colors whitespace-nowrap ${
-                active
-                  ? 'bg-slate-950 text-white font-semibold shadow-2xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{group.label}</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
+    <div
+      ref={rootRef}
+      className="relative shrink-0"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`inline-flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 transition-colors ${
+          active
+            ? 'bg-slate-950 text-white shadow-2xs'
+            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+        }`}
+      >
+        <Ellipsis className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>More</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
 
-            {isOpen ? (
-              <div className="absolute inset-x-0 top-full z-40 pt-2">
-                <div className="w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+      {open ? (
+        <div className="absolute right-0 top-full z-50 pt-2">
+          <div className="max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.id} className="py-1.5 first:pt-0.5 last:pb-0.5 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-slate-100 [&:not(:first-child)]:pt-3">
+                <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {group.label}
+                </p>
                 <ul className="space-y-0.5 text-xs">
                   {group.links.map((lnk) => (
                     <li key={lnk.href}>
                       <Link
                         href={lnk.href}
                         prefetch={true}
-                        onClick={() => setOpenGroup(null)}
-                        className="flex min-h-[44px] flex-col justify-center rounded-xl px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+                        onClick={() => setOpen(false)}
+                        className="flex min-h-[44px] flex-col justify-center rounded-xl px-2.5 py-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
                       >
                         <span className="block text-[13px] font-semibold text-slate-900">
                           {lnk.label}
@@ -117,12 +138,11 @@ export function SiteNavGroups() {
                     </li>
                   ))}
                 </ul>
-                </div>
               </div>
-            ) : null}
+            ))}
           </div>
-        );
-      })}
-    </>
+        </div>
+      ) : null}
+    </div>
   );
 }

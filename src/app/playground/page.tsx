@@ -216,8 +216,8 @@ export default async function PlaygroundPage() {
   return (
     <SiteShell currentPath="/playground" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <div className="space-y-6">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <div className="space-y-8">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-slate-600">
           <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
             Home
           </Link>
@@ -229,21 +229,19 @@ export default async function PlaygroundPage() {
           <span className="inline-flex min-h-[40px] items-center">{included.length} models available</span>
         </nav>
 
-        <div className="max-w-3xl">
-          <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 sm:text-[32px]">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
             LLM Playground — test &amp; compare models side by side
           </h1>
-          <p data-summary="true" className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
-            Run the same prompt across up to 4 models from the {included.length}-model PromptBill
-            catalog and compare streamed responses with latency, token usage, and exact per-request
-            cost from real per-1M pricing. Conversations continue across follow-up turns — no API
-            key required.
+          <p data-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+            Run one prompt across up to 4 of {included.length} models and compare latency, tokens,
+            and cost. No API key required.
           </p>
         </div>
 
         <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" />
 
-        <section aria-label="Playground details" className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 sm:p-6 md:grid-cols-3">
+        <section aria-label="Playground details" className="mx-auto grid w-full max-w-5xl gap-4 border-t border-slate-200 pt-6 text-sm leading-relaxed text-slate-700 md:grid-cols-3">
           <div>
             <h2 className="font-bold text-slate-950">One prompt, four models</h2>
             <p className="mt-1 text-xs sm:text-sm">

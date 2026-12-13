@@ -22,7 +22,9 @@ export interface PlaygroundResult {
   latencyMs: number;
   costUsd: number | null;
   speedNote: string;
+  truncated?: boolean;
 }
+
 
 export interface PlaygroundModelView {
   slug: string;

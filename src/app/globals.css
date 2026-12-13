@@ -153,34 +153,12 @@ body {
   transition: background-color 450ms ease, border-color 450ms ease;
 }
 
-/* Card surface system: white cards with a clear 1px slate border on the
-   #f8fafc canvas, keeping each component's designed corner radius. */
-[data-open-canvas="true"] :is(div, section, article, form, nav, header, a):is(
-    [class~="rounded-lg"],
-    [class~="rounded-xl"],
-    [class~="rounded-2xl"],
-    [class~="rounded-3xl"]
-  ):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([role="alert"]):not(
-    [role="status"]
-  ):not([class*="rose-"]):not([class*="amber-"]):not([class*="bg-slate-950"]):not([class*="bg-emerald-9"]):not(
-    [class*="bg-slate-900"]
-  ) {
-  border-color: #e2e8f0 !important;
-  background-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-[data-open-canvas="true"] :is(div, section, article)[class*="overflow-x-auto"][class~="border"] {
-  border-color: #e2e8f0 !important;
-  background-color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-[data-open-canvas="true"] :is(div, section, article, form)[class*="sticky"] {
-  border-color: #e2e8f0 !important;
-  background-color: rgba(248, 250, 252, 0.92) !important;
-  box-shadow: none !important;
-}
+/* Open-canvas surfaces: components own their borders, backgrounds, and
+   shadows through Tailwind classes. There is deliberately no global
+   override here — flattening every rounded block into a white bordered
+   box turned open page sections into stacked boxes, so each surface now
+   renders exactly as designed (hairlines and contrast only where the
+   component asks for them). */
 
 /* Playground arena cards opt out of the open-canvas flattening above so
    their borders, radius, and shadow hierarchy render as designed. */

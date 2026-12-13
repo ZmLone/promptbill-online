@@ -808,7 +808,7 @@ export function LeaderboardTableClient({
           page structure unambiguous. */}
       <div
         data-modality={modalityFilter}
-        className="relative isolate flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-2xs sm:px-5 lg:flex-row lg:items-center"
+        className="relative isolate flex flex-col justify-between gap-4 border-b border-slate-200 pb-2 sm:pb-3 lg:flex-row lg:items-center"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
@@ -909,7 +909,7 @@ export function LeaderboardTableClient({
       {showTextMetrics ? (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-stretch">
         {highlights.byScore ? (
-          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
+          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -948,7 +948,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.byValue ? (
-          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
+          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -987,7 +987,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.bySpeed ? (
-          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
+          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1034,7 +1034,7 @@ export function LeaderboardTableClient({
           ].map((metric) => (
             <div
               key={metric.label}
-              className={`h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}
+              className="h-full border-t border-slate-200 px-1 py-4"
             >
               <div className="text-2xl font-extrabold tabular-nums text-slate-950">
                 {metric.value}
@@ -1843,7 +1843,7 @@ export function LeaderboardTableClient({
 
       {/* 4. Pagination Bar */}
       {filteredAndSorted.length > 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="flex flex-col justify-between gap-3 border-t border-slate-200 px-1 py-3.5 text-xs sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5 text-slate-600">
             {!isMobileViewport ? (
               <>
@@ -1927,7 +1927,7 @@ export function LeaderboardTableClient({
       {/* 5. Methodology, definitions & provenance overview */}
       <footer
         data-geo-facts="true"
-        className="rounded-2xl border border-slate-200 bg-white p-6 text-xs text-slate-600 space-y-4 leading-relaxed"
+        className="space-y-4 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-600"
       >
         <div className="space-y-1">
           <h2 className="text-sm font-extrabold text-slate-950">

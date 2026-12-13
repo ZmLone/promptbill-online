@@ -51,7 +51,10 @@ export const dynamic = 'force-dynamic';
  */
 
 const MAX_MODELS = 4;
-const MAX_TOKENS = 450;
+const MAX_TOKENS = 1200;
+// Appended to every system prompt sent upstream so responses stay
+// complete and well-structured without burning the full token budget.
+const RESPONSE_STYLE_HINT = 'Give complete, well-structured, concise answers.';
 const FREE_PREVIEW_MODEL = 'openrouter/free';
 const DISPLAY_FREE_PREVIEW = 'openrouter/free';
 const RATE_LIMIT_PER_HOUR = 15;
@@ -72,6 +75,7 @@ interface ModelResult {
   latencyMs: number;
   costUsd: number | null;
   providerNote: string | null;
+  truncated?: boolean;
   route: 'gemini' | 'openrouter-free' | 'openrouter-byok' | 'preview' | 'fallback';
   error?: string;
 }
@@ -278,6 +282,7 @@ interface ProviderReply {
   text: string;
   inputTokens: number | null;
   outputTokens: number | null;
+  truncated?: boolean;
 }
 
 function estimateTokens(text: string): number {
@@ -289,6 +294,12 @@ function estimateInputTokens(systemPrompt: string, messages: Turn[]): number {
     (sum, t) => sum + estimatePromptTokens(t),
     0,
   );
+}
+
+function withStyleHint(systemPrompt: string): string {
+  const base = systemPrompt.trim();
+  if (!base) return RESPONSE_STYLE_HINT;
+  return base.endsWith(RESPONSE_STYLE_HINT) ? base : `${base} ${RESPONSE_STYLE_HINT}`;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -331,7 +342,10 @@ async function callGemini(
     throw new Error(`Gemini ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`);
   }
   const json = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    candidates?: Array<{
+      content?: { parts?: Array<{ text?: string }> };
+      finishReason?: string;
+    }>;
     usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
   };
   const text = (json.candidates?.[0]?.content?.parts ?? [])
@@ -348,6 +362,7 @@ async function callGemini(
       typeof json.usageMetadata?.candidatesTokenCount === 'number'
         ? json.usageMetadata.candidatesTokenCount
         : null,
+    truncated: json.candidates?.[0]?.finishReason === 'MAX_TOKENS',
   };
   })();
   return withTimeout(requestPromise, 45000, `Gemini (${geminiId})`);
@@ -382,7 +397,7 @@ async function callOpenRouter(
     throw new Error(`OpenRouter ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`);
   }
   const json = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
     usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
   return {
@@ -390,6 +405,7 @@ async function callOpenRouter(
     inputTokens: typeof json.usage?.prompt_tokens === 'number' ? json.usage.prompt_tokens : null,
     outputTokens:
       typeof json.usage?.completion_tokens === 'number' ? json.usage.completion_tokens : null,
+    truncated: json.choices?.[0]?.finish_reason === 'length',
   };
   })();
   return withTimeout(requestPromise, 45000, `OpenRouter (${modelId})`);
@@ -428,6 +444,7 @@ async function runForModel(
       latencyMs: Math.max(1, Date.now() - startedAt),
       costUsd: costFor(model, inputTokens, outputTokens),
       providerNote,
+      truncated: reply.truncated === true,
       route,
     };
   };
@@ -582,6 +599,8 @@ export async function POST(req: NextRequest) {
     return [];
   };
 
+  const effectiveSystemPrompt = withStyleHint(systemPrompt);
+
   const byokHeader = (req.headers.get('x-openrouter-key') || '').trim();
   const byokKey = byokHeader.length >= 8 ? byokHeader : null;
 
@@ -613,7 +632,7 @@ export async function POST(req: NextRequest) {
         ...threadFor(model.slug),
         { role: 'user', text: promptText },
       ];
-      return runForModel(model, systemPrompt, messages, byokKey);
+      return runForModel(model, effectiveSystemPrompt, messages, byokKey);
     }),
   );
 
@@ -628,7 +647,7 @@ export async function POST(req: NextRequest) {
         ...threadFor(model.slug),
         { role: 'user', text: promptText },
       ];
-      const fallbackInput = estimateInputTokens(systemPrompt, messages);
+      const fallbackInput = estimateInputTokens(withStyleHint(systemPrompt), messages);
       results[model.slug] = {
         slug: model.slug,
         modelName: model.name,

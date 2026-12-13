@@ -5,12 +5,11 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   ArrowUpDown,
-  BookOpen,
   Calculator,
   ChevronDown,
   Cpu,
+  Ellipsis,
   Scale,
-  Wrench,
 } from 'lucide-react';
 
 /**
@@ -24,28 +23,20 @@ import {
  * interactive island swaps in after its chunk loads.
  */
 
-// Desktop "Tools" / "Guides" dropdown toggles.
+// Desktop "More" (Tools + Guides) dropdown toggle.
 const SiteNavGroupsLazy = dynamic(
   () => import('./SiteNavGroups').then((mod) => mod.SiteNavGroups),
   {
     ssr: false,
     loading: () => (
-      <>
-        {[
-          { label: 'Tools', Icon: Wrench },
-          { label: 'Guides', Icon: BookOpen },
-        ].map(({ label, Icon }) => (
-          <span
-            key={label}
-            aria-hidden="true"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 whitespace-nowrap text-slate-600"
-          >
-            <Icon className="w-3.5 h-3.5 shrink-0" />
-            <span>{label}</span>
-            <ChevronDown className="w-3.5 h-3.5" />
-          </span>
-        ))}
-      </>
+      <span
+        aria-hidden="true"
+        className="inline-flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-slate-600"
+      >
+        <Ellipsis className="w-3.5 h-3.5 shrink-0" />
+        <span>More</span>
+        <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+      </span>
     ),
   },
 );

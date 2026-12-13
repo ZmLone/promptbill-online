@@ -33,11 +33,11 @@ const PRIMARY_NAV: {
   label: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
-  { href: '/pricing', label: 'Pricing', icon: Calculator },
-  { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
-  { href: '/playground', label: 'Playground', icon: Play },
-  { href: '/compare', label: 'Compare', icon: Scale },
   { href: '/models', label: 'Models', icon: Cpu },
+  { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
+  { href: '/compare', label: 'Compare', icon: Scale },
+  { href: '/playground', label: 'Playground', icon: Play },
+  { href: '/pricing', label: 'Pricing', icon: Calculator },
 ];
 
 const FOOTER_GROUPS: {
@@ -107,10 +107,12 @@ export function SiteShell({
 }) {
   const isPrivacyPolicyPage = currentPath === '/privacy-policy';
 
+  // Font weight stays constant between states so toggling the active pill
+  // never changes a trigger's width and shifts its neighbours sideways.
   const pillCls = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 transition-colors whitespace-nowrap ${
+    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 transition-colors ${
       active
-        ? 'bg-slate-950 text-white font-semibold shadow-2xs'
+        ? 'bg-slate-950 text-white shadow-2xs'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
     }`;
 
@@ -120,7 +122,7 @@ export function SiteShell({
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
       className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/92 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 backdrop-blur-xl">
         <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -188,7 +190,7 @@ export function SiteShell({
         }
       >
         {!hidePageHeader && title ? (
-          <div className="border-b border-slate-200 pb-5 sm:pb-6">
+          <div className="mx-auto max-w-3xl border-b border-slate-200 pb-5 text-center sm:pb-6">
             {subtitle ? (
               <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 break-words">
                 {subtitle}

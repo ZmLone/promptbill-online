@@ -6,7 +6,7 @@ const LLMPlayground = dynamic(
   {
     ssr: true,
     loading: () => (
-      <section className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-sm text-slate-700">
+      <section className="border-t border-slate-200 px-1 py-10 text-center text-sm text-slate-600">
         Loading the LLM playground…
       </section>
     ),
