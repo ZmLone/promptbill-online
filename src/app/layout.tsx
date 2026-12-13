@@ -146,7 +146,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
+      <body className="min-h-screen bg-[#f8fafc] text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <DeferredGtag />
         {children}

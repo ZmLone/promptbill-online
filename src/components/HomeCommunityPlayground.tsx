@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowBigUp, Check, Heart, Search } from 'lucide-react';
@@ -110,7 +110,7 @@ function CommunityVoting({
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-slate-200"><ProviderLogo provider={row.entry.provider ?? ''} providerSlug={row.entry.providerSlug ?? undefined} modelId={row.entry.id} modelName={label} modelSlug={row.entry.slug} size="sm" /></span>
                 <span className="min-w-0 flex-1 basis-48">
                   <Link href={`/models/${row.entry.slug}`} className={`block truncate rounded text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline ${FOCUS}`}>{label}</Link>
-                  <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} Â· {metricLabel(row.entry, category)} Â· {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
+                  <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} · {metricLabel(row.entry, category)} · {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
                 </span>
                 <span className="font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes} votes</span>
                 <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
@@ -122,7 +122,7 @@ function CommunityVoting({
         </ol>
       ) : <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-sm text-slate-700">No models match that search.</p>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-700">Page {safePage} of {pageCount} Â· {ranked.length} models in this category</p>
+        <p className="text-xs text-slate-700">Page {safePage} of {pageCount} · {ranked.length} models in this category</p>
         <div className="flex gap-2">
           <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className={`min-h-[44px] rounded-full border border-slate-300 px-4 text-sm font-bold text-slate-900 disabled:opacity-50 ${FOCUS}`}>Previous</button>
           <button type="button" disabled={safePage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))} className={`min-h-[44px] rounded-full border border-slate-300 px-4 text-sm font-bold text-slate-900 disabled:opacity-50 ${FOCUS}`}>Next</button>
@@ -153,7 +153,7 @@ export function HomeCommunityPlayground({
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">Community &amp; playground</p>
         <h2 id="community-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Community voting &amp; Try Model playground</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {entries.length} actively tracked models, then test any prompt against real catalog rates â€” standard, cached, and batch â€” with no API key required.</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {entries.length} actively tracked models, then test any prompt against real catalog rates — standard, cached, and batch — with no API key required.</p>
       </div>
       <CommunityVoting entries={entries} initialVotes={initialVotes} communityVotes={communityVotes} />
       <p className="text-xs leading-relaxed text-slate-700">

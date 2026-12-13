@@ -286,17 +286,17 @@ export default async function LeaderboardPage() {
   return (
     <SiteShell currentPath="/leaderboard" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
         <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">LLM Leaderboard</span>
         <span aria-hidden="true">·</span>
         <span className="inline-flex min-h-[40px] items-center">{leaderboardModels.length} actively-tracked models</span>
       </nav>
-      {/* The single server-rendered h1 + GEO summary for this route. The
-          client table below must not render a second h1 or GEO summary. */}
-      <div className="mb-6">
-        <h1 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-950 leading-[1.15]">
+      {/* The single server-rendered heading and summary for this route. The
+          client table below must not render a second heading block. */}
+      <div>
+        <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 leading-[1.15] sm:text-[32px]">
           LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
         </h1>
         <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
@@ -318,7 +318,7 @@ export default async function LeaderboardPage() {
         initialVotes={initialVotes}
       />
 
-      <section className="mt-12 border-t border-slate-200 pt-8 space-y-4">
+      <section className="border-t border-slate-200 pt-8 space-y-4">
         <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
           LLM Leaderboard Methodology &amp; FAQ
         </h2>

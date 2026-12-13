@@ -690,7 +690,7 @@ export function DynamicCompareClient({
     <section
       className="space-y-6 pb-14"
     >
-      {/* Toolbar only: the single h1 + GEO summary live in compare/page.tsx. */}
+      {/* Toolbar only: the single page heading and summary live in compare/page.tsx. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-700 sm:text-sm">
           Evaluating <strong className="text-slate-950">{trackedModels.length} actively-tracked models</strong> — pick any two, then open the full head-to-head report below.
@@ -1088,7 +1088,7 @@ export function DynamicCompareClient({
         </table>
       </div>
 
-      {/* GEO Summary & Detailed Comparison CTA Banner */}
+      {/* Summary verdict & detailed comparison CTA banner */}
       {dedicatedCanonicalHref && modelA && modelB && geoVerdict ? (
         <article
           className="rounded-xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"

@@ -64,7 +64,7 @@ body {
 :root {
   --page-wash-a: #f0f7f2;
   --page-wash-b: #f1f3f8;
-  background-color: #fbfbfd;
+  background-color: #f8fafc;
 }
 
 html,
@@ -138,7 +138,7 @@ body {
 
 [data-site-shell] {
   min-height: 100vh;
-  background-color: #fbfbfd;
+  background-color: #f8fafc;
   background-image:
     radial-gradient(ellipse at 10% 0%, var(--page-wash-a), transparent 44%),
     radial-gradient(ellipse at 92% 18%, var(--page-wash-b), transparent 42%);
@@ -153,6 +153,8 @@ body {
   transition: background-color 450ms ease, border-color 450ms ease;
 }
 
+/* Card surface system: white cards with a clear 1px slate border on the
+   #f8fafc canvas, keeping each component's designed corner radius. */
 [data-open-canvas="true"] :is(div, section, article, form, nav, header, a):is(
     [class~="rounded-lg"],
     [class~="rounded-xl"],
@@ -160,23 +162,23 @@ body {
     [class~="rounded-3xl"]
   ):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([role="alert"]):not(
     [role="status"]
-  ):not([class*="rose-"]):not([class*="amber-"]) {
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  background-color: transparent !important;
+  ):not([class*="rose-"]):not([class*="amber-"]):not([class*="bg-slate-950"]):not([class*="bg-emerald-9"]):not(
+    [class*="bg-slate-900"]
+  ) {
+  border-color: #e2e8f0 !important;
+  background-color: #ffffff !important;
   box-shadow: none !important;
 }
 
 [data-open-canvas="true"] :is(div, section, article)[class*="overflow-x-auto"][class~="border"] {
-  border-color: transparent !important;
-  background-color: transparent !important;
+  border-color: #e2e8f0 !important;
+  background-color: #ffffff !important;
   box-shadow: none !important;
 }
 
 [data-open-canvas="true"] :is(div, section, article, form)[class*="sticky"] {
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  background-color: rgba(251, 251, 253, 0.78) !important;
+  border-color: #e2e8f0 !important;
+  background-color: rgba(248, 250, 252, 0.92) !important;
   box-shadow: none !important;
 }
 
@@ -223,7 +225,7 @@ body {
 :root[data-modality="embedding"] [data-site-shell],
 :root[data-modality="all"] [data-site-shell],
 :root[data-pricing-route] [data-site-shell] {
-  background-color: #fbfbfd;
+  background-color: #f8fafc;
   background-image:
     radial-gradient(ellipse at 10% 0%, var(--page-wash-a), transparent 44%),
     radial-gradient(ellipse at 92% 18%, var(--page-wash-b), transparent 42%);
@@ -237,15 +239,15 @@ body {
 
 :root[data-modality],
 :root[data-pricing-route] {
-  background-color: #fbfbfd;
+  background-color: #f8fafc;
 }
 
 [data-site-shell] > header {
-  background-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(255, 255, 255, 0.92);
 }
 
 [data-site-shell] > footer {
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.92);
 }
 
 .leaderboard-modality-hero::after {

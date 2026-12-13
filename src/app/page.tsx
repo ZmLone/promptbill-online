@@ -533,7 +533,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-slate-200 border-y border-slate-200 py-4">
+          <div className="grid grid-cols-1 items-start gap-6 border-y border-slate-200 py-4 md:grid-cols-3 md:gap-0 md:divide-x md:divide-slate-200">
             <div className="md:pr-8 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -679,7 +679,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
+          <div className="grid grid-cols-1 items-start gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {CORE_TOOLS.map((tool) => {
               const Icon = tool.icon;
               return (

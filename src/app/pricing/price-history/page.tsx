@@ -256,7 +256,7 @@ export default async function Page() {
 
         <LazyPriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
 
-        {/* Concise Provider-Specific SEO & GEO Summary Blocks */}
+        {/* Provider rate-trend summaries computed from tracked snapshots */}
         <section
           className="border-t border-slate-200 pt-8 space-y-4"
         >

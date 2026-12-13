@@ -1,4 +1,4 @@
-﻿import type { CatalogIndexEntry } from './catalogClient';
+import type { CatalogIndexEntry } from './catalogClient';
 
 /**
  * Playground presentation helpers (client-safe).
@@ -6,7 +6,7 @@
  * This module intentionally contains NO response text generation: every
  * answer shown in the playground comes from a live provider call made
  * server-side by /api/playground. If an upstream call fails, the UI shows
- * an honest error state with a retry action â€” never simulated copy.
+ * an honest error state with a retry action — never simulated copy.
  */
 
 export interface PlaygroundTurn {
@@ -228,7 +228,7 @@ export const SAMPLE_PROMPTS: Array<{ label: string; prompt: string }> = [
   {
     label: 'Coding review',
     prompt:
-      'Review this billing retry handler youâ€™d ship in TypeScript. Find the race condition, then return a minimal patch and two regression tests. Keep it under 200 words.',
+      'Review this billing retry handler you’d ship in TypeScript. Find the race condition, then return a minimal patch and two regression tests. Keep it under 200 words.',
   },
   {
     label: 'Latency check',
@@ -238,7 +238,7 @@ export const SAMPLE_PROMPTS: Array<{ label: string; prompt: string }> = [
   {
     label: 'Cost at scale',
     prompt:
-      'Estimate the monthly cost of running this prompt 30,000 times a day and tell me which lever â€” caching, batch, or a cheaper model â€” saves the most.',
+      'Estimate the monthly cost of running this prompt 30,000 times a day and tell me which lever — caching, batch, or a cheaper model — saves the most.',
   },
   {
     label: 'Shorten this',

@@ -216,7 +216,7 @@ export default async function PlaygroundPage() {
   return (
     <SiteShell currentPath="/playground" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <main className="space-y-6">
+      <div className="space-y-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
             Home
@@ -230,7 +230,7 @@ export default async function PlaygroundPage() {
         </nav>
 
         <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 sm:text-[32px]">
             LLM Playground — test &amp; compare models side by side
           </h1>
           <p data-summary="true" className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -275,7 +275,7 @@ export default async function PlaygroundPage() {
             </p>
           </div>
         </section>
-      </main>
+      </div>
     </SiteShell>
   );
 }

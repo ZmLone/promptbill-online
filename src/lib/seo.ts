@@ -1,5 +1,5 @@
 /**
- * SEO & Generative Engine Optimization (GEO) metadata helpers for PromptBill.
+ * Metadata helpers for PromptBill: titles, descriptions, canonical URLs.
  */
 
 export const SITE_URL = 'https://promptbill.online';

@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic';
 
 /**
  * Code-split pricing table for /pricing and /pricing/cheapest-models: the
- * hero (h1 + data-geo-summary) is server-rendered and paints instantly;
+ * hero (heading + summary) is server-rendered and paints instantly;
  * only the table's interactivity is deferred to its own chunk.
  */
 const LlmPricingTableClient = dynamic(

@@ -96,7 +96,8 @@ export function SiteNavGroups() {
             </button>
 
             {isOpen ? (
-              <div className="absolute right-0 z-40 mt-2 w-[300px] rounded-2xl border border-slate-200/90 bg-white/98 p-2 shadow-xl backdrop-blur-md">
+              <div className="absolute inset-x-0 top-full z-40 pt-2">
+                <div className="w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
                 <ul className="space-y-0.5 text-xs">
                   {group.links.map((lnk) => (
                     <li key={lnk.href}>
@@ -116,6 +117,7 @@ export function SiteNavGroups() {
                     </li>
                   ))}
                 </ul>
+                </div>
               </div>
             ) : null}
           </div>

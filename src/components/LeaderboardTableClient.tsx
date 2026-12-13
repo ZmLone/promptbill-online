@@ -521,7 +521,7 @@ export function LeaderboardTableClient({
     [enrichedModels]
   );
 
-  const verifiedCount = useMemo(
+  const verifiedTotalCount = useMemo(
     () => enrichedModels.filter((m) => m.evidenceNorm === 'Verified').length,
     [enrichedModels]
   );
@@ -700,6 +700,20 @@ export function LeaderboardTableClient({
     return { byScore, byValue, bySpeed };
   }, [modalityModels]);
 
+  // Verified count scoped to the active modality view so the numerator can
+  // never exceed the view size (e.g. 189 verified of 180 Text models).
+  const verifiedInView = useMemo(
+    () =>
+      Math.max(
+        0,
+        Math.min(
+          modalityModels.length,
+          modalityModels.filter((m) => m.evidenceNorm === 'Verified').length
+        )
+      ),
+    [modalityModels]
+  );
+
   const theme = LEADERBOARD_THEMES[modalityFilter];
   const showTextMetrics = modalityFilter === 'text' || modalityFilter === 'all';
   const benchmarkedModelCount = modalityModels.filter((model) => model.score !== null).length;
@@ -789,9 +803,9 @@ export function LeaderboardTableClient({
         </div>
       ) : null}
 
-      {/* Toolbar below the single server h1/GEO summary in page.tsx.
-          No heading and no data-geo-summary here: one h1 and one GEO
-          summary per route keep SEO/GEO extraction unambiguous. */}
+      {/* Toolbar below the single server-rendered page heading and summary
+          in page.tsx. No heading here: one heading per route keeps the
+          page structure unambiguous. */}
       <div
         data-modality={modalityFilter}
         className="relative isolate flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-2xs sm:px-5 lg:flex-row lg:items-center"
@@ -860,7 +874,7 @@ export function LeaderboardTableClient({
               DATA LAST VERIFIED: {formattedVerifiedDate}
             </span>
             <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
-              {verifiedCount} of {modalityModels.length} models in this view verified · {enrichedModels.length} actively-tracked models total
+              {verifiedInView} of {modalityModels.length} in view verified · {verifiedTotalCount} of {enrichedModels.length} active models verified
             </span>
           </div>
 
@@ -893,9 +907,9 @@ export function LeaderboardTableClient({
 
       {/* 2. Three KPI Highlight Cards with Sparklines */}
       {showTextMetrics ? (
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-stretch">
         {highlights.byScore ? (
-          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
+          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -934,7 +948,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.byValue ? (
-          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
+          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -973,7 +987,7 @@ export function LeaderboardTableClient({
         ) : null}
 
         {highlights.bySpeed ? (
-          <div className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between gap-5 ${theme.statCard}`}>
+          <div className={`flex h-full flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1012,7 +1026,7 @@ export function LeaderboardTableClient({
         ) : null}
       </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-stretch">
           {[
             { label: 'Models in this modality', value: modalityModels.length },
             { label: 'With benchmark scores', value: benchmarkedModelCount },
@@ -1020,7 +1034,7 @@ export function LeaderboardTableClient({
           ].map((metric) => (
             <div
               key={metric.label}
-              className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs ${theme.statCard}`}
+              className={`h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs ${theme.statCard}`}
             >
               <div className="text-2xl font-extrabold tabular-nums text-slate-950">
                 {metric.value}
@@ -1910,7 +1924,7 @@ export function LeaderboardTableClient({
         </div>
       ) : null}
 
-      {/* 5. GEO Structured Citation, Definitions & Provenance Overview */}
+      {/* 5. Methodology, definitions & provenance overview */}
       <footer
         data-geo-facts="true"
         className="rounded-2xl border border-slate-200 bg-white p-6 text-xs text-slate-600 space-y-4 leading-relaxed"
@@ -1927,7 +1941,7 @@ export function LeaderboardTableClient({
             >
               promptbill.online/leaderboard
             </a>
-            ) evaluates {enrichedModels.length} language models ({verifiedCount} Verified) as of{' '}
+            ) evaluates {enrichedModels.length} language models ({verifiedTotalCount} Verified) as of{' '}
             <time dateTime={isoDateOnly(lastVerifiedDate) || undefined}>{formattedVerifiedDate}</time>
             . Rankings combine composite capability benchmarks, official API token pricing per 1
             million tokens, context window limits, and measured generation throughput.

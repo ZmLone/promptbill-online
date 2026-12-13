@@ -164,9 +164,26 @@ export function humanizeInlineTagsInText(text: string): string {
   return text.replace(/\band\s+and\b/gi, 'and').trim();
 }
 
+/** Repairs common mojibake (UTF-8 misread as Windows-1252) in display copy. */
+export function repairMojibake(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/\u00e2\u20ac\u2013/g, '\u2013')
+    .replace(/\u00e2\u20ac\u2014/g, '\u2014')
+    .replace(/\u00e2\u20ac\u02dc/g, '\u2018')
+    .replace(/\u00e2\u20ac\u2122/g, '\u2019')
+    .replace(/\u00e2\u20ac\u0153/g, '\u201c')
+    .replace(/\u00e2\u20ac\u009d/g, '\u201d')
+    .replace(/\u00e2\u20ac\u00a6/g, '\u2026')
+    .replace(/\u00c2\u00b7/g, '\u00b7')
+    .replace(/\u00c2\u00a9/g, '\u00a9')
+    .replace(/\u00c2\u00ae/g, '\u00ae')
+    .replace(/\ufffd/g, '');
+}
+
 export function stripIngestionArtifacts(text: string): string {
   if (!text) return '';
-  return text
+  return repairMojibake(text)
     .replace(/Discovered via OpenRouter\s*\([^)]*\)\s*[;,.]?\s*/gi, '')
     .replace(/Discovered via OpenRouter[^.;]*[.;]?\s*/gi, '')
     .replace(/Synced from OpenRouter[^.;]*[.;]?\s*/gi, '')

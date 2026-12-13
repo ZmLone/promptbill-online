@@ -199,17 +199,17 @@ export default async function ComparePage({
   return (
     <SiteShell currentPath="/compare" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
         <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">Compare LLMs</span>
         <span aria-hidden="true">·</span>
         <span className="inline-flex min-h-[40px] items-center">{activeModels.length} actively-tracked models</span>
       </nav>
-      {/* The single server-rendered h1 + GEO summary for this route. The
+      {/* The single server-rendered heading and summary for this route. The
           client comparator below must not render a second heading block. */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-[28px]">
+      <div>
+        <h1 className="text-[26px] font-extrabold tracking-tight text-slate-950 leading-[1.15] sm:text-[32px]">
           Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
         </h1>
         <p data-geo-summary="true" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">

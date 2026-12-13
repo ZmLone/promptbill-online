@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -142,7 +142,7 @@ const SPEED_LABELS: Record<SpeedTierId, string> = {
 
 const PRICE_LABELS: Record<PriceTierId, string> = {
   under1: 'Under $1/1M',
-  mid: '$1â€“5/1M',
+  mid: '$1–5/1M',
   premium: '$5+/1M',
 };
 
@@ -172,7 +172,7 @@ function revealResults(
           window.clearInterval(timer);
           if (finished >= models.length) {
             setStreaming(false);
-            // Append to EACH model's own thread only â€” no shared history.
+            // Append to EACH model's own thread only — no shared history.
             setThreads((prevThreads) => {
               const next = { ...prevThreads };
               for (const m of models) {
@@ -349,7 +349,7 @@ export function LLMPlayground({
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
   const [systemOpen, setSystemOpen] = useState(false);
   const [draft, setDraft] = useState(SAMPLE_PROMPTS[0].prompt);
-  // Per-model threads â€” each slug keeps ONLY its own conversation.
+  // Per-model threads — each slug keeps ONLY its own conversation.
   const [threads, setThreads] = useState<Record<string, PlaygroundTurn[]>>({});
   const [runs, setRuns] = useState<Record<string, ModelRunState>>({});
   const [streaming, setStreaming] = useState(false);
@@ -406,7 +406,7 @@ export function LLMPlayground({
     selectedSlugs.length === 0
       ? 'Select a model'
       : isFollowUp
-        ? `Send follow-up Â· ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`
+        ? `Send follow-up · ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`
         : `Run ${selectedSlugs.length} Model${selectedSlugs.length === 1 ? '' : 's'}`;
 
   const toggleModel = (slug: string) => {
@@ -617,7 +617,7 @@ export function LLMPlayground({
               One prompt. Up to four models. Measured live.
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm">
-              Every answer below is a real provider call â€” latency, token usage, and cost come from
+              Every answer below is a real provider call — latency, token usage, and cost come from
               the live response and each model&apos;s catalog rates. Give a model a follow-up and it
               continues its own thread.
             </p>
@@ -641,7 +641,7 @@ export function LLMPlayground({
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset.slugs)}
-              className={`inline-flex min-h-[32px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}
+              className={`inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}
             >
               {preset.label}
             </button>
@@ -777,7 +777,7 @@ function PromptComposer(props: {
   return (
     <div className="mt-4 space-y-3">
       <div>
-        <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+        <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
           System Instruction
           {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
@@ -807,7 +807,7 @@ function PromptComposer(props: {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
           {SAMPLE_PROMPTS.map((sample) => (
-            <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[32px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+            <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[40px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
               {sample.label}
             </button>
           ))}
@@ -824,7 +824,7 @@ function PromptComposer(props: {
             {SCALE_OPTIONS.map((option) => {
               const active = scale === option.value;
               return (
-                <button key={option.value} type="button" aria-pressed={active} onClick={() => onScale(option.value)} className={`inline-flex min-h-[32px] items-center rounded-full px-3 text-[11px] font-bold transition-colors ${FOCUS} ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>
+                <button key={option.value} type="button" aria-pressed={active} onClick={() => onScale(option.value)} className={`inline-flex min-h-[40px] items-center rounded-full px-3 text-[11px] font-bold transition-colors ${FOCUS} ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>
                   {option.label}
                 </button>
               );
@@ -889,7 +889,7 @@ function ByokDrawer(props: {
               spellCheck={false}
               value={draftKey}
               onChange={(e) => setDraftKey(e.target.value)}
-              placeholder="sk-or-â€¦"
+              placeholder="sk-or-…"
               className={`min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm text-slate-950 ${FOCUS}`}
             />
             <button
@@ -915,7 +915,7 @@ function ByokDrawer(props: {
           <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
             Stored only in this browser tab&apos;s session storage and sent with playground requests
             so paid models run on your own OpenRouter quota. It is never saved on our servers.
-            Clear it any time with â€œRemove keyâ€ or by closing the tab.
+            Clear it any time with “Remove key” or by closing the tab.
           </p>
         </div>
       ) : null}
@@ -969,7 +969,7 @@ function TelemetryStrip(props: {
         disabled={!result}
         onClick={onCopy}
         aria-label="Copy response"
-        className={`ml-auto inline-flex min-h-[32px] items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+        className={`ml-auto inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
       >
         {copied ? <Check className="h-3 w-3 text-emerald-800" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
         {copied ? 'Copied' : 'Copy'}
@@ -996,7 +996,7 @@ function TurnHistory({ turns }: { turns: PlaygroundTurn[] }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex min-h-[36px] items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600 hover:text-slate-950 ${FOCUS}`}
+        className={`inline-flex min-h-[40px] items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600 hover:text-slate-950 ${FOCUS}`}
       >
         <MessageSquareText className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" />
         Earlier turns ({pairs.length})
@@ -1154,7 +1154,7 @@ function FilterChips(props: {
   onPrice: (v: PriceTierId | 'all') => void;
 }) {
   const chip = (active: boolean, tone: 'dark' | 'emerald') =>
-    `inline-flex min-h-[32px] items-center rounded-full px-3 text-[11px] font-bold ${FOCUS} ${
+    `inline-flex min-h-[40px] items-center rounded-full px-3 text-[11px] font-bold ${FOCUS} ${
       active ? (tone === 'dark' ? 'bg-slate-950 text-white' : 'bg-emerald-900 text-white') : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
     }`;
   return (
