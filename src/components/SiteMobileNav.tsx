@@ -26,6 +26,11 @@ import { HeaderSearchBar } from './HeaderSearchBar';
  * paint never waits on this JS. Open state is purely interaction-driven:
  * the first client render closed and identical to the server HTML.
  *
+ * The drawer carries Leaderboard and Compare (plus Pricing, Playground,
+ * Models): the mobile bottom bar is intentionally limited to Pricing ·
+ * Playground · Models, so this menu is where those two routes live on
+ * small screens.
+ *
  * The open drawer renders through a portal at the document root because
  * the site header creates a stacking context (fixed/sticky + backdrop
  * blur): a panel positioned inside it can never paint above the sticky
@@ -142,7 +147,7 @@ export function SiteMobileNavToggle() {
           type="button"
           aria-label="Close navigation menu"
           onClick={closeMenu}
-          className="fixed inset-0 z-[59] cursor-default bg-slate-950/45 backdrop-blur-[2px] xl:hidden"
+          className="fixed inset-0 z-[59] cursor-default bg-slate-950/45 backdrop-blur-[2px] md:hidden"
         />
         <div
           ref={panelRef}
@@ -150,7 +155,7 @@ export function SiteMobileNavToggle() {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="xl:hidden fixed inset-x-0 top-0 z-[60] max-h-[88dvh] space-y-5 overflow-y-auto border-b border-slate-200 bg-white px-4 pt-5 pb-6 shadow-2xl"
+          className="fixed inset-x-0 top-0 z-[60] max-h-[88dvh] space-y-5 overflow-y-auto border-b border-slate-200 bg-white px-4 pt-5 pb-6 shadow-2xl md:hidden"
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-bold text-slate-950">Menu</span>
@@ -163,7 +168,7 @@ export function SiteMobileNavToggle() {
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <HeaderSearchBar className="lg:hidden" onNavigate={closeMenu} />
+          <HeaderSearchBar className="md:hidden" onNavigate={closeMenu} />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {PRIMARY_MOBILE_NAV.map((item) => {
               const Icon = item.icon;
@@ -275,7 +280,7 @@ export function SiteMobileNavToggle() {
         aria-controls="site-mobile-menu"
         aria-haspopup="dialog"
         onClick={() => setMobileMenuOpen((prev) => !prev)}
-        className="xl:hidden inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+        className="inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50 md:hidden"
       >
         {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
       </button>

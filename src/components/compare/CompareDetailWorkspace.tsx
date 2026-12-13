@@ -982,7 +982,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     <div className="min-h-screen bg-[#fffbf5] text-stone-900">
       {/* Sticky section sub-nav on mobile/tablet (single-row scroll);
           the desktop side rail below carries the same sections. */}
-      <div className="sticky top-[68px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md lg:hidden">
+      <div className="sticky top-16 z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md lg:hidden">
         <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} ariaLabel="Comparison sections" />
       </div>
       <div className="mx-auto flex flex-col lg:flex-row">

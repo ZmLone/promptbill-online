@@ -1897,7 +1897,7 @@ export function LeaderboardTableClient({
 
       {/* Sticky Mobile Compare Bar */}
       {selectedSlugs.length > 0 ? (
-        <div className="md:hidden fixed inset-x-4 bottom-4 z-40 rounded-2xl border border-emerald-700 bg-slate-950/95 px-4 py-3 text-white shadow-xl backdrop-blur-xs flex items-center justify-between gap-3">
+        <div className="md:hidden fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-emerald-700 bg-slate-950/95 px-4 py-3 text-white shadow-xl backdrop-blur-xs flex items-center justify-between gap-3">
           <div className="text-xs">
             <span className="font-bold text-emerald-300">{selectedSlugs.length} selected</span>
             <span className="text-slate-300"> (up to 4)</span>

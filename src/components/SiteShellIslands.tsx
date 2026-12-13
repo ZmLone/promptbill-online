@@ -3,14 +3,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import {
-  ArrowUpDown,
-  Calculator,
-  ChevronDown,
-  Cpu,
-  Ellipsis,
-  Scale,
-} from 'lucide-react';
+import { ChevronDown, Ellipsis } from 'lucide-react';
 
 /**
  * Client-only shell islands, code-split out of every route's First Load JS.
@@ -21,6 +14,10 @@ import {
  * dimensions to the hydrated island, so there is no layout shift and no
  * hydration mismatch: the server renders the fallback, then the real
  * interactive island swaps in after its chunk loads.
+ *
+ * The mobile bottom navigation bar is the exception: it is imported
+ * directly by SiteShell (not via this file) so it is server-rendered on
+ * every page rather than gated on a lazy chunk.
  */
 
 // Desktop "More" (Tools + Guides) dropdown toggle.
@@ -31,7 +28,7 @@ const SiteNavGroupsLazy = dynamic(
     loading: () => (
       <span
         aria-hidden="true"
-        className="inline-flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-slate-600"
+        className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-slate-600"
       >
         <Ellipsis className="w-3.5 h-3.5 shrink-0" />
         <span>More</span>
@@ -53,7 +50,7 @@ const SiteMobileNavToggleLazy = dynamic(
         href="/models"
         aria-label="Open navigation menu"
         aria-controls="site-mobile-menu"
-        className="xl:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900"
+        className="md:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900"
       >
         <svg
           className="h-5 w-5"
@@ -71,47 +68,11 @@ const SiteMobileNavToggleLazy = dynamic(
   },
 );
 
-// Mobile bottom quick-navigation bar.
-const BOTTOM_NAV_FALLBACK: {
-  href: string;
-  label: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [
-  { href: '/pricing', label: 'Pricing', icon: Calculator },
-  { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
-  { href: '/models', label: 'Models', icon: Cpu },
-  { href: '/compare', label: 'Compare', icon: Scale },
-];
-
-const SiteBottomNavLazy = dynamic(
-  () => import('./SiteBottomNav').then((mod) => mod.SiteBottomNav),
-  {
-    ssr: false,
-    loading: () => (
-      <nav
-        aria-label="Mobile Quick Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-md px-2 py-1.5 shadow-lg"
-      >
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1.5">
-          {BOTTOM_NAV_FALLBACK.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={true}
-                className="touch-manipulation flex min-h-[44px] flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-slate-600"
-              >
-                <Icon className="w-4 h-4 mb-0.5" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-    ),
-  },
-);
+// NOTE: the mobile bottom navigation bar is intentionally NOT a lazy
+// island here. SiteShell imports SiteBottomNav directly so the bar is
+// server-rendered into the initial HTML on every public page (including
+// /models and /models/[slug]) instead of appearing only after a lazy
+// chunk loads. See SiteBottomNav.tsx.
 
 // Header model search (fetches the slim catalog index on first use).
 const HeaderSearchBarLazy = dynamic(
@@ -121,7 +82,7 @@ const HeaderSearchBarLazy = dynamic(
     loading: () => (
       <div
         aria-hidden="true"
-        className="flex min-h-[44px] items-center rounded-full border border-slate-200 bg-white/80 px-3.5"
+        className="flex min-h-9 items-center rounded-full border border-slate-200 bg-white/80 px-3"
       >
         <span className="text-[13px] font-medium text-slate-400">Search models</span>
       </div>
@@ -135,10 +96,6 @@ export function SiteNavGroups() {
 
 export function SiteMobileNavToggle() {
   return <SiteMobileNavToggleLazy />;
-}
-
-export function SiteBottomNav() {
-  return <SiteBottomNavLazy />;
 }
 
 export function HeaderSearchBar(props: { className?: string }) {

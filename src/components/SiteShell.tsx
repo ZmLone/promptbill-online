@@ -10,7 +10,10 @@ import {
   Scale,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
-import { HeaderSearchBar, SiteBottomNav, SiteMobileNavToggle, SiteNavGroups } from './SiteShellIslands';
+// Imported directly (not via the lazy islands) so the mobile bottom bar is
+// server-rendered into the initial HTML on every public page.
+import { SiteBottomNav } from './SiteBottomNav';
+import { HeaderSearchBar, SiteMobileNavToggle, SiteNavGroups } from './SiteShellIslands';
 
 
 /**
@@ -19,10 +22,11 @@ import { HeaderSearchBar, SiteBottomNav, SiteMobileNavToggle, SiteNavGroups } fr
  * This used to be a single client component, which forced every page,
  * including the hero and its LCP element, through client hydration before
  * first paint and shipped the full header/footer markup as JS. The shell is
- * now static HTML; only three small client islands remain:
+ * now static HTML. The only client islands are:
  *  - SiteNavGroups       (desktop Tools/Guides dropdowns)
  *  - SiteMobileNavToggle (hamburger menu + mobile search)
- *  - SiteBottomNav       (mobile quick navigation bar)
+ *  - SiteBottomNav       (mobile bottom bar — imported directly, so its
+ *                         markup is server-rendered on every page)
  * Active-link highlighting for the primary nav is handled by aria-current
  * set server-side via the optional `currentPath` prop (falls back to none).
  */
@@ -33,20 +37,19 @@ import { HeaderSearchBar, SiteBottomNav, SiteMobileNavToggle, SiteNavGroups } fr
  * so the bar stays clean at 1024px (search + Advertise + hamburger-less
  * desktop layout) through 1280px+.
  */
-const PRIMARY_NAV_LEFT: {
-  href: string;
-  label: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [{ href: '/pricing', label: 'Pricing', icon: Calculator }];
-
-const PRIMARY_NAV_RIGHT: {
+const PRIMARY_NAV: {
   href: string;
   label: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
+  { href: '/pricing', label: 'Pricing', icon: Calculator },
   { href: '/models', label: 'Models', icon: Cpu },
   { href: '/compare', label: 'Compare', icon: Scale },
 ];
+
+/** Centered group renders as: Pricing · Playground · Models · Compare · More. */
+const PRIMARY_NAV_BEFORE_PLAYGROUND = PRIMARY_NAV.slice(0, 1);
+const PRIMARY_NAV_AFTER_PLAYGROUND = PRIMARY_NAV.slice(1);
 
 const FOOTER_GROUPS: {
   label: string;
@@ -118,109 +121,94 @@ export function SiteShell({
   // Font weight stays constant between states so toggling the active pill
   // never changes a trigger's width and shifts its neighbours sideways.
   const pillCls = (active: boolean) =>
-    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 transition-colors ${
+    `inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
       active
         ? 'bg-slate-950 text-white shadow-2xs'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
     }`;
 
+  const renderPrimaryItem = (item: (typeof PRIMARY_NAV)[number]) => {
+    const Icon = item.icon;
+    const active = isNavActive(currentPath, item.href);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        prefetch={false}
+        aria-current={active ? 'page' : undefined}
+        className={pillCls(active)}
+      >
+        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>{item.label}</span>
+      </Link>
+    );
+  };
+
   const playgroundActive = isNavActive(currentPath, '/playground');
 
   return (
+    <>
     <div
       data-site-shell="true"
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
-      className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col pb-24 lg:pb-0 text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
+      className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 backdrop-blur-xl">
-        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-6">
+          {/* Left zone: brand. Ring appears only on keyboard focus. */}
           <Link
             href="/"
             prefetch={false}
             aria-label="PromptBill Home"
-            className="flex items-center gap-2.5 shrink-0 min-h-[44px] group"
+            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2"
           >
-            <BrandMark size={38} className="transition-transform duration-200 group-hover:scale-[1.03]" />
-            <div>
-              <div className="text-[15px] font-bold tracking-tight text-slate-950 leading-none">
+            <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-[1.03]" />
+            <div className="leading-none">
+              <div className="text-[15px] font-bold tracking-tight text-slate-950">
                 PromptBill
               </div>
-              <div className="text-[11px] font-mono text-slate-500 mt-0.5">promptbill.online</div>
+              <div className="mt-1 text-[11px] font-mono leading-none text-slate-500">promptbill.online</div>
             </div>
           </Link>
 
+          {/* Center zone: Pricing · Playground · Models · Compare · More. */}
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 lg:flex text-[13px] font-medium"
+            className="hidden min-w-0 items-center justify-self-center gap-1.5 text-[13px] font-medium md:flex"
           >
-            <div className="flex items-center gap-1.5">
-              {PRIMARY_NAV_LEFT.map((item) => {
-                const Icon = item.icon;
-                const active = isNavActive(currentPath, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    prefetch={false}
-                    aria-current={active ? 'page' : undefined}
-                    className={pillCls(active)}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
 
-            {/* Centered focal pill: the one element in the bar that is
-                never flat — deep green (#064e3b) with a play affordance.
-                On /playground it switches to the active #0f172a state so
-                the current page is still unmistakable. */}
+            {/* Prominent centered focal pill: deep green (#064e3b) with a
+                play affordance. On /playground it switches to the active
+                #0f172a state so the current page is still unmistakable. */}
             <Link
               href="/playground"
               prefetch={false}
               aria-current={playgroundActive ? 'page' : undefined}
-              className={`mx-1 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-5 text-[13px] font-bold text-white shadow-sm ring-1 ring-black/5 transition-colors ${
+              className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-white shadow-sm ring-1 ring-black/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
                 playgroundActive
                   ? 'bg-[#0f172a] hover:bg-[#1e293b]'
                   : 'bg-[#064e3b] hover:bg-[#065f46]'
               }`}
             >
-              <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Play className="h-3.5 w-3.5 shrink-0" fill="currentColor" aria-hidden="true" />
               <span>Playground</span>
             </Link>
 
-            <div className="flex items-center gap-1.5">
-              {PRIMARY_NAV_RIGHT.map((item) => {
-                const Icon = item.icon;
-                const active = isNavActive(currentPath, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    prefetch={false}
-                    aria-current={active ? 'page' : undefined}
-                    className={pillCls(active)}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-              <SiteNavGroups />
-            </div>
+            {PRIMARY_NAV_AFTER_PLAYGROUND.map(renderPrimaryItem)}
+            <SiteNavGroups />
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            {/* The site's single model search, immediately left of Advertise. */}
-            <HeaderSearchBar className="hidden w-44 min-w-0 shrink lg:block xl:w-52" />
+          {/* Right zone: compact search trigger + Advertise, aligned at h-9. */}
+          <div className="flex shrink-0 items-center justify-self-end gap-2">
+            <HeaderSearchBar className="hidden w-36 min-w-0 shrink lg:block xl:w-44" />
             <Link
               href="/advertise"
               prefetch={false}
               aria-current={currentPath === '/advertise' ? 'page' : undefined}
-              className="hidden sm:inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 transition-colors"
+              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 lg:inline-flex"
             >
-              <Megaphone className="w-3.5 h-3.5 text-emerald-700" />
+              <Megaphone className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
               <span>Advertise</span>
             </Link>
 
@@ -233,8 +221,8 @@ export function SiteShell({
         data-open-canvas="true"
         className={
           fullBleed
-            ? 'w-full flex-1'
-            : 'mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-5 lg:px-8'
+            ? 'w-full flex-1 pb-24 md:pb-12'
+            : 'mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-4 pb-24 sm:space-y-8 sm:px-6 sm:py-5 md:pb-12 lg:px-8'
         }
       >
         {!hidePageHeader && title ? (
@@ -252,7 +240,7 @@ export function SiteShell({
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/92 py-12 text-xs text-slate-600 backdrop-blur-sm">
+      <footer className="border-t border-slate-200 bg-white/92 pt-12 pb-28 text-xs text-slate-600 backdrop-blur-sm md:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-2.5">
@@ -318,9 +306,14 @@ export function SiteShell({
           </div>
         </div>
       </footer>
-
-      <SiteBottomNav />
     </div>
+
+      {/* Mobile bottom bar: rendered at the root of the shell, outside the
+          overflow-x-clip shell div, so no ancestor can clip, transform, or
+          obscure it on any page (including /models and /models/[slug]).
+          Present on every public page — no route-based hiding. */}
+      <SiteBottomNav />
+    </>
   );
 }
 

@@ -99,7 +99,7 @@ export function SiteNavGroups() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 transition-colors ${
+        className={`inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
           active
             ? 'bg-slate-950 text-white shadow-2xs'
             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'

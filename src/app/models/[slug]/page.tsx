@@ -676,7 +676,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         <JsonLd data={pageJsonLd} />
 
         <div className="w-full min-w-0 bg-[#fffbf5]">
-          <div className="sticky top-[68px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
+          <div className="sticky top-16 z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} actions={navActions} ariaLabel="Model sections" />
           </div>
           <article className="mx-auto w-full max-w-[1900px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">

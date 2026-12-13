@@ -299,10 +299,10 @@ body {
    :has() scopes this to pages containing a [data-model-shell] wrapper. */
 [data-model-shell] {
   --model-shell-fixed-header: 1;
-  /* Fixed site header (68px) + sticky section sub-nav (56px) = 124px.
-     Section anchors and sticky bars derive their offsets from this so
-     headings are never hidden underneath either bar. */
-  --model-subnav-offset: 124px;
+  /* Fixed site header (64px, h-16) + sticky section sub-nav (56px) =
+     120px. Section anchors and sticky bars derive their offsets from
+     this so headings are never hidden underneath either bar. */
+  --model-subnav-offset: 120px;
 }
 body:has([data-model-shell]) [data-site-shell] > header {
   position: fixed !important;

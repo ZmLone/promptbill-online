@@ -140,7 +140,7 @@ export function HeaderSearchBar({
           setOpen(true);
           ensureLoaded();
         }}
-        className="flex min-h-[44px] cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
+        className="flex min-h-9 cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <input
