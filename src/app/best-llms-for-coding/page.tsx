@@ -78,7 +78,7 @@ export default function Page() {
           for evidence and provenance rules.
         </p>
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <caption className="sr-only">
               LLMs ordered for coding workflows with score, coding score, official API price per 1M tokens, and speed

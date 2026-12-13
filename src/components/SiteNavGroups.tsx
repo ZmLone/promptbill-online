@@ -99,23 +99,23 @@ export function SiteNavGroups() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
+        className={`inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
           active
-            ? 'bg-slate-950 text-white shadow-2xs'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+            ? 'bg-slate-950 text-white shadow-sm'
+            : 'text-slate-800 hover:bg-slate-100 hover:text-slate-950'
         }`}
       >
         <Ellipsis className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>More</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
 
       {open ? (
         <div className="absolute right-0 top-full z-50 pt-2">
-          <div className="max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+          <div className="menu-pop-in max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl ring-1 ring-slate-950/5">
             <div className="py-1.5 first:pt-0.5">
               <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Featured

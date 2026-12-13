@@ -2915,7 +2915,7 @@ export function AdminRegistryClient({
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-100 font-semibold text-slate-800">
@@ -3513,7 +3513,7 @@ export function AdminRegistryClient({
         )
       ) : activeTab === 'catalog' ? (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-100 font-semibold text-slate-800">

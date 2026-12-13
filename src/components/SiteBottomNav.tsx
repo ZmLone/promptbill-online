@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calculator, Cpu, Play } from 'lucide-react';
+import { Calculator, Cpu } from 'lucide-react';
+import { PlaygroundNavButton } from './PlaygroundNavButton';
 
 /**
  * Mobile bottom navigation bar (client component, server-rendered markup).
@@ -17,8 +18,9 @@ import { Calculator, Cpu, Play } from 'lucide-react';
  * so there is no hydration mismatch.
  *
  * Exactly three destinations: Pricing · Playground · Models. The center
- * Playground pill is the prominent focal action; Leaderboard and Compare
- * live in the top mobile drawer (SiteMobileNav).
+ * Playground pill is the shared galaxy button (PlaygroundNavButton),
+ * flush with the bar; Leaderboard and Compare live in the top mobile
+ * drawer (SiteMobileNav). Home is the brand mark in the header.
  */
 
 export function SiteBottomNav() {
@@ -32,14 +34,14 @@ export function SiteBottomNav() {
   const modelsActive = isActive('/models');
 
   const sideLinkCls = (active: boolean) =>
-    `touch-manipulation flex min-h-[48px] flex-col items-center justify-center rounded-xl px-2 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-1 ${
-      active ? 'bg-slate-950 text-white' : 'text-slate-600 hover:bg-slate-100'
+    `touch-manipulation flex min-h-[52px] flex-col items-center justify-center rounded-xl px-2 text-[11px] font-semibold transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-1 ${
+      active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 active:bg-slate-200'
     }`;
 
   return (
     <nav
       aria-label="Mobile Quick Navigation"
-      className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur md:hidden"
+      className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-12px_rgba(15,23,42,0.25)] backdrop-blur-md md:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-3 items-center gap-1.5 px-3 py-2">
         <Link
@@ -52,21 +54,14 @@ export function SiteBottomNav() {
           <span>Pricing</span>
         </Link>
 
-        {/* Prominent centered focal button: elevated dark-emerald pill,
-            lifted above the bar so it reads as the primary action. */}
-        <Link
-          href="/playground"
+        {/* Galaxy focal pill, flush with the bar (no lifted offset):
+            the starfield texture + glow make it the primary action
+            while its baseline aligns with Pricing/Models. */}
+        <PlaygroundNavButton
+          active={playgroundActive}
           prefetch={true}
-          aria-current={playgroundActive ? 'page' : undefined}
-          className={`touch-manipulation inline-flex -translate-y-1.5 items-center justify-center gap-1.5 self-center justify-self-center whitespace-nowrap rounded-full px-4 py-2.5 text-[12px] font-bold text-white shadow-md ring-1 ring-black/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
-            playgroundActive
-              ? 'bg-[#0f172a] hover:bg-[#1e293b]'
-              : 'bg-[#064e3b] hover:bg-[#065f46]'
-          }`}
-        >
-          <Play className="h-3.5 w-3.5 shrink-0" fill="currentColor" aria-hidden="true" />
-          <span>Playground</span>
-        </Link>
+          className="touch-manipulation h-[52px] justify-self-center px-5 text-[13px] ring-1 ring-white/20"
+        />
 
         <Link
           href="/models"

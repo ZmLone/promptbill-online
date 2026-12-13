@@ -265,7 +265,7 @@ export function PricingTableClient({ models }: { models: CatalogModel[] }) {
       </div>
 
       {/* Pricing Table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-2xs">
+      <div className="overflow-x-auto table-scroll-x rounded-2xl border border-slate-300 bg-white shadow-2xs">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <caption className="sr-only">
             API Token Pricing per 1 Million Input, Cached Input, and Output Tokens with provenance status

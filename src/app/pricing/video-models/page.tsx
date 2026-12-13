@@ -78,7 +78,7 @@ export default function Page() {
           <p className="text-xs text-slate-700">{videoModels.length} Active Video-Capable Models</p>
         </header>
 
-        <div className="overflow-x-auto border border-slate-300 bg-white">
+        <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">

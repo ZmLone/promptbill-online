@@ -6,10 +6,10 @@ import {
   Cpu,
   ExternalLink,
   Megaphone,
-  Play,
   Scale,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { PlaygroundNavButton } from './PlaygroundNavButton';
 // Imported directly (not via the lazy islands) so the mobile bottom bar is
 // server-rendered into the initial HTML on every public page.
 import { SiteBottomNav } from './SiteBottomNav';
@@ -121,10 +121,10 @@ export function SiteShell({
   // Font weight stays constant between states so toggling the active pill
   // never changes a trigger's width and shifts its neighbours sideways.
   const pillCls = (active: boolean) =>
-    `inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
+    `inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
       active
-        ? 'bg-slate-950 text-white shadow-2xs'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+        ? 'bg-slate-950 text-white shadow-sm'
+        : 'text-slate-800 hover:bg-slate-100 hover:text-slate-950'
     }`;
 
   const renderPrimaryItem = (item: (typeof PRIMARY_NAV)[number]) => {
@@ -134,7 +134,6 @@ export function SiteShell({
       <Link
         key={item.href}
         href={item.href}
-        prefetch={false}
         aria-current={active ? 'page' : undefined}
         className={pillCls(active)}
       >
@@ -151,16 +150,16 @@ export function SiteShell({
     <div
       data-site-shell="true"
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
-      className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
+      className="min-h-dvh w-full max-w-full min-w-0 bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 backdrop-blur-xl">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 backdrop-blur-md">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 sm:px-6">
           {/* Left zone: brand. Ring appears only on keyboard focus. */}
           <Link
             href="/"
             prefetch={false}
             aria-label="PromptBill Home"
-            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-lg group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2"
+            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-lg group transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2"
           >
             <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-[1.03]" />
             <div className="leading-none">
@@ -171,42 +170,30 @@ export function SiteShell({
             </div>
           </Link>
 
-          {/* Center zone: Pricing · Playground · Models · Compare · More. */}
+          {/* Center zone: Pricing · Playground · Models · Compare · More,
+              grouped in a subtle pill container so the options read as
+              one organised cluster instead of scattered loose items. */}
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 items-center justify-self-center gap-1.5 text-[13px] font-medium md:flex"
+            className="hidden min-w-0 items-center justify-self-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/70 p-1 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] md:flex"
           >
             {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
 
-            {/* Prominent centered focal pill: deep green (#064e3b) with a
-                play affordance. On /playground it switches to the active
-                #0f172a state so the current page is still unmistakable. */}
-            <Link
-              href="/playground"
-              prefetch={false}
-              aria-current={playgroundActive ? 'page' : undefined}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-white shadow-sm ring-1 ring-black/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
-                playgroundActive
-                  ? 'bg-[#0f172a] hover:bg-[#1e293b]'
-                  : 'bg-[#064e3b] hover:bg-[#065f46]'
-              }`}
-            >
-              <Play className="h-3.5 w-3.5 shrink-0" fill="currentColor" aria-hidden="true" />
-              <span>Playground</span>
-            </Link>
+            {/* Shared galaxy pill (PlaygroundNavButton): the unique
+                focal action, same h-10 baseline as its neighbours. */}
+            <PlaygroundNavButton active={playgroundActive} />
 
             {PRIMARY_NAV_AFTER_PLAYGROUND.map(renderPrimaryItem)}
             <SiteNavGroups />
           </nav>
 
-          {/* Right zone: compact search trigger + Advertise, aligned at h-9. */}
+          {/* Right zone: search + Advertise, same h-10 baseline. */}
           <div className="flex shrink-0 items-center justify-self-end gap-2">
-            <HeaderSearchBar className="hidden w-36 min-w-0 shrink lg:block xl:w-44" />
+            <HeaderSearchBar className="hidden w-40 min-w-0 shrink transition-[width] duration-300 focus-within:w-56 lg:block xl:w-48 xl:focus-within:w-64" />
             <Link
               href="/advertise"
-              prefetch={false}
               aria-current={currentPath === '/advertise' ? 'page' : undefined}
-              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 lg:inline-flex"
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-px hover:border-slate-400 hover:bg-slate-50 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 lg:inline-flex"
             >
               <Megaphone className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
               <span>Advertise</span>
@@ -221,8 +208,8 @@ export function SiteShell({
         data-open-canvas="true"
         className={
           fullBleed
-            ? 'w-full flex-1 pb-24 md:pb-12'
-            : 'mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-4 pb-24 sm:space-y-8 sm:px-6 sm:py-5 md:pb-12 lg:px-8'
+            ? 'w-full min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12'
+            : 'mx-auto w-full min-w-0 max-w-7xl flex-1 space-y-6 px-4 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:space-y-8 sm:px-6 sm:py-5 md:pb-12 lg:px-8'
         }
       >
         {!hidePageHeader && title ? (
@@ -240,7 +227,7 @@ export function SiteShell({
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/92 pt-12 pb-28 text-xs text-slate-600 backdrop-blur-sm md:pb-12">
+      <footer className="border-t border-slate-200 bg-white/92 pt-12 pb-[calc(6rem+env(safe-area-inset-bottom))] text-xs text-slate-600 backdrop-blur-sm md:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-2.5">

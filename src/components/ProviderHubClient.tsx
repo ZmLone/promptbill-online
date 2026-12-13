@@ -652,7 +652,7 @@ export function ProviderHubClient({
           ) : null}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 text-xs shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto table-scroll-x pb-0.5 sm:pb-0 text-xs shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -898,7 +898,7 @@ export function ProviderHubClient({
                     </div>
 
                     {/* Full-Width Desktop Table with Taller Rows & Clearer Typography */}
-                    <div className="hidden md:block overflow-x-auto">
+                    <div className="hidden md:block overflow-x-auto table-scroll-x">
                       <table className="w-full text-left border-collapse text-[13px]">
                         <thead>
                           <tr className="border-b border-slate-200 bg-white text-xs font-bold text-slate-600">

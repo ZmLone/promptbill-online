@@ -93,6 +93,10 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
+  // Required for env(safe-area-inset-*) to report real values on
+  // notched iPhones/Androids — without it the mobile bottom bar
+  // sits under the home-indicator/gesture area.
+  viewportFit: 'cover',
 };
 
 const BRAND_ORGANIZATION_JSONLD = {

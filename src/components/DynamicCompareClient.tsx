@@ -901,7 +901,7 @@ export function DynamicCompareClient({
           ))}
         </div>
       </div>
-      <div className="hidden overflow-x-auto border-y border-slate-200 sm:block">
+      <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-200 sm:block">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70">

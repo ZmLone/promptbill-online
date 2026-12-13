@@ -140,7 +140,7 @@ export function HeaderSearchBar({
           setOpen(true);
           ensureLoaded();
         }}
-        className="flex min-h-9 cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 transition-all focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10"
+        className="flex h-10 cursor-text items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-3.5 shadow-2xs transition-all duration-200 hover:border-slate-300 focus-within:border-emerald-700 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-700/10"
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <input
@@ -159,7 +159,7 @@ export function HeaderSearchBar({
           onKeyDown={handleInputKeyDown}
           placeholder="Search models…"
           aria-label="Search models"
-          className="w-full bg-transparent text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:outline-none"
+          className="w-full min-w-0 bg-transparent text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:outline-none"
         />
         <span className="hidden shrink-0 items-center gap-1 lg:inline-flex" aria-hidden="true">
           <kbd className="select-none rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:hidden">Ctrl K</kbd>
@@ -168,7 +168,7 @@ export function HeaderSearchBar({
       </div>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[min(420px,92vw)] overflow-hidden rounded-xl border border-slate-300 bg-white text-left shadow-xl">
+        <div className="menu-pop-in absolute right-0 top-full z-50 mt-2 w-[min(420px,92vw)] overflow-hidden rounded-xl border border-slate-300 bg-white text-left shadow-xl ring-1 ring-slate-950/5">
           {!entries ? (
             <div className="px-4 py-4 text-center text-xs text-slate-600">Loading catalog…</div>
           ) : matches.length > 0 ? (

@@ -207,7 +207,7 @@ export default async function BestWorkloadPage({
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-2xs overflow-x-auto">
+        <section className="rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-2xs overflow-x-auto table-scroll-x">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-bold text-slate-600">

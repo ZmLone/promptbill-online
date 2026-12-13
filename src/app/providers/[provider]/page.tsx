@@ -350,7 +350,7 @@ export default async function ProviderHubPage({
             scores. {priceRangeText}
           </p>
 
-          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-nowrap overflow-x-auto chip-scroll-x pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-xs">
             {providers.map((p) => (
               <Link
                 key={p.slug}

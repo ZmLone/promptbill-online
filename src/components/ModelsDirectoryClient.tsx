@@ -316,7 +316,97 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
           ) : null}
         </div>
 
-        <div className="overflow-x-auto border-y border-slate-300/80">
+        {/* Mobile card list (< md): the 1120px-minimum table below is
+            unreadable at 375px, so each model becomes a stacked card
+            with name, lab, price and capabilities — no sideways swipe
+            needed. The table still serves md+ (and stays crawlable
+            underneath via DOM order). */}
+        <ul className="space-y-3 md:hidden" aria-label="Models">
+          {visibleModels.map((model) => {
+            const identity = canonicalModelId(model);
+            return (
+              <li
+                key={model.slug}
+                className="rounded-2xl border border-slate-300/70 bg-white/80 p-4 shadow-2xs"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/models/${model.slug}`}
+                      className="block truncate text-[15px] font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 active:underline"
+                    >
+                      {model.name}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {model.provider}
+                      {model.hostingProviderCount > 0 ? ` · ${model.hostingProviderCount} provider${model.hostingProviderCount === 1 ? '' : 's'}` : ''}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right font-mono text-xs tabular-nums text-slate-800">
+                    <span className="block font-semibold text-slate-950">
+                      {price(model.inputPer1M, model)} <span className="font-normal text-slate-500">in</span>
+                    </span>
+                    <span className="block text-slate-600">
+                      {price(model.outputPer1M, model)} <span className="text-slate-500">out</span>
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-slate-500">$/1M</span>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-slate-600">
+                  <span>
+                    {model.contextWindow || '—'} ctx
+                    {model.maxOutputTokens ? ` · ${model.maxOutputTokens} out` : ''}
+                  </span>
+                  <ModelStatusBadge status={model.lifecycleStatus} />
+                  <span className="inline-flex items-center gap-1">
+                    <CapabilityMark enabled={model.reasoning} label="Reasoning" /> Reason
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <CapabilityMark enabled={model.toolCall} label="Tool Call" /> Tools
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <CapabilityMark enabled={model.structuredOutput} label="Structured Output" /> JSON
+                  </span>
+                </div>
+                <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
+                  <span className="min-w-0 truncate">{identity}</span>
+                  <button
+                    type="button"
+                    aria-label={`Copy canonical model ID ${identity}`}
+                    title="Copy canonical model ID"
+                    onClick={() => void copyModelId(identity)}
+                    className="inline-flex h-7 w-7 shrink-0 touch-manipulation items-center justify-center rounded-md text-slate-600 transition active:bg-slate-200/70 active:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--models-accent)]"
+                  >
+                    {copiedId === identity ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+                {model.modalities.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {model.modalities.map((modality) => (
+                      <span
+                        key={modality}
+                        className="rounded-md bg-slate-100/80 px-1.5 py-0.5 text-[10px] capitalize text-slate-600"
+                      >
+                        {modality === 'embedding' ? 'Embeddings' : modality}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+          {filteredModels.length === 0 ? (
+            <li className="px-4 py-16 text-center text-sm text-slate-500">
+              No models match these filters.
+            </li>
+          ) : null}
+        </ul>
+
+        <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-300/80 md:block">
           <table className="w-full min-w-[1120px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-300/80 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

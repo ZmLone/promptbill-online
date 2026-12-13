@@ -99,7 +99,7 @@ export default function Page() {
           </div>
         </header>
 
-        <div className="overflow-x-auto border border-slate-300 bg-white">
+        <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">

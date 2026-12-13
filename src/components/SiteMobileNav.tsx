@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { HeaderSearchBar } from './HeaderSearchBar';
+import { PlaygroundNavButton } from './PlaygroundNavButton';
 
 /**
  * Client-only mobile navigation (hamburger menu) for the otherwise
@@ -155,7 +156,7 @@ export function SiteMobileNavToggle() {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-x-0 top-0 z-[60] max-h-[88dvh] space-y-5 overflow-y-auto border-b border-slate-200 bg-white px-4 pt-5 pb-6 shadow-2xl md:hidden"
+          className="drawer-drop-in fixed inset-x-0 top-0 z-[60] max-h-[88dvh] space-y-5 overflow-y-auto overscroll-contain border-b border-slate-200 bg-white px-4 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl md:hidden"
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-bold text-slate-950">Menu</span>
@@ -176,6 +177,18 @@ export function SiteMobileNavToggle() {
                 pathname === item.href ||
                 (item.href !== '/' && pathname?.startsWith(`${item.href}/`));
               const isPlayground = item.href === '/playground';
+              if (isPlayground) {
+                return (
+                  <PlaygroundNavButton
+                    key={item.href}
+                    href={item.href}
+                    active={active}
+                    prefetch={true}
+                    onClick={(e) => handleLinkClick(e, item.href)}
+                    className="h-auto min-h-[48px] w-full justify-center rounded-xl px-3.5 py-2 text-xs"
+                  />
+                );
+              }
               return (
                 <Link
                   key={item.href}
@@ -183,14 +196,10 @@ export function SiteMobileNavToggle() {
                   prefetch={true}
                   aria-current={active ? 'page' : undefined}
                   onClick={(e) => handleLinkClick(e, item.href)}
-                  className={`flex min-h-[44px] touch-manipulation items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                    isPlayground
-                      ? active
-                        ? 'bg-[#0f172a] text-white'
-                        : 'bg-[#064e3b] text-white hover:bg-[#065f46]'
-                      : active
-                        ? 'bg-slate-950 text-white'
-                        : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
+                  className={`flex min-h-[48px] touch-manipulation items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                    active
+                      ? 'bg-slate-950 text-white shadow-sm'
+                      : 'bg-slate-50 text-slate-900 hover:bg-slate-100 active:bg-slate-200'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -280,7 +289,7 @@ export function SiteMobileNavToggle() {
         aria-controls="site-mobile-menu"
         aria-haspopup="dialog"
         onClick={() => setMobileMenuOpen((prev) => !prev)}
-        className="inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50 md:hidden"
+        className="inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xs transition-all duration-150 hover:bg-slate-50 active:scale-95 md:hidden"
       >
         {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
       </button>

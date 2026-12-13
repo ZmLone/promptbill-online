@@ -166,7 +166,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
         </p>
       ) : null}
 
-      <div className="overflow-x-auto">
+      <div className="table-scroll-x">
         <table className="w-full min-w-[1320px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-stone-300 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">

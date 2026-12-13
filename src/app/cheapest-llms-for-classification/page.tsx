@@ -81,7 +81,7 @@ export default function Page() {
           Sorted from lowest to highest combined official API input + output rate per 1M tokens. Task suitability and accuracy depend on your specific classification prompts and labels.
         </p>
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <caption className="sr-only">
               LLMs sorted by lowest combined input and output API price per 1M tokens

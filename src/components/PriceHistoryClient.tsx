@@ -338,12 +338,12 @@ export function PriceHistoryClient({
           </p>
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto table-scroll-x">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             role="img"
             aria-label={`${providerTitle} ${metricTitle} changes over time`}
-            className="w-full min-w-[620px] h-auto select-none"
+            className="h-auto w-full min-w-[620px] max-w-none select-none sm:min-w-0 sm:max-w-full"
           >
             <text
               x={15}
@@ -477,7 +477,7 @@ export function PriceHistoryClient({
           />
         </div>
 
-        <div className="overflow-x-auto border border-slate-300 bg-white">
+        <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">

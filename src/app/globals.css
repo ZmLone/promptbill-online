@@ -2,10 +2,25 @@
 
 /* Responsive guard: never allow a page-level horizontal scrollbar at
    mobile (375-430px) or laptop widths. Wide tables keep their own
-   overflow-x-auto wrappers; this only stops body-level overflow. */
+   overflow-x-auto wrappers; this only stops body-level overflow.
+   `hidden` first for engines without `clip` support (pre-16 Safari),
+   then `clip` (which, unlike hidden, does not create a scroll
+   container and so never breaks position:sticky). */
 html,
 body {
+  overflow-x: hidden;
   overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
+}
+
+/* The shell + <main> are flex/grid children in every layout, so they
+   must be allowed to shrink below their content's intrinsic width —
+   otherwise a wide table/toolbar forces the whole page sideways. */
+[data-site-shell],
+[data-site-shell] > main {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Sticky section sub-navigation (model/compare detail pages): a single
@@ -19,6 +34,146 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Contained horizontal scroll regions (wide tables, chip rows, code
+   blocks): scroll INSIDE the region on swipe and never chain the
+   gesture to the page. This is the class every internal
+   overflow-x-auto wrapper should carry — see [data-table-scroll]
+   at the end of this file for the table-specific variant. */
+.table-scroll-x,
+.chip-scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+.table-scroll-x::-webkit-scrollbar,
+.chip-scroll-x::-webkit-scrollbar {
+  height: 6px;
+}
+
+.table-scroll-x::-webkit-scrollbar-thumb,
+.chip-scroll-x::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
+}
+
+/* Header/drawer entrance motion. Transform + opacity only (compositor
+   friendly, never layout), so menus feel instant instead of
+   pop-in. Reduced-motion users get the static end state instantly. */
+@keyframes promptbill-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes promptbill-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-pop-in {
+  animation: promptbill-menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+.drawer-drop-in {
+  animation: promptbill-drawer-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Galaxy Playground button                                            */
+/* ------------------------------------------------------------------ */
+/* Deep-space base (dark enough that solid white text stays AA) with a
+   layered starfield (multiple radial-gradient dot layers at different
+   scales) and two soft nebula washes — violet/indigo with a faint
+   emerald echo so it sits naturally beside the site's emerald accents
+   while reading as its own focal action. The slow drift animates
+   background-position only (cheap, no repaint of layout). */
+.galaxy-playground-btn {
+  position: relative;
+  isolation: isolate;
+  color: #ffffff;
+  background-color: #0b1026;
+  background-image:
+    radial-gradient(ellipse 90% 140% at 12% 0%, rgba(139, 92, 246, 0.55), transparent 62%),
+    radial-gradient(ellipse 90% 140% at 88% 115%, rgba(16, 185, 129, 0.38), transparent 60%),
+    radial-gradient(ellipse 70% 120% at 55% 110%, rgba(56, 189, 248, 0.28), transparent 65%),
+    radial-gradient(circle at 8% 30%, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 22% 68%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 37% 22%, rgba(255, 255, 255, 0.65) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 48% 78%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 63% 38%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 74% 72%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 24%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 95% 58%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 16% 88%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 30% 48%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 56% 58%, rgba(255, 255, 255, 0.5) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 82% 46%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.3px),
+    linear-gradient(135deg, #111a3d 0%, #0b1026 48%, #160f33 100%);
+  background-size:
+    100% 100%, 100% 100%, 100% 100%,
+    210px 120px, 180px 110px, 240px 130px, 200px 120px, 220px 115px,
+    190px 125px, 205px 120px, 230px 135px, 215px 120px, 195px 115px,
+    225px 130px, 185px 110px, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 6px 18px -6px rgba(79, 70, 229, 0.55),
+    0 2px 6px -2px rgba(11, 16, 38, 0.5);
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.55);
+  animation: galaxy-drift 14s ease-in-out infinite alternate;
+}
+
+.galaxy-playground-btn:hover {
+  filter: brightness(1.14);
+}
+
+.galaxy-playground-btn:active {
+  filter: brightness(1.05);
+}
+
+@keyframes galaxy-drift {
+  from {
+    background-position:
+      0 0, 0 0, 0 0,
+      0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position:
+      0 0, 0 0, 0 0,
+      12px 7px, -9px 5px, 8px -6px, -11px -4px, 10px 6px,
+      -8px 8px, 12px -5px, -10px 7px, 9px -7px, -12px -6px,
+      11px 5px, -9px -8px, 7px 6px, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-playground-btn {
+    animation: none;
+  }
+  .menu-pop-in,
+  .drawer-drop-in {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,23 +416,40 @@ body {
 }
 
 /* Touch-target clearance on coarse pointers: guarantees >= 40px hit area
-   and spacing for small controls without growing desktop density.
-   The 44px-tall header is excluded (already at target size). */
+   for NAVIGATION and FORM controls only. The previous blanket rule
+   also hit every inline link inside table cells, paragraphs and
+   headings (forcing those rows to 40px and wrecking mobile table
+   density), so it is now scoped to header/footer/bottom-nav/drawer +
+   form fields. Inline content links keep their natural height with
+   padding added via their own classes where needed. */
 @media (pointer: coarse) {
-  [data-site-shell] a,
-  [data-site-shell] button,
-  [data-site-shell] summary,
-  [data-site-shell] input,
-  [data-site-shell] select,
-  [data-site-shell] textarea,
+  [data-site-shell] > header a,
+  [data-site-shell] > header button,
+  [data-site-shell] > header input,
+  [data-site-shell] > footer a,
+  [data-site-shell] > footer button,
+  [data-site-shell] :is(nav[aria-label="Mobile Quick Navigation"], #site-mobile-menu) a,
+  [data-site-shell] :is(nav[aria-label="Mobile Quick Navigation"], #site-mobile-menu) button,
+  [data-site-shell] form button,
+  [data-site-shell] form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  [data-site-shell] form select,
+  [data-site-shell] form textarea,
   [data-site-shell] label:has(> input[type="checkbox"], > input[type="radio"]) {
     min-height: 40px;
   }
   [data-site-shell] input[type="range"] {
     min-height: 44px;
   }
-  [data-site-shell] :is(button, a)[class*="rounded-full"] {
-    min-height: 40px;
+}
+
+/* iOS Safari auto-zooms on focus when an input's font-size is < 16px,
+   which reads as a broken, jumpy mobile layout. Form fields get a
+   16px floor on small coarse screens; desktop density is untouched. */
+@media (max-width: 767px) {
+  [data-site-shell] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  [data-site-shell] select,
+  [data-site-shell] textarea {
+    font-size: 16px;
   }
 }
 
@@ -321,12 +493,18 @@ body:has([data-model-shell]) [data-site-shell] > header {
   scroll-margin-top: var(--model-subnav-offset);
 }
 
-/* Legacy desktop tables that legitimately exceed the viewport keep their
-   own scroll region, but never show a raw browser scrollbar track and
-   never push the page itself sideways. */
-[data-table-scroll] {
+/* Every horizontal scroll region (wide tables, chip rows, code
+   blocks): the region scrolls on swipe, the page never moves.
+   `min-width: 0` + `max-width: 100%` let the region shrink inside
+   flex/grid parents instead of blowing out the page width. */
+[data-table-scroll],
+.table-scroll-x,
+.chip-scroll-x {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
   scrollbar-width: thin;
   scrollbar-color: #94a3b8 transparent;
   overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }

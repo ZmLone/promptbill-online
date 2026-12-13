@@ -134,7 +134,7 @@ export default function LlmSelectorPage() {
             </li>
           </ul>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse text-xs">
               <caption className="sr-only">
                 LLM Selection Cheat Sheet comparing top models per workload category

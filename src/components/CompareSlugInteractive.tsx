@@ -974,7 +974,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
       </section>
 
       {/* Clean Data-Dense Specification Matrix */}
-      <div className="overflow-x-auto rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="overflow-x-auto table-scroll-x rounded-3xl border border-slate-200/90 bg-white shadow-xs">
         <table className="w-full text-left border-collapse">
           <caption className="sr-only">
             Side-by-side comparison of {modelA.name} and {modelB.name} across scores, official API token prices, speed, context window, and task metrics.

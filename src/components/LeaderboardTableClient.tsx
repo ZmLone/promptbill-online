@@ -1393,7 +1393,7 @@ export function LeaderboardTableClient({
         ) : (
           <>
             {/* Desktop Table matching screenshot */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto table-scroll-x">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-slate-50/60 text-xs font-semibold text-slate-600">

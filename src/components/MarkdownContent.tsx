@@ -80,7 +80,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       }
       i += 1;
       blocks.push(
-        <pre key={nextKey()} className="overflow-x-auto rounded-xl bg-stone-900 p-4 font-mono text-xs leading-relaxed text-stone-100">
+        <pre key={nextKey()} className="overflow-x-auto table-scroll-x rounded-xl bg-stone-900 p-4 font-mono text-xs leading-relaxed text-stone-100">
           {buf.join('\n')}
         </pre>
       );

@@ -160,7 +160,7 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <caption className="sr-only">
                 Estimated input token cost for ~{estTokens} estimated tokens across models

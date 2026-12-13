@@ -272,7 +272,7 @@ function MarkdownBody({ text, compact = false }: { text: string; compact?: boole
         }
         if (block.type === 'code')
           return (
-            <pre key={i} className="overflow-x-auto rounded-2xl bg-slate-950 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100">
+            <pre key={i} className="overflow-x-auto table-scroll-x rounded-2xl bg-slate-950 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100">
               {block.lang ? (
                 <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-emerald-300">{block.lang}</span>
               ) : null}
@@ -293,7 +293,7 @@ function MarkdownBody({ text, compact = false }: { text: string; compact?: boole
         }
         if (block.type === 'table')
           return (
-            <div key={i} className="overflow-x-auto rounded-2xl ring-1 ring-slate-200">
+            <div key={i} className="overflow-x-auto table-scroll-x rounded-2xl ring-1 ring-slate-200">
               <table className="w-full border-collapse text-left text-[12px]">
                 <thead>
                   <tr className="bg-slate-50">

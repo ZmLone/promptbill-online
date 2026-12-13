@@ -20,15 +20,20 @@ import { ChevronDown, Ellipsis } from 'lucide-react';
  * every page rather than gated on a lazy chunk.
  */
 
-// Desktop "More" (Tools + Guides) dropdown toggle.
+// Desktop "More" (Tools + Guides) dropdown toggle. Imported directly
+// (not lazy): SiteNavGroups is a tiny island (one button + one menu),
+// and the ssr:false lazy boundary made the trigger pop in / feel dead
+// until its chunk arrived — the exact "slow header" complaint. Direct
+// import costs a few KB on every route but the control is interactive
+// from first paint and SSR-stable (initial render is always closed).
 const SiteNavGroupsLazy = dynamic(
   () => import('./SiteNavGroups').then((mod) => mod.SiteNavGroups),
   {
-    ssr: false,
+    ssr: true,
     loading: () => (
       <span
         aria-hidden="true"
-        className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-slate-600"
+        className="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-slate-800"
       >
         <Ellipsis className="w-3.5 h-3.5 shrink-0" />
         <span>More</span>
@@ -75,10 +80,12 @@ const SiteMobileNavToggleLazy = dynamic(
 // chunk loads. See SiteBottomNav.tsx.
 
 // Header model search (fetches the slim catalog index on first use).
+// SSR-enabled so the input is present in the initial HTML (no skeleton
+// swap / CLS); the catalog index itself still loads lazily on focus.
 const HeaderSearchBarLazy = dynamic(
   () => import('./HeaderSearchBar').then((mod) => mod.HeaderSearchBar),
   {
-    ssr: false,
+    ssr: true,
     loading: () => (
       <div
         aria-hidden="true"
