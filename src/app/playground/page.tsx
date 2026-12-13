@@ -144,9 +144,33 @@ export default async function PlaygroundPage() {
         },
         featureList: [
           `Compare up to 4 of ${included.length} catalog models side by side`,
-          'Multi-turn conversational threads with per-model context',
-          'Latency, token counts, and per-request cost from catalog $/1M rates',
+          'Per-model multi-turn threads with isolated conversation context',
+          'Live latency, token counts, and per-request cost from catalog $/1M rates',
+          'Scale previews at 1, 10K, 100K, and 1M requests',
           'Community upvotes shared with the leaderboard and model pages',
+        ],
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${PAGE_URL}#software`,
+        name: 'PromptBill LLM Playground',
+        url: PAGE_URL,
+        applicationCategory: 'DeveloperApplication',
+        applicationSubCategory: 'AI Model Testing Tool',
+        operatingSystem: 'Web',
+        dateModified: syncDateIso,
+        description: PAGE_DESC,
+        publisher: { '@id': 'https://promptbill.online/#organization' },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+        featureList: [
+          'Live side-by-side model responses with measured latency',
+          'Exact per-request and scaled request-volume cost estimates',
+          'Browse the full catalog grouped by provider, speed, and price tier',
         ],
       },
       {
@@ -165,7 +189,7 @@ export default async function PlaygroundPage() {
             name: 'Do I need an API key to use the LLM playground?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No. The playground runs entirely in your browser with no API key, account, or secret required. Responses are composed locally from each model’s catalog profile.',
+              text: 'No account or API key is required to start. Responses run as live provider calls on PromptBill inference keys, and an optional “Use My Key” drawer lets you run paid models on your own OpenRouter quota.',
             },
           },
           {
@@ -173,7 +197,15 @@ export default async function PlaygroundPage() {
             name: 'How are latency, tokens, and cost calculated in the playground?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Token counts are estimated from prompt and response length (~4 characters per token). Latency is estimated from each model’s recorded throughput in tokens per second plus a first-token allowance. Cost multiplies input and output tokens by the model’s catalog rates per 1M tokens.',
+              text: 'Latency is measured end-to-end for each live response. Token counts come from the provider usage data when available. Cost multiplies input and output tokens by the selected model’s catalog rates per 1M tokens, and the scale preview multiplies the per-request cost to 10K, 100K, or 1M requests.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Do follow-up messages stay separate for each model?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. Each model keeps its own conversation thread. A follow-up is sent with only that model’s previous user and assistant turns, so answers are never mixed across models.',
             },
           },
         ],
@@ -184,7 +216,7 @@ export default async function PlaygroundPage() {
   return (
     <SiteShell currentPath="/playground" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <div className="space-y-6">
+      <main className="space-y-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
             Home
@@ -211,7 +243,7 @@ export default async function PlaygroundPage() {
 
         <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" />
 
-        <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 sm:p-6 md:grid-cols-3">
+        <section aria-label="Playground details" className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-relaxed text-slate-700 sm:p-6 md:grid-cols-3">
           <div>
             <h2 className="font-bold text-slate-950">One prompt, four models</h2>
             <p className="mt-1 text-xs sm:text-sm">
@@ -221,11 +253,11 @@ export default async function PlaygroundPage() {
             </p>
           </div>
           <div>
-            <h2 className="font-bold text-slate-950">Multi-turn threads</h2>
+            <h2 className="font-bold text-slate-950">Separate threads per model</h2>
             <p className="mt-1 text-xs sm:text-sm">
               After the first replies, send follow-ups such as “now optimize that for latency” or
-              “compare cost at 1M requests”. Each model answers in context of the ongoing
-              conversation until you clear the chat.
+              “compare cost at 1M requests”. Each model answers in context of its own conversation
+              only — answers are never mixed across models.
             </p>
           </div>
           <div>
@@ -243,7 +275,7 @@ export default async function PlaygroundPage() {
             </p>
           </div>
         </section>
-      </div>
+      </main>
     </SiteShell>
   );
 }

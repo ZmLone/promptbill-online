@@ -9,10 +9,13 @@ export const dynamic = 'force-dynamic';
 /**
  * Live playground inference.
  *
- * Request:  POST { slugs: string[], systemPrompt: string, messages: Turn[] }
+ * Request:  POST { slugs: string[], systemPrompt: string,
+ *                  threads: Record<slug, Turn[]>, prompt: string }
  *           Turn = { role: 'user' | 'assistant', text: string }
- *           The LAST user turn is the current prompt; prior turns are the
- *           conversation thread each model answers in context of.
+ *           Each model receives ONLY its own prior thread (no cross-model
+ *           contamination); `prompt` is the new user turn appended per model.
+ *           Legacy shape { slugs, systemPrompt, messages: Turn[] } is also
+ *           accepted, with the last user turn treated as the prompt.
  * Optional: header `x-openrouter-key` (visitor-supplied BYOK key from the
  *           "Use My Key" drawer; kept only in their sessionStorage and sent
  *           per-request — never stored server-side).
@@ -25,14 +28,21 @@ export const dynamic = 'force-dynamic';
  *           answered by a free preview model — a `preview` badge.
  *
  * Routing per selected catalog model:
- *   - Google text models  -> Gemini REST (GEMINI_API_KEY), when present.
+ *   - provider === "Google" (any Gemini/Gemma slug) -> Gemini REST via
+ *     GEMINI_API_KEY, mapped to a valid REST model id
+ *     (gemini-2.5-flash-lite / gemini-2.5-flash / gemini-2.0-flash).
  *   - Catalog free-tier families (DeepSeek / Llama 4 / Qwen3 / GPT-OSS /
- *     Gemma 3 / OpenRouter free router) -> OpenRouter `:free` endpoints.
- *   - Everything else (paid-only) -> strong free preview model
- *     (openrouter/free, falling back to Gemini 2.5 Flash), badged
- *     "Free-tier preview · Pricing for [Model Name]".
+ *     Gemma 3 / OpenRouter free router) -> OpenRouter `:free` endpoints
+ *     via OPENROUTER_API_KEY.
+ *   - Everything else (paid-only) -> openrouter/free preview, automatically
+ *     falling back to gemini-2.5-flash via GEMINI_API_KEY if OpenRouter
+ *     rate-limits, badged "Live preview · Rated at [Model Name]".
  *   - A visitor BYOK OpenRouter key upgrades paid models to direct calls
  *     on their own quota (no preview badge).
+ *
+ * No simulated or template replies are ever returned: if every live path
+ * fails, the per-model result carries an honest `error` and the client
+ * shows a retry control.
  *
  * API keys are read from server env only and never sent to the browser.
  * Free-tier usage is protected by a per-IP rate limit (15 runs/hour) in
@@ -214,19 +224,21 @@ const FREE_OPENROUTER_MAP: Array<{ test: RegExp; id: string }> = [
   { test: /gemma/i, id: 'google/gemma-3-27b-it:free' },
 ];
 
+const GEMINI_FALLBACK_ID = 'gemini-2.5-flash';
+
 function geminiModelId(model: CatalogModel): string | null {
-  const haystack = `${model.slug} ${model.name}`.toLowerCase();
-  if (!/gemini|gemma/.test(haystack)) return null;
-  if (/image|vision|embedding|audio|video/.test(haystack)) return null;
-  const slug = model.slug.toLowerCase();
-  if (/gemini-2-5-flash-lite/.test(slug)) return 'gemini-2.5-flash-lite';
-  if (/gemini-2-5-flash/.test(slug)) return 'gemini-2.5-flash';
-  if (/gemini-2-0-flash/.test(slug)) return 'gemini-2.0-flash';
-  if (/gemini-2-5-pro/.test(slug)) return 'gemini-2.5-pro';
-  if (/gemma-3/.test(slug)) return 'gemma-3-27b-it';
-  if (/gemma/.test(slug)) return 'gemma-3-27b-it';
-  if (/gemini/.test(slug)) return 'gemini-2.5-flash';
-  return null;
+  const slug = `${model.slug} ${model.name}`.toLowerCase();
+  const provider = model.provider.toLowerCase();
+  const isGoogle = provider === 'google' || /google/.test(provider);
+  // Only actual Gemini/Gemma text models map to the Gemini REST API; other
+  // Google-hosted models (image/embeddings/etc.) fall through to preview.
+  if (!isGoogle && !/gemini|gemma/.test(slug)) return null;
+  if (/image|vision|embedding|audio|video/.test(slug)) return null;
+  if (/3[-. ]?[015].*flash.*lite|flash-lite/.test(slug)) return GEMINI_FALLBACK_ID;
+  if (/2[-. ]?5.*flash.*lite/.test(slug)) return 'gemini-2.5-flash-lite';
+  if (/gemma/.test(slug)) return GEMINI_FALLBACK_ID;
+  if (/gemini/.test(slug)) return GEMINI_FALLBACK_ID;
+  return isGoogle ? GEMINI_FALLBACK_ID : null;
 }
 
 function resolveRoute(model: CatalogModel): ResolvedRoute {
@@ -279,6 +291,15 @@ function estimateInputTokens(systemPrompt: string, messages: Turn[]): number {
   );
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms),
+    ),
+  ]);
+}
+
 async function callGemini(
   geminiId: string,
   apiKey: string,
@@ -289,6 +310,7 @@ async function callGemini(
     role: turn.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: turn.text }],
   }));
+  const requestPromise = (async () => {
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiId)}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
@@ -299,7 +321,7 @@ async function callGemini(
           ? { systemInstruction: { parts: [{ text: systemPrompt }] } }
           : {}),
         contents,
-        generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: 0.7 },
+            generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: 0.7 },
       }),
       cache: 'no-store',
     },
@@ -327,6 +349,8 @@ async function callGemini(
         ? json.usageMetadata.candidatesTokenCount
         : null,
   };
+  })();
+  return withTimeout(requestPromise, 45000, `Gemini (${geminiId})`);
 }
 
 async function callOpenRouter(
@@ -335,6 +359,7 @@ async function callOpenRouter(
   systemPrompt: string,
   messages: Turn[],
 ): Promise<ProviderReply> {
+  const requestPromise = (async () => {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -366,6 +391,8 @@ async function callOpenRouter(
     outputTokens:
       typeof json.usage?.completion_tokens === 'number' ? json.usage.completion_tokens : null,
   };
+  })();
+  return withTimeout(requestPromise, 45000, `OpenRouter (${modelId})`);
 }
 
 
@@ -406,62 +433,59 @@ async function runForModel(
   };
 
   const route = resolveRoute(model);
+  const previewNote = `Live preview · Rated at ${model.name}`;
+  const attempts: Array<() => Promise<ProviderReply>> = [];
+  const finishers: Array<{ route: ModelResult['route']; note: string }> = [];
 
-  try {
-    if (byokKey) {
-      const reply = await callOpenRouter(
-        openRouterPaidId(model),
-        byokKey,
-        systemPrompt,
-        messages,
-      );
-      if (reply.text) return finish(reply, 'openrouter-byok', null);
-    }
+  if (byokKey) {
+    const paidId = openRouterPaidId(model);
+    attempts.push(() => callOpenRouter(paidId, byokKey, systemPrompt, messages));
+    finishers.push({ route: 'openrouter-byok', note: `Live · ${paidId}` });
+  }
 
-    if (route.kind === 'gemini' && geminiKey && route.geminiId) {
-      const reply = await callGemini(route.geminiId, geminiKey, systemPrompt, messages);
-      if (reply.text) return finish(reply, 'gemini', `Live · ${route.geminiId}`);
-    }
+  if (route.kind === 'gemini' && geminiKey && route.geminiId) {
+    const geminiId = route.geminiId;
+    attempts.push(() => callGemini(geminiId, geminiKey, systemPrompt, messages));
+    finishers.push({ route: 'gemini', note: `Live · ${geminiId}` });
+  }
 
-    if (route.kind === 'openrouter-free' && openRouterKey && route.openRouterId) {
-      const reply = await callOpenRouter(route.openRouterId, openRouterKey, systemPrompt, messages);
-      if (reply.text) return finish(reply, 'openrouter-free', `Live · ${route.openRouterId}`);
-    }
+  if (route.kind === 'openrouter-free' && openRouterKey && route.openRouterId) {
+    const freeId = route.openRouterId;
+    attempts.push(() => callOpenRouter(freeId, openRouterKey, systemPrompt, messages));
+    finishers.push({ route: 'openrouter-free', note: `Live · ${freeId}` });
+  }
 
-    if (route.kind === 'preview') {
-      const previewNote = `Free-tier preview · Pricing for ${model.name}`;
-      if (openRouterKey) {
-        try {
-          const reply = await callOpenRouter(
-            FREE_PREVIEW_MODEL,
-            openRouterKey,
-            systemPrompt,
-            messages,
-          );
-          if (reply.text) return finish(reply, 'preview', previewNote);
-        } catch {
-          /* fall through to Gemini preview */
-        }
-      }
-      if (geminiKey) {
-        const reply = await callGemini('gemini-2.5-flash', geminiKey, systemPrompt, messages);
-        if (reply.text) return finish(reply, 'preview', previewNote);
-      }
+  if (route.kind === 'preview') {
+    if (openRouterKey) {
+      attempts.push(() => callOpenRouter(FREE_PREVIEW_MODEL, openRouterKey, systemPrompt, messages));
+      finishers.push({ route: 'preview', note: previewNote });
     }
-  } catch (err) {
-    return {
-      slug: model.slug,
-      modelName: model.name,
-      text: '',
-      inputTokens: fallbackInput,
-      outputTokens: 0,
-      totalTokens: fallbackInput,
-      latencyMs: Math.max(1, Date.now() - startedAt),
-      costUsd: null,
-      providerNote: null,
-      route: 'fallback',
-      error: err instanceof Error ? err.message : 'Live inference failed',
-    };
+    if (geminiKey) {
+      attempts.push(() => callGemini('gemini-2.5-flash', geminiKey, systemPrompt, messages));
+      finishers.push({ route: 'preview', note: previewNote });
+    }
+  }
+
+  // Cross-provider rescue: a Gemini failure rescues via OpenRouter free and
+  // vice versa. Still always a real live call — never simulated text.
+  if (route.kind === 'gemini' && openRouterKey) {
+    attempts.push(() => callOpenRouter(FREE_PREVIEW_MODEL, openRouterKey, systemPrompt, messages));
+    finishers.push({ route: 'preview', note: previewNote });
+  }
+  if (route.kind === 'openrouter-free' && geminiKey) {
+    attempts.push(() => callGemini('gemini-2.5-flash', geminiKey, systemPrompt, messages));
+    finishers.push({ route: 'preview', note: previewNote });
+  }
+
+  let lastError: string | null = null;
+  for (let i = 0; i < attempts.length; i += 1) {
+    try {
+      const reply = await attempts[i]();
+      if (reply.text) return finish(reply, finishers[i].route, finishers[i].note);
+      lastError = 'The provider returned an empty response.';
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : 'Live inference failed';
+    }
   }
 
   return {
@@ -476,11 +500,10 @@ async function runForModel(
     providerNote: null,
     route: 'fallback',
     error:
-      route.kind === 'gemini' && !geminiKey
-        ? 'GEMINI_API_KEY is not configured on the server.'
-        : route.kind !== 'preview' && !openRouterKey && !geminiKey
-          ? 'No inference keys are configured on the server.'
-          : 'Live inference is temporarily unavailable for this model.',
+      lastError ??
+      (route.kind === 'gemini' && !geminiKey && !openRouterKey
+        ? 'No inference keys are configured on the server.'
+        : 'Live inference is temporarily unavailable for this model.'),
   };
 }
 
@@ -504,7 +527,13 @@ function parseTurns(value: unknown): Turn[] {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { slugs?: unknown; systemPrompt?: unknown; messages?: unknown } = {};
+  let body: {
+    slugs?: unknown;
+    systemPrompt?: unknown;
+    threads?: unknown;
+    prompt?: unknown;
+    messages?: unknown;
+  } = {};
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -519,14 +548,39 @@ export async function POST(req: NextRequest) {
     .slice(0, MAX_MODELS);
   const systemPrompt =
     typeof body.systemPrompt === 'string' ? body.systemPrompt.slice(0, 2000) : '';
-  const messages = parseTurns(body.messages);
+
+  // Per-model threads only — no shared history, no cross-model contamination.
+  const rawThreads =
+    body.threads && typeof body.threads === 'object' && !Array.isArray(body.threads)
+      ? (body.threads as Record<string, unknown>)
+      : {};
+  let promptText = typeof body.prompt === 'string' ? body.prompt.trim().slice(0, 8000) : '';
+  const legacyMessages = parseTurns(body.messages);
+  if (!promptText && legacyMessages.length > 0) {
+    const lastUserIdx = [...legacyMessages].map((m) => m.role).lastIndexOf('user');
+    if (lastUserIdx >= 0) {
+      promptText = legacyMessages[lastUserIdx].text;
+    }
+  }
 
   if (slugs.length === 0) {
     return jsonNoStore({ error: 'Select at least one catalog model' }, 400);
   }
-  if (messages.length === 0 || !messages.some((m) => m.role === 'user')) {
+  if (!promptText) {
     return jsonNoStore({ error: 'A user prompt is required' }, 400);
   }
+
+  const threadFor = (slug: string): Turn[] => {
+    const own = parseTurns(rawThreads[slug]);
+    if (own.length > 0) return own;
+    if (legacyMessages.length > 0) {
+      // Legacy clients sent one shared array whose last user turn is the
+      // prompt; strip it so each model still gets only prior context here.
+      const lastUserIdx = [...legacyMessages].map((m) => m.role).lastIndexOf('user');
+      return lastUserIdx > 0 ? legacyMessages.slice(0, lastUserIdx) : [];
+    }
+    return [];
+  };
 
   const byokHeader = (req.headers.get('x-openrouter-key') || '').trim();
   const byokKey = byokHeader.length >= 8 ? byokHeader : null;
@@ -554,7 +608,13 @@ export async function POST(req: NextRequest) {
     .filter((m): m is CatalogModel => Boolean(m));
 
   const settled = await Promise.allSettled(
-    models.map((model) => runForModel(model, systemPrompt, messages, byokKey)),
+    models.map((model) => {
+      const messages: Turn[] = [
+        ...threadFor(model.slug),
+        { role: 'user', text: promptText },
+      ];
+      return runForModel(model, systemPrompt, messages, byokKey);
+    }),
   );
 
   const results: Record<string, ModelResult> = {};
@@ -564,13 +624,18 @@ export async function POST(req: NextRequest) {
     if (outcome.status === 'fulfilled') {
       results[model.slug] = outcome.value;
     } else {
+      const messages: Turn[] = [
+        ...threadFor(model.slug),
+        { role: 'user', text: promptText },
+      ];
+      const fallbackInput = estimateInputTokens(systemPrompt, messages);
       results[model.slug] = {
         slug: model.slug,
         modelName: model.name,
         text: '',
-        inputTokens: estimateInputTokens(systemPrompt, messages),
+        inputTokens: fallbackInput,
         outputTokens: 0,
-        totalTokens: estimateInputTokens(systemPrompt, messages),
+        totalTokens: fallbackInput,
         latencyMs: 0,
         costUsd: null,
         providerNote: null,

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -6,6 +6,7 @@ import {
   ArrowBigUp,
   ArrowUp,
   Check,
+  ChevronDown,
   Coins,
   Copy,
   Gauge,
@@ -14,21 +15,30 @@ import {
   MessageSquareText,
   Play,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
+  Trophy,
   X,
+  Zap,
 } from 'lucide-react';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { loadCatalogIndex } from '../lib/catalogClient';
 import {
-  generatePlaygroundResponse,
+  blendedPer1M,
+  parseMarkdown,
   resolveQuickModels,
   SAMPLE_PROMPTS,
+  scaledCostUsd,
   toPlaygroundModel,
+  SCALE_OPTIONS,
+  type MdBlock,
+  type MdInline,
   type PlaygroundModelView,
   type PlaygroundResult,
   type PlaygroundTurn,
+  type ScaleFactor,
 } from '../lib/playgroundEngine';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import { ModelVoteButton } from './ModelVoteButton';
@@ -37,13 +47,18 @@ const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
 const MAX_MODELS = 4;
 const DEFAULT_SYSTEM_PROMPT = 'You are a helpful assistant.';
+const ARENA_CLS =
+  'rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(15,23,42,0.18)]';
+const PILL_CLS =
+  'inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold tabular-nums text-slate-800 ring-1 ring-slate-200/70';
 
 interface ModelRunState {
   slug: string;
-  status: 'idle' | 'streaming' | 'done' | 'error';
+  status: 'idle' | 'loading' | 'streaming' | 'done' | 'error';
   result: PlaygroundResult | null;
   shownChars: number;
   error?: string;
+  attempts: number;
 }
 
 interface LiveModelResult {
@@ -79,6 +94,58 @@ function writeByokKey(value: string) {
   }
 }
 
+function fmtCost(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return 'N/A';
+  if (value === 0) return '$0';
+  if (value < 0.01) return `$${value.toFixed(6)}`;
+  if (value < 1) return `$${value.toFixed(4)}`;
+  if (value < 100) return `$${value.toFixed(2)}`;
+  return `$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+}
+
+function fmtPer1M(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return 'N/A';
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  if (value < 1) return `$${value.toFixed(2)}`;
+  return `$${value.toFixed(2)}`;
+}
+
+function priceLabel(model: PlaygroundModelView): string {
+  const blended = blendedPer1M(model);
+  return blended !== null ? `${fmtPer1M(blended)}/1M` : 'N/A';
+}
+
+type SpeedTierId = 'fast' | 'balanced' | 'deep' | 'economy';
+type PriceTierId = 'under1' | 'mid' | 'premium';
+
+function speedTier(model: PlaygroundModelView): SpeedTierId {
+  if (model.tokPerSec && model.tokPerSec >= 150) return 'fast';
+  if (model.score !== null && model.score >= 75) return 'deep';
+  if ((model.outputPer1M ?? 99) <= 0.5) return 'economy';
+  return 'balanced';
+}
+
+function priceTier(model: PlaygroundModelView): PriceTierId {
+  const blended = blendedPer1M(model);
+  if (blended === null) return 'mid';
+  if (blended < 1) return 'under1';
+  if (blended < 5) return 'mid';
+  return 'premium';
+}
+
+const SPEED_LABELS: Record<SpeedTierId, string> = {
+  fast: 'Fast',
+  balanced: 'Balanced',
+  deep: 'Deep reasoning',
+  economy: 'Economy',
+};
+
+const PRICE_LABELS: Record<PriceTierId, string> = {
+  under1: 'Under $1/1M',
+  mid: '$1â€“5/1M',
+  premium: '$5+/1M',
+};
+
 function revealResults(
   timers: React.MutableRefObject<number[]>,
   models: PlaygroundModelView[],
@@ -86,11 +153,8 @@ function revealResults(
   promptText: string,
   setRuns: React.Dispatch<React.SetStateAction<Record<string, ModelRunState>>>,
   setStreaming: React.Dispatch<React.SetStateAction<boolean>>,
-  setHistory: React.Dispatch<React.SetStateAction<PlaygroundTurn[]>>,
-  setDraft: React.Dispatch<React.SetStateAction<string>>,
+  setThreads: React.Dispatch<React.SetStateAction<Record<string, PlaygroundTurn[]>>>,
 ) {
-  timers.current.forEach((t) => window.clearInterval(t));
-  timers.current = [];
   let finished = 0;
   for (const model of models) {
     const result = results.get(model.slug);
@@ -108,21 +172,26 @@ function revealResults(
           window.clearInterval(timer);
           if (finished >= models.length) {
             setStreaming(false);
-            setHistory((prevHistory) => [
-              ...prevHistory,
-              { role: 'user', text: promptText },
-              ...models
-                .map((m) => results.get(m.slug))
-                .filter((r): r is PlaygroundResult => Boolean(r))
-                .map((r) => ({ role: 'assistant' as const, text: r.text })),
-            ]);
-            setDraft('');
+            // Append to EACH model's own thread only â€” no shared history.
+            setThreads((prevThreads) => {
+              const next = { ...prevThreads };
+              for (const m of models) {
+                const r = results.get(m.slug);
+                if (!r) continue;
+                next[m.slug] = [
+                  ...(next[m.slug] ?? []),
+                  { role: 'user', text: promptText },
+                  { role: 'assistant', text: r.text },
+                ];
+              }
+              return next;
+            });
           }
         }
         return {
           ...prev,
           [model.slug]: {
-            slug: model.slug,
+            ...current,
             status: done ? 'done' : 'streaming',
             result: done ? result : current.result,
             shownChars: nextShown,
@@ -134,11 +203,126 @@ function revealResults(
   }
 }
 
-function fmtCost(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return 'N/A';
-  if (value === 0) return '$0.000000';
-  return `$${value.toFixed(6)}`;
+function InlineMd({ nodes }: { nodes: MdInline[] }) {
+  return (
+    <>
+      {nodes.map((node, i) => {
+        if (node.type === 'text') return <React.Fragment key={i}>{node.value}</React.Fragment>;
+        if (node.type === 'code')
+          return (
+            <code key={i} className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] font-semibold text-slate-800 ring-1 ring-slate-200/70">
+              {node.value}
+            </code>
+          );
+        if (node.type === 'strong')
+          return (
+            <strong key={i} className="font-bold text-slate-950">
+              <InlineMd nodes={node.children} />
+            </strong>
+          );
+        if (node.type === 'em')
+          return (
+            <em key={i}>
+              <InlineMd nodes={node.children} />
+            </em>
+          );
+        return (
+          <a key={i} href={node.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950">
+            <InlineMd nodes={node.children} />
+          </a>
+        );
+      })}
+    </>
+  );
 }
+
+function MarkdownBody({ text, compact = false }: { text: string; compact?: boolean }) {
+  const blocks = useMemo(() => parseMarkdown(text), [text]);
+  return (
+    <div className={`space-y-3 ${compact ? 'text-[13px]' : 'text-sm'} leading-relaxed text-slate-800`}>
+      {blocks.map((block: MdBlock, i: number) => {
+        if (block.type === 'heading') {
+          const cls =
+            block.level === 2
+              ? 'text-base font-extrabold text-slate-950'
+              : block.level === 3
+                ? 'text-sm font-extrabold text-slate-950'
+                : 'text-sm font-bold text-slate-900';
+          return (
+            <div key={i} className={`${cls} pt-1`}>
+              <InlineMd nodes={block.inline} />
+            </div>
+          );
+        }
+        if (block.type === 'code')
+          return (
+            <pre key={i} className="overflow-x-auto rounded-2xl bg-slate-950 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100">
+              {block.lang ? (
+                <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-emerald-300">{block.lang}</span>
+              ) : null}
+              {block.code}
+            </pre>
+          );
+        if (block.type === 'list') {
+          const ListTag = block.ordered ? 'ol' : 'ul';
+          return (
+            <ListTag key={i} className={`space-y-1.5 pl-5 ${block.ordered ? 'list-decimal' : 'list-disc'} marker:text-emerald-800`}>
+              {block.items.map((item, j) => (
+                <li key={j}>
+                  <InlineMd nodes={item} />
+                </li>
+              ))}
+            </ListTag>
+          );
+        }
+        if (block.type === 'table')
+          return (
+            <div key={i} className="overflow-x-auto rounded-2xl ring-1 ring-slate-200">
+              <table className="w-full border-collapse text-left text-[12px]">
+                <thead>
+                  <tr className="bg-slate-50">
+                    {block.head.map((cell, j) => (
+                      <th key={j} className="border-b border-slate-200 px-3 py-2 font-bold text-slate-900">
+                        {cell}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, j) => (
+                    <tr key={j} className="border-b border-slate-100 last:border-0">
+                      {row.map((cell, k) => (
+                        <td key={k} className="px-3 py-2 align-top text-slate-700">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        if (block.type === 'quote')
+          return (
+            <blockquote key={i} className="border-l-2 border-emerald-700/40 pl-3 italic text-slate-600">
+              <InlineMd nodes={block.inline} />
+            </blockquote>
+          );
+        return (
+          <p key={i}>
+            <InlineMd nodes={block.inline} />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+const ARENA_PRESETS: Array<{ id: string; label: string; slugs: string[] }> = [
+  { id: 'speed-intel', label: 'Speed vs. Intelligence', slugs: ['gemini-3-5-flash-lite', 'deepseek-v4-1-flash', 'claude-sonnet-5-5', 'gpt-5-4-mini'] },
+  { id: 'budget-flash', label: 'Budget Flash', slugs: ['gemini-2-5-flash-lite', 'deepseek-v4-1-flash', 'qwen3-8-flash', 'llama-4-scout'] },
+  { id: 'open-duel', label: 'Open-Weight Duel', slugs: ['deepseek-v4-pro-0813', 'llama-4-maverick', 'qwen3-8-flash', 'deepseek-v4-1-flash'] },
+];
 
 export function LLMPlayground({
   initialEntries,
@@ -163,21 +347,32 @@ export function LLMPlayground({
     );
   });
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
+  const [systemOpen, setSystemOpen] = useState(false);
   const [draft, setDraft] = useState(SAMPLE_PROMPTS[0].prompt);
-  const [history, setHistory] = useState<PlaygroundTurn[]>([]);
+  // Per-model threads â€” each slug keeps ONLY its own conversation.
+  const [threads, setThreads] = useState<Record<string, PlaygroundTurn[]>>({});
   const [runs, setRuns] = useState<Record<string, ModelRunState>>({});
   const [streaming, setStreaming] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
-  const [addQuery, setAddQuery] = useState('');
+  const [scale, setScale] = useState<ScaleFactor>(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerQuery, setDrawerQuery] = useState('');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [byokOpen, setByokOpen] = useState(false);
   const [byokKey, setByokKey] = useState('');
   const [rateNote, setRateNote] = useState<string | null>(null);
   const timersRef = useRef<number[]>([]);
+  const promptRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     setByokKey(readByokKey());
   }, []);
+
+  useEffect(() => {
+    const el = promptRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(240, Math.max(56, el.scrollHeight))}px`;
+  }, [draft]);
 
   useEffect(() => {
     let cancelled = false;
@@ -205,25 +400,14 @@ export function LLMPlayground({
   const selectedModels = selectedSlugs
     .map((slug) => modelsBySlug.get(slug))
     .filter((m): m is PlaygroundModelView => Boolean(m));
-  const isFollowUp = history.length > 0;
+  const hasAnyThread = Object.values(threads).some((t) => t.length > 0);
+  const isFollowUp = hasAnyThread;
   const runLabel =
     selectedSlugs.length === 0
       ? 'Select a model'
       : isFollowUp
-        ? `Send follow-up · ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`
+        ? `Send follow-up Â· ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`
         : `Run ${selectedSlugs.length} Model${selectedSlugs.length === 1 ? '' : 's'}`;
-
-  const addCandidates = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    return entries
-      .filter((e) => !selectedSlugs.includes(e.slug))
-      .filter(
-        (e) =>
-          !q ||
-          `${e.name ?? ''} ${e.provider ?? ''} ${e.slug}`.toLowerCase().includes(q),
-      )
-      .slice(0, 12);
-  }, [addQuery, entries, selectedSlugs]);
 
   const toggleModel = (slug: string) => {
     setSelectedSlugs((prev) => {
@@ -231,6 +415,11 @@ export function LLMPlayground({
       if (prev.length >= MAX_MODELS) return prev;
       return [...prev, slug];
     });
+  };
+
+  const applyPreset = (slugs: string[]) => {
+    const picked = slugs.filter((s) => modelsBySlug.has(s)).slice(0, MAX_MODELS);
+    if (picked.length > 0) setSelectedSlugs(picked);
   };
 
   const copyResponse = async (slug: string, text: string) => {
@@ -248,47 +437,36 @@ export function LLMPlayground({
   const clearChat = () => {
     timersRef.current.forEach((t) => window.clearInterval(t));
     timersRef.current = [];
-    setHistory([]);
+    setThreads({});
     setRuns({});
     setStreaming(false);
     setDraft(SAMPLE_PROMPTS[0].prompt);
   };
 
-  const runTurn = async () => {
-    const promptText = draft.trim();
-    if (!promptText || selectedSlugs.length === 0 || streaming) return;
-    const models = selectedModels;
+  const executeRun = async (targetSlugs: string[], promptText: string, isRetry: boolean) => {
+    const models = targetSlugs
+      .map((s) => modelsBySlug.get(s))
+      .filter((m): m is PlaygroundModelView => Boolean(m));
     if (models.length === 0) return;
 
-    const messages: PlaygroundTurn[] = [...history, { role: 'user', text: promptText }];
-    const pendingRuns: Record<string, ModelRunState> = {};
-    for (const model of models) {
-      pendingRuns[model.slug] = { slug: model.slug, status: 'streaming', result: null, shownChars: 0 };
-    }
-    setRuns(pendingRuns);
     setStreaming(true);
     setRateNote(null);
-
-    const applyLocalFallback = () => {
-      const results = new Map<string, PlaygroundResult>();
+    setRuns((prev) => {
+      const next = { ...prev };
       for (const model of models) {
-        results.set(
-          model.slug,
-          generatePlaygroundResponse({ model, systemPrompt, userPrompt: promptText, history }),
-        );
-      }
-      const nextRuns: Record<string, ModelRunState> = {};
-      for (const model of models) {
-        nextRuns[model.slug] = {
+        next[model.slug] = {
           slug: model.slug,
-          status: 'streaming',
-          result: results.get(model.slug) ?? null,
+          status: 'loading',
+          result: isRetry ? (prev[model.slug]?.result ?? null) : null,
           shownChars: 0,
+          attempts: (prev[model.slug]?.attempts ?? 0) + 1,
         };
       }
-      setRuns(nextRuns);
-      revealResults(timersRef, models, results, promptText, setRuns, setStreaming, setHistory, setDraft);
-    };
+      return next;
+    });
+
+    const threadPayload: Record<string, PlaygroundTurn[]> = {};
+    for (const model of models) threadPayload[model.slug] = threads[model.slug] ?? [];
 
     try {
       const storedKey = readByokKey();
@@ -298,7 +476,7 @@ export function LLMPlayground({
           'Content-Type': 'application/json',
           ...(storedKey ? { 'x-openrouter-key': storedKey } : {}),
         },
-        body: JSON.stringify({ slugs: selectedSlugs, systemPrompt, messages }),
+        body: JSON.stringify({ slugs: models.map((m) => m.slug), systemPrompt, threads: threadPayload, prompt: promptText }),
       });
       const payload = (await res.json().catch(() => null)) as {
         results?: Record<string, LiveModelResult>;
@@ -313,12 +491,26 @@ export function LLMPlayground({
             payload?.message ??
               'Free playground runs are limited to 15 per hour per IP. Add your own OpenRouter key below to keep running.',
           );
+          setRuns((prev) => {
+            const next = { ...prev };
+            for (const model of models) {
+              next[model.slug] = {
+                slug: model.slug,
+                status: 'error',
+                result: prev[model.slug]?.result ?? null,
+                shownChars: 0,
+                attempts: prev[model.slug]?.attempts ?? 1,
+                error:
+                  payload?.message ??
+                  'Rate limit reached. Add your own OpenRouter key to keep running.',
+              };
+            }
+            return next;
+          });
           setStreaming(false);
-          setRuns({});
           return;
         }
-        applyLocalFallback();
-        return;
+        throw new Error(payload?.error ?? `Playground request failed (${res.status})`);
       }
 
       if (payload.rateLimit) {
@@ -328,7 +520,7 @@ export function LLMPlayground({
       }
 
       const results = new Map<string, PlaygroundResult>();
-      const errorRuns: Record<string, ModelRunState> = {};
+      const errorSlugs = new Set<string>();
       for (const model of models) {
         const live = payload.results[model.slug];
         if (live && live.text) {
@@ -342,86 +534,138 @@ export function LLMPlayground({
             speedNote: live.providerNote ?? '',
           });
         } else {
-          const local = generatePlaygroundResponse({
-            model,
-            systemPrompt,
-            userPrompt: promptText,
-            history,
-          });
-          results.set(model.slug, local);
-          errorRuns[model.slug] = {
-            slug: model.slug,
-            status: 'error',
-            result: local,
-            shownChars: local.text.length,
-            error: live?.error ?? 'Live inference unavailable — showing a local estimate.',
-          };
+          errorSlugs.add(model.slug);
+          setRuns((prev) => ({
+            ...prev,
+            [model.slug]: {
+              slug: model.slug,
+              status: 'error',
+              result: prev[model.slug]?.result ?? null,
+              shownChars: 0,
+              attempts: prev[model.slug]?.attempts ?? 1,
+              error: live?.error ?? 'Live inference failed for this model.',
+            },
+          }));
         }
       }
 
-      const nextRuns: Record<string, ModelRunState> = { ...errorRuns };
-      for (const model of models) {
-        if (!nextRuns[model.slug]) {
-          nextRuns[model.slug] = {
+      setRuns((prev) => {
+        const next = { ...prev };
+        for (const model of models) {
+          if (errorSlugs.has(model.slug)) continue;
+          next[model.slug] = {
             slug: model.slug,
             status: 'streaming',
             result: results.get(model.slug) ?? null,
             shownChars: 0,
+            attempts: prev[model.slug]?.attempts ?? 1,
           };
         }
+        return next;
+      });
+
+      if (results.size > 0) {
+        revealResults(timersRef, models.filter((m) => results.has(m.slug)), results, promptText, setRuns, setStreaming, setThreads);
+      } else {
+        setStreaming(false);
       }
-      setRuns(nextRuns);
-      revealResults(timersRef, models, results, promptText, setRuns, setStreaming, setHistory, setDraft);
-    } catch {
-      applyLocalFallback();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Live inference request failed. Please retry.';
+      setRuns((prev) => {
+        const next = { ...prev };
+        for (const model of models) {
+          next[model.slug] = {
+            slug: model.slug,
+            status: 'error',
+            result: prev[model.slug]?.result ?? null,
+            shownChars: 0,
+            attempts: prev[model.slug]?.attempts ?? 1,
+            error: message,
+          };
+        }
+        return next;
+      });
+      setStreaming(false);
     }
   };
 
+  const runTurn = () => {
+    const promptText = draft.trim();
+    if (!promptText || selectedSlugs.length === 0 || streaming) return;
+    void executeRun(selectedSlugs, promptText, false);
+  };
+
+  const retryModel = (slug: string) => {
+    if (streaming) return;
+    const thread = threads[slug] ?? [];
+    const lastUser = [...thread].reverse().find((t) => t.role === 'user');
+    const promptText = lastUser?.text ?? draft.trim();
+    if (!promptText) return;
+    void executeRun([slug], promptText, true);
+  };
+
   return (
-    <section aria-labelledby={headingId} className="space-y-4">
-      <div className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm sm:p-5">
+    <section aria-labelledby={headingId} data-arena="true" className="space-y-4">
+      <div className={`${ARENA_CLS} p-4 sm:p-5`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LLM Playground
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LLM Arena
             </p>
-            <h2 id={headingId} className="mt-1 text-lg font-extrabold text-slate-950">
-              Test up to 4 models side by side — no API key
+            <h2 id={headingId} className="mt-1 text-lg font-extrabold tracking-tight text-slate-950">
+              One prompt. Up to four models. Measured live.
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm">
-              Send one prompt to several models at once and compare latency, tokens, and cost from
-              real catalog rates. Live answers run on our inference keys — follow-ups continue the
-              same thread with each model.
+              Every answer below is a real provider call â€” latency, token usage, and cost come from
+              the live response and each model&apos;s catalog rates. Give a model a follow-up and it
+              continues its own thread.
             </p>
           </div>
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-700/20">
-            {selectedSlugs.length}/4 models selected
+            {selectedSlugs.length}/4 in arena
           </span>
         </div>
-        <ModelPicker
-          quickModels={quickModels}
-          selectedSlugs={selectedSlugs}
+
+        <ArenaBar
           selectedModels={selectedModels}
-          modelsBySlug={modelsBySlug}
-          addOpen={addOpen}
-          addQuery={addQuery}
-          addCandidates={addCandidates}
-          headingId={headingId}
-          onToggle={toggleModel}
-          onAddOpen={setAddOpen}
-          onAddQuery={setAddQuery}
+          onRemove={toggleModel}
+          onClearAll={() => setSelectedSlugs([])}
+          onBrowse={() => setDrawerOpen(true)}
         />
-        <PromptControls
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Preset matchups">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Matchups</span>
+          {ARENA_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset.slugs)}
+              className={`inline-flex min-h-[32px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
+        <PromptComposer
+          headingId={headingId}
+          systemOpen={systemOpen}
+          onToggleSystem={() => setSystemOpen((v) => !v)}
           systemPrompt={systemPrompt}
+          onSystemPrompt={setSystemPrompt}
           draft={draft}
+          onDraft={setDraft}
+          promptRef={promptRef}
+          scale={scale}
+          onScale={setScale}
+          isFollowUp={isFollowUp}
           runLabel={runLabel}
           streaming={streaming}
           selectedCount={selectedSlugs.length}
-          isFollowUp={isFollowUp}
-          onSystemPrompt={setSystemPrompt}
-          onDraft={setDraft}
           onRun={runTurn}
         />
+
         <ByokDrawer
           headingId={headingId}
           open={byokOpen}
@@ -439,369 +683,166 @@ export function LLMPlayground({
           </p>
         ) : null}
       </div>
-      <ConversationLog history={history} />
-      <OutputCards
+
+      <ModelDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        entries={entries}
+        modelsBySlug={modelsBySlug}
+        selectedSlugs={selectedSlugs}
+        onToggle={toggleModel}
+        totalCount={entries.length}
+        query={drawerQuery}
+        onQuery={setDrawerQuery}
+      />
+
+      <ResponseArena
         selectedModels={selectedModels}
         runs={runs}
+        threads={threads}
         initialVotes={initialVotes}
         copiedSlug={copiedSlug}
+        scale={scale}
         onCopy={copyResponse}
         onClear={clearChat}
-        hasHistory={history.length > 0}
+        onRetry={retryModel}
+        hasHistory={hasAnyThread}
       />
     </section>
   );
 }
 
-function finishTurn(
-  timers: React.MutableRefObject<number[]>,
-  models: PlaygroundModelView[],
-  results: Map<string, PlaygroundResult>,
-  promptText: string,
-  setRuns: React.Dispatch<React.SetStateAction<Record<string, ModelRunState>>>,
-  setStreaming: React.Dispatch<React.SetStateAction<boolean>>,
-  setHistory: React.Dispatch<React.SetStateAction<PlaygroundTurn[]>>,
-  setDraft: React.Dispatch<React.SetStateAction<string>>,
-) {
-  let finished = 0;
-  for (const model of models) {
-    const result = results.get(model.slug);
-    if (!result) continue;
-    const total = result.text.length;
-    const timer = window.setInterval(() => {
-      setRuns((prev) => {
-        const current = prev[model.slug];
-        if (!current) return prev;
-        const step = Math.max(6, Math.ceil(total / 46));
-        const nextShown = Math.min(total, current.shownChars + step);
-        const done = nextShown >= total;
-        if (done) {
-          finished += 1;
-          window.clearInterval(timer);
-          if (finished >= models.length) {
-            setStreaming(false);
-            setHistory((prevHistory) => [
-              ...prevHistory,
-              { role: 'user', text: promptText },
-              ...models
-                .map((m) => results.get(m.slug))
-                .filter((r): r is PlaygroundResult => Boolean(r))
-                .map((r) => ({ role: 'assistant' as const, text: r.text })),
-            ]);
-            setDraft('');
-          }
-        }
-        return {
-          ...prev,
-          [model.slug]: {
-            slug: model.slug,
-            status: done ? 'done' : 'streaming',
-            result: done ? result : current.result,
-            shownChars: nextShown,
-          },
-        };
-      });
-    }, 24);
-    timers.current.push(timer);
-  }
-}
 
-function ModelPicker(props: {
-  quickModels: Array<{ label: string; slug: string | null }>;
-  selectedSlugs: string[];
+
+function ArenaBar(props: {
   selectedModels: PlaygroundModelView[];
-  modelsBySlug: Map<string, PlaygroundModelView>;
-  addOpen: boolean;
-  addQuery: string;
-  addCandidates: CatalogIndexEntry[];
-  headingId: string;
-  onToggle: (slug: string) => void;
-  onAddOpen: (open: boolean) => void;
-  onAddQuery: (q: string) => void;
+  onRemove: (slug: string) => void;
+  onClearAll: () => void;
+  onBrowse: () => void;
 }) {
-  const {
-    quickModels, selectedSlugs, selectedModels, modelsBySlug, addOpen,
-    addQuery, addCandidates, headingId, onToggle, onAddOpen, onAddQuery,
-  } = props;
+  const { selectedModels, onRemove, onClearAll, onBrowse } = props;
   return (
     <div className="mt-4">
-      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
-        Select Models (up to 4)
-      </span>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick model selection">
-        {quickModels.map((q) => {
-          const active = q.slug ? selectedSlugs.includes(q.slug) : false;
-          const disabled = !q.slug || (!active && selectedSlugs.length >= MAX_MODELS);
-          const meta = q.slug ? modelsBySlug.get(q.slug) : undefined;
-          return (
-            <button
-              key={q.label}
-              type="button"
-              disabled={disabled}
-              aria-pressed={active}
-              onClick={() => q.slug && onToggle(q.slug)}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS} ${active ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-800 hover:text-emerald-900'}`}
-            >
-              {meta ? <ProviderLogo provider={meta.provider} providerSlug={meta.providerSlug ?? undefined} modelId={meta.slug} modelName={meta.name} modelSlug={meta.slug} size="xs" /> : null}
-              {q.label}
-              {active ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arena</span>
+        {selectedModels.length === 0 ? (
+          <span className="text-xs font-semibold text-slate-500">No models yet — browse the catalog to add up to 4.</span>
+        ) : null}
+        {selectedModels.map((model) => (
+          <span key={model.slug} className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1.5 pl-2.5 pr-1.5 text-xs font-bold text-white shadow-sm">
+            <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="xs" />
+            <span className="max-w-[180px] truncate">{model.name}</span>
+            <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-emerald-200">{priceLabel(model)}</span>
+            <button type="button" onClick={() => onRemove(model.slug)} aria-label={`Remove ${model.name} from arena`} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white ${FOCUS}`}>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-          );
-        })}
-        <div className="relative">
-          <button type="button" aria-expanded={addOpen} onClick={() => onAddOpen(!addOpen)} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-dashed border-slate-400 px-3.5 text-xs font-bold text-slate-800 hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Model
-          </button>
-          {addOpen ? (
-            <div className="absolute left-0 z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
-              <label htmlFor={`${headingId}-add-search`} className="sr-only">Search catalog models</label>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-                <input id={`${headingId}-add-search`} type="search" value={addQuery} onChange={(e) => onAddQuery(e.target.value)} placeholder="Search all models…" className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-emerald-800 focus:outline-none" />
-              </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">{selectedSlugs.length}/4 selected · {addCandidates.length} shown</p>
-              <ul className="mt-1 max-h-56 space-y-1 overflow-y-auto">
-                {addCandidates.map((entry) => (
-                  <li key={entry.slug}>
-                    <button type="button" disabled={selectedSlugs.length >= MAX_MODELS} onClick={() => { onToggle(entry.slug); onAddOpen(false); onAddQuery(''); }} className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-xs font-bold text-slate-900 hover:bg-emerald-50 disabled:opacity-45 ${FOCUS}`}>
-                      <span className="min-w-0">
-                        <span className="block truncate">{entry.name ?? entry.slug}</span>
-                        <span className="block truncate font-medium text-slate-500">{entry.provider ?? 'N/A'}</span>
-                      </span>
-                      <Plus className="h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-                {addCandidates.length === 0 ? <li className="px-2.5 py-3 text-xs text-slate-600">No further models match.</li> : null}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      </div>
-      {selectedSlugs.length > 0 ? (
-        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Selected models">
-          {selectedModels.map((model) => (
-            <span key={model.slug} className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1 pl-2 pr-1 text-[11px] font-bold text-white">
-              <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="xs" />
-              {model.name}
-              <button type="button" onClick={() => onToggle(model.slug)} aria-label={`Remove ${model.name}`} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 hover:bg-white/15 hover:text-white ${FOCUS}`}>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function PromptControls(props: {
-  systemPrompt: string;
-  draft: string;
-  runLabel: string;
-  streaming: boolean;
-  selectedCount: number;
-  isFollowUp: boolean;
-  onSystemPrompt: (v: string) => void;
-  onDraft: (v: string) => void;
-  onRun: () => void;
-}) {
-  const inputCls = `min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 ${FOCUS}`;
-  return (
-    <div className="mt-4 space-y-3">
-      <div>
-        <label htmlFor="playground-system-prompt" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700">
-          System Prompt
-        </label>
-        <input
-          id="playground-system-prompt"
-          type="text"
-          value={props.systemPrompt}
-          onChange={(e) => props.onSystemPrompt(e.target.value)}
-          placeholder="You are a helpful assistant."
-          className={inputCls}
-        />
-      </div>
-      <div>
-        <label htmlFor="playground-user-prompt" className="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-700">
-          {props.isFollowUp ? 'Follow-up message' : 'User Prompt'}
-        </label>
-        <textarea
-          id="playground-user-prompt"
-          value={props.draft}
-          rows={4}
-          onChange={(e) => props.onDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) props.onRun();
-          }}
-          placeholder={
-            props.isFollowUp
-              ? 'Reply in context — e.g. “Now optimize that for latency”, “Give me a shorter version”, “Compare cost at 1M requests”…'
-              : 'Ask anything…'
-          }
-          className={`w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-950 ${FOCUS}`}
-        />
-        <p className="mt-1 text-[11px] text-slate-500">
-          {props.isFollowUp
-            ? 'Each selected model replies in context of this thread. Ctrl/Cmd + Enter sends.'
-            : 'Ctrl/Cmd + Enter runs the selected models.'}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Sample prompts">
-        {SAMPLE_PROMPTS.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
-            onClick={() => props.onDraft(sample.prompt)}
-            className={`inline-flex min-h-[36px] items-center rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}
-          >
-            {sample.label}
-          </button>
+          </span>
         ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <button
-          type="button"
-          disabled={props.streaming || props.selectedCount === 0 || !props.draft.trim()}
-          onClick={props.onRun}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-900 px-5 text-sm font-bold text-white hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}
-        >
-          {props.isFollowUp ? (
-            <ArrowUp className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Play className="h-4 w-4" aria-hidden="true" />
-          )}
-          {props.streaming ? 'Running…' : props.runLabel}
+        <button type="button" onClick={onBrowse} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-dashed border-slate-300 bg-slate-50 px-4 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Browse models
         </button>
-        <span className="text-xs text-slate-600">
-          {props.selectedCount}/4 models · no API key required
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function ConversationLog({ history }: { history: PlaygroundTurn[] }) {
-  if (history.length === 0) return null;
-  const userTurns = history.filter((t) => t.role === 'user');
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5" aria-label="Conversation so far">
-      <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-        <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> Conversation
-      </p>
-      <ol className="mt-2 space-y-2">
-        {userTurns.map((turn, i) => (
-          <li key={i} className="rounded-xl bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-900 ring-1 ring-slate-200">
-            <span className="mr-2 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-900">You</span>
-            {turn.text}
-          </li>
-        ))}
-      </ol>
-      <p className="mt-2 text-[11px] text-slate-500">
-        Follow-ups below continue this thread — each model sees the earlier exchange.
-      </p>
-    </div>
-  );
-}
-
-
-function OutputCards(props: {
-  selectedModels: PlaygroundModelView[];
-  runs: Record<string, ModelRunState>;
-  initialVotes: Record<string, number>;
-  copiedSlug: string | null;
-  onCopy: (slug: string, text: string) => void;
-  onClear: () => void;
-  hasHistory: boolean;
-}) {
-  const { selectedModels, runs, initialVotes, copiedSlug, onCopy, onClear, hasHistory } = props;
-  const hasRuns = Object.keys(runs).length > 0;
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
-        {hasHistory || hasRuns ? (
-          <button type="button" onClick={onClear} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-bold text-slate-800 hover:border-slate-900 hover:text-slate-950 ${FOCUS}`}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Clear / New Chat
+        {selectedModels.length > 0 ? (
+          <button type="button" onClick={onClearAll} className={`text-xs font-bold text-slate-500 underline underline-offset-2 hover:text-slate-900 ${FOCUS}`}>
+            Clear arena
           </button>
         ) : null}
       </div>
-      {selectedModels.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-700">
-          Select at least one model above to run the playground.
-        </p>
-      ) : null}
-      <div className={selectedModels.length > 1 ? 'grid gap-3 xl:grid-cols-2' : 'grid gap-3'}>
-        {selectedModels.map((model) => {
-          const run = runs[model.slug];
-          const result = run?.result ?? null;
-          const bodyText = result ? result.text.slice(0, Math.max(run?.shownChars ?? result.text.length, 0)) : '';
-          return (
-            <article key={model.slug} aria-label={`${model.name} response`} className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="sm" />
-                  <div className="min-w-0">
-                    <h4 className="truncate text-sm font-extrabold text-slate-950">
-                      <Link href={`/models/${model.slug}`} className={`rounded hover:text-emerald-900 hover:underline ${FOCUS}`}>{model.name}</Link>
-                    </h4>
-                    <p className="truncate text-[11px] font-medium text-slate-600">
-                      {model.provider}{model.contextWindow ? ` · ${model.contextWindow} context` : ''}{model.tokPerSec ? ` · ~${model.tokPerSec} tok/s` : ''}
-                    </p>
-                    {result?.speedNote ? (
-                      <p>
-                        <span className="inline-flex max-w-full items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-700/20">
-                          <span className="truncate">{result.speedNote}</span>
-                        </span>
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={initialVotes[model.slug] ?? 0} size="sm" />
-                  <button type="button" disabled={!result} onClick={() => result && onCopy(model.slug, result.text)} aria-label={`Copy ${model.name} response`} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-900 hover:border-emerald-800 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS}`}>
-                    {copiedSlug === model.slug ? <Check className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {copiedSlug === model.slug ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              </div>
-              <OutputMetrics run={run} result={result} />
-              <div className="mt-3 border-t border-slate-200 pt-3">
-                {run?.status === 'streaming' ? (
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-900" aria-live="polite">
-                    {bodyText || 'Waiting for live response…'}
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-emerald-800 align-middle" aria-hidden="true" />
-                  </p>
-                ) : run?.status === 'error' && run.error ? (
-                  <>
-                    <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
-                      {run.error}
-                    </p>
-                    {result ? (
-                      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-900">{result.text}</p>
-                    ) : null}
-                  </>
-                ) : result ? (
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-900">{result.text}</p>
-                ) : (
-                  <p className="text-sm leading-relaxed text-slate-600">Ready when you are — press run and compare this model’s latency, tokens, and cost against the others.</p>
-                )}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      {!hasRuns ? (
-        <p className="text-xs leading-relaxed text-slate-600">
-          Live answers run server-side on PromptBill inference keys — no key needed from you.
-          Latency is measured per request; cost uses each model’s catalog input/output rates per
-          1M tokens.
-        </p>
-      ) : null}
     </div>
   );
 }
 
+function PromptComposer(props: {
+  headingId: string;
+  systemOpen: boolean;
+  onToggleSystem: () => void;
+  systemPrompt: string;
+  onSystemPrompt: (v: string) => void;
+  draft: string;
+  onDraft: (v: string) => void;
+  promptRef: React.RefObject<HTMLTextAreaElement | null>;
+  scale: ScaleFactor;
+  onScale: (v: ScaleFactor) => void;
+  isFollowUp: boolean;
+  runLabel: string;
+  streaming: boolean;
+  selectedCount: number;
+  onRun: () => void;
+}) {
+  const {
+    headingId, systemOpen, onToggleSystem, systemPrompt, onSystemPrompt,
+    draft, onDraft, promptRef, scale, onScale, isFollowUp, runLabel,
+    streaming, selectedCount, onRun,
+  } = props;
+  const systemId = `${headingId}-system-instruction`;
+  return (
+    <div className="mt-4 space-y-3">
+      <div>
+        <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+          System Instruction
+          {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+          ) : null}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+        {systemOpen ? (
+          <div id={systemId} className="mt-2">
+            <label htmlFor={`${headingId}-system-input`} className="sr-only">System instruction</label>
+            <input id={`${headingId}-system-input`} type="text" value={systemPrompt} onChange={(e) => onSystemPrompt(e.target.value)} placeholder={DEFAULT_SYSTEM_PROMPT} className={`min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 text-sm text-slate-950 ${FOCUS}`} />
+          </div>
+        ) : null}
+      </div>
+      <div>
+        <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
+        <textarea
+          id={`${headingId}-prompt-input`}
+          ref={promptRef}
+          value={draft}
+          rows={2}
+          onChange={(e) => onDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onRun(); }}
+          placeholder={isFollowUp ? 'Reply in context — e.g. “Now optimize that for latency”, “Give me a shorter version”, “Compare cost at 1M requests”…' : 'Ask anything…'}
+          className={`max-h-[240px] min-h-[56px] w-full resize-none overflow-y-auto rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] ${FOCUS}`}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
+          {SAMPLE_PROMPTS.map((sample) => (
+            <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[32px] items-center rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+              {sample.label}
+            </button>
+          ))}
+        </div>
+        <span className="hidden items-center gap-1 text-[11px] font-semibold text-slate-400 sm:inline-flex" aria-hidden="true">
+          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">Ctrl</kbd>+
+          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">Enter</kbd>
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Scale preview</span>
+          <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Request scale preview">
+            {SCALE_OPTIONS.map((option) => {
+              const active = scale === option.value;
+              return (
+                <button key={option.value} type="button" aria-pressed={active} onClick={() => onScale(option.value)} className={`inline-flex min-h-[32px] items-center rounded-full px-3 text-[11px] font-bold transition-colors ${FOCUS} ${active ? 'bg-slate-950 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-[11px] font-medium text-slate-500">costs scale to volume</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-slate-500">{selectedCount}/4 models</span>
+          <button type="button" disabled={streaming || selectedCount === 0 || !draft.trim()} onClick={onRun} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
+            {isFollowUp ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            {streaming ? 'Running…' : runLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ByokDrawer(props: {
   headingId: string;
@@ -848,7 +889,7 @@ function ByokDrawer(props: {
               spellCheck={false}
               value={draftKey}
               onChange={(e) => setDraftKey(e.target.value)}
-              placeholder="sk-or-…"
+              placeholder="sk-or-â€¦"
               className={`min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm text-slate-950 ${FOCUS}`}
             />
             <button
@@ -874,7 +915,7 @@ function ByokDrawer(props: {
           <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
             Stored only in this browser tab&apos;s session storage and sent with playground requests
             so paid models run on your own OpenRouter quota. It is never saved on our servers.
-            Clear it any time with “Remove key” or by closing the tab.
+            Clear it any time with â€œRemove keyâ€ or by closing the tab.
           </p>
         </div>
       ) : null}
@@ -882,22 +923,441 @@ function ByokDrawer(props: {
   );
 }
 
-function OutputMetrics({ run, result }: { run?: ModelRunState; result: PlaygroundResult | null }) {
-  const busy = run?.status === 'streaming' && !result;
+function TelemetryStrip(props: {
+  run?: ModelRunState;
+  result: PlaygroundResult | null;
+  scale: ScaleFactor;
+  fastest: boolean;
+  cheapest: boolean;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  const { run, result, scale, fastest, cheapest, copied, onCopy } = props;
+  const busy = (run?.status === 'loading' || run?.status === 'streaming') && !result;
+  const scaled = scaledCostUsd(result?.costUsd ?? null, scale);
   return (
-    <dl className="mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-xs">
-      <div className="flex items-center justify-between gap-3">
-        <dt className="inline-flex items-center gap-1.5 font-bold text-slate-600"><Gauge className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" /> Latency</dt>
-        <dd className="font-mono font-bold tabular-nums text-slate-950">{result ? `${result.latencyMs.toLocaleString('en-US')}ms` : busy ? '…' : '—'}</dd>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <dt className="inline-flex items-center gap-1.5 font-bold text-slate-600"><Hash className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" /> Tokens</dt>
-        <dd className="font-mono font-bold tabular-nums text-slate-950">{result ? `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} (Σ ${result.totalTokens.toLocaleString('en-US')})` : busy ? '…' : '—'}</dd>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <dt className="inline-flex items-center gap-1.5 font-bold text-slate-600"><Coins className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" /> Cost</dt>
-        <dd className="font-mono font-bold tabular-nums text-slate-950">{result ? fmtCost(result.costUsd) : busy ? '…' : '—'}</dd>
-      </div>
-    </dl>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className={PILL_CLS} title="Measured latency">
+        <Gauge className="h-3 w-3 text-emerald-800" aria-hidden="true" />
+        {result ? `${result.latencyMs.toLocaleString('en-US')}ms` : busy ? '…' : '—'}
+      </span>
+      <span className={PILL_CLS} title="Input → output tokens (total)">
+        <Hash className="h-3 w-3 text-emerald-800" aria-hidden="true" />
+        {result
+          ? `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tok (${result.totalTokens.toLocaleString('en-US')} total)`
+          : busy
+            ? '…'
+            : '—'}
+      </span>
+      <span className={PILL_CLS} title={scale === 1 ? 'Cost for this request' : `Cost at ${scale.toLocaleString('en-US')} requests`}>
+        <Coins className="h-3 w-3 text-emerald-800" aria-hidden="true" />
+        {result ? fmtCost(scaled) : busy ? '…' : '—'}
+        {scale > 1 && result ? <span className="font-semibold text-slate-500">/{scale.toLocaleString('en-US')}</span> : null}
+      </span>
+      {fastest ? (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-900 px-2.5 py-1 text-[11px] font-bold text-white">
+          <Zap className="h-3 w-3" aria-hidden="true" /> Fastest
+        </span>
+      ) : null}
+      {cheapest ? (
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-950 px-2.5 py-1 text-[11px] font-bold text-white">
+          <Trophy className="h-3 w-3" aria-hidden="true" /> Lowest cost
+        </span>
+      ) : null}
+      <button
+        type="button"
+        disabled={!result}
+        onClick={onCopy}
+        aria-label="Copy response"
+        className={`ml-auto inline-flex min-h-[32px] items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+      >
+        {copied ? <Check className="h-3 w-3 text-emerald-800" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </div>
   );
 }
+
+function TurnHistory({ turns }: { turns: PlaygroundTurn[] }) {
+  const [open, setOpen] = useState(false);
+  if (turns.length === 0) return null;
+  const pairs: Array<{ user: string; assistant: string }> = [];
+  for (let i = 0; i < turns.length; i += 2) {
+    const user = turns[i];
+    const assistant = turns[i + 1];
+    if (user?.role === 'user' && assistant?.role === 'assistant') {
+      pairs.push({ user: user.text, assistant: assistant.text });
+    }
+  }
+  if (pairs.length === 0) return null;
+  return (
+    <div className="rounded-2xl bg-slate-50/80 px-3.5 py-3 ring-1 ring-slate-100">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`inline-flex min-h-[36px] items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600 hover:text-slate-950 ${FOCUS}`}
+      >
+        <MessageSquareText className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" />
+        Earlier turns ({pairs.length})
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open ? (
+        <ol className="mt-2 space-y-3">
+          {pairs.map((pair, i) => (
+            <li key={i} className="space-y-1.5">
+              <p className="text-[13px] leading-relaxed text-slate-700">
+                <span className="mr-1.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-900">You</span>
+                {pair.user}
+              </p>
+              <div className="opacity-80">
+                <MarkdownBody text={pair.assistant} compact />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
+}
+
+
+function ResponseArena(props: {
+  selectedModels: PlaygroundModelView[];
+  runs: Record<string, ModelRunState>;
+  threads: Record<string, PlaygroundTurn[]>;
+  initialVotes: Record<string, number>;
+  copiedSlug: string | null;
+  scale: ScaleFactor;
+  onCopy: (slug: string, text: string) => void;
+  onClear: () => void;
+  onRetry: (slug: string) => void;
+  hasHistory: boolean;
+}) {
+  const { selectedModels, runs, threads, initialVotes, copiedSlug, scale, onCopy, onClear, onRetry, hasHistory } = props;
+  const hasRuns = Object.keys(runs).length > 0;
+  const finished = selectedModels
+    .map((m) => ({ slug: m.slug, result: runs[m.slug]?.result ?? null }))
+    .filter((x) => x.result !== null);
+  const fastestSlug =
+    finished.length > 1
+      ? finished.reduce((best, cur) =>
+          (cur.result?.latencyMs ?? Infinity) < (best.result?.latencyMs ?? Infinity) ? cur : best,
+        ).slug
+      : null;
+  const cheapestSlug =
+    finished.length > 1
+      ? finished.reduce((best, cur) =>
+          (cur.result?.costUsd ?? Infinity) < (best.result?.costUsd ?? Infinity) ? cur : best,
+        ).slug
+      : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
+        {hasHistory || hasRuns ? (
+          <button type="button" onClick={onClear} className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-800 transition-colors hover:border-slate-900 hover:text-slate-950 ${FOCUS}`}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Clear / New Chat
+          </button>
+        ) : null}
+      </div>
+      {selectedModels.length === 0 ? (
+        <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-600">
+          Your arena is empty — browse the catalog above and add up to 4 models.
+        </p>
+      ) : null}
+      <div
+        className={
+          selectedModels.length === 1
+            ? 'grid gap-3'
+            : selectedModels.length === 2
+              ? 'grid gap-3 lg:grid-cols-2'
+              : 'grid gap-3 md:grid-cols-2'
+        }
+      >
+        {selectedModels.map((model) => {
+          const run = runs[model.slug];
+          const result = run?.result ?? null;
+          const shownText = result
+            ? run?.status === 'streaming'
+              ? result.text.slice(0, Math.max(run.shownChars, 0))
+              : result.text
+            : '';
+          const thread = threads[model.slug] ?? [];
+          return (
+            <article key={model.slug} aria-label={`${model.name} response`} className={`${ARENA_CLS} flex flex-col p-4 sm:p-5`}>
+              <ArenaCardHeader
+                model={model}
+                result={result}
+                initialVote={initialVotes[model.slug] ?? 0}
+              />
+              <div className="mt-3">
+                <TelemetryStrip
+                  run={run}
+                  result={result}
+                  scale={scale}
+                  fastest={fastestSlug === model.slug}
+                  cheapest={cheapestSlug === model.slug}
+                  copied={copiedSlug === model.slug}
+                  onCopy={() => result && onCopy(model.slug, result.text)}
+                />
+              </div>
+              <div className="mt-4 flex-1 space-y-4 border-t border-slate-100 pt-4">
+                <TurnHistory turns={thread} />
+                <ArenaCardBody run={run} result={result} shownText={shownText} modelName={model.name} onRetry={() => onRetry(model.slug)} />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {!hasRuns ? (
+        <p className="text-xs leading-relaxed text-slate-500">
+          Answers are live provider calls; latency is measured per request and cost uses each
+          model&apos;s catalog rates per 1M tokens.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+
+function DrawerRow(props: { model: PlaygroundModelView; selected: boolean; disabled: boolean; onToggle: () => void }) {
+  const { model, selected, disabled, onToggle } = props;
+  return (
+    <li>
+      <button type="button" disabled={disabled} aria-pressed={selected} onClick={onToggle} className={`flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-emerald-50/50 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}>
+        <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="sm" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-bold text-slate-950">{model.name}</span>
+          <span className="block truncate text-[11px] font-medium text-slate-500">
+            {SPEED_LABELS[speedTier(model)]}
+            {model.tokPerSec ? ` · ~${model.tokPerSec} tok/s` : ''}
+            {model.score !== null ? ` · score ${model.score.toFixed(1)}` : ''}
+          </span>
+        </span>
+        <span className="font-mono text-xs font-bold tabular-nums text-slate-700">{priceLabel(model)}</span>
+        {selected ? (
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-900 text-white"><Check className="h-3.5 w-3.5" aria-hidden="true" /></span>
+        ) : (
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 text-slate-500"><Plus className="h-3.5 w-3.5" aria-hidden="true" /></span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+function FilterChips(props: {
+  speed: SpeedTierId | 'all';
+  price: PriceTierId | 'all';
+  onSpeed: (v: SpeedTierId | 'all') => void;
+  onPrice: (v: PriceTierId | 'all') => void;
+}) {
+  const chip = (active: boolean, tone: 'dark' | 'emerald') =>
+    `inline-flex min-h-[32px] items-center rounded-full px-3 text-[11px] font-bold ${FOCUS} ${
+      active ? (tone === 'dark' ? 'bg-slate-950 text-white' : 'bg-emerald-900 text-white') : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+    }`;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {(['all', 'fast', 'balanced', 'deep', 'economy'] as const).map((tier) => (
+        <button key={tier} type="button" aria-pressed={props.speed === tier} onClick={() => props.onSpeed(tier)} className={chip(props.speed === tier, 'dark')}>
+          {tier === 'all' ? 'All speeds' : SPEED_LABELS[tier]}
+        </button>
+      ))}
+      <span className="mx-1 hidden h-6 w-px self-center bg-slate-200 sm:block" aria-hidden="true" />
+      {(['all', 'under1', 'mid', 'premium'] as const).map((tier) => (
+        <button key={tier} type="button" aria-pressed={props.price === tier} onClick={() => props.onPrice(tier)} className={chip(props.price === tier, 'emerald')}>
+          {tier === 'all' ? 'Any price' : PRICE_LABELS[tier]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ModelDrawer(props: {
+  open: boolean;
+  onClose: () => void;
+  entries: CatalogIndexEntry[];
+  modelsBySlug: Map<string, PlaygroundModelView>;
+  selectedSlugs: string[];
+  onToggle: (slug: string) => void;
+  totalCount: number;
+  query: string;
+  onQuery: (q: string) => void;
+}) {
+  const { open, onClose, entries, modelsBySlug, selectedSlugs, onToggle, totalCount, query, onQuery } = props;
+  const [speedFilter, setSpeedFilter] = useState<SpeedTierId | 'all'>('all');
+  const [priceFilter, setPriceFilter] = useState<PriceTierId | 'all'>('all');
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = entries.filter((e) => {
+      const view = modelsBySlug.get(e.slug);
+      if (!view) return false;
+      if (q && !`${view.name} ${view.provider} ${view.slug}`.toLowerCase().includes(q)) return false;
+      if (speedFilter !== 'all' && speedTier(view) !== speedFilter) return false;
+      if (priceFilter !== 'all' && priceTier(view) !== priceFilter) return false;
+      return true;
+    });
+    const byProvider = new Map<string, PlaygroundModelView[]>();
+    for (const e of filtered) {
+      const view = modelsBySlug.get(e.slug);
+      if (!view) continue;
+      const list = byProvider.get(view.provider) ?? [];
+      list.push(view);
+      byProvider.set(view.provider, list);
+    }
+    return [...byProvider.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([provider, models]) => ({ provider, models: models.sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) }));
+  }, [entries, modelsBySlug, query, speedFilter, priceFilter]);
+
+  if (!open) return null;
+  const atCap = selectedSlugs.length >= MAX_MODELS;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Browse models">
+      <button type="button" aria-label="Close model browser" onClick={onClose} className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" />
+      <div className={`relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden ${ARENA_CLS}`}>
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-950">Browse {totalCount} models</h3>
+            <p className="text-[11px] font-medium text-slate-500">{selectedSlugs.length}/4 selected · grouped by provider</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 ${FOCUS}`}>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="space-y-2.5 border-b border-slate-100 px-4 py-3 sm:px-5">
+          <div className="relative">
+            <label htmlFor="arena-drawer-search" className="sr-only">Search models</label>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              id="arena-drawer-search"
+              type="search"
+              value={query}
+              onChange={(e) => onQuery(e.target.value)}
+              placeholder="Search by name, provider, or slug…"
+              className={`min-h-[44px] w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-950 ${FOCUS}`}
+            />
+          </div>
+          <FilterChips speed={speedFilter} price={priceFilter} onSpeed={setSpeedFilter} onPrice={setPriceFilter} />
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+          {grouped.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-600">No models match those filters.</p>
+          ) : (
+            grouped.map(({ provider, models }) => (
+              <section key={provider} className="mb-4 last:mb-1">
+                <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  {provider} <span className="font-semibold normal-case tracking-normal text-slate-400">· {models.length}</span>
+                </h4>
+                <ul className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-100">
+                  {models.map((model) => (
+                    <DrawerRow key={model.slug} model={model} selected={selectedSlugs.includes(model.slug)} disabled={!selectedSlugs.includes(model.slug) && atCap} onToggle={() => onToggle(model.slug)} />
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:px-5">
+          <p className="text-[11px] font-medium text-slate-500">{atCap ? 'Arena full — remove a model to add another.' : 'Tap a model to add or remove it from the arena.'}</p>
+          <button type="button" onClick={onClose} className={`inline-flex min-h-[40px] items-center rounded-full bg-slate-950 px-4 text-xs font-bold text-white hover:bg-slate-800 ${FOCUS}`}>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArenaCardHeader(props: {
+  model: PlaygroundModelView;
+  result: PlaygroundResult | null;
+  initialVote: number;
+}) {
+  const { model, result, initialVote } = props;
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="sm" />
+        <div className="min-w-0">
+          <h4 className="truncate text-sm font-extrabold text-slate-950">
+            <Link href={`/models/${model.slug}`} className={`rounded hover:text-emerald-900 hover:underline ${FOCUS}`}>
+              {model.name}
+            </Link>
+          </h4>
+          <p className="truncate text-[11px] font-medium text-slate-500">
+            {model.provider}
+            {model.contextWindow ? ` · ${model.contextWindow} context` : ''}
+            {model.tokPerSec ? ` · ~${model.tokPerSec} tok/s` : ''}
+          </p>
+          {result?.speedNote ? (
+            <p className="mt-1">
+              <span className="inline-flex max-w-full items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-700/20">
+                <span className="truncate">{result.speedNote}</span>
+              </span>
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={initialVote} size="sm" />
+    </div>
+  );
+}
+
+function ArenaCardBody(props: {
+  run?: ModelRunState;
+  result: PlaygroundResult | null;
+  shownText: string;
+  modelName: string;
+  onRetry: () => void;
+}) {
+  const { run, result, shownText, modelName, onRetry } = props;
+  if (run?.status === 'loading') {
+    return (
+      <p className="flex items-center gap-2 text-sm font-semibold text-slate-600" aria-live="polite">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-700" aria-hidden="true" />
+        Calling {modelName}…
+      </p>
+    );
+  }
+  if (run?.status === 'streaming') {
+    return (
+      <div aria-live="polite">
+        <MarkdownBody text={shownText || 'Preparing response…'} />
+        <span className="mt-1 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-emerald-800 align-middle" aria-hidden="true" />
+      </div>
+    );
+  }
+  if (run?.status === 'error') {
+    return (
+      <div className="space-y-3">
+        <p className="rounded-2xl bg-red-50 px-3.5 py-3 text-sm font-semibold leading-relaxed text-red-900 ring-1 ring-red-100" role="alert">
+          {run.error ?? 'Live inference failed for this model.'}
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-slate-950 px-4 text-xs font-bold text-white transition-colors hover:bg-slate-800 ${FOCUS}`}
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Retry {modelName}
+        </button>
+        {result ? (
+          <div className="opacity-70">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">Last successful reply</p>
+            <MarkdownBody text={result.text} compact />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+  if (result) return <MarkdownBody text={result.text} />;
+  return (
+    <p className="text-sm leading-relaxed text-slate-500">
+      Ready when you are — press run and compare latency, tokens, and cost against the others.
+    </p>
+  );
+}
+
+
