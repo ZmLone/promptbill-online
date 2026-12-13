@@ -16,7 +16,7 @@ export interface FreshnessSummary {
 }
 
 export function getLiveModelsData(): LiveModelRecord[] {
-  return Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
+  return Array.isArray(modelsJson) ? (modelsJson as unknown as LiveModelRecord[]) : [];
 }
 
 export function getRegistryFreshnessSummary(): FreshnessSummary {

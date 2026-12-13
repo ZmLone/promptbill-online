@@ -98,7 +98,7 @@ export interface LiveModelRecord {
   longContextMultiplierOutput?: number | null;
   longContextThresholdTokens?: number | null;
   contextWindow?: string | null;
-  maxOutputTokens?: string | null;
+  maxOutputTokens?: string | number | null;
   tokPerSec?: number | null;
   tokensPerSecond?: number | null;
   speedTokensPerSec?: number | null;
@@ -181,7 +181,9 @@ export interface PriceableModelShape {
   }>;
 }
 
-const LIVE_RECORDS = Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
+const LIVE_RECORDS = Array.isArray(modelsJson)
+  ? (modelsJson as unknown as LiveModelRecord[])
+  : [];
 
 function normalizeSlugLike(val: string | undefined | null): string {
   return String(val || '')

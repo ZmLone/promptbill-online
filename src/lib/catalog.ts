@@ -207,6 +207,13 @@ function positiveFiniteOrNull(val: unknown): number | null {
   return val;
 }
 
+function normalizeMaxOutputTokens(val: unknown): string | null {
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? String(val) : null;
+  }
+  return nonEmptyStringOrNull(val);
+}
+
 function nonEmptyStringOrNull(val: unknown): string | null {
   if (typeof val !== 'string') return null;
   const trimmed = val.trim();
@@ -624,7 +631,7 @@ function normalizeRecord(
     tier: rec.tier,
     bestFor: cleanBestFor,
     notes: cleanNotes,
-    maxOutputTokens: rec.maxOutputTokens,
+    maxOutputTokens: normalizeMaxOutputTokens(rec.maxOutputTokens),
     outputPer1M,
     tokPerSec: rawTokPerSec,
   });
@@ -738,7 +745,7 @@ function normalizeRecord(
     longContextMultiplierOutput: finiteNonNegOrNull(rec.longContextMultiplierOutput),
     longContextThresholdTokens: finiteNonNegOrNull(rec.longContextThresholdTokens),
     contextWindow: nonEmptyStringOrNull(rec.contextWindow),
-    maxOutputTokens: nonEmptyStringOrNull(rec.maxOutputTokens),
+    maxOutputTokens: normalizeMaxOutputTokens(rec.maxOutputTokens),
     tokPerSec,
     tokensPerSecond: nonGen ? null : positiveFiniteOrNull(rec.tokensPerSecond) ?? tokPerSec,
     speedTokensPerSec: tokPerSec,
@@ -853,7 +860,7 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
   const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
   if (fs.existsSync(fullPath)) {
     const parsed = readJsonFileSync(fullPath);
-    if (Array.isArray(parsed)) return parsed as LiveModelRecord[];
+    if (Array.isArray(parsed)) return parsed as unknown as LiveModelRecord[];
   }
 
   const modelsDir = path.join(PUBLIC_DATA_DIR, 'models');
@@ -862,7 +869,7 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
       .readdirSync(modelsDir)
       .filter((name) => name.endsWith('.json'))
       .sort()
-      .map((name) => readJsonFileSync(path.join(modelsDir, name)) as LiveModelRecord);
+      .map((name) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
   }
 
   throw new Error(

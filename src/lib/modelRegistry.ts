@@ -53,7 +53,7 @@ export const REGISTRY_SNAPSHOT: RegistrySnapshot = {
 };
 
 export function getPricingModels(): LiveModelRecord[] {
-  return Array.isArray(modelsJson) ? (modelsJson as LiveModelRecord[]) : [];
+  return Array.isArray(modelsJson) ? (modelsJson as unknown as LiveModelRecord[]) : [];
 }
 
 export function computeDerivedMetrics(
