@@ -7,9 +7,33 @@ import { Check, Copy, Search } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
 import type { DirectoryModel } from '../lib/modelDirectory';
 import type { ModelModality } from '../lib/modelTypes';
+import {
+  getModelLifecycleKey,
+  getModelStatusBadge,
+  type ModelLifecycleKey,
+} from '../lib/catalogClient';
+import { ModelStatusBadge } from './ModelStatusBadge';
 
 type Capability = 'all' | 'reasoning' | 'tool-call' | 'structured-output';
 type DirectoryModality = 'all' | ModelModality;
+type StatusFilter = 'all' | ModelLifecycleKey;
+
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'active', label: 'Active' },
+  { value: 'preview', label: 'Preview' },
+  { value: 'deprecated', label: 'Deprecated' },
+  { value: 'retired', label: 'Retired' },
+  { value: 'superseded', label: 'Superseded' },
+  { value: 'legacy', label: 'Legacy' },
+];
+
+function statusKeyOf(model: DirectoryModel): ModelLifecycleKey | null {
+  return getModelLifecycleKey({
+    lifecycleStatus: model.lifecycleStatus,
+    successorSlug: model.successorSlug,
+  });
+}
 
 const MODALITIES: { value: DirectoryModality; label: string }[] = [
   { value: 'all', label: 'All modalities' },
@@ -76,6 +100,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   const [labFilter, setLabFilter] = useState('all');
   const [modalityFilter, setModalityFilter] = useState<DirectoryModality>('all');
   const [capabilityFilter, setCapabilityFilter] = useState<Capability>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
@@ -101,6 +126,14 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   const filteredModels = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return models.filter((model) => {
+      if (statusFilter !== 'all') {
+        const key = statusKeyOf(model);
+        if (statusFilter === 'active') {
+          if (key && key !== 'active') return false;
+        } else if (key !== statusFilter) {
+          return false;
+        }
+      }
       if (labFilter !== 'all' && model.providerSlug !== labFilter) return false;
       if (
         modalityFilter !== 'all' &&
@@ -119,12 +152,22 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
 
       if (!needle) return true;
       const identity = canonicalModelId(model);
-      return [model.name, model.slug, model.id, model.provider, model.providerSlug, identity]
+      const badge = getModelStatusBadge({ lifecycleStatus: model.lifecycleStatus });
+      return [
+        model.name,
+        model.slug,
+        model.id,
+        model.provider,
+        model.providerSlug,
+        identity,
+        model.lifecycleStatus ?? '',
+        badge?.label ?? '',
+      ]
         .join(' ')
         .toLowerCase()
         .includes(needle);
     });
-  }, [models, query, labFilter, modalityFilter, capabilityFilter]);
+  }, [models, query, labFilter, modalityFilter, capabilityFilter, statusFilter]);
   const pageCount = Math.max(1, Math.ceil(filteredModels.length / PAGE_SIZE));
   const pageStart = (page - 1) * PAGE_SIZE;
   const visibleModels = filteredModels.slice(pageStart, pageStart + PAGE_SIZE);
@@ -145,7 +188,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
       className="px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
     >
       <div className="mx-auto max-w-[1800px]">
-        <div className="grid gap-3 border-b border-slate-300/70 pb-5 lg:grid-cols-[minmax(260px,1fr)_220px_200px_220px]">
+        <div className="grid gap-3 border-b border-slate-300/70 pb-5 sm:grid-cols-2 lg:grid-cols-[minmax(260px,1fr)_220px_200px_220px_200px]">
           <label className="relative block">
             <span className="sr-only">Search model, slug, or lab</span>
             <Search
@@ -218,6 +261,45 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
               ))}
             </select>
           </label>
+
+          <label>
+            <span className="sr-only">Filter by status</span>
+            <select
+              value={statusFilter}
+              onChange={(event) => {
+                setPage(1);
+                setStatusFilter(event.target.value as StatusFilter);
+              }}
+              className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
+            >
+              {STATUS_FILTERS.map((status) => (
+                <option key={status.value} value={status.value}>
+                  {status.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 pt-4" role="group" aria-label="Filter by model status">
+          {STATUS_FILTERS.map((status) => (
+            <button
+              key={status.value}
+              type="button"
+              aria-pressed={statusFilter === status.value}
+              onClick={() => {
+                setPage(1);
+                setStatusFilter(status.value);
+              }}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                statusFilter === status.value
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {status.label === 'All statuses' ? 'All' : status.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center justify-between gap-3 py-4 text-xs text-slate-500">
@@ -259,12 +341,15 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     className="group border-b border-slate-200/80 transition-colors hover:bg-white/65"
                   >
                     <th scope="row" className="py-4 pr-5 align-top font-normal">
-                      <Link
-                        href={`/models/${model.slug}`}
-                        className="font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 group-hover:underline"
-                      >
-                        {model.name}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/models/${model.slug}`}
+                          className="font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 group-hover:underline"
+                        >
+                          {model.name}
+                        </Link>
+                        <ModelStatusBadge status={model.lifecycleStatus} />
+                      </div>
                       <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
                         <span className="truncate">{identity}</span>
                         <button

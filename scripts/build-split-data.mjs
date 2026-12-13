@@ -11,8 +11,9 @@
 //                                          ALL_MODELS keeps its full behavior)
 //   public/data/featured-compare-pairs.json pinned compare pairs (server fs)
 //
-// Included = every model except Archived / Deprecated / Retired / Superseded
-// (Preview and Legacy models remain included).
+// Included = every model in src/data/models.json, across all lifecycle
+// statuses (Active, Preview, Deprecated, Retired, Superseded, Legacy), so
+// each model has a public detail page and appears in directories/search.
 //
 // Slim fields use canonical source names (inputPer1M, tokPerSec, ...); the
 // legacy aliases inputPrice/outputPrice/speed/context are kept for compat.
@@ -54,10 +55,9 @@ function readModels() {
   return list;
 }
 
-// Included = every model except Archived / Deprecated / Retired / Superseded.
-// Preview (and Legacy) models stay included.
-const EXCLUDED_LIFECYCLE_STATUSES = new Set(['archived', 'deprecated', 'retired', 'superseded']);
-
+// Every record is published, whatever its lifecycle status. Status is
+// carried on each entry so surfaces can label Preview / Deprecated /
+// Retired / Superseded / Legacy models with a badge.
 function modelLifecycleStatus(model) {
   const candidates = [
     model.lifecycleStatus,
@@ -73,12 +73,7 @@ function modelLifecycleStatus(model) {
 }
 
 function isIncludedModel(model) {
-  if (model.archived === true) return false;
-  if (typeof model.active === 'boolean' && model.active === false) return false;
-  if (model.deprecated === true) return false;
-  const status = modelLifecycleStatus(model);
-  if (status && EXCLUDED_LIFECYCLE_STATUSES.has(status.trim().toLowerCase())) return false;
-  return true;
+  return Boolean(model) && typeof model === 'object';
 }
 
 function numberOrNull(value) {
@@ -152,6 +147,7 @@ function toSlimEntry(model) {
     license: stringOrNull(model.license),
     evidence: stringOrNull(model.evidence),
     lifecycleStatus: stringOrNull(modelLifecycleStatus(model)),
+    successorSlug: stringOrNull(model.successorSlug),
     rank: numberOrNull(model.rank),
     elo: numberOrNull(model.elo),
     score: firstDefined(model, ['score', 'qualityScore']),

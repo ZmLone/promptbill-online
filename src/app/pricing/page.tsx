@@ -13,9 +13,9 @@ import { modelSupportsModality } from '../../lib/modelTypes';
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'LLM API Token Pricing — Input & Output per 1M';
 const DESCRIPTION =
-  'Compare all 189 active LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.';
+  'Compare LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.';
 
-export const metadata: Metadata = pageMetadata({ title: 'LLM API Token Pricing — Input & Output per 1M', description: 'Compare all 189 active LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.', path: '/pricing', ogImage: 'https://promptbill.online/api/og/race?view=home' });
+export const metadata: Metadata = pageMetadata({ title: 'LLM API Token Pricing — Input & Output per 1M', description: DESCRIPTION, path: '/pricing', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
 function fmtRate(val: number | null): string {
   return formatTokenPrice(val);

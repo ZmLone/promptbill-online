@@ -16,4 +16,6 @@ export interface DirectoryModel {
   reasoning: boolean;
   toolCall: boolean;
   structuredOutput: boolean;
+  lifecycleStatus: string | null;
+  successorSlug: string | null;
 }

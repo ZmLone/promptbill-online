@@ -8,6 +8,7 @@ import {
   type EndpointSelectionMode,
 } from '../lib/endpointPricing';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
+import { ModelStatusBadge } from './ModelStatusBadge';
 
 type TierKey = 'all' | 'frontier' | 'workhorse' | 'economy' | 'open';
 type SortKey = 'blended' | 'input' | 'output' | 'cached';
@@ -319,6 +320,7 @@ export function LlmPricingTableClient({
                         >
                           {m.name}
                         </Link>
+                        <ModelStatusBadge record={m} />
                       </div>
                       <div className="text-xs text-slate-600">
                         {m.provider} ·{' '}

@@ -9,9 +9,9 @@ import { clampMetaDescription } from '../../../lib/seo';
 const models = buildToolModelData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Hybrid LLM Routing Simulator & Spend Optimizer';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription('Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend, with live per-1M pricing across 189 models on PromptBill.');
+const PAGE_DESC = clampMetaDescription('Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend, with live per-1M pricing across the PromptBill catalog.');
 
-export const metadata: Metadata = pageMetadata({ title: 'Hybrid LLM Routing Simulator & Spend Optimizer', description: 'Simulate traffic splits between economy and frontier LLMs to lower monthly API token spend, with live per-1M pricing across 189 models on PromptBill.', path: '/tools/routing-simulator' });
+export const metadata: Metadata = pageMetadata({ title: 'Hybrid LLM Routing Simulator & Spend Optimizer', description: PAGE_DESC, path: '/tools/routing-simulator' });
 
 export default function RoutingSimulatorPage() {
   const jsonLd = {

@@ -22,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  isActivelyTrackedModel,
   loadCatalogIndex,
   type CatalogIndexEntry,
 } from '../lib/catalogClient';
@@ -111,7 +112,9 @@ export function HomeCalculatorWorkbench({
     let cancelled = false;
     loadCatalogIndex()
       .then((fresh) => {
-        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) setEntries(fresh);
+        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) {
+          setEntries(fresh.filter(isActivelyTrackedModel));
+        }
       })
       .catch(() => {
         /* keep server-rendered initial entries */

@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { DynamicCompareClient } from '../../components/DynamicCompareClient';
 import { JsonLd } from '../../components/JsonLd';
-import { getIncludedCatalogModels } from '../../lib/catalog';
+import { getAutoComparisonPairs, getIncludedCatalogModels } from '../../lib/catalog';
+import { ModelStatusBadge } from '../../components/ModelStatusBadge';
 import { clampMetaDescription, pageMetadata } from '../../lib/seo';
 
 const PAGE_TITLE = 'Compare LLM API Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
-  'Compare active LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
+  'Compare LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
 );
 const OG_DESC =
-  'Compare active LLMs side by side: benchmark scores, API pricing (USD/1M), 3:1 blended cost, latency, and tok/s.';
+  'Compare LLMs side by side: benchmark scores, API pricing (USD/1M), 3:1 blended cost, latency, and tok/s.';
 
 export async function generateMetadata({
   searchParams,
@@ -183,6 +185,34 @@ export default async function ComparePage({
         initialA={rawA.trim()}
         initialB={rawB.trim()}
       />
+
+      <section className="mx-auto max-w-5xl px-4 pb-14 sm:px-8" aria-labelledby="popular-comparisons-heading">
+        <h2 id="popular-comparisons-heading" className="text-lg font-extrabold text-stone-950">
+          Popular head-to-head comparisons
+        </h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Pre-built comparisons between leading models, including older models measured against
+          their successors.
+        </p>
+        <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {getAutoComparisonPairs(36).map((pair) => (
+            <li key={pair.slug}>
+              <Link
+                href={`/compare/${pair.slug}`}
+                className="flex h-full flex-col gap-1.5 rounded-xl border border-stone-200 bg-white p-3.5 text-sm font-semibold text-stone-900 transition-colors hover:border-amber-400 hover:bg-amber-50/50"
+              >
+                <span>
+                  {pair.modelA.name} vs {pair.modelB.name}
+                </span>
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <ModelStatusBadge record={pair.modelA} />
+                  <ModelStatusBadge record={pair.modelB} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </SiteShell>
   );
 }

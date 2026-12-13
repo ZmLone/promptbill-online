@@ -13,7 +13,7 @@ import {
   Scale,
 } from 'lucide-react';
 
-export const metadata: Metadata = pageMetadata({ title: 'About PromptBill — Token Pricing & Benchmarks', description: 'Learn how PromptBill compares LLM API token rates per 1M tokens, prompt caching and batch discounts, throughput, and benchmarks for engineering teams — 189 models tracked.', path: '/about' });
+export const metadata: Metadata = pageMetadata({ title: 'About PromptBill — Token Pricing & Benchmarks', description: 'Learn how PromptBill compares LLM API token rates per 1M tokens, prompt caching and batch discounts, throughput, and benchmarks for engineering teams.', path: '/about' });
 
 export default function AboutPage() {
   return (

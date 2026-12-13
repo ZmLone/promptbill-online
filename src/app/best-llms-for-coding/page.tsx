@@ -1,16 +1,16 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
+import { getActivelyTrackedCatalogModels, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
 const PAGE_TITLE = 'Best LLMs for Coding — Scores & API Pricing';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription('Compare 189 tracked models by coding score (CO), overall benchmark, official API token pricing per 1M tokens, context window, and throughput.');
+const PAGE_DESC = clampMetaDescription('Compare currently active tracked models by coding score (CO), overall benchmark, official API token pricing per 1M tokens, context window, and throughput.');
 
-export const metadata: Metadata = pageMetadata({ title: 'Best LLMs for Coding — Scores & API Pricing', description: 'Compare 189 tracked models by coding score (CO), overall benchmark, official API token pricing per 1M tokens, context window, and throughput.', path: '/best-llms-for-coding' });
+export const metadata: Metadata = pageMetadata({ title: 'Best LLMs for Coding — Scores & API Pricing', description: PAGE_DESC, path: '/best-llms-for-coding' });
 
 function compareNullable(a: number | null, b: number | null): number {
   if (a === null && b === null) return 0;
@@ -20,7 +20,7 @@ function compareNullable(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...getIncludedCatalogModels()]
+  const list: CatalogModel[] = [...getActivelyTrackedCatalogModels()]
     .sort((a, b) => {
       const byCo = compareNullable(a.co, b.co);
       if (byCo !== 0) return byCo;

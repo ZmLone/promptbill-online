@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
-import { getIncludedCatalogModels, getModelBySlug, type CatalogModel } from '@/lib/catalog';
+import {
+  getActivelyTrackedCatalogModels,
+  getIncludedCatalogModels,
+  getModelBySlug,
+  type CatalogModel,
+} from '@/lib/catalog';
 import { estimatePromptTokens } from '@/lib/communityPlayground';
 
 export const runtime = 'nodejs';
@@ -109,7 +114,7 @@ function findCatalogModel(slug: string): CatalogModel | null {
 }
 
 function validSlugs(): Set<string> {
-  return new Set(getIncludedCatalogModels().flatMap((m) => [m.slug, m.id]));
+  return new Set(getActivelyTrackedCatalogModels().flatMap((m) => [m.slug, m.id]));
 }
 
 function costFor(model: CatalogModel, inputTokens: number, outputTokens: number): number | null {

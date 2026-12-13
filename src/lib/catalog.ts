@@ -31,7 +31,11 @@ export {
   loadCategorySlice,
   getActivelyTrackedModels,
   isActivelyTrackedModel,
+  isVisibleCatalogModel,
   catalogLifecycleStatus,
+  getModelLifecycleKey,
+  normalizeLifecycleKey,
+  getModelStatusBadge,
   EXCLUDED_LIFECYCLE_STATUSES,
   type CatalogIndexEntry,
   type CatalogLifecycleRecord,
@@ -39,6 +43,7 @@ export {
 import {
   getActivelyTrackedModels,
   isActivelyTrackedModel,
+  isVisibleCatalogModel,
   EXCLUDED_LIFECYCLE_STATUSES,
   type CatalogLifecycleRecord,
 } from './catalogClient';
@@ -894,39 +899,54 @@ export function getAllCatalogModels(): CatalogModel[] {
 }
 
 /**
- * The actively-tracked PUBLIC catalog. Archived / Deprecated / Retired /
- * Superseded records stay in ALL_MODELS only so their old URLs can 308 to a
- * successor; they never count in public totals. The predicate lives in
- * ./catalogClient (browser-safe) so server pages, client components, and
- * scripts/build-split-data.mjs all apply the exact same rule — homepage,
- * /models, /leaderboard, /compare, and the sitemap therefore show one
- * consistent model count (189 of 294 source records).
+ * Every catalog record is publicly visible, whatever its lifecycle status.
+ * Active, Preview, Deprecated, Retired, Superseded and Legacy models each
+ * render a full /models/[slug] page (never a redirect), appear in the
+ * directory, provider pages and search, and are listed in the sitemap.
+ * Non-active models carry a status badge and link to their successor.
+ * The predicate lives in ./catalogClient (browser-safe) so server pages,
+ * client components, and scripts/build-split-data.mjs apply the same rule.
  */
 export function isCatalogIncluded(m: CatalogModel): boolean {
-  return isActivelyTrackedModel(m);
+  return isVisibleCatalogModel(m);
 }
 
-/** Actively-tracked models — the count shown site-wide. */
+/** Every model in the catalog, across all lifecycle statuses. */
 export function getIncludedCatalogModels(): CatalogModel[] {
+  return ALL_MODELS.filter(isVisibleCatalogModel);
+}
+
+/** Currently-active subset used for rankings and recommendation pools. */
+export function getActivelyTrackedCatalogModels(): CatalogModel[] {
   return getActivelyTrackedModels(ALL_MODELS);
 }
 
-/** Actively-tracked model lookup for public pages (detail, cost, compare). */
+/** Visible model lookup for public pages (detail, cost, compare). */
 export function getIncludedModelBySlug(slug: string): CatalogModel | undefined {
-  const model = getModelBySlug(slug);
-  return model && isCatalogIncluded(model) ? model : undefined;
+  return getModelBySlug(slug);
+}
+
+/**
+ * Resolve a model's direct successorSlug to a catalog record. Returns null
+ * when no successor is recorded or the slug is not in the catalog. Used to
+ * link legacy/preview models to their newer replacement while their own
+ * page stays fully visible.
+ */
+export function getSuccessorModel(slug: string): CatalogModel | null {
+  const direct = getModelBySlug(slug)?.successorSlug?.trim();
+  if (!direct) return null;
+  return getModelBySlug(direct) ?? null;
 }
 
 /**
  * Follow successorSlug chains until an actively-tracked model is found.
- * Inactive records (Deprecated / Retired / Superseded) have no public page —
- * their URLs 308 to the resolved successor, or to /models when the chain
- * ends at a missing record (18 of 105 inactive slugs; 87 resolve).
+ * Kept for internal ranking helpers; public pages link one step to the
+ * direct successor instead of redirecting.
  */
 export function getActiveSuccessorSlug(slug: string): string | null {
   let current = getModelBySlug(slug);
   const visited = new Set<string>();
-  while (current && !isCatalogIncluded(current)) {
+  while (current && !isActivelyTrackedModel(current)) {
     if (visited.has(current.slug)) return null;
     visited.add(current.slug);
     const next = current.successorSlug?.trim();
@@ -998,10 +1018,6 @@ function blendedCostForPair(m: CatalogModel): number | null {
 export function isEligibleForAutoCompare(m: CatalogModel): boolean {
   if (!m || !isCatalogIncluded(m)) return false;
   if (!m.slug || !m.slug.trim()) return false;
-  const blob = `${m.tier || ''} ${m.notes || ''} ${m.bestFor || ''}`.toLowerCase();
-  if (/\b(deprecated|retired|end[- ]of[- ]life|discontinued|legacy[- ]archived)\b/.test(blob)) {
-    return false;
-  }
   return true;
 }
 
@@ -1063,9 +1079,22 @@ export function getAutoComparisonPairs(limit = 120): ComparisonPair[] {
     if (parsed) addPair(parsed.modelA, parsed.modelB);
   }
 
-  const topPool = eligible.filter((m) => !m.isNonGenerative).slice(0, 18);
-  for (let i = 0; i < topPool.length && pairs.length < limit; i++) {
-    for (let j = i + 1; j < topPool.length && pairs.length < limit; j++) {
+  // Successor matchups first, so older models are compared against the
+  // model that replaced them (old-vs-successor pages are crawlable too).
+  for (const m of ALL_MODELS) {
+    if (pairs.length >= limit) break;
+    const successor = m.successorSlug?.trim();
+    if (!successor || successor === m.slug) continue;
+    const succ = getModelBySlug(successor);
+    if (succ) addPair(m, succ);
+  }
+
+  const topPool = eligible
+    .filter((m) => !m.isNonGenerative && isActivelyTrackedModel(m))
+    .slice(0, 12);
+  const topCap = Math.min(limit, Math.max(60, Math.floor(limit * 0.5)));
+  for (let i = 0; i < topPool.length && pairs.length < topCap; i++) {
+    for (let j = i + 1; j < topPool.length && pairs.length < topCap; j++) {
       addPair(topPool[i], topPool[j]);
     }
   }
@@ -1139,7 +1168,7 @@ export function parseComparisonSlug(
   if (!pairSlug) return null;
   const clean = pairSlug.toLowerCase();
 
-  for (const a of getIncludedCatalogModels()) {
+  for (const a of ALL_MODELS) {
     const prefix = `${a.slug}-vs-`;
     if (clean.startsWith(prefix)) {
       const rest = clean.slice(prefix.length);

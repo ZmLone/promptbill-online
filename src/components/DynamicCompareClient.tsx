@@ -21,7 +21,8 @@ import {
   X,
 } from 'lucide-react';
 import type { ModelEntry } from '../lib/catalog';
-import { getActivelyTrackedModels } from '../lib/catalogClient';
+import { getActivelyTrackedModels, getModelStatusBadge } from '../lib/catalogClient';
+import { ModelStatusBadge } from './ModelStatusBadge';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
@@ -440,8 +441,16 @@ export function DynamicCompareClient({
 }) {
   const router = useRouter();
 
-  // Defense in depth: only the actively-tracked public catalog is comparable.
-  const trackedModels = useMemo(() => getActivelyTrackedModels(models), [models]);
+  // Every lifecycle status is comparable, active models first.
+  const trackedModels = useMemo(
+    () =>
+      [...models].sort(
+        (a, b) =>
+          Number(getActivelyTrackedModels([b]).length > 0) -
+          Number(getActivelyTrackedModels([a]).length > 0),
+      ),
+    [models],
+  );
 
   const sortedCatalog = useMemo(() => {
     return [...trackedModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
@@ -693,7 +702,7 @@ export function DynamicCompareClient({
       {/* Toolbar only: the single page heading and summary live in compare/page.tsx. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-700 sm:text-sm">
-          Evaluating <strong className="text-slate-950">{trackedModels.length} actively-tracked models</strong> — pick any two, then open the full head-to-head report below.
+          Evaluating <strong className="text-slate-950">{trackedModels.length} models</strong> across every lifecycle status — pick any two, then open the full head-to-head report below.
         </p>
         <Link
           href="/leaderboard"
@@ -839,12 +848,15 @@ export function DynamicCompareClient({
               />
               <ScoreRing score={m.score} isTopScore={isTop} />
               <div className="min-w-0 flex-1 space-y-1">
-                <Link
-                  href={`/models/${m.slug}`}
-                  className="block truncate text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
-                >
-                  {m.name} • {m.providerName}
-                </Link>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Link
+                    href={`/models/${m.slug}`}
+                    className="truncate text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
+                  >
+                    {m.name} • {m.providerName}
+                  </Link>
+                  <ModelStatusBadge record={m} />
+                </div>
                 <div className="text-[11px] font-medium text-slate-500">
                   API Cost Summary
                 </div>
@@ -913,6 +925,7 @@ export function DynamicCompareClient({
                     >
                       {m.name}
                     </Link>
+                    <ModelStatusBadge record={m} />
                   </div>
                   <div className="mt-0.5 pl-6 text-[11px] font-normal text-slate-500">
                     <Link
@@ -1174,6 +1187,12 @@ export function DynamicCompareClient({
                     {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/
                     {fmtPrice(b.outputPer1M)} {pricingUnitLabel(a.pricingUnit)}
                   </div>
+                  {(getModelStatusBadge(a) || getModelStatusBadge(b)) && (
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <ModelStatusBadge record={a} />
+                      <ModelStatusBadge record={b} />
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <button
@@ -1251,8 +1270,9 @@ export function DynamicCompareClient({
               className="rounded-xl border border-slate-200/80 p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <span className="text-xs font-bold text-slate-950">
+                <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-950">
                   {primary.name} Comparisons
+                  <ModelStatusBadge record={primary} />
                 </span>
                 <span className="font-mono text-[11px] text-slate-600">
                   Score {primary.score === null ? 'Unbenchmarked' : fmtScore(primary.score)} ·{' '}

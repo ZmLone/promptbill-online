@@ -1,5 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { getIncludedCatalogModels, getAutoComparisonPairs, getProviderMatchups } from '@/lib/catalog';
+import {
+  ALL_MODELS,
+  getAutoComparisonPairs,
+  getProviderMatchups,
+  getModelLifecycleKey,
+} from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import { TIER_HUBS, slugifyProvider } from '@/lib/hubs';
 
@@ -8,7 +13,10 @@ const SITE_URL = 'https://promptbill.online';
 type CatalogModelEntry = {
   slug?: string;
   providerSlug?: string;
+  provider?: string;
   archived?: boolean;
+  lifecycleStatus?: string | null;
+  status?: string | null;
   pricingProvenance?: { lastVerified?: string };
   benchmarkProvenance?: { lastVerified?: string };
 };
@@ -71,11 +79,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/terms`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'yearly', priority: 0.3 },
   ];
 
-  // Sitemap lists only the actively-tracked public catalog (189) — inactive
-  // records 308 to their successor and must not appear as indexable URLs.
-  const activeModels = getIncludedCatalogModels().filter(
+  // Every model across all lifecycle statuses (active, preview,
+  // deprecated, retired, superseded, legacy) is listed — each renders a
+  // full indexable page; none redirect to a successor.
+  const activeModels = ALL_MODELS.filter(
     (model) => typeof model.slug === 'string' && model.slug.trim().length > 0
-  ) as CatalogModelEntry[];
+  ) as unknown as CatalogModelEntry[];
 
   const uniqueProviderSlugs = Array.from(
     new Set(
@@ -98,13 +107,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.78,
   }));
 
+  const modelPriority = (model: CatalogModelEntry): number => {
+    const key = getModelLifecycleKey({
+      lifecycleStatus: model.lifecycleStatus ?? null,
+      status: model.status ?? null,
+    });
+    if (key === 'deprecated' || key === 'retired' || key === 'superseded') return 0.6;
+    if (key === 'preview' || key === 'legacy' || key === 'archived') return 0.65;
+    return 0.78;
+  };
+
   const modelRoutes: MetadataRoute.Sitemap = activeModels.map((model) => {
     const modDate = resolveModelLastModified(model) ?? catalogLastModified;
     return {
       url: `${SITE_URL}/models/${encodeURIComponent(model.slug!.trim())}`,
       ...(modDate ? { lastModified: modDate } : {}),
       changeFrequency: 'daily',
-      priority: 0.78,
+      priority: modelPriority(model),
     };
   });
 
@@ -144,7 +163,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.76,
   }));
 
-  const compareRoutes: MetadataRoute.Sitemap = getAutoComparisonPairs(120).map((pair) => {
+  const compareRoutes: MetadataRoute.Sitemap = getAutoComparisonPairs(300).map((pair) => {
     const modA = resolveModelLastModified(pair.modelA as unknown as CatalogModelEntry);
     const modB = resolveModelLastModified(pair.modelB as unknown as CatalogModelEntry);
     const latest =

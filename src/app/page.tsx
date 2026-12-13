@@ -2,7 +2,12 @@ import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getAllProviderSlugs, getIncludedCatalogModels, type CatalogModel } from '../lib/catalog';
+import {
+  getActivelyTrackedCatalogModels,
+  getAllProviderSlugs,
+  getIncludedCatalogModels,
+  type CatalogModel,
+} from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
@@ -39,7 +44,7 @@ const HOME_OG_DESCRIPTION =
   'Compare LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
 const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
-export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across 189 models and 25 providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
+export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across hundreds of models and providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
 export const revalidate = 3600;
 
@@ -68,6 +73,7 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
     license: licenseLabel,
     evidence: m.evidence,
     lifecycleStatus: m.lifecycleStatus,
+    successorSlug: m.successorSlug ?? null,
     rank: m.rank,
     elo: m.elo,
     score: m.score,
@@ -195,9 +201,10 @@ const CURATED_HUBS = [
 ];
 
 export default function HomePage() {
-  // Same included-catalog set as models-index.json and /models — one count everywhere.
+  // Full visible catalog (every lifecycle status), same set as models-index.json and /models.
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
   const includedModels = getIncludedCatalogModels();
+  const activeModels = getActivelyTrackedCatalogModels();
   const initialEntries = includedModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
@@ -205,7 +212,7 @@ export default function HomePage() {
     ? freshness.latestVerifiedDate.slice(0, 10)
     : '2026-12-05';
 
-  const verifiedEndpoints = includedModels.reduce(
+  const verifiedEndpoints = activeModels.reduce(
     (sum, m) =>
       sum +
       (Array.isArray(m.hostingEndpoints)
@@ -214,7 +221,7 @@ export default function HomePage() {
     0,
   );
 
-  const latestReleases = [...includedModels]
+  const latestReleases = [...activeModels]
     .filter((m) => !m.archived)
     .sort((a, b) => {
       const dateDiff = newestModelDate(b).localeCompare(newestModelDate(a));
@@ -229,12 +236,12 @@ export default function HomePage() {
       return { model: m, inputPer1M: eff.inputPer1M, outputPer1M: eff.outputPer1M };
     });
 
-  const topBenchmarkLeaders = [...includedModels]
+  const topBenchmarkLeaders = [...activeModels]
     .filter((m) => typeof m.score === 'number')
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 3);
 
-  const topValueLeaders = [...includedModels]
+  const topValueLeaders = [...activeModels]
     .filter(
       (m) =>
         typeof m.score === 'number' &&
@@ -244,7 +251,7 @@ export default function HomePage() {
     .sort((a, b) => (b.score ?? 0) / (b.outputPer1M ?? 1) - (a.score ?? 0) / (a.outputPer1M ?? 1))
     .slice(0, 3);
 
-  const topSpeedLeaders = [...includedModels]
+  const topSpeedLeaders = [...activeModels]
     .map((m) => ({
       model: m,
       effective: getEffectiveModelRates(m, 'cheapest'),
@@ -340,21 +347,21 @@ export default function HomePage() {
               <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Benchmarks, tok/s &amp; context side by side</li>
             </ul>
             </div>
-            {/* Right — catalog snapshot panel (one actively-tracked count everywhere) */}
+            {/* Right — catalog snapshot panel (full visible catalog) */}
             <aside aria-labelledby="hero-catalog-heading" className="self-start border-t border-slate-200 pt-4 lg:border-t-0 lg:pt-0">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="hero-catalog-heading" className="text-xs font-extrabold uppercase tracking-wider text-slate-950">
                   Catalog snapshot
                 </h2>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-700/15">
-                  Actively tracked
+                  Full catalog
                 </span>
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
                 One public catalog — the same{' '}
                 <strong className="text-slate-950">{includedModels.length} models</strong> power the
-                calculator, directory, leaderboard &amp; compare. Deprecated or superseded models
-                redirect to their successor.
+                calculator, directory, leaderboard &amp; compare — including active, preview,
+                deprecated, retired and superseded models, each with its own page and status badge.
               </p>
               <dl className="mt-3 grid grid-cols-2 gap-2">
                 <div className="px-1 py-2.5">

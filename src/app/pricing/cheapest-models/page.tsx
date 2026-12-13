@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getIncludedCatalogModels } from '../../../lib/catalog';
+import { getActivelyTrackedCatalogModels } from '../../../lib/catalog';
 import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
@@ -21,7 +21,7 @@ function fmtRate(val: number | null): string {
 }
 
 export default function Page() {
-  const economyModels = getIncludedCatalogModels().filter(
+  const economyModels = getActivelyTrackedCatalogModels().filter(
     (m) =>
       modelSupportsModality(m, 'text') &&
       m.pricingUnit === 'per_1m_tokens' &&

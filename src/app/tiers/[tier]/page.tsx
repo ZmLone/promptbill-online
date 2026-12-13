@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
-import { getIncludedCatalogModels } from '../../../lib/catalog';
+import { getActivelyTrackedCatalogModels } from '../../../lib/catalog';
 import { TIER_HUBS } from '../../../lib/hubs';
 
 export const dynamicParams = false;
@@ -72,7 +72,7 @@ export default async function TierHubPage({
   if (!hub) notFound();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const matchingModels = (getIncludedCatalogModels() as any[])
+  const matchingModels = (getActivelyTrackedCatalogModels() as any[])
     .filter((m) => hub.predicate(m))
     .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 

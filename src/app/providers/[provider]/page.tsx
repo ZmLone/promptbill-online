@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
 import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
-import { getIncludedCatalogModels } from '../../../lib/catalog';
+import { getIncludedCatalogModels, isActivelyTrackedModel } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
@@ -60,6 +60,22 @@ function getProviderModels(providerSlug: string): HubModelItem[] {
   }
 }
 
+function getActiveProviderModels(providerSlug: string): HubModelItem[] {
+  if (!providerSlug) return [];
+  try {
+    return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
+      .filter(
+        (m) =>
+          m &&
+          isActivelyTrackedModel(m as never) &&
+          slugifyProvider(String(m.provider || '')) === providerSlug,
+      )
+      .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -75,7 +91,8 @@ export async function generateMetadata({
   }
 
   const models = getProviderModels(providerSlug);
-  const pricedInputs = models.map((m) => m.inputPer1M).filter(isFiniteNum);
+  const activeModels = getActiveProviderModels(providerSlug);
+  const pricedInputs = activeModels.map((m) => m.inputPer1M).filter(isFiniteNum);
   const minInput = pricedInputs.length > 0 ? Math.min(...pricedInputs) : null;
 
   const title = clampPageTitle(
@@ -83,7 +100,7 @@ export async function generateMetadata({
   );
   const description = clampMetaDescription(
     minInput !== null
-      ? `Compare all ${models.length} ${prov.name} API models starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
+      ? `Compare all ${models.length} ${prov.name} API models (${activeModels.length} currently active) starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
       : `Compare all ${models.length} tracked ${prov.name} models on PromptBill — per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`,
   );
   const ogImage = `https://promptbill.online/api/og/race?view=models`;
@@ -143,24 +160,25 @@ export default async function ProviderHubPage({
   }
 
   const matchingModels = getProviderModels(providerSlug);
+  const activeMatchingModels = getActiveProviderModels(providerSlug);
 
   const cheapestModel =
-    [...matchingModels]
+    [...activeMatchingModels]
       .filter((m) => isFiniteNum(m.inputPer1M))
       .sort((a, b) => (a.inputPer1M as number) - (b.inputPer1M as number))[0] ?? null;
 
   const topScoreModel =
-    [...matchingModels]
+    [...activeMatchingModels]
       .filter((m) => isFiniteNum(m.score))
       .sort((a, b) => (b.score as number) - (a.score as number))[0] ?? null;
 
   const fastestModel =
-    [...matchingModels]
+    [...activeMatchingModels]
       .filter((m) => isFiniteNum(m.tokPerSec))
       .sort((a, b) => (b.tokPerSec as number) - (a.tokPerSec as number))[0] ?? null;
 
   const topValueModel =
-    [...matchingModels]
+    [...activeMatchingModels]
       .filter(
         (m) =>
           isFiniteNum(m.score) &&
@@ -173,8 +191,8 @@ export default async function ProviderHubPage({
           (a.score as number) / (a.outputPer1M as number)
       )[0] ?? null;
 
-  const inputs = matchingModels.map((m) => m.inputPer1M).filter(isFiniteNum);
-  const outputs = matchingModels.map((m) => m.outputPer1M).filter(isFiniteNum);
+  const inputs = activeMatchingModels.map((m) => m.inputPer1M).filter(isFiniteNum);
+  const outputs = activeMatchingModels.map((m) => m.outputPer1M).filter(isFiniteNum);
 
   const minIn = inputs.length > 0 ? Math.min(...inputs) : null;
   const maxIn = inputs.length > 0 ? Math.max(...inputs) : null;
@@ -189,7 +207,7 @@ export default async function ProviderHubPage({
   const faqs = [
     {
       question: `How many ${currentProv.name} models are tracked on PromptBill?`,
-      answer: `PromptBill tracks ${matchingModels.length} active ${currentProv.name} models as of ${REGISTRY_SNAPSHOT.generatedMonthYear}, including per-1M-token input and output rates, context windows, throughput (tok/s), benchmark scores, and a monthly spend estimator.`,
+      answer: `PromptBill tracks ${matchingModels.length} ${currentProv.name} models as of ${REGISTRY_SNAPSHOT.generatedMonthYear}, ${activeMatchingModels.length} of them currently active. Older deprecated, retired and superseded models keep their own pages with historical pricing, context windows, throughput (tok/s), and benchmark scores.`,
     },
     {
       question: `What is the lowest-cost ${currentProv.name} API model by input token rate?`,
@@ -308,7 +326,7 @@ export default async function ProviderHubPage({
   return (
     <SiteShell
       title={`${currentProv.name} Models, Pricing & Benchmarks`}
-      subtitle={`PROMPTBILL.ONLINE/PROVIDERS/${currentProv.slug.toUpperCase()} · ${matchingModels.length} TRACKED MODELS · SNAPSHOT: ${REGISTRY_SNAPSHOT.generatedMonthYear.toUpperCase()}`}
+      subtitle={`PROMPTBILL.ONLINE/PROVIDERS/${currentProv.slug.toUpperCase()} · ${matchingModels.length} MODELS · ${activeMatchingModels.length} ACTIVE · SNAPSHOT: ${REGISTRY_SNAPSHOT.generatedMonthYear.toUpperCase()}`}
     >
       <script
         type="application/ld+json"
@@ -324,8 +342,10 @@ export default async function ProviderHubPage({
       >
         <div className="space-y-2.5">
           <p className="text-[13px] font-medium text-slate-800 leading-relaxed">
-            PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong> active{' '}
-            <strong className="text-slate-950">{currentProv.name}</strong> models with per-1M-token input and output rates,
+            PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong>{' '}
+            <strong className="text-slate-950">{currentProv.name}</strong> models (
+            {activeMatchingModels.length} currently active; preview, deprecated, retired and superseded
+            models keep their own pages) with per-1M-token input and output rates,
             context windows, throughput (<span className="font-mono font-semibold">tok/s</span>), and benchmark
             scores. {priceRangeText}
           </p>

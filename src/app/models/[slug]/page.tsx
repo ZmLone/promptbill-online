@@ -3,12 +3,16 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
-  getActiveSuccessorSlug,
+  ALL_MODELS,
   getIncludedCatalogModels,
   getModelBySlug,
-  isCatalogIncluded,
+  getSuccessorModel,
+  getModelLifecycleKey,
+  getModelStatusBadge,
+  isActivelyTrackedModel,
   type CatalogModel,
 } from '@/lib/catalog';
+import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { LazyProvidersAndEndpoints as ProvidersAndEndpoints } from '@/components/models/LazyProvidersAndEndpoints';
 import { LazyModelChartsSuite } from '@/components/models/LazyModelChartsSuite';
 import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
@@ -29,10 +33,14 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+export const revalidate = 3600;
+export const dynamicParams = true;
+
 export function generateStaticParams() {
-  // Only the actively-tracked public catalog gets an indexable page;
-  // inactive records 308 to their successor (handled in the page below).
-  return getIncludedCatalogModels().map((m) => ({ slug: m.slug }));
+  // Every model in the catalog gets a full public page, across all
+  // lifecycle statuses (Active, Preview, Deprecated, Retired,
+  // Superseded, Legacy). No status redirects to a successor.
+  return ALL_MODELS.map((m) => ({ slug: m.slug }));
 }
 
 function fmtMoney(val: number | null): string {
@@ -169,9 +177,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const outPrice = fmtMoney(model.outputPer1M);
   const scorePart = model.score !== null ? `, ${model.score} benchmark score` : '';
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
+  const statusBadge = getModelStatusBadge(model);
+  const statusPart = statusBadge ? ` (${statusBadge.label})` : '';
   const baseTitle = clampPageTitle(`${model.name} API Pricing, Benchmarks & Cost (${model.provider})`);
   const description = clampMetaDescription(
-    `${model.name} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
+    `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
   const canonical = canonicalUrl(`/models/${model.slug}`);
   const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
@@ -241,13 +251,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const rawModel = getModelBySlug(slug);
   if (!rawModel) notFound();
 
-  // Inactive records (Deprecated / Retired / Superseded) have no public page:
-  // 308 down the successorSlug chain, or back to the directory when none applies.
-  if (!isCatalogIncluded(rawModel)) {
-    const successorSlug = getActiveSuccessorSlug(rawModel.slug);
-    permanentRedirect(successorSlug ? `/models/${successorSlug}` : '/models');
-  }
-
+  // Every lifecycle status renders its full page here. Deprecated,
+  // Retired, Superseded, Preview and Legacy models keep their pricing,
+  // context and benchmark data visible and link to their successor.
   if (rawModel.slug !== slug) {
     permanentRedirect(`/models/${rawModel.slug}`);
   }
@@ -262,14 +268,23 @@ export default async function ModelDetailPage({ params }: PageProps) {
   };
 
   const allModels = getIncludedCatalogModels();
+  const statusBadge = getModelStatusBadge(model);
+  const statusKey = getModelLifecycleKey(model);
+  const successorModel = getSuccessorModel(model.slug);
+  const successor =
+    successorModel && successorModel.slug !== model.slug ? successorModel : null;
   const isNonGen = Boolean(model.isNonGenerative);
-  const voteCounts: Record<string, number> = await getVoteCounts([model.slug]).catch(() => ({}));
-  const modelVoteCount = voteCounts[model.slug] ?? 0;
+  // Static-safe: a no-store fetch here would bail the route out of SSG.
+  // The vote button hydrates the live count on the client after mount.
+  const modelVoteCount = 0;
+  void getVoteCounts;
 
+  const activePeers = allModels.filter(isActivelyTrackedModel);
+  const peerPool = activePeers.length >= 8 ? activePeers : allModels;
   const peers =
     model.score === null
       ? []
-      : allModels
+      : peerPool
           .filter((m) => m.slug !== model.slug && m.score !== null)
           .sort(
             (a, b) =>
@@ -377,7 +392,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     { label: 'Math (MA)', value: model.ma },
   ].filter((c) => c.value !== null);
 
-  const geoSummaryText = `${model.name} is a model from the ${model.provider} creator lab${
+  const geoSummaryText = `${model.name} is a${statusBadge ? ` ${statusBadge.label.toLowerCase()}` : ''} model from the ${model.provider} creator lab${
     model.family ? ` in the ${model.family} family` : ''
   }, available through ${model.hostingEndpoints.length} hosting provider${
     model.hostingEndpoints.length === 1 ? '' : 's'
@@ -387,7 +402,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
     model.contextWindow || 'not listed'
   }, maximum output is ${model.maxOutputTokens || 'not listed'}, and weights are ${
     model.licenseLabel || 'not specified'
-  }${releaseOrUpdated ? `; last updated ${releaseOrUpdated.slice(0, 10)}` : ''}.`;
+  }${releaseOrUpdated ? `; last updated ${releaseOrUpdated.slice(0, 10)}` : ''}${
+    statusBadge ? `; status: ${statusBadge.label}` : ''
+  }${successor ? `; replaced by ${successor.name}` : ''}.`;
 
   const faqItems = [
     {
@@ -479,7 +496,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
           priceCurrency: 'USD',
           price: Number(((3 * model.inputPer1M + model.outputPer1M) / 4).toFixed(4)),
           url: canonical,
-          availability: 'https://schema.org/InStock',
+          availability:
+            statusKey === 'deprecated' || statusKey === 'retired' || statusKey === 'superseded'
+              ? 'https://schema.org/Discontinued'
+              : 'https://schema.org/InStock',
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
             price: Number(((3 * model.inputPer1M + model.outputPer1M) / 4).toFixed(4)),
@@ -506,7 +526,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
             priceCurrency: 'USD',
             price: blendedPrice,
             url: endpoint.sourceUrl || canonical,
-            availability: 'https://schema.org/InStock',
+            availability:
+              statusKey === 'deprecated' || statusKey === 'retired' || statusKey === 'superseded'
+                ? 'https://schema.org/Discontinued'
+                : 'https://schema.org/InStock',
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
               price: blendedPrice,
@@ -564,6 +587,15 @@ export default async function ModelDetailPage({ params }: PageProps) {
             name: 'Hosting Provider Count',
             value: String(model.hostingEndpoints.length),
           },
+          ...(statusKey
+            ? [
+                {
+                  '@type': 'PropertyValue',
+                  name: 'Lifecycle Status',
+                  value: statusBadge?.label ?? statusKey,
+                } as const,
+              ]
+            : []),
         ],
       },
       {
@@ -656,6 +688,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <span className="rounded-full bg-stone-200/80 px-2.5 py-1 text-[11px] font-semibold text-stone-700">
                   {model.evidence} data
                 </span>
+                <ModelStatusBadge record={model} className="px-2.5 py-1 text-[11px]" />
                 {model.rank !== null ? (
                   <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
                 ) : null}
@@ -688,6 +721,50 @@ export default async function ModelDetailPage({ params }: PageProps) {
               <p className="mt-3 max-w-4xl text-sm leading-6 text-stone-600 sm:text-base">
                 {overviewDescription}
               </p>
+
+              {statusBadge || successor ? (
+                <div className="mt-4 max-w-4xl rounded-2xl border border-stone-300 bg-stone-50 p-4 text-sm leading-6 text-stone-700">
+                  <p>
+                    {statusBadge ? (
+                      <span className="font-semibold text-stone-950">
+                        Status: {statusBadge.label}.{' '}
+                      </span>
+                    ) : null}
+                    {statusKey === 'preview'
+                      ? 'This model is available for evaluation ahead of general release. Pricing, context and benchmark figures below are as recorded.'
+                      : statusKey === 'deprecated'
+                        ? 'This model has been marked deprecated by its provider. Historical pricing, context and benchmark data remain available below.'
+                        : statusKey === 'retired'
+                          ? 'This model has been retired by its provider. Historical pricing, context and benchmark data remain available below.'
+                          : statusKey === 'superseded'
+                            ? 'This model has been superseded by a newer model. Historical pricing, context and benchmark data remain available below.'
+                            : statusKey === 'legacy'
+                              ? 'This is a legacy model kept for reference. Historical pricing, context and benchmark data remain available below.'
+                              : statusKey === 'archived'
+                                ? 'This model is archived. Historical pricing, context and benchmark data remain available below.'
+                                : ''}
+                  </p>
+                  {successor ? (
+                    <p className="mt-2">
+                      {statusKey === 'preview' ? 'See the newer model: ' : 'Replaced by: '}
+                      <Link
+                        href={`/models/${successor.slug}`}
+                        className="font-semibold text-stone-950 underline underline-offset-4 hover:text-amber-800"
+                      >
+                        {successor.name}
+                      </Link>
+                      <span className="text-stone-500">
+                        {' '}
+                        ({normalizeProvider(successor.provider).name}
+                        {getModelStatusBadge(successor)
+                          ? `, ${getModelStatusBadge(successor)!.label}`
+                          : ''}
+                        ) →
+                      </span>
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
               <dl className="mt-8 grid grid-cols-2 border-y border-stone-300/80 sm:grid-cols-4 xl:grid-cols-7">
                 {[
@@ -823,6 +900,23 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <div className="flex justify-between border-b border-stone-100 py-2.5">
                   <dt className="text-stone-500">Tier</dt>
                   <dd className="font-semibold text-stone-900">{model.tier || 'Standard'}</dd>
+                </div>
+                <div className="flex justify-between border-b border-stone-100 py-2.5">
+                  <dt className="text-stone-500">Status</dt>
+                  <dd className="font-semibold text-stone-900">
+                    {statusBadge ? statusBadge.label : 'Active'}
+                    {successor ? (
+                      <>
+                        {' · '}
+                        <Link
+                          href={`/models/${successor.slug}`}
+                          className="underline underline-offset-4 hover:text-amber-800"
+                        >
+                          {successor.name} →
+                        </Link>
+                      </>
+                    ) : null}
+                  </dd>
                 </div>
               </dl>
             </section>

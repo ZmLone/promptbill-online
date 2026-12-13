@@ -9,6 +9,25 @@ export interface TierHubConfig {
   predicate: (m: any) => boolean;
 }
 
+function lifecycleKeyOf(m: Record<string, unknown>): string {
+  const raw = String(
+    m.lifecycleStatus ?? m.lifecycle ?? m.status ?? m.modelStatus ?? m.availability ?? '',
+  )
+    .trim()
+    .toLowerCase();
+  if (raw) return raw;
+  if (m.archived === true) return 'archived';
+  if (m.deprecated === true) return 'deprecated';
+  return '';
+}
+
+/** Currently-active subset (not Deprecated / Retired / Superseded / Archived). */
+export function isCurrentlyActiveModel(m: Record<string, unknown>): boolean {
+  if (!m) return false;
+  if (m.archived === true || m.active === false || m.deprecated === true) return false;
+  return !['archived', 'deprecated', 'retired', 'superseded'].includes(lifecycleKeyOf(m));
+}
+
 export const TIER_HUBS: TierHubConfig[] = [
   {
     slug: 'under-1-dollar-per-1m',
@@ -59,15 +78,9 @@ export function slugifyProvider(provider: string): string {
 export function getUniqueProviders(models: any[]): Array<{ slug: string; name: string; count: number }> {
   const map = new Map<string, { slug: string; name: string; count: number }>();
   for (const m of models) {
-    // Count only the actively-tracked public catalog (broad record shape —
-    // duck-typed here so this helper stays free of catalog imports).
-    if (!m || m.archived === true || m.active === false || m.deprecated === true) continue;
-    const status = String(
-      m.lifecycleStatus ?? m.lifecycle ?? m.status ?? m.modelStatus ?? m.availability ?? '',
-    )
-      .trim()
-      .toLowerCase();
-    if (['archived', 'deprecated', 'retired', 'superseded'].includes(status)) continue;
+    // Count every visible model across all lifecycle statuses (broad record
+    // shape — duck-typed here so this helper stays free of catalog imports).
+    if (!m) continue;
     const name = String(m.provider || 'Other');
     const slug = slugifyProvider(name);
     const existing = map.get(slug);

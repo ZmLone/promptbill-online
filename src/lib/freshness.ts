@@ -5,8 +5,10 @@ import { isActivelyTrackedModel } from './catalogClient';
 export const LIVE_REVALIDATE_SECONDS = 60;
 
 export interface FreshnessSummary {
-  /** Actively-tracked public catalog size — the count shown site-wide. */
+  /** Full visible catalog size across all lifecycle statuses. */
   totalModels: number;
+  /** Currently-active subset size (rankings and recommendation pools). */
+  activeModels: number;
   /** Every source record retained in the registry (includes inactive). */
   registryRecords: number;
   verifiedPricingCount: number;
@@ -21,10 +23,9 @@ export function getLiveModelsData(): LiveModelRecord[] {
 
 export function getRegistryFreshnessSummary(): FreshnessSummary {
   const allRecords = getLiveModelsData();
-  // Public counts describe the actively-tracked catalog only; inactive
-  // (Deprecated / Retired / Superseded) records are kept solely so their
-  // old URLs can redirect to a successor.
-  const records = allRecords.filter(isActivelyTrackedModel);
+  // Counts span the full visible catalog (every lifecycle status);
+  // activeModels reports the currently-active subset for rankings.
+  const records = allRecords;
   let verifiedPricingCount = 0;
   let estimatedPricingCount = 0;
   let unavailablePricingCount = 0;
@@ -49,6 +50,7 @@ export function getRegistryFreshnessSummary(): FreshnessSummary {
 
   return {
     totalModels: records.length,
+    activeModels: allRecords.filter(isActivelyTrackedModel).length,
     registryRecords: allRecords.length,
     verifiedPricingCount,
     estimatedPricingCount,

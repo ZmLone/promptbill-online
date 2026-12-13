@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import { getIncludedCatalogModels, type CatalogModel } from '@/lib/catalog';
+import {
+  getActivelyTrackedCatalogModels,
+  getIncludedCatalogModels,
+  type CatalogModel,
+} from '@/lib/catalog';
 import { clampMetaDescription, pageMetadata } from '@/lib/seo';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import type { CatalogIndexEntry } from '@/lib/catalogClient';
@@ -17,7 +21,7 @@ const OG_DESC =
   'Compare up to 4 LLMs side by side: streamed responses with latency, token counts, and exact cost from catalog rates.';
 const OG_IMAGE = 'https://promptbill.online/api/og/race?view=playground';
 
-export const metadata: Metadata = pageMetadata({ title: 'LLM Playground — Test & Compare Models Live', description: 'Run one prompt across up to 4 of 189 LLMs at once and compare streamed replies, latency, token usage, and exact cost per request. No API key required.', path: '/playground' });
+export const metadata: Metadata = pageMetadata({ title: 'LLM Playground — Test & Compare Models Live', description: 'Run one prompt across up to 4 LLMs at once and compare streamed replies, latency, token usage, and exact cost per request. No API key required.', path: '/playground' });
 
 function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
   const licenseLabel = m.licenseLabel ?? m.license ?? null;
@@ -35,6 +39,7 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
     license: licenseLabel,
     evidence: m.evidence,
     lifecycleStatus: m.lifecycleStatus,
+    successorSlug: m.successorSlug ?? null,
     rank: m.rank,
     elo: m.elo,
     score: m.score,
@@ -71,18 +76,19 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
 
 export default async function PlaygroundPage() {
   const included = getIncludedCatalogModels();
-  const initialEntries = included.map(toIndexEntry);
+  const activeModels = getActivelyTrackedCatalogModels();
+  const initialEntries = activeModels.map(toIndexEntry);
   const freshness = getRegistryFreshnessSummary();
   const syncDateIso = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
     : '2026-12-10';
-  const initialVotes = await getVoteCounts(included.map((m) => m.slug)).catch(() => ({}));
+  const initialVotes = await getVoteCounts(activeModels.map((m) => m.slug)).catch(() => ({}));
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
 
   const faqItems = [
     {
       q: 'How many models can I test at once in the PromptBill playground?',
-      a: `You can select up to 4 models from the ${included.length}-model PromptBill catalog and run the same system and user prompts against all of them in one session.`,
+      a: `You can select up to 4 of the ${activeModels.length} currently active models in the PromptBill catalog (of ${included.length} models across all lifecycle statuses) and run the same system and user prompts against all of them in one session.`,
     },
     {
       q: 'Do I need an API key to use the LLM playground?',
@@ -137,7 +143,7 @@ export default async function PlaygroundPage() {
           availability: 'https://schema.org/InStock',
         },
         featureList: [
-          `Compare up to 4 of ${included.length} catalog models side by side`,
+          `Compare up to 4 of ${activeModels.length} active catalog models side by side`,
           'Per-model multi-turn threads with isolated conversation context',
           'Live latency, token counts, and per-request cost from catalog $/1M rates',
           'Scale previews at 1, 10K, 100K, and 1M requests',

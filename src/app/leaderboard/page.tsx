@@ -20,7 +20,7 @@ const OG_DESC =
 const OG_IMAGE_URL = 'https://promptbill.online/api/og/race?view=leaderboard';
 const leaderboardModels = buildLeaderboardData(getIncludedCatalogModels());
 
-export const metadata: Metadata = pageMetadata({ title: 'LLM Leaderboard 2026 — Pricing & Benchmarks', description: 'Compare all 189 active LLMs by benchmark score, Score/$ efficiency, live API price per 1M tokens, context window, latency, and tok/s throughput.', path: '/leaderboard', ogImage: 'https://promptbill.online/api/og/race?view=leaderboard' });
+export const metadata: Metadata = pageMetadata({ title: 'LLM Leaderboard 2026 — Pricing & Benchmarks', description: 'Compare currently active LLMs by benchmark score, Score/$ efficiency, live API price per 1M tokens, context window, latency, and tok/s throughput.', path: '/leaderboard', ogImage: 'https://promptbill.online/api/og/race?view=leaderboard' });
 
 function sanitizeDescription(raw: string | null | undefined): string {
   if (!raw) return '';

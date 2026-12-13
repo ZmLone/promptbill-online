@@ -615,7 +615,7 @@ export function toModelHistoryRecords(
   storedMap: Record<string, StoredModelHistory>,
   fallbackCatalog: CatalogModel[]
 ): ModelHistoryRecord[] {
-  // Public history tracks the actively-tracked catalog only.
+  // Public price history covers currently-active models.
   fallbackCatalog = fallbackCatalog.filter(isActivelyTrackedModel);
   const mergedBySlug = new Map<string, StoredModelHistory>();
 

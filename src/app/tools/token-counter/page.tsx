@@ -9,9 +9,9 @@ import { clampMetaDescription } from '../../../lib/seo';
 const models = buildToolModelData(getIncludedCatalogModels());
 const PAGE_TITLE = 'Live LLM Prompt Token Counter & Cost Estimator';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
-const PAGE_DESC = clampMetaDescription('Count prompt tokens instantly and estimate per-request and monthly LLM API costs across 189 model families with live per-1M pricing on PromptBill.');
+const PAGE_DESC = clampMetaDescription('Count prompt tokens instantly and estimate per-request and monthly LLM API costs across model families with live per-1M pricing on PromptBill.');
 
-export const metadata: Metadata = pageMetadata({ title: 'Live LLM Prompt Token Counter & Cost Estimator', description: 'Count prompt tokens instantly and estimate per-request and monthly LLM API costs across 189 model families with live per-1M pricing on PromptBill.', path: '/tools/token-counter' });
+export const metadata: Metadata = pageMetadata({ title: 'Live LLM Prompt Token Counter & Cost Estimator', description: PAGE_DESC, path: '/tools/token-counter' });
 
 export default function TokenCounterPage() {
   const jsonLd = {

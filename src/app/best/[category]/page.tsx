@@ -2,7 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getIncludedCatalogModels } from '@/lib/catalog';
+import { getActivelyTrackedCatalogModels, getIncludedCatalogModels } from '@/lib/catalog';
+import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
@@ -125,7 +126,7 @@ export default async function BestWorkloadPage({
   const cfg = BEST_CATEGORIES[category];
   if (!cfg) notFound();
 
-  const models = getIncludedCatalogModels().filter((m) => !m.isNonGenerative);
+  const models = getActivelyTrackedCatalogModels().filter((m) => !m.isNonGenerative);
   const ranked = [...models]
     .filter((m) => (cfg.filter ? cfg.filter(m) : true))
     .filter((m) => Number.isFinite(cfg.pickMetric(m)) && cfg.pickMetric(m) >= 0)
@@ -229,9 +230,12 @@ export default async function BestWorkloadPage({
                   <tr key={m.slug}>
                     <td className="py-3 px-3 font-mono text-slate-500">{i + 1}</td>
                     <td className="py-3 px-3">
-                      <Link href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
-                        {m.name}
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
+                          {m.name}
+                        </Link>
+                        <ModelStatusBadge record={m} />
+                      </div>
                       <div className="text-[11px] text-slate-500">{m.provider}</div>
                     </td>
                     <td className="py-3 px-3 font-mono font-bold">

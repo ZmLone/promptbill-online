@@ -37,6 +37,8 @@ const directoryModels: DirectoryModel[] = activeModels.map((model) => {
       /\b(tool[- ]?(?:call|use|calling)|function[- ]?call|agentic)\b/.test(description),
     structuredOutput:
       /\b(structured[- ]output|json[- ]mode|json[- ]schema)\b/.test(description),
+    lifecycleStatus: model.lifecycleStatus,
+    successorSlug: model.successorSlug ?? null,
   };
 });
 
@@ -47,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? price
       : lowest;
   }, null);
-  const description = `Browse all ${activeModels.length} active AI models by provider, modality, and capability, with live API pricing per 1M tokens${
+  const description = `Browse all ${activeModels.length} AI models by provider, modality, status, and capability, with live API pricing per 1M tokens${
     lowestOutputPrice === null ? '.' : ` from ${formatCurrency(lowestOutputPrice)} output, context windows, and benchmark scores.`
   }`;
 
@@ -68,7 +70,7 @@ export default function ModelsPage() {
         '@id': 'https://promptbill.online/models#collection',
         url: 'https://promptbill.online/models',
         name: `AI Models Directory (${activeModels.length} Models) | PromptBill`,
-        description: `Browse ${activeModels.length} AI models by creator lab, input modality, capability, context, and API pricing per 1M tokens.`,
+        description: `Browse ${activeModels.length} AI models by creator lab, input modality, lifecycle status, capability, context, and API pricing per 1M tokens — including active, preview, deprecated, retired and superseded models.`,
         inLanguage: 'en-US',
         isPartOf: { '@id': 'https://promptbill.online/#website' },
         publisher: { '@id': 'https://promptbill.online/#organization' },

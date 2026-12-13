@@ -2,7 +2,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowBigUp, Check, Heart, Search } from 'lucide-react';
-import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
+import {
+  isActivelyTrackedModel,
+  loadCatalogIndex,
+  type CatalogIndexEntry,
+} from '../lib/catalogClient';
 import { formatCurrency } from '../lib/pricingEngine';
 import {
   COMMUNITY_VOTES_STORAGE_KEY,
@@ -85,7 +89,7 @@ function CommunityVoting({
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900"><Heart className="h-3.5 w-3.5" aria-hidden="true" /> Community voting</p>
           <h3 id="community-voting-heading" className="mt-1 text-lg font-extrabold text-slate-950">Vote for the models you actually use</h3>
-          <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-700">Rankings cover {entries.length} actively tracked models. Vote counts are stored centrally and shared with the leaderboard and model pages.</p>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-700">Rankings cover {entries.length} currently active models. Vote counts are stored centrally and shared with the leaderboard and model pages.</p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-700/20">Your votes: {myVotes}</span>
       </div>
@@ -143,6 +147,10 @@ export function HomeCommunityPlayground({
   communityVotes?: Record<string, number>;
 }) {
   const [entries, setEntries] = useState<CatalogIndexEntry[]>(initialEntries);
+  const trackedEntries = useMemo(
+    () => entries.filter(isActivelyTrackedModel),
+    [entries],
+  );
   useEffect(() => {
     let cancelled = false;
     loadCatalogIndex().then((fresh) => { if (!cancelled && Array.isArray(fresh) && fresh.length > 0) setEntries(fresh); }).catch(() => { /* keep server entries */ });
@@ -153,9 +161,9 @@ export function HomeCommunityPlayground({
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">Community &amp; playground</p>
         <h2 id="community-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Community voting &amp; Try Model playground</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {entries.length} actively tracked models, then test any prompt against real catalog rates — standard, cached, and batch — with no API key required.</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {trackedEntries.length} currently active models, then test any prompt against real catalog rates — standard, cached, and batch — with no API key required. Preview, deprecated, retired and superseded models keep their own pages in the directory.</p>
       </div>
-      <CommunityVoting entries={entries} initialVotes={initialVotes} communityVotes={communityVotes} />
+      <CommunityVoting entries={trackedEntries} initialVotes={initialVotes} communityVotes={communityVotes} />
       <p className="text-xs leading-relaxed text-slate-700">
         The full multi-model playground is embedded below and at{' '}
         <Link href="/playground" className={`rounded font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 ${FOCUS}`}>

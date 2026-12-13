@@ -18,6 +18,7 @@ export interface CatalogIndexEntry {
   license: string | null;
   evidence: 'Verified' | 'Estimated' | 'Unavailable' | string | null;
   lifecycleStatus: string | null;
+  successorSlug: string | null;
   rank: number | null;
   elo: number | null;
   score: number | null;
@@ -53,17 +54,19 @@ export interface CatalogIndexEntry {
 }
 
 /**
- * Single source of truth for which catalog records are ACTIVELY TRACKED.
+ * Single source of truth for catalog visibility and lifecycle status.
  *
- * `src/data/models.json` holds every record ever published (294 at last
- * count), including Deprecated / Retired / Superseded models retained only
- * so their old URLs can redirect to a successor. The public site — homepage
- * stats, calculator, /models, /leaderboard, /compare, /sitemap, llms.txt —
- * shows ONE catalog: the actively-tracked subset (189). These helpers mirror
- * the inclusion rule in scripts/build-split-data.mjs (which produces
- * models-index.json) and src/lib/catalog.ts (getIncludedCatalogModels) so
- * every surface reports the same count. Browser-safe: pure functions over
- * plain records, no fs and no bundled JSON.
+ * Every record in `src/data/models.json` is publicly visible: Active,
+ * Preview, Deprecated, Retired, Superseded and Legacy models all render
+ * their full detail page, appear in the directory, provider pages and
+ * search, and are listed in the sitemap. Non-active models carry a clear
+ * status badge and link to their successor when one is recorded.
+ *
+ * `isActivelyTrackedModel` is narrower: it identifies the currently-active
+ * subset used for rankings and recommendation pools (leaderboard, tools).
+ * These helpers mirror scripts/build-split-data.mjs (which produces
+ * models-index.json) and src/lib/catalog.ts (getIncludedCatalogModels).
+ * Browser-safe: pure functions over plain records, no fs, no bundled JSON.
  */
 export const EXCLUDED_LIFECYCLE_STATUSES = new Set([
   'archived',
@@ -82,6 +85,7 @@ export interface CatalogLifecycleRecord {
   modelStatus?: string | null;
   availability?: string | null;
   tier?: string | null;
+  successorSlug?: string | null;
 }
 
 export function catalogLifecycleStatus(
@@ -104,9 +108,10 @@ export function catalogLifecycleStatus(
 }
 
 /**
- * True when a record belongs to the actively-tracked public catalog:
- * not Archived / Deprecated / Retired / Superseded (Preview and Legacy stay
- * included — same rule as scripts/build-split-data.mjs).
+ * True when a record is in the currently-active subset used for rankings
+ * and recommendation pools: not Archived / Deprecated / Retired /
+ * Superseded (Preview and Legacy stay included). Inactive records are
+ * still fully visible on their own pages — see isVisibleCatalogModel.
  */
 export function isActivelyTrackedModel(model: CatalogLifecycleRecord): boolean {
   if (model.archived === true) return false;
@@ -116,9 +121,113 @@ export function isActivelyTrackedModel(model: CatalogLifecycleRecord): boolean {
   return !(status && EXCLUDED_LIFECYCLE_STATUSES.has(status.trim().toLowerCase()));
 }
 
-/** The actively-tracked public catalog — the one count shown site-wide. */
+/** The currently-active subset used for rankings and recommendation pools. */
 export function getActivelyTrackedModels<T extends CatalogLifecycleRecord>(models: readonly T[]): T[] {
   return models.filter(isActivelyTrackedModel);
+}
+
+/**
+ * Every catalog record is publicly visible, whatever its lifecycle status.
+ * Active, Preview, Deprecated, Retired, Superseded and Legacy models all
+ * render full pages, appear in directories/search, and are in the sitemap.
+ */
+export function isVisibleCatalogModel(_model: CatalogLifecycleRecord): boolean {
+  void _model;
+  return true;
+}
+
+export type ModelLifecycleKey =
+  | 'active'
+  | 'preview'
+  | 'deprecated'
+  | 'retired'
+  | 'superseded'
+  | 'legacy'
+  | 'archived';
+
+const LIFECYCLE_KEY_MAP: Record<string, ModelLifecycleKey> = {
+  active: 'active',
+  current: 'active',
+  preview: 'preview',
+  beta: 'preview',
+  experimental: 'preview',
+  deprecated: 'deprecated',
+  deprecating: 'deprecated',
+  retired: 'retired',
+  superseded: 'superseded',
+  legacy: 'legacy',
+  archived: 'archived',
+};
+
+export function normalizeLifecycleKey(
+  raw: string | null | undefined,
+): ModelLifecycleKey | null {
+  if (typeof raw !== 'string') return null;
+  return LIFECYCLE_KEY_MAP[raw.trim().toLowerCase()] ?? null;
+}
+
+/** Normalized lifecycle key for a record, with flag fallbacks. */
+export function getModelLifecycleKey(
+  model: CatalogLifecycleRecord | null | undefined,
+): ModelLifecycleKey | null {
+  if (!model || typeof model !== 'object') return null;
+  const key = normalizeLifecycleKey(catalogLifecycleStatus(model));
+  if (key) return key;
+  if (model.archived === true) return 'archived';
+  if (model.deprecated === true) return 'deprecated';
+  return null;
+}
+
+export interface ModelStatusBadgeInfo {
+  key: Exclude<ModelLifecycleKey, 'active'>;
+  label: string;
+  className: string;
+}
+
+const MODEL_STATUS_BADGES: Record<
+  Exclude<ModelLifecycleKey, 'active'>,
+  Omit<ModelStatusBadgeInfo, 'key'>
+> = {
+  preview: {
+    label: 'Preview',
+    className: 'bg-sky-100 text-sky-900 ring-sky-300',
+  },
+  deprecated: {
+    label: 'Deprecated',
+    className: 'bg-amber-100 text-amber-900 ring-amber-300',
+  },
+  retired: {
+    label: 'Retired',
+    className: 'bg-rose-100 text-rose-900 ring-rose-300',
+  },
+  superseded: {
+    label: 'Superseded',
+    className: 'bg-violet-100 text-violet-900 ring-violet-300',
+  },
+  legacy: {
+    label: 'Legacy',
+    className: 'bg-stone-200 text-stone-800 ring-stone-300',
+  },
+  archived: {
+    label: 'Archived',
+    className: 'bg-stone-200 text-stone-700 ring-stone-300',
+  },
+};
+
+/**
+ * Status badge for a record or raw status string. Returns null for active
+ * models (no badge needed) and for records with no recorded status.
+ */
+export function getModelStatusBadge(
+  input: CatalogLifecycleRecord | string | null | undefined,
+): ModelStatusBadgeInfo | null {
+  const key =
+    typeof input === 'string' || input == null
+      ? normalizeLifecycleKey(input ?? null)
+      : getModelLifecycleKey(input);
+  if (!key || key === 'active') return null;
+  const badge = MODEL_STATUS_BADGES[key];
+  return badge ? { key, ...badge } : null;
 }
 
 function slugifySegment(value: string): string {

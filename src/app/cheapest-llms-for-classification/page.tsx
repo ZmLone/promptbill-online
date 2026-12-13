@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
+import { getActivelyTrackedCatalogModels, type CatalogModel } from '../../lib/catalog';
 import { SiteShell } from '../../components/SiteShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
@@ -25,7 +25,7 @@ function combinedRate(m: CatalogModel): number | null {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...getIncludedCatalogModels()]
+  const list: CatalogModel[] = [...getActivelyTrackedCatalogModels()]
     .sort((a, b) => {
       const rateA = combinedRate(a);
       const rateB = combinedRate(b);

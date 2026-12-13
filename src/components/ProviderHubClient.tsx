@@ -3,6 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { computeBlendedPrice } from '../lib/pricingEngine';
+import {
+  getModelLifecycleKey,
+  getModelStatusBadge,
+  type ModelLifecycleKey,
+} from '../lib/catalogClient';
+import { ModelStatusBadge } from './ModelStatusBadge';
 
 export interface HubModelItem {
   slug: string;
@@ -17,6 +23,8 @@ export interface HubModelItem {
   outputPer1M?: number | null;
   tokPerSec?: number | null;
   contextWindow?: string | number | null;
+  lifecycleStatus?: string | null;
+  successorSlug?: string | null;
 }
 
 interface ProviderHubClientProps {
@@ -31,6 +39,30 @@ interface ProviderHubClientProps {
 
 type TierKey = 'all' | 'flagship' | 'throughput' | 'coding_specialized';
 type SortKey = 'score_desc' | 'price_asc' | 'speed_desc';
+type StatusKey = 'all' | ModelLifecycleKey;
+
+const STATUS_PILLS: { value: StatusKey; label: string }[] = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'active', label: 'Active' },
+  { value: 'preview', label: 'Preview' },
+  { value: 'deprecated', label: 'Deprecated' },
+  { value: 'retired', label: 'Retired' },
+  { value: 'superseded', label: 'Superseded' },
+  { value: 'legacy', label: 'Legacy' },
+];
+
+function statusKeyOf(m: HubModelItem): ModelLifecycleKey | null {
+  return getModelLifecycleKey({
+    lifecycleStatus: m.lifecycleStatus ?? null,
+    successorSlug: m.successorSlug ?? null,
+  });
+}
+
+function modelSuccessorName(m: HubModelItem, all: HubModelItem[]): string | null {
+  const slug = m.successorSlug?.trim();
+  if (!slug) return null;
+  return all.find((x) => x.slug === slug)?.name ?? null;
+}
 
 function isNum(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
@@ -122,6 +154,7 @@ export function ProviderHubClient({
   fastestModelName,
 }: ProviderHubClientProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusKey>('all');
   const [tierFilter, setTierFilter] = useState<TierKey>('all');
   const [sortBy, setSortBy] = useState<SortKey>('score_desc');
   const [selectedSlug, setSelectedSlug] = useState<string>(models[0]?.slug ?? '');
@@ -161,9 +194,18 @@ export function ProviderHubClient({
     const tokens = intent.cleanedText.split(' ').filter(Boolean);
 
     const list = enrichedModels.filter((m) => {
+      if (statusFilter !== 'all') {
+        const key = statusKeyOf(m);
+        if (statusFilter === 'active') {
+          if (key && key !== 'active') return false;
+        } else if (key !== statusFilter) {
+          return false;
+        }
+      }
       if (effectiveTier !== 'all' && m.category !== effectiveTier) return false;
       if (tokens.length > 0) {
-        const haystack = `${m.name} ${m.slug} ${m.bestFor ?? ''} ${m.notes ?? ''} ${m.category}`.toLowerCase();
+        const badgeLabel = getModelStatusBadge(m)?.label ?? '';
+        const haystack = `${m.name} ${m.slug} ${m.bestFor ?? ''} ${m.notes ?? ''} ${m.category} ${m.lifecycleStatus ?? ''} ${badgeLabel}`.toLowerCase();
         if (!tokens.every((tk) => haystack.includes(tk))) return false;
       }
       return true;
@@ -192,7 +234,7 @@ export function ProviderHubClient({
       const qb = isNum(b.score) ? b.score : -1;
       return qb - qa;
     });
-  }, [enrichedModels, effectiveTier, effectiveSort, intent.cleanedText]);
+  }, [enrichedModels, effectiveTier, effectiveSort, intent.cleanedText, statusFilter]);
 
   const activeCalcModel = useMemo(() => {
     return (
@@ -668,6 +710,24 @@ export function ProviderHubClient({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter by model status">
+        {STATUS_PILLS.map((pill) => (
+          <button
+            key={pill.value}
+            type="button"
+            aria-pressed={statusFilter === pill.value}
+            onClick={() => setStatusFilter(pill.value)}
+            className={`shrink-0 rounded-full px-3 py-1.5 font-bold transition-colors ${
+              statusFilter === pill.value
+                ? 'bg-slate-900 text-white'
+                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            {pill.label === 'All statuses' ? 'All' : pill.label}
+          </button>
+        ))}
+      </div>
+
       {/* Selected Compare Action Bar */}
       {compareSlugs.length > 0 && (
         <div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white/95 backdrop-blur-xs px-4 py-2.5 text-xs shadow-md">
@@ -703,6 +763,7 @@ export function ProviderHubClient({
             onClick={() => {
               setSearchQuery('');
               setTierFilter('all');
+              setStatusFilter('all');
             }}
             className="rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white"
           >
@@ -753,16 +814,31 @@ export function ProviderHubClient({
                           >
                             <div className="flex items-start justify-between gap-2.5">
                               <div className="min-w-0 space-y-1">
-                                <Link
-                                  href={`/models/${m.slug}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="text-sm font-extrabold text-slate-950 hover:text-emerald-800"
-                                >
-                                  {m.name}
-                                </Link>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <Link
+                                    href={`/models/${m.slug}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="text-sm font-extrabold text-slate-950 hover:text-emerald-800"
+                                  >
+                                    {m.name}
+                                  </Link>
+                                  <ModelStatusBadge record={m} />
+                                </div>
                                 <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
                                   {m.bestFor || m.notes || `${providerName} model`}
                                 </p>
+                                {modelSuccessorName(m, models) ? (
+                                  <p className="text-[11px] text-slate-600">
+                                    Replaced by{' '}
+                                    <Link
+                                      href={`/models/${m.successorSlug}`}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="font-bold text-slate-900 underline underline-offset-2 hover:text-emerald-800"
+                                    >
+                                      {modelSuccessorName(m, models)} →
+                                    </Link>
+                                  </p>
+                                ) : null}
                               </div>
                               <span className="shrink-0 rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-800">
                                 {fmtContext(m.contextWindow)}
@@ -852,13 +928,28 @@ export function ProviderHubClient({
                                 }`}
                               >
                                 <td className="py-3.5 pl-4 pr-3 font-extrabold text-slate-950 whitespace-nowrap">
-                                  <Link
-                                    href={`/models/${m.slug}`}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="hover:text-emerald-800 hover:underline underline-offset-2"
-                                  >
-                                    {m.name}
-                                  </Link>
+                                  <div className="flex items-center gap-1.5">
+                                    <Link
+                                      href={`/models/${m.slug}`}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="hover:text-emerald-800 hover:underline underline-offset-2"
+                                    >
+                                      {m.name}
+                                    </Link>
+                                    <ModelStatusBadge record={m} />
+                                  </div>
+                                  {modelSuccessorName(m, models) ? (
+                                    <div className="mt-0.5 text-[11px] font-medium text-slate-600">
+                                      Replaced by{' '}
+                                      <Link
+                                        href={`/models/${m.successorSlug}`}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="font-bold text-slate-900 underline underline-offset-2 hover:text-emerald-800"
+                                      >
+                                        {modelSuccessorName(m, models)} →
+                                      </Link>
+                                    </div>
+                                  ) : null}
                                 </td>
 
                                 <td className="py-3.5 px-3 text-xs text-slate-700 max-w-md line-clamp-2 leading-relaxed">

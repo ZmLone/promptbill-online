@@ -3,13 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  getActiveSuccessorSlug,
   getIncludedCatalogModels,
+  getModelStatusBadge,
   getAutoComparisonPairs,
   parseComparisonSlug,
   type CatalogModel,
 } from '../../../lib/catalog';
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
+import { ModelStatusBadge } from '../../../components/ModelStatusBadge';
 import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetailWorkspace';
 import { JsonLd } from '../../../components/JsonLd';
 import { formatTokenPrice } from '../../../lib/formatPrice';
@@ -17,7 +18,7 @@ import { normalizeProvider } from '../../../lib/taxonomy';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
 export function generateStaticParams() {
-  return getAutoComparisonPairs(60).map((pair) => ({ slug: pair.slug }));
+  return getAutoComparisonPairs(300).map((pair) => ({ slug: pair.slug }));
 }
 
 function resolvePair(slug: string): { slug: string; modelA: CatalogModel; modelB: CatalogModel } | null {
@@ -177,16 +178,10 @@ export default async function ComparePage({
     permanentRedirect(`/compare/${canonicalSlug}`);
   }
 
-  // Pairs naming inactive models redirect to the successor-vs-opponent page
-  // when both sides resolve to actively-tracked models, else to /compare.
-  const nextA = getActiveSuccessorSlug(modelA.slug);
-  const nextB = getActiveSuccessorSlug(modelB.slug);
-  if (!nextA || !nextB || nextA === nextB) {
-    permanentRedirect('/compare');
-  }
-  if (nextA !== modelA.slug || nextB !== modelB.slug) {
-    permanentRedirect(`/compare/${nextA}-vs-${nextB}`);
-  }
+  // Comparisons render for every lifecycle status, including deprecated,
+  // retired and superseded models. Status notes appear in the summary.
+  const badgeA = getModelStatusBadge(modelA);
+  const badgeB = getModelStatusBadge(modelB);
 
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
@@ -250,12 +245,18 @@ export default async function ComparePage({
     qualityAndSpeedBits.push(`${fastModel.name} delivers faster throughput at ${fastTps} tok/s`);
   }
 
+  const statusNote =
+    badgeA || badgeB
+      ? ` Status: ${modelA.name} is ${badgeA?.label ?? 'Active'}, ${modelB.name} is ${badgeB?.label ?? 'Active'}.`
+      : '';
+
   const answerFirstSummary =
     qualityAndSpeedBits.length > 0
-      ? `${costVerdictSentence} On capability and speed, ${qualityAndSpeedBits.join(', while ')}.`
-      : costVerdictSentence;
+      ? `${costVerdictSentence} On capability and speed, ${qualityAndSpeedBits.join(', while ')}.${statusNote}`
+      : `${costVerdictSentence}${statusNote}`;
 
   const comparisonRows = [
+    { metric: 'Status', valA: badgeA?.label ?? 'Active', valB: badgeB?.label ?? 'Active' },
     { metric: 'Provider', valA: provA.name, valB: provB.name },
     { metric: 'Input Price (USD / 1M)', valA: fmtRate(modelA.inputPer1M), valB: fmtRate(modelB.inputPer1M) },
     { metric: 'Cached Input (USD / 1M)', valA: fmtRate(modelA.cachedInputPer1M), valB: fmtRate(modelB.cachedInputPer1M) },
@@ -367,6 +368,14 @@ export default async function ComparePage({
           {/* The single server-rendered h1 + facts block for this route.
               The client workspace below renders its title as a p, not an h1. */}
           <h1 className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
+          {badgeA || badgeB ? (
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+              <span>{modelA.name}</span>
+              <ModelStatusBadge record={modelA} />
+              <span>{modelB.name}</span>
+              <ModelStatusBadge record={modelB} />
+            </p>
+          ) : null}
         </div>
       </div>
       <LazyCompareDetailWorkspace

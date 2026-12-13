@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
-import { loadCatalogIndex } from '../lib/catalogClient';
+import { isActivelyTrackedModel, loadCatalogIndex } from '../lib/catalogClient';
 import {
   blendedPer1M,
   parseMarkdown,
@@ -354,15 +354,19 @@ export function LLMPlayground({
   turnstileSiteKey?: string;
 }) {
   const turnstileSiteKeyValue = turnstileSiteKey || '';
-  const [entries, setEntries] = useState<CatalogIndexEntry[]>(initialEntries);
+  const activeInitialEntries = useMemo(
+    () => initialEntries.filter(isActivelyTrackedModel),
+    [initialEntries],
+  );
+  const [entries, setEntries] = useState<CatalogIndexEntry[]>(activeInitialEntries);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => {
-    const quick = resolveQuickModels(initialEntries);
+    const quick = resolveQuickModels(activeInitialEntries);
     const picked = quick
       .map((q) => q.slug)
       .filter((s): s is string => Boolean(s))
       .slice(0, 2);
     if (picked.length >= 2) return picked;
-    const byScore = [...initialEntries].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+    const byScore = [...activeInitialEntries].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
     return [picked[0] ?? byScore[0]?.slug, picked[1] ?? byScore[1]?.slug].filter(
       (s): s is string => Boolean(s),
     );
@@ -399,7 +403,7 @@ export function LLMPlayground({
   useEffect(() => {
     if (handoffAppliedRef.current) return;
     handoffAppliedRef.current = true;
-    const valid = new Set(initialEntries.map((e) => e.slug));
+    const valid = new Set(activeInitialEntries.map((e) => e.slug));
     let slugs: string[] = [];
     try {
       const param = new URLSearchParams(window.location.search).get('models');
@@ -409,7 +413,7 @@ export function LLMPlayground({
     }
     const picked = slugs.filter((s) => valid.has(s)).slice(0, MAX_MODELS);
     if (picked.length > 0) setSelectedSlugs(picked);
-  }, [initialEntries]);
+  }, [activeInitialEntries]);
 
   useEffect(() => {
     const el = promptRef.current;
@@ -422,7 +426,9 @@ export function LLMPlayground({
     let cancelled = false;
     loadCatalogIndex()
       .then((fresh) => {
-        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) setEntries(fresh);
+        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) {
+          setEntries(fresh.filter(isActivelyTrackedModel));
+        }
       })
       .catch(() => {
         /* keep server-provided entries */

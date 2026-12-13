@@ -149,8 +149,8 @@ function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): Leader
 }
 
 export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[] {
-  // Same actively-tracked catalog as the homepage, /models, and the slim
-  // index — Deprecated / Retired / Superseded models never rank publicly.
+  // The leaderboard ranks currently-active models only; other lifecycle
+  // statuses keep their own pages and directory listings.
   return models.filter(isActivelyTrackedModel).map((model) => ({
     id: model.id,
     slug: model.slug,

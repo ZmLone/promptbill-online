@@ -4,8 +4,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
-import { loadCatalogIndex, type CatalogIndexEntry } from '../lib/catalogClient';
+import {
+  getModelStatusBadge,
+  loadCatalogIndex,
+  type CatalogIndexEntry,
+} from '../lib/catalogClient';
 import { formatCurrency } from '../lib/pricingEngine';
+import { ModelStatusBadge } from './ModelStatusBadge';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 function fmtRate(val: number | null | undefined): string {
@@ -66,14 +71,27 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
     const q = query.trim().toLowerCase();
     const pool = entries ?? [];
     if (!q) return pool.slice(0, 6);
-    return pool
-      .filter(
-        (item) =>
-          (item.name ?? '').toLowerCase().includes(q) ||
-          (item.provider ?? '').toLowerCase().includes(q) ||
-          item.slug.toLowerCase().includes(q),
-      )
-      .slice(0, 8);
+    // Every lifecycle status is searchable; a status word (deprecated,
+    // retired, superseded, preview, legacy) matches its badge label too.
+    const scored = pool
+      .map((item) => {
+        const badge = getModelStatusBadge(item);
+        const nameHit = (item.name ?? '').toLowerCase().includes(q);
+        const providerHit = (item.provider ?? '').toLowerCase().includes(q);
+        const slugHit = item.slug.toLowerCase().includes(q);
+        const statusHit =
+          (item.lifecycleStatus ?? '').toLowerCase().includes(q) ||
+          (badge?.label ?? '').toLowerCase().includes(q);
+        const score =
+          (nameHit ? 4 : 0) +
+          (slugHit ? 2 : 0) +
+          (providerHit ? 1 : 0) +
+          (statusHit ? 3 : 0);
+        return { item, score };
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score);
+    return scored.slice(0, 8).map((entry) => entry.item);
   }, [query, entries]);
 
   useEffect(() => {
@@ -165,8 +183,11 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
                         size="xs"
                       />
                       <div className="min-w-0">
-                        <div className="truncate font-bold text-slate-950">
-                          {item.name ?? item.slug}
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-bold text-slate-950">
+                            {item.name ?? item.slug}
+                          </span>
+                          <ModelStatusBadge record={item} />
                         </div>
                         <div className="truncate text-[11px] text-slate-600">
                           {item.provider ?? 'Unknown'}

@@ -3,11 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  getActiveSuccessorSlug,
-  getIncludedCatalogModels,
+  ALL_MODELS,
   getModelBySlug,
-  isCatalogIncluded,
+  getSuccessorModel,
 } from '@/lib/catalog';
+import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
@@ -15,7 +15,7 @@ import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
 export function generateStaticParams() {
-  return getIncludedCatalogModels().map((m) => ({ slug: m.slug }));
+  return ALL_MODELS.map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({
@@ -78,12 +78,6 @@ export default async function SingleModelCostPage({
   const model = getModelBySlug(slug);
   if (!model) notFound();
 
-  // Inactive records 308 down the successorSlug chain (or the directory).
-  if (!isCatalogIncluded(model)) {
-    const successorSlug = getActiveSuccessorSlug(model.slug);
-    permanentRedirect(successorSlug ? `/cost/${successorSlug}` : '/models');
-  }
-
   if (model.slug !== slug) {
     permanentRedirect(`/cost/${model.slug}`);
   }
@@ -112,6 +106,9 @@ export default async function SingleModelCostPage({
         { label: '100M Tokens (3:1 mix)', inTok: 75_000_000, outTok: 25_000_000 },
       ];
 
+  const successorModel = getSuccessorModel(model.slug);
+  const successor =
+    successorModel && successorModel.slug !== model.slug ? successorModel : null;
   const canonicalUrl = `https://promptbill.online/cost/${model.slug}`;
   const summaryText = isNonGen
     ? `${model.name} (${prov.name}) is a single-pass model billed at ${formatTokenPrice(inRate)} per 1M input tokens (${
@@ -189,12 +186,25 @@ export default async function SingleModelCostPage({
       <div className="mx-auto max-w-4xl space-y-6 py-2 sm:py-3">
 
         <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-            API Token Cost Calculator
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+            <span>API Token Cost Calculator</span>
+            <ModelStatusBadge record={model} />
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
             {model.name} API Pricing &amp; Token Cost
           </h1>
+          {successor ? (
+            <p className="text-sm text-slate-700">
+              Replaced by{' '}
+              <Link
+                href={`/models/${successor.slug}`}
+                className="font-bold text-slate-950 underline underline-offset-4 hover:text-emerald-900"
+              >
+                {successor.name}
+              </Link>
+              . Historical rates for {model.name} are shown below.
+            </p>
+          ) : null}
           <p data-geo-facts="true" className="text-sm text-slate-700 leading-relaxed">
             {summaryText}
           </p>

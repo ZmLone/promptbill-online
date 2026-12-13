@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getIncludedCatalogModels } from '@/lib/catalog';
+import { getIncludedCatalogModels, getModelStatusBadge } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
 export const revalidate = 3600;
@@ -13,12 +13,12 @@ export async function GET() {
 
   const body = `# PromptBill (promptbill.online)
 
-> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} active models and ${activeModels.length > 0 ? [...new Set(activeModels.map(m => m.provider))].length : 0} providers (last catalog sync: ${syncDate}).
+> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} models (active, preview, deprecated, retired and superseded) and ${activeModels.length > 0 ? [...new Set(activeModels.map(m => m.provider))].length : 0} providers (last catalog sync: ${syncDate}).
 
 ## Core Pages & Tools
 - [Home & 30-Day Spend Estimator](https://promptbill.online/): Multi-endpoint LLM API rate snapshot, interactive cost simulator, and model release timeline.
-- [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} active models, per-1M-token rates, 3:1 blended costs, throughput, and benchmark scores.
-- [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of ${activeModels.length} tracked models with workload presets, provider/license/caching/context filters, and individual model specification pages (\`/models/[slug]\`).
+- [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} models across every lifecycle status, per-1M-token rates, 3:1 blended costs, throughput, and benchmark scores.
+- [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of ${activeModels.length} tracked models with workload presets, provider/license/caching/context and status filters, and individual model specification pages (\`/models/[slug]\`).
 - [LLM API Pricing Table](https://promptbill.online/pricing): Input, cached read, cache write, batch discount, and output token pricing (USD per 1M tokens) across official APIs and inference providers.
 - [30-Day API Cost Calculator](https://promptbill.online/calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.
 - [LLM Benchmark Leaderboard](https://promptbill.online/leaderboard): Composite benchmark scores (0-100), Score/$ efficiency ratios, context windows, and throughput (tok/s).
@@ -38,6 +38,11 @@ export async function GET() {
 - **3:1 Blended Price**: Weighted per-1M token cost assuming 75% input tokens and 25% output tokens.
 - **Est. 10K Calls/Day**: Monthly cost estimate across 300,000 requests (1,500 input tokens and 500 output tokens per call).
 - **Currency & Units**: All token prices are normalized to USD per 1,000,000 (1M) tokens.
+- **Lifecycle Status**: Every model keeps a public page across its lifecycle. Preview, Deprecated, Retired, Superseded and Legacy models show a status badge and link to their successor where one is recorded; their historical pricing and benchmark data stay visible.
+${activeModels
+  .filter((m) => getModelStatusBadge(m))
+  .map((m) => `- [${m.name} (${getModelStatusBadge(m)!.label})](https://promptbill.online/models/${m.slug})`)
+  .join('\n')}
 
 ## Machine-Readable Feeds & Citation
 - Canonical Domain: https://promptbill.online

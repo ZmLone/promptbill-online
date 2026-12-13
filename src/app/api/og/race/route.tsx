@@ -1,6 +1,11 @@
 import React from 'react';
 import { ImageResponse } from 'next/og';
-import { getModelBySlug, getIncludedCatalogModels, getIncludedModelBySlug } from '@/lib/catalog';
+import {
+  getModelBySlug,
+  getActivelyTrackedCatalogModels,
+  getIncludedCatalogModels,
+  getIncludedModelBySlug,
+} from '@/lib/catalog';
 
 export const runtime = 'nodejs';
 
@@ -342,7 +347,7 @@ export async function GET(request: Request) {
 
     }
 
-  const includedModels = getIncludedCatalogModels();
+  const includedModels = getActivelyTrackedCatalogModels();
   const generativeModels = includedModels.filter(
     (m) => !m.isNonGenerative && typeof m.tokPerSec === 'number' && m.tokPerSec > 0
   );

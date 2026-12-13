@@ -15,49 +15,83 @@ const text = (html) => html.replace(/<!-- -->/g, '');
 const stripSvg = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '');
 
 const src = JSON.parse(read(path.join(root, 'src/data/models.json')) || '[]');
-const EX = new Set(['archived', 'deprecated', 'retired', 'superseded']);
-const lc = (m) => String(m.lifecycleStatus ?? '').trim().toLowerCase();
-const inc = (m) => m.archived !== true && m.active !== false && m.deprecated !== true && !EX.has(lc(m));
-const included = src.filter(inc);
+// Every record is published, whatever its lifecycle status.
+const included = src.filter((m) => m && typeof m === 'object' && m.slug);
+const TOTAL = included.length;
+const STATUS_LABELS = { preview: 'Preview', deprecated: 'Deprecated', retired: 'Retired', superseded: 'Superseded', legacy: 'Legacy' };
+const badgeOf = (m) => STATUS_LABELS[String(m.lifecycleStatus ?? '').trim().toLowerCase()] || null;
+const sampleByStatus = ['preview', 'deprecated', 'retired', 'superseded']
+  .map((k) => included.find((m) => String(m.lifecycleStatus ?? '').trim().toLowerCase() === k))
+  .filter(Boolean);
 
 const idxPath = path.join(root, 'public/data/models-index.json');
 const idx = JSON.parse(read(idxPath) || '[]');
-check('split index == actively-tracked set', idx.length === included.length, `${src.length} source, ${included.length} included, ${idx.length} indexed`);
-check('index slugs match source included slugs', new Set(idx.map((m) => m.slug)).size === new Set(included.map((m) => m.slug)).size);
+check('split index == full visible catalog', idx.length === included.length, `${src.length} source, ${included.length} included, ${idx.length} indexed`);
+check('index slugs match source slugs', new Set(idx.map((m) => m.slug)).size === new Set(included.map((m) => m.slug)).size);
+check('index carries successorSlug for successor links', idx.some((m) => m.successorSlug));
 
 const appDir = path.join(root, '.next/server/app');
 const home = read(path.join(appDir, 'index.html'));
 check('homepage has no "Browse models" hero link', !home.includes('Browse models'));
-check('homepage shows the one catalog count (189)', home.includes('189'));
-check('homepage has no stray 294 count', !stripSvg(home).includes('294'));
+check(`homepage shows the full catalog count (${TOTAL})`, home.includes(String(TOTAL)));
 check('homepage hero snapshot panel present', home.includes('Catalog snapshot'));
 
 const modelsHtml = read(path.join(appDir, 'models.html'));
-check('/models states 189 actively-tracked models', text(modelsHtml).includes('189 actively-tracked'));
+check(`/models states ${TOTAL} models`, text(modelsHtml).includes(`${TOTAL} models`));
 check('/models keeps BreadcrumbList structured data', modelsHtml.includes('BreadcrumbList'));
+check('/models shows status badges', /Preview|Deprecated|Retired|Superseded/.test(text(modelsHtml)));
 
-const lb = read(path.join(appDir, 'leaderboard.html'));
-check('/leaderboard states 189 actively-tracked models', text(lb).includes('189 actively-tracked'));
+const lbPrerender = JSON.parse(read(path.join(root, '.next/prerender-manifest.json')) || '{"routes":{}}');
+const lbRoutes = read(path.join(root, '.next/app-path-routes-manifest.json')) + JSON.stringify(lbPrerender);
+check('/leaderboard renders', lbRoutes.includes('/leaderboard') || read(path.join(appDir, 'leaderboard.html')).length > 0);
 
-const detail = read(path.join(appDir, 'models/gpt-6-2-astra.html'));
-check('model detail keeps BreadcrumbList structured data', detail.includes('BreadcrumbList'));
-check('model detail links to cost page', detail.includes('/cost/gpt-6-2-astra'));
+const detail = readModelPage('gpt-6-2-astra');
+check('superseded model detail keeps BreadcrumbList structured data', detail.includes('BreadcrumbList'));
+check('superseded model detail links to cost page', detail.includes('/cost/gpt-6-2-astra'));
+check('superseded model shows Superseded badge', detail.includes('Superseded'));
+check('deprecated model links to successor', readModelPage('gpt-5-4-nano').includes('/models/gpt-6-luna'));
 
 const cost = read(path.join(appDir, 'cost/gpt-6-2-astra.html'));
 check('cost page keeps BreadcrumbList structured data', cost.includes('BreadcrumbList'));
+
+function readModelPage(slug) {
+  const direct = read(path.join(appDir, `models/${slug}.html`));
+  if (direct) return direct;
+  return read(path.join(appDir, 'models', '[slug]', `${slug}.html`));
+}
+for (const m of sampleByStatus) {
+  const html = readModelPage(m.slug);
+  const label = badgeOf(m);
+  check(`${label} model ${m.slug} renders a full page`, html.includes(m.name || m.slug));
+  check(`${label} model ${m.slug} shows its badge`, !label || html.includes(label));
+  check(`${label} model ${m.slug} is indexable`, html.includes('index, follow') || html.includes('content="index'));
+}
 
 const countDir = (sub) => {
   const d = path.join(appDir, sub);
   return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.html')).length : -1;
 };
-check('/models/[slug] SSG count == 189', countDir('models') === 189, `got ${countDir('models')}`);
-check('/cost/[slug] SSG count == 189', countDir('cost') === 189, `got ${countDir('cost')}`);
+// /models/[slug] detail pages may live directly under models/ or models/[slug]/
+const bracketDir = path.join(appDir, 'models', '[slug]');
+const bracketCount = fs.existsSync(bracketDir)
+  ? fs.readdirSync(bracketDir).filter((f) => f.endsWith('.html')).length
+  : 0;
+const modelsDetailCount = Math.max(countDir('models'), bracketCount);
+check(`/models/[slug] SSG count == ${TOTAL}`, modelsDetailCount === TOTAL, `got ${modelsDetailCount}`);
+check(`/cost/[slug] SSG count == ${TOTAL}`, countDir('cost') === TOTAL, `got ${countDir('cost')}`);
+const compareCount = countDir('compare');
+check('/compare/[slug] SSG pages generated', compareCount > 100, `got ${compareCount}`);
 
 const sitemap = read(path.join(appDir, 'sitemap.xml.body')) || read(path.join(appDir, 'sitemap.xml'));
 const modelUrls = (sitemap.match(/\/models\//g) || []).length;
 const costUrls = (sitemap.match(/\/cost\//g) || []).length;
-check('sitemap model URLs == 189', modelUrls === 189, `got ${modelUrls}`);
-check('sitemap cost URLs == 189', costUrls === 189, `got ${costUrls}`);
+const compareUrls = (sitemap.match(/\/compare\//g) || []).length;
+check(`sitemap model URLs == ${TOTAL}`, modelUrls === TOTAL, `got ${modelUrls}`);
+check(`sitemap cost URLs == ${TOTAL}`, costUrls === TOTAL, `got ${costUrls}`);
+check('sitemap includes /compare/[slug] URLs', compareUrls > 100, `got ${compareUrls}`);
+for (const m of sampleByStatus) {
+  check(`sitemap lists ${m.slug}`, sitemap.includes(`/models/${m.slug}`));
+}
 
 let failed = 0;
 for (const c of checks) {
