@@ -34,17 +34,17 @@ check('homepage hero snapshot panel present', home.includes('Catalog snapshot'))
 
 const modelsHtml = read(path.join(appDir, 'models.html'));
 check('/models states 189 actively-tracked models', text(modelsHtml).includes('189 actively-tracked'));
-check('/models has visible breadcrumb', modelsHtml.includes('Breadcrumb'));
+check('/models keeps BreadcrumbList structured data', modelsHtml.includes('BreadcrumbList'));
 
 const lb = read(path.join(appDir, 'leaderboard.html'));
 check('/leaderboard states 189 actively-tracked models', text(lb).includes('189 actively-tracked'));
 
 const detail = read(path.join(appDir, 'models/gpt-6-2-astra.html'));
-check('model detail has visible breadcrumb', detail.includes('Breadcrumb'));
+check('model detail keeps BreadcrumbList structured data', detail.includes('BreadcrumbList'));
 check('model detail links to cost page', detail.includes('/cost/gpt-6-2-astra'));
 
 const cost = read(path.join(appDir, 'cost/gpt-6-2-astra.html'));
-check('cost page has visible breadcrumb', cost.includes('Breadcrumb'));
+check('cost page keeps BreadcrumbList structured data', cost.includes('BreadcrumbList'));
 
 const countDir = (sub) => {
   const d = path.join(appDir, sub);
@@ -65,4 +65,4 @@ for (const c of checks) {
   if (!c.ok) failed++;
 }
 if (failed > 0) process.exit(1);
-console.log(`\nAll ${checks.length} count/hero/breadcrumb checks passed.`);
+console.log(`\nAll ${checks.length} count/hero checks passed.`);

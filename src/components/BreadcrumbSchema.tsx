@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 
 export interface BreadcrumbCrumb {
   name: string;
@@ -22,33 +21,11 @@ export function BreadcrumbSchema({ items }: { items: BreadcrumbCrumb[] }) {
     })),
   };
 
+  // Structured data only — no visible trail is rendered.
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <nav aria-label="Breadcrumb" className="text-xs text-slate-600 mb-2">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          {fullTrail.map((crumb, idx) => {
-            const isLast = idx === fullTrail.length - 1;
-            return (
-              <li key={crumb.href} className="inline-flex items-center gap-1.5">
-                {idx > 0 ? <span className="text-slate-600">/</span> : null}
-                {isLast ? (
-                  <span className="font-semibold text-slate-900" aria-current="page">
-                    {crumb.name}
-                  </span>
-                ) : (
-                  <Link href={crumb.href} className="hover:text-emerald-800 hover:underline">
-                    {crumb.name}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
   );
 }

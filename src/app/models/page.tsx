@@ -100,16 +100,9 @@ export default function ModelsPage() {
     <SiteShell currentPath="/models" hidePageHeader fullBleed>
       <div className="min-h-screen">
         <JsonLd data={jsonLd} />
-        <header className="border-b border-slate-200 px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
+        <header className="border-b border-slate-200 px-4 py-7 sm:px-8 sm:py-9 lg:px-12">
           <div className="mx-auto w-full max-w-3xl text-center">
-            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-              <Link href="/" className="inline-flex min-h-[40px] items-center hover:text-slate-900">Home</Link>
-              <span aria-hidden="true">/</span>
-              <span className="font-medium text-slate-900" aria-current="page">Models</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex min-h-[40px] items-center">{activeModels.length} actively-tracked models</span>
-            </nav>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
               Model directory
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">

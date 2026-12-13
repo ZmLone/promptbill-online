@@ -186,7 +186,7 @@ export function SiteShell({
         className={
           fullBleed
             ? 'w-full flex-1'
-            : 'mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-5 sm:space-y-8 sm:px-6 sm:py-7 lg:px-8'
+            : 'mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-5 lg:px-8'
         }
       >
         {!hidePageHeader && title ? (

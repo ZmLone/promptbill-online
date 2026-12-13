@@ -23,6 +23,7 @@ import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
+import { LazyModelJobMatcher } from '@/components/models/LazyModelJobMatcher';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -442,6 +443,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : []),
     { id: 'specifications', label: 'Specs & Limits' },
     ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare Peers' }] : []),
+    { id: 'find-my-model', label: 'Find My Model' },
     { id: 'faq', label: 'FAQ' },
   ];
 
@@ -617,16 +619,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
           <div className="sticky top-[64px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} />
           </div>
-          <article className="mx-auto w-full max-w-[1900px] space-y-9 px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
-            <nav aria-label="Breadcrumb" className="text-xs text-stone-500 flex flex-wrap items-center gap-2">
-              <Link href="/" className="hover:text-stone-900">Home</Link>
-              <span aria-hidden="true">/</span>
-              <Link href="/models" className="hover:text-stone-900">Models</Link>
-              <span aria-hidden="true">/</span>
-              <Link href={`/providers/${model.providerSlug}`} className="hover:text-stone-900">{model.provider}</Link>
-              <span aria-hidden="true">/</span>
-              <span className="font-medium text-stone-900" aria-current="page">{model.name}</span>
-            </nav>
+          <article className="mx-auto w-full max-w-[1900px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
             <section id="overview" className="scroll-mt-32">
               <div className="flex flex-wrap items-center gap-2">
                 <ProviderBrandBadge
@@ -845,6 +838,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </div>
               </section>
             )}
+
+            <section id="find-my-model" className="scroll-mt-24">
+              <LazyModelJobMatcher
+                currentSlug={model.slug}
+                currentModelName={model.name}
+              />
+            </section>
 
             <ModelFaqSection
               modelName={model.name}

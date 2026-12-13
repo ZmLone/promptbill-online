@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getIncludedCatalogModels, type CatalogModel } from '@/lib/catalog';
 import { clampMetaDescription, pageMetadata } from '@/lib/seo';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
@@ -182,16 +181,7 @@ export default async function PlaygroundPage() {
   return (
     <SiteShell currentPath="/playground" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <div className="space-y-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-slate-600">
-          <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">
-            LLM Playground
-          </span>
-        </nav>
+      <div className="space-y-6">
 
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">

@@ -362,22 +362,11 @@ export default async function ComparePage({
   return (
     <ModelDetailShell>
       <JsonLd data={jsonLd} />
-      <div className="bg-[#fffbf5] px-4 pt-6 sm:px-8 lg:pr-8">
+      <div className="bg-[#fffbf5] px-4 pt-4 sm:px-8 sm:pt-5 lg:pr-8">
         <div className="mx-auto max-w-5xl lg:pl-[268px]">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-stone-700">
-            <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/compare" className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Compare</Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/models/${modelA.slug}`} className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{modelA.name}</Link>
-            <span aria-hidden="true">vs</span>
-            <Link href={`/models/${modelB.slug}`} className="inline-flex min-h-[40px] items-center rounded hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{modelB.name}</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-stone-950">{modelA.name} vs {modelB.name}</span>
-          </nav>
-          {/* The single server-rendered h1 + GEO facts block for this route.
+          {/* The single server-rendered h1 + facts block for this route.
               The client workspace below renders its title as a p, not an h1. */}
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
         </div>
       </div>
       <LazyCompareDetailWorkspace

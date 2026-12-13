@@ -186,16 +186,7 @@ export default async function SingleModelCostPage({
   return (
     <SiteShell hidePageHeader>
       <JsonLd data={jsonLd} />
-      <div className="mx-auto max-w-4xl space-y-6 py-4 sm:py-6">
-        <nav aria-label="Breadcrumb" className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-          <Link href="/" className="hover:text-slate-900">Home</Link>
-          <span>/</span>
-          <Link href="/models" className="hover:text-slate-900">Models</Link>
-          <span>/</span>
-          <Link href={`/models/${model.slug}`} className="hover:text-slate-900">{model.name}</Link>
-          <span>/</span>
-          <span className="font-medium text-slate-900">Cost</span>
-        </nav>
+      <div className="mx-auto max-w-4xl space-y-6 py-2 sm:py-3">
 
         <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
           <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">

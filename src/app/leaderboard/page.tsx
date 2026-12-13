@@ -243,13 +243,6 @@ export default async function LeaderboardPage() {
   return (
     <SiteShell currentPath="/leaderboard" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-slate-600">
-        <Link href="/" className="inline-flex min-h-[40px] items-center rounded hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-slate-950">LLM Leaderboard</span>
-        <span aria-hidden="true">·</span>
-        <span className="inline-flex min-h-[40px] items-center">{leaderboardModels.length} actively-tracked models</span>
-      </nav>
       {/* The single server-rendered heading and summary for this route. The
           client table below must not render a second heading block. */}
       <div className="mx-auto max-w-3xl text-center">

@@ -104,15 +104,6 @@ export default function LlmSelectorPage() {
       <JsonLd data={jsonLdGraph} />
 
       <div className="space-y-6">
-        <nav aria-label="Breadcrumb" className="text-xs text-slate-600 flex flex-wrap items-center gap-1.5">
-          <Link href="/" className="hover:text-slate-900 underline-offset-2 hover:underline">
-            Home
-          </Link>
-          <span aria-hidden="true">&gt;</span>
-          <span>Tools</span>
-          <span aria-hidden="true">&gt;</span>
-          <span className="font-semibold text-slate-900">LLM Selector</span>
-        </nav>
 
         <LazyLlmSelectorClient models={models} />
 
