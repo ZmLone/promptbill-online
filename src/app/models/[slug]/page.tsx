@@ -23,6 +23,7 @@ import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
+import { MarkdownContent } from '@/components/MarkdownContent';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -433,6 +434,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
     },
   ];
 
+  const publishedBlogPost =
+    model.blogPost?.published && model.blogPost.content.trim().length > 0
+      ? model.blogPost
+      : null;
+
   const navItems = [
     { id: 'overview', label: 'Overview' },
     { id: 'hosting-endpoints', label: 'Providers' },
@@ -442,6 +448,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : []),
     { id: 'specifications', label: 'Specs & Limits' },
     ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare Peers' }] : []),
+    ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Deep Dive' }] : []),
     { id: 'faq', label: 'FAQ' },
   ];
 
@@ -575,6 +582,24 @@ export default async function ModelDetailPage({ params }: PageProps) {
         author: { '@id': 'https://promptbill.online/#organization' },
         publisher: { '@id': 'https://promptbill.online/#organization' },
       },
+      ...(publishedBlogPost
+        ? [
+            {
+              '@type': 'BlogPosting',
+              '@id': `${canonical}#blog-post`,
+              headline: publishedBlogPost.title || `${model.name} Deep Dive`,
+              description:
+                publishedBlogPost.summary ||
+                `${model.name} editorial deep-dive on PromptBill.`,
+              ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
+              inLanguage: 'en-US',
+              mainEntityOfPage: canonical,
+              about: { '@id': `${canonical}#model` },
+              author: { '@id': 'https://promptbill.online/#organization' },
+              publisher: { '@id': 'https://promptbill.online/#organization' },
+            },
+          ]
+        : []),
       {
         '@type': 'FAQPage',
         mainEntity: faqItems.map((item) => ({
@@ -833,6 +858,28 @@ export default async function ModelDetailPage({ params }: PageProps) {
                       </div>
                     </Link>
                   ))}
+                </div>
+              </section>
+            )}
+
+            {publishedBlogPost && (
+              <section
+                id="model-blog-post"
+                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+                  Editorial Deep Dive
+                </p>
+                <h2 className="mt-2 text-2xl font-bold text-stone-950">
+                  {publishedBlogPost.title || `${model.name} Deep Dive`}
+                </h2>
+                {publishedBlogPost.summary ? (
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-600">
+                    {publishedBlogPost.summary}
+                  </p>
+                ) : null}
+                <div className="mt-5 max-w-3xl">
+                  <MarkdownContent markdown={publishedBlogPost.content} />
                 </div>
               </section>
             )}

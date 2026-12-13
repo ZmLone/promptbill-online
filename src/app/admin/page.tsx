@@ -2,6 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import modelsJson from '../../data/models.json';
 import pendingJson from '../../data/pending-registry.json';
+import siteUpdatesJson from '../../data/site-updates.json';
+import { parseSiteUpdatesFile } from '../../lib/siteUpdates';
 import { AdminRegistryClient, type PendingQueuePayload } from '../../components/AdminRegistryClient';
 import { AdminLoginForm } from '../../components/admin/AdminLoginForm';
 import { isRequestAdminAuthenticated } from '../../lib/adminAuth';
@@ -60,6 +62,7 @@ export default async function AdminRegistryPage() {
         <AdminRegistryClient
           initialModels={initialModels}
           initialPending={initialPending}
+          initialSiteUpdates={parseSiteUpdatesFile(siteUpdatesJson)}
         />
       </div>
     </main>

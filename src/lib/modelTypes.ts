@@ -1,6 +1,21 @@
 export type ModelModality = 'text' | 'image' | 'video' | 'audio' | 'embedding';
 export type ModelModalities = ModelModality[];
 
+export interface ModelBlogPost {
+  title: string;
+  summary: string;
+  content: string;
+  published: boolean;
+}
+
+export interface ModelCapabilities {
+  reasoning: boolean;
+  toolCall: boolean;
+  structuredOutput: boolean;
+  vision: boolean;
+  openWeight: boolean;
+}
+
 export type ModelPricingUnit =
   | 'per_1m_tokens'
   | 'per_image'

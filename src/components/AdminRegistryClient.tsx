@@ -12,6 +12,9 @@ import {
   normalizeModelIdentity,
   resolveCreatorLab,
 } from '@/lib/labResolver';
+import { toAdminParityRecord } from '@/lib/adminModelSchema';
+import type { AdminSiteUpdate } from '@/lib/adminModelSchema';
+import { AdminSiteUpdatesEditor } from './admin/AdminSiteUpdatesEditor';
 
 export interface PendingQueueItem {
   queueId: string;
@@ -49,18 +52,29 @@ interface EditableOverrides {
 }
 
 interface LiveEditState {
+  name: string;
+  slug: string;
+  provider: string;
+  modality: string;
+  pricingUnit: string;
+  releaseDate: string;
+  lastVerified: string;
   score: string;
   tokPerSec: string;
   inputPer1M: string;
   outputPer1M: string;
   cachedInputPer1M: string;
   cacheWritePer1M: string;
+  batchInputPricePer1M: string;
+  batchOutputPricePer1M: string;
   batchDiscount: string;
   rpmLimit: string;
   tpmLimit: string;
   contextWindow: string;
+  maxOutputTokens: string;
   license: string;
   bestFor: string;
+  notes: string;
   lifecycleStatus: string;
   successorSlug: string;
   archived: boolean;
@@ -72,6 +86,15 @@ interface LiveEditState {
   ml: string;
   ifScore: string;
   ma: string;
+  capReasoning: boolean;
+  capToolCall: boolean;
+  capStructuredOutput: boolean;
+  capVision: boolean;
+  capOpenWeight: boolean;
+  blogTitle: string;
+  blogSummary: string;
+  blogContent: string;
+  blogPublished: boolean;
   verified: boolean;
   hostingEndpoints: EditableEndpointFormRow[];
 }
@@ -80,6 +103,9 @@ interface NewManualModelState {
   name: string;
   slug: string;
   provider: string;
+  modality: string;
+  pricingUnit: string;
+  releaseDate: string;
   license: string;
   contextWindow: string;
   maxOutputTokens: string;
@@ -87,12 +113,32 @@ interface NewManualModelState {
   outputPer1M: string;
   cachedInputPer1M: string;
   cacheWritePer1M: string;
+  batchInputPricePer1M: string;
+  batchOutputPricePer1M: string;
   batchDiscount: string;
   score: string;
   tokPerSec: string;
+  ag: string;
+  co: string;
+  re: string;
+  mm: string;
+  kn: string;
+  ml: string;
+  ifScore: string;
+  ma: string;
+  capReasoning: boolean;
+  capToolCall: boolean;
+  capStructuredOutput: boolean;
+  capVision: boolean;
+  capOpenWeight: boolean;
   rpmLimit: string;
+  tpmLimit: string;
   bestFor: string;
   notes: string;
+  blogTitle: string;
+  blogSummary: string;
+  blogContent: string;
+  blogPublished: boolean;
   verified: boolean;
   hostingEndpoints: EditableEndpointFormRow[];
 }
@@ -235,6 +281,7 @@ function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): R
   }
 
   return {
+    ...raw,
     id: resolvedId,
     slug: resolvedSlug,
     rank: typeof raw.rank === 'number' && Number.isFinite(raw.rank) ? raw.rank : fallbackRank,
@@ -317,6 +364,10 @@ function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): R
     modalities,
     logoUrl: typeof raw.logoUrl === 'string' ? raw.logoUrl.trim() || null : null,
     iconKey: raw.iconKey ?? null,
+    releaseDate: typeof raw.releaseDate === 'string' && raw.releaseDate.trim() ? raw.releaseDate.trim() : null,
+    lastVerified: typeof raw.lastVerified === 'string' && raw.lastVerified.trim() ? raw.lastVerified.trim() : null,
+    blogPost: raw.blogPost && typeof raw.blogPost === 'object' ? { title: String(raw.blogPost.title || ''), summary: String(raw.blogPost.summary || ''), content: typeof raw.blogPost.content === 'string' ? raw.blogPost.content : '', published: raw.blogPost.published === true } : null,
+    capabilities: (() => { const c = raw.capabilities && typeof raw.capabilities === 'object' ? raw.capabilities : {}; const b = (v: unknown) => typeof v === 'boolean' ? v : null; return { reasoning: b(c.reasoning) ?? b(raw.reasoning) ?? (toNumOrNull(raw.re) !== null ? (toNumOrNull(raw.re) as number) >= 60 : false), toolCall: b(c.toolCall) ?? b(raw.toolCall) ?? (toNumOrNull(raw.ag) !== null ? (toNumOrNull(raw.ag) as number) >= 60 : false), structuredOutput: b(c.structuredOutput) ?? b(raw.structuredOutput) ?? false, vision: b(c.vision) ?? (modalities.includes('image') || modalities.includes('video')), openWeight: b(c.openWeight) ?? /open[-\s]?weights?|apache|mit|modified mit|cc-?by|mpl|bsd/i.test(String(raw.license || '')) }; })(),
     featured: raw.featured === true,
   };
 }
@@ -689,6 +740,7 @@ function extractModelKeyAndSlug(
   return { keyRaw: trimmed, slugGuess: slugify(trimmed) };
 }
 
+
 function EndpointEditorList({
   rows,
   onAdd,
@@ -895,7 +947,6 @@ function EndpointEditorList({
     </div>
   );
 }
-import { toAdminParityRecord } from '@/lib/adminModelSchema';
 import { AdminChunkTransfer } from './admin/AdminChunkTransfer';
 
 const ADMIN_DRAFT_STORAGE_KEY = 'promptbill_admin_staged_draft_v1';
@@ -903,15 +954,18 @@ const ADMIN_DRAFT_STORAGE_KEY = 'promptbill_admin_staged_draft_v1';
 export function AdminRegistryClient({
   initialModels,
   initialPending,
+  initialSiteUpdates,
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialModels: any[];
   initialPending: PendingQueuePayload;
+  initialSiteUpdates?: AdminSiteUpdate[];
 }) {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [models, setModels] = useState<any[]>(initialModels);
   const [pendingItems, setPendingItems] = useState<PendingQueueItem[]>(initialPending.items || []);
+  const [siteUpdates, setSiteUpdates] = useState<AdminSiteUpdate[]>(initialSiteUpdates || []);
   const [activeTab, setActiveTab] = useState<
     | 'all'
     | 'new_model'
@@ -920,6 +974,7 @@ export function AdminRegistryClient({
     | 'catalog'
     | 'bulk_import'
     | 'manual_add'
+    | 'site_updates'
   >('all');
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -944,18 +999,29 @@ export function AdminRegistryClient({
 
   const [editingLiveSlug, setEditingLiveSlug] = useState<string | null>(null);
   const [liveEditForm, setLiveEditForm] = useState<LiveEditState>({
+    name: '',
+    slug: '',
+    provider: '',
+    modality: 'text',
+    pricingUnit: 'per_1m_tokens',
+    releaseDate: '',
+    lastVerified: '',
     score: '',
     tokPerSec: '',
     inputPer1M: '',
     outputPer1M: '',
     cachedInputPer1M: '',
     cacheWritePer1M: '',
+    batchInputPricePer1M: '',
+    batchOutputPricePer1M: '',
     batchDiscount: '',
     rpmLimit: '',
     tpmLimit: '',
     contextWindow: '',
+    maxOutputTokens: '',
     license: '',
     bestFor: '',
+    notes: '',
     lifecycleStatus: 'Active',
     successorSlug: '',
     archived: false,
@@ -967,6 +1033,15 @@ export function AdminRegistryClient({
     ml: '',
     ifScore: '',
     ma: '',
+    capReasoning: false,
+    capToolCall: false,
+    capStructuredOutput: false,
+    capVision: false,
+    capOpenWeight: false,
+    blogTitle: '',
+    blogSummary: '',
+    blogContent: '',
+    blogPublished: false,
     verified: true,
     hostingEndpoints: [],
   });
@@ -975,6 +1050,9 @@ export function AdminRegistryClient({
     name: '',
     slug: '',
     provider: 'OpenAI',
+    modality: 'text',
+    pricingUnit: 'per_1m_tokens',
+    releaseDate: '',
     license: 'Proprietary',
     contextWindow: '128K',
     maxOutputTokens: '16384',
@@ -982,12 +1060,32 @@ export function AdminRegistryClient({
     outputPer1M: '',
     cachedInputPer1M: '',
     cacheWritePer1M: '',
+    batchInputPricePer1M: '',
+    batchOutputPricePer1M: '',
     batchDiscount: '',
     score: '',
     tokPerSec: '',
+    ag: '',
+    co: '',
+    re: '',
+    mm: '',
+    kn: '',
+    ml: '',
+    ifScore: '',
+    ma: '',
+    capReasoning: false,
+    capToolCall: false,
+    capStructuredOutput: false,
+    capVision: false,
+    capOpenWeight: false,
     rpmLimit: '',
+    tpmLimit: '',
     bestFor: '',
     notes: '',
+    blogTitle: '',
+    blogSummary: '',
+    blogContent: '',
+    blogPublished: false,
     verified: true,
     hostingEndpoints: [],
   });
@@ -1011,6 +1109,9 @@ export function AdminRegistryClient({
         }
         if (typeof saved.dismissedCount === 'number') {
           setDismissedCount(saved.dismissedCount);
+        }
+        if (Array.isArray(saved.siteUpdates)) {
+          setSiteUpdates(saved.siteUpdates);
         }
         if (typeof saved.hasUnpublishedChanges === 'boolean') {
           setHasUnpublishedChanges(saved.hasUnpublishedChanges);
@@ -1044,6 +1145,7 @@ export function AdminRegistryClient({
           overrides,
           dismissedCount,
           hasUnpublishedChanges,
+          siteUpdates,
         })
       );
     } catch {
@@ -1056,6 +1158,7 @@ export function AdminRegistryClient({
     pendingItems,
     overrides,
     dismissedCount,
+    siteUpdates,
   ]);
 
   const allProviders = useMemo(() => {
@@ -1948,21 +2051,28 @@ export function AdminRegistryClient({
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function startEditingLiveModel(m: any) {
     setEditingLiveSlug(m.slug);
+    const caps = m.capabilities && typeof m.capabilities === 'object' ? m.capabilities : {};
+    const blog = m.blogPost && typeof m.blogPost === 'object' ? m.blogPost : {};
+    const numOrStr = (v: unknown) => (v !== null && v !== undefined ? String(v) : '');
     setLiveEditForm({
-      score: m.score !== null && m.score !== undefined ? String(m.score) : '',
-      tokPerSec: m.tokPerSec !== null && m.tokPerSec !== undefined ? String(m.tokPerSec) : '',
-      inputPer1M: m.inputPer1M !== null && m.inputPer1M !== undefined ? String(m.inputPer1M) : '',
-      outputPer1M: m.outputPer1M !== null && m.outputPer1M !== undefined ? String(m.outputPer1M) : '',
-      cachedInputPer1M:
-        m.cachedInputPer1M !== null && m.cachedInputPer1M !== undefined
-          ? String(m.cachedInputPer1M)
-          : '',
-      cacheWritePer1M:
-        m.cacheWritePer1M !== null && m.cacheWritePer1M !== undefined
-          ? String(m.cacheWritePer1M)
-          : '',
+      name: m.name ? String(m.name) : '',
+      slug: m.slug ? String(m.slug) : '',
+      provider: m.provider ? String(m.provider) : '',
+      modality: m.modality ? String(m.modality) : 'text',
+      pricingUnit: m.pricingUnit ? String(m.pricingUnit) : 'per_1m_tokens',
+      releaseDate: m.releaseDate ? String(m.releaseDate).slice(0, 10) : '',
+      lastVerified: m.lastVerified ? String(m.lastVerified) : '',
+      score: numOrStr(m.score),
+      tokPerSec: numOrStr(m.throughputTokPerSec ?? m.tokPerSec),
+      inputPer1M: numOrStr(m.inputPricePer1M ?? m.inputPer1M),
+      outputPer1M: numOrStr(m.outputPricePer1M ?? m.outputPer1M),
+      cachedInputPer1M: numOrStr(m.cachedInputPricePer1M ?? m.cachedInputPer1M),
+      cacheWritePer1M: numOrStr(m.cacheWritePer1M),
+      batchInputPricePer1M: numOrStr(m.batchInputPricePer1M),
+      batchOutputPricePer1M: numOrStr(m.batchOutputPricePer1M),
       batchDiscount:
         m.batchDiscount !== null && m.batchDiscount !== undefined
           ? String(Math.round(Number(m.batchDiscount) * 100))
@@ -1970,19 +2080,31 @@ export function AdminRegistryClient({
       rpmLimit: m.rpmLimit ? String(m.rpmLimit) : '',
       tpmLimit: m.tpmLimit ? String(m.tpmLimit) : '',
       contextWindow: m.contextWindow ? String(m.contextWindow) : '',
+      maxOutputTokens:
+        m.maxOutputTokens !== null && m.maxOutputTokens !== undefined ? String(m.maxOutputTokens) : '',
       license: m.licenseLabel ? String(m.licenseLabel) : m.license ? String(m.license) : '',
       bestFor: m.bestFor ? String(m.bestFor) : '',
-      lifecycleStatus: m.lifecycleStatus ? String(m.lifecycleStatus) : 'Active',
+      notes: m.notes ? String(m.notes) : '',
+      lifecycleStatus: m.lifecycleStatus || m.status ? String(m.lifecycleStatus || m.status) : 'Active',
       successorSlug: m.successorSlug ? String(m.successorSlug) : '',
       archived: Boolean(m.archived),
-      ag: m.ag !== null && m.ag !== undefined ? String(m.ag) : '',
-      co: m.co !== null && m.co !== undefined ? String(m.co) : '',
-      re: m.re !== null && m.re !== undefined ? String(m.re) : '',
-      mm: m.mm !== null && m.mm !== undefined ? String(m.mm) : '',
-      kn: m.kn !== null && m.kn !== undefined ? String(m.kn) : '',
-      ml: m.ml !== null && m.ml !== undefined ? String(m.ml) : '',
-      ifScore: m.if !== null && m.if !== undefined ? String(m.if) : '',
-      ma: m.ma !== null && m.ma !== undefined ? String(m.ma) : '',
+      ag: numOrStr(m.ag),
+      co: numOrStr(m.co),
+      re: numOrStr(m.re),
+      mm: numOrStr(m.mm),
+      kn: numOrStr(m.kn),
+      ml: numOrStr(m.ml),
+      ifScore: numOrStr(m.if),
+      ma: numOrStr(m.ma),
+      capReasoning: caps.reasoning === true,
+      capToolCall: caps.toolCall === true,
+      capStructuredOutput: caps.structuredOutput === true,
+      capVision: caps.vision === true,
+      capOpenWeight: caps.openWeight === true,
+      blogTitle: blog.title ? String(blog.title) : '',
+      blogSummary: blog.summary ? String(blog.summary) : '',
+      blogContent: blog.content ? String(blog.content) : '',
+      blogPublished: blog.published === true,
       verified: m.evidence === 'Verified',
       hostingEndpoints: mapRecordEndpointsToRows(
         m.hostingEndpoints,
@@ -2028,8 +2150,11 @@ export function AdminRegistryClient({
     const outVal = parseOptionalNum(liveEditForm.outputPer1M);
     const cachedInVal = parseOptionalNum(liveEditForm.cachedInputPer1M);
     const cacheWrVal = parseOptionalNum(liveEditForm.cacheWritePer1M);
+    const batchInVal = parseOptionalNum(liveEditForm.batchInputPricePer1M);
+    const batchOutVal = parseOptionalNum(liveEditForm.batchOutputPricePer1M);
     const batchVal = parseOptionalDiscount(liveEditForm.batchDiscount);
     const status = liveEditForm.verified ? 'Verified' : 'Estimated';
+    const cleanSlug = slugify(liveEditForm.slug.trim() || liveEditForm.name) || slug;
 
     setModels((prev) =>
       prev.map((m) => {
@@ -2055,7 +2180,7 @@ export function AdminRegistryClient({
           };
         } else if (offIdx === -1 && inVal !== null && outVal !== null && normalizedEndpoints.length === 0) {
           normalizedEndpoints.push({
-            host: `${m.provider} Official API`,
+            host: `${liveEditForm.provider.trim() || m.provider} Official API`,
             providerType: 'Official API',
             inputPer1M: inVal,
             outputPer1M: outVal,
@@ -2072,25 +2197,46 @@ export function AdminRegistryClient({
           });
         }
 
-        return {
+        const hasBlog =
+          liveEditForm.blogTitle.trim() ||
+          liveEditForm.blogSummary.trim() ||
+          liveEditForm.blogContent.trim();
+        const merged = {
           ...m,
+          name: liveEditForm.name.trim() || m.name,
+          slug: cleanSlug,
+          id: cleanSlug,
+          provider: liveEditForm.provider.trim() || m.provider,
+          modality: liveEditForm.modality,
+          pricingUnit: liveEditForm.pricingUnit,
+          releaseDate: liveEditForm.releaseDate.trim() || null,
+          lastVerified: liveEditForm.lastVerified.trim() || null,
           evidence: status,
           score: scoreVal,
           qualityScore: scoreVal,
           tokPerSec: speedVal,
           tokensPerSecond: speedVal,
           speedTokensPerSec: speedVal,
+          throughputTokPerSec: speedVal,
           inputPer1M: inVal,
+          inputPricePer1M: inVal,
           outputPer1M: outVal,
+          outputPricePer1M: outVal,
           cachedInputPer1M: cachedInVal,
+          cachedInputPricePer1M: cachedInVal,
           cacheWritePer1M: cacheWrVal,
+          batchInputPricePer1M: batchInVal,
+          batchOutputPricePer1M: batchOutVal,
           batchDiscount: batchVal,
+          maxOutputTokens: parseOptionalNum(liveEditForm.maxOutputTokens),
           rpmLimit: liveEditForm.rpmLimit.trim() || null,
           tpmLimit: liveEditForm.tpmLimit.trim() || null,
           contextWindow: liveEditForm.contextWindow.trim() || null,
           license: liveEditForm.license.trim() || null,
           bestFor: liveEditForm.bestFor.trim() || null,
+          notes: liveEditForm.notes.trim() || null,
           lifecycleStatus: liveEditForm.lifecycleStatus || 'Active',
+          status: liveEditForm.lifecycleStatus || 'Active',
           successorSlug: liveEditForm.successorSlug.trim() || null,
           archived: liveEditForm.archived,
           ag: parseOptionalNum(liveEditForm.ag),
@@ -2101,6 +2247,21 @@ export function AdminRegistryClient({
           ml: parseOptionalNum(liveEditForm.ml),
           if: parseOptionalNum(liveEditForm.ifScore),
           ma: parseOptionalNum(liveEditForm.ma),
+          capabilities: {
+            reasoning: liveEditForm.capReasoning,
+            toolCall: liveEditForm.capToolCall,
+            structuredOutput: liveEditForm.capStructuredOutput,
+            vision: liveEditForm.capVision,
+            openWeight: liveEditForm.capOpenWeight,
+          },
+          blogPost: hasBlog
+            ? {
+                title: liveEditForm.blogTitle.trim(),
+                summary: liveEditForm.blogSummary.trim(),
+                content: liveEditForm.blogContent,
+                published: liveEditForm.blogPublished,
+              }
+            : null,
           pricingProvenance: {
             ...(m.pricingProvenance || {}),
             status: inVal !== null && outVal !== null ? status : 'Unavailable',
@@ -2118,6 +2279,7 @@ export function AdminRegistryClient({
           },
           hostingEndpoints: normalizedEndpoints,
         };
+        return normalizeFullModelSchema(merged, m.rank);
       })
     );
 
@@ -2242,6 +2404,36 @@ export function AdminRegistryClient({
         batchDiscount: batchVal,
         bestFor: manualForm.bestFor.trim() || null,
         notes: manualForm.notes.trim() || 'Added manually via PromptBill Admin.',
+        modality: manualForm.modality,
+        pricingUnit: manualForm.pricingUnit,
+        releaseDate: manualForm.releaseDate.trim() || null,
+        ag: parseOptionalNum(manualForm.ag),
+        co: parseOptionalNum(manualForm.co),
+        re: parseOptionalNum(manualForm.re),
+        mm: parseOptionalNum(manualForm.mm),
+        kn: parseOptionalNum(manualForm.kn),
+        ml: parseOptionalNum(manualForm.ml),
+        if: parseOptionalNum(manualForm.ifScore),
+        ma: parseOptionalNum(manualForm.ma),
+        batchInputPricePer1M: parseOptionalNum(manualForm.batchInputPricePer1M),
+        batchOutputPricePer1M: parseOptionalNum(manualForm.batchOutputPricePer1M),
+        tpmLimit: manualForm.tpmLimit.trim() || null,
+        capabilities: {
+          reasoning: manualForm.capReasoning,
+          toolCall: manualForm.capToolCall,
+          structuredOutput: manualForm.capStructuredOutput,
+          vision: manualForm.capVision,
+          openWeight: manualForm.capOpenWeight,
+        },
+        blogPost:
+          manualForm.blogTitle.trim() || manualForm.blogSummary.trim() || manualForm.blogContent.trim()
+            ? {
+                title: manualForm.blogTitle.trim(),
+                summary: manualForm.blogSummary.trim(),
+                content: manualForm.blogContent,
+                published: manualForm.blogPublished,
+              }
+            : null,
         hostingEndpoints: finalEndpoints,
       },
       models.length + 1
@@ -2269,6 +2461,9 @@ export function AdminRegistryClient({
       name: '',
       slug: '',
       provider: providerClean,
+      modality: 'text',
+      pricingUnit: 'per_1m_tokens',
+      releaseDate: '',
       license: 'Proprietary',
       contextWindow: '128K',
       maxOutputTokens: '16384',
@@ -2276,12 +2471,32 @@ export function AdminRegistryClient({
       outputPer1M: '',
       cachedInputPer1M: '',
       cacheWritePer1M: '',
+      batchInputPricePer1M: '',
+      batchOutputPricePer1M: '',
       batchDiscount: '',
       score: '',
       tokPerSec: '',
+      ag: '',
+      co: '',
+      re: '',
+      mm: '',
+      kn: '',
+      ml: '',
+      ifScore: '',
+      ma: '',
+      capReasoning: false,
+      capToolCall: false,
+      capStructuredOutput: false,
+      capVision: false,
+      capOpenWeight: false,
       rpmLimit: '',
+      tpmLimit: '',
       bestFor: '',
       notes: '',
+      blogTitle: '',
+      blogSummary: '',
+      blogContent: '',
+      blogPublished: false,
       verified: true,
       hostingEndpoints: [],
     });
@@ -2322,7 +2537,7 @@ export function AdminRegistryClient({
       const res = await fetch('/api/admin/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modelsRecords, pendingRecords }),
+        body: JSON.stringify({ modelsRecords, pendingRecords, siteUpdatesRecords: siteUpdates }),
       });
       const data = await res.json();
       if (res.ok && data.ok) {
@@ -2511,6 +2726,7 @@ export function AdminRegistryClient({
             { id: 'catalog', label: `Edit Live Catalog (${models.length})` },
             { id: 'bulk_import', label: 'Bulk Import (CSV / Table / JSON)' },
             { id: 'manual_add', label: '+ Add Model Manually' },
+            { id: 'site_updates', label: `Site Updates (${siteUpdates.filter((u) => u.active).length} active)` },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -2559,7 +2775,7 @@ export function AdminRegistryClient({
         ) : null}
       </div>
 
-      {activeTab !== 'manual_add' && activeTab !== 'bulk_import' ? (
+      {activeTab !== 'manual_add' && activeTab !== 'bulk_import' && activeTab !== 'site_updates' ? (
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 text-xs">
           <input
             type="search"
@@ -2606,7 +2822,17 @@ export function AdminRegistryClient({
         </div>
       ) : null}
 
-      {activeTab === 'bulk_import' ? (
+      {activeTab === 'site_updates' ? (
+        <AdminSiteUpdatesEditor
+          updates={siteUpdates}
+          onChange={(next) => {
+            setSiteUpdates(next);
+            setHasUnpublishedChanges(true);
+          }}
+          onNotify={(type, text) => setPublishBanner({ type, text })}
+        />
+      ) : activeTab === 'bulk_import' ? (
+
         <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -2931,6 +3157,48 @@ export function AdminRegistryClient({
                 className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5"
               />
             </label>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Modality</span><select value={manualForm.modality} onChange={(e) => setManualForm({ ...manualForm, modality: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5"><option value="text">text</option><option value="image">image</option><option value="video">video</option><option value="audio">audio</option><option value="embedding">embedding</option></select></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Native Unit</span><select value={manualForm.pricingUnit} onChange={(e) => setManualForm({ ...manualForm, pricingUnit: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5"><option value="per_1m_tokens">per_1m_tokens</option><option value="per_image">per_image</option><option value="per_second">per_second</option><option value="per_minute">per_minute</option><option value="per_1m_chars">per_1m_chars</option></select></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Release Date</span><input type="date" value={manualForm.releaseDate} onChange={(e) => setManualForm({ ...manualForm, releaseDate: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">TPM Limit</span><input type="text" placeholder="1,000,000 TPM" value={manualForm.tpmLimit} onChange={(e) => setManualForm({ ...manualForm, tpmLimit: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono" /></label>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Batch Input $/1M</span><input type="number" step="any" placeholder="blank = derive" value={manualForm.batchInputPricePer1M} onChange={(e) => setManualForm({ ...manualForm, batchInputPricePer1M: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Batch Output $/1M</span><input type="number" step="any" placeholder="blank = derive" value={manualForm.batchOutputPricePer1M} onChange={(e) => setManualForm({ ...manualForm, batchOutputPricePer1M: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Cache Write $/1M</span><input type="number" step="any" value={manualForm.cacheWritePer1M} onChange={(e) => setManualForm({ ...manualForm, cacheWritePer1M: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">Capability Toggles</span><span className="flex flex-wrap gap-2 pt-1.5 text-[11px]">
+              <label className="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={manualForm.capReasoning} onChange={(e) => setManualForm({ ...manualForm, capReasoning: e.target.checked })} /> Reasoning</label>
+              <label className="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={manualForm.capToolCall} onChange={(e) => setManualForm({ ...manualForm, capToolCall: e.target.checked })} /> Tool Calling</label>
+              <label className="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={manualForm.capStructuredOutput} onChange={(e) => setManualForm({ ...manualForm, capStructuredOutput: e.target.checked })} /> Structured</label>
+              <label className="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={manualForm.capVision} onChange={(e) => setManualForm({ ...manualForm, capVision: e.target.checked })} /> Vision</label>
+              <label className="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={manualForm.capOpenWeight} onChange={(e) => setManualForm({ ...manualForm, capOpenWeight: e.target.checked })} /> Open-Weight</label>
+            </span></label>
+          </div>
+
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">AG</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.ag} onChange={(e) => setManualForm({ ...manualForm, ag: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">CO</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.co} onChange={(e) => setManualForm({ ...manualForm, co: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">RE</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.re} onChange={(e) => setManualForm({ ...manualForm, re: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">MM</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.mm} onChange={(e) => setManualForm({ ...manualForm, mm: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">KN</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.kn} onChange={(e) => setManualForm({ ...manualForm, kn: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">ML</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.ml} onChange={(e) => setManualForm({ ...manualForm, ml: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">IF</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.ifScore} onChange={(e) => setManualForm({ ...manualForm, ifScore: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+            <label className="space-y-1"><span className="font-semibold text-slate-700 block">MA</span><input type="number" step="0.1" placeholder="0-100" value={manualForm.ma} onChange={(e) => setManualForm({ ...manualForm, ma: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono" /></label>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-slate-900">Optional Blog Post / Editorial Deep-Dive</div>
+              <label className="inline-flex items-center gap-1.5 font-medium text-slate-700 cursor-pointer"><input type="checkbox" checked={manualForm.blogPublished} onChange={(e) => setManualForm({ ...manualForm, blogPublished: e.target.checked })} /> Published</label>
+            </div>
+            <p className="text-[11px] text-slate-500">Shown on the model page only when Published is on and Markdown Content is non-empty.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1"><span className="font-semibold text-slate-700 block">Blog Title</span><input type="text" value={manualForm.blogTitle} onChange={(e) => setManualForm({ ...manualForm, blogTitle: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5" /></label>
+              <label className="space-y-1"><span className="font-semibold text-slate-700 block">Blog Summary</span><input type="text" value={manualForm.blogSummary} onChange={(e) => setManualForm({ ...manualForm, blogSummary: e.target.value })} className="min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5" /></label>
+            </div>
+            <label className="space-y-1 block"><span className="font-semibold text-slate-700 block">Markdown Content</span><textarea rows={8} value={manualForm.blogContent} onChange={(e) => setManualForm({ ...manualForm, blogContent: e.target.value })} placeholder="Write the deep-dive here in Markdown…" className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs" /></label>
           </div>
 
           <EndpointEditorList
@@ -3584,6 +3852,48 @@ export function AdminRegistryClient({
                                 ))}
                               </div>
 
+                              <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
+                                <div className="font-bold text-slate-900 text-xs">Identity, Status &amp; Dates</div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Name *</span><input type="text" value={liveEditForm.name} onChange={(e) => setLiveEditForm({ ...liveEditForm, name: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Slug</span><input type="text" value={liveEditForm.slug} onChange={(e) => setLiveEditForm({ ...liveEditForm, slug: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Provider</span><input type="text" value={liveEditForm.provider} onChange={(e) => setLiveEditForm({ ...liveEditForm, provider: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Lifecycle Status</span><select value={liveEditForm.lifecycleStatus} onChange={(e) => setLiveEditForm({ ...liveEditForm, lifecycleStatus: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"><option>Active</option><option>Preview</option><option>Legacy</option><option>Deprecated</option><option>Superseded</option><option>Retired</option></select></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Modality</span><select value={liveEditForm.modality} onChange={(e) => setLiveEditForm({ ...liveEditForm, modality: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"><option value="text">text</option><option value="image">image</option><option value="video">video</option><option value="audio">audio</option><option value="embedding">embedding</option></select></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Native Unit</span><select value={liveEditForm.pricingUnit} onChange={(e) => setLiveEditForm({ ...liveEditForm, pricingUnit: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"><option value="per_1m_tokens">per_1m_tokens</option><option value="per_image">per_image</option><option value="per_second">per_second</option><option value="per_minute">per_minute</option><option value="per_1m_chars">per_1m_chars</option></select></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Release Date</span><input type="date" value={liveEditForm.releaseDate} onChange={(e) => setLiveEditForm({ ...liveEditForm, releaseDate: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Last Verified Date</span><input type="text" placeholder="2026-12-01 or ISO datetime" value={liveEditForm.lastVerified} onChange={(e) => setLiveEditForm({ ...liveEditForm, lastVerified: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
+                                </div>
+                              </div>
+
+                              <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
+                                <div className="font-bold text-slate-900 text-xs">Batch Prices, Max Output &amp; Capability Toggles</div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Batch Input $/1M</span><input type="number" step="any" placeholder="blank = derive" value={liveEditForm.batchInputPricePer1M} onChange={(e) => setLiveEditForm({ ...liveEditForm, batchInputPricePer1M: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Batch Output $/1M</span><input type="number" step="any" placeholder="blank = derive" value={liveEditForm.batchOutputPricePer1M} onChange={(e) => setLiveEditForm({ ...liveEditForm, batchOutputPricePer1M: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Max Output Tokens</span><input type="number" step="1" value={liveEditForm.maxOutputTokens} onChange={(e) => setLiveEditForm({ ...liveEditForm, maxOutputTokens: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">License</span><input type="text" value={liveEditForm.license} onChange={(e) => setLiveEditForm({ ...liveEditForm, license: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                </div>
+                                <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-700">
+                                  <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={liveEditForm.capReasoning} onChange={(e) => setLiveEditForm({ ...liveEditForm, capReasoning: e.target.checked })} /> Reasoning</label>
+                                  <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={liveEditForm.capToolCall} onChange={(e) => setLiveEditForm({ ...liveEditForm, capToolCall: e.target.checked })} /> Tool Calling</label>
+                                  <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={liveEditForm.capStructuredOutput} onChange={(e) => setLiveEditForm({ ...liveEditForm, capStructuredOutput: e.target.checked })} /> Structured Output</label>
+                                  <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={liveEditForm.capVision} onChange={(e) => setLiveEditForm({ ...liveEditForm, capVision: e.target.checked })} /> Vision</label>
+                                  <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={liveEditForm.capOpenWeight} onChange={(e) => setLiveEditForm({ ...liveEditForm, capOpenWeight: e.target.checked })} /> Open-Weight</label>
+                                </div>
+                              </div>
+                              <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="font-bold text-slate-900 text-xs">Optional Blog Post / Editorial Deep-Dive</div>
+                                  <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" checked={liveEditForm.blogPublished} onChange={(e) => setLiveEditForm({ ...liveEditForm, blogPublished: e.target.checked })} /> Published</label>
+                                </div>
+                                <p className="text-[11px] text-slate-500">Rendered on the model page only when Published is on and Markdown Content is non-empty. Leave all three fields empty for no blog section.</p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Blog Title</span><input type="text" value={liveEditForm.blogTitle} onChange={(e) => setLiveEditForm({ ...liveEditForm, blogTitle: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Blog Summary</span><input type="text" value={liveEditForm.blogSummary} onChange={(e) => setLiveEditForm({ ...liveEditForm, blogSummary: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                </div>
+                                <label className="space-y-1 block"><span className="text-[11px] font-semibold text-slate-700 block">Markdown Content</span><textarea rows={8} value={liveEditForm.blogContent} onChange={(e) => setLiveEditForm({ ...liveEditForm, blogContent: e.target.value })} placeholder="Write the deep-dive here in Markdown…" className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs" /></label>
+                              </div>
                               <EndpointEditorList
                                 rows={liveEditForm.hostingEndpoints}
                                 onAdd={addLiveEndpointRow}

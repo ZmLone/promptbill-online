@@ -3,6 +3,9 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
+import { SiteUpdatesBanner } from '@/components/SiteUpdatesBanner';
+import { getAllSiteUpdates } from '@/lib/siteUpdatesServer';
+import { getActiveSiteUpdates } from '@/lib/siteUpdates';
 import { clampMetaDescription, SITE_URL, SITE_NAME } from '@/lib/seo';
 
 const inter = Inter({
@@ -151,6 +154,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#f8fafc] text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <DeferredGtag />
+        <SiteUpdatesBanner updates={getActiveSiteUpdates(getAllSiteUpdates())} />
         {children}
       </body>
     </html>

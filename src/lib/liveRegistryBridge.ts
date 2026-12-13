@@ -1,5 +1,7 @@
 import modelsJson from '../data/models.json';
 import type {
+  ModelBlogPost,
+  ModelCapabilities,
   ModelIconKey,
   ModelModalities,
   ModelModality,
@@ -73,6 +75,9 @@ export interface LiveModelRecord {
   providerSlug?: string;
   family?: string | null;
   releaseDate?: string | null;
+  lastVerified?: string | null;
+  blogPost?: ModelBlogPost | null;
+  capabilities?: ModelCapabilities | null;
   updatedAt?: string | null;
   license?: 'Open' | 'Closed' | string | null;
   lifecycleStatus?: string | null;

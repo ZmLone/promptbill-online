@@ -94,6 +94,53 @@ export interface AdminCapabilities {
   openWeight: boolean;
 }
 
+export interface AdminBlogPost {
+  title: string;
+  summary: string;
+  content: string;
+  published: boolean;
+}
+
+function normalizeBlogPost(value: unknown): AdminBlogPost | null {
+  if (!isRecord(value)) return null;
+  const title = asString(value.title);
+  const summary = asString(value.summary);
+  const content = typeof value.content === 'string' ? value.content : '';
+  const published = value.published === true;
+  if (!title && !summary && !content.trim()) return null;
+  return { title, summary, content, published };
+}
+
+export interface AdminSiteUpdate {
+  id: string;
+  title: string;
+  message: string;
+  badgeLabel: string;
+  linkText: string;
+  linkUrl: string;
+  displayStyle: 'top-bar' | 'sticky-note';
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function normalizeSiteUpdate(value: unknown): AdminSiteUpdate | null {
+  if (!isRecord(value)) return null;
+  const now = new Date().toISOString();
+  return {
+    id: firstString(value.id) || `update-${Date.now()}`,
+    title: asString(value.title),
+    message: asString(value.message),
+    badgeLabel: asString(value.badgeLabel) || 'Update',
+    linkText: asString(value.linkText),
+    linkUrl: asString(value.linkUrl),
+    displayStyle: value.displayStyle === 'sticky-note' ? 'sticky-note' : 'top-bar',
+    active: value.active === true,
+    createdAt: firstString(value.createdAt) || now,
+    updatedAt: firstString(value.updatedAt) || now,
+  };
+}
+
 function deriveCapabilities(raw: AnyRecord, modalities: string[]): AdminCapabilities {
   const existing = isRecord(raw.capabilities) ? raw.capabilities : {};
   const vision =
@@ -293,8 +340,9 @@ export function toAdminParityRecord(rawInput: unknown): AnyRecord {
     tokPerSec: throughput,
     capabilities: deriveCapabilities(raw, modalities),
     license: raw.license ?? null,
+    releaseDate: asString(raw.releaseDate) || null,
     lastVerified: resolveLastVerified(raw, pricingProvenance, benchmarkProvenance, speedProvenance, hostingEndpoints),
-    blogPost: isRecord(raw.blogPost) ? raw.blogPost : null,
+    blogPost: normalizeBlogPost(raw.blogPost),
     hostingEndpoints,
     endpoints: buildEndpointsView(hostingEndpoints),
   };

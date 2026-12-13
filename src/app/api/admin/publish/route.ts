@@ -11,7 +11,7 @@ import {
   type StoredModelHistory,
 } from '../../../../lib/openrouterHistory';
 import { normalizeModelIconKey } from '../../../../lib/modelTypes';
-import { toAdminParityRecord } from '../../../../lib/adminModelSchema';
+import { normalizeSiteUpdate, toAdminParityRecord } from '../../../../lib/adminModelSchema';
 import { verifyAdminRequest } from '../../../../lib/adminAuth';
 import {
   extractGatewayEndpoint,
@@ -31,6 +31,8 @@ interface PublishRequestBody {
   /** Legacy string payloads, still accepted for trusted scripts. */
   modelsJsonContent?: string;
   pendingJsonContent?: string;
+  siteUpdatesRecords?: unknown[];
+  siteUpdatesJsonContent?: string;
 }
 
 interface PendingRegistryPayload {
@@ -542,6 +544,7 @@ export async function POST(req: NextRequest) {
 
   let publishedModels: Record<string, unknown>[] | null = null;
   let publishedPending: PendingRegistryPayload | null = null;
+  let publishedSiteUpdates: ReturnType<typeof normalizeSiteUpdate>[] | null = null;
   try {
     const rawModels = Array.isArray(payload.modelsRecords)
       ? payload.modelsRecords
@@ -573,7 +576,23 @@ export async function POST(req: NextRequest) {
         }),
       };
     }
-    if (!publishedModels && !publishedPending) {
+    const rawSiteUpdates = Array.isArray(payload.siteUpdatesRecords)
+      ? payload.siteUpdatesRecords
+      : typeof payload.siteUpdatesJsonContent === 'string' && payload.siteUpdatesJsonContent.trim()
+        ? JSON.parse(payload.siteUpdatesJsonContent)
+        : null;
+    if (rawSiteUpdates !== null) {
+      if (!Array.isArray(rawSiteUpdates)) {
+        return NextResponse.json(
+          { ok: false, error: 'Site updates data must be a JSON array.' },
+          { status: 400 }
+        );
+      }
+      publishedSiteUpdates = rawSiteUpdates
+        .map((item) => normalizeSiteUpdate(item))
+        .filter((item) => item !== null);
+    }
+    if (!publishedModels && !publishedPending && !publishedSiteUpdates) {
       return NextResponse.json(
         { ok: false, error: 'No valid JSON payloads provided to publish.' },
         { status: 400 }
@@ -617,6 +636,16 @@ export async function POST(req: NextRequest) {
       updatedFiles.push('src/data/pending-registry.json');
     }
 
+    if (publishedSiteUpdates) {
+      await putFileToGitHub(
+        githubToken,
+        'src/data/site-updates.json',
+        JSON.stringify(publishedSiteUpdates, null, 2) + '\n',
+        'chore(admin): publish site updates site-updates.json'
+      );
+      updatedFiles.push('src/data/site-updates.json');
+    }
+
     if (updatedFiles.length === 0) {
       return NextResponse.json(
         { ok: false, error: 'No valid JSON payloads provided to publish.' },
@@ -630,6 +659,7 @@ export async function POST(req: NextRequest) {
       redisHistorySynced,
       modelsCount: publishedModels ? publishedModels.length : null,
       pendingCount: publishedPending ? publishedPending.items.length : null,
+      siteUpdatesCount: publishedSiteUpdates ? publishedSiteUpdates.length : null,
       message: `Committed ${updatedFiles.join(', ')} to ZmLone/promptbill-online (main)${
         redisHistorySynced ? ' and synced Redis price history' : ''
       }. Render/Vercel will rebuild automatically.`,

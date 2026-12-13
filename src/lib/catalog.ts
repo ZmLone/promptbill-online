@@ -12,6 +12,8 @@ import {
   normalizeModelModalities,
   normalizeModelPricingUnit,
   normalizeModelIconKey,
+  type ModelBlogPost,
+  type ModelCapabilities,
   type ModelModality,
   type ModelModalities,
   type ModelPricingUnit,
@@ -89,6 +91,9 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   providerSlug: string;
   family: string | null;
   releaseDate?: string | null;
+  lastVerified?: string | null;
+  blogPost?: ModelBlogPost | null;
+  capabilities?: ModelCapabilities | null;
   updatedAt?: string | null;
   successorSlug?: string | null;
   license: 'Open' | 'Closed' | null;
@@ -229,6 +234,42 @@ function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
+}
+
+function normalizeBlogPost(value: unknown): ModelBlogPost | null {
+  const rec = asObject(value);
+  if (!rec) return null;
+  const title = nonEmptyStringOrNull(rec.title) || '';
+  const summary = nonEmptyStringOrNull(rec.summary) || '';
+  const content = typeof rec.content === 'string' ? rec.content : '';
+  if (!title && !summary && !content.trim()) return null;
+  return { title, summary, content, published: rec.published === true };
+}
+
+function normalizeCapabilities(
+  value: unknown,
+  rec: LiveModelRecord,
+  modalities: ModelModalities
+): ModelCapabilities {
+  const caps = asObject(value);
+  const bool = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
+  const licenseText = nonEmptyStringOrNull(rec.license) || '';
+  const inferredOpen =
+    bool(caps?.openWeight) ??
+    (/open[-\\s]?weights?|apache|mit|modified mit|cc-?by|mpl|bsd/i.test(licenseText) &&
+      !/proprietary|terms of use|license agreement/i.test(licenseText));
+  return {
+    reasoning:
+      bool(caps?.reasoning) ?? bool(rec.reasoning) ??
+      (typeof rec.re === 'number' ? rec.re >= 60 : false),
+    toolCall:
+      bool(caps?.toolCall) ?? bool(rec.toolCall) ??
+      (typeof rec.ag === 'number' ? rec.ag >= 60 : typeof rec.ma === 'number' ? rec.ma >= 60 : false),
+    structuredOutput: bool(caps?.structuredOutput) ?? bool(rec.structuredOutput) ?? false,
+    vision:
+      bool(caps?.vision) ?? (modalities.includes('image') || modalities.includes('video')),
+    openWeight: inferredOpen,
+  };
 }
 
 function firstBoolean(value: unknown, keys: string[]): boolean | null {
@@ -636,6 +677,7 @@ function normalizeRecord(
       : 'Unavailable';
 
   const updatedAt =
+    nonEmptyStringOrNull(rec.lastVerified) ||
     nonEmptyStringOrNull(rec.updatedAt) ||
     [
       rec.pricingProvenance?.lastVerified,
@@ -662,6 +704,9 @@ function normalizeRecord(
     providerSlug,
     family: nonEmptyStringOrNull(rec.family),
     releaseDate: nonEmptyStringOrNull(rec.releaseDate),
+    lastVerified: nonEmptyStringOrNull(rec.lastVerified) || updatedAt,
+    blogPost: normalizeBlogPost(rec.blogPost),
+    capabilities: normalizeCapabilities(rec.capabilities, rec, normalizeModelModalities(rec.modalities, rec.modality)),
     updatedAt,
     successorSlug: nonEmptyStringOrNull(
       (rec as { successorSlug?: unknown }).successorSlug,
