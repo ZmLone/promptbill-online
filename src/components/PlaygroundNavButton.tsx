@@ -1,6 +1,8 @@
+'use client';
+
 import React from 'react';
-import Link from 'next/link';
 import { Play, Sparkles } from 'lucide-react';
+import { NavLink } from './NavLink';
 
 /**
  * The single shared "Playground" call-to-action, used in the desktop
@@ -33,21 +35,30 @@ export function PlaygroundNavButton({
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
-    <Link
+    <NavLink
       href={href}
       prefetch={prefetch}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      showPendingSpinner={false}
       className={`galaxy-playground-btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-white transition-transform duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-[2px]"
-      >
-        <Play className="h-3 w-3 translate-x-px" fill="currentColor" aria-hidden="true" />
-      </span>
-      <span>Playground</span>
-      <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
-    </Link>
+      {(pending) => (
+        <>
+          <span
+            aria-hidden="true"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-[2px]"
+          >
+            {pending ? (
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+            ) : (
+              <Play className="h-3 w-3 translate-x-px" fill="currentColor" aria-hidden="true" />
+            )}
+          </span>
+          <span>Playground</span>
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-200" aria-hidden="true" />
+        </>
+      )}
+    </NavLink>
   );
 }

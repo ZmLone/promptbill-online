@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { PlaygroundNavButton } from './PlaygroundNavButton';
+import { NavLink } from './NavLink';
+import { NavigationProgress } from './NavigationProgress';
 // Imported directly (not via the lazy islands) so the mobile bottom bar is
 // server-rendered into the initial HTML on every public page.
 import { SiteBottomNav } from './SiteBottomNav';
@@ -121,7 +123,7 @@ export function SiteShell({
   // Font weight stays constant between states so toggling the active pill
   // never changes a trigger's width and shifts its neighbours sideways.
   const pillCls = (active: boolean) =>
-    `inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
+    `inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
       active
         ? 'bg-slate-950 text-white shadow-sm'
         : 'text-slate-800 hover:bg-slate-100 hover:text-slate-950'
@@ -131,15 +133,15 @@ export function SiteShell({
     const Icon = item.icon;
     const active = isNavActive(currentPath, item.href);
     return (
-      <Link
+      <NavLink
         key={item.href}
         href={item.href}
         aria-current={active ? 'page' : undefined}
+        icon={<Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
         className={pillCls(active)}
       >
-        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>{item.label}</span>
-      </Link>
+      </NavLink>
     );
   };
 
@@ -147,17 +149,21 @@ export function SiteShell({
 
   return (
     <>
+    <NavigationProgress />
     <div
       data-site-shell="true"
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
       className="min-h-dvh w-full max-w-full min-w-0 bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 backdrop-blur-md">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 sm:gap-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
+        {/* FULL-WIDTH spread header: brand left, nav centre, search +
+            Advertise right claim the whole 1440px track — no dead
+            side gaps. Below xl the search yields width first, then
+            Advertise drops, so nothing ever squeezes or wraps. */}
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-5 sm:px-6 xl:px-8">
           {/* Left zone: brand. Ring appears only on keyboard focus. */}
           <Link
             href="/"
-            prefetch={false}
             aria-label="PromptBill Home"
             className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-lg group transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2"
           >
@@ -170,12 +176,12 @@ export function SiteShell({
             </div>
           </Link>
 
-          {/* Center zone: Pricing · Playground · Models · Compare · More,
-              grouped in a subtle pill container so the options read as
-              one organised cluster instead of scattered loose items. */}
+          {/* Center zone: Pricing · Playground · Models · Compare · More
+              in one designed pill track, items spread apart (gap-2,
+              px-4) so the full header width feels intentional. */}
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 items-center justify-self-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/70 p-1 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] md:flex"
+            className="hidden min-w-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 p-1.5 text-sm font-semibold shadow-[0_2px_10px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] md:flex lg:gap-2"
           >
             {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
 
@@ -187,17 +193,19 @@ export function SiteShell({
             <SiteNavGroups />
           </nav>
 
-          {/* Right zone: search + Advertise, same h-10 baseline. */}
-          <div className="flex shrink-0 items-center justify-self-end gap-2">
-            <HeaderSearchBar className="hidden w-40 min-w-0 shrink transition-[width] duration-300 focus-within:w-56 lg:block xl:w-48 xl:focus-within:w-64" />
-            <Link
+          {/* Right zone: extended search + Advertise, same h-10
+              baseline. Search is wide at rest and grows on focus;
+              the container's min-w-0 lets it yield gracefully. */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <HeaderSearchBar className="hidden w-52 min-w-[180px] shrink transition-[width] duration-300 focus-within:w-72 lg:block xl:w-64 xl:focus-within:w-80" />
+            <NavLink
               href="/advertise"
               aria-current={currentPath === '/advertise' ? 'page' : undefined}
-              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-px hover:border-slate-400 hover:bg-slate-50 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 lg:inline-flex"
+              icon={<Megaphone className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />}
+              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-px hover:border-slate-400 hover:bg-slate-50 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 xl:inline-flex"
             >
-              <Megaphone className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
               <span>Advertise</span>
-            </Link>
+            </NavLink>
 
             <SiteMobileNavToggle />
           </div>

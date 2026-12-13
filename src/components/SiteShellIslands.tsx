@@ -3,7 +3,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ChevronDown, Ellipsis } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * Client-only shell islands, code-split out of every route's First Load JS.
@@ -33,9 +33,8 @@ const SiteNavGroupsLazy = dynamic(
     loading: () => (
       <span
         aria-hidden="true"
-        className="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-slate-800"
+        className="inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-slate-800"
       >
-        <Ellipsis className="w-3.5 h-3.5 shrink-0" />
         <span>More</span>
         <ChevronDown className="w-3.5 h-3.5 shrink-0" />
       </span>

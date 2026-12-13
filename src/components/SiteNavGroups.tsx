@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Ellipsis } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 /**
  * Desktop "More" dropdown for the SiteShell header: the Leaderboard
@@ -99,13 +99,12 @@ export function SiteNavGroups() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
+        className={`inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
           active
             ? 'bg-slate-950 text-white shadow-sm'
             : 'text-slate-800 hover:bg-slate-100 hover:text-slate-950'
         }`}
       >
-        <Ellipsis className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>More</span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
