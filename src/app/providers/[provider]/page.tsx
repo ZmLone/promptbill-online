@@ -7,12 +7,37 @@ import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
 
-export const dynamicParams = false;
+// dynamicParams must stay true: with `false`, any slug not returned by
+// generateStaticParams (stale links, catalog churn between deploys, typos,
+// bots probing /providers/<random>) makes Next.js throw an unhandled
+// `Internal: NoFallbackError` instead of rendering notFound(). With `true`
+// the page still prerenders every catalog provider at build time, and
+// unknown slugs fall through to the safe notFound() handling below.
+export const dynamicParams = true;
 
 type RawCatalogModel = HubModelItem;
 
 export function generateStaticParams() {
-  return getUniqueProviders(getIncludedCatalogModels()).map((p) => ({ provider: p.slug }));
+  return getUniqueProviders(getIncludedCatalogModels())
+    .map((p) => p.slug)
+    // Never emit an empty param: /providers/ would collide with the index
+    // route and is another source of NoFallbackError-style failures.
+    .filter((slug): slug is string => Boolean(slug))
+    .map((provider) => ({ provider }));
+}
+
+type ProviderSummary = ReturnType<typeof getUniqueProviders>[number];
+
+function resolveProvider(providerSlug: string): ProviderSummary | null {
+  if (!providerSlug) return null;
+  try {
+    return (
+      getUniqueProviders(getIncludedCatalogModels()).find((p) => p.slug === providerSlug) ??
+      null
+    );
+  } catch {
+    return null;
+  }
 }
 
 function isFiniteNum(v: unknown): v is number {
@@ -24,9 +49,14 @@ function fmtUsd(v: unknown): string {
 }
 
 function getProviderModels(providerSlug: string): HubModelItem[] {
-  return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
-    .filter((m) => slugifyProvider(String(m.provider || '')) === providerSlug)
-    .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
+  if (!providerSlug) return [];
+  try {
+    return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
+      .filter((m) => m && slugifyProvider(String(m.provider || '')) === providerSlug)
+      .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -35,9 +65,12 @@ export async function generateMetadata({
   params: Promise<{ provider: string }>;
 }): Promise<Metadata> {
   const { provider: providerSlug } = await params;
-  const prov = getUniqueProviders(getIncludedCatalogModels()).find((p) => p.slug === providerSlug);
+  const prov = resolveProvider(providerSlug ?? '');
   if (!prov) {
-    return { title: 'Provider Not Found | PromptBill' };
+    return {
+      title: 'Provider Not Found | PromptBill',
+      robots: { index: false, follow: false },
+    };
   }
 
   const models = getProviderModels(providerSlug);
@@ -90,9 +123,17 @@ export default async function ProviderHubPage({
   params: Promise<{ provider: string }>;
 }) {
   const { provider: providerSlug } = await params;
-  const providers = getUniqueProviders(getIncludedCatalogModels());
-  const currentProv = providers.find((p) => p.slug === providerSlug);
+  const currentProv = resolveProvider(providerSlug ?? '');
+  // Unknown/unlisted slug (or unreadable catalog): clean 404, never an
+  // unhandled NoFallbackError / 500.
   if (!currentProv) notFound();
+
+  let providers: ProviderSummary[] = [];
+  try {
+    providers = getUniqueProviders(getIncludedCatalogModels());
+  } catch {
+    providers = [currentProv];
+  }
 
   const matchingModels = getProviderModels(providerSlug);
 

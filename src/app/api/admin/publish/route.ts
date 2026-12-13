@@ -309,6 +309,7 @@ async function redisGet<T>(key: string): Promise<T | null> {
   if (!url || !token) return null;
 
   try {
+    // History blob is ~5.9MB (>2MB Data Cache limit): keep `no-store`, no revalidate.
     const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
@@ -334,6 +335,7 @@ async function redisSet(key: string, value: unknown): Promise<boolean> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(JSON.stringify(value)),
+      cache: 'no-store',
     });
     return res.ok;
   } catch {

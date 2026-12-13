@@ -5,6 +5,8 @@ import {
   mergeLiveWithStoredHistory,
   REDIS_HISTORY_KEY,
   toModelHistoryRecords,
+  trimModelHistoryRecords,
+  trimStoredHistoryMap,
   type StoredModelHistory,
 } from '../../../lib/openrouterHistory';
 
@@ -22,6 +24,8 @@ export async function GET() {
 
   if (url && token) {
     try {
+      // ~5.9MB payload: must stay `no-store` (never Data-Cache eligible,
+      // Next.js rejects items >2MB). Trimmed immediately to bound memory.
       const res = await fetch(`${url}/get/${encodeURIComponent(REDIS_HISTORY_KEY)}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
@@ -29,7 +33,9 @@ export async function GET() {
       if (res.ok) {
         const data = (await res.json()) as { result?: string | null };
         if (data.result) {
-          stored = JSON.parse(data.result) as Record<string, StoredModelHistory>;
+          stored = trimStoredHistoryMap(
+            JSON.parse(data.result) as Record<string, StoredModelHistory>
+          );
         }
       }
     } catch {
@@ -40,10 +46,14 @@ export async function GET() {
   try {
     const liveModels = await fetchOpenRouterLiveModels();
     const { updatedMap } = mergeLiveWithStoredHistory(stored, liveModels, todayIso);
-    const series = toModelHistoryRecords(updatedMap, getIncludedCatalogModels());
+    const series = trimModelHistoryRecords(
+      toModelHistoryRecords(updatedMap, getIncludedCatalogModels())
+    );
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   } catch {
-    const series = toModelHistoryRecords(stored, getIncludedCatalogModels());
+    const series = trimModelHistoryRecords(
+      toModelHistoryRecords(stored, getIncludedCatalogModels())
+    );
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   }
 }

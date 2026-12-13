@@ -50,6 +50,42 @@ export interface OpenRouterRawModel {
 export const REDIS_HISTORY_KEY = 'promptbill:openrouter:history:v1';
 export const REDIS_META_KEY = 'promptbill:openrouter:history:meta:v1';
 
+/**
+ * The full Redis history blob is ~6MB (5,959,958 bytes in production logs),
+ * which exceeds Next.js's 2MB Data Cache limit — every Upstash `/get/` for
+ * this key MUST use `cache: 'no-store'` and never `next: { revalidate }`.
+ * These helpers additionally bound how much history we keep in memory on
+ * small instances (Render free tier: 512MB): keep the first point (baseline
+ * for % change) plus the most recent points, dropping the long tail.
+ */
+export const MAX_HISTORY_POINTS_PER_MODEL = 120;
+
+export function trimPricePoints<T extends { date: string }>(
+  points: T[],
+  maxPoints: number = MAX_HISTORY_POINTS_PER_MODEL
+): T[] {
+  if (!Array.isArray(points) || points.length <= maxPoints) return points ?? [];
+  const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
+  return [sorted[0], ...sorted.slice(-(maxPoints - 1))];
+}
+
+export function trimStoredHistoryMap(
+  stored: Record<string, StoredModelHistory>
+): Record<string, StoredModelHistory> {
+  const trimmed: Record<string, StoredModelHistory> = {};
+  for (const [key, rec] of Object.entries(stored ?? {})) {
+    if (!rec || !Array.isArray(rec.points) || rec.points.length === 0) continue;
+    trimmed[key] = { ...rec, points: trimPricePoints(rec.points) };
+  }
+  return trimmed;
+}
+
+export function trimModelHistoryRecords(
+  records: ModelHistoryRecord[]
+): ModelHistoryRecord[] {
+  return (records ?? []).map((r) => ({ ...r, points: trimPricePoints(r.points ?? []) }));
+}
+
 const PALETTE = [
   '#e11d48',
   '#2563eb',

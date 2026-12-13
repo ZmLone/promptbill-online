@@ -4,6 +4,7 @@ import {
   mergeLiveWithStoredHistory,
   REDIS_HISTORY_KEY,
   REDIS_META_KEY,
+  trimStoredHistoryMap,
   type StoredModelHistory,
 } from '@/lib/openrouterHistory';
 
@@ -28,6 +29,7 @@ async function redisGet<T>(key: string): Promise<T | null> {
   const { url, token } = getRedisReadConfig();
   if (!url || !token) return null;
 
+  // History blob is ~5.9MB (>2MB Data Cache limit): keep `no-store`, no revalidate.
   const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
@@ -35,7 +37,11 @@ async function redisGet<T>(key: string): Promise<T | null> {
   if (!res.ok) return null;
   const data = (await res.json()) as { result?: string | null };
   if (!data.result) return null;
-  return JSON.parse(data.result) as T;
+  const parsed = JSON.parse(data.result) as T;
+  // Bound memory when reading the large history key; other keys pass through.
+  return key === REDIS_HISTORY_KEY
+    ? (trimStoredHistoryMap(parsed as Record<string, StoredModelHistory>) as T)
+    : parsed;
 }
 
 async function redisSet(key: string, value: unknown): Promise<boolean> {
@@ -49,6 +55,7 @@ async function redisSet(key: string, value: unknown): Promise<boolean> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(JSON.stringify(value)),
+    cache: 'no-store',
   });
   return res.ok;
 }
@@ -77,10 +84,11 @@ export async function GET(request: Request) {
       todayIso
     );
 
-    const persisted = await redisSet(REDIS_HISTORY_KEY, updatedMap);
+    const trimmedMap = trimStoredHistoryMap(updatedMap);
+    const persisted = await redisSet(REDIS_HISTORY_KEY, trimmedMap);
     const meta = {
       lastSyncedAt: new Date().toISOString(),
-      trackedModels: Object.keys(updatedMap).length,
+      trackedModels: Object.keys(trimmedMap).length,
       changesDetected,
       newModelsAdded,
       persistedToRedis: persisted,

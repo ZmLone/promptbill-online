@@ -46,10 +46,13 @@ export const TIER_HUBS: TierHubConfig[] = [
 ];
 
 export function slugifyProvider(provider: string): string {
-  return String(provider || 'other')
+  const slug = String(provider || 'other')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+  // Names made only of punctuation/symbols would otherwise slugify to '',
+  // which breaks generateStaticParams for /providers/[provider].
+  return slug || 'other';
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

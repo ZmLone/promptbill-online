@@ -6,6 +6,8 @@ import {
   mergeLiveWithStoredHistory,
   REDIS_HISTORY_KEY,
   toModelHistoryRecords,
+  trimModelHistoryRecords,
+  trimStoredHistoryMap,
   type ModelHistoryRecord,
   type StoredModelHistory,
 } from '../../../lib/openrouterHistory';
@@ -107,14 +109,21 @@ async function getInitialHistoryRecords() {
 
   if (url && token) {
     try {
+      // CRITICAL: this payload is ~5.9MB (> Next.js 2MB Data Cache limit).
+      // `next: { revalidate: 3600 }` made Next try to cache it and log
+      // "items over 2MB can not be cached". `cache: 'no-store'` opts out of
+      // the Data Cache entirely; page freshness still comes from ISR
+      // (`export const revalidate = 3600` above) + the live OpenRouter merge.
       const res = await fetch(`${url}/get/${encodeURIComponent(REDIS_HISTORY_KEY)}`, {
         headers: { Authorization: `Bearer ${token}` },
-        next: { revalidate: 3600 },
+        cache: 'no-store',
       });
       if (res.ok) {
         const data = (await res.json()) as { result?: string | null };
         if (data.result) {
-          stored = JSON.parse(data.result) as Record<string, StoredModelHistory>;
+          stored = trimStoredHistoryMap(
+            JSON.parse(data.result) as Record<string, StoredModelHistory>
+          );
         }
       }
     } catch {
@@ -125,9 +134,11 @@ async function getInitialHistoryRecords() {
   try {
     const liveModels = await fetchOpenRouterLiveModels();
     const { updatedMap } = mergeLiveWithStoredHistory(stored, liveModels, todayIso);
-    return toModelHistoryRecords(updatedMap, getIncludedCatalogModels());
+    return trimModelHistoryRecords(
+      toModelHistoryRecords(updatedMap, getIncludedCatalogModels())
+    );
   } catch {
-    return toModelHistoryRecords(stored, getIncludedCatalogModels());
+    return trimModelHistoryRecords(toModelHistoryRecords(stored, getIncludedCatalogModels()));
   }
 }
 

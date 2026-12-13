@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 export const runtime = "nodejs";
 
-export async function GET() {
+// Intentionally dependency-free: no Upstash, catalog, or fs reads here so
+// Render health checks / cold starts get an immediate 200 without waiting
+// on Redis or loading the catalog into the 512MB instance.
+export function GET() {
   return NextResponse.json(
     {
       status: "ok",
