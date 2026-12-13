@@ -9,7 +9,7 @@ import { getEffectiveModelRates, type EndpointSelectionMode } from "@/lib/endpoi
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
-import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
+import { ModelStickyNav, type NavAction, type NavItem } from "@/components/models/ModelStickyNav";
 import { LazyProviderLogo as ProviderLogo } from "../LazyProviderLogo";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
 import {
@@ -237,6 +237,11 @@ const NAV_ITEMS: NavItem[] = [
   { id: "benchmarks", label: "Benchmarks" },
   { id: "specs", label: "Specs & Pricing" },
   { id: "peers", label: "Related & FAQ" },
+];
+
+const NAV_ACTIONS: NavAction[] = [
+  { label: "Try in Playground", href: "/playground" },
+  { label: "Compare", href: "/compare" },
 ];
 
 function fmtScore(val: number | null | undefined): string {
@@ -975,9 +980,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
 
   return (
     <div className="min-h-screen bg-[#fffbf5] text-stone-900">
+      {/* Sticky section sub-nav on mobile/tablet (single-row scroll);
+          the desktop side rail below carries the same sections. */}
+      <div className="sticky top-[68px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md lg:hidden">
+        <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} ariaLabel="Comparison sections" />
+      </div>
       <div className="mx-auto flex flex-col lg:flex-row">
         {/* Left Navigation Rail matching /models/[slug] */}
-        <FixedSideRail>
+        <FixedSideRail className="hidden lg:block">
           <div className="space-y-3">
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2.5">
               <div className="flex items-center justify-between gap-1">
@@ -998,7 +1008,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </div>
 
-            <ModelStickyNav items={NAV_ITEMS} />
+            <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} variant="rail" ariaLabel="Comparison sections" />
 
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
@@ -1052,7 +1062,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             <section
               id="overview"
               data-geo-facts="true"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1203,7 +1213,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 2. MULTI-DIMENSIONAL WINNERS WITH PROOF */}
             <section
               id="winners"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -1295,7 +1305,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 3. DETAILED EDITORIAL & TECHNICAL ANALYSIS */}
             <section
               id="analysis"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div className="flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-emerald-800" />
@@ -1357,7 +1367,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 4. INTERACTIVE SIMULATORS & LIVE STREAMING RACE */}
             <section
               id="live-arena"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
                 <div>
@@ -1614,7 +1624,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 5. BENCHMARKS */}
             <section
               id="benchmarks"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
@@ -1683,7 +1693,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 6. SPECS & PRICING TABLE */}
             <section
               id="specs"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
             >
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
@@ -1762,7 +1772,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 7. RELATED COMPARISONS & PROVIDER HUBS */}
             <section
               id="peers"
-              className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
+              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold text-stone-950">

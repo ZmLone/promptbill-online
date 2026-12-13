@@ -22,7 +22,14 @@ function fmtRate(val: number | null | undefined): string {
  * lazily on first focus/query (via catalogClient) — never imports
  * src/data/models.json into the client bundle.
  */
-export function HeaderSearchBar({ className = '' }: { className?: string }) {
+export function HeaderSearchBar({
+  className = '',
+  onNavigate,
+}: {
+  className?: string;
+  /** Called when a result is chosen (e.g. close the mobile drawer). */
+  onNavigate?: () => void;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -54,16 +61,18 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
         inputRef.current?.blur();
       }
     };
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleClickOutside);
+    // pointerdown (not mousedown) so taps on touch screens close the
+    // dropdown immediately instead of after the synthetic mouse delay.
+    document.addEventListener('pointerdown', handleClickOutside);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
     };
   }, [ensureLoaded]);
 
@@ -114,6 +123,7 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       setOpen(false);
+      onNavigate?.();
       if (matches[activeIndex]) {
         router.push(`/models/${matches[activeIndex].slug}`);
       } else if (query.trim()) {
@@ -167,9 +177,12 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
                 <li key={item.id}>
                   <Link
                     href={`/models/${item.slug}`}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      setOpen(false);
+                      onNavigate?.();
+                    }}
                     onMouseEnter={() => setActiveIndex(idx)}
-                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors ${
+                    className={`flex min-h-[44px] touch-manipulation items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors ${
                       idx === activeIndex ? 'bg-emerald-50' : 'hover:bg-slate-50'
                     }`}
                   >
@@ -211,15 +224,21 @@ export function HeaderSearchBar({ className = '' }: { className?: string }) {
           <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3.5 py-2 text-[11px] font-semibold">
             <Link
               href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
-              onClick={() => setOpen(false)}
-              className="inline-flex min-h-[40px] items-center text-emerald-900 hover:underline"
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+              className="inline-flex min-h-[40px] touch-manipulation items-center text-emerald-900 hover:underline"
             >
               Browse all models →
             </Link>
             <Link
               href="/pricing"
-              onClick={() => setOpen(false)}
-              className="text-slate-600 hover:text-slate-950"
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+              className="inline-flex min-h-[40px] touch-manipulation items-center text-slate-600 hover:text-slate-950"
             >
               Full pricing table
             </Link>

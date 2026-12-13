@@ -44,7 +44,7 @@ export function ModelFaqSection({
   return (
     <section
       id="faq"
-      className="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+      className="scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

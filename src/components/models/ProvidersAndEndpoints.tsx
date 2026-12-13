@@ -105,7 +105,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
   return (
     <section
       id="hosting-endpoints"
-      className="min-w-0 scroll-mt-28 border-y border-stone-300/80 py-8 sm:py-10"
+      className="min-w-0 scroll-mt-subnav border-y border-stone-300/80 py-8 sm:py-10"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -125,7 +125,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
 
       <div
         id="cost-calculator"
-        className="my-6 grid scroll-mt-28 gap-4 border-y border-stone-200 bg-white/55 px-4 py-4 sm:grid-cols-[minmax(160px,1fr)_minmax(160px,1fr)_minmax(200px,1.4fr)] sm:items-end"
+        className="my-6 grid scroll-mt-subnav gap-4 border-y border-stone-200 bg-white/55 px-4 py-4 sm:grid-cols-[minmax(160px,1fr)_minmax(160px,1fr)_minmax(200px,1.4fr)] sm:items-end"
       >
         <label className="block">
           <span className="block text-xs font-medium text-stone-600">Monthly input tokens</span>

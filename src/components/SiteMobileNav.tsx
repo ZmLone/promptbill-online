@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ReactDOM from 'react-dom';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowUpDown,
   ArrowUpRight,
@@ -24,6 +25,14 @@ import { HeaderSearchBar } from './HeaderSearchBar';
  * and therefore the above-the-fold hero, server-rendered, so initial
  * paint never waits on this JS. Open state is purely interaction-driven:
  * the first client render closed and identical to the server HTML.
+ *
+ * The open drawer renders through a portal at the document root because
+ * the site header creates a stacking context (fixed/sticky + backdrop
+ * blur): a panel positioned inside it can never paint above the sticky
+ * section bars on model/compare pages, and those bars swallowed taps
+ * meant for the menu. The portal panel sits above a full-screen
+ * backdrop (tap-to-close) and below nothing interactive, so every
+ * link fires immediately on touch/click.
  */
 
 const PRIMARY_MOBILE_NAV: {
@@ -76,50 +85,110 @@ const INFO_LINKS: { label: string; href: string }[] = [
 
 export function SiteMobileNavToggle() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
+  const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
+
+  // Close cleanly on every route change (also covers back/forward).
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={mobileMenuOpen}
-        aria-controls="site-mobile-menu"
-        onClick={() => setMobileMenuOpen((prev) => !prev)}
-        className="xl:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
-      >
-        {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-      </button>
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
-      {mobileMenuOpen ? (
+  // While open: lock body scroll, close on Escape, and restore focus to
+  // the toggle when the drawer closes.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    panelRef.current?.querySelector<HTMLElement>('input, a, button')?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      toggleRef.current?.focus();
+    };
+  }, [mobileMenuOpen, closeMenu]);
+
+  // Tapping a link closes the drawer AND navigates immediately. router.push
+  // runs synchronously in the tap handler, so navigation never depends on
+  // the drawer's unmount timing, and same-route taps scroll to top instead
+  // of silently doing nothing while the menu stays open.
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    closeMenu();
+    if (pathname === href) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      router.push(href);
+    }
+  };
+
+  const drawer =
+    mobileMenuOpen && portalReady ? (
+      <>
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+          className="fixed inset-0 z-[59] cursor-default bg-slate-950/45 backdrop-blur-[2px] xl:hidden"
+        />
         <div
+          ref={panelRef}
           id="site-mobile-menu"
-          className="xl:hidden absolute inset-x-0 top-full border-t border-slate-200/80 bg-white px-4 py-5 shadow-xl max-h-[78vh] overflow-y-auto space-y-5"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          className="xl:hidden fixed inset-x-0 top-0 z-[60] max-h-[88dvh] space-y-5 overflow-y-auto border-b border-slate-200 bg-white px-4 pt-5 pb-6 shadow-2xl"
         >
-          <HeaderSearchBar className="lg:hidden" />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-bold text-slate-950">Menu</span>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMenu}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <HeaderSearchBar className="lg:hidden" onNavigate={closeMenu} />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {PRIMARY_MOBILE_NAV.map((item) => {
               const Icon = item.icon;
               const active =
                 pathname === item.href ||
                 (item.href !== '/' && pathname?.startsWith(`${item.href}/`));
+              const isPlayground = item.href === '/playground';
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   prefetch={true}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ${
-                    active
-                      ? 'bg-slate-950 text-white'
-                      : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(e) => handleLinkClick(e, item.href)}
+                  className={`flex min-h-[44px] touch-manipulation items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                    isPlayground
+                      ? active
+                        ? 'bg-[#0f172a] text-white'
+                        : 'bg-[#064e3b] text-white hover:bg-[#065f46]'
+                      : active
+                        ? 'bg-slate-950 text-white'
+                        : 'bg-slate-50 text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
                 </Link>
               );
@@ -141,8 +210,8 @@ export function SiteMobileNavToggle() {
                         key={lnk.href}
                         href={lnk.href}
                         prefetch={true}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                        onClick={(e) => handleLinkClick(e, lnk.href)}
+                        className="flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                       >
                         <span className="flex-1">{lnk.label}</span>
                         <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
@@ -162,8 +231,8 @@ export function SiteMobileNavToggle() {
                     key={lnk.href}
                     href={lnk.href}
                     prefetch={true}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                    onClick={(e) => handleLinkClick(e, lnk.href)}
+                    className="flex min-h-[44px] touch-manipulation items-center rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                   >
                     {lnk.label}
                   </Link>
@@ -193,7 +262,24 @@ export function SiteMobileNavToggle() {
             </a>
           </div>
         </div>
-      ) : null}
+      </>
+    ) : null;
+
+  return (
+    <>
+      <button
+        ref={toggleRef}
+        type="button"
+        aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={mobileMenuOpen}
+        aria-controls="site-mobile-menu"
+        aria-haspopup="dialog"
+        onClick={() => setMobileMenuOpen((prev) => !prev)}
+        className="xl:hidden inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
+      >
+        {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+      </button>
+      {portalReady ? ReactDOM.createPortal(drawer, document.body) : null}
     </>
   );
 }

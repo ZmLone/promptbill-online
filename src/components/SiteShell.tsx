@@ -2,7 +2,6 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
-  ArrowUpDown,
   Calculator,
   Cpu,
   ExternalLink,
@@ -28,16 +27,25 @@ import { HeaderSearchBar, SiteBottomNav, SiteMobileNavToggle, SiteNavGroups } fr
  * set server-side via the optional `currentPath` prop (falls back to none).
  */
 
-const PRIMARY_NAV: {
+/**
+ * Primary desktop order: Pricing · Playground (centered focal pill) ·
+ * Models · Compare. Leaderboard lives in the "More" menu (SiteNavGroups)
+ * so the bar stays clean at 1024px (search + Advertise + hamburger-less
+ * desktop layout) through 1280px+.
+ */
+const PRIMARY_NAV_LEFT: {
+  href: string;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [{ href: '/pricing', label: 'Pricing', icon: Calculator }];
+
+const PRIMARY_NAV_RIGHT: {
   href: string;
   label: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
   { href: '/models', label: 'Models', icon: Cpu },
-  { href: '/leaderboard', label: 'Leaderboard', icon: ArrowUpDown },
   { href: '/compare', label: 'Compare', icon: Scale },
-  { href: '/playground', label: 'Playground', icon: Play },
-  { href: '/pricing', label: 'Pricing', icon: Calculator },
 ];
 
 const FOOTER_GROUPS: {
@@ -116,6 +124,8 @@ export function SiteShell({
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
     }`;
 
+  const playgroundActive = isNavActive(currentPath, '/playground');
+
   return (
     <div
       data-site-shell="true"
@@ -141,26 +151,64 @@ export function SiteShell({
 
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex text-[13px] font-medium"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 lg:flex text-[13px] font-medium"
           >
-            {PRIMARY_NAV.map((item) => {
-              const Icon = item.icon;
-              const active = isNavActive(currentPath, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={false}
-                  aria-current={active ? 'page' : undefined}
-                  className={pillCls(active)}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+            <div className="flex items-center gap-1.5">
+              {PRIMARY_NAV_LEFT.map((item) => {
+                const Icon = item.icon;
+                const active = isNavActive(currentPath, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={false}
+                    aria-current={active ? 'page' : undefined}
+                    className={pillCls(active)}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
 
-            <SiteNavGroups />
+            {/* Centered focal pill: the one element in the bar that is
+                never flat — deep green (#064e3b) with a play affordance.
+                On /playground it switches to the active #0f172a state so
+                the current page is still unmistakable. */}
+            <Link
+              href="/playground"
+              prefetch={false}
+              aria-current={playgroundActive ? 'page' : undefined}
+              className={`mx-1 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-5 text-[13px] font-bold text-white shadow-sm ring-1 ring-black/5 transition-colors ${
+                playgroundActive
+                  ? 'bg-[#0f172a] hover:bg-[#1e293b]'
+                  : 'bg-[#064e3b] hover:bg-[#065f46]'
+              }`}
+            >
+              <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Playground</span>
+            </Link>
+
+            <div className="flex items-center gap-1.5">
+              {PRIMARY_NAV_RIGHT.map((item) => {
+                const Icon = item.icon;
+                const active = isNavActive(currentPath, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={false}
+                    aria-current={active ? 'page' : undefined}
+                    className={pillCls(active)}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              <SiteNavGroups />
+            </div>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2.5">

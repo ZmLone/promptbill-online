@@ -6,13 +6,13 @@ import { usePathname } from 'next/navigation';
 import { ChevronDown, Ellipsis } from 'lucide-react';
 
 /**
- * Desktop "More" dropdown for the SiteShell header: the Tools and Guides
- * link groups, presented as one compact menu so the single-row header
- * stays spacious.
+ * Desktop "More" dropdown for the SiteShell header: the Leaderboard
+ * shortcut plus the Tools and Guides link groups, presented as one
+ * compact menu so the single-row header stays spacious.
  *
  * `/playground` is deliberately NOT part of the active-route matching
- * here — Playground is its own primary nav item, so on /playground only
- * that pill highlights and this trigger never lights up alongside it.
+ * here — Playground is its own centered primary pill, so on /playground
+ * only that pill highlights and this trigger never lights up alongside it.
  *
  * Kept in a small client island so the (server-rendered) header itself
  * stays out of the client bundle. Open state is interaction-driven only:
@@ -55,7 +55,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const ALL_HREFS = NAV_GROUPS.flatMap((group) => group.hrefs);
+const LEADERBOARD_HREF = '/leaderboard';
+
+const ALL_HREFS = [LEADERBOARD_HREF, ...NAV_GROUPS.flatMap((group) => group.hrefs)];
 
 export function SiteNavGroups() {
   const pathname = usePathname();
@@ -68,16 +70,16 @@ export function SiteNavGroups() {
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
@@ -114,6 +116,22 @@ export function SiteNavGroups() {
       {open ? (
         <div className="absolute right-0 top-full z-50 pt-2">
           <div className="max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+            <div className="py-1.5 first:pt-0.5">
+              <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Featured
+              </p>
+              <Link
+                href={LEADERBOARD_HREF}
+                aria-current={routeActive(LEADERBOARD_HREF) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+                className="flex min-h-[44px] flex-col justify-center rounded-xl px-2.5 py-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+              >
+                <span className="block text-[13px] font-semibold text-slate-900">Leaderboard</span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                  Ranked models by benchmark score, speed, and value
+                </span>
+              </Link>
+            </div>
             {NAV_GROUPS.map((group) => (
               <div key={group.id} className="py-1.5 first:pt-0.5 last:pb-0.5 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-slate-100 [&:not(:first-child)]:pt-3">
                 <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">

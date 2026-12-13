@@ -1,34 +1,66 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Play, Scale } from "lucide-react";
 
 export type NavItem = {
   id: string;
   label: string;
 };
 
-export function ModelStickyNav({ items }: { items: NavItem[] }) {
-  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "overview");
+export type NavAction = {
+  label: string;
+  href: string;
+};
 
+type ModelStickyNavProps = {
+  items: NavItem[];
+  /** Quick actions rendered after the section jumps (e.g. Try in Playground). */
+  actions?: NavAction[];
+  /**
+   * "bar" (default): single-row horizontal scroll bar for the top of
+   * model/compare pages — works at 375px and 1280px+ with no wrapping.
+   * "rail": vertical stack for the fixed desktop side rail on /compare.
+   */
+  variant?: "bar" | "rail";
+  ariaLabel?: string;
+};
+
+/* Fixed site header (68px) + this bar (56px). Kept in sync with
+   --model-subnav-offset in globals.css. */
+const STICKY_OFFSET = 124;
+
+export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: ModelStickyNavProps) {
+  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "overview");
+  const linkRefs = useRef(new Map<string, HTMLAnchorElement>());
+  const listRef = useRef<HTMLDivElement>(null);
+  // Timestamp until which scroll/observer updates are ignored after a
+  // pill click, so smooth-scrolling through intermediate sections does
+  // not flicker the active state.
+  const clickLockRef = useRef(0);
+
+  // Active section tracking. An IntersectionObserver scoped to a band just
+  // below the sticky bars sets the active item; a scroll fallback handles
+  // very short sections the observer band can skip over.
   useEffect(() => {
     if (!items.length) return;
+    const ids = items.map((item) => item.id);
 
-    const HEADER_OFFSET = 110;
-
-    const computeActive = () => {
+    const computeFromScroll = () => {
       const scrollBottom = window.innerHeight + window.scrollY;
       const docHeight = document.documentElement.scrollHeight;
       if (docHeight - scrollBottom < 60) {
-        setActiveId(items[items.length - 1].id);
+        setActiveId(ids[ids.length - 1]);
         return;
       }
-
-      let current = items[0].id;
-      for (const item of items) {
-        const el = document.getElementById(item.id);
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
         if (!el) continue;
-        if (el.getBoundingClientRect().top <= HEADER_OFFSET) {
-          current = item.id;
+        const top = el.getBoundingClientRect().top;
+        if (top <= STICKY_OFFSET + 8) {
+          current = id;
         } else {
           break;
         }
@@ -36,46 +68,174 @@ export function ModelStickyNav({ items }: { items: NavItem[] }) {
       setActiveId(current);
     };
 
-    computeActive();
-    window.addEventListener("scroll", computeActive, { passive: true });
-    window.addEventListener("resize", computeActive, { passive: true });
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (Date.now() < clickLockRef.current) return;
+              for (const entry of entries) {
+                if (entry.isIntersecting) setActiveId(entry.target.id);
+              }
+            },
+            { rootMargin: `-${STICKY_OFFSET}px 0px -55% 0px`, threshold: 0 },
+          )
+        : null;
+
+    const observed: Element[] = [];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) {
+        observer?.observe(el);
+        observed.push(el);
+      }
+    }
+
+    computeFromScroll();
+    const onScroll = () => {
+      if (Date.now() < clickLockRef.current) return;
+      computeFromScroll();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
     return () => {
-      window.removeEventListener("scroll", computeActive);
-      window.removeEventListener("resize", computeActive);
+      observer?.disconnect();
+      for (const el of observed) observer?.unobserve(el);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [items]);
 
+  // Keep the active pill in view inside the sideways-scrolling row
+  // (rail variant has no horizontal scroll, so this is a no-op there).
+  useEffect(() => {
+    const link = linkRefs.current.get(activeId);
+    const list = listRef.current;
+    if (!link || !list) return;
+    const linkLeft = link.offsetLeft;
+    const linkRight = linkLeft + link.offsetWidth;
+    if (linkLeft < list.scrollLeft + 8 || linkRight > list.scrollLeft + list.clientWidth - 8) {
+      list.scrollTo({ left: Math.max(0, linkLeft - 16), behavior: "smooth" });
+    }
+  }, [activeId]);
+
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
     const el = document.getElementById(id);
     if (!el) return;
+    // Modified clicks (new tab/window) keep native anchor behaviour.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
     setActiveId(id);
-    const y = el.getBoundingClientRect().top + window.scrollY - 84;
-    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `#${id}`);
+    clickLockRef.current = Date.now() + 900;
+    const y = el.getBoundingClientRect().top + window.scrollY - STICKY_OFFSET;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? "auto" : "smooth" });
+    window.history.replaceState(null, "", `#${id}`);
+  };
+
+  const registerLink = (id: string) => (node: HTMLAnchorElement | null) => {
+    if (node) {
+      linkRefs.current.set(id, node);
+    } else {
+      linkRefs.current.delete(id);
     }
   };
 
+  if (variant === "rail") {
+    return (
+      <nav aria-label={ariaLabel ?? "Page sections"} className="w-full">
+        <div className="flex flex-col gap-1">
+          {items.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.id}
+                ref={registerLink(item.id)}
+                href={`#${item.id}`}
+                onClick={(e) => handleClick(e, item.id)}
+                aria-current={isActive ? "location" : undefined}
+                className={`inline-flex min-h-[44px] items-center rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                  isActive
+                    ? "bg-[#0f172a] text-white"
+                    : "text-stone-700 hover:bg-stone-100 hover:text-stone-950"
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+          {actions?.map((action) => {
+            const isPlayground = action.href.startsWith("/playground");
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                  isPlayground
+                    ? "bg-[#064e3b] text-white hover:bg-[#065f46]"
+                    : "border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:text-stone-950"
+                }`}
+              >
+                {isPlayground ? (
+                  <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Scale className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                {action.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  }
+
   return (
-    <nav aria-label="Model sections" className="w-full">
-      <div className="flex flex-wrap items-center gap-1">
+    <nav aria-label={ariaLabel ?? "Page sections"} className="w-full">
+      <div
+        ref={listRef}
+        className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap scroll-smooth px-3 py-1.5 sm:px-4"
+      >
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (
             <a
               key={item.id}
+              ref={registerLink(item.id)}
               href={`#${item.id}`}
               onClick={(e) => handleClick(e, item.id)}
-              aria-current={isActive ? 'location' : undefined}
-              className={`inline-flex min-h-[44px] items-center rounded-full border-b-2 px-3 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+              aria-current={isActive ? "location" : undefined}
+              className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                 isActive
-                  ? 'border-emerald-900 bg-emerald-900 text-white'
-                  : 'border-transparent text-stone-700 hover:border-stone-400 hover:text-stone-950'
+                  ? "bg-[#0f172a] text-white"
+                  : "text-stone-700 hover:bg-stone-200/70 hover:text-stone-950"
               }`}
             >
               {item.label}
             </a>
+          );
+        })}
+        {actions?.map((action) => {
+          const isPlayground = action.href.startsWith("/playground");
+          return (
+            <React.Fragment key={action.href}>
+              <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-stone-300" />
+              <Link
+                href={action.href}
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                  isPlayground
+                    ? "bg-[#064e3b] text-white hover:bg-[#065f46]"
+                    : "border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:text-stone-950"
+                }`}
+              >
+                {isPlayground ? (
+                  <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Scale className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                {action.label}
+              </Link>
+            </React.Fragment>
           );
         })}
       </div>

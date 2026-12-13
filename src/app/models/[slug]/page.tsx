@@ -458,15 +458,20 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const navItems = [
     { id: 'overview', label: 'Overview' },
-    { id: 'hosting-endpoints', label: 'Providers' },
-    { id: 'benchmarks-charts', label: 'Charts & Speed' },
+    { id: 'hosting-endpoints', label: 'Pricing & Calculator' },
+    { id: 'benchmarks-charts', label: 'Benchmarks' },
     ...(capabilityItems.length > 0
-      ? [{ id: 'capability-breakdown', label: 'Benchmarks' }]
+      ? [{ id: 'capability-breakdown', label: 'Benchmark Breakdown' }]
       : []),
-    { id: 'specifications', label: 'Specs & Limits' },
-    ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare Peers' }] : []),
-    ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Deep Dive' }] : []),
+    { id: 'specifications', label: 'Endpoints' },
+    ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare' }] : []),
+    ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Editorial' }] : []),
     { id: 'faq', label: 'FAQ' },
+  ];
+
+  const navActions = [
+    { label: 'Try in Playground', href: `/playground?models=${model.slug}` },
+    { label: 'Compare', href: '/compare' },
   ];
 
   const canonical = `https://promptbill.online/models/${model.slug}`;
@@ -671,11 +676,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
         <JsonLd data={pageJsonLd} />
 
         <div className="w-full min-w-0 bg-[#fffbf5]">
-          <div className="sticky top-[64px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
-            <ModelStickyNav items={navItems} />
+          <div className="sticky top-[68px] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
+            <ModelStickyNav items={navItems} actions={navActions} ariaLabel="Model sections" />
           </div>
           <article className="mx-auto w-full max-w-[1900px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
-            <section id="overview" className="scroll-mt-32">
+            <section id="overview" className="scroll-mt-subnav">
               <div className="flex flex-wrap items-center gap-2">
                 <ProviderBrandBadge
                   provider={model.provider}
@@ -803,14 +808,14 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ProvidersAndEndpoints model={model} />
 
-            <section id="benchmarks-charts" className="min-w-0 scroll-mt-24">
+            <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
               <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
             {capabilityItems.length > 0 && (
               <section
                 id="capability-breakdown"
-                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold text-stone-900">Domain Benchmark Breakdown</h2>
@@ -847,7 +852,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <section
               id="specifications"
-              className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+              className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
             >
               <h2 className="text-lg font-bold text-stone-900">
                 Technical Specifications &amp; Rate Limits
@@ -924,7 +929,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {peers.length > 0 && (
               <section
                 id="peer-comparisons"
-                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <h2 className="text-lg font-bold text-stone-900">
                   Compare {model.name} vs. Peer Models
@@ -959,7 +964,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
             {publishedBlogPost && (
               <section
                 id="model-blog-post"
-                className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
               >
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
                   Editorial Deep Dive

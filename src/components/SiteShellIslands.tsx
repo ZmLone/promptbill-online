@@ -41,14 +41,16 @@ const SiteNavGroupsLazy = dynamic(
   },
 );
 
-// Hamburger button + mobile menu panel.
+// Hamburger button + mobile menu panel. The fallback is a real link to
+// /models (not an inert button): until the client island hydrates, a tap
+// still navigates instead of doing nothing.
 const SiteMobileNavToggleLazy = dynamic(
   () => import('./SiteMobileNav').then((mod) => mod.SiteMobileNavToggle),
   {
     ssr: false,
     loading: () => (
-      <button
-        type="button"
+      <Link
+        href="/models"
         aria-label="Open navigation menu"
         aria-controls="site-mobile-menu"
         className="xl:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900"
@@ -64,7 +66,7 @@ const SiteMobileNavToggleLazy = dynamic(
         >
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-      </button>
+      </Link>
     ),
   },
 );
