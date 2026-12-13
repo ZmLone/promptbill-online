@@ -86,11 +86,10 @@ function writeByokKey(value: string) {
   }
 }
 
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
-
 interface TurnstileRenderOptions {
   sitekey: string;
   appearance?: 'always' | 'execute' | 'interaction-only';
+  theme?: 'light' | 'dark' | 'auto';
   size?: 'normal' | 'compact' | 'flexible';
   callback?: (token: string) => void;
   'error-callback'?: () => void;
@@ -107,6 +106,7 @@ interface TurnstileApi {
 declare global {
   interface Window {
     turnstile?: TurnstileApi;
+    onloadTurnstileCallback?: () => void;
   }
 }
 
@@ -347,12 +347,15 @@ export function LLMPlayground({
   initialVotes = {},
   headingId = 'llm-playground-heading',
   showHeader = true,
+  turnstileSiteKey = '',
 }: {
   initialEntries: CatalogIndexEntry[];
   initialVotes?: Record<string, number>;
   headingId?: string;
   showHeader?: boolean;
+  turnstileSiteKey?: string;
 }) {
+  const turnstileSiteKeyValue = turnstileSiteKey || '';
   const [entries, setEntries] = useState<CatalogIndexEntry[]>(initialEntries);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => {
     const quick = resolveQuickModels(initialEntries);
@@ -387,6 +390,7 @@ export function LLMPlayground({
   const turnstileHostRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
   const turnstileTokenRef = useRef('');
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   useEffect(() => {
     setByokKey(readByokKey());
@@ -488,11 +492,11 @@ export function LLMPlayground({
     }
   };
 
-  // Cloudflare Turnstile (interaction-only): the widget stays invisible
-  // unless a challenge is needed. Tokens are single-use, so reset after
-  // every run to mint a fresh token for follow-up turns.
+  // Cloudflare Turnstile (visible widget): tokens are single-use, so
+  // reset after every run to mint a fresh token for follow-up turns.
   const resetTurnstile = () => {
     turnstileTokenRef.current = '';
+    setTurnstileToken('');
     const api = window.turnstile;
     if (api && turnstileWidgetIdRef.current !== null) {
       try {
@@ -521,7 +525,7 @@ export function LLMPlayground({
   };
 
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY) return;
+    if (!turnstileSiteKeyValue) return;
     let cancelled = false;
     const tryRender = () => {
       const host = turnstileHostRef.current;
@@ -529,26 +533,31 @@ export function LLMPlayground({
       if (cancelled || !host || !api || turnstileWidgetIdRef.current !== null) return;
       try {
         turnstileWidgetIdRef.current = api.render(host, {
-          sitekey: TURNSTILE_SITE_KEY,
-          appearance: 'interaction-only',
+          sitekey: turnstileSiteKeyValue,
+          appearance: 'always',
+          theme: 'light',
           size: 'compact',
           callback: (token) => {
             turnstileTokenRef.current = token;
+            setTurnstileToken(token);
           },
           'error-callback': () => {
             turnstileTokenRef.current = '';
+            setTurnstileToken('');
           },
           'expired-callback': () => {
             turnstileTokenRef.current = '';
+            setTurnstileToken('');
           },
         });
       } catch {
         /* widget unavailable — runs proceed without a token */
       }
     };
+    window.onloadTurnstileCallback = tryRender;
     if (window.turnstile) {
       tryRender();
-    } else {
+    } else if (!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
@@ -562,6 +571,9 @@ export function LLMPlayground({
       cancelled = true;
       window.clearInterval(poll);
       window.clearTimeout(stopPoll);
+      if (window.onloadTurnstileCallback === tryRender) {
+        delete window.onloadTurnstileCallback;
+      }
       const api = window.turnstile;
       if (api && turnstileWidgetIdRef.current !== null) {
         try {
@@ -572,7 +584,7 @@ export function LLMPlayground({
       }
       turnstileWidgetIdRef.current = null;
     };
-  }, []);
+  }, [turnstileSiteKeyValue]);
 
   const clearChat = () => {
     timersRef.current.forEach((t) => window.clearInterval(t));
@@ -616,7 +628,7 @@ export function LLMPlayground({
     try {
       const storedKey = readByokKey();
       let turnstileVal = '';
-      if (TURNSTILE_SITE_KEY && !storedKey) {
+      if (turnstileSiteKeyValue && !storedKey) {
         turnstileVal = await getTurnstileToken();
         turnstileUsed = Boolean(turnstileVal);
       }
@@ -763,6 +775,7 @@ export function LLMPlayground({
   const runTurn = () => {
     const promptText = draft.trim();
     if (!promptText || selectedSlugs.length === 0 || streaming) return;
+    if (turnstileSiteKeyValue && !byokKey && !turnstileToken) return;
     void executeRun(selectedSlugs, promptText, false);
   };
 
@@ -822,6 +835,8 @@ export function LLMPlayground({
           byokOpen={byokOpen}
           onToggleByok={() => setByokOpen((v) => !v)}
           byokHasKey={Boolean(byokKey)}
+          turnstileSiteKey={turnstileSiteKeyValue}
+          turnstileToken={turnstileToken}
           turnstileHostRef={turnstileHostRef}
         />
 
@@ -960,13 +975,16 @@ function PromptComposer(props: {
   onToggleByok: () => void;
   byokHasKey: boolean;
   turnstileHostRef: React.RefObject<HTMLDivElement | null>;
+  turnstileSiteKey: string;
+  turnstileToken: string;
 }) {
   const {
     headingId, systemOpen, onToggleSystem, systemPrompt, onSystemPrompt,
     draft, onDraft, promptRef, isFollowUp, runLabel,
     streaming, selectedCount, onRun, onClear, hasHistory, byokOpen,
-    onToggleByok, byokHasKey,
+    onToggleByok, byokHasKey, turnstileSiteKey, turnstileToken,
   } = props;
+  const awaitingVerification = Boolean(turnstileSiteKey) && !byokHasKey && !turnstileToken && !streaming;
   const systemId = `${headingId}-system-instruction`;
   return (
     <div className="mt-3">
@@ -1005,20 +1023,33 @@ function PromptComposer(props: {
               ))}
             </div>
             </div>
-            {TURNSTILE_SITE_KEY ? <div ref={props.turnstileHostRef} className="shrink-0" aria-hidden="true" /> : null}
+            {turnstileSiteKey ? (
+              <div ref={props.turnstileHostRef} className="min-h-[65px] shrink-0" data-turnstile-widget />
+            ) : null}
             <div className="flex shrink-0 items-center gap-2">
               {hasHistory ? (
                 <button type="button" disabled={streaming} onClick={onClear} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Clear
                 </button>
               ) : null}
-              <button type="button" disabled={streaming || selectedCount === 0 || !draft.trim()} onClick={onRun} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}>
+              <button
+                type="button"
+                disabled={streaming || selectedCount === 0 || !draft.trim() || awaitingVerification}
+                onClick={onRun}
+                aria-describedby={turnstileSiteKey ? 'turnstile-verification-note' : undefined}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}
+              >
                 {isFollowUp ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-                {streaming ? 'Running…' : runLabel}
+                {streaming ? 'Running…' : awaitingVerification ? 'Verifying...' : runLabel}
               </button>
             </div>
           </div>
         </div>
+        {turnstileSiteKey && !byokHasKey && !turnstileToken ? (
+          <p id="turnstile-verification-note" className="mt-2 text-center text-xs font-semibold text-slate-600" role="status">
+            Complete the verification check above to enable running models.
+          </p>
+        ) : null}
         {systemOpen ? (
           <div id={systemId} className="mt-2">
             <label htmlFor={`${headingId}-system-input`} className="sr-only">System prompt</label>

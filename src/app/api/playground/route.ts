@@ -49,9 +49,11 @@ export const dynamic = 'force-dynamic';
  * Upstash via KV_REST_API_URL / KV_REST_API_TOKEN, with an in-memory
  * fallback when KV is not configured.
  * Free-quota runs are additionally protected by Cloudflare Turnstile: when
- * TURNSTILE_SECRET_KEY is set (and the visitor is not using their own BYOK
- * key), a valid `turnstileToken` is verified via siteverify before any
- * inference call. Without the secret configured, requests pass through.
+ * TURNSTILE_SECRET_KEY and a client site key
+ * (NEXT_PUBLIC_TURNSTILE_SITE_KEY or TURNSTILE_SITE_KEY) are both set (and
+ * the visitor is not using their own BYOK key), a valid `turnstileToken`
+ * is verified via siteverify before any inference call. Without both
+ * configured, requests pass through.
  */
 
 const MAX_MODELS = 4;
@@ -651,9 +653,16 @@ export async function POST(req: NextRequest) {
   const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken : '';
 
   // Bot protection for free-quota runs: verify before any inference call.
-  // Skipped for BYOK requests (visitor pays with their own key) and when
-  // TURNSTILE_SECRET_KEY is not configured (local development fallback).
-  if (!byokKey && (process.env.TURNSTILE_SECRET_KEY || '').trim()) {
+  // Only enforced when BOTH the secret key and a client site key are
+  // configured, so the server never demands a token the frontend was not
+  // given a widget to produce. Skipped for BYOK requests (visitor pays
+  // with their own key) and when Turnstile is not configured at all.
+  const turnstileSecret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+  const turnstileSiteKeyConfigured = Boolean(
+    (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '').trim() ||
+      (process.env.TURNSTILE_SITE_KEY || '').trim(),
+  );
+  if (!byokKey && turnstileSecret && turnstileSiteKeyConfigured) {
     const verified = await verifyTurnstileToken(turnstileToken, clientIpFor(req));
     if (!verified) {
       return jsonNoStore(

@@ -196,6 +196,7 @@ const CURATED_HUBS = [
 
 export default async function HomePage() {
   // Same included-catalog set as models-index.json and /models — one count everywhere.
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
   const includedModels = getIncludedCatalogModels();
   const homeVotes = await getVoteCounts(includedModels.map((m) => m.slug)).catch(() => ({}));
   const initialEntries = includedModels.map(toIndexEntry);
@@ -462,7 +463,7 @@ export default async function HomePage() {
         {/* Community Voting (persistent store) + shared LLM Playground embed. */}
         <HomeCommunityPlayground initialEntries={initialEntries} initialVotes={{}} communityVotes={homeVotes} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
-          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-playground-heading" />
+          <LLMPlayground initialEntries={initialEntries} initialVotes={homeVotes} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
         </section>
 
         {/* Task matcher (lazy; slim index via catalogClient). No Pareto chart on homepage. */}

@@ -78,6 +78,7 @@ export default async function PlaygroundPage() {
     ? freshness.latestVerifiedDate.slice(0, 10)
     : '2026-12-10';
   const initialVotes = await getVoteCounts(included.map((m) => m.slug)).catch(() => ({}));
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
 
   const faqItems = [
     {
@@ -201,7 +202,7 @@ export default async function PlaygroundPage() {
           </p>
         </div>
 
-        <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} />
+        <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
 
         <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
           <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">
