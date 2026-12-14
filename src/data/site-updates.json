@@ -1,14 +1,1 @@
-[
-  {
-    "id": "update-1797170508100",
-    "title": "LLM Playground is Live",
-    "message": "Meet the new LLM Playground: test prompts, tweak parameters, and compare top models side-by-side in seconds. Try it free today!",
-    "badgeLabel": "New",
-    "linkText": "Try the Playground",
-    "linkUrl": "https://promptbill.online/playground",
-    "displayStyle": "top-bar",
-    "active": true,
-    "createdAt": "2026-12-13T14:01:48.100Z",
-    "updatedAt": "2026-12-13T14:30:08.903Z"
-  }
-]
+[]
