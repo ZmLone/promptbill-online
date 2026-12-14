@@ -7,13 +7,21 @@ import {
   rateKeyForIp,
 } from '../../../../lib/rateLimitServer';
 import { normalizeDedupeRecord } from '../../../../lib/modelDedupe';
+import {
+  parseDedupeVerdictContent,
+  type DedupeVerdict,
+  type DedupeVerdictParseFailure,
+} from '../../../../lib/dedupeVerdict';
 
 export const dynamic = 'force-dynamic';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_DEDUPE_MODEL = 'openrouter/free';
 const MAX_MATCHES = 8;
-const UPSTREAM_TIMEOUT_MS = 15000;
+// One overall deadline for the initial call plus its single retry. The
+// route remains an interactive admin action, so this stays bounded.
+const UPSTREAM_TIMEOUT_MS = 20000;
+const MAX_OUTPUT_TOKENS = 800;
 const RATE_LIMIT = 30;
 const RATE_WINDOW_SECONDS = 3600;
 
@@ -76,45 +84,146 @@ function cacheSet(key: string, value: Record<string, unknown>): void {
   }
 }
 
-const VALID_VERDICTS = new Set([
-  'exact_duplicate',
-  'version_or_tier_variant',
-  'distinct_model',
-]);
-
-function parseVerdictJson(text: string): {
-  verdict: string;
-  matchedSlug: string | null;
-  confidence: number | null;
-  reason: string;
-} | null {
-  if (!text) return null;
-  const candidates = [text];
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
-  if (fenced && fenced[1]) candidates.push(fenced[1]);
-  const braceStart = text.indexOf('{');
-  const braceEnd = text.lastIndexOf('}');
-  if (braceStart >= 0 && braceEnd > braceStart) candidates.push(text.slice(braceStart, braceEnd + 1));
-  for (const candidate of candidates) {
-    try {
-      const parsed = JSON.parse(candidate) as Record<string, unknown>;
-      const verdict = typeof parsed.verdict === 'string' ? parsed.verdict : '';
-      if (!VALID_VERDICTS.has(verdict)) continue;
-      const confidenceRaw = Number(parsed.confidence);
-      return {
-        verdict,
-        matchedSlug: typeof parsed.matchedSlug === 'string' ? parsed.matchedSlug : null,
-        confidence: Number.isFinite(confidenceRaw)
-          ? Math.min(1, Math.max(0, confidenceRaw))
-          : null,
-        reason: typeof parsed.reason === 'string' ? parsed.reason.slice(0, 240) : '',
-      };
-    } catch {
-      continue;
-    }
-  }
-  return null;
+interface UpstreamErrorInfo {
+  code: number | string | null;
+  message: string;
 }
+
+interface OpenRouterPayload {
+  id?: string;
+  model?: string;
+  error?: unknown;
+  choices?: Array<{
+    finish_reason?: string | null;
+    error?: unknown;
+    message?: {
+      content?: unknown;
+      refusal?: string | null;
+    };
+  }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
+  };
+}
+
+type DedupeAttemptFailureKind =
+  | 'http_error'
+  | 'provider_error_in_200'
+  | 'invalid_json_response'
+  | 'network_error'
+  | 'timeout'
+  | DedupeVerdictParseFailure;
+
+interface DedupeAttemptFailure {
+  kind: DedupeAttemptFailureKind;
+  status: number;
+  retryable: boolean;
+  message: string;
+  providerModel?: string;
+  finishReason?: string | null;
+  providerError?: UpstreamErrorInfo | null;
+}
+
+type DedupeAttemptResult =
+  | {
+      ok: true;
+      verdict: DedupeVerdict;
+      matchedSlug: string | null;
+      confidence: number | null;
+      reason: string;
+      providerModel: string;
+      attempts: number;
+    }
+  | {
+      ok: false;
+      failure: DedupeAttemptFailure;
+      attempts: number;
+    };
+
+const DEDUPE_RESPONSE_FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'dedupe_verdict',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: {
+        verdict: {
+          type: 'string',
+          enum: ['exact_duplicate', 'version_or_tier_variant', 'distinct_model'],
+        },
+        matchedSlug: {
+          type: ['string', 'null'],
+        },
+        confidence: {
+          type: 'number',
+          minimum: 0,
+          maximum: 1,
+        },
+        reason: {
+          type: 'string',
+          maxLength: 240,
+        },
+      },
+      required: ['verdict', 'matchedSlug', 'confidence', 'reason'],
+      additionalProperties: false,
+    },
+  },
+} as const;
+
+function upstreamError(value: unknown): UpstreamErrorInfo | null {
+  if (!isRecord(value)) return null;
+  const codeValue = value.code;
+  const code =
+    typeof codeValue === 'number' || typeof codeValue === 'string' ? codeValue : null;
+  const message =
+    typeof value.message === 'string' && value.message.trim()
+      ? value.message.trim().slice(0, 300)
+      : isRecord(value.metadata) && typeof value.metadata.provider_name === 'string'
+        ? `Provider error (${value.metadata.provider_name})`
+        : 'Unknown provider error';
+  return { code, message };
+}
+
+function unsupportedStructuredOutput(
+  status: number,
+  detailMessage: string,
+): boolean {
+  return (
+    (status === 400 || status === 404 || status === 422) &&
+    /structured|response_format|json_schema|not supported|unsupported/i.test(detailMessage)
+  );
+}
+
+function errorMessageForAttempt(failure: DedupeAttemptFailure): string {
+  switch (failure.kind) {
+    case 'provider_error_in_200':
+      return failure.providerError?.message
+        ? `OpenRouter returned a provider error instead of a verdict: ${failure.providerError.message}`
+        : 'OpenRouter returned a provider error instead of a verdict.';
+    case 'finish_reason_length':
+      return 'The AI verdict was truncated before it produced JSON.';
+    case 'empty_content':
+      return 'OpenRouter returned an empty verdict response.';
+    case 'invalid_json':
+      return 'The AI response was not valid JSON.';
+    case 'invalid_verdict':
+      return 'The AI response did not contain a recognized dedupe verdict.';
+    case 'unsupported_content_shape':
+      return 'OpenRouter returned an unsupported response shape.';
+    case 'invalid_json_response':
+      return 'OpenRouter returned an unreadable JSON response.';
+    case 'timeout':
+      return 'AI check timed out.';
+    case 'http_error':
+      return failure.message || `OpenRouter request failed (${failure.status}).`;
+    case 'network_error':
+      return 'AI check could not reach OpenRouter.';
+  }
+}
+
 
 function json(body: Record<string, unknown>, status = 200): NextResponse {
   return NextResponse.json(body, {
@@ -122,6 +231,173 @@ function json(body: Record<string, unknown>, status = 200): NextResponse {
     headers: { 'Cache-Control': 'private, no-store' },
   });
 }
+
+interface RunDedupeAttemptInput {
+  apiKey: string;
+  requestedModel: string;
+  systemPrompt: string;
+  userPrompt: string;
+  matches: SlimRecord[];
+  signal: AbortSignal;
+  attempt: number;
+  useStructuredOutput: boolean;
+}
+
+async function runDedupeAttempt(
+  input: RunDedupeAttemptInput,
+): Promise<DedupeAttemptResult> {
+  const { apiKey, requestedModel, systemPrompt, userPrompt, matches, signal, attempt } = input;
+
+  let response: Response;
+  try {
+    response = await fetch(OPENROUTER_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: requestedModel,
+        temperature: 0,
+        max_tokens: MAX_OUTPUT_TOKENS,
+        response_format: input.useStructuredOutput
+          ? DEDUPE_RESPONSE_FORMAT
+          : { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+      cache: 'no-store',
+      signal,
+    });
+  } catch (err) {
+    const aborted = err instanceof Error && err.name === 'AbortError';
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: aborted ? 'timeout' : 'network_error',
+        status: aborted ? 504 : 502,
+        retryable: !aborted,
+        message: aborted ? 'AI check timed out.' : 'AI check could not reach OpenRouter.',
+      },
+    };
+  }
+
+  if (response.status === 429) {
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: 'http_error',
+        status: 429,
+        retryable: false,
+        message: 'OpenRouter free tier is rate-limited right now.',
+      },
+    };
+  }
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    let detailMessage = '';
+    try {
+      const parsedDetail: unknown = JSON.parse(detail);
+      detailMessage =
+        upstreamError(isRecord(parsedDetail) ? parsedDetail.error : null)?.message ?? '';
+    } catch {
+      detailMessage = detail.trim().slice(0, 200);
+    }
+    const unsupported = input.useStructuredOutput &&
+      unsupportedStructuredOutput(response.status, detailMessage);
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: unsupported ? 'unsupported_content_shape' : 'http_error',
+        status: response.status,
+        retryable: unsupported || response.status >= 500,
+        message: detailMessage || `OpenRouter request failed (${response.status}).`,
+      },
+    };
+  }
+
+  const payload = (await response.json().catch(() => null)) as OpenRouterPayload | null;
+  if (!payload) {
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: 'invalid_json_response',
+        status: 502,
+        retryable: true,
+        message: 'OpenRouter returned an unreadable JSON response.',
+      },
+    };
+  }
+
+  const providerModel =
+    typeof payload.model === 'string' && payload.model.trim()
+      ? payload.model.trim()
+      : requestedModel;
+  const choice = payload.choices?.[0];
+  const embeddedError = upstreamError(payload.error) ?? upstreamError(choice?.error);
+
+  if (embeddedError) {
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: 'provider_error_in_200',
+        status: 200,
+        retryable: true,
+        message: embeddedError.message,
+        providerModel,
+        finishReason: choice?.finish_reason ?? null,
+        providerError: embeddedError,
+      },
+    };
+  }
+
+  const parsed = parseDedupeVerdictContent(
+    choice?.message?.content ?? null,
+    choice?.finish_reason ?? null,
+  );
+  if (!parsed.ok) {
+    const refusal =
+      typeof choice?.message?.refusal === 'string' && choice.message.refusal.trim()
+        ? choice.message.refusal.trim().slice(0, 300)
+        : null;
+    return {
+      ok: false,
+      attempts: attempt,
+      failure: {
+        kind: parsed.failure,
+        status: 200,
+        retryable: true,
+        message: refusal ?? 'OpenRouter response could not be parsed.',
+        providerModel,
+        finishReason: choice?.finish_reason ?? null,
+        providerError: null,
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    verdict: parsed.value.verdict,
+    matchedSlug:
+      parsed.value.matchedSlug &&
+      matches.some((m) => m.slug === parsed.value.matchedSlug)
+        ? parsed.value.matchedSlug
+        : null,
+    confidence: parsed.value.confidence,
+    reason: parsed.value.reason,
+    providerModel,
+    attempts: attempt,
+  };
+}
+
 
 export async function POST(req: NextRequest) {
   if (!verifyAdminRequest(req)) {
@@ -193,108 +469,79 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const model = (process.env.OPENROUTER_DEDUPE_MODEL || '').trim() || DEFAULT_DEDUPE_MODEL;
+  const requestedModel =
+    (process.env.OPENROUTER_DEDUPE_MODEL || '').trim() || DEFAULT_DEDUPE_MODEL;
   const systemPrompt =
     'You are a strict catalog deduplication judge for an LLM model registry. ' +
     'Given one candidate model and a shortlist of existing models, decide whether the candidate is the SAME model as one of them (exact_duplicate), a different version/tier/size of the same family (version_or_tier_variant), or a genuinely distinct model (distinct_model). ' +
     'Dated snapshots of the same release, -preview/-latest/-exp/-instruct suffix variants, and gateway re-listings of the same underlying model count as exact_duplicate. ' +
     'Different sizes (3B vs 8B), different tiers (Pro vs standard, Plus vs base), and different version numbers (3.1 vs 3.5) are version_or_tier_variant, never exact_duplicate. ' +
-    'Reply with ONLY a JSON object: {"verdict":"exact_duplicate"|"version_or_tier_variant"|"distinct_model","matchedSlug":string|null,"confidence":number,"reason":string}. ' +
+    'Return only the requested JSON object. ' +
     'confidence is 0..1. reason is at most 25 words. matchedSlug must be one of the shortlist slugs or null.';
   const userPrompt = JSON.stringify({ candidate, shortlist: matches });
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
-    const res = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0,
-        max_tokens: 300,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-      cache: 'no-store',
+    const attemptInput = {
+      apiKey,
+      requestedModel,
+      systemPrompt,
+      userPrompt,
+      matches,
       signal: controller.signal,
+    };
+
+    let result = await runDedupeAttempt({
+      ...attemptInput,
+      attempt: 1,
+      useStructuredOutput: true,
     });
 
-    if (res.status === 429) {
-      return json(
-        {
-          ok: true,
-          configured: true,
-          available: false,
-          rateLimited: true,
-          verdict: null,
-          error: 'OpenRouter free tier is rate-limited right now. Stage-1 results still apply.',
-        },
-        429,
-      );
-    }
-    if (!res.ok) {
-      return json(
-        {
-          ok: true,
-          configured: true,
-          available: false,
-          verdict: null,
-          error: `OpenRouter request failed (${res.status}). Stage-1 results still apply.`,
-        },
-        502,
-      );
-    }
-
-    const payload = (await res.json().catch(() => null)) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    } | null;
-    const text = payload?.choices?.[0]?.message?.content ?? '';
-    const parsed = parseVerdictJson(text);
-    if (!parsed) {
-      return json({
-        ok: true,
-        configured: true,
-        available: false,
-        verdict: null,
-        error: 'Could not parse the AI verdict. Stage-1 results still apply.',
+    // One controlled retry for transient, truncated, or unparseable
+    // responses. A structured-output rejection retries in json_object
+    // mode; otherwise the free router may select another eligible model.
+    if (!result.ok && result.failure.retryable && !controller.signal.aborted) {
+      result = await runDedupeAttempt({
+        ...attemptInput,
+        attempt: 2,
+        useStructuredOutput: result.failure.kind !== 'unsupported_content_shape',
       });
     }
 
-    const matchedSlug =
-      parsed.matchedSlug && matches.some((m) => m.slug === parsed.matchedSlug)
-        ? parsed.matchedSlug
-        : null;
-    const result: Record<string, unknown> = {
+    if (!result.ok) {
+      const { failure, attempts } = result;
+      return json(
+        {
+          ok: true,
+          configured: true,
+          available: false,
+          rateLimited: failure.status === 429,
+          verdict: null,
+          error: errorMessageForAttempt(failure),
+          failureKind: failure.kind,
+          providerModel: failure.providerModel ?? null,
+          finishReason: failure.finishReason ?? null,
+          providerErrorCode: failure.providerError?.code ?? null,
+          attempts,
+        },
+        failure.status === 429 ? 429 : failure.status === 200 ? 502 : failure.status,
+      );
+    }
+
+    const responseResult: Record<string, unknown> = {
       configured: true,
       available: true,
-      verdict: parsed.verdict,
-      matchedSlug,
-      confidence: parsed.confidence,
-      reason: parsed.reason,
-      model,
+      verdict: result.verdict,
+      matchedSlug: result.matchedSlug,
+      confidence: result.confidence,
+      reason: result.reason,
+      model: requestedModel,
+      providerModel: result.providerModel,
+      attempts: result.attempts,
     };
-    cacheSet(key, result);
-    return json({ ok: true, ...result });
-  } catch (err) {
-    const aborted = err instanceof Error && err.name === 'AbortError';
-    return json(
-      {
-        ok: true,
-        configured: true,
-        available: false,
-        verdict: null,
-        error: aborted
-          ? 'AI check timed out. Stage-1 results still apply.'
-          : 'AI check failed. Stage-1 results still apply.',
-      },
-      502,
-    );
+    cacheSet(key, responseResult);
+    return json({ ok: true, ...responseResult });
   } finally {
     clearTimeout(timer);
   }

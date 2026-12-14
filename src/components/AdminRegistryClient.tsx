@@ -3722,6 +3722,11 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                     reason?: string;
                     error?: string;
                     rateLimited?: boolean;
+                    failureKind?: string;
+                    providerModel?: string;
+                    finishReason?: string | null;
+                    providerErrorCode?: string | number | null;
+                    attempts?: number;
                   }
                 | undefined;
               return (
@@ -3840,7 +3845,7 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                           }`}
                         >
                           {aiVerdict.configured === false
-                            ? 'AI disambiguation is not configured (OPENROUTER_API_KEY missing on server). Stage-1 verdict stands.'
+                            ? 'AI disambiguation is not configured (OPENROUTER_API_KEY missing on server).'
                             : aiVerdict.rateLimited
                             ? 'AI check rate-limited — relying on the deterministic Stage-1 result above.'
                             : aiVerdict.available && aiVerdict.verdict
@@ -3849,8 +3854,17 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                               (typeof aiVerdict.confidence === 'number'
                                 ? ` (${Math.round(aiVerdict.confidence * 100)}%)`
                                 : '') +
-                              (aiVerdict.reason ? ` — ${aiVerdict.reason}` : '')
-                            : `AI check unavailable${aiVerdict.error ? `: ${aiVerdict.error}` : ''}. Stage-1 verdict stands.`}
+                              (aiVerdict.reason ? ` — ${aiVerdict.reason}` : '') +
+                              (typeof aiVerdict.providerModel === 'string' && aiVerdict.providerModel
+                                ? ` [${aiVerdict.providerModel}]`
+                                : '')
+                            : `AI check unavailable${aiVerdict.error ? `: ${aiVerdict.error}` : ''}` +
+                              (typeof aiVerdict.failureKind === 'string' && aiVerdict.failureKind
+                                ? ` (${aiVerdict.failureKind})`
+                                : '') +
+                              (typeof aiVerdict.providerModel === 'string' && aiVerdict.providerModel
+                                ? ` [${aiVerdict.providerModel}]`
+                                : '')}
                         </p>
                       ) : null}
                       <p className="text-xs text-slate-700">{item.summary}</p>
