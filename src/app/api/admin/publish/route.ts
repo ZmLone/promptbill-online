@@ -12,7 +12,13 @@ import {
 } from '../../../../lib/openrouterHistory';
 import { normalizeModelIconKey } from '../../../../lib/modelTypes';
 import { normalizeSiteUpdate, toAdminParityRecord } from '../../../../lib/adminModelSchema';
-import { verifyAdminRequest } from '../../../../lib/adminAuth';
+import { verifyAdminPassword, verifyAdminRequest } from '../../../../lib/adminAuth';
+import {
+  checkRateLimit,
+  clientIpFromHeaders,
+  rateKeyForIp,
+} from '../../../../lib/rateLimitServer';
+import { slugKeyOf } from '../../../../lib/modelDedupe';
 import {
   extractGatewayEndpoint,
   normalizeModelIdentity,
@@ -349,6 +355,12 @@ async function redisSet(key: string, value: unknown): Promise<boolean> {
   }
 }
 
+// QUARANTINED (2026-12): intentionally unused. Loading and rewriting the
+// ~6MB Redis history blob inside /api/admin/publish previously contributed
+// to 512MB Render OOM crashes; /api/cron/sync-openrouter-* now owns
+// history maintenance and publish only writes lightweight Redis meta.
+// Do NOT wire this back into POST without a streaming/batched rewrite.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function syncPublishedModelsToRedisHistory(models: unknown[]): Promise<boolean> {
   const { url, token } = getRedisWriteConfig();
   if (!url || !token) return false;
@@ -509,6 +521,80 @@ async function putFileToGitHub(
   }
 }
 
+/**
+ * Server-side publish guardrails. Rejects payloads that would corrupt the
+ * live catalog: duplicate normalized slugs, non-archived records missing
+ * name/provider, negative or non-finite prices, and catastrophic catalog
+ * shrinkage (protects against publishing a stale/incomplete working copy).
+ * Cheap string/number checks only — safe on the 512MB Render instance.
+ */
+function validatePublishedModels(
+  models: Record<string, unknown>[],
+): string[] {
+  const violations: string[] = [];
+  const seenSlugs = new Map<string, string>();
+  let activeCount = 0;
+
+  for (const model of models) {
+    const slug = String(model.slug || model.id || '');
+    const name = String(model.name || '');
+    const provider = String(model.provider || '');
+    const archived = model.archived === true;
+
+    const slugKey = slugKeyOf(slug);
+    if (slugKey) {
+      const prior = seenSlugs.get(slugKey);
+      if (prior) {
+        violations.push(
+          `Duplicate model slug "${slugKey}" (records "${prior}" and "${slug || name}"). Each catalog model needs a unique slug.`,
+        );
+      } else {
+        seenSlugs.set(slugKey, slug || name);
+      }
+    }
+
+    if (!archived) {
+      activeCount += 1;
+      if (!name.trim()) violations.push(`Model "${slug || '(no slug)'}" is missing a name.`);
+      if (!provider.trim() || provider === 'Unknown') {
+        violations.push(`Model "${slug || name}" is missing a provider.`);
+      }
+    }
+
+    for (const field of [
+      'inputPer1M',
+      'outputPer1M',
+      'cachedInputPer1M',
+      'cacheWritePer1M',
+      'inputPricePer1M',
+      'outputPricePer1M',
+    ]) {
+      const value = model[field];
+      if (value === null || value === undefined || value === '') continue;
+      const num = typeof value === 'number' ? value : Number(String(value));
+      if (!Number.isFinite(num) || num < 0) {
+        violations.push(
+          `Model "${slug || name}" has an invalid ${field} price: ${String(value)}. Prices must be finite and >= 0.`,
+        );
+      }
+    }
+    if (violations.length >= 12) break;
+  }
+
+  // Catastrophic-shrink protection (absolute floor + relative guard).
+  if (models.length < 50) {
+    violations.push(
+      `Catalog looks truncated: only ${models.length} model(s) in payload (minimum 50). Refusing to publish.`,
+    );
+  } else if (activeCount < 50) {
+    violations.push(
+      `Catalog looks truncated: only ${activeCount} active model(s) in payload (minimum 50). Refusing to publish.`,
+    );
+  }
+
+  return violations;
+}
+
 export async function POST(req: NextRequest) {
   const expectedPassword = process.env.ADMIN_PASSWORD;
   const githubToken = process.env.GITHUB_TOKEN;
@@ -532,12 +618,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
+  // Per-IP publish rate limit (10/hour) — applied before auth work so
+  // credential stuffing against this endpoint is throttled too.
+  {
+    const ipKey = rateKeyForIp(clientIpFromHeaders(req.headers));
+    const decision = await checkRateLimit(ipKey, {
+      limit: 10,
+      windowSeconds: 3600,
+      prefix: 'admin-publish:',
+    });
+    if (!decision.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'Publish rate limit reached (10 per hour per IP). Try again later.',
+        },
+        { status: 429, headers: { 'Retry-After': '3600' } },
+      );
+    }
+  }
+
   const headerPass =
     req.headers.get('x-admin-password') ||
     req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   const providedPassword = String(payload.adminPassword || headerPass || '').trim();
   const bodyPasswordValid =
-    providedPassword.length > 0 && providedPassword === expectedPassword;
+    providedPassword.length > 0 && verifyAdminPassword(providedPassword);
   if (!bodyPasswordValid && !verifyAdminRequest(req)) {
     return NextResponse.json({ ok: false, error: 'Invalid admin password.' }, { status: 401 });
   }
@@ -601,6 +707,22 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Invalid JSON payload.';
     return NextResponse.json({ ok: false, error: message }, { status: 400 });
+  }
+
+  // Guardrails run BEFORE any GitHub write: a rejected payload commits nothing.
+  if (publishedModels) {
+    const violations = validatePublishedModels(publishedModels);
+    if (violations.length > 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            'Publish blocked by validation guardrails. Fix these issues in the working catalog, then publish again.',
+          violations,
+        },
+        { status: 422 },
+      );
+    }
   }
 
   const updatedFiles: string[] = [];

@@ -226,7 +226,15 @@ export function AdminChunkTransfer({
           let normalized: { dataset: ChunkDataset; records: AnyRecord[] } | null = null;
           try {
             normalized = await normalizeChunkStrict(parsed, target, file.name);
-          } catch {
+          } catch (err) {
+            // Never silently fall back on auth/expiry errors: masking a 401
+            // as local normalization defers the failure to publish time.
+            const message = err instanceof Error ? err.message : '';
+            if (/401|authentication|unauthorized|session/i.test(message)) {
+              throw new Error(
+                `${file.name}: admin session expired or unauthorized — sign in again, then re-upload.`,
+              );
+            }
             normalized = normalizeChunkLocal(parsed, target);
           }
           if (!normalized || normalized.records.length === 0) {

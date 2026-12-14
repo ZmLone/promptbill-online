@@ -9,6 +9,41 @@ function getSessionSecret(): string | null {
   return crypto.createHash('sha256').update(`promptbill-admin:${secret}`).digest('hex');
 }
 
+/**
+ * Production hardening: sessions must not be signed with a secret derived
+ * from the (human-chosen, potentially weak) admin password. In production
+ * a dedicated ADMIN_SESSION_SECRET of at least 32 characters is required;
+ * local development may keep the password-derived fallback. Startup
+ * diagnostics surface this via `getAdminSecurityWarnings`.
+ */
+export function getAdminSecurityWarnings(): string[] {
+  const warnings: string[] = [];
+  const dedicated = (process.env.ADMIN_SESSION_SECRET || '').trim();
+  if (process.env.NODE_ENV === 'production') {
+    if (!dedicated) {
+      warnings.push(
+        'ADMIN_SESSION_SECRET is not set in production: admin sessions are signed with a secret derived from ADMIN_PASSWORD. Set a dedicated 32+ character ADMIN_SESSION_SECRET.',
+      );
+    } else if (dedicated.length < 32) {
+      warnings.push(
+        'ADMIN_SESSION_SECRET is shorter than 32 characters. Use a long random value.',
+      );
+    }
+  }
+  return warnings;
+}
+
+/**
+ * True when admin sessions may be issued/verified in this environment.
+ * Production requires the dedicated secret (see above); development keeps
+ * the password-derived fallback so local QA works with .env.local only.
+ */
+export function isAdminSessionSigningConfigured(): boolean {
+  if (process.env.NODE_ENV !== 'production') return getSessionSecret() !== null;
+  const dedicated = (process.env.ADMIN_SESSION_SECRET || '').trim();
+  return dedicated.length >= 32;
+}
+
 export function isAdminPasswordConfigured(): boolean {
   const pw = process.env.ADMIN_PASSWORD;
   return typeof pw === 'string' && pw.trim().length > 0;
@@ -89,7 +124,23 @@ export function verifyAdminRequest(request: {
     request.headers.get('cookie'),
     ADMIN_SESSION_COOKIE
   );
-  if (verifyAdminSessionToken(cookieToken)) return true;
+  if (verifyAdminSessionToken(cookieToken)) {
+    // CSRF defense-in-depth for cookie-authenticated mutations: when an
+    // Origin header is present it must be same-site. Header-password
+    // (script) callers are unaffected.
+    const origin = request.headers.get('origin');
+    if (origin) {
+      try {
+        const url = new URL(origin);
+        const host = request.headers.get('host');
+        if (host && url.host !== host) return false;
+        if (!host && url.protocol !== 'https:' && url.hostname !== 'localhost') return false;
+      } catch {
+        return false;
+      }
+    }
+    return true;
+  }
   const headerPassword = (
     request.headers.get('x-admin-password') ||
     request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ||

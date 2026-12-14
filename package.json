@@ -9,7 +9,9 @@
     "build": "next build",
     "start": "next start",
     "type-check": "tsc --noEmit",
-    "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts"
+    "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts",
+    "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
+    "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs"
   },
   "dependencies": {
     "@lobehub/icons": "^6.21.0",

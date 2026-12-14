@@ -14,6 +14,18 @@ import {
 } from '@/lib/labResolver';
 import { toAdminParityRecord } from '@/lib/adminModelSchema';
 import type { AdminSiteUpdate } from '@/lib/adminModelSchema';
+import {
+  buildDedupeIndex,
+  describeDuplicateMatch,
+  findDuplicateClusters,
+  findDuplicatesForCandidate,
+  hasBlockingDuplicate,
+  normalizeDedupeRecord,
+  slugKeyOf as dedupeSlugKey,
+  strongestTier,
+  type DuplicateTier,
+  type ModelDuplicateMatch,
+} from '@/lib/modelDedupe';
 import { AdminSiteUpdatesEditor } from './admin/AdminSiteUpdatesEditor';
 
 export interface PendingQueueItem {
@@ -972,6 +984,7 @@ export function AdminRegistryClient({
     | 'price_update'
     | 'benchmark_update'
     | 'catalog'
+    | 'duplicates'
     | 'bulk_import'
     | 'manual_add'
     | 'site_updates'
@@ -1091,6 +1104,11 @@ export function AdminRegistryClient({
   });
 
   const [draftRestored, setDraftRestored] = useState<boolean>(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+  const [dedupeOverrides, setDedupeOverrides] = useState<Record<string, boolean>>({});
+  const [pendingAiVerdicts, setPendingAiVerdicts] = useState<Record<string, unknown>>({});
+  const [aiCheckLoading, setAiCheckLoading] = useState<Record<string, boolean>>({});
+  const [historySnapshot, setHistorySnapshot] = useState<Record<string, unknown> | null>(null);
 
   React.useEffect(() => {
     if (draftRestored) return;
@@ -1107,6 +1125,9 @@ export function AdminRegistryClient({
         if (saved.overrides && typeof saved.overrides === 'object') {
           setOverrides(saved.overrides);
         }
+        if (saved.dedupeOverrides && typeof saved.dedupeOverrides === 'object') {
+          setDedupeOverrides(saved.dedupeOverrides as Record<string, boolean>);
+        }
         if (typeof saved.dismissedCount === 'number') {
           setDismissedCount(saved.dismissedCount);
         }
@@ -1116,6 +1137,8 @@ export function AdminRegistryClient({
         if (typeof saved.hasUnpublishedChanges === 'boolean') {
           setHasUnpublishedChanges(saved.hasUnpublishedChanges);
         }
+        if (typeof saved.savedAt === 'number') setDraftSavedAt(saved.savedAt);
+        if (saved.history && typeof saved.history === 'object') setHistorySnapshot(saved.history);
         if (saved.hasUnpublishedChanges) {
           setStatusLog((prev) => [
             'Restored unpublished staged changes from browser storage',
@@ -1133,10 +1156,22 @@ export function AdminRegistryClient({
   React.useEffect(() => {
     if (!draftRestored) return;
     try {
-      if (!hasUnpublishedChanges && dismissedCount === 0) {
+      if (!hasUnpublishedChanges && dismissedCount === 0 && Object.keys(dedupeOverrides).length === 0) {
         window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         return;
       }
+      // Persist a freshness snapshot so a later reload can detect that the
+      // server catalog/queue moved on since this draft was staged.
+      setHistorySnapshot((prev) =>
+        prev === null
+          ? {
+              models: models.length,
+              pending: pendingItems.length,
+              pendingUpdatedAt: initialPending.updatedAt,
+              capturedAt: new Date().toISOString(),
+            }
+          : prev,
+      );
       window.localStorage.setItem(
         ADMIN_DRAFT_STORAGE_KEY,
         JSON.stringify({
@@ -1146,6 +1181,9 @@ export function AdminRegistryClient({
           dismissedCount,
           hasUnpublishedChanges,
           siteUpdates,
+          dedupeOverrides,
+          savedAt: Date.now(),
+          history: historySnapshot,
         })
       );
     } catch {
@@ -1159,6 +1197,8 @@ export function AdminRegistryClient({
     overrides,
     dismissedCount,
     siteUpdates,
+    dedupeOverrides,
+    historySnapshot,
   ]);
 
   const allProviders = useMemo(() => {
@@ -1172,14 +1212,91 @@ export function AdminRegistryClient({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [models, pendingItems]);
 
-  const duplicateReasonByQueueId = useMemo(() => {
-    const map = new Map<string, string>();
+  const dedupeIndex = useMemo(() => buildDedupeIndex(models), [models]);
+
+  // Stage-1 duplicate matches per pending queue item (memoized index).
+  const duplicateMatchesByQueueId = useMemo(() => {
+    const map = new Map<string, ModelDuplicateMatch[]>();
     for (const item of pendingItems) {
-      const reason = detectDuplicateReason(item, pendingItems, models);
-      if (reason) map.set(item.queueId, reason);
+      const matches = findDuplicatesForCandidate(item, dedupeIndex);
+      if (matches.length > 0) map.set(item.queueId, matches);
+      // Legacy identical-identity signals still count as exact duplicates.
+      const legacyReason = detectDuplicateReason(item, pendingItems, models);
+      if (legacyReason && !hasBlockingDuplicate(matches)) {
+        const live = models.find((m) => slugify(m.slug) === slugify(item.modelSlug || item.modelId || ''));
+        if (live) {
+          map.set(item.queueId, [
+            {
+              tier: 'exact_duplicate',
+              slug: String(live.slug || ''),
+              id: String(live.id || ''),
+              name: String(live.name || live.slug || ''),
+              provider: String(live.provider || ''),
+              providerKey: '',
+              reasons: [legacyReason],
+              scores: { jaccard: 1, levenshteinRatio: 1, fingerprintMatch: false },
+              record: normalizeDedupeRecord(live),
+            },
+            ...matches,
+          ]);
+        }
+      }
     }
     return map;
-  }, [pendingItems, models]);
+  }, [pendingItems, models, dedupeIndex]);
+
+  const duplicateReasonByQueueId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const [queueId, matches] of duplicateMatchesByQueueId.entries()) {
+      if (hasBlockingDuplicate(matches)) map.set(queueId, describeDuplicateMatch(matches[0]));
+    }
+    return map;
+  }, [duplicateMatchesByQueueId]);
+
+  const pendingDupTierByQueueId = useMemo(() => {
+    const map = new Map<string, DuplicateTier>();
+    for (const [queueId, matches] of duplicateMatchesByQueueId.entries()) {
+      const tier = strongestTier(matches);
+      if (tier) map.set(queueId, tier);
+    }
+    return map;
+  }, [duplicateMatchesByQueueId]);
+
+  const isPendingBlocked = (item: PendingQueueItem): boolean => {
+    if (item.type !== 'new_model') return false;
+    if (dedupeOverrides[item.queueId]) return false;
+    return duplicateReasonByQueueId.has(item.queueId);
+  };
+
+  const duplicateClusters = useMemo(() => findDuplicateClusters(models), [models]);
+
+  // Stale-draft guard: warn when a restored local draft predates the
+  // latest server sync (the daily 04:00 UTC commit may have moved on).
+  const serverSyncedAt = initialPending.updatedAt ? Date.parse(initialPending.updatedAt) : NaN;
+  const draftLooksStale = Boolean(
+    draftSavedAt && Number.isFinite(serverSyncedAt) && draftSavedAt < serverSyncedAt,
+  );
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ADMIN_DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { savedAt?: unknown };
+      if (typeof saved.savedAt !== 'number') setDraftSavedAt(Date.now());
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!hasUnpublishedChanges) return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, [hasUnpublishedChanges]);
 
   function findModelMatch(keyRaw: string, slugGuess: string) {
     const normName = slugify(keyRaw);
@@ -1541,6 +1658,31 @@ export function AdminRegistryClient({
     );
     if (actionablePatches.length === 0) return;
 
+    // Duplicate guard for brand-new JSON rows: warn on exact/probable
+    // matches against the live catalog instead of silently appending.
+    const duplicateNewRows = actionablePatches.filter((p) => {
+      if (p.matchedSlug || !p.rawModelObj) return false;
+      const candidate = {
+        slug: p.slugGuess,
+        id: p.slugGuess,
+        name: String(p.rawModelObj.name || p.keyRaw || p.slugGuess),
+        provider: String(p.rawModelObj.provider || ''),
+        inputPer1M: p.rawModelObj.inputPer1M ?? p.fields.inputPer1M ?? null,
+        outputPer1M: p.rawModelObj.outputPer1M ?? p.fields.outputPer1M ?? null,
+        contextWindow: p.rawModelObj.contextWindow ?? null,
+      };
+      return hasBlockingDuplicate(findDuplicatesForCandidate(candidate, dedupeIndex));
+    });
+    if (duplicateNewRows.length > 0) {
+      const ok = window.confirm(
+        `${duplicateNewRows.length} new import row(s) look like duplicates of existing catalog models:\n${duplicateNewRows
+          .slice(0, 6)
+          .map((p) => `• ${p.keyRaw} (${p.slugGuess})`)
+          .join('\n')}\n\nImport anyway?`,
+      );
+      if (!ok) return;
+    }
+
     const nowIso = new Date().toISOString();
     const status = bulkMarkVerified ? 'Verified' : 'Estimated';
     const patchBySlug = new Map<
@@ -1801,7 +1943,16 @@ export function AdminRegistryClient({
     return n > 1 ? Number((n / 100).toFixed(4)) : Number(n.toFixed(4));
   }
 
-  function approveItem(item: PendingQueueItem) {
+  function approveItem(item: PendingQueueItem, opts?: { force?: boolean }) {
+    if (!opts?.force && isPendingBlocked(item)) {
+      const tier = pendingDupTierByQueueId.get(item.queueId) || 'exact_duplicate';
+      const matches = duplicateMatchesByQueueId.get(item.queueId) || [];
+      const top = matches[0];
+      const ok = window.confirm(
+        `This looks like a ${tier.replace('_', ' ')}${top ? ` of "${top.name}" (${top.slug})` : ''}.\n\nApprove anyway? Duplicate models in the published catalog are hard to clean up later.`,
+      );
+      if (!ok) return;
+    }
     const edits = getItemEdits(item);
     const nowIso = new Date().toISOString();
     const provStatus = edits.markVerified ? 'Verified' : 'Estimated';
@@ -2022,7 +2173,7 @@ export function AdminRegistryClient({
   function dismissVisibleDuplicates() {
     const dupIds = new Set(
       filteredPending
-        .filter((item) => duplicateReasonByQueueId.has(item.queueId))
+        .filter((item) => isPendingBlocked(item))
         .map((item) => item.queueId)
     );
     if (dupIds.size === 0) return;
@@ -2033,10 +2184,76 @@ export function AdminRegistryClient({
   }
 
   function approveAllVisible() {
-    const nonDuplicates = filteredPending.filter((item) => !duplicateReasonByQueueId.has(item.queueId));
+    const nonDuplicates = filteredPending.filter((item) => !isPendingBlocked(item));
     for (const item of nonDuplicates) {
-      approveItem(item);
+      approveItem(item, { force: true });
     }
+  }
+
+  function slimDedupeRecord(record: Record<string, unknown>) {
+    const n = normalizeDedupeRecord(record);
+    return {
+      slug: n.slug,
+      id: n.id,
+      name: n.name,
+      provider: n.provider,
+      providerSlug: n.providerKey,
+      inputPer1M: n.fingerprint.inputPer1M,
+      outputPer1M: n.fingerprint.outputPer1M,
+      contextWindow: n.fingerprint.contextWindow,
+    };
+  }
+
+  async function runAiDuplicateCheck(item: PendingQueueItem) {
+    const matches = duplicateMatchesByQueueId.get(item.queueId) || [];
+    if (matches.length === 0) return;
+    setAiCheckLoading((prev) => ({ ...prev, [item.queueId]: true }));
+    try {
+      const slimMatches = matches.slice(0, 8).map((m) =>
+        slimDedupeRecord(models.find((x) => x.slug === m.slug) || m.record.source || {}),
+      );
+      const res = await fetch('/api/admin/dedupe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          candidate: slimDedupeRecord(item as unknown as Record<string, unknown>),
+          matches: slimMatches,
+          queueId: item.queueId,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+      if (!data) throw new Error('No response from dedupe service.');
+      setPendingAiVerdicts((prev) => ({ ...prev, [item.queueId]: data }));
+    } catch (err) {
+      setPendingAiVerdicts((prev) => ({
+        ...prev,
+        [item.queueId]: {
+          configured: true,
+          available: false,
+          error: err instanceof Error ? err.message : 'AI check failed.',
+        },
+      }));
+    } finally {
+      setAiCheckLoading((prev) => ({ ...prev, [item.queueId]: false }));
+    }
+  }
+
+  function archiveClusterDuplicates(clusterSlugs: string[], keeperSlug: string | null) {
+    if (!keeperSlug) return;
+    const targets = new Set(clusterSlugs.filter((s) => s !== keeperSlug));
+    if (targets.size === 0) return;
+    setModels((prev) =>
+      prev.map((m) =>
+        targets.has(m.slug)
+          ? { ...m, archived: true, successorSlug: keeperSlug, lifecycleStatus: 'Superseded' }
+          : m,
+      ),
+    );
+    setHasUnpublishedChanges(true);
+    setStatusLog((prev) => [
+      `Staged archive of ${targets.size} duplicate(s) into ${keeperSlug}. Publish to apply.`,
+      ...prev,
+    ]);
   }
 
   function dismissAllVisible() {
@@ -2295,6 +2512,27 @@ export function AdminRegistryClient({
     const resolvedSlug = slugify(manualForm.slug.trim() || cleanName);
     if (!resolvedSlug) return;
 
+    // Duplicate guard: exact/probable matches need explicit confirmation.
+    const manualMatches = findDuplicatesForCandidate(
+      {
+        id: resolvedSlug,
+        slug: resolvedSlug,
+        name: cleanName,
+        provider: manualForm.provider.trim() || 'Unknown',
+        inputPer1M: parseOptionalNum(manualForm.inputPer1M),
+        outputPer1M: parseOptionalNum(manualForm.outputPer1M),
+        contextWindow: manualForm.contextWindow.trim() || null,
+      },
+      dedupeIndex,
+    );
+    if (hasBlockingDuplicate(manualMatches)) {
+      const top = manualMatches[0];
+      const ok = window.confirm(
+        `This looks like a ${top.tier.replace('_', ' ')} of "${top.name}" (${top.slug}).\n\nAdd anyway?`,
+      );
+      if (!ok) return;
+    }
+
     const nowIso = new Date().toISOString();
     const status = manualForm.verified ? 'Verified' : 'Estimated';
     const inVal = parseOptionalNum(manualForm.inputPer1M);
@@ -2522,6 +2760,41 @@ export function AdminRegistryClient({
   }
 
   async function publishToGitHub() {
+    // Pre-publish diff preview against the pristine server payload.
+    const baseBySlug = new Map<string, Record<string, unknown>>();
+    for (const m of initialModels as Record<string, unknown>[]) {
+      if (m && typeof m.slug === 'string') baseBySlug.set(m.slug, m);
+    }
+    const workingSlugs = new Set<string>();
+    let added = 0;
+    let priceChanged = 0;
+    let otherChanged = 0;
+    for (const m of models as Record<string, unknown>[]) {
+      const slug = typeof m.slug === 'string' ? m.slug : '';
+      if (!slug) continue;
+      workingSlugs.add(slug);
+      const base = baseBySlug.get(slug);
+      if (!base) {
+        added += 1;
+      } else if (base.inputPer1M !== m.inputPer1M || base.outputPer1M !== m.outputPer1M) {
+        priceChanged += 1;
+      } else if (JSON.stringify(base) !== JSON.stringify(m)) {
+        otherChanged += 1;
+      }
+    }
+    let removed = 0;
+    for (const slug of baseBySlug.keys()) if (!workingSlugs.has(slug)) removed += 1;
+    const blockingPending = pendingItems.filter((item) => isPendingBlocked(item)).length;
+    const diffText =
+      `Publish preview\n` +
+      `• Models: ${models.length} (added ${added}, price-changed ${priceChanged}, other-changed ${otherChanged}${removed ? `, removed ${removed}` : ''})\n` +
+      `• Pending queue items: ${pendingItems.length}` +
+      (blockingPending > 0 ? ` — ${blockingPending} blocked duplicate(s) still pending` : '') +
+      `\n• Site updates: ${siteUpdates.filter((u) => u.active).length} active`;
+    if (!window.confirm(`${diffText}\n\nPublish to GitHub now? Render will rebuild automatically.`)) {
+      return;
+    }
+
     setPublishing(true);
     setPublishBanner(null);
 
@@ -2543,6 +2816,8 @@ export function AdminRegistryClient({
       if (res.ok && data.ok) {
         setHasUnpublishedChanges(false);
         setDismissedCount(0);
+        setDedupeOverrides({});
+        setHistorySnapshot(null);
         try {
           window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
         } catch {
@@ -2550,9 +2825,12 @@ export function AdminRegistryClient({
         }
         setPublishBanner({ type: 'success', text: data.message });
       } else {
+        const guardMsg = Array.isArray(data.violations)
+          ? `\n${(data.violations as string[]).slice(0, 8).join('\n')}`
+          : '';
         setPublishBanner({
           type: data.needsSetup ? 'warn' : 'error',
-          text: data.error || 'Could not publish automatically.',
+          text: `${data.error || 'Could not publish automatically.'}${guardMsg}`,
         });
       }
     } catch {
@@ -2581,8 +2859,10 @@ export function AdminRegistryClient({
       if (
         activeTab !== 'all' &&
         activeTab !== 'catalog' &&
+        activeTab !== 'duplicates' &&
         activeTab !== 'bulk_import' &&
         activeTab !== 'manual_add' &&
+        activeTab !== 'site_updates' &&
         item.type !== activeTab
       ) {
         return false;
@@ -2597,8 +2877,8 @@ export function AdminRegistryClient({
   }, [pendingItems, activeTab, providerFilter, searchQuery]);
 
   const visibleDuplicateCount = useMemo(
-    () => filteredPending.filter((item) => duplicateReasonByQueueId.has(item.queueId)).length,
-    [filteredPending, duplicateReasonByQueueId]
+    () => filteredPending.filter((item) => isPendingBlocked(item)).length,
+    [filteredPending, duplicateReasonByQueueId, dedupeOverrides]
   );
 
   const filteredCatalog = useMemo(() => {
@@ -2620,9 +2900,15 @@ export function AdminRegistryClient({
       new_model: pendingItems.filter((i) => i.type === 'new_model').length,
       price_update: pendingItems.filter((i) => i.type === 'price_update').length,
       benchmark_update: pendingItems.filter((i) => i.type === 'benchmark_update').length,
-      duplicates: pendingItems.filter((i) => duplicateReasonByQueueId.has(i.queueId)).length,
+      duplicates: pendingItems.filter((i) => isPendingBlocked(i)).length,
+      possibleVariants: pendingItems.filter(
+        (i) =>
+          pendingDupTierByQueueId.get(i.queueId) === 'possible_variant' ||
+          pendingDupTierByQueueId.get(i.queueId) === 'near_candidate',
+      ).length,
+      clusterCount: duplicateClusters.length,
     }),
-    [pendingItems, duplicateReasonByQueueId]
+    [pendingItems, duplicateReasonByQueueId, dedupeOverrides, pendingDupTierByQueueId, duplicateClusters]
   );
 
   const actionableBulkCount = useMemo(
@@ -2678,6 +2964,23 @@ export function AdminRegistryClient({
                 Unsaved changes ready to publish
               </span>
             ) : null}
+            {draftLooksStale ? (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem(ADMIN_DRAFT_STORAGE_KEY);
+                  } catch {
+                    // ignore
+                  }
+                  window.location.reload();
+                }}
+                className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-900 hover:bg-rose-200"
+                title="A saved browser draft predates the latest server sync. Discard it and reload fresh server data?"
+              >
+                Stale draft — server updated since your last save. Discard &amp; reload
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -2724,6 +3027,7 @@ export function AdminRegistryClient({
             { id: 'price_update', label: `Price Updates (${counts.price_update})` },
             { id: 'benchmark_update', label: `Benchmarks (${counts.benchmark_update})` },
             { id: 'catalog', label: `Edit Live Catalog (${models.length})` },
+            { id: 'duplicates', label: `Duplicates & Aliases (${counts.clusterCount} clusters · ${counts.duplicates + counts.possibleVariants} pending)` },
             { id: 'bulk_import', label: 'Bulk Import (CSV / Table / JSON)' },
             { id: 'manual_add', label: '+ Add Model Manually' },
             { id: 'site_updates', label: `Site Updates (${siteUpdates.filter((u) => u.active).length} active)` },
@@ -2744,8 +3048,10 @@ export function AdminRegistryClient({
         </div>
 
         {activeTab !== 'catalog' &&
+        activeTab !== 'duplicates' &&
         activeTab !== 'bulk_import' &&
         activeTab !== 'manual_add' &&
+        activeTab !== 'site_updates' &&
         filteredPending.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             {visibleDuplicateCount > 0 ? (
@@ -2775,7 +3081,10 @@ export function AdminRegistryClient({
         ) : null}
       </div>
 
-      {activeTab !== 'manual_add' && activeTab !== 'bulk_import' && activeTab !== 'site_updates' ? (
+      {activeTab !== 'manual_add' &&
+      activeTab !== 'bulk_import' &&
+      activeTab !== 'site_updates' &&
+      activeTab !== 'duplicates' ? (
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 text-xs">
           <input
             type="search"
@@ -2967,6 +3276,126 @@ export function AdminRegistryClient({
               </div>
             </div>
           ) : null}
+        </div>
+      ) : activeTab === 'duplicates' ? (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
+            <p className="font-bold text-slate-900 text-sm">Duplicates &amp; Aliases audit</p>
+            <p className="mt-1 leading-relaxed">
+              Suspected duplicate clusters inside the live catalog (Stage-1 deterministic scan).
+              Archiving stages the losers with <code className="font-mono">archived=true</code> and{' '}
+              <code className="font-mono">successorSlug</code> pointing at the recommended keeper —
+              nothing goes live until you publish. Pending-queue duplicates are flagged on their
+              cards in the pending tabs.
+            </p>
+          </div>
+          {duplicateClusters.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+              No duplicate clusters found in the live catalog.
+            </div>
+          ) : (
+            duplicateClusters.map((cluster) => (
+              <div key={cluster.id} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                        cluster.tier === 'exact_duplicate'
+                          ? 'bg-rose-100 text-rose-900'
+                          : cluster.tier === 'probable_duplicate'
+                          ? 'bg-amber-200 text-amber-950'
+                          : 'bg-slate-200 text-slate-800'
+                      }`}
+                    >
+                      {cluster.tier.replace('_', ' ')}
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {cluster.records.length} record(s)
+                    </span>
+                    {cluster.recommendedKeeperSlug ? (
+                      <span className="text-xs text-slate-600">
+                        Keeper: <span className="font-mono font-semibold">{cluster.recommendedKeeperSlug}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={!cluster.recommendedKeeperSlug}
+                      onClick={() =>
+                        archiveClusterDuplicates(
+                          cluster.records.map((r) => r.slug),
+                          cluster.recommendedKeeperSlug,
+                        )
+                      }
+                      className="min-h-[34px] rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50"
+                    >
+                      Archive duplicates → keeper
+                    </button>
+                    {cluster.recommendedKeeperSlug ? (
+                      <button
+                        type="button"
+                        onClick={() => openCatalogForItem(cluster.recommendedKeeperSlug as string)}
+                        className="min-h-[34px] rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                      >
+                        Open keeper
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <p className="text-xs text-slate-600">{cluster.rationale}</p>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-slate-50 font-semibold text-slate-700">
+                        <th className="px-3 py-2">Slug</th>
+                        <th className="px-3 py-2">Name</th>
+                        <th className="px-3 py-2">Provider</th>
+                        <th className="px-3 py-2">In / 1M</th>
+                        <th className="px-3 py-2">Out / 1M</th>
+                        <th className="px-3 py-2">Context</th>
+                        <th className="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {cluster.records.map((record) => {
+                        const isKeeper = record.slug === cluster.recommendedKeeperSlug;
+                        const live = models.find((m) => m.slug === record.slug);
+                        const isArchivedNow = Boolean(live && live.archived);
+                        return (
+                          <tr key={record.slug} className={isKeeper ? 'bg-emerald-50/60' : ''}>
+                            <td className="px-3 py-2 font-mono font-semibold text-slate-900">{record.slug}</td>
+                            <td className="px-3 py-2 text-slate-800">{record.name}</td>
+                            <td className="px-3 py-2 text-slate-600">{record.provider}</td>
+                            <td className="px-3 py-2 font-mono">{record.fingerprint.inputPer1M ?? '—'}</td>
+                            <td className="px-3 py-2 font-mono">{record.fingerprint.outputPer1M ?? '—'}</td>
+                            <td className="px-3 py-2 font-mono">{record.fingerprint.contextWindow ?? '—'}</td>
+                            <td className="px-3 py-2">
+                              {isKeeper ? (
+                                <span className="rounded bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900">Keeper</span>
+                              ) : isArchivedNow ? (
+                                <span className="rounded bg-slate-200 px-2 py-0.5 font-semibold text-slate-700">Archived (staged)</span>
+                              ) : (
+                                <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Duplicate?</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {cluster.edges.length > 0 ? (
+                  <p className="text-[11px] text-slate-500">
+                    {cluster.edges
+                      .slice(0, 4)
+                      .map((e) => `${e.a} ↔ ${e.b}: ${e.reasons.join('; ')}`)
+                      .join('  ·  ')}
+                  </p>
+                ) : null}
+              </div>
+            ))
+          )}
         </div>
       ) : activeTab === 'manual_add' ? (
         <form
@@ -3258,11 +3687,31 @@ export function AdminRegistryClient({
               const cur = item.currentValues || {};
               const prop = item.proposedValues || {};
               const dupReason = duplicateReasonByQueueId.get(item.queueId) || null;
+              const dupTier = pendingDupTierByQueueId.get(item.queueId) || null;
+              const dupMatches = duplicateMatchesByQueueId.get(item.queueId) || [];
+              const dupTop = dupMatches[0] || null;
+              const isBlocked = isPendingBlocked(item);
+              const aiVerdict = pendingAiVerdicts[item.queueId] as
+                | {
+                    configured?: boolean;
+                    available?: boolean;
+                    verdict?: string;
+                    matchedSlug?: string | null;
+                    confidence?: number;
+                    reason?: string;
+                    error?: string;
+                    rateLimited?: boolean;
+                  }
+                | undefined;
               return (
                 <div
                   key={item.queueId}
                   className={`rounded-xl border p-4 sm:p-5 space-y-4 ${
-                    dupReason ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-white'
+                    isBlocked
+                      ? 'border-rose-300 bg-rose-50/30'
+                      : dupReason
+                      ? 'border-amber-300 bg-amber-50/40'
+                      : 'border-slate-200 bg-white'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -3279,9 +3728,32 @@ export function AdminRegistryClient({
                         >
                           {item.type.replace('_', ' ')}
                         </span>
-                        {dupReason ? (
-                          <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
-                            Duplicate: {dupReason}
+                        {dupTier ? (
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              dupTier === 'exact_duplicate'
+                                ? 'bg-rose-200 text-rose-950'
+                                : dupTier === 'probable_duplicate'
+                                ? 'bg-amber-200 text-amber-950'
+                                : dupTier === 'possible_variant'
+                                ? 'bg-yellow-100 text-yellow-900'
+                                : 'bg-slate-200 text-slate-700'
+                            }`}
+                            title={dupTop ? dupTop.reasons.join('; ') : ''}
+                          >
+                            {dupTier === 'exact_duplicate'
+                              ? 'Exact duplicate'
+                              : dupTier === 'probable_duplicate'
+                              ? 'Probable duplicate'
+                              : dupTier === 'possible_variant'
+                              ? 'Possible variant'
+                              : 'Similar model'}
+                            {dupTop ? `: ${dupTop.name} (${dupTop.slug})` : ''}
+                          </span>
+                        ) : null}
+                        {dedupeOverrides[item.queueId] && dupTier ? (
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                            Override on
                           </span>
                         ) : null}
                         <h3 className="text-base font-bold text-slate-900">{item.modelName}</h3>
@@ -3297,6 +3769,69 @@ export function AdminRegistryClient({
                           </a>
                         ) : null}
                       </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {dupTop ? (
+                          <button
+                            type="button"
+                            onClick={() => openCatalogForItem(dupTop.slug)}
+                            className="text-xs font-semibold text-emerald-800 underline"
+                          >
+                            Compare with {dupTop.slug}
+                          </button>
+                        ) : null}
+                        {dupTier && dupTop ? (
+                          <button
+                            type="button"
+                            disabled={Boolean(aiCheckLoading[item.queueId])}
+                            onClick={() => void runAiDuplicateCheck(item)}
+                            className="min-h-[30px] rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 disabled:opacity-60"
+                          >
+                            {aiCheckLoading[item.queueId] ? 'AI checking…' : 'AI duplicate check'}
+                          </button>
+                        ) : null}
+                        {dupTier ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDedupeOverrides((prev) => ({
+                                ...prev,
+                                [item.queueId]: !prev[item.queueId],
+                              }))
+                            }
+                            className="min-h-[30px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            {dedupeOverrides[item.queueId] ? 'Override: ON' : 'Override duplicate block'}
+                          </button>
+                        ) : null}
+                      </div>
+                      {dupTop ? (
+                        <p className="text-[11px] text-slate-500">
+                          Closest match: <span className="font-semibold">{dupTop.name}</span> ({dupTop.slug}) —{' '}
+                          {dupTop.reasons.join('; ')}
+                        </p>
+                      ) : null}
+                      {aiVerdict ? (
+                        <p
+                          className={`rounded-lg border px-3 py-2 text-[11px] ${
+                            aiVerdict.available && aiVerdict.verdict
+                              ? 'border-indigo-200 bg-indigo-50 text-indigo-950'
+                              : 'border-slate-200 bg-slate-50 text-slate-600'
+                          }`}
+                        >
+                          {aiVerdict.configured === false
+                            ? 'AI disambiguation is not configured (OPENROUTER_API_KEY missing on server). Stage-1 verdict stands.'
+                            : aiVerdict.rateLimited
+                            ? 'AI check rate-limited — relying on the deterministic Stage-1 result above.'
+                            : aiVerdict.available && aiVerdict.verdict
+                            ? `AI verdict: ${aiVerdict.verdict.replace(/_/g, ' ')}` +
+                              (aiVerdict.matchedSlug ? ` → ${aiVerdict.matchedSlug}` : '') +
+                              (typeof aiVerdict.confidence === 'number'
+                                ? ` (${Math.round(aiVerdict.confidence * 100)}%)`
+                                : '') +
+                              (aiVerdict.reason ? ` — ${aiVerdict.reason}` : '')
+                            : `AI check unavailable${aiVerdict.error ? `: ${aiVerdict.error}` : ''}. Stage-1 verdict stands.`}
+                        </p>
+                      ) : null}
                       <p className="text-xs text-slate-700">{item.summary}</p>
                       {Object.keys(cur).length > 0 || Object.keys(prop).length > 0 ? (
                         <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-slate-600">
@@ -3334,7 +3869,7 @@ export function AdminRegistryClient({
                         onClick={() => approveItem(item)}
                         className="min-h-[38px] rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-900"
                       >
-                        Approve
+                        {isBlocked ? 'Approve anyway?' : 'Approve'}
                       </button>
                       <button
                         type="button"
