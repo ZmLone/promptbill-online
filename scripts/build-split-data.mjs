@@ -15,6 +15,18 @@
 // statuses (Active, Preview, Deprecated, Retired, Superseded, Legacy), so
 // each model has a public detail page and appears in directories/search.
 //
+// Canonical aliases: a non-actively-tracked record (archived flag, or
+// Archived/Deprecated/Retired/Superseded status — the same rule as
+// isActivelyTrackedModel in src/lib/catalogClient.ts) whose successorSlug
+// chain resolves to an actively-tracked "keeper" is attached to that keeper
+// as a compact `aliases` entry ({ slug, name, provider, inputPrice,
+// outputPrice, openrouterId }). Aliases ride along on the keeper's slim
+// index entry (models-index.json + modality/category slices), its detail
+// slice (public/data/models/[slug].json) and models-full.json, so searching
+// an alias name/slug surfaces the keeper without duplicate cards. Alias
+// records themselves stay published (own detail pages, index entries,
+// sitemap) — they are only deduplicated *within* alias-matched searches.
+//
 // Slim fields use canonical source names (inputPer1M, tokPerSec, ...); the
 // legacy aliases inputPrice/outputPrice/speed/context are kept for compat.
 // `category` falls back to a slugified `tier` and finally to "general".
@@ -76,6 +88,116 @@ function isIncludedModel(model) {
   return Boolean(model) && typeof model === 'object';
 }
 
+// Mirrors EXCLUDED_LIFECYCLE_STATUSES + isActivelyTrackedModel in
+// src/lib/catalogClient.ts (Preview and Legacy stay actively tracked).
+const EXCLUDED_LIFECYCLE_STATUSES = new Set(['archived', 'deprecated', 'retired', 'superseded']);
+
+function isActivelyTrackedRecord(model) {
+  if (!model || typeof model !== 'object') return false;
+  if (model.archived === true) return false;
+  if (model.active === false) return false;
+  if (model.deprecated === true) return false;
+  const status = modelLifecycleStatus(model);
+  return !(status && EXCLUDED_LIFECYCLE_STATUSES.has(status.trim().toLowerCase()));
+}
+
+// No top-level openrouterId field exists in the source data, so derive the
+// OpenRouter variant id from (in order): an explicit field, an OpenRouter
+// hosting endpoint's modelId, or the "Discovered via OpenRouter (vendor/id)"
+// provenance embedded in notes. Returns null when none is recorded.
+function deriveOpenrouterId(model) {
+  for (const key of ['openrouterId', 'openRouterId', 'endpointId']) {
+    const value = stringOrNull(model[key]);
+    if (value) return value;
+  }
+  const endpoints = Array.isArray(model.hostingEndpoints) ? model.hostingEndpoints : [];
+  for (const endpoint of endpoints) {
+    if (endpoint && typeof endpoint === 'object' && /openrouter/i.test(String(endpoint.host ?? ''))) {
+      const value = stringOrNull(endpoint.modelId);
+      if (value) return value;
+    }
+  }
+  const match = /Discovered via OpenRouter \(([^)]+)\)/.exec(String(model.notes ?? ''));
+  return match ? match[1].trim() || null : null;
+}
+
+function toAliasEntry(model) {
+  const inputPrice = numberOrNull(firstDefinedLike(model, ['inputPrice', 'inputPer1M']));
+  const outputPrice = numberOrNull(firstDefinedLike(model, ['outputPrice', 'outputPer1M']));
+  return {
+    slug: String(model.slug ?? model.id ?? '').trim(),
+    name: stringOrNull(model.name),
+    provider: stringOrNull(model.provider),
+    inputPrice,
+    outputPrice,
+    openrouterId: deriveOpenrouterId(model),
+  };
+}
+
+function firstDefinedLike(model, keys) {
+  for (const key of keys) {
+    if (model[key] !== undefined && model[key] !== null) return model[key];
+  }
+  return null;
+}
+
+// Follow successorSlug from a candidate record until an actively-tracked
+// keeper is reached. Returns the keeper slug, or null when the chain ends
+// without one (missing/cyclic slugs, or a terminal non-active model such as
+// a Deprecated keeper target). Cycle-safe.
+function resolveKeeperSlug(record, bySlug) {
+  let current = record;
+  const visited = new Set();
+  while (current) {
+    const currentSlug = String(current.slug ?? current.id ?? '').trim();
+    if (currentSlug) {
+      if (visited.has(currentSlug)) return null;
+      visited.add(currentSlug);
+    }
+    const next = stringOrNull(current.successorSlug);
+    if (!next) return null;
+    const successor = bySlug.get(next);
+    if (!successor) return null;
+    if (isActivelyTrackedRecord(successor)) return String(successor.slug ?? successor.id ?? '').trim() || null;
+    current = successor;
+  }
+  return null;
+}
+
+// keeper slug -> compact alias entries, for every non-actively-tracked
+// record whose successorSlug chain resolves to an actively-tracked keeper.
+function buildAliasMap(models) {
+  const bySlug = new Map();
+  for (const model of models) {
+    const slug = String(model?.slug ?? model?.id ?? '').trim();
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, model);
+  }
+  const aliasMap = new Map();
+  for (const model of models) {
+    if (!model || typeof model !== 'object') continue;
+    if (isActivelyTrackedRecord(model)) continue;
+    const keeperSlug = resolveKeeperSlug(model, bySlug);
+    if (!keeperSlug) continue;
+    const alias = toAliasEntry(model);
+    if (!alias.slug || alias.slug === keeperSlug) continue;
+    const list = aliasMap.get(keeperSlug) ?? [];
+    list.push(alias);
+    aliasMap.set(keeperSlug, list);
+  }
+  for (const [keeperSlug, list] of aliasMap) {
+    const seen = new Set();
+    const deduped = [];
+    for (const alias of list) {
+      if (seen.has(alias.slug)) continue;
+      seen.add(alias.slug);
+      deduped.push(alias);
+    }
+    deduped.sort((a, b) => a.slug.localeCompare(b.slug) || String(a.name ?? '').localeCompare(String(b.name ?? '')));
+    aliasMap.set(keeperSlug, deduped);
+  }
+  return aliasMap;
+}
+
 function numberOrNull(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
@@ -118,7 +240,7 @@ function firstDefined(model, keys) {
   return null;
 }
 
-function toSlimEntry(model) {
+function toSlimEntry(model, aliasMap) {
   const slug = String(model.slug ?? model.id ?? '').trim();
   const modality =
     (typeof model.modality === 'string' && model.modality.trim() ? model.modality.trim() : null) ??
@@ -180,6 +302,8 @@ function toSlimEntry(model) {
     context,
     openWeight: deriveOpenWeight(model),
     featured: model.featured === true,
+    // Canonical aliases resolved through successorSlug (keeper models only).
+    aliases: aliasMap?.get(slug) ?? [],
   };
 }
 
@@ -216,12 +340,21 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
   }
 
-  const indexEntries = uniqueIncluded.map(toSlimEntry);
+  const aliasMap = buildAliasMap(models);
+
+  const indexEntries = uniqueIncluded.map((model) => toSlimEntry(model, aliasMap));
   writeJsonMinified(INDEX_PATH, indexEntries);
 
-  // Server-side catalog source: every source record, verbatim, so the
-  // synchronous fs loader in src/lib/catalog.ts preserves ALL_MODELS behavior.
-  writeJsonMinified(FULL_PATH, models);
+  // Server-side catalog source: every source record, plus the computed
+  // canonical `aliases` on keeper records, so the synchronous fs loader in
+  // src/lib/catalog.ts preserves ALL_MODELS behavior (and can also recompute
+  // aliases itself as a fallback for stale slices).
+  const fullRecords = models.map((model) => {
+    const slug = String(model?.slug ?? model?.id ?? '').trim();
+    const aliases = slug ? aliasMap.get(slug) : undefined;
+    return aliases ? { ...model, aliases } : model;
+  });
+  writeJsonMinified(FULL_PATH, fullRecords);
 
   if (fs.existsSync(FEATURED_PAIRS_SOURCE)) {
     writeJsonMinified(FEATURED_PAIRS_PATH, JSON.parse(fs.readFileSync(FEATURED_PAIRS_SOURCE, 'utf8')));
@@ -230,7 +363,11 @@ function main() {
   for (const model of uniqueIncluded) {
     const slug = String(model.slug ?? model.id).trim();
     const fileSlug = slug.replace(/[/\\]+/g, '-');
-    writeJsonMinified(path.join(MODELS_DIR, `${fileSlug}.json`), model);
+    const aliases = aliasMap.get(slug);
+    writeJsonMinified(
+      path.join(MODELS_DIR, `${fileSlug}.json`),
+      aliases ? { ...model, aliases } : model,
+    );
   }
 
   const byModality = new Map();
@@ -264,6 +401,8 @@ function main() {
   console.log(`Wrote ${uniqueIncluded.length} detail files to public/data/models/`);
   console.log(`Wrote modality files (${summarize(byModality)})`);
   console.log(`Wrote category files (${summarize(byCategory)})`);
+  const aliasCount = [...aliasMap.values()].reduce((sum, list) => sum + list.length, 0);
+  console.log(`Attached ${aliasCount} canonical aliases across ${aliasMap.size} keeper models`);
 }
 
 main();

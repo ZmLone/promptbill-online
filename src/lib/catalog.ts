@@ -37,8 +37,10 @@ export {
   normalizeLifecycleKey,
   getModelStatusBadge,
   EXCLUDED_LIFECYCLE_STATUSES,
+  findMatchedAlias,
   type CatalogIndexEntry,
   type CatalogLifecycleRecord,
+  type ModelAlias,
 } from './catalogClient';
 import {
   getActivelyTrackedModels,
@@ -46,6 +48,7 @@ import {
   isVisibleCatalogModel,
   EXCLUDED_LIFECYCLE_STATUSES,
   type CatalogLifecycleRecord,
+  type ModelAlias,
 } from './catalogClient';
 
 export interface PriceHistoryEntry {
@@ -101,6 +104,15 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   capabilities?: ModelCapabilities | null;
   updatedAt?: string | null;
   successorSlug?: string | null;
+  /**
+   * Canonical aliases resolved through successorSlug chains (non-active
+   * records whose chain terminates at this actively-tracked keeper).
+   * Computed by scripts/build-split-data.mjs and mirrored here so server
+   * pages work even against stale slices. Empty for non-keepers.
+   */
+  aliases: ModelAlias[];
+  /** Derived OpenRouter variant id (explicit field, endpoint modelId, or notes provenance). */
+  openrouterId?: string | null;
   license: 'Open' | 'Closed' | null;
   licenseLabel: string | null;
   lifecycleStatus: string | null;
@@ -723,6 +735,8 @@ function normalizeRecord(
     successorSlug: nonEmptyStringOrNull(
       (rec as { successorSlug?: unknown }).successorSlug,
     ),
+    aliases: [],
+    openrouterId: deriveOpenrouterId(rec),
     license:
       typeof rec.license === 'string' && rec.license.trim().length > 0
         ? /^open/i.test(rec.license.trim())
@@ -816,6 +830,121 @@ function normalizeRecord(
   };
 }
 
+// No top-level openrouterId field exists in the source data, so derive the
+// OpenRouter variant id from (in order): an explicit field, an OpenRouter
+// hosting endpoint's modelId, or the "Discovered via OpenRouter (vendor/id)"
+// provenance embedded in notes. Mirrors scripts/build-split-data.mjs.
+function deriveOpenrouterId(rec: LiveModelRecord): string | null {
+  const record = rec as unknown as Record<string, unknown>;
+  for (const key of ['openrouterId', 'openRouterId', 'endpointId']) {
+    const value = nonEmptyStringOrNull(record[key]);
+    if (value) return value;
+  }
+  const endpoints = Array.isArray(rec.hostingEndpoints) ? rec.hostingEndpoints : [];
+  for (const endpoint of endpoints) {
+    const ep = asObject(endpoint);
+    if (ep && /openrouter/i.test(String(ep.host ?? ''))) {
+      const value = nonEmptyStringOrNull(ep.modelId);
+      if (value) return value;
+    }
+  }
+  const match = /Discovered via OpenRouter \(([^)]+)\)/.exec(String(rec.notes ?? ''));
+  return match ? match[1].trim() || null : null;
+}
+
+function normalizeAliasList(value: unknown): ModelAlias[] | null {
+  if (!Array.isArray(value)) return null;
+  const out: ModelAlias[] = [];
+  for (const item of value) {
+    const alias = asObject(item);
+    if (!alias) continue;
+    const slug = nonEmptyStringOrNull(alias.slug);
+    if (!slug) continue;
+    out.push({
+      slug,
+      name: nonEmptyStringOrNull(alias.name),
+      provider: nonEmptyStringOrNull(alias.provider),
+      inputPrice: finiteNonNegOrNull(alias.inputPrice),
+      outputPrice: finiteNonNegOrNull(alias.outputPrice),
+      openrouterId: nonEmptyStringOrNull(alias.openrouterId),
+    });
+  }
+  return out;
+}
+
+/**
+ * Attach canonical aliases to keeper (actively-tracked) models. Mirrors
+ * buildAliasMap in scripts/build-split-data.mjs: a non-actively-tracked
+ * record whose successorSlug chain resolves to an actively-tracked keeper
+ * becomes a compact alias of that keeper. Prefers the `aliases` already
+ * computed into models-full.json by the data build; recomputes from the
+ * normalized records when absent (stale slices). Alias records themselves
+ * stay in ALL_MODELS — only search/directory surfaces dedupe their cards.
+ */
+export function attachCanonicalAliases(models: CatalogModel[]): CatalogModel[] {
+  if (models.length === 0) return models;
+  const bySlug = new Map<string, CatalogModel>();
+  for (const model of models) {
+    if (model.slug && !bySlug.has(model.slug)) bySlug.set(model.slug, model);
+  }
+
+  const resolveKeeperSlug = (record: CatalogModel): string | null => {
+    let current: CatalogModel | undefined = record;
+    const visited = new Set<string>();
+    while (current) {
+      if (current.slug) {
+        if (visited.has(current.slug)) return null;
+        visited.add(current.slug);
+      }
+      const next = current.successorSlug?.trim();
+      if (!next) return null;
+      const successor = bySlug.get(next);
+      if (!successor) return null;
+      if (isActivelyTrackedModel(successor)) return successor.slug || null;
+      current = successor;
+    }
+    return null;
+  };
+
+  const computed = new Map<string, ModelAlias[]>();
+  for (const model of models) {
+    if (isActivelyTrackedModel(model)) continue;
+    const keeperSlug = resolveKeeperSlug(model);
+    if (!keeperSlug || keeperSlug === model.slug) continue;
+    const list = computed.get(keeperSlug) ?? [];
+    list.push({
+      slug: model.slug,
+      name: model.name || null,
+      provider: normalizeProvider(model.provider).name || model.provider || null,
+      inputPrice: model.inputPer1M,
+      outputPrice: model.outputPer1M,
+      openrouterId: model.openrouterId ?? null,
+    });
+    computed.set(keeperSlug, list);
+  }
+  for (const [keeperSlug, list] of computed) {
+    const seen = new Set<string>();
+    const deduped = list.filter((alias) => {
+      if (seen.has(alias.slug)) return false;
+      seen.add(alias.slug);
+      return true;
+    });
+    deduped.sort(
+      (a, b) => a.slug.localeCompare(b.slug) || String(a.name ?? '').localeCompare(String(b.name ?? '')),
+    );
+    computed.set(keeperSlug, deduped);
+  }
+
+  return models.map((model) => {
+    if (!isActivelyTrackedModel(model)) return model;
+    const precomputed = normalizeAliasList(
+      (model as unknown as Record<string, unknown>).aliases,
+    );
+    const aliases = precomputed && precomputed.length > 0 ? precomputed : computed.get(model.slug) ?? [];
+    return aliases.length > 0 ? { ...model, aliases } : model;
+  });
+}
+
 function blendedCostSortKey(m: CatalogModel): number {
   if (
     typeof m.inputPer1M === 'number' &&
@@ -887,7 +1016,9 @@ const normalizedRecords = rawRecords.map((record, index) =>
   normalizeRecord(record, index, rawRecords)
 );
 
-export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(normalizedRecords).sort((a, b) => {
+export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(
+  attachCanonicalAliases(normalizedRecords),
+).sort((a, b) => {
   if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
   if (a.rank !== null) return -1;
   if (b.rank !== null) return 1;

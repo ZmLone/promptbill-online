@@ -4,6 +4,23 @@ import type { ModelModality, ModelModalities, ModelPricingUnit } from './modelTy
  * Slim catalog entry served from public/data/models-index.json (and the
  * modality/category slices). Browser-safe: no fs, no bundled JSON imports.
  */
+/**
+ * Compact canonical-alias entry attached to a keeper (actively-tracked)
+ * model. Aliases are the non-active records whose `successorSlug` chain
+ * resolves to that keeper — older/deprecated/retired/superseded listings and
+ * gateway endpoint variants of the same model. Built by
+ * scripts/build-split-data.mjs (models-index.json) and mirrored server-side
+ * in src/lib/catalog.ts (ALL_MODELS).
+ */
+export interface ModelAlias {
+  slug: string;
+  name: string | null;
+  provider: string | null;
+  inputPrice: number | null;
+  outputPrice: number | null;
+  openrouterId: string | null;
+}
+
 export interface CatalogIndexEntry {
   id: string;
   slug: string;
@@ -51,6 +68,8 @@ export interface CatalogIndexEntry {
   context: string | null;
   openWeight: boolean;
   featured: boolean;
+  /** Canonical aliases (see ModelAlias). Absent on older index builds. */
+  aliases?: ModelAlias[];
 }
 
 /**
@@ -228,6 +247,36 @@ export function getModelStatusBadge(
   if (!key || key === 'active') return null;
   const badge = MODEL_STATUS_BADGES[key];
   return badge ? { key, ...badge } : null;
+}
+
+/**
+ * Return the alias that a query matched when the match came *only* from the
+ * model's canonical aliases (not its own name/slug/id). Returns null when
+ * the query hits the primary identity, matches nothing, or is empty — so
+ * callers only badge a keeper card when the user actually searched by an
+ * alias name/slug/openrouterId.
+ */
+export function findMatchedAlias(
+  entry: { name?: string | null; slug: string; id?: string | null; aliases?: ModelAlias[] | null },
+  query: string,
+): ModelAlias | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const primaryHit =
+    (entry.name ?? '').toLowerCase().includes(q) ||
+    entry.slug.toLowerCase().includes(q) ||
+    (entry.id ?? '').toLowerCase().includes(q);
+  if (primaryHit) return null;
+  for (const alias of entry.aliases ?? []) {
+    if (
+      (alias.name ?? '').toLowerCase().includes(q) ||
+      alias.slug.toLowerCase().includes(q) ||
+      (alias.openrouterId ?? '').toLowerCase().includes(q)
+    ) {
+      return alias;
+    }
+  }
+  return null;
 }
 
 function slugifySegment(value: string): string {

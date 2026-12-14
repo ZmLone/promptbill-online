@@ -273,6 +273,19 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const successorModel = getSuccessorModel(model.slug);
   const successor =
     successorModel && successorModel.slug !== model.slug ? successorModel : null;
+  // Canonical aliases & endpoint variants: archived/variant records whose
+  // successorSlug chain resolves to this (actively-tracked) keeper. Attached
+  // by scripts/build-split-data.mjs and mirrored in src/lib/catalog.ts.
+  const aliases = model.aliases ?? [];
+  const aliasAlternateNames = Array.from(
+    new Set(
+      aliases.flatMap((alias) =>
+        [alias.name, alias.slug, alias.openrouterId].filter(
+          (value): value is string => Boolean(value && value.trim()),
+        ),
+      ),
+    ),
+  );
   const isNonGen = Boolean(model.isNonGenerative);
   // Static-safe: a no-store fetch here would bail the route out of SSG,
   // so the count starts at 0 and the fixed-width vote button absorbs the
@@ -465,6 +478,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ? [{ id: 'capability-breakdown', label: 'Benchmark Breakdown' }]
       : []),
     { id: 'specifications', label: 'Endpoints' },
+    ...(aliases.length > 0 ? [{ id: 'aliases', label: 'Aliases' }] : []),
     ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare' }] : []),
     ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Editorial' }] : []),
     { id: 'faq', label: 'FAQ' },
@@ -556,6 +570,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         '@type': 'SoftwareApplication',
         '@id': `${canonical}#model`,
         name: model.name,
+        ...(aliasAlternateNames.length > 0 ? { alternateName: aliasAlternateNames } : {}),
         applicationCategory: 'DeveloperApplication',
         applicationSubCategory: 'AI Language Model API',
         operatingSystem: 'Cloud API',
@@ -926,6 +941,66 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </div>
               </dl>
             </section>
+
+            {aliases.length > 0 && (
+              <section
+                id="aliases"
+                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+              >
+                <h2 className="text-lg font-bold text-stone-900">
+                  Aliases &amp; Endpoint Variants
+                </h2>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-stone-500">
+                  Older, archived, and gateway listings that resolve to {model.name} as the
+                  canonical model. Searching any alias name or slug finds this page; each variant
+                  keeps its own listing with its recorded pricing.
+                </p>
+                <ul className="mt-5 divide-y divide-stone-100">
+                  {aliases.map((alias) => {
+                    const aliasProvider = alias.provider
+                      ? normalizeProvider(alias.provider).name
+                      : null;
+                    const pricingDiffers =
+                      alias.inputPrice !== model.inputPer1M ||
+                      alias.outputPrice !== model.outputPer1M;
+                    return (
+                      <li
+                        key={alias.slug}
+                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+                      >
+                        <div className="min-w-0">
+                          <Link
+                            href={`/models/${alias.slug}`}
+                            className="font-semibold text-stone-950 underline-offset-4 hover:text-amber-800 hover:underline"
+                          >
+                            {alias.name ?? alias.slug}
+                          </Link>
+                          <p className="mt-0.5 break-all font-mono text-[11px] text-stone-500">
+                            {alias.slug}
+                            {alias.openrouterId ? ` · OpenRouter: ${alias.openrouterId}` : ''}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right text-xs text-stone-600">
+                          {aliasProvider ? (
+                            <span className="block font-medium text-stone-900">{aliasProvider}</span>
+                          ) : null}
+                          {pricingDiffers ? (
+                            <span className="mt-0.5 block font-mono text-[11px] tabular-nums">
+                              {fmtMoney(alias.inputPrice)} in / {fmtMoney(alias.outputPrice)} out
+                              <span className="text-stone-400"> per 1M</span>
+                            </span>
+                          ) : (
+                            <span className="mt-0.5 block text-[11px] text-stone-500">
+                              Same pricing as canonical
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
 
             {peers.length > 0 && (
               <section

@@ -8,6 +8,7 @@ import { formatCurrency } from '../lib/pricingEngine';
 import type { DirectoryModel } from '../lib/modelDirectory';
 import type { ModelModality } from '../lib/modelTypes';
 import {
+  findMatchedAlias,
   getModelLifecycleKey,
   getModelStatusBadge,
   type ModelLifecycleKey,
@@ -125,7 +126,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
 
   const filteredModels = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return models.filter((model) => {
+    const matched = models.filter((model) => {
       if (statusFilter !== 'all') {
         const key = statusKeyOf(model);
         if (statusFilter === 'active') {
@@ -153,6 +154,13 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
       if (!needle) return true;
       const identity = canonicalModelId(model);
       const badge = getModelStatusBadge({ lifecycleStatus: model.lifecycleStatus });
+      // Canonical aliases are searchable metadata on the keeper: alias
+      // name/slug/openrouterId match the keeper card (badged below) instead
+      // of surfacing a duplicate card for the archived variant record.
+      const aliasHaystack = (model.aliases ?? [])
+        .map((alias) => `${alias.name ?? ''} ${alias.slug} ${alias.openrouterId ?? ''}`)
+        .join(' ')
+        .toLowerCase();
       return [
         model.name,
         model.slug,
@@ -162,10 +170,26 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
         identity,
         model.lifecycleStatus ?? '',
         badge?.label ?? '',
+        aliasHaystack,
       ]
         .join(' ')
         .toLowerCase()
         .includes(needle);
+    });
+    if (!needle) return matched;
+    // Drop an alias record's own row/card when its canonical keeper is also
+    // in the results (the keeper already represents it, with an "Alias:"
+    // caption). Alias records keep their row when the keeper is filtered out.
+    const keeperByAliasSlug = new Map<string, string>();
+    for (const model of matched) {
+      for (const alias of model.aliases ?? []) {
+        if (!keeperByAliasSlug.has(alias.slug)) keeperByAliasSlug.set(alias.slug, model.slug);
+      }
+    }
+    const presentSlugs = new Set(matched.map((model) => model.slug));
+    return matched.filter((model) => {
+      const keeperSlug = keeperByAliasSlug.get(model.slug);
+      return !(keeperSlug && keeperSlug !== model.slug && presentSlugs.has(keeperSlug));
     });
   }, [models, query, labFilter, modalityFilter, capabilityFilter, statusFilter]);
   const pageCount = Math.max(1, Math.ceil(filteredModels.length / PAGE_SIZE));
@@ -324,6 +348,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
         <ul className="space-y-3 md:hidden" aria-label="Models">
           {visibleModels.map((model) => {
             const identity = canonicalModelId(model);
+            const matchedAlias = findMatchedAlias(model, query);
             return (
               <li
                 key={model.slug}
@@ -341,6 +366,11 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                       {model.provider}
                       {model.hostingProviderCount > 0 ? ` · ${model.hostingProviderCount} provider${model.hostingProviderCount === 1 ? '' : 's'}` : ''}
                     </p>
+                    {matchedAlias ? (
+                      <p className="mt-0.5 text-[11px] font-medium text-[var(--models-accent)]">
+                        Alias: {matchedAlias.name ?? matchedAlias.slug}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="shrink-0 text-right font-mono text-xs tabular-nums text-slate-800">
                     <span className="block font-semibold text-slate-950">
@@ -424,6 +454,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
             <tbody>
               {visibleModels.map((model) => {
                 const identity = canonicalModelId(model);
+                const matchedAlias = findMatchedAlias(model, query);
 
                 return (
                   <tr
@@ -440,6 +471,11 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                         </Link>
                         <ModelStatusBadge status={model.lifecycleStatus} />
                       </div>
+                      {matchedAlias ? (
+                        <div className="mt-1 text-[11px] font-medium text-[var(--models-accent)]">
+                          Alias: {matchedAlias.name ?? matchedAlias.slug}
+                        </div>
+                      ) : null}
                       <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
                         <span className="truncate">{identity}</span>
                         <button

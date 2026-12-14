@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import {
+  findMatchedAlias,
   getModelStatusBadge,
   loadCatalogIndex,
   type CatalogIndexEntry,
@@ -79,9 +80,13 @@ export function HeaderSearchBar({
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     const pool = entries ?? [];
-    if (!q) return pool.slice(0, 6);
+    if (!q) return pool.slice(0, 6).map((item) => ({ item, matchedAlias: null }));
     // Every lifecycle status is searchable; a status word (deprecated,
     // retired, superseded, preview, legacy) matches its badge label too.
+    // Canonical aliases are searchable too: when the query only hits an
+    // alias name/slug/openrouterId, the keeper card matches and is captioned
+    // "Alias: <matched-alias>", and the alias record's own result is dropped
+    // so the same canonical model never appears twice.
     const scored = pool
       .map((item) => {
         const badge = getModelStatusBadge(item);
@@ -91,16 +96,32 @@ export function HeaderSearchBar({
         const statusHit =
           (item.lifecycleStatus ?? '').toLowerCase().includes(q) ||
           (badge?.label ?? '').toLowerCase().includes(q);
+        const matchedAlias = findMatchedAlias(item, q);
         const score =
           (nameHit ? 4 : 0) +
           (slugHit ? 2 : 0) +
           (providerHit ? 1 : 0) +
-          (statusHit ? 3 : 0);
-        return { item, score };
+          (statusHit ? 3 : 0) +
+          (matchedAlias ? 5 : 0);
+        return { item, score, matchedAlias };
       })
       .filter((entry) => entry.score > 0)
       .sort((a, b) => b.score - a.score);
-    return scored.slice(0, 8).map((entry) => entry.item);
+    const keeperSlugByAliasSlug = new Map<string, string>();
+    for (const entry of scored) {
+      if (entry.matchedAlias && !keeperSlugByAliasSlug.has(entry.matchedAlias.slug)) {
+        keeperSlugByAliasSlug.set(entry.matchedAlias.slug, entry.item.slug);
+      }
+    }
+    const presentSlugs = new Set(scored.map((entry) => entry.item.slug));
+    const deduped = scored.filter((entry) => {
+      const keeperSlug = keeperSlugByAliasSlug.get(entry.item.slug);
+      return !(keeperSlug && keeperSlug !== entry.item.slug && presentSlugs.has(keeperSlug));
+    });
+    return deduped.slice(0, 8).map((entry) => ({
+      item: entry.item,
+      matchedAlias: entry.matchedAlias,
+    }));
   }, [query, entries]);
 
   // Resetting the highlight on query change happens in the change handler
@@ -125,7 +146,7 @@ export function HeaderSearchBar({
       setOpen(false);
       onNavigate?.();
       if (matches[activeIndex]) {
-        router.push(`/models/${matches[activeIndex].slug}`);
+        router.push(`/models/${matches[activeIndex].item.slug}`);
       } else if (query.trim()) {
         router.push(`/models?q=${encodeURIComponent(query.trim())}`);
       }
@@ -174,7 +195,7 @@ export function HeaderSearchBar({
             <div className="px-4 py-4 text-center text-xs text-slate-600">Loading catalog…</div>
           ) : matches.length > 0 ? (
             <ul className="max-h-[320px] divide-y divide-slate-100 overflow-y-auto">
-              {matches.map((item, idx) => (
+              {matches.map(({ item, matchedAlias }, idx) => (
                 <li key={item.id}>
                   <Link
                     href={`/models/${item.slug}`}
@@ -206,6 +227,11 @@ export function HeaderSearchBar({
                         <div className="truncate text-[11px] text-slate-600">
                           {item.provider ?? 'Unknown'}
                         </div>
+                        {matchedAlias ? (
+                          <div className="truncate text-[11px] font-medium text-emerald-800">
+                            Alias: {matchedAlias.name ?? matchedAlias.slug}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] font-semibold text-slate-800">

@@ -106,6 +106,7 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
     context: null,
     openWeight: m.license === 'Open',
     featured: m.featured,
+    aliases: m.aliases ?? [],
   };
 }
 

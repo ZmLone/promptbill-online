@@ -39,6 +39,7 @@ const directoryModels: DirectoryModel[] = activeModels.map((model) => {
       /\b(structured[- ]output|json[- ]mode|json[- ]schema)\b/.test(description),
     lifecycleStatus: model.lifecycleStatus,
     successorSlug: model.successorSlug ?? null,
+    aliases: model.aliases ?? [],
   };
 });
 

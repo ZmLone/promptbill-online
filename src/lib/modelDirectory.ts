@@ -1,4 +1,5 @@
 import type { ModelModality, ModelPricingUnit } from './modelTypes';
+import type { ModelAlias } from './catalogClient';
 
 export interface DirectoryModel {
   id: string;
@@ -18,4 +19,6 @@ export interface DirectoryModel {
   structuredOutput: boolean;
   lifecycleStatus: string | null;
   successorSlug: string | null;
+  /** Canonical aliases (archived/variant records resolving to this keeper). */
+  aliases?: ModelAlias[];
 }
