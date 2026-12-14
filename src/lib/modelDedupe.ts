@@ -41,6 +41,8 @@ export interface NormalizedDedupeRecord {
   slug: string;
   id: string;
   name: string;
+  /** Raw upstream title retained for dedupe when the display name was AI-cleaned; '' when absent. */
+  rawName: string;
   provider: string;
   providerKey: string;
   slugKey: string;
@@ -474,6 +476,10 @@ export function normalizeDedupeRecord(rawInput: unknown): NormalizedDedupeRecord
   const merged: AnyRecord = { ...draft, ...raw };
 
   const name = firstString(raw.modelName, merged.name, raw.modelSlug, merged.slug, 'Unnamed Model');
+  // Raw upstream title (sync-registry keeps it when a display name is
+  // AI/regix cleaned) so duplicate detection still sees the original
+  // gateway listing alongside the clean official name.
+  const rawName = firstString(merged.rawName, merged.raw_name, raw.rawName, raw.raw_name);
   const slug = firstString(merged.slug, raw.modelSlug, merged.id, raw.modelId, name);
   const id = firstString(merged.id, raw.modelId, merged.slug, raw.modelSlug, slug);
   const provider = firstString(merged.provider, 'Unknown');
@@ -486,7 +492,8 @@ export function normalizeDedupeRecord(rawInput: unknown): NormalizedDedupeRecord
   const nameTokens = dedupeTokens(name);
   const slugTokens = dedupeTokens(slug);
   const idTokens = dedupeTokens(id);
-  const tokens = Array.from(new Set([...nameTokens, ...slugTokens, ...idTokens]));
+  const rawNameTokens = rawName && rawName !== name ? dedupeTokens(rawName) : [];
+  const tokens = Array.from(new Set([...nameTokens, ...slugTokens, ...idTokens, ...rawNameTokens]));
   const discriminatingTokens = tokens.filter(
     (token) => DISCRIMINATING_TOKENS.has(token) || /^\d/.test(token),
   );
@@ -495,6 +502,7 @@ export function normalizeDedupeRecord(rawInput: unknown): NormalizedDedupeRecord
     slug,
     id,
     name,
+    rawName,
     provider,
     providerKey,
     slugKey: slugKeyOf(slug),
@@ -617,15 +625,15 @@ export function isStrongBaseKey(base: string): boolean {
 }
 
 function baseKeys(record: NormalizedDedupeRecord): string[] {
-  return Array.from(
-    new Set([record.nameBase, record.slugBase, record.identityBase].filter(Boolean)),
-  );
+  const keys = [record.nameBase, record.slugBase, record.identityBase];
+  if (record.rawName) keys.push(baseKeyOf(record.rawName));
+  return Array.from(new Set(keys.filter(Boolean)));
 }
 
 function compactKeys(record: NormalizedDedupeRecord): string[] {
-  return Array.from(
-    new Set([record.compactName, record.compactSlug, record.compactIdentity].filter(Boolean)),
-  );
+  const keys = [record.compactName, record.compactSlug, record.compactIdentity];
+  if (record.rawName) keys.push(compactKeyOf(record.rawName));
+  return Array.from(new Set(keys.filter(Boolean)));
 }
 
 // ---------------------------------------------------------------------------

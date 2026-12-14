@@ -26,6 +26,9 @@ jobs:
       - name: Fetch OpenRouter prices, new models & benchmarks into pending queue
         env:
           BENCHMARK_FEED_URL: ${{ vars.BENCHMARK_FEED_URL }}
+          # Optional: enables AI official-name cleanup for newly synced models
+          # (prompt-only, falls back to deterministic cleanup when absent).
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           node scripts/sync-registry.mjs
 

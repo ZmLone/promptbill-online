@@ -4,6 +4,10 @@ import {
   normalizeModelIdentity,
   resolveCreatorLab,
 } from './labResolver.mjs';
+import {
+  cleanOfficialModelName,
+  cleanModelNameWithAi,
+} from './modelNameCleanup.mjs';
 
 const LOCAL_MODELS_PATH = 'src/data/models.json';
 const PENDING_QUEUE_PATH = 'src/data/pending-registry.json';
@@ -243,11 +247,11 @@ function resolveProviderAndGateway(remoteId, rawName = '') {
   return { provider, gatewayHost: null };
 }
 
+// Deterministic official-name cleanup (see scripts/modelNameCleanup.mjs):
+// strips gateway prefixes, routing suffixes, and trailing date/build noise
+// while preserving legitimate product names, tiers, and versions.
 function cleanDisplayName(rawName) {
-  return String(rawName || '')
-    .replace(/^[~]*[A-Za-z0-9\s.-]+:\s*/, '')
-    .replace(/\s*\([^)]*\)\s*$/g, '')
-    .trim();
+  return cleanOfficialModelName(rawName);
 }
 
 function parseFiniteNonNeg(val) {
@@ -424,6 +428,8 @@ async function run() {
       q?.draftModel?.id,
       q?.draftModel?.slug,
       q?.draftModel?.name,
+      q?.draftModel?.rawName,
+      q?.rawName,
     ]);
   }
 
@@ -552,19 +558,31 @@ async function run() {
     if (!isMajorOrGateway) continue;
     if (IGNORED_VARIANT_SUFFIXES.some((sfx) => lowerId.endsWith(sfx))) continue;
 
-    const cleanName = cleanDisplayName(rm.name);
+    // AI official-name cleanup when OPENROUTER_API_KEY is present (prompt-only,
+    // validated, deterministic fallback inside cleanModelNameWithAi); the raw
+    // upstream title is retained as rawName on the draft so Stage-1 dedupe
+    // still sees both the raw id and the clean official name.
+    const rawUpstreamName = String(rm.name || '').trim();
+    const cleaned = await cleanModelNameWithAi(rawUpstreamName);
+    const cleanName = cleaned.name || cleanDisplayName(rawUpstreamName);
+    const rawName = cleaned.rawName || rawUpstreamName;
+    const nameCleanupSource = cleaned.source || 'deterministic';
     const normId = normalizeKey(rm.id);
     const normName = normalizeKey(cleanName);
+    const normRawName = normalizeKey(rawName);
     const canonId = toCanonicalKey(rm.id);
     const canonName = toCanonicalKey(cleanName);
+    const canonRawName = toCanonicalKey(rawName);
     if (!normId || !cleanName) continue;
 
     // Duplicate & renamed-variant check against both live models.json and pending-registry.json
     if (
       knownModelKeys.has(normId) ||
       knownModelKeys.has(normName) ||
+      knownModelKeys.has(normRawName) ||
       (canonId && knownCanonicalKeys.has(canonId)) ||
-      (canonName && knownCanonicalKeys.has(canonName))
+      (canonName && knownCanonicalKeys.has(canonName)) ||
+      (canonRawName && knownCanonicalKeys.has(canonRawName))
     ) {
       summary.skippedDuplicates.push(`${cleanName} (${rm.id})`);
       continue;
@@ -576,7 +594,7 @@ async function run() {
       continue;
     }
 
-    registerKnown([rm.id, normId, cleanName, normName, canonId, canonName]);
+    registerKnown([rm.id, normId, cleanName, normName, rawName, normRawName, canonId, canonName, canonRawName]);
 
     const pIn = parseFiniteNonNeg(rm.pricing?.prompt);
     const pOut = parseFiniteNonNeg(rm.pricing?.completion);
@@ -637,6 +655,8 @@ async function run() {
       slug: normId,
       rank: null,
       name: cleanName,
+      rawName,
+      nameCleanupSource,
       provider,
       providerSlug: slugify(provider),
       family: null,
@@ -721,6 +741,7 @@ async function run() {
       modelId: normId,
       modelSlug: normId,
       modelName: cleanName,
+      rawName,
       provider,
       sourceUrl: OPENROUTER_URL,
       summary: `New model (${rm.id})${gatewayHost ? ` [via ${gatewayHost}]` : ''} · Router $${routerIn ?? 'N/A'}/$${routerOut ?? 'N/A'} per 1M · Context ${ctxStr ?? 'N/A'}`,

@@ -8,6 +8,7 @@ import {
 } from '../../../../lib/rateLimitServer';
 import { normalizeDedupeRecord } from '../../../../lib/modelDedupe';
 import {
+  isResponseFormatRejection,
   parseDedupeVerdictContent,
   type DedupeVerdict,
   type DedupeVerdictParseFailure,
@@ -18,9 +19,11 @@ export const dynamic = 'force-dynamic';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_DEDUPE_MODEL = 'openrouter/free';
 const MAX_MATCHES = 8;
-// One overall deadline for the initial call plus its single retry. The
-// route remains an interactive admin action, so this stays bounded.
+// Per-attempt deadlines: attempt 1 (structured output) gets a shorter
+// budget so a slow or format-rejected response still leaves room for the
+// prompt-only retry. Bounded overall — this is an interactive admin action.
 const UPSTREAM_TIMEOUT_MS = 20000;
+const FIRST_ATTEMPT_TIMEOUT_MS = 12000;
 const MAX_OUTPUT_TOKENS = 800;
 const RATE_LIMIT = 30;
 const RATE_WINDOW_SECONDS = 3600;
@@ -114,6 +117,7 @@ type DedupeAttemptFailureKind =
   | 'invalid_json_response'
   | 'network_error'
   | 'timeout'
+  | 'response_format_rejected'
   | DedupeVerdictParseFailure;
 
 interface DedupeAttemptFailure {
@@ -178,23 +182,20 @@ function upstreamError(value: unknown): UpstreamErrorInfo | null {
   const codeValue = value.code;
   const code =
     typeof codeValue === 'number' || typeof codeValue === 'string' ? codeValue : null;
+  const metadata = isRecord(value.metadata) ? value.metadata : null;
+  const rawMessage =
+    metadata && typeof metadata.raw === 'string' && metadata.raw.trim()
+      ? metadata.raw.trim()
+      : null;
   const message =
     typeof value.message === 'string' && value.message.trim()
       ? value.message.trim().slice(0, 300)
-      : isRecord(value.metadata) && typeof value.metadata.provider_name === 'string'
-        ? `Provider error (${value.metadata.provider_name})`
-        : 'Unknown provider error';
+      : rawMessage
+        ? rawMessage.slice(0, 300)
+        : metadata && typeof metadata.provider_name === 'string'
+          ? `Provider error (${metadata.provider_name})`
+          : 'Unknown provider error';
   return { code, message };
-}
-
-function unsupportedStructuredOutput(
-  status: number,
-  detailMessage: string,
-): boolean {
-  return (
-    (status === 400 || status === 404 || status === 422) &&
-    /structured|response_format|json_schema|not supported|unsupported/i.test(detailMessage)
-  );
 }
 
 function errorMessageForAttempt(failure: DedupeAttemptFailure): string {
@@ -215,6 +216,8 @@ function errorMessageForAttempt(failure: DedupeAttemptFailure): string {
       return 'OpenRouter returned an unsupported response shape.';
     case 'invalid_json_response':
       return 'OpenRouter returned an unreadable JSON response.';
+    case 'response_format_rejected':
+      return 'The selected free provider rejected structured output (response_format).';
     case 'timeout':
       return 'AI check timed out.';
     case 'http_error':
@@ -232,6 +235,8 @@ function json(body: Record<string, unknown>, status = 200): NextResponse {
   });
 }
 
+type DedupeResponseFormatMode = 'json_schema' | 'prompt_only';
+
 interface RunDedupeAttemptInput {
   apiKey: string;
   requestedModel: string;
@@ -240,7 +245,7 @@ interface RunDedupeAttemptInput {
   matches: SlimRecord[];
   signal: AbortSignal;
   attempt: number;
-  useStructuredOutput: boolean;
+  responseFormatMode: DedupeResponseFormatMode;
 }
 
 async function runDedupeAttempt(
@@ -256,13 +261,17 @@ async function runDedupeAttempt(
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
+      // `response_format` is opt-in: some free upstreams behind
+      // `openrouter/free` reject json_schema (and even json_object) with
+      // 400/422. The prompt-only retry omits the key entirely and relies on
+      // the system prompt + tolerant verdict parser.
       body: JSON.stringify({
         model: requestedModel,
         temperature: 0,
         max_tokens: MAX_OUTPUT_TOKENS,
-        response_format: input.useStructuredOutput
-          ? DEDUPE_RESPONSE_FORMAT
-          : { type: 'json_object' },
+        ...(input.responseFormatMode === 'json_schema'
+          ? { response_format: DEDUPE_RESPONSE_FORMAT }
+          : {}),
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -300,24 +309,27 @@ async function runDedupeAttempt(
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
+    let parsedDetailError: UpstreamErrorInfo | null = null;
     let detailMessage = '';
     try {
       const parsedDetail: unknown = JSON.parse(detail);
-      detailMessage =
-        upstreamError(isRecord(parsedDetail) ? parsedDetail.error : null)?.message ?? '';
+      parsedDetailError = upstreamError(isRecord(parsedDetail) ? parsedDetail.error : null);
+      detailMessage = parsedDetailError?.message ?? '';
     } catch {
       detailMessage = detail.trim().slice(0, 200);
     }
-    const unsupported = input.useStructuredOutput &&
-      unsupportedStructuredOutput(response.status, detailMessage);
+    const formatRejected =
+      input.responseFormatMode === 'json_schema' &&
+      isResponseFormatRejection(response.status, detail || detailMessage);
     return {
       ok: false,
       attempts: attempt,
       failure: {
-        kind: unsupported ? 'unsupported_content_shape' : 'http_error',
+        kind: formatRejected ? 'response_format_rejected' : 'http_error',
         status: response.status,
-        retryable: unsupported || response.status >= 500,
+        retryable: formatRejected || response.status >= 500,
         message: detailMessage || `OpenRouter request failed (${response.status}).`,
+        providerError: parsedDetailError,
       },
     };
   }
@@ -480,37 +492,68 @@ export async function POST(req: NextRequest) {
     'confidence is 0..1. reason is at most 25 words. matchedSlug must be one of the shortlist slugs or null.';
   const userPrompt = JSON.stringify({ candidate, shortlist: matches });
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-  try {
-    const attemptInput = {
-      apiKey,
-      requestedModel,
-      systemPrompt,
-      userPrompt,
-      matches,
-      signal: controller.signal,
-    };
+  const startedAt = Date.now();
+  const attemptInput = {
+    apiKey,
+    requestedModel,
+    systemPrompt,
+    userPrompt,
+    matches,
+  };
 
-    let result = await runDedupeAttempt({
-      ...attemptInput,
-      attempt: 1,
-      useStructuredOutput: true,
-    });
-
-    // One controlled retry for transient, truncated, or unparseable
-    // responses. A structured-output rejection retries in json_object
-    // mode; otherwise the free router may select another eligible model.
-    if (!result.ok && result.failure.retryable && !controller.signal.aborted) {
-      result = await runDedupeAttempt({
+  async function runAttempt(
+    attempt: number,
+    mode: DedupeResponseFormatMode,
+  ): Promise<DedupeAttemptResult> {
+    const budget =
+      attempt === 1
+        ? FIRST_ATTEMPT_TIMEOUT_MS
+        : Math.max(1000, UPSTREAM_TIMEOUT_MS - (Date.now() - startedAt));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), budget);
+    try {
+      return await runDedupeAttempt({
         ...attemptInput,
-        attempt: 2,
-        useStructuredOutput: result.failure.kind !== 'unsupported_content_shape',
+        attempt,
+        responseFormatMode: mode,
+        signal: controller.signal,
       });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  try {
+    // Attempt 1: structured output (opt-in). Attempt 2: prompt-only with NO
+    // `response_format` key at all — free upstreams behind `openrouter/free`
+    // may reject both json_schema and json_object, so the retry must not
+    // send either. The tolerant verdict parser handles the plain-JSON reply.
+    let result = await runAttempt(1, 'json_schema');
+    let attempts = result.attempts;
+
+    if (!result.ok && result.failure.retryable) {
+      const second = await runAttempt(2, 'prompt_only');
+      attempts = second.attempts;
+      if (second.ok) {
+        result = second;
+      } else if (
+        second.failure.kind === 'response_format_rejected' ||
+        second.failure.kind === 'unsupported_content_shape'
+      ) {
+        // Keep the original format-rejection diagnostics: they explain why
+        // the structured path failed, which the prompt-only failure hides.
+        result = {
+          ok: false,
+          failure: result.failure,
+          attempts,
+        };
+      } else {
+        result = second;
+      }
     }
 
     if (!result.ok) {
-      const { failure, attempts } = result;
+      const { failure } = result;
       return json(
         {
           ok: true,
@@ -520,7 +563,7 @@ export async function POST(req: NextRequest) {
           verdict: null,
           error: errorMessageForAttempt(failure),
           failureKind: failure.kind,
-          providerModel: failure.providerModel ?? null,
+          providerModel: failure.providerModel ?? requestedModel,
           finishReason: failure.finishReason ?? null,
           providerErrorCode: failure.providerError?.code ?? null,
           attempts,
@@ -542,8 +585,27 @@ export async function POST(req: NextRequest) {
     };
     cacheSet(key, responseResult);
     return json({ ok: true, ...responseResult });
-  } finally {
-    clearTimeout(timer);
+  } catch (err) {
+    // Last-resort guard: unexpected throws (rate-limit store, fetch
+    // plumbing) must surface as structured diagnostics, never an unhandled
+    // 500 without failureKind/providerModel/providerErrorCode.
+    const aborted = err instanceof Error && err.name === 'AbortError';
+    return json(
+      {
+        ok: true,
+        configured: true,
+        available: false,
+        rateLimited: false,
+        verdict: null,
+        error: aborted ? 'AI check timed out.' : 'AI check failed unexpectedly.',
+        failureKind: aborted ? 'timeout' : 'network_error',
+        providerModel: requestedModel,
+        finishReason: null,
+        providerErrorCode: null,
+        attempts: 1,
+      },
+      aborted ? 504 : 502,
+    );
   }
 }
 

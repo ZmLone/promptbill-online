@@ -26,6 +26,7 @@ import {
   type ModelDuplicateMatch,
 } from '@/lib/modelDedupe';
 import { AdminSiteUpdatesEditor } from './admin/AdminSiteUpdatesEditor';
+import { cleanOfficialModelName } from '@/lib/modelNameCleanup';
 
 export interface PendingQueueItem {
   queueId: string;
@@ -35,6 +36,8 @@ export interface PendingQueueItem {
   modelSlug: string;
   modelName: string;
   provider: string;
+  /** Raw upstream title retained when the display name was AI-cleaned; dedupe sees both. */
+  rawName?: string | null;
   sourceUrl?: string | null;
   summary: string;
   currentValues?: Record<string, unknown>;
@@ -49,6 +52,7 @@ export interface PendingQueuePayload {
 }
 
 interface EditableOverrides {
+  displayName: string;
   score: string;
   tokPerSec: string;
   officialInput: string;
@@ -1112,6 +1116,7 @@ export function AdminRegistryClient({
   const [dedupeOverrides, setDedupeOverrides] = useState<Record<string, boolean>>({});
   const [pendingAiVerdicts, setPendingAiVerdicts] = useState<Record<string, unknown>>({});
   const [aiCheckLoading, setAiCheckLoading] = useState<Record<string, boolean>>({});
+  const [nameCleanLoading, setNameCleanLoading] = useState<Record<string, boolean>>({});
   const [historySnapshot, setHistorySnapshot] = useState<Record<string, unknown> | null>(null);
 
   React.useEffect(() => {
@@ -1886,6 +1891,12 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const draft = item.draftModel || {};
     const proposed = item.proposedValues || {};
     return {
+      displayName:
+        typeof item.modelName === 'string' && item.modelName
+          ? item.modelName
+          : typeof draft.name === 'string' && draft.name
+          ? draft.name
+          : '',
       score:
         item.type === 'benchmark_update'
           ? String(proposed.score ?? draft.score ?? '')
@@ -1984,6 +1995,8 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
         const rOut = parseOptionalNum(edits.routerOutput);
         const batchDisc = parseOptionalDiscount(edits.batchDiscount);
         const ctxVal = edits.contextWindow.trim() || item.draftModel.contextWindow || null;
+        const editedDisplayName =
+          edits.displayName.trim() || String(item.modelName || item.draftModel.name || '');
 
         const endpoints: HostingEndpoint[] = Array.isArray(item.draftModel.hostingEndpoints)
           ? [...item.draftModel.hostingEndpoints]
@@ -2036,6 +2049,7 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
             ...item.draftModel,
             id: resolvedId,
             slug: resolvedSlug,
+            name: editedDisplayName,
             rank: next.length + 1,
             evidence: provStatus,
             lifecycleStatus: item.draftModel.lifecycleStatus || 'Active',
@@ -2097,6 +2111,8 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
         const idx = next.findIndex((m) => m.slug === item.modelSlug || m.id === item.modelId);
         if (idx >= 0) {
           const target = { ...(item.draftModel || {}), ...next[idx] };
+          const editedDisplayName = edits.displayName.trim();
+          if (editedDisplayName) target.name = editedDisplayName;
           const rIn = parseOptionalNum(edits.routerInput);
           const rOut = parseOptionalNum(edits.routerOutput);
           const cachedIn = parseOptionalNum(edits.cachedInput);
@@ -2133,6 +2149,8 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
         const idx = next.findIndex((m) => m.slug === item.modelSlug || m.id === item.modelId);
         if (idx >= 0) {
           const target = { ...(item.draftModel || {}), ...next[idx] };
+          const editedDisplayName = edits.displayName.trim();
+          if (editedDisplayName) target.name = editedDisplayName;
           const scoreVal = parseOptionalNum(edits.score);
           const speedVal = parseOptionalNum(edits.tokPerSec);
           if (scoreVal !== null) {
@@ -2169,8 +2187,9 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
 
     setPendingItems((prev) => prev.filter((p) => p.queueId !== item.queueId));
     setHasUnpublishedChanges(true);
+    const approvedName = edits.displayName.trim() || item.modelName;
     setStatusLog((prev) => [
-      `Approved: ${item.modelName} (${item.type.replace('_', ' ')})`,
+      `Approved: ${approvedName} (${item.type.replace('_', ' ')})`,
       ...prev,
     ]);
   }
@@ -2250,6 +2269,62 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     }
   }
 
+  async function runAiNameCleanup(item: PendingQueueItem) {
+    const rawName =
+      String(item.rawName || item.draftModel?.rawName || '').trim() ||
+      String(item.modelName || '').trim();
+    if (!rawName) return;
+    setNameCleanLoading((prev) => ({ ...prev, [item.queueId]: true }));
+    try {
+      const res = await fetch('/api/admin/clean-name', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: editsNameFor(item), rawName, queueId: item.queueId }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        cleanedName?: string;
+        name?: string;
+        source?: string;
+        configured?: boolean;
+        error?: string;
+        failureKind?: string;
+        providerModel?: string;
+        providerErrorCode?: string | number | null;
+      } | null;
+      if (!data) throw new Error('No response from name cleanup service.');
+      const cleanedName = String(data.cleanedName || data.name || '').trim();
+      if (cleanedName) {
+        updateItemEdit(item.queueId, { displayName: cleanedName }, item);
+        setHasUnpublishedChanges(true);
+        setStatusLog((prev) => [
+          `Name cleanup (${data.source || 'deterministic'}): "${rawName}" -> "${cleanedName}"`,
+          ...prev,
+        ]);
+      } else {
+        setStatusLog((prev) => [
+          `Name cleanup returned no usable name for "${rawName}".`,
+          ...prev,
+        ]);
+      }
+    } catch (err) {
+      const fallback = cleanOfficialModelName(rawName);
+      if (fallback && fallback !== rawName) {
+        updateItemEdit(item.queueId, { displayName: fallback }, item);
+        setHasUnpublishedChanges(true);
+      }
+      setStatusLog((prev) => [
+        `AI name cleanup failed (${err instanceof Error ? err.message : 'network error'}); deterministic cleanup applied where possible.`,
+        ...prev,
+      ]);
+    } finally {
+      setNameCleanLoading((prev) => ({ ...prev, [item.queueId]: false }));
+    }
+  }
+
+  function editsNameFor(item: PendingQueueItem): string {
+    return getItemEdits(item).displayName.trim() || item.modelName || '';
+  }
+
   function archiveClusterDuplicates(clusterSlugs: string[], keeperSlug: string | null) {
     if (!keeperSlug) return;
     const targets = new Set(clusterSlugs.filter((s) => s !== keeperSlug));
@@ -2279,7 +2354,6 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     setStatusLog((prev) => [`Dismissed ${ids.size} visible pending item(s)`, ...prev]);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function startEditingLiveModel(m: any) {
     setEditingLiveSlug(m.slug);
@@ -2767,7 +2841,12 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     setSearchQuery('');
     setProviderFilter('ALL');
     setActiveTab('catalog');
-    setEditingLiveSlug(key);
+    const target = models.find((m) => slugify(String(m.slug || m.id || '')) === key);
+    if (target) {
+      startEditingLiveModel(target);
+    } else {
+      setEditingLiveSlug(key);
+    }
     setStatusLog((prev) => [`Opened catalog record for ${key}. Save edits, then publish.`, ...prev]);
   }
 
@@ -2781,6 +2860,7 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     let added = 0;
     let priceChanged = 0;
     let otherChanged = 0;
+    let nameChanged = 0;
     for (const m of models as Record<string, unknown>[]) {
       const slug = typeof m.slug === 'string' ? m.slug : '';
       if (!slug) continue;
@@ -2790,6 +2870,8 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
         added += 1;
       } else if (base.inputPer1M !== m.inputPer1M || base.outputPer1M !== m.outputPer1M) {
         priceChanged += 1;
+      } else if (base.name !== m.name) {
+        nameChanged += 1;
       } else if (JSON.stringify(base) !== JSON.stringify(m)) {
         otherChanged += 1;
       }
@@ -2799,7 +2881,7 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const blockingPending = pendingItems.filter((item) => isPendingBlocked(item)).length;
     const diffText =
       `Publish preview\n` +
-      `• Models: ${models.length} (added ${added}, price-changed ${priceChanged}, other-changed ${otherChanged}${removed ? `, removed ${removed}` : ''})\n` +
+      `• Models: ${models.length} (added ${added}, price-changed ${priceChanged}, name-changed ${nameChanged}, other-changed ${otherChanged}${removed ? `, removed ${removed}` : ''})\n` +
       `• Pending queue items: ${pendingItems.length}` +
       (blockingPending > 0 ? ` — ${blockingPending} blocked duplicate(s) still pending` : '') +
       `\n• Site updates: ${siteUpdates.filter((u) => u.active).length} active`;
@@ -2813,10 +2895,18 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const modelsRecords = models.map((m, idx) =>
       toAdminParityRecord(normalizeFullModelSchema(m, m.rank ?? idx + 1))
     );
-    const pendingRecords = pendingItems.map((item) => ({
-      ...item,
-      draftModel: item.draftModel ? toAdminParityRecord(item.draftModel) : item.draftModel,
-    }));
+    const pendingRecords = pendingItems.map((item) => {
+      const editedName = getItemEdits(item).displayName.trim();
+      const nextItem = editedName ? { ...item, modelName: editedName } : item;
+      return {
+        ...nextItem,
+        draftModel: item.draftModel
+          ? toAdminParityRecord(
+              editedName ? { ...item.draftModel, name: editedName } : item.draftModel,
+            )
+          : item.draftModel,
+      };
+    });
 
     try {
       const res = await fetch('/api/admin/publish', {
@@ -3782,7 +3872,9 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                             Override on
                           </span>
                         ) : null}
-                        <h3 className="text-base font-bold text-slate-900">{item.modelName}</h3>
+                        <h3 className="text-base font-bold text-slate-900">
+                          {edits.displayName.trim() || item.modelName}
+                        </h3>
                         <span className="text-xs text-slate-500">({item.provider})</span>
                         {item.sourceUrl ? (
                           <a
@@ -3860,10 +3952,21 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                                 : '')
                             : `AI check unavailable${aiVerdict.error ? `: ${aiVerdict.error}` : ''}` +
                               (typeof aiVerdict.failureKind === 'string' && aiVerdict.failureKind
-                                ? ` (${aiVerdict.failureKind})`
+                                ? ` (failureKind: ${aiVerdict.failureKind})`
                                 : '') +
                               (typeof aiVerdict.providerModel === 'string' && aiVerdict.providerModel
-                                ? ` [${aiVerdict.providerModel}]`
+                                ? ` [providerModel: ${aiVerdict.providerModel}]`
+                                : '') +
+                              (aiVerdict.providerErrorCode !== undefined &&
+                              aiVerdict.providerErrorCode !== null &&
+                              aiVerdict.providerErrorCode !== ''
+                                ? ` [providerErrorCode: ${String(aiVerdict.providerErrorCode)}]`
+                                : '') +
+                              (typeof aiVerdict.finishReason === 'string' && aiVerdict.finishReason
+                                ? ` [finishReason: ${aiVerdict.finishReason}]`
+                                : '') +
+                              (typeof aiVerdict.attempts === 'number'
+                                ? ` [attempts: ${aiVerdict.attempts}]`
                                 : '')}
                         </p>
                       ) : null}
@@ -3924,6 +4027,52 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100 text-xs">
+                    <label className="space-y-1 sm:col-span-2">
+                      <span className="text-slate-600 font-medium block">Display Name</span>
+                      <input
+                        type="text"
+                        aria-label="Display name"
+                        placeholder="Official model display name"
+                        value={edits.displayName}
+                        onChange={(e) =>
+                          updateItemEdit(item.queueId, { displayName: e.target.value }, item)
+                        }
+                        className="min-h-[36px] w-full rounded-lg border border-slate-300 px-2.5 py-1"
+                      />
+                    </label>
+                    <div className="flex flex-wrap items-end gap-1.5 pb-0.5">
+                      <button
+                        type="button"
+                        disabled={Boolean(nameCleanLoading[item.queueId])}
+                        onClick={() => void runAiNameCleanup(item)}
+                        className="min-h-[30px] rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 disabled:opacity-60"
+                      >
+                        {nameCleanLoading[item.queueId] ? 'Cleaning…' : 'Clean Name with AI'}
+                      </button>
+                      {(() => {
+                        const deterministicSuggestion = cleanOfficialModelName(
+                          String(item.rawName || item.draftModel?.rawName || item.modelName || ''),
+                        );
+                        const currentName = edits.displayName.trim();
+                        return deterministicSuggestion &&
+                          deterministicSuggestion !== currentName ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateItemEdit(
+                                item.queueId,
+                                { displayName: deterministicSuggestion },
+                                item,
+                              )
+                            }
+                            className="min-h-[30px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            title={`Deterministic cleanup of the raw upstream title`}
+                          >
+                            Use: {deterministicSuggestion}
+                          </button>
+                        ) : null;
+                      })()}
+                    </div>
                     {item.type === 'new_model' ? (
                       <>
                         <label className="space-y-1">
@@ -4185,6 +4334,22 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                               </div>
 
                               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                <label className="space-y-1 sm:col-span-2">
+                                  <span className="text-slate-600 font-medium block">
+                                    Display Name *
+                                  </span>
+                                  <input
+                                    type="text"
+                                    aria-label="Display name"
+                                    required
+                                    placeholder="Official model display name"
+                                    value={liveEditForm.name}
+                                    onChange={(e) =>
+                                      setLiveEditForm({ ...liveEditForm, name: e.target.value })
+                                    }
+                                    className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5"
+                                  />
+                                </label>
                                 <label className="space-y-1">
                                   <span className="text-slate-600 font-medium block">
                                     Official In / 1M
@@ -4425,7 +4590,7 @@ function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
                               <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
                                 <div className="font-bold text-slate-900 text-xs">Identity, Status &amp; Dates</div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Name *</span><input type="text" value={liveEditForm.name} onChange={(e) => setLiveEditForm({ ...liveEditForm, name: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
+                                  <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Display Name *</span><input type="text" aria-label="Display name" value={liveEditForm.name} onChange={(e) => setLiveEditForm({ ...liveEditForm, name: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
                                   <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Slug</span><input type="text" value={liveEditForm.slug} onChange={(e) => setLiveEditForm({ ...liveEditForm, slug: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs" /></label>
                                   <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Provider</span><input type="text" value={liveEditForm.provider} onChange={(e) => setLiveEditForm({ ...liveEditForm, provider: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" /></label>
                                   <label className="space-y-1"><span className="text-[11px] font-semibold text-slate-700 block">Lifecycle Status</span><select value={liveEditForm.lifecycleStatus} onChange={(e) => setLiveEditForm({ ...liveEditForm, lifecycleStatus: e.target.value })} className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"><option>Active</option><option>Preview</option><option>Legacy</option><option>Deprecated</option><option>Superseded</option><option>Retired</option></select></label>

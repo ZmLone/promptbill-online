@@ -276,3 +276,27 @@ export function parseVerdictJson(text: string): ParsedDedupeVerdict | null {
   return result.ok ? result.value : null;
 }
 
+/**
+ * True when an upstream HTTP error most likely means the selected free
+ * provider does not support the requested `response_format` (structured
+ * output). OpenRouter surfaces this as 400/422 with wording that varies by
+ * provider ("response_format is not supported", "json_schema unsupported",
+ * "structured outputs are not supported for this model", ...). Callers use
+ * this to retry immediately with a prompt-only request that omits
+ * `response_format` entirely.
+ */
+export function isResponseFormatRejection(status: number, message: unknown): boolean {
+  if (status !== 400 && status !== 422) return false;
+  let text = '';
+  if (typeof message === 'string') {
+    text = message;
+  } else if (message !== null && message !== undefined) {
+    try {
+      text = JSON.stringify(message);
+    } catch {
+      text = String(message);
+    }
+  }
+  return /response_format|json_schema|json_object|structured\s*output|output\s*format|not supported|unsupported/i.test(text);
+}
+
