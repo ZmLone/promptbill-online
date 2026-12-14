@@ -155,7 +155,7 @@ export function SiteShell({
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
       className="min-h-dvh w-full max-w-full min-w-0 bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/92 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
+      <header className="site-header sticky top-0 z-40 border-b border-slate-200 bg-white/92 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
         {/* FULL-WIDTH spread header: brand left, nav centre, search +
             Advertise right claim the whole 1440px track — no dead
             side gaps. Below xl the search yields width first, then
@@ -228,7 +228,7 @@ export function SiteShell({
                 {subtitle}
               </p>
             ) : null}
-            <h1 className="mt-1.5 text-xl sm:text-3xl font-bold tracking-tight text-slate-950 leading-snug">
+            <h1 data-hero-heading="true" className="mt-1.5 text-xl sm:text-3xl font-bold tracking-tight text-slate-950 leading-snug">
               {title}
             </h1>
           </div>

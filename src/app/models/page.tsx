@@ -104,7 +104,7 @@ export default function ModelsPage() {
         <JsonLd data={jsonLd} />
         <header className="border-b border-slate-200 px-4 py-7 sm:px-8 sm:py-9 lg:px-12">
           <div className="mx-auto w-full max-w-3xl text-center">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
               Model directory
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">

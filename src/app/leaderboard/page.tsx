@@ -246,7 +246,7 @@ export default async function LeaderboardPage() {
       {/* The single server-rendered heading and summary for this route. The
           client table below must not render a second heading block. */}
       <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
           LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
         </h1>
         <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">

@@ -274,8 +274,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const successor =
     successorModel && successorModel.slug !== model.slug ? successorModel : null;
   const isNonGen = Boolean(model.isNonGenerative);
-  // Static-safe: a no-store fetch here would bail the route out of SSG.
-  // The vote button hydrates the live count on the client after mount.
+  // Static-safe: a no-store fetch here would bail the route out of SSG,
+  // so the count starts at 0 and the fixed-width vote button absorbs the
+  // post-mount refresh without moving its neighbours (see ModelVoteButton).
   const modelVoteCount = 0;
   void getVoteCounts;
 
@@ -676,7 +677,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         <JsonLd data={pageJsonLd} />
 
         <div className="w-full min-w-0 bg-[#fffbf5]">
-          <div className="sticky top-16 z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
+          <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} actions={navActions} ariaLabel="Model sections" />
           </div>
           <article className="mx-auto w-full max-w-[1900px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
@@ -720,7 +721,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </div>
               </div>
 
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">
+              <h1 data-hero-heading="true" className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">
                 {model.name}
               </h1>
               <p className="mt-3 max-w-4xl text-sm leading-6 text-stone-600 sm:text-base">
@@ -808,7 +809,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ProvidersAndEndpoints model={model} />
 
-            <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
+            <section id="benchmarks-charts" className="min-h-[900px] min-w-0 scroll-mt-subnav xl:min-h-[860px]">
               <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 

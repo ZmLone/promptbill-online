@@ -114,7 +114,9 @@ export default function Page() {
           </div>
         </header>
 
-        <LazyLlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
+        <div className="min-h-[1700px]">
+          <LazyLlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
+        </div>
 
         <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
           <h2 className="text-base font-bold text-slate-950">Frequently Asked Questions</h2>

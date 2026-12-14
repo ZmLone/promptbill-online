@@ -53,7 +53,7 @@ export function PlaygroundNavButton({
       className={`galaxy-playground-btn inline-flex h-10 items-center rounded-full font-bold text-white transition-transform duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
         compact
           ? 'min-w-0 gap-1.5 overflow-hidden whitespace-normal px-2.5 text-[12px]'
-          : 'shrink-0 gap-1.5 whitespace-nowrap px-4 text-[13px]'
+          : 'min-w-[176px] shrink-0 justify-center gap-1.5 whitespace-nowrap px-4 text-[13px]'
       } ${className}`}
     >
       {(pending) => (

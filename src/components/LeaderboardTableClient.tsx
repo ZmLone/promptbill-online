@@ -2,7 +2,7 @@
 
 import { formatIsoDateUpper, isoDateOnly } from '../lib/deterministicFormat';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import type { EndpointSelectionMode } from '../lib/endpointPricing';
 import type { LeaderboardModel } from '../lib/leaderboardData';
-import { useVoteCounts } from '../lib/votesClient';
+import { seedVoteCounts, useVoteCounts } from '../lib/votesClient';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import {
@@ -377,8 +377,26 @@ export function LeaderboardTableClient({
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
   const [desktopPageSize, setDesktopPageSize] = useState<number>(25);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(false);
+  // Viewport class must match the server render on first paint — a
+  // mount-effect flip (desktop 25/page -> mobile 7/page) collapsed the
+  // table after hydration and pushed everything below it up.
+  // useSyncExternalStore reads the real value during hydration's first
+  // commit; the false snapshot is only for the server pass.
+  const isMobileViewport = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia('(max-width: 767px)');
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia('(max-width: 767px)').matches,
+    () => false,
+  );
   const voteSlugs = useMemo(() => models.map((m) => m.slug), [models]);
+  // Seed the shared vote cache from the server-rendered counts BEFORE the
+  // first client render reads it, so the Community sort and row counts
+  // paint with real numbers instead of 0 -> N after the background fetch.
+  // Render-phase seeding is safe here (pure cache write, no state update).
+  seedVoteCounts(initialVotes);
   const { counts: liveVoteCounts, voted: votedSlugs, toggle: toggleVote } = useVoteCounts(voteSlugs);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
   const [quickCompareBase, setQuickCompareBase] = useState<string | null>(null);
@@ -402,15 +420,6 @@ export function LeaderboardTableClient({
     root.setAttribute('data-modality', modalityFilter);
     return () => root.removeAttribute('data-modality');
   }, [modalityFilter]);
-
-  useEffect(() => {
-    function syncViewport() {
-      setIsMobileViewport(window.innerWidth < 768);
-    }
-    syncViewport();
-    window.addEventListener('resize', syncViewport);
-    return () => window.removeEventListener('resize', syncViewport);
-  }, []);
 
   useEffect(() => {
     function handleScroll() {
@@ -1102,7 +1111,7 @@ export function LeaderboardTableClient({
       {/* 3. Unified Filter Bar + Table Card matching screenshot */}
       <div
         ref={tableTopRef}
-        className="overflow-visible rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+        className="min-h-[1180px] overflow-visible rounded-2xl border border-slate-200/90 bg-white shadow-2xs md:min-h-[1520px]"
       >
         {/* Modality filter: a wrapped button group (not tablist — filtering
             does not swap tab panels, so role=tab would be incorrect ARIA). */}

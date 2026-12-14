@@ -44,20 +44,33 @@ function safeHref(url: string): string | null {
 
 export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
   const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setDismissed(readDismissed());
-    setReady(true);
   }, []);
 
-  if (!ready || updates.length === 0) return null;
+  // Server-rendered into the initial HTML (layout.tsx) so the banner is part
+  // of first paint on every route — never injected after hydration, which
+  // used to push the header and all page content down. A beforeInteractive
+  // script in layout.tsx hides already-dismissed updates pre-paint and
+  // zeroes --site-banner-offset, so this first client render (everything
+  // visible) matches the painted DOM; only a click changes it.
+  if (updates.length === 0) return null;
   const visible = updates.filter((u) => !dismissed[u.id]);
   if (visible.length === 0) return null;
 
   const dismiss = (id: string) => {
     writeDismissed(id);
     setDismissed((prev) => ({ ...prev, [id]: true }));
+    // Keep the sticky/fixed header offset in sync without a reload when the
+    // last in-flow banner goes away. The pre-paint script owns this on the
+    // next load; here we just release the reserved space immediately.
+    if (typeof document !== 'undefined') {
+      const remaining = document.querySelectorAll('[data-site-update-bar]:not([hidden])');
+      if (remaining.length <= 1) {
+        document.documentElement.style.setProperty('--site-banner-offset', '0px');
+      }
+    }
   };
 
   return (
@@ -69,6 +82,7 @@ export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
           return (
             <div
               key={update.id}
+              data-site-update={update.id}
               className="fixed right-4 z-50 max-w-sm rounded-xl border border-slate-300 bg-white p-4 shadow-lg bottom-[calc(6.5rem+env(safe-area-inset-bottom))] md:bottom-6"
               role="status"
             >
@@ -105,6 +119,8 @@ export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
         return (
           <div
             key={update.id}
+            data-site-update={update.id}
+            data-site-update-bar="true"
             className="border-b border-slate-200 bg-slate-900 text-white"
             role="status"
           >

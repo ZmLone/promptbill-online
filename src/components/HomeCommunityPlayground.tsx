@@ -16,7 +16,7 @@ import {
   type CommunityVoteMap,
   type VoteCategoryId,
 } from '../lib/communityPlayground';
-import { useVoteCounts } from '../lib/votesClient';
+import { seedVoteCounts, useVoteCounts } from '../lib/votesClient';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800';
@@ -56,6 +56,11 @@ function CommunityVoting({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const allSlugs = useMemo(() => entries.map((e) => e.slug), [entries]);
+  // Seed from the server-rendered counts so row numbers are correct on
+  // first paint — the background fetch then only refreshes values in place.
+  useEffect(() => {
+    seedVoteCounts(communityVotes);
+  }, [communityVotes]);
   const { counts: liveCounts, toggle: toggleCommunity } = useVoteCounts(allSlugs);
   useEffect(() => {
     try { const raw = window.localStorage.getItem(COMMUNITY_VOTES_STORAGE_KEY); if (raw) setVotes(parseCommunityVoteMap(raw)); } catch { /* storage unavailable */ }
@@ -70,14 +75,19 @@ function CommunityVoting({
     // Keep the persistent community count in sync with the category toggle.
     if (category === 'coding') toggleCommunity(slug);
   };
+  // Rankings freeze on the server-rendered community counts: live counts
+  // update the displayed numbers in place, but rows never re-sort after
+  // mount (which visibly shuffled the list). Category/search/own-vote
+  // changes still re-rank — those are deliberate user interactions.
   const ranked = useMemo(() => {
     const q = query.trim().toLowerCase();
     return entries.filter((e) => !q || `${e.name ?? ''} ${e.provider ?? ''} ${e.slug}`.toLowerCase().includes(q))
       .map((entry) => {
         const mine = votes[entry.slug]?.[category] === true;
         const community = liveCounts[entry.slug] ?? communityVotes[entry.slug] ?? 0;
-        return { entry, votes: community + (mine && category !== 'coding' ? 1 : 0), mine };
-      }).sort((a, b) => b.votes - a.votes || (a.entry.name ?? a.entry.slug).localeCompare(b.entry.name ?? b.entry.slug));
+        const rankBase = communityVotes[entry.slug] ?? community;
+        return { entry, votes: community + (mine && category !== 'coding' ? 1 : 0), rankBase, mine };
+      }).sort((a, b) => b.rankBase - a.rankBase || (a.entry.name ?? a.entry.slug).localeCompare(b.entry.name ?? b.entry.slug));
   }, [category, entries, query, votes, liveCounts, communityVotes]);
   const pageCount = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -91,7 +101,7 @@ function CommunityVoting({
           <h3 id="community-voting-heading" className="mt-1 text-lg font-extrabold text-slate-950">Vote for the models you actually use</h3>
           <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-700">Rankings cover {entries.length} currently active models. Vote counts are stored centrally and shared with the leaderboard and model pages.</p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-700/20">Your votes: {myVotes}</span>
+        <span className="inline-flex min-w-[118px] items-center justify-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold tabular-nums text-emerald-900 ring-1 ring-emerald-700/20">Your votes: {myVotes}</span>
       </div>
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Voting category">
         {VOTE_CATEGORIES.map((item) => { const active = category === item.id; return (
@@ -116,8 +126,8 @@ function CommunityVoting({
                   <Link href={`/models/${row.entry.slug}`} className={`block truncate rounded text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline ${FOCUS}`}>{label}</Link>
                   <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} · {metricLabel(row.entry, category)} · {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
                 </span>
-                <span className="font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes} votes</span>
-                <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
+                <span className="min-w-[64px] text-right font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes} votes</span>
+                <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
                   {row.mine ? <Check className="h-4 w-4" aria-hidden="true" /> : <ArrowBigUp className="h-4 w-4" aria-hidden="true" />}{row.mine ? 'Voted' : 'Vote'}
                 </button>
               </li>
@@ -152,9 +162,10 @@ export function HomeCommunityPlayground({
     [entries],
   );
   useEffect(() => {
-    let cancelled = false;
-    loadCatalogIndex().then((fresh) => { if (!cancelled && Array.isArray(fresh) && fresh.length > 0) setEntries(fresh); }).catch(() => { /* keep server entries */ });
-    return () => { cancelled = true; };
+    // Warm the slim catalog index for hover/search use, but never swap the
+    // rendered entries post-mount — server entries are the paint source
+    // of truth; replacing them re-rendered the whole voting list.
+    loadCatalogIndex().catch(() => { /* keep server entries */ });
   }, []);
   return (
     <section id="community-playground" aria-labelledby="community-playground-heading" className="scroll-mt-24 space-y-4">

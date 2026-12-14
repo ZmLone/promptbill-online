@@ -22,8 +22,53 @@ const LLMPlayground = dynamic(
   {
     ssr: false,
     loading: () => (
-      <section className="border-t border-slate-200 px-1 py-10 text-center text-sm text-slate-600">
-        Loading the LLM playground…
+      <section aria-hidden="true" className="mx-auto w-full max-w-5xl space-y-8">
+        <div className="space-y-4 px-1 pt-1">
+          <div className="mx-auto max-w-3xl space-y-2 text-center">
+            <div className="mx-auto h-7 w-52 rounded-lg bg-slate-200" />
+            <div className="mx-auto h-4 w-80 max-w-full rounded bg-slate-100" />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="h-8 w-40 rounded-full bg-slate-200" />
+            <div className="h-8 w-36 rounded-full bg-slate-100" />
+            <div className="ml-auto h-8 w-44 rounded-full bg-slate-200" />
+          </div>
+          <div className="mt-3 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+            <div className="h-16 bg-slate-50" />
+            <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2">
+              <div className="h-9 w-56 rounded-full bg-slate-100" />
+              <div className="h-10 w-40 rounded-full bg-slate-200" />
+            </div>
+          </div>
+          <div className="my-3 flex min-h-[65px] justify-center">
+            <div className="h-[65px] w-[300px] max-w-full rounded-lg bg-slate-100" />
+          </div>
+        </div>
+        <div className="space-y-3">
+          <div className="h-5 w-24 rounded bg-slate-200" />
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="min-h-[240px] rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="flex items-center gap-2.5">
+                <div className="h-5 w-5 rounded-[5px] bg-slate-200" />
+                <div className="h-4 w-32 rounded bg-slate-200" />
+              </div>
+              <div className="mt-4 space-y-2">
+                <div className="h-3 w-3/4 rounded bg-slate-100" />
+                <div className="h-3 w-1/2 rounded bg-slate-100" />
+              </div>
+            </div>
+            <div className="hidden min-h-[240px] rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 lg:block">
+              <div className="flex items-center gap-2.5">
+                <div className="h-5 w-5 rounded-[5px] bg-slate-200" />
+                <div className="h-4 w-32 rounded bg-slate-200" />
+              </div>
+              <div className="mt-4 space-y-2">
+                <div className="h-3 w-3/4 rounded bg-slate-100" />
+                <div className="h-3 w-1/2 rounded bg-slate-100" />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     ),
   },
@@ -31,10 +76,12 @@ const LLMPlayground = dynamic(
 
 export function HomePlaygroundDeferred({
   initialEntries,
+  initialVotes = {},
   headingId = 'home-playground-heading',
   turnstileSiteKey = '',
 }: {
   initialEntries: CatalogIndexEntry[];
+  initialVotes?: Record<string, number>;
   headingId?: string;
   turnstileSiteKey?: string;
 }) {
@@ -88,29 +135,70 @@ export function HomePlaygroundDeferred({
   }, [shouldLoad]);
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="min-h-[980px] md:min-h-[920px] xl:min-h-[880px]">
       {shouldLoad ? (
         <LLMPlayground
           initialEntries={initialEntries}
-          initialVotes={{}}
+          initialVotes={initialVotes}
           headingId={headingId}
           turnstileSiteKey={turnstileSiteKey}
         />
       ) : (
-        <section
-          aria-labelledby={headingId}
-          className="border-t border-slate-200 px-1 py-10 text-center"
-        >
-          <h2
-            id={headingId}
-            className="text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
-          >
-            LLM Playground
-          </h2>
-          <p className="mx-auto mt-1 max-w-2xl text-balance text-xs leading-relaxed text-slate-600 sm:text-sm">
-            Test and compare up to 4 models side-by-side in one thread
-          </p>
-          <p className="mt-3 text-sm text-slate-500">Loading the playground as you scroll…</p>
+        <section aria-labelledby={headingId} className="mx-auto w-full max-w-5xl space-y-8">
+          <div className="space-y-4 px-1 pt-1">
+            <div className="mx-auto max-w-3xl text-center">
+              <h2
+                id={headingId}
+                className="text-balance text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
+              >
+                LLM Playground
+              </h2>
+              <p className="mx-auto mt-1 max-w-2xl text-balance text-xs leading-relaxed text-slate-600 sm:text-sm">
+                Test and compare up to 4 models side-by-side in one thread
+              </p>
+            </div>
+            <div aria-hidden="true" className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="h-8 w-40 rounded-full bg-slate-200" />
+              <div className="h-8 w-36 rounded-full bg-slate-100" />
+              <div className="ml-auto h-8 w-44 rounded-full bg-slate-200" />
+            </div>
+            <div aria-hidden="true" className="mt-3 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+              <div className="h-16 bg-slate-50" />
+              <div className="flex items-center justify-between border-t border-slate-100 px-3 py-2">
+                <div className="h-9 w-56 rounded-full bg-slate-100" />
+                <div className="h-10 w-40 rounded-full bg-slate-200" />
+              </div>
+            </div>
+            <div aria-hidden="true" className="my-3 flex min-h-[65px] justify-center">
+              <div className="h-[65px] w-[300px] max-w-full rounded-lg bg-slate-100" />
+            </div>
+          </div>
+          <div aria-hidden="true" className="space-y-3">
+            <div className="h-5 w-24 rounded bg-slate-200" />
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div className="min-h-[240px] rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-5 w-5 rounded-[5px] bg-slate-200" />
+                  <div className="h-4 w-32 rounded bg-slate-200" />
+                </div>
+                <div className="mt-4 space-y-2">
+                  <div className="h-3 w-3/4 rounded bg-slate-100" />
+                  <div className="h-3 w-1/2 rounded bg-slate-100" />
+                </div>
+              </div>
+              <div className="hidden min-h-[240px] rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 lg:block">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-5 w-5 rounded-[5px] bg-slate-200" />
+                  <div className="h-4 w-32 rounded bg-slate-200" />
+                </div>
+                <div className="mt-4 space-y-2">
+                  <div className="h-3 w-3/4 rounded bg-slate-100" />
+                  <div className="h-3 w-1/2 rounded bg-slate-100" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="text-center text-sm text-slate-500">Loading the playground as you scroll…</p>
         </section>
       )}
     </div>

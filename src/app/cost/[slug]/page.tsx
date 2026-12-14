@@ -192,7 +192,7 @@ export default async function SingleModelCostPage({
             <span>API Token Cost Calculator</span>
             <ModelStatusBadge record={model} />
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
+          <h1 data-hero-heading="true" className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
             {model.name} API Pricing &amp; Token Cost
           </h1>
           {successor ? (

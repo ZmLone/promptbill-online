@@ -1,5 +1,98 @@
 @import "tailwindcss";
 
+/* Inter (layout.tsx, --font-inter, adjustFontFallback: true) drives every
+   font-sans utility, with the metric-adjusted fallback family second in the
+   stack. `adjustFontFallback` generates an "Inter Fallback" @font-face
+   (Arial + size/ascent overrides) that corrects glyph boxes and line
+   height but NOT advance widths, so centered/flex text still moved a few
+   px when the real Inter swapped in. The page therefore paints with the
+   fallback family only until the preloaded Inter is ready
+   (layout.tsx adds .font-inter-ready), then enables Inter in one step —
+   and the header nav/hero headings additionally wait for the font via a
+   font-display block, so no text reflows at all. --next-font-sans is
+   published by layout.tsx from the next/font variable. */
+@theme inline {
+  --font-sans: var(--next-font-sans, var(--font-inter)), "Inter Fallback", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* --next-font-sans must live in the stylesheet (NOT inline on <html>):
+   an inline custom property would beat the gate below and re-enable Inter
+   immediately. Default: the real Inter family. Pre-ready: fallback only. */
+:root {
+  --next-font-sans: var(--font-inter);
+}
+
+html:not(.font-inter-ready) {
+  --next-font-sans: "Inter Fallback";
+}
+
+/* Whole body stays hidden (space preserved) until the preloaded Inter is
+   ready — the fallback's advance widths differ from Inter's, so ANY text
+   painted in the fallback reflows by a few px at swap time, which CLS
+   counts even for sub-pixel moves on large text blocks. The variable
+   woff2 is preloaded same-origin, so this gate lifts in ~100-300ms;
+   layout.tsx failsafes it at 2.5s. */
+html:not(.font-inter-ready) body {
+  visibility: hidden;
+}
+
+/* The whole-body visibility gate above already covers header + heroes.
+   Keep it as the single source of truth: adding narrower hidden rules
+   here cannot improve CLS and only risks a partially-blank first paint
+   if the font fails to load. */
+
+/* Reserve the scrollbar gutter on every route so content width never jumps
+   when a short loading state crosses a page to a tall one (or vice versa). */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Server-rendered site-update banner height (src/components/SiteUpdatesBanner.tsx).
+   layout.tsx publishes --site-banner-offset before first paint; the
+   pre-paint dismissal script zeroes it when the visitor has dismissed every
+   active update, so returning visitors reserve nothing. Consumed by the
+   sticky site header, the fixed detail-page header, and the sub-nav offset. */
+:root {
+  --site-banner-offset: 0px;
+}
+
+[data-site-shell] > header {
+  top: var(--site-banner-offset);
+}
+
+/* Sticky banner compensation must never exceed the measured banner height:
+   on wide screens the top-bar is one 36px row, so an oversized offset would
+   leave a dead gap under the sticky header. The server publishes the
+   mobile (wrapped) height; this caps it to the desktop row height.
+   Narrow phones (<640px) wrap the active copy to ~5 lines (~160px), and
+   320px foldables wrap to ~6 lines (~190px) — publish per-breakpoint so
+   the sticky header never overlaps the banner or leaves a dead gap. */
+@media (min-width: 768px) {
+  :root {
+    --site-banner-offset: min(var(--site-banner-offset), 40px);
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --site-banner-offset: min(var(--site-banner-offset), 164px);
+  }
+}
+@media (max-width: 359px) {
+  :root {
+    --site-banner-offset: min(var(--site-banner-offset), 196px);
+  }
+}
+
+body:has([data-model-shell]) [data-site-shell] > header {
+  top: var(--site-banner-offset) !important;
+}
+
+[data-model-shell] {
+  --model-subnav-offset: calc(120px + var(--site-banner-offset));
+}
+
 /* Responsive guard: never allow a page-level horizontal scrollbar at
    mobile (375-430px) or laptop widths. Wide tables keep their own
    overflow-x-auto wrappers; this only stops body-level overflow.
@@ -506,13 +599,14 @@ body {
 [data-model-shell] {
   --model-shell-fixed-header: 1;
   /* Fixed site header (64px, h-16) + sticky section sub-nav (56px) =
-     120px. Section anchors and sticky bars derive their offsets from
-     this so headings are never hidden underneath either bar. */
-  --model-subnav-offset: 120px;
+     120px, plus the server-rendered banner height when one is showing.
+     Section anchors and sticky bars derive their offsets from
+     this so headings are never hidden underneath either bar.
+     (--model-subnav-offset is published at the top of this file.) */
 }
 body:has([data-model-shell]) [data-site-shell] > header {
   position: fixed !important;
-  top: 0 !important;
+  top: var(--site-banner-offset) !important;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;

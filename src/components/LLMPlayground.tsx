@@ -346,12 +346,16 @@ export function LLMPlayground({
   headingId = 'llm-playground-heading',
   showHeader = true,
   turnstileSiteKey = '',
+  initialSlugs,
 }: {
   initialEntries: CatalogIndexEntry[];
   initialVotes?: Record<string, number>;
   headingId?: string;
   showHeader?: boolean;
   turnstileSiteKey?: string;
+  /** Server-resolved deep-link selection (?models=a,b on /playground), so
+      the arena paints with the right models instead of swapping after mount. */
+  initialSlugs?: string[];
 }) {
   const turnstileSiteKeyValue = turnstileSiteKey || '';
   const activeInitialEntries = useMemo(
@@ -360,6 +364,11 @@ export function LLMPlayground({
   );
   const [entries, setEntries] = useState<CatalogIndexEntry[]>(activeInitialEntries);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => {
+    if (initialSlugs && initialSlugs.length > 0) {
+      const valid = new Set(activeInitialEntries.map((e) => e.slug));
+      const picked = initialSlugs.filter((s) => valid.has(s)).slice(0, MAX_MODELS);
+      if (picked.length > 0) return picked;
+    }
     const quick = resolveQuickModels(activeInitialEntries);
     const picked = quick
       .map((q) => q.slug)
@@ -398,22 +407,10 @@ export function LLMPlayground({
     setByokKey(readByokKey());
   }, []);
 
-  // Deep-link support: ?models=a,b,c pre-selects arena models.
-  const handoffAppliedRef = useRef(false);
-  useEffect(() => {
-    if (handoffAppliedRef.current) return;
-    handoffAppliedRef.current = true;
-    const valid = new Set(activeInitialEntries.map((e) => e.slug));
-    let slugs: string[] = [];
-    try {
-      const param = new URLSearchParams(window.location.search).get('models');
-      if (param) slugs = param.split(',').map((s) => s.trim()).filter(Boolean);
-    } catch {
-      slugs = [];
-    }
-    const picked = slugs.filter((s) => valid.has(s)).slice(0, MAX_MODELS);
-    if (picked.length > 0) setSelectedSlugs(picked);
-  }, [activeInitialEntries]);
+  // Deep-link selection arrives as a server prop (initialSlugs) and is
+  // applied in the useState initializer above, so first paint already
+  // shows the right arena. No post-mount URL read — that used to swap
+  // the selected models (and their cards) after hydration.
 
   useEffect(() => {
     const el = promptRef.current;
@@ -423,18 +420,14 @@ export function LLMPlayground({
   }, [draft]);
 
   useEffect(() => {
-    let cancelled = false;
-    loadCatalogIndex()
-      .then((fresh) => {
-        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) {
-          setEntries(fresh.filter(isActivelyTrackedModel));
-        }
-      })
-      .catch(() => {
-        /* keep server-provided entries */
-      });
+    // Background catalog refresh only (no layout impact): preload the slim
+    // index so the model drawer opens instantly. The arena renders from
+    // server-provided entries; swapping them post-mount re-sorted chips
+    // and re-priced cards visibly, so we never setEntries from the fetch.
+    loadCatalogIndex().catch(() => {
+      /* keep server-provided entries */
+    });
     return () => {
-      cancelled = true;
       timersRef.current.forEach((t) => window.clearInterval(t));
       timersRef.current = [];
     };
@@ -835,14 +828,26 @@ export function LLMPlayground({
         />
 
         {turnstileSiteKeyValue ? (
-          <div className="my-3 flex min-h-[65px] justify-center">
-            <div ref={turnstileHostRef} data-turnstile-widget />
+          <div className="my-3 flex h-[65px] justify-center">
+            <div ref={turnstileHostRef} data-turnstile-widget className="h-[65px] w-[300px] max-w-full" />
           </div>
         ) : null}
-        {turnstileSiteKeyValue && !byokKey && !turnstileToken ? (
-          <p id="turnstile-verification-note" className="-mt-1 mb-3 text-center text-xs font-semibold text-slate-600" role="status">
-            Complete the verification check above to enable running models.
-          </p>
+        {/* Fixed-height slot (two lines on mobile, one on sm+): the note
+            appears/disappears inside this reserved box, so completing the
+            check never moves the responses below. */}
+        {turnstileSiteKeyValue ? (
+          <div className="mb-3 flex h-8 items-center justify-center overflow-hidden sm:h-4">
+            <p
+              id="turnstile-verification-note"
+              role="status"
+              aria-hidden={Boolean(byokKey || turnstileToken)}
+              className={`whitespace-nowrap text-center text-xs font-semibold leading-4 text-slate-600 ${
+                byokKey || turnstileToken ? 'invisible' : ''
+              }`}
+            >
+              Complete the verification check above to enable running models.
+            </p>
+          </div>
         ) : null}
 
         {byokOpen ? (
@@ -858,16 +863,18 @@ export function LLMPlayground({
             }}
           />
         ) : null}
-        {rateNote ? (
-          <p className="mt-3 text-center text-xs font-semibold text-slate-600" role="status">
-            {rateNote}
+        {/* Reserved note slots: rate/verify messages arrive >500ms after
+            the Run click (post-fetch), so injecting them as new blocks
+            pushed the responses below down (CLS). The box always exists
+            at the same two-line height; text swaps inside it. */}
+        <div className="mt-3 flex h-8 items-center justify-center sm:h-4" aria-live="polite">
+          <p
+            className={`text-center text-xs font-semibold leading-4 text-slate-600 ${rateNote || verifyNote ? '' : 'invisible'}`}
+            role="status"
+          >
+            {rateNote || verifyNote || ' '}
           </p>
-        ) : null}
-        {verifyNote ? (
-          <p className="mt-3 text-center text-xs font-semibold text-slate-700" role="status">
-            {verifyNote}
-          </p>
-        ) : null}
+        </div>
       </div>
 
       <ModelDrawer
@@ -1232,7 +1239,7 @@ function ResponseArena(props: {
     <div className="space-y-3">
       <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
       {selectedModels.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-600">
+        <p className="min-h-[320px] rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-600 sm:min-h-[360px]">
           Your arena is empty — browse the catalog above and add up to 4 models.
         </p>
       ) : null}
@@ -1255,7 +1262,7 @@ function ResponseArena(props: {
             : '';
           const thread = threads[model.slug] ?? [];
           return (
-            <article key={model.slug} aria-label={`${model.name} response`} className={`${ARENA_CLS} flex flex-col p-4 sm:p-5`}>
+            <article key={model.slug} aria-label={`${model.name} response`} className={`${ARENA_CLS} flex min-h-[320px] flex-col p-4 sm:min-h-[360px] sm:p-5`}>
               <ArenaCardHeader
                 model={model}
                 result={result}

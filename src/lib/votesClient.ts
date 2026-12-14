@@ -34,6 +34,20 @@ const cache: { counts: Record<string, number>; voted: Set<string>; loaded: boole
 
 let inflight: Promise<void> | null = null;
 
+/**
+ * Seed the cache from server-rendered counts (initialVotes props) so the
+ * first client render already shows real numbers — buttons never resize
+ * when the background fetch lands. Only fills unknown slugs; live state
+ * (toggles, fetched counts) always wins.
+ */
+export function seedVoteCounts(counts: Record<string, number>): void {
+  for (const [slug, count] of Object.entries(counts)) {
+    if (typeof count === 'number' && Number.isFinite(count) && cache.counts[slug] === undefined) {
+      cache.counts[slug] = Math.max(0, count);
+    }
+  }
+}
+
 async function fetchVotes(slugs: string[]): Promise<void> {
   const wanted = slugs.filter(Boolean);
   const url =
@@ -135,7 +149,9 @@ export function useModelVote(
   slug: string,
   initialCount = 0,
 ): { count: number; voted: boolean; toggle: () => void } {
-  const [count, setCount] = useState(() => Math.max(0, initialCount || cache.counts[slug] || 0));
+  const [count, setCount] = useState(() =>
+    Math.max(0, cache.counts[slug] ?? initialCount ?? 0),
+  );
   const [voted, setVoted] = useState(() => cache.voted.has(slug));
   const slugRef = useRef(slug);
   slugRef.current = slug;

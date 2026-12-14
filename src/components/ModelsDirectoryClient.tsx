@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
+import { ProviderLogo } from './ProviderLogo';
 import Link from 'next/link';
 import { Check, Copy, Search } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
@@ -83,11 +83,11 @@ function CapabilityMark({ enabled, label }: { enabled: boolean; label: string })
   return (
     <span
       title={`${label}: ${status}`}
-      className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${
+      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
         enabled ? 'bg-[var(--models-accent)]/10 text-[var(--models-accent)]' : 'text-slate-600'
       }`}
     >
-      <span aria-hidden="true" className="inline-flex items-center justify-center">
+      <span aria-hidden="true" className="inline-flex h-3.5 w-3.5 items-center justify-center">
         {enabled ? <Check className="h-3.5 w-3.5" /> : '—'}
       </span>
       <span className="sr-only">{`${label}: ${status}`}</span>

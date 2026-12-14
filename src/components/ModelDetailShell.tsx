@@ -13,7 +13,7 @@ export function ModelDetailShell({ children }: { children: React.ReactNode }) {
           width): SiteShell fullBleed makes <main> span the viewport, and
           min-w-0 lets wide inner sections scroll internally instead of
           pushing the page sideways on mobile. */}
-      <div data-model-shell="true" className="relative w-full min-w-0 overflow-x-clip pt-[64px]">
+      <div data-model-shell="true" className="relative w-full min-w-0 overflow-x-clip pt-[calc(64px+var(--site-banner-offset))]">
         {children}
       </div>
     </SiteShell>

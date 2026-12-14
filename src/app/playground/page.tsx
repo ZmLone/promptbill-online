@@ -74,7 +74,22 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
   };
 }
 
-export default async function PlaygroundPage() {
+export default async function PlaygroundPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Resolve the ?models= deep link on the server so the arena paints with
+  // the right models — no post-mount URL read/swap.
+  const resolvedParams = await searchParams;
+  const rawModelsParam = Array.isArray(resolvedParams?.models)
+    ? resolvedParams.models.join(',')
+    : resolvedParams?.models || '';
+  const initialSlugs = rawModelsParam
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 4);
   const included = getIncludedCatalogModels();
   const activeModels = getActivelyTrackedCatalogModels();
   const initialEntries = activeModels.map(toIndexEntry);
@@ -190,7 +205,7 @@ export default async function PlaygroundPage() {
       <div className="space-y-6">
 
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
             LLM Playground
           </h1>
           <p data-summary="true" className="mt-2 text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -198,7 +213,9 @@ export default async function PlaygroundPage() {
           </p>
         </div>
 
-        <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
+        <div className="min-h-[980px] md:min-h-[920px] xl:min-h-[880px]">
+          <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} initialSlugs={initialSlugs} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
+        </div>
 
         <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
           <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">

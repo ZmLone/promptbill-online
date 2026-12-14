@@ -28,10 +28,21 @@ type ModelStickyNavProps = {
   ariaLabel?: string;
 };
 
-/* Fixed site header (64px, h-16) + this bar (56px) = 120px. Kept in
-   sync with --model-subnav-offset in globals.css (was 124 from the
-   old 68px header, which left a 4px dead gap under the sticky bar). */
-const STICKY_OFFSET = 120;
+/* Fixed site header (64px, h-16) + this bar (56px) = 120px, plus the
+   server-rendered banner height (--site-banner-offset) when one is showing.
+   Kept in sync with --model-subnav-offset in globals.css. The measured
+   value is read live so anchor scroll targets stay exact with or without
+   the banner. */
+const DEFAULT_STICKY_OFFSET = 120;
+
+function stickyOffset(): number {
+  if (typeof window === 'undefined') return DEFAULT_STICKY_OFFSET;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(
+    '--site-banner-offset',
+  );
+  const banner = Number.parseFloat(raw) || 0;
+  return DEFAULT_STICKY_OFFSET + banner;
+}
 
 export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: ModelStickyNavProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "overview");
@@ -56,12 +67,13 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
         setActiveId(ids[ids.length - 1]);
         return;
       }
+      const offset = stickyOffset();
       let current = ids[0];
       for (const id of ids) {
         const el = document.getElementById(id);
         if (!el) continue;
         const top = el.getBoundingClientRect().top;
-        if (top <= STICKY_OFFSET + 8) {
+        if (top <= offset + 8) {
           current = id;
         } else {
           break;
@@ -79,7 +91,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
                 if (entry.isIntersecting) setActiveId(entry.target.id);
               }
             },
-            { rootMargin: `-${STICKY_OFFSET}px 0px -55% 0px`, threshold: 0 },
+            { rootMargin: `-${stickyOffset()}px 0px -55% 0px`, threshold: 0 },
           )
         : null;
 
@@ -129,7 +141,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
     e.preventDefault();
     setActiveId(id);
     clickLockRef.current = Date.now() + 900;
-    const y = el.getBoundingClientRect().top + window.scrollY - STICKY_OFFSET;
+    const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? "auto" : "smooth" });
     window.history.replaceState(null, "", `#${id}`);

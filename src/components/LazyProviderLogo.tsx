@@ -87,6 +87,8 @@ export function LazyProviderLogo({
           <img
             src={logoUrl}
             alt=""
+            width={dims.iconPx}
+            height={dims.iconPx}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-contain p-0.5"

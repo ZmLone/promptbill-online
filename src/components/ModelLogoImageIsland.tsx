@@ -12,10 +12,14 @@ export function ModelLogoImageIsland({
   logoUrl,
   className = '',
   fallback = null,
+  width,
+  height,
 }: {
   logoUrl: string;
   className?: string;
   fallback?: React.ReactNode;
+  width?: number;
+  height?: number;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -28,6 +32,8 @@ export function ModelLogoImageIsland({
     <img
       src={logoUrl}
       alt=""
+      width={width}
+      height={height}
       loading="lazy"
       decoding="async"
       onError={() => setImgFailed(true)}

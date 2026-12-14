@@ -370,7 +370,7 @@ export default async function ComparePage({
         <div className="mx-auto max-w-5xl lg:pl-[268px]">
           {/* The single server-rendered h1 + facts block for this route.
               The client workspace below renders its title as a p, not an h1. */}
-          <h1 className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
+          <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
           {badgeA || badgeB ? (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
               <span>{modelA.name}</span>
@@ -381,11 +381,13 @@ export default async function ComparePage({
           ) : null}
         </div>
       </div>
+      <div className="min-h-[1800px]">
       <LazyCompareDetailWorkspace
         modelA={modelA}
         modelB={modelB}
         allModels={getIncludedCatalogModels()}
       />
+      </div>
 
       <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
         <section

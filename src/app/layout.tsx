@@ -153,12 +153,52 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const activeUpdates = getActiveSiteUpdates(getAllSiteUpdates());
+  const topBarCount = activeUpdates.filter((u) => u.displayStyle !== 'sticky-note').length;
+  // The banner is server-rendered in-flow (first paint), so the sticky site
+  // header and the fixed detail-page header must start below it. Publishing
+  // the reserved height as a CSS custom property before first paint means
+  // nothing moves when JS hydrates; the dismissal script below zeroes it
+  // for visitors who already dismissed every active update.
+  // Measured against the real banner copy at 320/375/640/768/1280px: the
+  // title+message+link wrap to ~6 lines (~196px) at 320px, ~5 lines
+  // (~164px) at 375px, ~3 lines (~112px) at 640px, and a single 36px row
+  // (+border) at 768px+. globals.css caps this published value per
+  // breakpoint, so the server default only needs to cover the tallest
+  // (320px) case; dismissed visitors get 0px from the pre-paint script.
+  const bannerOffset = topBarCount > 0 ? '196px' : '0px';
+  const bannerIds = activeUpdates.map((u) => u.id).join(',');
+
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={inter.variable}
+      suppressHydrationWarning
+      style={{ ['--site-banner-offset' as string]: bannerOffset }}
+    >
+      <head>
+        <script
+          // Enables the real Inter family once its preload has landed
+          // (document.fonts.ready). Until then globals.css paints text in
+          // the metric-adjusted "Inter Fallback" only — Arial's advances
+          // differ from Inter's, so swapping families mid-paint reflowed
+          // centered header/hero text by a few px on every route.
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var done=false,mark=function(){if(done)return;done=true;document.documentElement.classList.add('font-inter-ready');};var fail=setTimeout(mark,1500);if(document.fonts&&document.fonts.load){try{Promise.all([document.fonts.load('600 16px Inter'),document.fonts.load('800 16px Inter')]).then(function(){clearTimeout(fail);mark();},function(){clearTimeout(fail);mark();});}catch(e){clearTimeout(fail);mark();}}else{clearTimeout(fail);mark();}})();`,
+          }}
+        />
+        <script
+          // Runs before first paint, so already-dismissed updates never
+          // paint and the reserved offset is released in the same frame.
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var raw=localStorage.getItem('promptbill_site_updates_dismissed_v1');if(!raw)return;var dismissed=JSON.parse(raw);var ids='${bannerIds}'.split(',').filter(Boolean);var anyVisible=false;ids.forEach(function(id){if(dismissed&&dismissed[id]===true){var st=document.createElement('style');st.textContent='[data-site-update="'+id+'"]{display:none!important}';document.head.appendChild(st);}else{anyVisible=true;}});if(ids.length>0&&!anyVisible){document.documentElement.style.setProperty('--site-banner-offset','0px');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[#f8fafc] text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <DeferredGtag />
-        <SiteUpdatesBanner updates={getActiveSiteUpdates(getAllSiteUpdates())} />
+        <SiteUpdatesBanner updates={activeUpdates} />
         {children}
       </body>
     </html>

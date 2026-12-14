@@ -26,7 +26,13 @@ export function ModelVoteButton({
   className?: string;
 }) {
   const { count, voted, toggle } = useModelVote(slug, initialCount);
-  const pad = size === 'sm' ? 'min-h-[40px] px-3 text-xs' : 'min-h-[44px] px-4 text-sm';
+  // Fixed minimum width: the count slot never grows/shrinks the button
+  // when the live count hydrates (0 -> 123+) or toggles, so neighbours in
+  // flex rows (model hero actions, arena headers) never shift sideways.
+  const pad =
+    size === 'sm'
+      ? 'min-w-[76px] justify-center min-h-[40px] px-3 text-xs'
+      : 'min-w-[92px] justify-center min-h-[44px] px-4 text-sm';
   return (
     <button
       type="button"
@@ -44,8 +50,8 @@ export function ModelVoteButton({
           : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'
       } ${className}`}
     >
-      <ArrowBigUp className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} aria-hidden="true" />
-      <span>{count.toLocaleString('en-US')}</span>
+      <ArrowBigUp className={size === 'sm' ? 'h-4 w-4 shrink-0' : 'h-5 w-5 shrink-0'} aria-hidden="true" />
+      <span className="tabular-nums">{count.toLocaleString('en-US')}</span>
       <span className="sr-only">community upvotes</span>
     </button>
   );

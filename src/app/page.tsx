@@ -14,6 +14,7 @@ import { getEffectiveModelRates } from '../lib/endpointPricing';
 import { clampMetaDescription } from '../lib/seo';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { SiteShell } from '../components/SiteShell';
+import { getVoteCounts } from '../lib/votesServer';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { JsonLd } from '../components/JsonLd';
 import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../components/LazyHomeCommunityPlayground';
@@ -200,12 +201,15 @@ const CURATED_HUBS = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   // Full visible catalog (every lifecycle status), same set as models-index.json and /models.
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || "";
   const includedModels = getIncludedCatalogModels();
   const activeModels = getActivelyTrackedCatalogModels();
   const initialEntries = includedModels.map(toIndexEntry);
+  // Server-rendered vote counts so community voting rows and playground
+  // vote buttons paint with real numbers (no 0 -> N resize after mount).
+  const initialVoteCounts = await getVoteCounts(activeModels.map((m) => m.slug)).catch(() => ({} as Record<string, number>));
   const freshness = getRegistryFreshnessSummary();
   const providers = getAllProviderSlugs();
   const syncDateIso = freshness.latestVerifiedDate
@@ -324,7 +328,7 @@ export default function HomePage() {
             <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> USD per 1M tokens · verified &amp; estimated rates labeled
             </p>
-            <h1 className="mx-auto mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
+            <h1 data-hero-heading="true" className="mx-auto mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
               LLM API pricing &amp; token cost calculator
             </h1>
             <p data-geo-summary="true" className="mx-auto mt-3 max-w-xl text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -467,9 +471,9 @@ export default function HomePage() {
         </section>
 
         {/* Community Voting + deferred LLM Playground embed (mounts on scroll/idle). */}
-        <HomeCommunityPlayground initialEntries={initialEntries} />
+        <HomeCommunityPlayground initialEntries={initialEntries} communityVotes={initialVoteCounts} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
-          <HomePlaygroundDeferred initialEntries={initialEntries} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
+          <HomePlaygroundDeferred initialEntries={initialEntries} initialVotes={initialVoteCounts} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
         </section>
 
 

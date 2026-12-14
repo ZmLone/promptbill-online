@@ -137,7 +137,7 @@ export default function Page() {
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · LLM API Token Rates
           </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
+          <h1 data-hero-heading="true" className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
             LLM API Token Pricing
           </h1>
           <p
@@ -154,7 +154,9 @@ export default function Page() {
           </div>
         </header>
 
-        <LazyLlmPricingTableClient models={activeModels} defaultTier="all" />
+        <div className="min-h-[1700px]">
+          <LazyLlmPricingTableClient models={activeModels} defaultTier="all" />
+        </div>
 
         <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
           <h2 className="text-sm font-semibold text-slate-950">

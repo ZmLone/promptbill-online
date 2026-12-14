@@ -367,15 +367,17 @@ export default async function ProviderHubPage({
           </div>
         </div>
 
-        <ProviderHubClient
-          providerName={currentProv.name}
-          providerSlug={currentProv.slug}
-          models={matchingModels}
-          snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-          priceRangeText={priceRangeText}
-          topValueModelName={topValueModel?.name ?? null}
-          fastestModelName={fastestModel?.name ?? null}
-        />
+        <div className="min-h-[720px]">
+          <ProviderHubClient
+            providerName={currentProv.name}
+            providerSlug={currentProv.slug}
+            models={matchingModels}
+            snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
+            priceRangeText={priceRangeText}
+            topValueModelName={topValueModel?.name ?? null}
+            fastestModelName={fastestModel?.name ?? null}
+          />
+        </div>
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
           <h2 className="text-sm font-extrabold text-slate-950">

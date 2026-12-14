@@ -728,9 +728,10 @@ export function ProviderHubClient({
         ))}
       </div>
 
-      {/* Selected Compare Action Bar */}
+      {/* Selected Compare Action Bar — fixed overlay at the same spot every
+          time, so selecting models never pushes page content around. */}
       {compareSlugs.length > 0 && (
-        <div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white/95 backdrop-blur-xs px-4 py-2.5 text-xs shadow-md">
+        <div className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white/95 px-4 py-2.5 text-xs shadow-md backdrop-blur-xs md:bottom-2">
           <span className="font-bold text-slate-950">
             {compareSlugs.length} model{compareSlugs.length > 1 ? 's' : ''} selected
           </span>

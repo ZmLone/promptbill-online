@@ -245,7 +245,12 @@ function ModelLogoServer({
         className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-white dark:bg-white ring-1 ring-slate-200 dark:ring-slate-300 shadow-2xs ${dims.box} ${dims.radius} ${className}`}
       >
         {logoUrl ? (
-          <ModelLogoImageIsland logoUrl={logoUrl} className="h-full w-full object-contain p-0.5" />
+          <ModelLogoImageIsland
+            logoUrl={logoUrl}
+            width={dims.iconPx}
+            height={dims.iconPx}
+            className="h-full w-full object-contain p-0.5"
+          />
         ) : Icon ? (
           <Icon
             size={dims.iconPx}
