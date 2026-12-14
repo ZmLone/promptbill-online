@@ -21,9 +21,10 @@ export function ModelLogoImageIsland({
   width?: number;
   height?: number;
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  useEffect(() => setImgFailed(false), [logoUrl]);
+  // Track failure per-URL: deriving during render (React docs pattern for
+  // resetting state on prop change) replaces the post-mount effect.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgFailed = failedUrl === logoUrl;
 
   if (imgFailed) return <>{fallback}</>;
 
@@ -36,7 +37,7 @@ export function ModelLogoImageIsland({
       height={height}
       loading="lazy"
       decoding="async"
-      onError={() => setImgFailed(true)}
+      onError={() => setFailedUrl(logoUrl)}
       className={className}
     />
   );

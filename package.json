@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "type-check": "tsc --noEmit",
+    "lint": "eslint .",
     "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts",
     "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs"
@@ -25,6 +26,8 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5"
   },

@@ -86,7 +86,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
-              if (Date.now() < clickLockRef.current) return;
+              if (clickLockRef.current > 0) return;
               for (const entry of entries) {
                 if (entry.isIntersecting) setActiveId(entry.target.id);
               }
@@ -106,7 +106,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
 
     computeFromScroll();
     const onScroll = () => {
-      if (Date.now() < clickLockRef.current) return;
+      if (clickLockRef.current > 0) return;
       computeFromScroll();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -140,7 +140,12 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     setActiveId(id);
-    clickLockRef.current = Date.now() + 900;
+    // Timeout-based lock (no clock reads): cleared after 900ms; scroll and
+    // observer handlers check the boolean ref only.
+    clickLockRef.current = 1;
+    window.setTimeout(() => {
+      clickLockRef.current = 0;
+    }, 900);
     const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? "auto" : "smooth" });

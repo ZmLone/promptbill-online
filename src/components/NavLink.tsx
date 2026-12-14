@@ -49,16 +49,17 @@ function LinkStatusSlot({
   children: React.ReactNode | ((pending: boolean) => React.ReactNode);
 }) {
   const { pending } = useLinkStatus();
-  const [slowPending, setSlowPending] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!pending) {
-      setSlowPending(false);
-      return;
-    }
-    const t = window.setTimeout(() => setSlowPending(true), 200);
-    return () => window.clearTimeout(t);
-  }, [pending]);
+  // "Slow pending" via useSyncExternalStore: subscribe to a 200ms timer
+  // while pending; server snapshot is always false (no clock on server).
+  const slowPending = React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (!pending) return () => undefined;
+      const t = window.setTimeout(onStoreChange, 200);
+      return () => window.clearTimeout(t);
+    },
+    () => pending,
+    () => false,
+  );
 
   return (
     <>

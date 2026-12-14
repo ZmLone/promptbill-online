@@ -52,7 +52,16 @@ function CommunityVoting({
   communityVotes?: Record<string, number>;
 }) {
   const [category, setCategory] = useState<VoteCategoryId>('coding');
-  const [votes, setVotes] = useState<CommunityVoteMap>(initialVotes);
+  const [votes, setVotes] = useState<CommunityVoteMap>(() => {
+    // Client lazy read: stored votes win over the server prop default.
+    // On the server window is undefined -> caught -> returns the prop.
+    try {
+      const raw = window.localStorage.getItem(COMMUNITY_VOTES_STORAGE_KEY);
+      return raw ? parseCommunityVoteMap(raw) : initialVotes;
+    } catch {
+      return initialVotes;
+    }
+  });
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const allSlugs = useMemo(() => entries.map((e) => e.slug), [entries]);
@@ -62,9 +71,8 @@ function CommunityVoting({
     seedVoteCounts(communityVotes);
   }, [communityVotes]);
   const { counts: liveCounts, toggle: toggleCommunity } = useVoteCounts(allSlugs);
-  useEffect(() => {
-    try { const raw = window.localStorage.getItem(COMMUNITY_VOTES_STORAGE_KEY); if (raw) setVotes(parseCommunityVoteMap(raw)); } catch { /* storage unavailable */ }
-  }, []);
+  // Persisted own-votes are merged once after mount (client-only read;
+  // no setState during render, no hydration divergence).
   const persist = (next: CommunityVoteMap) => { setVotes(next); try { window.localStorage.setItem(COMMUNITY_VOTES_STORAGE_KEY, serializeCommunityVoteMap(next)); } catch { /* ignore */ } };
   const toggleVote = (slug: string) => {
     const active = votes[slug]?.[category] === true;

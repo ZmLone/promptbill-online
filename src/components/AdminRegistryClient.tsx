@@ -21,7 +21,6 @@ import {
   findDuplicatesForCandidate,
   hasBlockingDuplicate,
   normalizeDedupeRecord,
-  slugKeyOf as dedupeSlugKey,
   strongestTier,
   type DuplicateTier,
   type ModelDuplicateMatch,
@@ -385,7 +384,7 @@ function normalizeFullModelSchema(raw: Record<string, any>, fallbackRank = 1): R
 }
 
 // Convert a PendingQueueItem into a 100% pure models.json-shaped object for unified export
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- retained for parity reference; superseded by normalizeFullModelSchema flows
 function pendingItemToUnifiedModel(
   item: PendingQueueItem,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -438,10 +437,10 @@ function pendingItemToUnifiedModel(
   return normalizeFullModelSchema(base, liveModels.length + index + 1);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function detectDuplicateReason(
   item: PendingQueueItem,
   allPending: PendingQueueItem[],
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   liveModels: any[]
 ): string | null {
   if (item.type !== 'new_model') return null;
@@ -1104,11 +1103,20 @@ export function AdminRegistryClient({
   });
 
   const [draftRestored, setDraftRestored] = useState<boolean>(false);
+  // Hydration gate (#418 fix): false during SSR and the first client render,
+  // flipped by a mount effect AFTER hydration completes. Values that can
+  // differ server-vs-browser (locale dates, restored drafts, clocks) render
+  // only once mounted, so first client render matches SSR byte-for-byte.
+  const [mounted, setMounted] = useState<boolean>(false);
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
   const [dedupeOverrides, setDedupeOverrides] = useState<Record<string, boolean>>({});
   const [pendingAiVerdicts, setPendingAiVerdicts] = useState<Record<string, unknown>>({});
   const [aiCheckLoading, setAiCheckLoading] = useState<Record<string, boolean>>({});
   const [historySnapshot, setHistorySnapshot] = useState<Record<string, unknown> | null>(null);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     if (draftRestored) return;
@@ -1199,6 +1207,7 @@ export function AdminRegistryClient({
     siteUpdates,
     dedupeOverrides,
     historySnapshot,
+    initialPending.updatedAt,
   ]);
 
   const allProviders = useMemo(() => {
@@ -1262,11 +1271,14 @@ export function AdminRegistryClient({
     return map;
   }, [duplicateMatchesByQueueId]);
 
-  const isPendingBlocked = (item: PendingQueueItem): boolean => {
-    if (item.type !== 'new_model') return false;
-    if (dedupeOverrides[item.queueId]) return false;
-    return duplicateReasonByQueueId.has(item.queueId);
-  };
+  const isPendingBlocked = React.useCallback(
+    (item: PendingQueueItem): boolean => {
+      if (item.type !== 'new_model') return false;
+      if (dedupeOverrides[item.queueId]) return false;
+      return duplicateReasonByQueueId.has(item.queueId);
+    },
+    [dedupeOverrides, duplicateReasonByQueueId],
+  );
 
   const duplicateClusters = useMemo(() => findDuplicateClusters(models), [models]);
 
@@ -1320,7 +1332,8 @@ export function AdminRegistryClient({
     );
   }
 
-  function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- retained upload path; superseded by AdminChunkTransfer
+function handlePendingJsonUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1958,8 +1971,7 @@ export function AdminRegistryClient({
     const provStatus = edits.markVerified ? 'Verified' : 'Estimated';
 
     setModels((prevModels) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const next: any[] = [...prevModels];
+      const next = [...prevModels];
 
       if (item.type === 'new_model' && item.draftModel) {
         const scoreVal = parseOptionalNum(edits.score);
@@ -2843,6 +2855,7 @@ export function AdminRegistryClient({
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- retained download helper; superseded by AdminChunkTransfer
   function downloadJsonFile(filename: string, content: string) {
     const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -2878,7 +2891,7 @@ export function AdminRegistryClient({
 
   const visibleDuplicateCount = useMemo(
     () => filteredPending.filter((item) => isPendingBlocked(item)).length,
-    [filteredPending, duplicateReasonByQueueId, dedupeOverrides]
+    [filteredPending, isPendingBlocked]
   );
 
   const filteredCatalog = useMemo(() => {
@@ -2908,7 +2921,7 @@ export function AdminRegistryClient({
       ).length,
       clusterCount: duplicateClusters.length,
     }),
-    [pendingItems, duplicateReasonByQueueId, dedupeOverrides, pendingDupTierByQueueId, duplicateClusters]
+    [pendingItems, isPendingBlocked, pendingDupTierByQueueId, duplicateClusters]
   );
 
   const actionableBulkCount = useMemo(
@@ -2942,9 +2955,17 @@ export function AdminRegistryClient({
         <div className="space-y-1">
           <div className="text-xs font-semibold text-slate-600">
             Last GitHub Sync:{' '}
-            {initialPending.updatedAt
-              ? new Date(initialPending.updatedAt).toLocaleString('en-US')
-              : 'Not run yet'}{' '}
+            {/* Deterministic UTC rendering (#418 fix): identical on server and
+                during hydration regardless of viewer timezone/locale. */}
+            <span suppressHydrationWarning>
+              {initialPending.updatedAt
+                ? (() => {
+                    const d = new Date(initialPending.updatedAt);
+                    const pad = (n: number) => String(n).padStart(2, '0');
+                    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+                  })()
+                : 'Not run yet'}
+            </span>{' '}
             · Live Models: {models.length}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900">
@@ -2964,7 +2985,7 @@ export function AdminRegistryClient({
                 Unsaved changes ready to publish
               </span>
             ) : null}
-            {draftLooksStale ? (
+            {mounted && draftLooksStale ? (
               <button
                 type="button"
                 onClick={() => {

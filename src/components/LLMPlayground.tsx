@@ -392,7 +392,10 @@ export function LLMPlayground({
   const [drawerQuery, setDrawerQuery] = useState('');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [byokOpen, setByokOpen] = useState(false);
-  const [byokKey, setByokKey] = useState('');
+  // Lazy initializer reads sessionStorage on the client only; the server
+  // snapshot is '' so SSR/hydration match, then the client value applies
+  // on the first post-hydration render via useSyncExternalStore below.
+  const [byokKey, setByokKey] = useState(() => readByokKey());
   const [rateNote, setRateNote] = useState<string | null>(null);
   const [quota, setQuota] = useState<{ remaining: number; limit: number } | null>(null);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
@@ -403,9 +406,8 @@ export function LLMPlayground({
   const turnstileTokenRef = useRef('');
   const [turnstileToken, setTurnstileToken] = useState('');
 
-  useEffect(() => {
-    setByokKey(readByokKey());
-  }, []);
+  // (BYOK key is loaded by the lazy useState initializer above; the
+  // drawer writes via setByokKey + writeByokKey on save.)
 
   // Deep-link selection arrives as a server prop (initialSlugs) and is
   // applied in the useState initializer above, so first paint already
@@ -1071,9 +1073,13 @@ function ByokDrawer(props: {
   onSave: (value: string) => void;
 }) {
   const [draftKey, setDraftKey] = useState(props.value);
-  useEffect(() => {
-    setDraftKey(props.value);
-  }, [props.value, props.open]);
+  // Re-seed the draft when the drawer reopens (render-phase adjustment).
+  const [prevOpenKey, setPrevOpenKey] = useState<string | null>(null);
+  const openKey = props.open ? props.value : null;
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey);
+    if (props.open) setDraftKey(props.value);
+  }
   const inputId = `${props.headingId}-byok-input`;
   return (
     <div className="mt-3">

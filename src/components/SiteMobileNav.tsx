@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import ReactDOM from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -93,20 +93,27 @@ export function SiteMobileNavToggle() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [portalReady, setPortalReady] = useState(false);
+  // Portal target (document.body) exists only after mount; subscribed via
+  // useSyncExternalStore (server snapshot false) — no sync setState effect.
+  const portalReady = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
 
-  // Close cleanly on every route change (also covers back/forward).
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
+  // Close cleanly on every route change (also covers back/forward) via
+  // render-phase adjustment (React docs pattern for prop-driven resets).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (mobileMenuOpen) setMobileMenuOpen(false);
+  }
 
-  useEffect(() => {
-    setPortalReady(true);
-  }, []);
+  // (portalReady now comes from useSyncExternalStore above.)
 
   // While open: lock body scroll, close on Escape, and restore focus to
   // the toggle when the drawer closes.

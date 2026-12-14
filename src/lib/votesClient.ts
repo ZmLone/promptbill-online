@@ -154,7 +154,11 @@ export function useModelVote(
   );
   const [voted, setVoted] = useState(() => cache.voted.has(slug));
   const slugRef = useRef(slug);
-  slugRef.current = slug;
+
+  // Keep the ref current in an effect (never during render).
+  useEffect(() => {
+    slugRef.current = slug;
+  }, [slug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,10 +168,9 @@ export function useModelVote(
         setCount((prev) => cache.counts[slug] ?? prev);
         setVoted(cache.voted.has(slug));
       });
-    } else {
-      setCount((prev) => cache.counts[slug] ?? prev);
-      setVoted(cache.voted.has(slug));
     }
+    // Already-loaded cache is read during render via useState initializers
+    // above (and re-synced by vote events), so no synchronous setState here.
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<VoteToggleDetail>).detail;
       if (!detail || detail.slug !== slugRef.current) return;

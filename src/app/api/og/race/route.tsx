@@ -12,7 +12,18 @@ export const runtime = 'nodejs';
 const RACE_TOKENS = 240;
 const RACE_INPUT_TOKENS = 3000;
 
-function getSimSummary(model: any) {
+interface OgModelLike {
+  name?: string;
+  provider?: string;
+  isNonGenerative?: boolean;
+  latencyMs?: number | null;
+  tokPerSec?: number | null;
+  inputPer1M?: number | null;
+  outputPer1M?: number | null;
+  hostingEndpoints?: Array<{ latencyMs?: number | null; tokPerSec?: number | null }> | null;
+}
+
+function getSimSummary(model: OgModelLike | null | undefined) {
   const isNonGen = Boolean(model?.isNonGenerative);
   const rawTtft = model?.hostingEndpoints?.[0]?.latencyMs ?? model?.latencyMs ?? null;
   const ttftMs =
@@ -176,18 +187,18 @@ export async function GET(request: Request) {
 
   if (view) {
     const activeModels = getIncludedCatalogModels();
-    const providerCount = new Set(activeModels.map((m: any) => m.providerSlug || m.provider)).size;
+    const providerCount = new Set(activeModels.map((m) => m.providerSlug || m.provider)).size;
 
     if (view === 'home') {
       const topScore = [...activeModels]
-        .filter((m: any) => typeof m.score === 'number')
-        .sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0))[0];
+        .filter((m) => typeof m.score === 'number')
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
       const cheapest = [...activeModels]
-        .filter((m: any) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
-        .sort((a: any, b: any) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))[0];
+        .filter((m) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
+        .sort((a, b) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))[0];
       const fastest = [...activeModels]
-        .filter((m: any) => typeof m.tokPerSec === 'number' && m.tokPerSec > 0)
-        .sort((a: any, b: any) => (b.tokPerSec ?? 0) - (a.tokPerSec ?? 0))[0];
+        .filter((m) => typeof m.tokPerSec === 'number' && m.tokPerSec > 0)
+        .sort((a, b) => (b.tokPerSec ?? 0) - (a.tokPerSec ?? 0))[0];
       const highlights = [
         { label: 'TOP BENCHMARK', value: topScore ? `${topScore.score} — ${topScore.name}` : 'N/A', sub: topScore?.provider ?? '' },
         { label: 'CHEAPEST OUTPUT', value: cheapest ? `${fmtUsd(cheapest.outputPer1M)}/1M` : 'N/A', sub: cheapest?.name ?? '' },
@@ -236,8 +247,8 @@ export async function GET(request: Request) {
 
     if (view === 'leaderboard') {
       const leaders = [...activeModels]
-        .filter((m: any) => typeof m.score === 'number')
-        .sort((a: any, b: any) => (b.score ?? 0) - (a.score ?? 0))
+        .filter((m) => typeof m.score === 'number')
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
         .slice(0, 5);
       return new ImageResponse(
         <OgShell
@@ -260,7 +271,7 @@ export async function GET(request: Request) {
               marginBottom: '12px',
             }}
           >
-            {leaders.map((m: any, i: number) => (
+            {leaders.map((m, i) => (
               <div
                 key={m.slug}
                 style={{
@@ -299,8 +310,8 @@ export async function GET(request: Request) {
 
     // view === 'models'
     const cheapestModels = [...activeModels]
-      .filter((m: any) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
-      .sort((a: any, b: any) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))
+      .filter((m) => typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
+      .sort((a, b) => (a.outputPer1M ?? Infinity) - (b.outputPer1M ?? Infinity))
       .slice(0, 3);
     return new ImageResponse(
       <OgShell
@@ -312,7 +323,7 @@ export async function GET(request: Request) {
         ctaLabel="Browse All Models →"
       >
         <div style={{ display: 'flex', gap: '24px', marginTop: '18px', marginBottom: '12px' }}>
-          {cheapestModels.map((m: any) => (
+          {cheapestModels.map((m) => (
             <div
               key={m.slug}
               style={{

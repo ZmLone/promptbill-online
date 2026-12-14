@@ -13,9 +13,13 @@ const INPUT_CLASS =
   'min-h-[38px] w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900';
 
 function emptyDraft(): AdminSiteUpdate {
-  const now = new Date().toISOString();
+  // Deterministic placeholder timestamps: this runs as initial useState on
+  // both server and client, so Date.now() here would produce different
+  // values per side (#418). Real timestamps/IDs are minted on save/reset
+  // (client-only interactions), never during the initial render.
+  const now = '1970-01-01T00:00:00.000Z';
   return {
-    id: `update-${Date.now()}`,
+    id: 'update-draft',
     title: '',
     message: '',
     badgeLabel: 'Update',
@@ -44,16 +48,19 @@ export function AdminSiteUpdatesEditor({ updates, onChange, onNotify }: AdminSit
       onNotify('error', 'Add a title or message before saving this update.');
       return;
     }
+    // Mint the real ID/timestamps at save time (client-only interaction).
     const now = new Date().toISOString();
+    const isPlaceholderDraft = draft.id === 'update-draft' || draft.createdAt === '1970-01-01T00:00:00.000Z';
     const record: AdminSiteUpdate = {
       ...draft,
+      id: isPlaceholderDraft ? `update-${Date.now()}` : draft.id,
       title: draft.title.trim(),
       message: draft.message.trim(),
       badgeLabel: draft.badgeLabel.trim() || 'Update',
       linkText: draft.linkText.trim(),
       linkUrl: draft.linkUrl.trim(),
       updatedAt: now,
-      createdAt: draft.createdAt || now,
+      createdAt: isPlaceholderDraft ? now : draft.createdAt || now,
     };
     if (editingId) {
       onChange(updates.map((u) => (u.id === editingId ? record : u)));

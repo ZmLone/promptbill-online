@@ -76,53 +76,50 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     [models]
   );
 
-  const [goal, setGoal] = useState<TaskGoal>('all');
-  const [maxOutputPrice, setMaxOutputPrice] = useState<number>(40);
-  const [minScore, setMinScore] = useState<number>(68);
-  const [openWeightOnly, setOpenWeightOnly] = useState<boolean>(false);
-  const [sortMode, setSortMode] = useState<SortMode>('best');
-  const [monthlyCallsPreset, setMonthlyCallsPreset] = useState<BudgetPreset>(50_000);
+  // Deep-link params are read once via lazy initializers (server-safe:
+  // window undefined -> defaults). This replaces the mount effect that
+  // called setState synchronously after hydration.
+  const initialParams = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    return new URLSearchParams(window.location.search);
+  }, []);
+  const [goal, setGoal] = useState<TaskGoal>(() => {
+    const t = initialParams?.get('task');
+    return t && ['all', 'coding', 'reasoning', 'classification', 'fast'].includes(t)
+      ? (t as TaskGoal)
+      : 'all';
+  });
+  const [maxOutputPrice, setMaxOutputPrice] = useState<number>(() => {
+    const v = initialParams?.get('maxPrice');
+    return v && !Number.isNaN(Number(v)) ? Math.min(40, Math.max(1, Number(v))) : 40;
+  });
+  const [minScore, setMinScore] = useState<number>(() => {
+    const v = initialParams?.get('minScore');
+    return v && !Number.isNaN(Number(v)) ? Math.min(92, Math.max(0, Number(v))) : 68;
+  });
+  const [openWeightOnly, setOpenWeightOnly] = useState<boolean>(
+    () => initialParams?.get('openWeight') === 'true',
+  );
+  const [sortMode, setSortMode] = useState<SortMode>(() => {
+    const s = initialParams?.get('sort');
+    return s && ['best', 'value', 'price', 'speed'].includes(s) ? (s as SortMode) : 'best';
+  });
+  const [monthlyCallsPreset, setMonthlyCallsPreset] = useState<BudgetPreset>(() => {
+    const b = initialParams?.get('budget');
+    return b && [0, 10000, 50000, 250000].includes(Number(b))
+      ? (Number(b) as BudgetPreset)
+      : 50_000;
+  });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
 
+  // Mark deep-linked state as "interacted" so the URL sync effect below
+  // preserves the params instead of stripping them on first render.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const task = params.get('task') as TaskGoal | null;
-    const maxPrice = params.get('maxPrice');
-    const score = params.get('minScore');
-    const openWeight = params.get('openWeight');
-    const sort = params.get('sort') as SortMode | null;
-    const budget = params.get('budget');
-
-    let found = false;
-    if (task && ['all', 'coding', 'reasoning', 'classification', 'fast'].includes(task)) {
-      setGoal(task);
-      found = true;
-    }
-    if (maxPrice && !Number.isNaN(Number(maxPrice))) {
-      setMaxOutputPrice(Math.min(40, Math.max(1, Number(maxPrice))));
-      found = true;
-    }
-    if (score && !Number.isNaN(Number(score))) {
-      setMinScore(Math.min(92, Math.max(0, Number(score))));
-      found = true;
-    }
-    if (openWeight === 'true') {
-      setOpenWeightOnly(true);
-      found = true;
-    }
-    if (sort && ['best', 'value', 'price', 'speed'].includes(sort)) {
-      setSortMode(sort);
-      found = true;
-    }
-    if (budget && [0, 10000, 50000, 250000].includes(Number(budget))) {
-      setMonthlyCallsPreset(Number(budget) as BudgetPreset);
-      found = true;
-    }
-    if (found) {
+    if (initialParams && [...initialParams.keys()].length > 0) {
       hasUserInteracted.current = true;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
   }, []);
 
   useEffect(() => {

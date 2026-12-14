@@ -5,6 +5,7 @@ import pendingJson from '../../data/pending-registry.json';
 import siteUpdatesJson from '../../data/site-updates.json';
 import { parseSiteUpdatesFile } from '../../lib/siteUpdates';
 import { AdminRegistryClient, type PendingQueuePayload } from '../../components/AdminRegistryClient';
+import { AdminErrorBoundary } from '../../components/admin/AdminErrorBoundary';
 import { AdminLoginForm } from '../../components/admin/AdminLoginForm';
 import { isRequestAdminAuthenticated } from '../../lib/adminAuth';
 
@@ -59,11 +60,13 @@ export default async function AdminRegistryPage() {
         </h1>
       </div>
       <div className="mt-6">
-        <AdminRegistryClient
-          initialModels={initialModels}
-          initialPending={initialPending}
-          initialSiteUpdates={parseSiteUpdatesFile(siteUpdatesJson)}
-        />
+        <AdminErrorBoundary>
+          <AdminRegistryClient
+            initialModels={initialModels}
+            initialPending={initialPending}
+            initialSiteUpdates={parseSiteUpdatesFile(siteUpdatesJson)}
+          />
+        </AdminErrorBoundary>
       </div>
     </main>
   );

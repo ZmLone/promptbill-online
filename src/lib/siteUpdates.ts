@@ -2,7 +2,7 @@ import type { AdminSiteUpdate } from './adminModelSchema';
 
 export type { AdminSiteUpdate };
 
-export interface SiteUpdate extends AdminSiteUpdate {}
+export type SiteUpdate = AdminSiteUpdate;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)

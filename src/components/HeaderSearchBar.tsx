@@ -103,9 +103,9 @@ export function HeaderSearchBar({
     return scored.slice(0, 8).map((entry) => entry.item);
   }, [query, entries]);
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
+  // Resetting the highlight on query change happens in the change handler
+  // (below), not in an effect — keyboard navigation remains the only other
+  // writer of activeIndex.
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
       setOpen(true);
@@ -153,6 +153,7 @@ export function HeaderSearchBar({
           }}
           onChange={(e) => {
             setQuery(e.target.value);
+            setActiveIndex(0);
             setOpen(true);
             ensureLoaded();
           }}

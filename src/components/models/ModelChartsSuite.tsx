@@ -66,9 +66,13 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
   const [raceElapsedSec, setRaceElapsedSec] = useState<number>(0);
   const [selectedParetoSlug, setSelectedParetoSlug] = useState<string>(primarySlug);
 
-  useEffect(() => {
+  // Reset pareto selection when the primary model changes (render-phase
+  // adjustment per React docs — replaces the post-mount sync effect).
+  const [prevPrimarySlug, setPrevPrimarySlug] = useState(primarySlug);
+  if (primarySlug !== prevPrimarySlug) {
+    setPrevPrimarySlug(primarySlug);
     setSelectedParetoSlug(primarySlug);
-  }, [primarySlug]);
+  }
 
   const activeWorkload =
     WORKLOAD_PRESETS.find((w) => w.id === workloadId) ?? WORKLOAD_PRESETS[0];

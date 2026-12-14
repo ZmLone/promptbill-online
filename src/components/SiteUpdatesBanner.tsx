@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import type { SiteUpdate } from '@/lib/siteUpdates';
 
@@ -43,11 +43,11 @@ function safeHref(url: string): string | null {
 }
 
 export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
-  const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    setDismissed(readDismissed());
-  }, []);
+  // Lazy initializer: reads localStorage on the client only (try/catch
+  // returns {} on the server), so SSR and hydration agree; the pre-paint
+  // script in layout.tsx already hides dismissed banners, and this state
+  // aligns React with that DOM on the first client render.
+  const [dismissed, setDismissed] = useState<Record<string, boolean>>(() => readDismissed());
 
   // Server-rendered into the initial HTML (layout.tsx) so the banner is part
   // of first paint on every route — never injected after hydration, which
@@ -74,7 +74,11 @@ export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
   };
 
   return (
-    <div className="space-y-2" aria-label="Site updates">
+    // suppressHydrationWarning: the pre-paint script in layout.tsx may hide
+    // already-dismissed banners (display:none) and adjust the CSS offset var
+    // before React hydrates; that DOM drift is intentional and must not
+    // surface as a #418 mismatch anywhere (it also renders on /admin).
+    <div className="space-y-2" aria-label="Site updates" suppressHydrationWarning>
       {visible.map((update) => {
         const href = safeHref(update.linkUrl);
         const isSticky = update.displayStyle === 'sticky-note';

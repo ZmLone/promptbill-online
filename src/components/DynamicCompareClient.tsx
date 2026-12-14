@@ -249,9 +249,16 @@ function SearchableModelSelect({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
+  // Clear the filter whenever the dropdown opens (render-phase adjustment
+  // per React docs), and focus via effect (DOM side effect).
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setQuery('');
+  }
+
   useEffect(() => {
     if (open) {
-      setQuery('');
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
@@ -275,7 +282,12 @@ function SearchableModelSelect({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setOpen((prev) => {
+            if (!prev) setQuery('');
+            return !prev;
+          });
+        }}
         className={`${
           compact ? 'min-h-[40px] px-2.5 text-xs' : 'min-h-[44px] px-3 text-xs'
         } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
@@ -483,24 +495,9 @@ export function DynamicCompareClient({
   const [providerTab, setProviderTab] = useState<string>('ALL');
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
 
-  useEffect(() => {
-    if (initialA && trackedModels.some((m) => String(m.slug) === initialA)) {
-      setModelASlug(initialA);
-    } else if (initialSlugs[0] && trackedModels.some((m) => String(m.slug) === initialSlugs[0])) {
-      setModelASlug(initialSlugs[0]);
-    }
-
-    if (initialB && trackedModels.some((m) => String(m.slug) === initialB)) {
-      setModelBSlug(initialB);
-    } else if (initialSlugs[1] && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) {
-      setModelBSlug(initialSlugs[1]);
-    }
-
-    if (initialSlugs.length > 2) {
-      setExtraSlugs(initialSlugs.slice(2, 6));
-      setShowAddRow(true);
-    }
-  }, [initialA, initialB, initialSlugs, trackedModels]);
+  // Prop-driven selection is already applied by the useState initializers
+  // above (first paint is correct); no post-mount effect needed. (Removed:
+  // the previous sync effect re-set identical values after mount.)
 
   const activeSlugs = useMemo(() => {
     return Array.from(new Set([modelASlug, modelBSlug, ...extraSlugs].filter(Boolean)));
