@@ -5,6 +5,11 @@ let client: ReturnType<typeof createClient> | null = null;
 let url: string | null = null;
 let authToken: string | null = null;
 
+type TursoQueryResult = {
+  rows: unknown[];
+  rowsAffected?: number;
+};
+
 function getTursoClient() {
   if (!client) {
     const u = process.env.TURSO_DATABASE_URL;
@@ -20,7 +25,8 @@ function getTursoClient() {
   return client;
 }
 
-async function tursoQuery(sql: string, params: InArgs = []): Promise<any> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function tursoQuery(sql: string, params: InArgs = []): Promise<TursoQueryResult> {
   const client = getTursoClient();
   if (!client) throw new Error('Turso client not initialized');
   const res = await client.execute({ sql, args: params });

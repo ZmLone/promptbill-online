@@ -292,11 +292,6 @@ export function toAdminParityRecord(rawInput: unknown): AnyRecord {
   const slug = firstString(raw.slug, raw.id) || slugKeyOf(name);
   const provider = firstString(raw.provider, 'Unknown');
   const status = firstString(raw.status, raw.lifecycleStatus, 'Active');
-  const subBenchmarks = isRecord(raw.subBenchmarks)
-    ? Object.fromEntries(
-        Object.entries(raw.subBenchmarks).map(([key, value]) => [key, toNumOrNull(value)])
-      )
-    : raw.subBenchmarks ?? null;
 
   const rawEndpoints = Array.isArray(raw.hostingEndpoints)
     ? raw.hostingEndpoints

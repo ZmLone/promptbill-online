@@ -27,8 +27,6 @@ import { createClient } from '@libsql/client/web';
 import type { InArgs } from '@libsql/client/web';
 
 let tursoClient: ReturnType<typeof createClient> | null = null;
-let tursoUrl: string | null = null;
-let tursoAuthToken: string | null = null;
 
 function getTursoClient() {
   if (!tursoClient) {
@@ -38,8 +36,6 @@ function getTursoClient() {
       console.warn('Turso database not configured - falling back to public/data/');
       return null;
     }
-    tursoUrl = url;
-    tursoAuthToken = authToken;
     tursoClient = createClient({ url, authToken });
   }
   return tursoClient;
@@ -1029,7 +1025,6 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
     // In practice, server endpoints should use loadServerCatalogRecordsAsync()
     // But for backward compatibility, we try Turso synchronically here
     // and fall back to filesystem if it fails or is not configured.
-    const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
     if (fs.existsSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'))) {
       const parsed = readJsonFileSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'));
       if (Array.isArray(parsed)) return parsed as unknown as LiveModelRecord[];

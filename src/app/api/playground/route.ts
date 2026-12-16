@@ -67,7 +67,6 @@ const MAX_TOKENS = 1200;
 // complete and well-structured without burning the full token budget.
 const RESPONSE_STYLE_HINT = 'Give complete, well-structured, concise answers.';
 const FREE_PREVIEW_MODEL = 'openrouter/free';
-const DISPLAY_FREE_PREVIEW = 'openrouter/free';
 const RATE_LIMIT_PER_HOUR = 15;
 const RATE_WINDOW_SECONDS = 3600;
 

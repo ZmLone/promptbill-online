@@ -1,0 +1,25 @@
+
+> promptbill-online@20.0.0 prebuild
+> npm run data:build
+
+
+> promptbill-online@20.0.0 data:build
+> node scripts/build-split-data.mjs
+
+Read 311 models from src/data/models.json (311 included)
+Wrote public\data\models-index.json (311 entries)
+Wrote public\data\models-full.json (311 records)
+Wrote 311 detail files to public/data/models/
+Wrote modality files (text:296, image:125, audio:21, video:43)
+Wrote category files (flagship:16, balanced:7, economy:13, general:210, open-weight:32, budget:4, legacy:2, specialized:16, router:6, frontier:5)
+Attached 99 canonical aliases across 42 keeper models
+
+> promptbill-online@20.0.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 53s
+   Linting and checking validity of types ...

@@ -28,7 +28,7 @@ return { models: [], pending: { updatedAt: new Date().toISOString(), items: [] }
 
   try {
     const modelsRes = await tursoQuery('SELECT * FROM models WHERE status != ?', ['archived']);
-    const models = modelsRes.rows.map((row: any) => ({
+    const models = modelsRes.rows.map((row) => ({
       id: row.slug,
       slug: row.slug,
       name: row.name,
