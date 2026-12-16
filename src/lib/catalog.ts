@@ -1043,14 +1043,14 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
         .map((name) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
     }
     // If files don't exist, throw the standard error
-    throw new Error(
-      `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
-    );
+   throw new Error(
+  'Missing catalog data: expected models-full.json (run "npm run data:build" / "npm run build").'
+);
   } catch {
     // If anything fails, throw the standard error
     throw new Error(
-      `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
-    );
+  'Missing catalog data: expected models-full.json (run "npm run data:build" / "npm run build").'
+);
   }
 }
 
