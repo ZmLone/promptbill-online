@@ -6,7 +6,7 @@ const cspHeader = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https: https://www.googletagmanager.com https://*.google-analytics.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://openrouter.ai https://challenges.cloudflare.com",
+  "connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://va.vercel-insights.com https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com https://openrouter.ai https://challenges.cloudflare.com",
   "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // **Cloudflare Workers: standalone output enables wrangler deploy**
+  output: 'standalone',
   staticPageGenerationTimeout: 180,
   experimental: {
     // NOTE: workerThreads/cpus were pinned to 1 when this site still
