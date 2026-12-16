@@ -21,28 +21,26 @@ export const metadata: Metadata = {
 };
 
 async function loadCatalogFromTurso() {
-  const client = getTursoClient();
-  if (!client) {
-return { models: [], pending: { updatedAt: new Date().toISOString(), items: [] } };
-  }
-
   try {
     const modelsRes = await tursoQuery('SELECT * FROM models WHERE status != ?', ['archived']);
-    const models = modelsRes.rows.map((row) => ({
-      id: row.slug,
-      slug: row.slug,
-      name: row.name,
-      provider: row.provider,
-      providerSlug: row.provider_slug,
-      tier: row.tier,
-    }));
-
+    const models = modelsRes.rows.map((rawRow) => {
+      const row = rawRow as Record<string, unknown>;
+      return {
+        id: String(row.slug ?? ''),
+        slug: String(row.slug ?? ''),
+        name: String(row.name ?? ''),
+        provider: String(row.provider ?? ''),
+        providerSlug: String(row.provider_slug ?? ''),
+        tier: String(row.tier ?? ''),
+      };
+    });
     const pending: PendingQueuePayload = { updatedAt: new Date().toISOString(), items: [] };
     return { models, pending };
   } catch (err) {
     console.error('Failed to load catalog from Turso:', err);
-return { models: [], pending: { updatedAt: new Date().toISOString(), items: [] } }; 
- }
+    const pending: PendingQueuePayload = { updatedAt: new Date().toISOString(), items: [] };
+    return { models: [], pending };
+  }
 }
 
 export default async function AdminRegistryPage() {
