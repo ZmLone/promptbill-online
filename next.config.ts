@@ -51,20 +51,7 @@ const nextConfig: NextConfig = {
   // the server catalog — previously '/*' shipped the whole data dir
   // into EVERY serverless function, inflating the deploy by
   // megabytes per function and pushing Render's memory limit.
-  outputFileTracingIncludes: {
-    '/api/*': ['./public/data/**/*'],
-    '/models/*': ['./public/data/**/*'],
-    '/compare/*': ['./public/data/**/*'],
-    '/cost/*': ['./public/data/**/*'],
-    '/providers/*': ['./public/data/**/*'],
-    '/pricing/*': ['./public/data/**/*'],
-    '/leaderboard': ['./public/data/**/*'],
-    '/playground': ['./public/data/**/*'],
-    '/tools/*': ['./public/data/**/*'],
-    '/best/*': ['./public/data/**/*'],
-    '/tiers/*': ['./public/data/**/*'],
-    '/': ['./public/data/**/*'],
-  },
+  outputFileTracingIncludes: {},
   async redirects() {
     return [
       {

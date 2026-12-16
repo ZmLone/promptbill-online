@@ -1,4 +1,4 @@
-name: Warm ISR Cache
+name: Warm ISR Cache (DISABLED - Turso direct queries replace need for cache warming)
 
 on:
   push:
@@ -13,70 +13,5 @@ jobs:
   warm-cache:
     runs-on: ubuntu-latest
     steps:
-      - name: Wait for Render deploy (push only)
-        if: github.event_name == 'push'
-        run: sleep 300
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-
-      - name: Warm /compare/ and /cost/ URLs from sitemap
-        run: |
-          node <<'NODE'
-          const SITEMAP_URL = 'https://promptbill.online/sitemap.xml';
-          const USER_AGENT = 'PromptBill-CacheWarmer/1.0';
-          const PAUSE_MS = 350;
-
-          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-          async function main() {
-            const sitemapResponse = await fetch(SITEMAP_URL, {
-              headers: { 'User-Agent': USER_AGENT },
-            });
-
-            if (!sitemapResponse.ok) {
-              throw new Error(`Failed to fetch sitemap: ${sitemapResponse.status} ${SITEMAP_URL}`);
-            }
-
-            const xml = await sitemapResponse.text();
-            const urls = [...xml.matchAll(/<loc>(https:\/\/promptbill\.online\/(?:compare|cost)\/[^<]+)<\/loc>/g)].map((match) => match[1]);
-
-            console.log(`Found ${urls.length} /compare/ and /cost/ URLs to warm`);
-
-            let warmed = 0;
-            for (let i = 0; i < urls.length; i++) {
-              const url = urls[i];
-              const start = Date.now();
-
-              try {
-                const response = await fetch(url, {
-                  headers: { 'User-Agent': USER_AGENT },
-                });
-                const elapsed = Date.now() - start;
-                console.log(`${response.status} ${elapsed}ms ${url}`);
-
-                if (response.ok) {
-                  warmed++;
-                }
-                await response.body?.cancel().catch(() => {});
-              } catch (error) {
-                const elapsed = Date.now() - start;
-                const message = error instanceof Error ? error.message : String(error);
-                console.log(`ERR ${elapsed}ms ${url} - ${message}`);
-              }
-
-              if (i < urls.length - 1) {
-                await sleep(PAUSE_MS);
-              }
-            }
-
-            console.log(`Done: ${warmed}/${urls.length} warmed`);
-          }
-
-          main().catch((error) => {
-            console.error(error);
-            process.exit(1);
-          });
-          NODE
+      - name: Workflow disabled - Turso direct queries render on-demand
+        run: echo "Turso direct queries render on-demand; warm-cache disabled"

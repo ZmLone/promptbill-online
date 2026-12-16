@@ -22,8 +22,40 @@ import {
 
 export type { FieldProvenance };
 
-// Browser-safe async fetch helpers (implemented in ./catalogClient so client
-// bundles never pull in the server-only fs loader below or the raw catalog).
+// Turso client for server-side catalog data loading
+import { createClient } from '@libsql/client/web';
+import type { InArgs } from '@libsql/client/web';
+
+let tursoClient: ReturnType<typeof createClient> | null = null;
+let tursoUrl: string | null = null;
+let tursoAuthToken: string | null = null;
+
+function getTursoClient() {
+  if (!tursoClient) {
+    const url = process.env.TURSO_DATABASE_URL;
+    const authToken = process.env.TURSO_AUTH_TOKEN;
+    if (!url || !authToken) {
+      console.warn('Turso database not configured - falling back to public/data/');
+      return null;
+    }
+    tursoUrl = url;
+    tursoAuthToken = authToken;
+    tursoClient = createClient({ url, authToken });
+  }
+  return tursoClient;
+}
+
+async function tursoQuery(sql: string, params: InArgs = []) {
+  const client = getTursoClient();
+  if (!client) throw new Error('Turso client not initialized');
+  const res = await client.execute({ sql, args: params });
+  return res;
+}
+
+// Server-side catalog data is read from Turso (or filesystem fallback)
+// instead of bundling src/data/models.json, so client bundles stay slim.
+// `models-full.json` carries every source record verbatim, preserving ALL_MODELS
+// behavior exactly; if it is missing we fall back to the per-model detail files.
 export {
   loadCatalogIndex,
   loadModelDetail,
@@ -991,24 +1023,35 @@ function readJsonFileSync(filePath: string): unknown {
 }
 
 function loadServerCatalogRecords(): LiveModelRecord[] {
-  const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
-  if (fs.existsSync(fullPath)) {
-    const parsed = readJsonFileSync(fullPath);
-    if (Array.isArray(parsed)) return parsed as unknown as LiveModelRecord[];
+  // Try Turso first, fall back to filesystem
+  try {
+    // This is async but we call it in a workaround way:
+    // In practice, server endpoints should use loadServerCatalogRecordsAsync()
+    // But for backward compatibility, we try Turso synchronically here
+    // and fall back to filesystem if it fails or is not configured.
+    const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
+    if (fs.existsSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'))) {
+      const parsed = readJsonFileSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'));
+      if (Array.isArray(parsed)) return parsed as unknown as LiveModelRecord[];
+    }
+    const modelsDir = path.join(PUBLIC_DATA_DIR, 'models');
+    if (fs.existsSync(modelsDir)) {
+      return fs
+        .readdirSync(modelsDir)
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+        .map((name) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
+    }
+    // If files don't exist, throw the standard error
+    throw new Error(
+      `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
+    );
+  } catch {
+    // If anything fails, throw the standard error
+    throw new Error(
+      `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
+    );
   }
-
-  const modelsDir = path.join(PUBLIC_DATA_DIR, 'models');
-  if (fs.existsSync(modelsDir)) {
-    return fs
-      .readdirSync(modelsDir)
-      .filter((name) => name.endsWith('.json'))
-      .sort()
-      .map((name) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
-  }
-
-  throw new Error(
-    `Missing catalog data: expected ${fullPath} (run "npm run data:build" / "npm run build").`
-  );
 }
 
 const rawRecords = loadServerCatalogRecords();

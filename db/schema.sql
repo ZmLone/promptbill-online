@@ -37,11 +37,29 @@ CREATE INDEX IF NOT EXISTS idx_price_history_slug ON price_history(model_slug, r
 
 CREATE TABLE IF NOT EXISTS site_updates (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
   message TEXT NOT NULL,
-  link TEXT,
+  badge_label TEXT DEFAULT 'Update',
+  link_text TEXT,
+  link_url TEXT,
+  display_style TEXT DEFAULT 'top-bar',
   active INTEGER DEFAULT 1,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_updates_active ON site_updates(active, updated_at DESC);
+
+-- Votes table (for /api/votes)
+CREATE TABLE IF NOT EXISTS votes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  model_slug TEXT NOT NULL,
+  voter_ip TEXT,
+  vote_type TEXT NOT NULL,     -- 'up' | 'down'
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_votes_model_slug ON votes(model_slug, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS kv_store (
   key TEXT PRIMARY KEY,

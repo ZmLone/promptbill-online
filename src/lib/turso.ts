@@ -1,0 +1,30 @@
+import { createClient } from '@libsql/client/web';
+import type { InArgs } from '@libsql/client/web';
+
+let client: ReturnType<typeof createClient> | null = null;
+let url: string | null = null;
+let authToken: string | null = null;
+
+function getTursoClient() {
+  if (!client) {
+    const u = process.env.TURSO_DATABASE_URL;
+    const at = process.env.TURSO_AUTH_TOKEN;
+    if (!u || !at) {
+      console.warn('Turso database not configured - returning null client');
+      return null;
+    }
+    url = u;
+    authToken = at;
+    client = createClient({ url, authToken });
+  }
+  return client;
+}
+
+async function tursoQuery(sql: string, params: InArgs = []): Promise<any> {
+  const client = getTursoClient();
+  if (!client) throw new Error('Turso client not initialized');
+  const res = await client.execute({ sql, args: params });
+  return res;
+}
+
+export { getTursoClient, tursoQuery };

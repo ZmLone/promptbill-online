@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { tursoQuery } from '@/lib/turso';
 import { randomUUID } from 'node:crypto';
 import { fingerprintVoter, getVoteState, toggleVote } from '@/lib/votesServer';
 import { getIncludedCatalogModels } from '@/lib/catalog';
@@ -31,8 +32,7 @@ function jsonNoStore(payload: unknown, status = 200) {
   });
 }
 
-/**
- * GET /api/votes?slugs=a,b,c  → { counts, voted, persistent }
+/** GET /api/votes?slugs=a,b,c  → { counts, voted, persistent }
  * POST /api/votes { slug }    → { slug, count, voted, persistent } (toggle)
  */
 export async function GET(req: NextRequest) {
