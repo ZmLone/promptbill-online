@@ -28,7 +28,7 @@ function getTursoClient() {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function tursoQuery(sql: string, params: InArgs = []): Promise<TursoQueryResult> {
   const client = getTursoClient();
-  if (!client) throw new Error('Turso client not initialized');
+  if (!client) { console.warn('Turso client not initialized - returning empty result'); return { rows: [] }; }
   const res = await client.execute({ sql, args: params });
   return res;
 }

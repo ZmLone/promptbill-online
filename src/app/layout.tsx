@@ -148,12 +148,12 @@ const BRAND_ORGANIZATION_JSONLD = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const activeUpdates = getActiveSiteUpdates(getAllSiteUpdates());
+  const allUpdates = await getAllSiteUpdates(); const activeUpdates = getActiveSiteUpdates(allUpdates);
   const topBarCount = activeUpdates.filter((u) => u.displayStyle !== 'sticky-note').length;
   // The banner is server-rendered in-flow (first paint), so the sticky site
   // header and the fixed detail-page header must start below it. Publishing

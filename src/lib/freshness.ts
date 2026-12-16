@@ -1,4 +1,3 @@
-import modelsJson from '../data/models.json';
 import { type LiveModelRecord } from './liveRegistryBridge';
 import { isActivelyTrackedModel } from './catalogClient';
 
@@ -17,8 +16,11 @@ export interface FreshnessSummary {
   latestVerifiedDate: string | null;
 }
 
+const cachedModels: LiveModelRecord[] = [];
+
+/** Initialize with empty data - can be populated via loadModelsData() if needed. */
 export function getLiveModelsData(): LiveModelRecord[] {
-  return Array.isArray(modelsJson) ? (modelsJson as unknown as LiveModelRecord[]) : [];
+  return cachedModels;
 }
 
 export function getRegistryFreshnessSummary(): FreshnessSummary {

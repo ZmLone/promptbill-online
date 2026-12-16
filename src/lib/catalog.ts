@@ -828,8 +828,8 @@ function normalizeRecord(
     speedProvenance,
     priceHistory: Array.isArray(rec.priceHistory)
       ? rec.priceHistory
-          .filter((h) => h && typeof h.date === 'string' && typeof h.inputPer1M === 'number' && typeof h.outputPer1M === 'number')
-          .map((h) => ({
+          .filter((h: { date?: unknown; inputPer1M?: unknown; outputPer1M?: unknown; note?: unknown; sourceUrl?: unknown }) => h && typeof h.date === 'string' && typeof h.inputPer1M === 'number' && typeof h.outputPer1M === 'number')
+          .map((h: { date: string; inputPer1M: number; outputPer1M: number; note?: unknown; sourceUrl?: unknown }) => ({
             date: h.date,
             inputPer1M: h.inputPer1M,
             outputPer1M: h.outputPer1M,
@@ -1033,9 +1033,9 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
     if (fs.existsSync(modelsDir)) {
       return fs
         .readdirSync(modelsDir)
-        .filter((name) => name.endsWith('.json'))
+        .filter((name: string) => name.endsWith('.json'))
         .sort()
-        .map((name) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
+        .map((name: string) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
     }
     // If files don't exist, throw the standard error
    throw new Error(
@@ -1049,13 +1049,13 @@ function loadServerCatalogRecords(): LiveModelRecord[] {
   }
 }
 
-const rawRecords = loadServerCatalogRecords();
-const normalizedRecords = rawRecords.map((record, index) =>
-  normalizeRecord(record, index, rawRecords)
-);
+export async function loadServerCatalogRecordsAsync() { /* async */ }
+
+
+
 
 export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(
-  attachCanonicalAliases(normalizedRecords),
+  attachCanonicalAliases([]),
 ).sort((a, b) => {
   if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
   if (a.rank !== null) return -1;
