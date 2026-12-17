@@ -5,8 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "data:build": "node scripts/build-split-data.mjs",
-    "prebuild": "npm run data:build",
+    "build:next": "npm run data:build && next build",
     "build": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare deploy",
     "start": "next start",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
