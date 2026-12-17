@@ -240,29 +240,33 @@ export async function POST(req: NextRequest) {
     // 1. Optional webhook delivery (Slack / Discord / Zapier / Make / custom endpoint)
     const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
     if (webhookUrl) {
-      const label =
-        formType === 'enquiry' ? 'PromptBill Enquiry / Advertise' : 'PromptBill Contact';
-      const textSummary =
-        `New ${label} (${record.id})\n` +
-        `From: ${record.name} <${record.email}> (${record.accountType})\n` +
-        `Company: ${record.company} | Topic: ${record.topic}\n` +
-        `Budget: ${record.budget} | Placement: ${record.placement}\n` +
-        `Time: ${record.submittedAt}\n` +
-        `Message:\n${record.message}`;
+      try {
+        const label =
+          formType === 'enquiry' ? 'PromptBill Enquiry / Advertise' : 'PromptBill Contact';
+        const textSummary =
+          `New ${label} (${record.id})\n` +
+          `From: ${record.name} <${record.email}> (${record.accountType})\n` +
+          `Company: ${record.company} | Topic: ${record.topic}\n` +
+          `Budget: ${record.budget} | Placement: ${record.placement}\n` +
+          `Time: ${record.submittedAt}\n` +
+          `Message:\n${record.message}`;
 
-      const whRes = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: textSummary,
-          content: textSummary,
-          ...record,
-        }),
-      });
-      if (whRes.ok) {
-        deliveries.push('webhook');
-      } else {
-        console.error('[Contact API] Webhook failed with status:', whRes.status);
+        const whRes = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: textSummary,
+            content: textSummary,
+            ...record,
+          }),
+        });
+        if (whRes.ok) {
+          deliveries.push('webhook');
+        } else {
+          console.error('[Contact API] Webhook failed with status:', whRes.status);
+        }
+      } catch (whErr) {
+        console.error('[Contact API] Webhook error:', whErr);
       }
     }
 
@@ -320,26 +324,30 @@ export async function POST(req: NextRequest) {
               'Disclaimer: Pricing figures and token estimates on PromptBill are for informational purposes only; verify with official providers.',
             ];
 
-      const mailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${resendApiKey}`,
-        },
-        body: JSON.stringify({
-          from: notifyFrom,
-          to: [notifyTo],
-          reply_to: record.email,
-          subject: `[${subjectTag}] ${record.topic} — from ${record.name}`,
-          html: buildEmailHtml(record),
-          text: plainTextLines.join('\n'),
-        }),
-      });
-      if (mailRes.ok) {
-        deliveries.push('email');
-      } else {
-        const errText = await mailRes.text();
-        console.error('[Contact API] Resend email failed:', mailRes.status, errText);
+      try {
+        const mailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendApiKey}`,
+          },
+          body: JSON.stringify({
+            from: notifyFrom,
+            to: [notifyTo],
+            reply_to: record.email,
+            subject: `[${subjectTag}] ${record.topic} — from ${record.name}`,
+            html: buildEmailHtml(record),
+            text: plainTextLines.join('\n'),
+          }),
+        });
+        if (mailRes.ok) {
+          deliveries.push('email');
+        } else {
+          const errText = await mailRes.text();
+          console.error('[Contact API] Resend email failed:', mailRes.status, errText);
+        }
+      } catch (mailErr) {
+        console.error('[Contact API] Resend fetch error:', mailErr);
       }
     }
 

@@ -1,4 +1,4 @@
-import { type LiveModelRecord } from './liveRegistryBridge';
+import { getAllLiveRegistryRecords, type LiveModelRecord } from './liveRegistryBridge';
 import { isActivelyTrackedModel } from './catalogClient';
 
 export const LIVE_REVALIDATE_SECONDS = 60;
@@ -16,11 +16,9 @@ export interface FreshnessSummary {
   latestVerifiedDate: string | null;
 }
 
-const cachedModels: LiveModelRecord[] = [];
-
-/** Initialize with empty data - can be populated via loadModelsData() if needed. */
+/** Returns live registry model records (works identically in Node build and Cloudflare Workers). */
 export function getLiveModelsData(): LiveModelRecord[] {
-  return cachedModels;
+  return getAllLiveRegistryRecords();
 }
 
 export function getRegistryFreshnessSummary(): FreshnessSummary {

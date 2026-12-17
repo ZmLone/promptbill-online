@@ -2,6 +2,7 @@
 .env.local
 
 .next/
+.open-next/
 
 node_modules/
 

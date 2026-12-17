@@ -1,15 +1,12 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promptbill-online",
   "compatibility_date": "2026-04-01",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
   "main": ".open-next/worker.js",
   "assets": {
-    "directory": ".open-next/assets"
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
   }
 }
-
-
-
-
-

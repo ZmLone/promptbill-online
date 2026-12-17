@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { applyLiveRegistryPricing, type LiveModelRecord, type FieldProvenance } from './liveRegistryBridge';
+import featuredPairsFallback from '../data/featured-compare-pairs.json';
+import {
+  applyLiveRegistryPricing,
+  getAllLiveRegistryRecords,
+  type LiveModelRecord,
+  type FieldProvenance,
+} from './liveRegistryBridge';
+import { getTursoClient, tursoQuery } from './turso';
 import {
   extractGatewayEndpoint,
   normalizeModelIdentity,
@@ -21,32 +28,6 @@ import {
 } from './modelTypes';
 
 export type { FieldProvenance };
-
-// Turso client for server-side catalog data loading
-import { createClient } from '@libsql/client/web';
-import type { InArgs } from '@libsql/client/web';
-
-let tursoClient: ReturnType<typeof createClient> | null = null;
-
-function getTursoClient() {
-  if (!tursoClient) {
-    const url = process.env.TURSO_DATABASE_URL;
-    const authToken = process.env.TURSO_AUTH_TOKEN;
-    if (!url || !authToken) {
-      console.warn('Turso database not configured - falling back to public/data/');
-      return null;
-    }
-    tursoClient = createClient({ url, authToken });
-  }
-  return tursoClient;
-}
-
-async function tursoQuery(sql: string, params: InArgs = []) {
-  const client = getTursoClient();
-  if (!client) throw new Error('Turso client not initialized');
-  const res = await client.execute({ sql, args: params });
-  return res;
-}
 
 // Server-side catalog data is read from Turso (or filesystem fallback)
 // instead of bundling src/data/models.json, so client bundles stay slim.
@@ -74,7 +55,6 @@ import {
   getActivelyTrackedModels,
   isActivelyTrackedModel,
   isVisibleCatalogModel,
-  EXCLUDED_LIFECYCLE_STATUSES,
   type CatalogLifecycleRecord,
   type ModelAlias,
 } from './catalogClient';
@@ -1019,43 +999,71 @@ function readJsonFileSync(filePath: string): unknown {
 }
 
 function loadServerCatalogRecords(): LiveModelRecord[] {
-  // Try Turso first, fall back to filesystem
+  // Prefer pre-split public/data files when available (Node build/SSG),
+  // and gracefully fall back to the bundled catalog in Cloudflare Workers
+  // where public/ assets are not exposed on a local filesystem.
   try {
-    // This is async but we call it in a workaround way:
-    // In practice, server endpoints should use loadServerCatalogRecordsAsync()
-    // But for backward compatibility, we try Turso synchronically here
-    // and fall back to filesystem if it fails or is not configured.
-    if (fs.existsSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'))) {
-      const parsed = readJsonFileSync(path.join(PUBLIC_DATA_DIR, 'models-full.json'));
-      if (Array.isArray(parsed)) return parsed as unknown as LiveModelRecord[];
+    const fullPath = path.join(PUBLIC_DATA_DIR, 'models-full.json');
+    if (fs.existsSync(fullPath)) {
+      const parsed = readJsonFileSync(fullPath);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed as unknown as LiveModelRecord[];
+      }
     }
     const modelsDir = path.join(PUBLIC_DATA_DIR, 'models');
     if (fs.existsSync(modelsDir)) {
-      return fs
+      const files = fs
         .readdirSync(modelsDir)
         .filter((name: string) => name.endsWith('.json'))
-        .sort()
-        .map((name: string) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord);
+        .sort();
+      if (files.length > 0) {
+        return files.map(
+          (name: string) => readJsonFileSync(path.join(modelsDir, name)) as unknown as LiveModelRecord
+        );
+      }
     }
-    // If files don't exist, throw the standard error
-   throw new Error(
-  'Missing catalog data: expected models-full.json (run "npm run data:build" / "npm run build").'
-);
   } catch {
-    // If anything fails, throw the standard error
-    throw new Error(
-  'Missing catalog data: expected models-full.json (run "npm run data:build" / "npm run build").'
-);
+    // Expected in edge/Cloudflare Workers isolates where fs has no public/data dir.
   }
+
+  const fallback = getAllLiveRegistryRecords();
+  if (Array.isArray(fallback) && fallback.length > 0) {
+    return fallback;
+  }
+
+  return [];
 }
 
-export async function loadServerCatalogRecordsAsync() { /* async */ }
+export async function loadServerCatalogRecordsAsync(): Promise<LiveModelRecord[]> {
+  try {
+    if (getTursoClient()) {
+      const res = await tursoQuery('SELECT data_json FROM models WHERE status != ?', ['archived']);
+      const rows = (res.rows ?? [])
+        .map((r) => {
+          const row = r as { data_json?: unknown };
+          if (typeof row?.data_json !== 'string' || !row.data_json.trim()) return null;
+          try {
+            return JSON.parse(row.data_json) as LiveModelRecord;
+          } catch {
+            return null;
+          }
+        })
+        .filter((m): m is LiveModelRecord => Boolean(m));
+      if (rows.length > 0) return rows;
+    }
+  } catch {
+    // Fall back to static/bundled catalog cleanly.
+  }
+  return loadServerCatalogRecords();
+}
 
-
-
+const rawRecords = loadServerCatalogRecords();
+const normalizedRecords = rawRecords.map((record, index) =>
+  normalizeRecord(record, index, rawRecords)
+);
 
 export const ALL_MODELS: CatalogModel[] = computeCanonicalScoreRanks(
-  attachCanonicalAliases([]),
+  attachCanonicalAliases(normalizedRecords),
 ).sort((a, b) => {
   if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
   if (a.rank !== null) return -1;
@@ -1195,10 +1203,20 @@ function isSameModality(a: CatalogModel, b: CatalogModel): boolean {
 }
 
 function loadFeaturedPairs(): { pinnedPairs?: unknown } {
-  const pairsPath = path.join(PUBLIC_DATA_DIR, 'featured-compare-pairs.json');
-  if (!fs.existsSync(pairsPath)) return {};
-  const parsed = readJsonFileSync(pairsPath);
-  return parsed && typeof parsed === 'object' ? (parsed as { pinnedPairs?: unknown }) : {};
+  try {
+    const pairsPath = path.join(PUBLIC_DATA_DIR, 'featured-compare-pairs.json');
+    if (fs.existsSync(pairsPath)) {
+      const parsed = readJsonFileSync(pairsPath);
+      if (parsed && typeof parsed === 'object') {
+        return parsed as { pinnedPairs?: unknown };
+      }
+    }
+  } catch {
+    // Fall back to bundled JSON in edge/Workers environments.
+  }
+  return featuredPairsFallback && typeof featuredPairsFallback === 'object'
+    ? (featuredPairsFallback as { pinnedPairs?: unknown })
+    : {};
 }
 
 export function getPinnedComparisonSlugs(): string[] {

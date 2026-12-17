@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { tursoQuery } from '@/lib/turso';
 import { randomUUID } from 'node:crypto';
 import { fingerprintVoter, getVoteState, toggleVote } from '@/lib/votesServer';
 import { getIncludedCatalogModels } from '@/lib/catalog';
