@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { cookies } from 'next/headers';
+
 
 export const ADMIN_SESSION_COOKIE = 'pb_admin_session';
 
@@ -94,11 +94,7 @@ export function verifyAdminSessionToken(token: string | undefined | null): boole
   }
 }
 
-export async function isRequestAdminAuthenticated(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-  return verifyAdminSessionToken(token);
-}
+
 
 function parseCookieValue(cookieHeader: string | null, name: string): string | null {
   if (!cookieHeader) return null;

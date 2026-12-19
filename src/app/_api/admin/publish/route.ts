@@ -27,7 +27,7 @@ import {
 
 const GITHUB_OWNER = 'ZmLone';
 const GITHUB_REPO = 'promptbill-online';
-const GITHUB_BRANCH = 'main';
+const GITHUB_BRANCH = process.env.PUBLISH_BRANCH || 'main';
 
 interface PublishRequestBody {
   adminPassword?: string;
@@ -470,6 +470,7 @@ async function getFileSha(token: string, filePath: string): Promise<string | nul
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
+      'User-Agent': 'PromptBill-Admin',
       'X-GitHub-Api-Version': '2022-11-28',
     },
     cache: 'no-store',
@@ -509,6 +510,7 @@ async function putFileToGitHub(
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
+      'User-Agent': 'PromptBill-Admin',
       'Content-Type': 'application/json',
       'X-GitHub-Api-Version': '2022-11-28',
     },

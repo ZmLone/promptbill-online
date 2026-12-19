@@ -195,6 +195,8 @@ export async function getVoteState(
 }
 
 export async function getVoteCounts(slugs: string[]): Promise<Record<string, number>> {
+  // Static HTML gets live counts from the browser after hydration.
+  if (process.env.NEXT_PHASE === 'phase-production-build') return {};
   const state = await getVoteState(null, slugs);
   return state.counts;
 }

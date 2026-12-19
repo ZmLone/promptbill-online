@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+
 
 export function AdminLoginForm() {
-  const router = useRouter();
+
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function AdminLoginForm() {
         error?: string;
       } | null;
       if (res.ok && data?.ok) {
-        router.refresh();
+        window.location.reload();
         return;
       }
       setError(data?.error || 'Could not unlock the admin dashboard.');

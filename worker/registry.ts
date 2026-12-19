@@ -1,32 +1,10 @@
-import React from 'react';
-import type { Metadata } from 'next';
+import { verifyAdminRequest } from '@/lib/adminAuth';
+import type { PendingQueueItem, PendingQueuePayload } from '@/components/AdminRegistryClient';
 import { getTursoClient, tursoQuery } from '@/lib/turso';
 import { getAllLiveRegistryRecords } from '@/lib/liveRegistryBridge';
-import { isRequestAdminAuthenticated } from '@/lib/adminAuth';
+
 import { getAllSiteUpdates } from '@/lib/siteUpdatesServer';
-import pendingRegistryJson from '../../data/pending-registry.json';
-import {
-  AdminRegistryClient,
-  type PendingQueueItem,
-  type PendingQueuePayload,
-} from '../../components/AdminRegistryClient';
-import { AdminErrorBoundary } from '../../components/admin/AdminErrorBoundary';
-import { AdminLoginForm } from '../../components/admin/AdminLoginForm';
-
-export const dynamic = 'force-dynamic';
-
-export const metadata: Metadata = {
-  title: 'Admin',
-  description: 'Model registry review and publishing.',
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    noarchive: true,
-    nosnippet: true,
-  },
-};
-
+import pendingRegistryJson from '@/data/pending-registry.json';
 function getBundledPendingQueue(): PendingQueuePayload {
   const raw = pendingRegistryJson as unknown;
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
@@ -90,41 +68,10 @@ async function loadAdminCatalogData(): Promise<{
   }
 }
 
-export default async function AdminRegistryPage() {
-  const authenticated = await isRequestAdminAuthenticated();
 
-  if (!authenticated) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
-        <AdminLoginForm />
-      </main>
-    );
-  }
-
-  const [{ models, pending }, siteUpdates] = await Promise.all([
-    loadAdminCatalogData(),
-    getAllSiteUpdates(),
-  ]);
-
-  return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl border-b border-slate-200 pb-5 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
-          Review staged updates, edit scores and prices if needed, then publish
-        </p>
-        <h1 className="mt-1.5 text-xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-          PromptBill Admin — Approve Models, Prices &amp; Benchmarks
-        </h1>
-      </div>
-      <div className="mt-6">
-        <AdminErrorBoundary>
-          <AdminRegistryClient
-            initialModels={models}
-            initialPending={pending}
-            initialSiteUpdates={siteUpdates}
-          />
-        </AdminErrorBoundary>
-      </div>
-    </main>
-  );
+export async function GET(request: Request) {
+  const headers = { 'Cache-Control': 'private, no-store' };
+  if (!verifyAdminRequest(request)) return new Response(null, { status: 401, headers });
+  const [catalog, siteUpdates] = await Promise.all([loadAdminCatalogData(), getAllSiteUpdates()]);
+  return Response.json({ ...catalog, siteUpdates }, { headers });
 }

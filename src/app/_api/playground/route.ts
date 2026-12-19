@@ -5,7 +5,7 @@ import {
   getIncludedCatalogModels,
   getModelBySlug,
   type CatalogModel,
-} from '@/lib/catalog';
+} from '../../../../worker/catalog';
 import { estimatePromptTokens } from '@/lib/communityPlayground';
 
 export const runtime = 'nodejs';

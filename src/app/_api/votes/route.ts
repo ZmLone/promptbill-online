@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { fingerprintVoter, getVoteState, toggleVote } from '@/lib/votesServer';
-import { getIncludedCatalogModels } from '@/lib/catalog';
+import { getIncludedCatalogModels } from '../../../../worker/catalog';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
