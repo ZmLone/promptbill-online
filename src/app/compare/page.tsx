@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
-import { DynamicCompareClient } from '../../components/DynamicCompareClient';
+import { Suspense } from 'react';
+import QuerySelection from './QuerySelection';
 import { JsonLd } from '../../components/JsonLd';
 import { getAutoComparisonPairs, getIncludedCatalogModels } from '../../lib/catalog';
 import { ModelStatusBadge } from '../../components/ModelStatusBadge';
@@ -12,47 +13,12 @@ const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare LLMs side by side across benchmark accuracy scores, official vs. cheapest API token pricing (USD/1M), 3:1 blended cost, latency (ms), and throughput (tok/s).'
 );
-const OG_DESC =
-  'Compare LLMs side by side: benchmark scores, API pricing (USD/1M), 3:1 blended cost, latency, and tok/s.';
-
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}): Promise<Metadata> {
-  const resolved = await searchParams;
-  const hasQueryParams = Boolean(resolved?.models || resolved?.a || resolved?.b);
-
-  const rawModelsParam = Array.isArray(resolved?.models)
-    ? resolved.models.join(',')
-    : resolved?.models || '';
-  const rawAParam = Array.isArray(resolved?.a) ? resolved.a[0] || '' : resolved?.a || '';
-  const rawBParam = Array.isArray(resolved?.b) ? resolved.b[0] || '' : resolved?.b || '';
-  const raceSlugs = Array.from(
-    new Set(
-      [
-        ...rawModelsParam
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        rawAParam.trim(),
-        rawBParam.trim(),
-      ].filter(Boolean)
-    )
-  );
-  const raceParams = new URLSearchParams();
-  if (raceSlugs[0]) raceParams.set('model', raceSlugs[0]);
-  if (raceSlugs[1]) raceParams.set('rival', raceSlugs[1]);
-  const raceQuery = raceParams.toString();
-  const ogImageUrl = `https://promptbill.online/api/og/race${raceQuery ? `?${raceQuery}` : ''}`;
-
-  return {
+export const metadata: Metadata = {
     ...pageMetadata({
       title: PAGE_TITLE,
       description: PAGE_DESC,
       path: '/compare',
-      ogImage: ogImageUrl,
-      robotsIndex: !hasQueryParams,
+      ogImage: 'https://promptbill.online/icon-512.png',
     }),
     keywords: [
       'compare LLM API pricing',
@@ -62,36 +28,10 @@ export async function generateMetadata({
       'LLM API rate comparison',
       'PromptBill compare',
     ],
-  };
-}
+};
 
-export default async function ComparePage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const resolved = await searchParams;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeModels = getIncludedCatalogModels() as any[];
-
-  const rawModels = Array.isArray(resolved?.models)
-    ? resolved.models.join(',')
-    : resolved?.models || '';
-  const rawA = Array.isArray(resolved?.a) ? resolved.a[0] : resolved?.a || '';
-  const rawB = Array.isArray(resolved?.b) ? resolved.b[0] : resolved?.b || '';
-
-  const requestedSlugs = Array.from(
-    new Set(
-      [
-        ...rawModels
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        rawA.trim(),
-        rawB.trim(),
-      ].filter(Boolean)
-    )
-  );
+export default function ComparePage() {
+  const activeModels = getIncludedCatalogModels();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -179,12 +119,9 @@ export default async function ComparePage({
           cost, latency, and tok/s. Pick any two for a full head-to-head report.
         </p>
       </div>
-      <DynamicCompareClient
-        models={activeModels}
-        initialSlugs={requestedSlugs}
-        initialA={rawA.trim()}
-        initialB={rawB.trim()}
-      />
+      <Suspense fallback={null}>
+        <QuerySelection models={activeModels} />
+      </Suspense>
 
       <section className="mx-auto max-w-5xl px-4 pb-14 sm:px-8" aria-labelledby="popular-comparisons-heading">
         <h2 id="popular-comparisons-heading" className="text-lg font-extrabold text-stone-950">

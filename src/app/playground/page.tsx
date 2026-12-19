@@ -9,7 +9,8 @@ import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import type { CatalogIndexEntry } from '@/lib/catalogClient';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
-import { LazyLLMPlayground as LLMPlayground } from '@/components/LazyLLMPlayground';
+import { Suspense } from 'react';
+import QuerySelection from './QuerySelection';
 import { getVoteCounts } from '@/lib/votesServer';
 
 const PAGE_URL = 'https://promptbill.online/playground';
@@ -75,22 +76,7 @@ function toIndexEntry(m: CatalogModel): CatalogIndexEntry {
   };
 }
 
-export default async function PlaygroundPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  // Resolve the ?models= deep link on the server so the arena paints with
-  // the right models — no post-mount URL read/swap.
-  const resolvedParams = await searchParams;
-  const rawModelsParam = Array.isArray(resolvedParams?.models)
-    ? resolvedParams.models.join(',')
-    : resolvedParams?.models || '';
-  const initialSlugs = rawModelsParam
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .slice(0, 4);
+export default async function PlaygroundPage() {
   const included = getIncludedCatalogModels();
   const activeModels = getActivelyTrackedCatalogModels();
   const initialEntries = activeModels.map(toIndexEntry);
@@ -215,7 +201,9 @@ export default async function PlaygroundPage({
         </div>
 
         <div className="min-h-[980px] md:min-h-[920px] xl:min-h-[880px]">
-          <LLMPlayground initialEntries={initialEntries} initialVotes={initialVotes} initialSlugs={initialSlugs} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
+          <Suspense fallback={null}>
+            <QuerySelection initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
+          </Suspense>
         </div>
 
         <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
