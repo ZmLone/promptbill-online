@@ -53,12 +53,8 @@ export const dynamic = 'force-dynamic';
  * Free-tier usage is protected by a per-IP rate limit (15 runs/hour) in
  * Upstash via KV_REST_API_URL / KV_REST_API_TOKEN, with an in-memory
  * fallback when KV is not configured.
- * Free-quota runs are additionally protected by Cloudflare Turnstile: when
- * TURNSTILE_SECRET_KEY and a client site key
- * (NEXT_PUBLIC_TURNSTILE_SITE_KEY or TURNSTILE_SITE_KEY) are both set (and
- * the visitor is not using their own BYOK key), a valid `turnstileToken`
- * is verified via siteverify before any inference call. Without both
- * configured, requests pass through.
+ * Free-quota requests require a server-side Turnstile secret and a
+ * verified token. Visitors using their own provider key retain BYOK.
  */
 
 const MAX_MODELS = 4;
@@ -662,11 +658,10 @@ export async function POST(req: NextRequest) {
   // given a widget to produce. Skipped for BYOK requests (visitor pays
   // with their own key) and when Turnstile is not configured at all.
   const turnstileSecret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
-  const turnstileSiteKeyConfigured = Boolean(
-    (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '').trim() ||
-      (process.env.TURNSTILE_SITE_KEY || '').trim(),
-  );
-  if (!byokKey && turnstileSecret && turnstileSiteKeyConfigured) {
+  if (!byokKey && !turnstileSecret) {
+    return jsonNoStore({ error: 'Verification is not configured on this Worker.' }, 503);
+  }
+  if (!byokKey) {
     const verified = await verifyTurnstileToken(turnstileToken, clientIpFor(req));
     if (!verified) {
       return jsonNoStore(

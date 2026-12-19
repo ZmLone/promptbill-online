@@ -343,7 +343,11 @@ export function normalizeSlugKey(raw: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function extractCatalogModelPoints(m: CatalogModel): PricePoint[] {
+export type HistoryModel = Pick<CatalogModel,
+  'id' | 'slug' | 'name' | 'provider' | 'inputPer1M' | 'outputPer1M' | 'modality' |
+  'modalities' | 'pricingUnit' | 'priceHistory' | 'pricingProvenance' | 'lifecycleStatus'>;
+
+function extractCatalogModelPoints(m: HistoryModel): PricePoint[] {
   const pointMap = new Map<string, PricePoint>();
   const rawHistory = (m as unknown as { priceHistory?: unknown }).priceHistory;
 
@@ -613,7 +617,7 @@ export function mergeLiveWithStoredHistory(
 
 export function toModelHistoryRecords(
   storedMap: Record<string, StoredModelHistory>,
-  fallbackCatalog: CatalogModel[]
+  fallbackCatalog: HistoryModel[]
 ): ModelHistoryRecord[] {
   // Public price history covers currently-active models.
   fallbackCatalog = fallbackCatalog.filter(isActivelyTrackedModel);

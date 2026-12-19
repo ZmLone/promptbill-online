@@ -92,7 +92,7 @@ interface TurnstileRenderOptions {
   theme?: 'light' | 'dark' | 'auto';
   size?: 'normal' | 'compact' | 'flexible';
   callback?: (token: string) => void;
-  'error-callback'?: () => void;
+  'error-callback'?: (code: string) => void;
   'expired-callback'?: () => void;
 }
 
@@ -404,6 +404,7 @@ export function LLMPlayground({
   const turnstileHostRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
   const turnstileTokenRef = useRef('');
+  const [verificationError, setVerificationError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
 
   // (BYOK key is loaded by the lazy useState initializer above; the
@@ -528,10 +529,14 @@ export function LLMPlayground({
           theme: 'light',
           size: 'normal',
           callback: (token) => {
+            setVerificationError('');
             turnstileTokenRef.current = token;
             setTurnstileToken(token);
           },
-          'error-callback': () => {
+          'error-callback': (code) => {
+            setVerificationError(String(code) === '110200'
+              ? 'Verification unavailable. This hostname is not authorized in Cloudflare Turnstile.'
+              : 'Verification failed. Check your connection and retry.');
             turnstileTokenRef.current = '';
             setTurnstileToken('');
           },
@@ -541,7 +546,7 @@ export function LLMPlayground({
           },
         });
       } catch {
-        /* widget unavailable — runs proceed without a token */
+        setVerificationError('Verification could not start. Reload the page.');
       }
     };
     window.onloadTurnstileCallback = tryRender;
@@ -553,6 +558,7 @@ export function LLMPlayground({
       script.async = true;
       script.defer = true;
       script.onload = tryRender;
+      script.onerror = () => { if (!cancelled) setVerificationError('Verification script blocked. Check your connection and reload.'); };
       document.head.appendChild(script);
     }
     const poll = window.setInterval(tryRender, 300);
@@ -826,6 +832,7 @@ export function LLMPlayground({
           onToggleByok={() => setByokOpen((v) => !v)}
           byokHasKey={Boolean(byokKey)}
           turnstileSiteKey={turnstileSiteKeyValue}
+          verificationError={verificationError}
           turnstileToken={turnstileToken}
         />
 
@@ -838,16 +845,23 @@ export function LLMPlayground({
             appears/disappears inside this reserved box, so completing the
             check never moves the responses below. */}
         {turnstileSiteKeyValue ? (
-          <div className="mb-3 flex h-8 items-center justify-center overflow-hidden sm:h-4">
+          <div className="mb-3 text-center">
             <p
               id="turnstile-verification-note"
               role="status"
               aria-hidden={Boolean(byokKey || turnstileToken)}
-              className={`whitespace-nowrap text-center text-xs font-semibold leading-4 text-slate-600 ${
+              className={`text-center text-xs font-semibold leading-4 text-slate-600 ${
                 byokKey || turnstileToken ? 'invisible' : ''
               }`}
             >
-              Complete the verification check above to enable running models.
+              {verificationError || 'Complete the verification check above to enable running models.'}
+              {verificationError && !byokKey && !turnstileToken && (
+                <button type="button" className="ml-2 underline" onClick={() => {
+                  if (turnstileWidgetIdRef.current === null) return window.location.reload();
+                  setVerificationError('');
+                  resetTurnstile();
+                }}>Retry verification</button>
+              )}
             </p>
           </div>
         ) : null}
@@ -989,13 +1003,14 @@ function PromptComposer(props: {
   onToggleByok: () => void;
   byokHasKey: boolean;
   turnstileSiteKey: string;
+  verificationError: string;
   turnstileToken: string;
 }) {
   const {
     headingId, systemOpen, onToggleSystem, systemPrompt, onSystemPrompt,
     draft, onDraft, promptRef, isFollowUp, runLabel,
     streaming, selectedCount, onRun, onClear, hasHistory, byokOpen,
-    onToggleByok, byokHasKey, turnstileSiteKey, turnstileToken,
+    onToggleByok, byokHasKey, turnstileSiteKey, turnstileToken, verificationError,
   } = props;
   const awaitingVerification = Boolean(turnstileSiteKey) && !byokHasKey && !turnstileToken && !streaming;
   const systemId = `${headingId}-system-instruction`;
@@ -1050,7 +1065,7 @@ function PromptComposer(props: {
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}
               >
                 {isFollowUp ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-                {streaming ? 'Running…' : awaitingVerification ? 'Verifying...' : runLabel}
+                {streaming ? 'Running…' : awaitingVerification ? (verificationError ? 'Verification failed' : 'Verifying...') : runLabel}
               </button>
             </div>
           </div>

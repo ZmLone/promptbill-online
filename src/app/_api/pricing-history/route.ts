@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getIncludedCatalogModels } from '../../../lib/catalog';
+import historyModels from '../../../../public/data/worker-history.json';
+import type { HistoryModel } from '../../../lib/openrouterHistory';
 import {
   assertPlainHistoryMap,
   fetchOpenRouterLiveModels,
@@ -49,12 +50,12 @@ export async function GET() {
     const liveModels = await fetchOpenRouterLiveModels();
     const { updatedMap } = mergeLiveWithStoredHistory(stored, liveModels, todayIso);
     const series = trimModelHistoryRecords(
-      toModelHistoryRecords(updatedMap, getIncludedCatalogModels())
+      toModelHistoryRecords(updatedMap, historyModels as HistoryModel[])
     );
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   } catch {
     const series = trimModelHistoryRecords(
-      toModelHistoryRecords(stored, getIncludedCatalogModels())
+      toModelHistoryRecords(stored, historyModels as HistoryModel[])
     );
     return NextResponse.json({ ok: true, series, updatedAt: todayIso });
   }
