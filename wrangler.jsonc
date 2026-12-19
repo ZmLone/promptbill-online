@@ -16,5 +16,10 @@
   "main": "worker/index.ts",
   "alias": {
     "next/server": "./worker/http.ts"
+  },
+  "previews": {
+    "vars": {
+      "PUBLISH_BRANCH": "codex/promptbill-preview-data"
+    }
   }
 }
