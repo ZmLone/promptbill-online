@@ -14,7 +14,7 @@ import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib
 // `Internal: NoFallbackError` instead of rendering notFound(). With `true`
 // the page still prerenders every catalog provider at build time, and
 // unknown slugs fall through to the safe notFound() handling below.
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 type RawCatalogModel = HubModelItem;
 

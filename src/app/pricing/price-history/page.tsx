@@ -20,7 +20,6 @@ import { LazyPriceHistoryClient } from '../../../components/LazyPriceHistoryClie
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
-export const revalidate = 3600;
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'LLM API Pricing History & Rate Changes';

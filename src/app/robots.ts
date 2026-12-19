@@ -48,3 +48,5 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: 'https://promptbill.online/sitemap.xml',
   };
 }
+
+export const dynamic = 'force-static';

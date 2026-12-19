@@ -194,3 +194,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return true;
   });
 }
+
+export const dynamic = 'force-static';

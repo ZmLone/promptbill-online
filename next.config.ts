@@ -30,77 +30,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // **Cloudflare Workers: standalone output enables wrangler deploy**
-  output: 'standalone',
-  staticPageGenerationTimeout: 180,
-  experimental: {
-    // NOTE: workerThreads/cpus were pinned to 1 when this site still
-    // prerendered ~1000 pages (build-peak memory on the Render free
-    // 512MB instance). With compare/cost detail pages generated
-    // on-demand (ISR), the prerender set is small enough that the
-    // default parallelism is safe AND much faster; raising the cap
-    // here would bring the OOM back. Keep defaults.
-    //
-    // inlineCss REMOVED: it inlined the ~110KB stylesheet into every
-    // one of ~1000 HTML files (no cross-page caching, +~110KB on
-    // every navigation). As a linked stylesheet it is downloaded
-    // once, cached immutably, and reused on every subsequent page.
-    // (localStorage tracking below ensures this stays intentional.)
-  },
-  // Server code reads the split catalog via synchronous fs
-  // (src/lib/catalog.ts reads public/data/models-full.json at module
-  // load). Scope the traced include to the routes that actually run
-  // the server catalog — previously '/*' shipped the whole data dir
-  // into EVERY serverless function, inflating the deploy by
-  // megabytes per function and pushing Render's memory limit.
-  outputFileTracingIncludes: {},
-  async redirects() {
-    return [
-      {
-        source: '/index.html',
-        destination: '/',
-        permanent: true,
-      },
-      {
-        source: '/index.php',
-        destination: '/',
-        permanent: true,
-      },
-    ];
-  },
-  async headers() {
-    return [
-      {
-        source: '/admin/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' }],
-      },
-      {
-        source: '/admin',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' }],
-      },
-      {
-        source: '/:path*',
-        headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: cspHeader,
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'SAMEORIGIN',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          },
-        ],
-      },
-    ];
-  },
+  output: 'export',
+  experimental: { cpus: 3 },
 };
-
 export default nextConfig;

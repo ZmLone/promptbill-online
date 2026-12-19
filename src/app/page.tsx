@@ -47,7 +47,6 @@ const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across hundreds of models and providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
-export const revalidate = 3600;
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';

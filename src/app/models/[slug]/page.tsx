@@ -33,8 +33,7 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export const revalidate = 3600;
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Every model in the catalog gets a full public page, across all

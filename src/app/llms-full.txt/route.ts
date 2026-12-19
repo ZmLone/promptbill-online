@@ -4,7 +4,6 @@ import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
 
-export const revalidate = 3600;
 
 export async function GET() {
   const activeModels = getIncludedCatalogModels().filter((m) => m.slug && m.name);
@@ -80,3 +79,5 @@ ${modelRows}
   });
 }
 
+
+export const dynamic = 'force-static';

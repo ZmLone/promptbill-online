@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getIncludedCatalogModels, getModelStatusBadge } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 
-export const revalidate = 3600;
 
 export async function GET() {
   const activeModels = getIncludedCatalogModels().filter((m) => m.slug && m.name);
@@ -60,3 +59,5 @@ ${activeModels
   });
 }
 
+
+export const dynamic = 'force-static';

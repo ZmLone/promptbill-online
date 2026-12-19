@@ -1,3 +1,4 @@
+import { getIncludedCatalogModels } from '@/lib/catalog';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -13,12 +14,11 @@ import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
-// On-demand ISR instead of prerendering all 309 cost pages at build:
-// identical URLs/content, generated on first hit (with the delayed
-// skeleton covering the wait), then cached for `revalidate` seconds.
-// Keeps the Render build's peak memory well under the instance limit.
-export const dynamicParams = true;
-export const revalidate = 3600;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getIncludedCatalogModels().map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,
