@@ -1,9 +1,10 @@
-const { buildSync } = require('esbuild');
-const fs = require('node:fs');
-const path = require('node:path');
+import { buildSync } from 'esbuild';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 const output = path.resolve('node_modules/.cache/promptbill-catalog.cjs');
 buildSync({ entryPoints: ['src/lib/catalog.ts'], platform: 'node', bundle: true, packages: 'external', outfile: output });
-const { getIncludedCatalogModels, isActivelyTrackedModel } = require(output);
+const { getIncludedCatalogModels, isActivelyTrackedModel } = (await import(pathToFileURL(output).href)).default;
 const models = getIncludedCatalogModels().map((model) => {
   const { id, slug, name, provider, inputPer1M, outputPer1M } = model;
   return { id, slug, name, provider, inputPer1M, outputPer1M, active: isActivelyTrackedModel(model) };

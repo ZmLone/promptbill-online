@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "data:build": "node scripts/build-split-data.mjs && node scripts/worker-catalog.cjs",
+    "data:build": "node scripts/build-split-data.mjs && node scripts/worker-catalog.mjs",
     "build:next": "npm run data:build && next build",
     "build": "npm run build:next",
     "preview": "wrangler dev",
