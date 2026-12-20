@@ -31,6 +31,7 @@
 // legacy aliases inputPrice/outputPrice/speed/context are kept for compat.
 // `category` falls back to a slugified `tier` and finally to "general".
 
+import { weightAccess } from '../src/lib/weightAccess.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -227,10 +228,8 @@ function deriveCategory(model) {
 }
 
 function deriveOpenWeight(model) {
-  if (typeof model.openWeight === 'boolean') return model.openWeight;
-  if (typeof model.tier === 'string' && slugify(model.tier) === 'open-weight') return true;
-  if (typeof model.license === 'string' && /open[-\s]?weights?/i.test(model.license)) return true;
-  return false;
+  return weightAccess(model.license ?? '', model.capabilities?.openWeight ?? model.openWeight)
+    ?? (typeof model.tier === 'string' && slugify(model.tier) === 'open-weight');
 }
 
 function firstDefined(model, keys) {

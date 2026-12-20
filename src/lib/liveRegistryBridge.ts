@@ -80,6 +80,7 @@ export interface LiveModelRecord {
   capabilities?: ModelCapabilities | null;
   updatedAt?: string | null;
   license?: 'Open' | 'Closed' | string | null;
+  openWeight?: boolean | null;
   lifecycleStatus?: string | null;
   lifecycle?: string | null;
   status?: string | null;

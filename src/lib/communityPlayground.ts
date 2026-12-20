@@ -119,3 +119,9 @@ export interface PlaygroundPreset {
   batchPercent: number;
   maxTokens: number;
 }
+
+
+export function votePrefix(category: string | null): string | null {
+  if (category === null) return '';
+  return VOTE_CATEGORIES.some(item => item.id === category) ? category + ':' : null;
+}

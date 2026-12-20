@@ -1,3 +1,4 @@
+import { weightAccess } from './weightAccess.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -286,10 +287,7 @@ function normalizeCapabilities(
   const caps = asObject(value);
   const bool = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
   const licenseText = nonEmptyStringOrNull(rec.license) || '';
-  const inferredOpen =
-    bool(caps?.openWeight) ??
-    (/open[-\\s]?weights?|apache|mit|modified mit|cc-?by|mpl|bsd/i.test(licenseText) &&
-      !/proprietary|terms of use|license agreement/i.test(licenseText));
+  const inferredOpen = weightAccess(licenseText, caps?.openWeight ?? rec.openWeight) ?? false;
   return {
     reasoning:
       bool(caps?.reasoning) ?? bool(rec.reasoning) ??
@@ -721,6 +719,7 @@ function normalizeRecord(
       .at(-1) ||
     null;
 
+  const access = weightAccess(nonEmptyStringOrNull(rec.license) ?? '', asObject(rec.capabilities)?.openWeight ?? rec.openWeight);
   const baseModel: CatalogModel = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
@@ -745,12 +744,7 @@ function normalizeRecord(
     ),
     aliases: [],
     openrouterId: deriveOpenrouterId(rec),
-    license:
-      typeof rec.license === 'string' && rec.license.trim().length > 0
-        ? /^open/i.test(rec.license.trim())
-          ? 'Open'
-          : 'Closed'
-        : null,
+    license: access === null ? null : access ? 'Open' : 'Closed',
     licenseLabel: nonEmptyStringOrNull(rec.license),
     lifecycleStatus:
       [rec.lifecycleStatus, rec.lifecycle, rec.status, rec.modelStatus, rec.availability]

@@ -375,11 +375,6 @@ export function calculateModelCost(model: LLMModel, inputs: CostInputs): CostBre
 
   const scoreValue =
     nullableFiniteNonNeg(model.qualityScore) ?? nullableFiniteNonNeg(model.score);
-  const valueScore =
-    scoreValue !== null && baseOutputRate !== null && baseOutputRate > 0
-      ? Number((scoreValue / baseOutputRate).toFixed(2))
-      : null;
-
   if (baseInputRate === null || baseOutputRate === null) {
     return {
       hasPricingData: false,
@@ -396,7 +391,7 @@ export function calculateModelCost(model: LLMModel, inputs: CostInputs): CostBre
       monthlyTotalCost: null,
       costPerRequest: null,
       costPer1KCalls: null,
-      valueScore,
+      valueScore: null,
       exceedsContextWindow,
       triggersLongContextMultiplier,
       activeContextTierLabel,
@@ -457,7 +452,8 @@ export function calculateModelCost(model: LLMModel, inputs: CostInputs): CostBre
     monthlyTotalCost: roundMoney(monthlyTotalCost),
     costPerRequest: roundMoney(costPerRequest),
     costPer1KCalls: roundMoney(costPer1KCalls),
-    valueScore,
+    // Benchmark points per dollar spent on 1,000 calls.
+    valueScore: scoreValue !== null && costPer1KCalls > 0 ? scoreValue / costPer1KCalls : null,
     exceedsContextWindow,
     triggersLongContextMultiplier,
     activeContextTierLabel,

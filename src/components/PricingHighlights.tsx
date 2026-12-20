@@ -14,11 +14,11 @@ function ratePrecision(rate: number): number {
 export function PricingHighlights({ models }: { models: CatalogModel[] }) {
   const activeModels = models.filter(isActivelyTrackedModel);
   const cheapest = activeModels
-    .flatMap((model) =>
-      [model.inputPer1M, model.outputPer1M]
-        .filter((rate): rate is number => typeof rate === 'number' && Number.isFinite(rate) && rate >= 0)
-        .map((rate) => ({ model, rate }))
-    )
+    .flatMap(model => {
+      const { inputPer1M, outputPer1M } = model;
+      if (model.pricingUnit !== 'per_1m_tokens' || !inputPer1M || !outputPer1M || inputPer1M < 0 || outputPer1M < 0) return [];
+      return [{ model, rate: inputPer1M * 0.8 + outputPer1M * 0.2 }];
+    })
     .sort((a, b) => a.rate - b.rate)[0];
   const bestBenchmarked = activeModels
     .filter((model) => typeof model.score === 'number' && Number.isFinite(model.score))
@@ -42,11 +42,11 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
 
   const cards = [
     {
-      label: 'Cheapest Listed Rate',
+      label: 'Lowest paid rate · 80% in / 20% out, uncached',
       value: cheapest
         ? `${formatRate(cheapest.rate, ratePrecision(cheapest.rate))} ${pricingUnitLabel(cheapest.model.pricingUnit).replace(/^\$/, "")}`
         : 'Rates pending',
-      detail: cheapest ? cheapest.model.name : 'No priced models in this view',
+      detail: cheapest ? cheapest.model.name : 'No comparable token rates',
       href: cheapest ? `/models/${cheapest.model.slug}` : undefined,
     },
     {
@@ -56,7 +56,7 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
       href: bestBenchmarked ? `/models/${bestBenchmarked.slug}` : undefined,
     },
     {
-      label: 'Latest Price Drop',
+      label: 'Latest drop · 50% input / 50% output',
       value: latestDrop ? `↓ ${latestDrop.change.toFixed(1)}%` : 'No recorded drop',
       detail: latestDrop
         ? `${latestDrop.model.name} · ${latestDrop.date}`

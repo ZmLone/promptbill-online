@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
+import { calculateModelCost, parseContextTokens, formatCurrency } from '../lib/pricingEngine';
 import { modelSupportsModality, normalizeModelPricingUnit } from '../lib/modelTypes';
 import type { LlmSelectorModel } from '../lib/llmSelectorData';
 import {
@@ -63,7 +63,17 @@ function compareNullableNum(a: number | null, b: number | null, desc = true): nu
   return desc ? b - a : a - b;
 }
 
+const subscribeOnce = () => () => {};
+
 export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) => {
+  // Match the static HTML on hydration, then apply a shared URL exactly once.
+  const hydrated = React.useSyncExternalStore(subscribeOnce, () => true, () => false);
+  const [search] = useState(() => typeof window === 'undefined' ? '' : window.location.search);
+  const query = hydrated ? search : '';
+  return <SelectorForm key={query} models={models} query={query} />;
+};
+
+const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ models, query }) => {
   const router = useRouter();
   const hasUserInteracted = useRef<boolean>(false);
   const tokenBilledTextModels = useMemo(
@@ -76,13 +86,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     [models]
   );
 
-  // Deep-link params are read once via lazy initializers (server-safe:
-  // window undefined -> defaults). This replaces the mount effect that
-  // called setState synchronously after hydration.
-  const initialParams = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    return new URLSearchParams(window.location.search);
-  }, []);
+  const initialParams = useMemo(() => new URLSearchParams(query), [query]);
   const [goal, setGoal] = useState<TaskGoal>(() => {
     const t = initialParams?.get('task');
     return t && ['all', 'coding', 'reasoning', 'classification', 'fast'].includes(t)
@@ -95,7 +99,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
   });
   const [minScore, setMinScore] = useState<number>(() => {
     const v = initialParams?.get('minScore');
-    return v && !Number.isNaN(Number(v)) ? Math.min(92, Math.max(0, Number(v))) : 68;
+    return v && !Number.isNaN(Number(v)) ? Math.min(100, Math.max(0, Number(v))) : 68;
   });
   const [openWeightOnly, setOpenWeightOnly] = useState<boolean>(
     () => initialParams?.get('openWeight') === 'true',
@@ -110,23 +114,21 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
       ? (Number(b) as BudgetPreset)
       : 50_000;
   });
+  const [mix, setMix] = useState(() => {
+    const value = initialParams?.get('mix');
+    return value === 'short' || value === 'long' || value === 'generation' ? value : 'standard';
+  });
+  const [input, output] = mix === 'short' ? [500, 100] : mix === 'long' ? [32000, 500]
+    : mix === 'generation' ? [500, 3000] : [3500, 500];
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-
-  // Mark deep-linked state as "interacted" so the URL sync effect below
-  // preserves the params instead of stripping them on first render.
-  useEffect(() => {
-    if (initialParams && [...initialParams.keys()].length > 0) {
-      hasUserInteracted.current = true;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
-  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!hasUserInteracted.current) return;
 
     const params = new URLSearchParams();
+    if (mix !== 'standard') params.set('mix', mix);
     if (goal !== 'all') params.set('task', goal);
     if (maxOutputPrice !== 40) params.set('maxPrice', String(maxOutputPrice));
     if (minScore !== 68) params.set('minScore', String(minScore));
@@ -137,41 +139,28 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
-  }, [goal, maxOutputPrice, minScore, openWeightOnly, sortMode, monthlyCallsPreset]);
+  }, [goal, maxOutputPrice, minScore, openWeightOnly, sortMode, monthlyCallsPreset, mix]);
 
   const activeAdvancedFilterCount = useMemo(() => {
     let count = 0;
     if (maxOutputPrice < 40) count += 1;
-    if (minScore > 68) count += 1;
+    if (minScore !== 68) count += 1;
     if (openWeightOnly) count += 1;
     return count;
   }, [maxOutputPrice, minScore, openWeightOnly]);
 
   const enrichedModels = useMemo(() => {
-    const callsPerDay = monthlyCallsPreset > 0 ? monthlyCallsPreset / 30 : 0;
+    const callsPerDay = (monthlyCallsPreset || 1000) / 30;
     return tokenBilledTextModels
       .filter((m) => {
-        if (m.outputPer1M == null || m.outputPer1M > maxOutputPrice) return false;
+        const context = parseContextTokens(m.contextWindow);
+        if (context !== null && context < input + output) return false;
+        if (m.inputPer1M == null || m.outputPer1M == null || m.outputPer1M > maxOutputPrice) return false;
         if (minScore > 0 && (m.score == null || m.score < minScore)) return false;
         if (openWeightOnly && m.license !== 'Open') return false;
-        if (goal === 'coding') {
-          return (
-            (typeof m.co === 'number' && m.co >= 76) ||
-            (m.bestFor ?? '').toLowerCase().includes('cod')
-          );
-        }
-        if (goal === 'reasoning') {
-          return (
-            (typeof m.re === 'number' && m.re >= 78) ||
-            (typeof m.ag === 'number' && m.ag >= 78)
-          );
-        }
-        if (goal === 'classification') {
-          return (
-            (typeof m.outputPer1M === 'number' && m.outputPer1M <= 4.0) ||
-            (m.bestFor ?? '').toLowerCase().includes('class')
-          );
-        }
+        if (goal === 'coding') return m.co !== null && m.co >= 76;
+        if (goal === 'reasoning') return m.re !== null && m.re >= 78;
+        if (goal === 'classification') return /\b(classif\w*|extraction|rag|retrieval)\b/i.test(m.bestFor ?? '');
         if (goal === 'fast') {
           return typeof m.tokPerSec === 'number' && m.tokPerSec >= 150;
         }
@@ -179,8 +168,8 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
       })
       .map((m) => {
         const calc = calculateModelCost(m, {
-          inputTokensPerCall: 3500,
-          outputTokensPerCall: 500,
+          inputTokensPerCall: input,
+          outputTokensPerCall: output,
           reasoningTokensPerCall: 0,
           callsPerDay,
           cacheHitPercent: 0,
@@ -194,13 +183,13 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
           estMonthlyCost: calc.hasPricingData ? calc.monthlyTotalCost : null,
         };
       });
-  }, [tokenBilledTextModels, goal, maxOutputPrice, minScore, openWeightOnly, monthlyCallsPreset]);
+  }, [tokenBilledTextModels, goal, maxOutputPrice, minScore, openWeightOnly, monthlyCallsPreset, input, output]);
 
   const sortedResults = useMemo(() => {
     const arr = [...enrichedModels];
     arr.sort((a, b) => {
       if (sortMode === 'value') return compareNullableNum(a.scorePerDollar, b.scorePerDollar, true);
-      if (sortMode === 'price') return compareNullableNum(a.model.outputPer1M, b.model.outputPer1M, false);
+      if (sortMode === 'price') return compareNullableNum(a.estMonthlyCost, b.estMonthlyCost, false);
       if (sortMode === 'speed') return compareNullableNum(a.model.tokPerSec, b.model.tokPerSec, true);
       if (goal === 'coding') {
         const cmpCo = compareNullableNum(a.model.co, b.model.co, true);
@@ -239,7 +228,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         metricNote: `Score ${fmtNum(byQuality.model.score, 1)} (${byQuality.model.benchmarkProvenance.status})`,
       },
       {
-        badge: 'Highest Score/$ Ratio',
+        badge: 'Best workload value',
         icon: TrendingUp,
         accent: 'border-slate-300 bg-slate-50/80 text-slate-900',
         badgeClass: 'bg-slate-900 text-white',
@@ -254,7 +243,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         item: bySpeed,
         metricNote: `${bySpeed.model.tokPerSec !== null ? `${bySpeed.model.tokPerSec.toLocaleString('en-US')} tok/s` : 'N/A'} (${bySpeed.model.speedProvenance.status})`,
       },
-    ];
+    ].filter(({ item }, index) => [item.model.score, item.scorePerDollar, item.model.tokPerSec][index] != null);
   }, [enrichedModels]);
 
   const toggleCompareSelection = (slug: string) => {
@@ -287,6 +276,22 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     <section
       className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
     >
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-200 pb-4">
+        <label className="grid gap-1 text-xs font-semibold text-slate-800">
+          Tokens per request
+          <select value={mix} onChange={e => { hasUserInteracted.current = true; setMix(e.target.value); }}
+            className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm">
+            <option value="short">Chat · 500 in / 100 out</option>
+            <option value="standard">Standard · 3,500 in / 500 out</option>
+            <option value="long">Documents · 32k in / 500 out</option>
+            <option value="generation">Writing · 500 in / 3k out</option>
+          </select>
+        </label>
+        <p className="max-w-md text-xs leading-5 text-slate-600">
+          Value divides the model score by the cost of 1,000 requests at this token mix. Zero-cost options have no ratio.
+          {goal === 'classification' && ' Matches use documented use cases, not classification benchmarks.'}
+        </p>
+      </div>
       <div className="flex items-center gap-2 overflow-x-auto table-scroll-x whitespace-nowrap pb-1 text-xs">
         {WORKLOAD_TABS.map((tab) => {
           const active = goal === tab.id;
@@ -369,8 +374,8 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
             className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
           >
             <option value="best">Best Match</option>
-            <option value="value">Score/$ Value</option>
-            <option value="price">Lowest Price</option>
+            <option value="value">Workload value</option>
+            <option value="price">Lowest workload cost</option>
             <option value="speed">Fastest Tok/s</option>
           </select>
         </label>
@@ -411,8 +416,8 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
           <input
             type="range"
             aria-label="Minimum benchmark score"
-            min={65}
-            max={92}
+            min={0}
+            max={100}
             step={1}
             value={minScore}
             onChange={(e) => {
@@ -546,6 +551,10 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
           <button
             type="button"
             onClick={() => {
+              hasUserInteracted.current = true;
+              setMix('standard');
+              setSortMode('best');
+              setMonthlyCallsPreset(50_000);
               setGoal('all');
               setMaxOutputPrice(40);
               setMinScore(68);

@@ -372,7 +372,7 @@ export default async function HomePage() {
         </section>
 
         {/* Community Voting + deferred LLM Playground embed (mounts on scroll/idle). */}
-        <HomeCommunityPlayground initialEntries={initialEntries} communityVotes={initialVoteCounts} />
+        <HomeCommunityPlayground initialEntries={initialEntries} />
         <section id="llm-playground" aria-labelledby="home-playground-heading" className="scroll-mt-24 space-y-4">
           <HomePlaygroundDeferred initialEntries={initialEntries} initialVotes={initialVoteCounts} headingId="home-playground-heading" turnstileSiteKey={turnstileSiteKey} />
         </section>

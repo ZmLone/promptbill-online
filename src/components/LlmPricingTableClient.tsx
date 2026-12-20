@@ -37,14 +37,15 @@ export function LlmPricingTableClient({
   const [sortBy, setSortBy] = useState<SortKey>('blended');
 
   const [limit, setLimit] = useState(25);
-  // Endpoint evaluation depends on cache usage, not search, sort or output mix.
+  const [paidOnly, setPaidOnly] = useState(true);
+  // Price each endpoint on the same 10k-token mix shown in the table.
   const quotes = useMemo(() => new Map(models.map(m => [m, evaluateModelEndpoints(m, {
-    inputTokensPerCall: 8000,
-    outputTokensPerCall: 600,
+    inputTokensPerCall: (100 - outputPct) * 100,
+    outputTokensPerCall: outputPct * 100,
     callsPerDay: 2000,
     cacheHitPercent: cachePct,
     batchPercent: 0,
-  })])), [models, cachePct]);
+  })])), [models, cachePct, outputPct]);
 
   const providers = useMemo(() => {
     const set = new Set<string>();
@@ -65,11 +66,8 @@ export function LlmPricingTableClient({
         if (provider !== 'all' && m.provider !== provider) return false;
         if (tier === 'open' && m.license !== 'Open') return false;
 
-        const baseIn =
-          typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M)
-            ? m.inputPer1M
-            : null;
-
+        const evaluated = quotes.get(m)!;
+        const baseIn = (endpointMode === 'first-party' ? evaluated.firstPartyQuote : evaluated.cheapestQuote).modelView.inputPer1M;
         if (
           tier === 'frontier' &&
           !((m.score ?? 0) >= 85 || (baseIn !== null && baseIn >= 3.0))
@@ -121,7 +119,7 @@ export function LlmPricingTableClient({
         const blendedRate =
           effectiveIn !== null && outRate !== null
             ? effectiveIn * inFrac + outRate * outFrac
-            : effectiveIn ?? outRate ?? Number.POSITIVE_INFINITY;
+            : Number.POSITIVE_INFINITY;
 
         const statusRaw =
           quote.endpoint.evidenceStatus ?? m.pricingProvenance?.status ?? 'Estimated';
@@ -143,6 +141,7 @@ export function LlmPricingTableClient({
           statusLabel,
         };
       })
+      .filter(row => !paidOnly || ((row.inRate ?? 0) > 0 && (row.outRate ?? 0) > 0))
       .sort((a, b) => {
         if (sortBy === 'input') {
           return (a.inRate ?? Number.POSITIVE_INFINITY) - (b.inRate ?? Number.POSITIVE_INFINITY);
@@ -157,7 +156,7 @@ export function LlmPricingTableClient({
         }
         return a.blendedRate - b.blendedRate;
       });
-  }, [models, quotes, provider, tier, query, cachePct, outputPct, endpointMode, sortBy]);
+  }, [models, quotes, provider, tier, query, cachePct, outputPct, endpointMode, sortBy, paidOnly]);
 
   const tierButtons: Array<{ id: TierKey; label: string }> = [
     { id: 'all', label: 'All' },
@@ -274,6 +273,11 @@ export function LlmPricingTableClient({
         ) : (
           <span>Showing economy models under $0.50 / 1M input tokens</span>
         )}
+        <label className="inline-flex min-h-11 items-center gap-2 font-medium">
+          <input type="checkbox" className="size-4 accent-emerald-800" checked={paidOnly}
+            onChange={event => setPaidOnly(event.target.checked)} />
+          Paid input and output only
+        </label>
         <span className="tabular-nums">
           {rows.length} models · {100 - outputPct}% in ({cachePct}% cached) + {outputPct}% out
         </span>
