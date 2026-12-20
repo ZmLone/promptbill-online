@@ -1,12 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-  Calculator,
-  Cpu,
-  ExternalLink,
-  Megaphone,
-  Scale,
-} from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { PlaygroundNavButton } from './PlaygroundNavButton';
 import { NavLink } from './NavLink';
@@ -32,25 +26,11 @@ import { HeaderSearchBar, SiteMobileNavToggle, SiteNavGroups } from './SiteShell
  * set server-side via the optional `currentPath` prop (falls back to none).
  */
 
-/**
- * Primary desktop order: Pricing · Playground (centered focal pill) ·
- * Models · Compare. Leaderboard lives in the "More" menu (SiteNavGroups)
- * so the bar stays clean at 1024px (search + Advertise + hamburger-less
- * desktop layout) through 1280px+.
- */
-const PRIMARY_NAV: {
-  href: string;
-  label: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [
-  { href: '/pricing', label: 'Pricing', icon: Calculator },
-  { href: '/models', label: 'Models', icon: Cpu },
-  { href: '/compare', label: 'Compare', icon: Scale },
+const PRIMARY_NAV = [
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/models', label: 'Models' },
+  { href: '/compare', label: 'Compare' },
 ];
-
-/** Centered group renders as: Pricing · Playground · Models · Compare · More. */
-const PRIMARY_NAV_BEFORE_PLAYGROUND = PRIMARY_NAV.slice(0, 1);
-const PRIMARY_NAV_AFTER_PLAYGROUND = PRIMARY_NAV.slice(1);
 
 const FOOTER_GROUPS: {
   label: string;
@@ -119,31 +99,6 @@ export function SiteShell({
 }) {
   const isPrivacyPolicyPage = currentPath === '/privacy-policy';
 
-  // Font weight stays constant between states so toggling the active pill
-  // never changes a trigger's width and shifts its neighbours sideways.
-  const pillCls = (active: boolean) =>
-    `inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 ${
-      active
-        ? 'bg-slate-950 text-white shadow-sm'
-        : 'text-slate-800 hover:bg-slate-100 hover:text-slate-950'
-    }`;
-
-  const renderPrimaryItem = (item: (typeof PRIMARY_NAV)[number]) => {
-    const Icon = item.icon;
-    const active = isNavActive(currentPath, item.href);
-    return (
-      <NavLink
-        key={item.href}
-        href={item.href}
-        aria-current={active ? 'page' : undefined}
-        icon={<Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-        className={pillCls(active)}
-      >
-        <span>{item.label}</span>
-      </NavLink>
-    );
-  };
-
   const playgroundActive = isNavActive(currentPath, '/playground');
 
   return (
@@ -154,58 +109,24 @@ export function SiteShell({
       data-ads-suppressed={isPrivacyPolicyPage ? 'true' : 'false'}
       className="min-h-dvh w-full max-w-full min-w-0 bg-[#f8fafc] text-slate-900 flex flex-col text-[14px] sm:text-[15px] leading-relaxed overflow-x-clip"
     >
-      <header className="site-header sticky top-0 z-40 border-b border-slate-200 bg-white/92 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
-        {/* FULL-WIDTH spread header: brand left, nav centre, search +
-            Advertise right claim the whole 1440px track — no dead
-            side gaps. Below xl the search yields width first, then
-            Advertise drops, so nothing ever squeezes or wraps. */}
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-5 sm:px-6 xl:px-8">
-          {/* Left zone: brand. Ring appears only on keyboard focus. */}
-          <Link
-            href="/"
-            aria-label="PromptBill Home"
-            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-lg group transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2"
-          >
-            <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-[1.03]" />
-            <div className="leading-none">
-              <div className="text-xl font-bold tracking-tight text-slate-950">
-                PromptBill
-              </div>
-            </div>
+      <header className="site-header sticky z-40">
+        <div className="header-row">
+          <Link href="/" aria-label="PromptBill Home" className="wordmark">
+            <BrandMark size={34} />
+            PromptBill
           </Link>
-
-          {/* Center zone: Pricing · Playground · Models · Compare · More
-              in one designed pill track. Tablet band (768–1023px):
-              compact pills (px-2.5, gap-1) so brand + track fit an
-              768px viewport without clipping; lg+ spreads apart. */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden min-w-0 items-center gap-1 md:flex lg:gap-2 [&_a]:px-2.5 lg:[&_a]:px-4"
-          >
-            {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
-
-            {/* Shared galaxy pill (PlaygroundNavButton): the unique
-                focal action, same h-10 baseline as its neighbours. */}
-            <PlaygroundNavButton active={playgroundActive} />
-
-            {PRIMARY_NAV_AFTER_PLAYGROUND.map(renderPrimaryItem)}
+          <nav aria-label="Main Navigation" className="primary-links">
+            {PRIMARY_NAV.map(({ href, label }) => (
+              <NavLink key={href} href={href} showPendingSpinner={false}
+                aria-current={isNavActive(currentPath, href) ? 'page' : undefined}>
+                {label}
+              </NavLink>
+            ))}
             <SiteNavGroups />
           </nav>
-
-          {/* Right zone: extended search + Advertise, same h-10
-              baseline. Search is wide at rest and grows on focus;
-              the container's min-w-0 lets it yield gracefully. */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            <HeaderSearchBar className="hidden w-48 min-w-[160px] shrink transition-[width] duration-300 lg:block xl:w-56 xl:focus-within:w-60" />
-            <NavLink
-              href="/advertise"
-              aria-current={currentPath === '/advertise' ? 'page' : undefined}
-              icon={<Megaphone className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />}
-              className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 shadow-2xs transition-all duration-150 hover:-translate-y-px hover:border-slate-400 hover:bg-slate-50 active:translate-y-0 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:ring-offset-2 xl:inline-flex"
-            >
-              <span>Advertise</span>
-            </NavLink>
-
+          <div className="header-tools">
+            <HeaderSearchBar className="global-search" />
+            <PlaygroundNavButton active={playgroundActive} />
             <SiteMobileNavToggle />
           </div>
         </div>

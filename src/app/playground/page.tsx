@@ -1,3 +1,4 @@
+import { SquareTerminal } from 'lucide-react';
 import type { Metadata } from 'next';
 import {
   getActivelyTrackedCatalogModels,
@@ -18,9 +19,6 @@ const PAGE_TITLE = 'LLM Playground — Test & Compare Models Side by Side';
 const PAGE_DESC = clampMetaDescription(
   'Run one prompt across up to 4 LLMs at once and compare latency, token usage, and cost per request using real per-1M catalog pricing. No API key required.'
 );
-const OG_DESC =
-  'Compare up to 4 LLMs side by side: streamed responses with latency, token counts, and exact cost from catalog rates.';
-const OG_IMAGE = 'https://promptbill.online/api/og/race?view=playground';
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM Playground — Test & Compare Models Live', description: 'Run one prompt across up to 4 LLMs at once and compare streamed replies, latency, token usage, and exact cost per request. No API key required.', path: '/playground' });
 
@@ -189,19 +187,16 @@ export default async function PlaygroundPage() {
   return (
     <SiteShell currentPath="/playground" hidePageHeader>
       <JsonLd data={jsonLd} />
-      <div className="space-y-6">
-
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 data-hero-heading="true" className="text-balance text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-            LLM Playground
-          </h1>
-          <p data-summary="true" className="mt-2 text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
-            Test and compare up to 4 models side-by-side in one thread
-          </p>
-        </div>
-
-        <div className="min-h-[980px] md:min-h-[920px] xl:min-h-[880px]">
-          <Suspense fallback={null}>
+      <div className="studio">
+        <header className="studio-title">
+          <SquareTerminal size={25} aria-hidden="true"/>
+          <div>
+            <h1 data-hero-heading="true">Playground</h1>
+            <p data-summary="true">Send one prompt to up to four models. Compare answers, latency and cost.</p>
+          </div>
+        </header>
+        <div>
+          <Suspense fallback={<p role="status" className="min-h-72 py-6">Loading models…</p>}>
             <QuerySelection initialEntries={initialEntries} initialVotes={initialVotes} headingId="playground-page-heading" showHeader={false} turnstileSiteKey={turnstileSiteKey} />
           </Suspense>
         </div>
@@ -210,14 +205,14 @@ export default async function PlaygroundPage() {
           <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">
             Frequently asked questions
           </h2>
-          <dl className="mt-4 space-y-4">
+          <div className="mt-4 divide-y divide-slate-200">
             {faqItems.map((item) => (
-              <div key={item.q}>
-                <dt className="text-sm font-bold text-slate-950">{item.q}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-slate-600">{item.a}</dd>
-              </div>
+              <details key={item.q} className="py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-slate-950">{item.q}</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.a}</p>
+              </details>
             ))}
-          </dl>
+          </div>
         </section>
       </div>
     </SiteShell>

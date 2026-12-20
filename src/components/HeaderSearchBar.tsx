@@ -52,6 +52,7 @@ export function HeaderSearchBar({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!containerRef.current?.getClientRects().length) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         inputRef.current?.focus();
@@ -154,7 +155,7 @@ export function HeaderSearchBar({
   };
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div ref={containerRef} data-search-open={open} className={`relative ${className}`}>
       <div
         onClick={() => {
           inputRef.current?.focus();
@@ -183,6 +184,14 @@ export function HeaderSearchBar({
           aria-label="Search models"
           className="w-full min-w-0 bg-transparent text-[13px] font-medium text-slate-950 placeholder:text-slate-500 focus:outline-none"
         />
+        {open && (
+          <button type="button" aria-label="Close search" className="size-10 shrink-0 text-xl lg:hidden"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOpen(false);
+              inputRef.current?.blur();
+            }}>×</button>
+        )}
         <span className="hidden shrink-0 items-center gap-1 lg:inline-flex" aria-hidden="true">
           <kbd className="select-none rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:hidden">Ctrl K</kbd>
           <kbd className="hidden select-none rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:inline-flex">⌘K</kbd>

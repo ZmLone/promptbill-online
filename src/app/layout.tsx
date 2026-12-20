@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import './navigation.css';
+import './playground.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
 import { SiteUpdatesBanner } from '@/components/SiteUpdatesBanner';

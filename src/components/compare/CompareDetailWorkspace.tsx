@@ -10,7 +10,7 @@ import { getEffectiveModelRates, type EndpointSelectionMode } from "@/lib/endpoi
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
-import { ModelStickyNav, type NavAction, type NavItem } from "@/components/models/ModelStickyNav";
+import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
 import { LazyProviderLogo as ProviderLogo } from "../LazyProviderLogo";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
 import {
@@ -239,11 +239,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: "benchmarks", label: "Benchmarks" },
   { id: "specs", label: "Specs & Pricing" },
   { id: "peers", label: "Related & FAQ" },
-];
-
-const NAV_ACTIONS: NavAction[] = [
-  { label: "Try in Playground", href: "/playground" },
-  { label: "Compare", href: "/compare" },
 ];
 
 function fmtScore(val: number | null | undefined): string {
@@ -972,7 +967,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       {/* Sticky section sub-nav on mobile/tablet (single-row scroll);
           the desktop side rail below carries the same sections. */}
       <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md lg:hidden">
-        <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} ariaLabel="Comparison sections" />
+        <ModelStickyNav items={NAV_ITEMS} ariaLabel="Comparison sections" />
       </div>
       <div className="mx-auto flex flex-col lg:flex-row">
         {/* Left Navigation Rail matching /models/[slug] */}
@@ -997,7 +992,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
             </div>
 
-            <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} variant="rail" ariaLabel="Comparison sections" />
+            <ModelStickyNav items={NAV_ITEMS} variant="rail" ariaLabel="Comparison sections" />
 
             <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
@@ -1095,6 +1090,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </tbody>
               </table>
               {!sameModality && <p>Benchmark scores use different modalities and cannot be compared directly.</p>}
+              {isActivelyTrackedModel(modelA) && isActivelyTrackedModel(modelB) && <Link className="detail-back" href={`/playground?models=${modelA.slug},${modelB.slug}`}>Try both in Playground →</Link>}
               <div className="insight">
                 <p className="font-semibold">{analysis.elaborateLead}</p>
                 <details><summary>More analysis</summary><p>{analysis.elaborateDetail}</p></details>

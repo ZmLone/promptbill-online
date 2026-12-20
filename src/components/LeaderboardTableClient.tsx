@@ -24,9 +24,7 @@ import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import {
   modelSupportsModality,
   pricingUnitLabel,
-  type ModelModalities,
   type ModelModality,
-  type ModelPricingUnit,
 } from '../lib/modelTypes';
 
 type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo' | 'community';
@@ -425,7 +423,7 @@ export function LeaderboardTableClient({
     function handleScroll() {
       if (!tableTopRef.current) return;
       const rect = tableTopRef.current.getBoundingClientRect();
-      setShowFloatingHeader(rect.top < 8 && rect.bottom > 180);
+      setShowFloatingHeader(rect.top < 64 && rect.bottom > 180);
     }
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -747,7 +745,7 @@ export function LeaderboardTableClient({
       {showFloatingHeader ? (
         <div
           aria-hidden="false"
-          className="hidden md:block fixed top-0 inset-x-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-xs"
+          className="hidden md:block fixed top-[calc(4rem+var(--site-banner-offset))] inset-x-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-xs"
         >
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-12 items-center py-3 text-xs font-semibold text-slate-600">

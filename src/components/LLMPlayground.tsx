@@ -362,11 +362,11 @@ export function LLMPlayground({
     () => initialEntries.filter(isActivelyTrackedModel),
     [initialEntries],
   );
-  const [entries, setEntries] = useState<CatalogIndexEntry[]>(activeInitialEntries);
+  const entries = activeInitialEntries;
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() => {
     if (initialSlugs && initialSlugs.length > 0) {
       const valid = new Set(activeInitialEntries.map((e) => e.slug));
-      const picked = initialSlugs.filter((s) => valid.has(s)).slice(0, MAX_MODELS);
+      const picked = [...new Set(initialSlugs.filter(s => valid.has(s)))].slice(0, MAX_MODELS);
       if (picked.length > 0) return picked;
     }
     const quick = resolveQuickModels(activeInitialEntries);
@@ -376,9 +376,7 @@ export function LLMPlayground({
       .slice(0, 2);
     if (picked.length >= 2) return picked;
     const byScore = [...activeInitialEntries].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    return [picked[0] ?? byScore[0]?.slug, picked[1] ?? byScore[1]?.slug].filter(
-      (s): s is string => Boolean(s),
-    );
+    return [...new Set([...picked, ...byScore.map(model => model.slug)])].slice(0, 2);
   });
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
   const [systemOpen, setSystemOpen] = useState(false);
@@ -442,7 +440,6 @@ export function LLMPlayground({
     return map;
   }, [entries]);
 
-  const quickModels = useMemo(() => resolveQuickModels(entries), [entries]);
   const selectedModels = selectedSlugs
     .map((slug) => modelsBySlug.get(slug))
     .filter((m): m is PlaygroundModelView => Boolean(m));
@@ -450,13 +447,13 @@ export function LLMPlayground({
   const isFollowUp = hasAnyThread;
   const quotaLabel = byokKey
     ? null
-    : `${quota?.remaining ?? 15}/${quota?.limit ?? 15} free runs remaining`;
+    : quota ? `${quota.remaining}/${quota.limit} free runs remaining` : null;
   const runLabel =
     selectedSlugs.length === 0
       ? 'Select a model'
       : isFollowUp
         ? 'Send Follow-Up'
-        : `Run ${selectedSlugs.length} Model${selectedSlugs.length === 1 ? '' : 's'} (Ctrl+Enter)`;
+        : `Run ${selectedSlugs.length} model${selectedSlugs.length === 1 ? '' : 's'}`;
 
   const toggleModel = (slug: string) => {
     setSelectedSlugs((prev) => {
@@ -802,6 +799,7 @@ export function LLMPlayground({
           </h2>
         )}
 
+        <div className="experiment">
         <ArenaBar
           selectedModels={selectedModels}
           onRemove={toggleModel}
@@ -835,6 +833,7 @@ export function LLMPlayground({
           verificationError={verificationError}
           turnstileToken={turnstileToken}
         />
+        </div>
 
         {turnstileSiteKeyValue ? (
           <div className="my-3 flex h-[65px] justify-center">
@@ -879,18 +878,7 @@ export function LLMPlayground({
             }}
           />
         ) : null}
-        {/* Reserved note slots: rate/verify messages arrive >500ms after
-            the Run click (post-fetch), so injecting them as new blocks
-            pushed the responses below down (CLS). The box always exists
-            at the same two-line height; text swaps inside it. */}
-        <div className="mt-3 flex h-8 items-center justify-center sm:h-4" aria-live="polite">
-          <p
-            className={`text-center text-xs font-semibold leading-4 text-slate-600 ${rateNote || verifyNote ? '' : 'invisible'}`}
-            role="status"
-          >
-            {rateNote || verifyNote || ' '}
-          </p>
-        </div>
+        <p className="text-center text-sm text-slate-600 empty:hidden" role="status">{rateNote || verifyNote}</p>
       </div>
 
       <ModelDrawer
@@ -936,35 +924,28 @@ function ArenaBar(props: {
 }) {
   const { selectedModels, onRemove, onClearAll, onBrowse, scale, onScale, quotaLabel } = props;
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <span className="mr-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
-          Arena ({selectedModels.length} of 4)
-        </span>
-        {selectedModels.length === 0 ? (
-          <span className="text-xs font-medium text-slate-500">No models yet</span>
-        ) : null}
-        {selectedModels.map((model) => (
-          <span key={model.slug} className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 py-1 pl-2.5 pr-1 text-xs font-bold text-white shadow-sm">
-            <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="xs" />
-            <span className="max-w-[170px] truncate">{model.name}</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-emerald-200">{priceLabel(model)}</span>
-            <button type="button" onClick={() => onRemove(model.slug)} aria-label={`Remove ${model.name} from arena`} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white ${FOCUS}`}>
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-        <button type="button" onClick={onBrowse} className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Model
-        </button>
-        {selectedModels.length > 0 ? (
-          <button type="button" onClick={onClearAll} className={`text-xs font-bold text-slate-500 underline underline-offset-2 hover:text-slate-900 ${FOCUS}`}>
-            Clear arena
-          </button>
-        ) : null}
+    <div className="model-setup">
+      <div className="setup-heading">
+        <h3>Models <span>{selectedModels.length} / {MAX_MODELS}</span></h3>
+        {selectedModels.length > 0 && <button type="button" onClick={onClearAll}>Clear all</button>}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Scale:</span>
+      <ul className="chosen-models">
+        {selectedModels.map(model => (
+          <li key={model.slug}>
+            <ProviderLogo provider={model.provider} providerSlug={model.providerSlug ?? undefined} modelId={model.slug} modelName={model.name} modelSlug={model.slug} size="sm" />
+            <span title={model.name}>{model.name}</span>
+            <small title="Blended cost per million tokens">{priceLabel(model)}</small>
+            <button type="button" onClick={() => onRemove(model.slug)} aria-label={`Remove ${model.name}`}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="browse-models" onClick={onBrowse}>
+        <Plus size={16} aria-hidden="true" /> {selectedModels.length === MAX_MODELS ? 'Manage models' : 'Add model'}
+      </button>
+      <div className="scale-options">
+        <span>Estimate cost for</span>
         <div className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Request scale">
           {SCALE_OPTIONS.map((option) => {
             const active = scale === option.value;
@@ -1015,8 +996,8 @@ function PromptComposer(props: {
   const awaitingVerification = Boolean(turnstileSiteKey) && !byokHasKey && !turnstileToken && !streaming;
   const systemId = `${headingId}-system-instruction`;
   return (
-    <div className="mt-3">
-      <label htmlFor={`${headingId}-prompt-input`} className="sr-only">{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
+    <div className="prompt-editor">
+      <label htmlFor={`${headingId}-prompt-input`}>{isFollowUp ? 'Follow-up prompt' : 'Prompt'}</label>
       <div className="overflow-hidden rounded-3xl border border-[#e2e8f0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <textarea
             id={`${headingId}-prompt-input`}
@@ -1025,31 +1006,31 @@ function PromptComposer(props: {
             rows={2}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onRun(); }}
-            placeholder="Ask anything or Enter your prompt here"
+            placeholder={isFollowUp ? 'Ask a follow-up question…' : 'Write a prompt or choose an example below…'}
             className="max-h-[240px] min-h-[64px] w-full resize-none overflow-y-auto border-0 bg-transparent px-4 py-3.5 text-sm leading-relaxed text-slate-950 outline-none placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-800"
           />
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
+              {SAMPLE_PROMPTS.slice(0, 3).map((sample) => (
+                <button key={sample.label} type="button" onClick={() => { onDraft(sample.prompt); promptRef.current?.focus(); }} className={`inline-flex min-h-[36px] items-center rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
+                  {sample.label}
+                </button>
+              ))}
+            </div>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 px-3 py-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <button type="button" aria-expanded={systemOpen} aria-controls={systemId} onClick={onToggleSystem} title="System prompt" className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-              System Prompt
+              System prompt
               {systemPrompt.trim() && systemPrompt.trim() !== DEFAULT_SYSTEM_PROMPT ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
               ) : null}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> API key
               {byokHasKey ? (
                 <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-700 ring-2 ring-white" aria-hidden="true" />
               ) : null}
             </button>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Prompt presets">
-              {SAMPLE_PROMPTS.slice(0, 3).map((sample) => (
-                <button key={sample.label} type="button" onClick={() => onDraft(sample.prompt)} className={`inline-flex min-h-[36px] items-center rounded-full border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-700 hover:text-emerald-900 ${FOCUS}`}>
-                  {sample.label}
-                </button>
-              ))}
-            </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {hasHistory ? (
@@ -1060,6 +1041,7 @@ function PromptComposer(props: {
               <button
                 type="button"
                 disabled={streaming || selectedCount === 0 || !draft.trim() || awaitingVerification}
+                data-run="true" aria-keyshortcuts="Control+Enter Meta+Enter" title="Run (Ctrl or ⌘ + Enter)"
                 onClick={onRun}
                 aria-describedby={turnstileSiteKey ? 'turnstile-verification-note' : undefined}
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`}
@@ -1257,11 +1239,11 @@ function ResponseArena(props: {
       : null;
 
   return (
-    <div className="space-y-3">
-      <h3 className="text-sm font-extrabold text-slate-950">Responses</h3>
+    <div className="response-grid space-y-3">
+      <h3>Responses</h3>
       {selectedModels.length === 0 ? (
         <p className="min-h-[320px] rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-600 sm:min-h-[360px]">
-          Your arena is empty — browse the catalog above and add up to 4 models.
+          Add a model above to start comparing responses.
         </p>
       ) : null}
       <div
@@ -1291,7 +1273,7 @@ function ResponseArena(props: {
                 copied={copiedSlug === model.slug}
                 onCopy={() => result && onCopy(model.slug, result.text)}
               />
-              <div className="mt-3">
+              {(run || result) && <div className="mt-3">
                 <TelemetryStrip
                   run={run}
                   result={result}
@@ -1299,7 +1281,7 @@ function ResponseArena(props: {
                   fastest={fastestSlug === model.slug}
                   cheapest={cheapestSlug === model.slug}
                 />
-              </div>
+              </div>}
               <div className="mt-4 flex-1 space-y-4 border-t border-slate-100 pt-4">
                 <ArenaCardBody run={run} result={result} shownText={shownText} modelName={model.name} onRetry={() => onRetry(model.slug)} />
                 <TurnHistory turns={thread} />
@@ -1414,13 +1396,26 @@ function ModelDrawer(props: {
       .map(([provider, models]) => ({ provider, models: models.sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) }));
   }, [entries, modelsBySlug, query, speedFilter, priceFilter]);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    dialog.querySelector('input')?.focus();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [open]);
   if (!open) return null;
   const atCap = selectedSlugs.length >= MAX_MODELS;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Browse models">
-      <button type="button" aria-label="Close model browser" onClick={onClose} className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" />
-      <div className={`relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden ${ARENA_CLS}`}>
+    <dialog ref={dialogRef} className="model-browser" aria-label="Browse models"
+      onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className={`relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden ${ARENA_CLS}`}>
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <div>
             <h3 className="text-sm font-extrabold text-slate-950">Browse {totalCount} models</h3>
@@ -1477,13 +1472,13 @@ function ModelDrawer(props: {
           )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:px-5">
-          <p className="text-[11px] font-medium text-slate-500">{atCap ? 'Arena full — remove a model to add another.' : 'Tap a model to add or remove it from the arena.'}</p>
+          <p className="text-[11px] font-medium text-slate-500">{atCap ? 'Remove a model to add another.' : 'Select a model to add or remove it.'}</p>
           <button type="button" onClick={onClose} className={`inline-flex min-h-[40px] items-center rounded-full bg-slate-950 px-4 text-xs font-bold text-white hover:bg-slate-800 ${FOCUS}`}>
             Done
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -1582,8 +1577,9 @@ function ArenaCardBody(props: {
   }
   if (result) return <MarkdownBody text={result.text} />;
   return (
-    <p className="text-sm leading-relaxed text-slate-500">
-      Ready when you are — press run and compare latency, tokens, and cost against the others.
+    <p className="waiting-response">
+      <MessageSquareText size={20} aria-hidden="true" />
+      Waiting for your prompt
     </p>
   );
 }

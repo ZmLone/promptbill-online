@@ -140,74 +140,6 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Galaxy Playground button                                            */
-/* ------------------------------------------------------------------ */
-/* Deep-space base (dark enough that solid white text stays AA) with a
-   layered starfield (multiple radial-gradient dot layers at different
-   scales) and two soft nebula washes — violet/indigo with a faint
-   emerald echo so it sits naturally beside the site's emerald accents
-   while reading as its own focal action. The slow drift animates
-   background-position only (cheap, no repaint of layout). */
-.galaxy-playground-btn {
-  position: relative;
-  isolation: isolate;
-  color: #ffffff;
-  background-color: #0b1026;
-  background-image:
-    radial-gradient(ellipse 90% 140% at 12% 0%, rgba(139, 92, 246, 0.55), transparent 62%),
-    radial-gradient(ellipse 90% 140% at 88% 115%, rgba(16, 185, 129, 0.38), transparent 60%),
-    radial-gradient(ellipse 70% 120% at 55% 110%, rgba(56, 189, 248, 0.28), transparent 65%),
-    radial-gradient(circle at 8% 30%, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 22% 68%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 37% 22%, rgba(255, 255, 255, 0.65) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 48% 78%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 63% 38%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 74% 72%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 88% 24%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 95% 58%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 16% 88%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 30% 48%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.3px),
-    radial-gradient(circle at 56% 58%, rgba(255, 255, 255, 0.5) 0 0.7px, transparent 1.3px),
-    radial-gradient(circle at 82% 46%, rgba(255, 255, 255, 0.55) 0 0.7px, transparent 1.3px),
-    linear-gradient(135deg, #111a3d 0%, #0b1026 48%, #160f33 100%);
-  background-size:
-    100% 100%, 100% 100%, 100% 100%,
-    210px 120px, 180px 110px, 240px 130px, 200px 120px, 220px 115px,
-    190px 125px, 205px 120px, 230px 135px, 215px 120px, 195px 115px,
-    225px 130px, 185px 110px, 100% 100%;
-  background-repeat: no-repeat;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 6px 18px -6px rgba(79, 70, 229, 0.55),
-    0 2px 6px -2px rgba(11, 16, 38, 0.5);
-  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.55);
-  animation: galaxy-drift 14s ease-in-out infinite alternate;
-}
-
-.galaxy-playground-btn:hover {
-  filter: brightness(1.14);
-}
-
-.galaxy-playground-btn:active {
-  filter: brightness(1.05);
-}
-
-@keyframes galaxy-drift {
-  from {
-    background-position:
-      0 0, 0 0, 0 0,
-      0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-  }
-  to {
-    background-position:
-      0 0, 0 0, 0 0,
-      12px 7px, -9px 5px, 8px -6px, -11px -4px, 10px 6px,
-      -8px 8px, 12px -5px, -10px 7px, 9px -7px, -12px -6px,
-      11px 5px, -9px -8px, 7px 6px, 0 0;
-  }
-}
-
 /* Navigation progress bar (NavigationProgress.tsx): GPU transform
    only, no width/layout animation, no JS interval. Runs to ~90%
    damped, then completing class takes it to 100% + fade. */
@@ -226,21 +158,7 @@ body {
   animation: nav-progress-done 300ms ease-out forwards;
 }
 
-/* Galaxy drift paints 16 gradient layers forever — on low-end phones
-   that is constant background repaint. Pause it while the button is
-   off-screen (tray is fixed so always visible; desktop header pill
-   scrolls away). animation-timeline is progressively enhanced. */
-@supports (animation-timeline: view()) {
-  .galaxy-playground-btn {
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .galaxy-playground-btn {
-    animation: none;
-  }
   .menu-pop-in,
   .drawer-drop-in,
   .nav-progress-run,
@@ -584,13 +502,6 @@ body [data-site-shell] {
   --ink: #102e31;
   --accent: #007860;
 }
-.site-header nav[aria-label="Main Navigation"] { white-space: nowrap; }
-[data-site-shell] .galaxy-playground-btn {
-  background: #103c39;
-  box-shadow: none;
-  animation: none;
-}
-.site-header nav > a[aria-current="page"] { background: #007860; }
 [data-site-shell] :focus-visible { outline: 3px solid #0d9488; outline-offset: 3px; }
 [data-site-shell] :is(h1,h2,h3) { text-wrap: balance; overflow-wrap: anywhere; }
 [data-site-shell] h1 { letter-spacing: -.043em; }
@@ -606,12 +517,6 @@ body [data-site-shell] {
 [data-site-shell] main :is(th,td) { font-variant-numeric: tabular-nums; }
 [data-site-shell] main tbody tr:hover { background-color: #0d948810; }
 [data-site-shell] footer nav a:hover { color: var(--accent); text-decoration: underline; }
-@media (min-width:768px) and (max-width:1100px) {
-  .site-header > div { gap: 8px; padding-inline: 14px; }
-  .site-header nav[aria-label="Main Navigation"] { gap: 2px; font-size: 13px; }
-  .site-header nav[aria-label="Main Navigation"] > a { padding-inline: 9px; }
-}
-
 /* Homepage */
 .intro {
   position: relative;
@@ -815,7 +720,7 @@ th .pick-model { position:absolute; left:6px; top:7px; }
 .score-card:nth-child(2) { background:linear-gradient(110deg,#e6eeff,#fff); }
 .score-card a { overflow-wrap:anywhere; }
 .report-link,.model-actions a:first-child { background:var(--accent); color:white; }
-.model-actions a:last-child,.filter-toggle { border:1px solid #c3d6d3; color:var(--ink); background:white; }
+.model-actions a:not(:first-child),.filter-toggle { border:1px solid #c3d6d3; color:var(--ink); background:white; }
 .matrix thead tr { background:#eef5f4; }
 .mobile-matrix th:first-child { position:sticky; left:0; background:#f4f7f8; }
 .mobile-matrix thead th:nth-child(3) { background:#e6eeff; color:#254481; }

@@ -472,21 +472,16 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const navItems = [
     { id: 'overview', label: 'Overview' },
-    { id: 'hosting-endpoints', label: 'Pricing & Calculator' },
+    { id: 'hosting-endpoints', label: 'Pricing' },
     { id: 'benchmarks-charts', label: 'Benchmarks' },
     ...(capabilityItems.length > 0
-      ? [{ id: 'capability-breakdown', label: 'Benchmark Breakdown' }]
+      ? [{ id: 'capability-breakdown', label: 'By domain' }]
       : []),
-    { id: 'specifications', label: 'Endpoints' },
+    { id: 'specifications', label: 'Specifications' },
     ...(aliases.length > 0 ? [{ id: 'aliases', label: 'Aliases' }] : []),
     ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Alternatives' }] : []),
     ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Editorial' }] : []),
     { id: 'faq', label: 'FAQ' },
-  ];
-
-  const navActions = [
-    { label: 'Try in Playground', href: `/playground?models=${model.slug}` },
-    { label: 'Compare', href: `/compare?a=${model.slug}` },
   ];
 
   const canonical = `https://promptbill.online/models/${model.slug}`;
@@ -693,7 +688,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
         <div className="w-full min-w-0 bg-slate-50">
           <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md">
-            <ModelStickyNav items={navItems} actions={navActions} ariaLabel="Model sections" />
+            <ModelStickyNav items={navItems} ariaLabel="Model sections" />
           </div>
           <article className="mx-auto w-full max-w-[1480px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
             <section id="overview" className="model-overview scroll-mt-subnav">
@@ -721,6 +716,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
               <div className="model-title">
                 <h1 data-hero-heading="true">{model.name}</h1>
                 <div className="model-actions">
+                  {isActivelyTrackedModel(model) && <Link href={`/playground?models=${model.slug}`}>Try in Playground</Link>}
                   <Link href={`/compare?a=${model.slug}`}>Compare model</Link>
                   <Link href={`/cost/${model.slug}`}>Cost calculator →</Link>
                 </div>
