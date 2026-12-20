@@ -18,6 +18,7 @@ export function EndpointModeSwitcher({
     >
       <button
         type="button"
+        aria-pressed={mode === 'cheapest'}
         onClick={() => onChange('cheapest')}
         className={`min-h-[40px] whitespace-nowrap rounded-md px-2.5 py-1 font-semibold transition-colors ${
           mode === 'cheapest'
@@ -29,6 +30,7 @@ export function EndpointModeSwitcher({
       </button>
       <button
         type="button"
+        aria-pressed={mode === 'first-party'}
         onClick={() => onChange('first-party')}
         className={`min-h-[40px] whitespace-nowrap rounded-md px-2.5 py-1 font-semibold transition-colors ${
           mode === 'first-party'

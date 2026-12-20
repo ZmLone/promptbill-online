@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, Search, SlidersHorizontal, Scale, X } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
@@ -93,6 +94,12 @@ function CapabilityMark({ enabled, label }: { enabled: boolean; label: string })
       <span className="sr-only">{`${label}: ${status}`}</span>
     </span>
   );
+}
+
+function DirectoryQuery({ apply }: { apply: (value: string) => void }) {
+  const query = useSearchParams().get('q') ?? '';
+  useEffect(() => { apply(query); }, [apply, query]);
+  return null;
 }
 
 export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) {
@@ -239,6 +246,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
 
   return (
     <section className="directory">
+      <Suspense fallback={null}><DirectoryQuery apply={setQuery} /></Suspense>
       <div>
         <div className="directory-controls">
           <label className="relative block min-w-0">

@@ -48,7 +48,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const freshness = getRegistryFreshnessSummary();
   const catalogLastModified =
     parseDateSafe(freshness.latestVerifiedDate) ||
-    parseDateSafe('2026-12-10') ||
     undefined;
 
   const staticRoutes: MetadataRoute.Sitemap = [

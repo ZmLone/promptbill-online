@@ -7,17 +7,17 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: ['/', '/api/og/'],
         disallow: DISALLOWED_PATHS,
       },
       {
         userAgent: 'Mediapartners-Google',
-        allow: '/',
+        allow: ['/', '/api/og/'],
         disallow: DISALLOWED_PATHS,
       },
       {
         userAgent: 'AdsBot-Google',
-        allow: '/',
+        allow: ['/', '/api/og/'],
         disallow: DISALLOWED_PATHS,
       },
       {
@@ -31,12 +31,12 @@ export default function robots(): MetadataRoute.Robots {
           'Googlebot',
           'Bingbot',
         ],
-        allow: '/',
+        allow: ['/', '/api/og/'],
         disallow: DISALLOWED_PATHS,
       },
       {
         userAgent: ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended'],
-        allow: '/',
+        allow: ['/', '/api/og/'],
         disallow: DISALLOWED_PATHS,
       },
       {

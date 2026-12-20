@@ -8,15 +8,15 @@ export async function GET() {
   const freshness = getRegistryFreshnessSummary();
   const syncDate = freshness.latestVerifiedDate
     ? freshness.latestVerifiedDate.slice(0, 10)
-    : new Date().toISOString().slice(0, 10);
+    : 'unknown';
 
   const body = `# PromptBill (promptbill.online)
 
-> Verified LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} models (active, preview, deprecated, retired and superseded) and ${activeModels.length > 0 ? [...new Set(activeModels.map(m => m.provider))].length : 0} providers (last catalog sync: ${syncDate}).
+> LLM API token pricing per 1M tokens (USD), multi-endpoint inference cost comparison, composite benchmark leaderboard, workload matcher, and 30-day API spend calculator across ${activeModels.length} models (active, preview, deprecated, retired and superseded) and ${activeModels.length > 0 ? [...new Set(activeModels.map(m => m.provider))].length : 0} providers (latest catalog verification: ${syncDate}).
 
 ## Core Pages & Tools
 - [Home & 30-Day Spend Estimator](https://promptbill.online/): Multi-endpoint LLM API rate snapshot, interactive cost simulator, and model release timeline.
-- [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} models across every lifecycle status, per-1M-token rates, 3:1 blended costs, throughput, and benchmark scores.
+- [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} models across every lifecycle status, billing units, lifecycle, rates, 3:1 blended costs, throughput, and benchmark scores.
 - [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of ${activeModels.length} tracked models with workload presets, provider/license/caching/context and status filters, and individual model specification pages (\`/models/[slug]\`).
 - [LLM API Pricing Table](https://promptbill.online/pricing): Input, cached read, cache write, batch discount, and output token pricing (USD per 1M tokens) across official APIs and inference providers.
 - [30-Day API Cost Calculator](https://promptbill.online/calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.

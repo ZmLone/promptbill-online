@@ -15,7 +15,7 @@ import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetai
 import { JsonLd } from '../../../components/JsonLd';
 import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
-import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
+import { clampMetaDescription, canonicalUrl } from '../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -86,22 +86,12 @@ function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string
 }
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
-  return clampPageTitle(buildRawSearchTitle(modelA, modelB));
-}
-
-function buildRawSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
-  const combined = `${modelA.slug} ${modelA.name} ${modelB.slug} ${modelB.name}`.toLowerCase();
-  const hasHigh =
-    combined.includes('high') ||
-    combined.includes('sol') ||
-    combined.includes('hydrogen');
-  return hasHigh
-    ? `${modelA.name} vs ${modelB.name} (API Price, Speed & Winner)`
-    : `${modelA.name} vs ${modelB.name}: API Price, Speed & Benchmarks`;
+  const pair = `${modelA.name} vs ${modelB.name}`;
+  return pair.length > 42 ? pair : `${pair} – Price & Speed`;
 }
 
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
-  const raw = `${modelA.name} (${fmtRate(modelA.inputPer1M)}/${fmtRate(modelA.outputPer1M)} per 1M, ${fmtBlended3to1(modelA)} 3:1 blended, ${fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative)}, score ${fmtScore(modelA.score)}) vs ${modelB.name} (${fmtRate(modelB.inputPer1M)}/${fmtRate(modelB.outputPer1M)} per 1M, ${fmtBlended3to1(modelB)} 3:1 blended, ${fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative)}, score ${fmtScore(modelB.score)}).`;
+  const raw = `${modelA.name} vs ${modelB.name} API costs per million tokens at a 3:1 input/output mix are ${fmtBlended3to1(modelA)} and ${fmtBlended3to1(modelB)} respectively. Compare benchmarks and speed.`;
   return clampMetaDescription(raw);
 }
 

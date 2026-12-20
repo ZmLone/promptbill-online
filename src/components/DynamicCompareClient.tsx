@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { comparisonLink, reportLink } from '@/lib/comparisonLinks';
+import { formatTokenPrice as fmtPrice } from '@/lib/formatPrice';
+import { reportLink } from '@/lib/comparisonLinks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -17,25 +18,17 @@ import {
   Search,
   ChevronDown,
   ArrowUpRight,
-  Sparkles,
   Check,
   X,
 } from 'lucide-react';
 import type { ModelEntry } from '../lib/catalog';
-import { getActivelyTrackedModels, getModelStatusBadge } from '../lib/catalogClient';
+import { getActivelyTrackedModels } from '../lib/catalogClient';
 import { ModelStatusBadge } from './ModelStatusBadge';
 import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
-
-function fmtPrice(v: unknown): string {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return 'N/A';
-  if (v === 0) return '$0.00';
-  if (v < 0.01) return `$${v.toFixed(4)}`;
-  return `$${v.toFixed(2)}`;
-}
 
 function fmtScore(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : 'N/A';
@@ -275,7 +268,7 @@ function SearchableModelSelect({
         } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
       >
         <span className="min-w-0 [overflow-wrap:anywhere] py-2 sm:hidden">{selectedModel?.name ?? 'Select a model'}</span>
-        <span className="hidden truncate sm:block" title={displayLabel}>{displayLabel}</span>
+        <span className="hidden truncate sm:block" title={displayLabel}>{selectedModel?.name ?? displayLabel}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform ${
             open ? 'rotate-180' : ''
@@ -365,67 +358,12 @@ function SearchableModelSelect({
   );
 }
 
-function ScoreRing({
-  score,
-  isTopScore,
-}: {
-  score: number | null;
-  isTopScore: boolean;
-}) {
-  const clamped =
-    typeof score === 'number' && Number.isFinite(score)
-      ? Math.max(0, Math.min(100, score))
-      : 0;
-  const radius = 34;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-      <svg className="h-24 w-24 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke="#e2e8f0"
-          strokeWidth="6.5"
-        />
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke={isTopScore ? '#0d7a4a' : '#94a3b8'}
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span
-          className={`text-base font-extrabold tracking-tight leading-none ${
-            isTopScore ? 'text-emerald-800' : 'text-slate-900'
-          }`}
-        >
-          {typeof score === 'number' && Number.isFinite(score) ? score.toFixed(1) : '—'}
-        </span>
-        {isTopScore ? (
-          <span className="mt-1 rounded-full bg-emerald-800 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
-            Top Score
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 export function DynamicCompareClient({
   models,
   reportSlugs,
   initialSlugs,
   initialMode,
+  initialVolume,
   initialA,
   initialB,
 }: {
@@ -433,6 +371,7 @@ export function DynamicCompareClient({
   models: any[];
   reportSlugs: string[];
   initialSlugs: string[];
+  initialVolume?: number;
   initialMode?: EndpointSelectionMode;
   initialA?: string;
   initialB?: string;
@@ -463,9 +402,12 @@ export function DynamicCompareClient({
   const [modelBSlug, setModelBSlug] = useState<string>(() => {
     if (initialB && initialB !== modelASlug && trackedModels.some((m) => String(m.slug) === initialB)) return initialB;
     if (initialSlugs[1] && initialSlugs[1] !== modelASlug && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
-    const second = sortedCatalog.find(
-      (m) => String(m.slug) !== modelASlug
-    );
+    const first = sortedCatalog.find(m => m.slug === modelASlug);
+    const second = sortedCatalog.find(m =>
+      m.provider !== first?.provider && m.modality === first?.modality &&
+      m.inputPer1M != null && m.inputPer1M !== first?.inputPer1M &&
+      m.outputPer1M != null && getActivelyTrackedModels([m]).length > 0
+    ) ?? sortedCatalog.find(m => m.slug !== modelASlug);
     return String(second?.slug || sortedCatalog[1]?.slug || trackedModels[1]?.slug || trackedModels[0]?.slug || '');
   });
 
@@ -478,7 +420,7 @@ export function DynamicCompareClient({
     return String(unused?.slug || sortedCatalog[0]?.slug || '');
   });
 
-  const [providerTab, setProviderTab] = useState<string>('ALL');
+  const [volume, setVolume] = useState(initialVolume ?? 1);
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>(initialMode ?? 'cheapest');
 
   // Prop-driven selection is already applied by the useState initializers
@@ -544,14 +486,15 @@ export function DynamicCompareClient({
     const scores = comparedModels
       .map((m) => (typeof m.score === 'number' && Number.isFinite(m.score) ? m.score : null))
       .filter((n): n is number => n !== null);
-    return scores.length > 0 ? Math.max(...scores) : null;
+    return scores.length === comparedModels.length ? Math.max(...scores) : null;
   }, [comparedModels, benchmarkComparisonAvailable]);
 
-  function handleCompareUrlSync(nextA: string, nextB: string, nextExtra: string[]) {
+  function handleCompareUrlSync(nextA: string, nextB: string, nextExtra: string[], mode = endpointMode, millions = volume) {
     const list = Array.from(new Set([nextA, nextB, ...nextExtra].filter(Boolean)));
     const params = new URLSearchParams();
     if (list.length > 0) params.set('models', list.join(','));
-    params.set('mode', endpointMode);
+    params.set('mode', mode);
+    params.set('volume', String(millions));
     if (nextA) params.set('a', nextA);
     if (nextB) params.set('b', nextB);
     router.replace(`/compare?${params.toString()}`, { scroll: false });
@@ -577,102 +520,10 @@ export function DynamicCompareClient({
     handleCompareUrlSync(modelASlug, modelBSlug, updated);
   }
 
-  const popularMatchups = useMemo(() => {
-    const top = sortedCatalog.slice(0, 8);
-    const pairs: Array<{ a: (typeof top)[number]; b: (typeof top)[number] }> = [];
-    for (let i = 0; i < top.length && pairs.length < 6; i++) {
-      for (let j = i + 1; j < top.length && pairs.length < 6; j++) {
-        if (normalizeModelModality(top[i].modality) !== normalizeModelModality(top[j].modality)) {
-          continue;
-        }
-        pairs.push({ a: top[i], b: top[j] });
-      }
-    }
-    return pairs;
-  }, [sortedCatalog]);
-
-  const providers = useMemo(() => {
-    const set = new Set<string>();
-    for (const m of sortedCatalog) {
-      if (m.provider) set.add(normalizeProvider(m.provider).name);
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [sortedCatalog]);
-
-  const groupedMatchups = useMemo(() => {
-    const filteredModels =
-      providerTab === 'ALL'
-        ? sortedCatalog
-        : sortedCatalog.filter((m) => normalizeProvider(m.provider).name === providerTab);
-
-    return filteredModels.slice(0, 12).map((primary) => {
-      const opponents = sortedCatalog
-          .filter(
-            (other) =>
-              String(other.slug) !== String(primary.slug) &&
-              normalizeModelModality(other.modality) === normalizeModelModality(primary.modality)
-          )
-        .slice(0, 4);
-      return {
-        primary,
-        opponents,
-      };
-    });
-  }, [sortedCatalog, providerTab]);
-
   const reports = useMemo(() => new Set(reportSlugs), [reportSlugs]);
   const dedicatedCanonicalHref = modelA && modelB
     ? reportLink(reports, modelA.slug, modelB.slug)
     : null;
-
-  const geoVerdict = useMemo(() => {
-    if (!modelA || !modelB || String(modelA.slug) === String(modelB.slug)) return null;
-    const pairHasSameModality =
-      normalizeModelModality(modelA.modality) === normalizeModelModality(modelB.modality);
-    const scoreA =
-      pairHasSameModality && typeof modelA.score === 'number' ? modelA.score : null;
-    const scoreB =
-      pairHasSameModality && typeof modelB.score === 'number' ? modelB.score : null;
-    const scoreLeader =
-      scoreA !== null && scoreB !== null
-        ? scoreA >= scoreB
-          ? modelA
-          : modelB
-        : null;
-    const scoreRunnerUp = scoreLeader
-      ? scoreLeader.slug === modelA.slug
-        ? modelB
-        : modelA
-      : null;
-
-    const blendA = modelA.blendedPer1M;
-    const blendB = modelB.blendedPer1M;
-    const blendedTie =
-      modelA.pricingUnit === 'per_1m_tokens' &&
-      modelB.pricingUnit === 'per_1m_tokens' &&
-      blendA !== null &&
-      blendB !== null &&
-      Math.abs(blendA - blendB) < 1e-6;
-    const cheaperModel =
-      blendedTie ||
-      modelA.pricingUnit !== 'per_1m_tokens' ||
-      modelB.pricingUnit !== 'per_1m_tokens' ||
-      blendA === null ||
-      blendB === null
-        ? null
-        : blendA < blendB
-        ? modelA
-        : modelB;
-
-    return {
-      scoreLeader,
-      scoreRunnerUp,
-      cheaperModel,
-      blendedTie,
-      pairHasSameModality,
-      modeLabel: endpointMode === 'official' ? 'First-Party Official API' : 'Cheapest Endpoint',
-    };
-  }, [modelA, modelB, endpointMode]);
 
   const mobileRows: [string, (m: (typeof comparedModels)[number]) => string][] = [
     ['Score', m => fmtScore(m.score)],
@@ -687,15 +538,15 @@ export function DynamicCompareClient({
     ['Batch', m => m.batchDiscount > 0 ? `−${Math.round(m.batchDiscount * 100)}%` : 'Standard'],
     ['Endpoint', m => m._activeHost || 'N/A'],
   ];
-  const cardModels = comparedModels.slice(0, 2);
+  const maxCost = Math.max(0, ...comparedModels.map(m => m.blendedPer1M ?? 0));
 
   return (
     <section
-      className="comparison space-y-5 pb-6"
+      className="comparison bench"
     >
       {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
       <div className="compare-controls space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="bench-tools">
           <div className="model-pickers min-w-0 flex-1">
             <SearchableModelSelect
               id="pb-select-model-a"
@@ -733,13 +584,16 @@ export function DynamicCompareClient({
           </div>
 
           <div className="compare-options flex flex-wrap items-center gap-2 shrink-0">
-            <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
+            <EndpointModeSwitcher mode={endpointMode} onChange={mode => {
+              setEndpointMode(mode);
+              handleCompareUrlSync(modelASlug, modelBSlug, extraSlugs, mode);
+            }} />
 
             <button
               type="button"
               aria-expanded={showAddRow}
               onClick={() => setShowAddRow((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{showAddRow ? 'Hide extras' : 'Add model'}</span>
@@ -808,57 +662,35 @@ export function DynamicCompareClient({
         </div>
       ) : null}
 
-      {/* Two Summary Cards with Circular Score Gauges */}
-      <div className="score-cards">
-        {cardModels.map((m) => {
-          const isTop =
-            topScoreVal !== null &&
-            typeof m.score === 'number' &&
-            m.score === topScoreVal;
-          return (
-            <div
-              key={m.slug}
-              className="score-card"
-            >
-              <ProviderLogo
-                provider={m.providerName}
-                providerSlug={m.providerSlug}
-                modelId={m.id}
-                modelName={m.name}
-                modelSlug={m.slug}
-                size="md"
-              />
-              <ScoreRing score={m.score} isTopScore={isTop} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Link
-                    href={`/models/${m.slug}`}
-                    className="break-words text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
-                  >
-                    {m.name}
-                  </Link>
-                  <ModelStatusBadge record={m} />
-                </div>
-                <div className="text-[11px] font-medium text-slate-500">
-                  {m.providerName} · {pricingUnitLabel(m.pricingUnit)}
-                </div>
-                <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-0.5 font-mono text-sm sm:text-[15px] font-bold text-slate-950">
-                  <span>
-                    {fmtPrice(m.inputPer1M)} input
-                  </span>
-                  <span>
-                    {fmtPrice(m.outputPer1M)} output
-                  </span>
-                </div>
-              </div>
+      <section className="cost-chart" aria-label="Token cost estimates">
+        <div className="chart-top">
+          <div>
+            <h2>Estimated API cost</h2>
+            <p>USD for {volume * 0.75}M input and {volume * 0.25}M output tokens</p>
+          </div>
+          <div role="group" aria-label="Total tokens">
+            {[1, 10, 100].map(n => (
+              <button type="button" key={n} aria-pressed={volume === n} onClick={() => {
+                setVolume(n);
+                handleCompareUrlSync(modelASlug, modelBSlug, extraSlugs, endpointMode, n);
+              }}>{n}M</button>
+            ))}
+          </div>
+        </div>
+        <div aria-live="polite">
+          {comparedModels.map(m => (
+            <div key={m.slug} className="cost-line">
+              <Link href={`/models/${m.slug}`}>{m.name} <ModelStatusBadge record={m} /></Link>
+              <div aria-hidden="true"><i style={{width: maxCost ? `${100 * (m.blendedPer1M ?? 0) / maxCost}%` : '0%'}} /></div>
+              <strong>{m.blendedPer1M == null ? 'N/A' : fmtPrice(m.blendedPer1M * volume)}</strong>
             </div>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold tracking-tight">Side by side</h2>
-        {dedicatedCanonicalHref && <Link className="report-link" href={dedicatedCanonicalHref}>Full report for A &amp; B <ArrowUpRight size={16}/></Link>}
+          ))}
+        </div>
+        <p>Standard rates without caching or batch discounts. N/A indicates missing rates or other billing units. <Link href="/calculator">Customize usage →</Link></p>
+      </section>
+      <div className="bench-title">
+        <h2>Model specifications</h2>
+        {dedicatedCanonicalHref && <Link className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowUpRight size={16}/></Link>}
       </div>
       <div className="mobile-matrix sm:hidden">
         {comparedModels.length > 2 && <p className="mb-2 text-xs text-slate-600">Swipe across to see all {comparedModels.length} models.</p>}
@@ -1086,203 +918,6 @@ export function DynamicCompareClient({
         </table>
       </div>
 
-      {/* Summary verdict & detailed comparison CTA banner */}
-      {dedicatedCanonicalHref && modelA && modelB && geoVerdict ? (
-        <article
-          className="rounded-xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {modelA.name} vs {modelB.name} · {geoVerdict.modeLabel} Verdict
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">
-              {!geoVerdict.pairHasSameModality ? (
-                <>Benchmark results are not directly comparable across {modelA.modality} and {modelB.modality} modalities.</>
-              ) : geoVerdict.scoreLeader && geoVerdict.scoreRunnerUp ? (
-                <>
-                  <strong>{geoVerdict.scoreLeader.name}</strong> leads on benchmark accuracy (
-                  {fmtScore(geoVerdict.scoreLeader.score)} vs {fmtScore(geoVerdict.scoreRunnerUp.score)})
-                </>
-              ) : (
-                <>Benchmark comparison pending because scores are not available for both models.</>
-              )}
-              {geoVerdict.blendedTie
-                ? ` ${modelA.name} and ${modelB.name} tie on 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(modelB.blendedPer1M)}/1M). Neither model is cheaper on this basis.`
-                : geoVerdict.cheaperModel
-                ? ` ${geoVerdict.cheaperModel.name} offers lower 3:1 blended token pricing (${fmtPrice(modelA.blendedPer1M)}/1M vs ${fmtPrice(modelB.blendedPer1M)}/1M).`
-                : ''}
-            </p>
-            <p className="text-xs text-slate-600">
-              Open the full head-to-head report for category winners, workload spend simulators,
-              latency race benchmarks, and specification tables.
-            </p>
-          </div>
-
-          <Link
-            href={dedicatedCanonicalHref}
-            aria-label={`Open Full Head-to-Head Report: ${modelA.name} vs ${modelB.name}`}
-            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-emerald-950 bg-emerald-900 px-6 py-3 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 sm:text-base"
-          >
-            <span>Open Full Head-to-Head Report</span>
-            <span className="sr-only">{modelA.name} vs {modelB.name}</span>
-            <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-          </Link>
-        </article>
-      ) : null}
-
-      {/* Popular & Trending Matchups */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-slate-950">Popular &amp; Trending Matchups</h2>
-          {dedicatedCanonicalHref && modelA && modelB ? (
-            <Link
-              href={dedicatedCanonicalHref}
-              className="inline-flex min-h-[44px] items-center rounded-full border-2 border-emerald-900 bg-emerald-900 px-4 text-xs font-extrabold text-white hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
-            >
-              Open Full Head-to-Head Report: {modelA.name} vs {modelB.name} →
-            </Link>
-          ) : null}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {popularMatchups.map(({ a, b }) => {
-            const pairHref = comparisonLink(reports, a.slug, b.slug);
-            return (
-              <div
-                key={`${a.slug}-${b.slug}`}
-                className="rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-2.5"
-              >
-                <div className="space-y-1">
-                  <Link
-                    href={pairHref}
-                    className="text-xs sm:text-sm font-bold text-slate-950 hover:text-emerald-800"
-                  >
-                    {a.name} vs. {b.name}
-                  </Link>
-                  <div className="text-[11px] font-mono text-slate-600">
-                    Score {a.score === null ? 'Unbenchmarked' : fmtScore(a.score)} vs{' '}
-                    {b.score === null ? 'Unbenchmarked' : fmtScore(b.score)} ·{' '}
-                    {fmtPrice(a.inputPer1M)}/{fmtPrice(a.outputPer1M)} vs {fmtPrice(b.inputPer1M)}/
-                    {fmtPrice(b.outputPer1M)} {pricingUnitLabel(a.pricingUnit)}
-                  </div>
-                  {(getModelStatusBadge(a) || getModelStatusBadge(b)) && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <ModelStatusBadge record={a} />
-                      <ModelStatusBadge record={b} />
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModelASlug(String(a.slug));
-                      setModelBSlug(String(b.slug));
-                      handleCompareUrlSync(String(a.slug), String(b.slug), extraSlugs);
-                    }}
-                    className="text-left text-xs font-semibold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer"
-                  >
-                    Load above ↑
-                  </button>
-                  <Link
-                    href={pairHref}
-                    aria-label={`Open Full Head-to-Head Report: ${a.name} vs ${b.name}`}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-emerald-900 bg-emerald-900 px-3.5 text-xs font-extrabold text-white hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
-                  >
-                    Open Full Head-to-Head Report →
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* All Head-to-Head Model Matchups */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-950">
-              All Head-to-Head Model Matchups
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Grouped by primary model with scores, official API pricing, and throughput.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Filter matchups by provider">
-            <button
-              type="button"
-              aria-pressed={providerTab === 'ALL'}
-              onClick={() => setProviderTab('ALL')}
-              className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                providerTab === 'ALL'
-                  ? 'bg-slate-950 text-white'
-                  : 'border border-slate-300 bg-white text-slate-800 hover:border-slate-950 hover:text-slate-950'
-              }`}
-            >
-              All
-            </button>
-            {providers.map((prov) => (
-              <button
-                key={prov}
-                type="button"
-                aria-pressed={providerTab === prov}
-                onClick={() => setProviderTab(prov)}
-                className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                  providerTab === prov
-                    ? 'bg-emerald-900 text-white'
-                    : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-800 hover:text-emerald-950'
-                }`}
-              >
-                {prov}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {groupedMatchups.map(({ primary, opponents }) => (
-            <div
-              key={primary.slug}
-              className="rounded-xl border border-slate-200/80 p-4 space-y-2.5"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <span className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-950">
-                  {primary.name} Comparisons
-                  <ModelStatusBadge record={primary} />
-                </span>
-                <span className="font-mono text-[11px] text-slate-600">
-                  Score {primary.score === null ? 'Unbenchmarked' : fmtScore(primary.score)} ·{' '}
-                  {fmtPrice(primary.inputPer1M)}/{fmtPrice(primary.outputPer1M)}{' '}
-                  {pricingUnitLabel(primary.pricingUnit)}
-                </span>
-              </div>
-              <ul className="space-y-1.5 text-xs">
-                {opponents.map((opp) => {
-                  const pairHref = comparisonLink(reports, primary.slug, opp.slug);
-                  return (
-                    <li key={opp.slug} className="flex items-center justify-between gap-2">
-                      <Link
-                        href={pairHref}
-                        className="font-semibold text-slate-700 hover:text-emerald-800"
-                      >
-                        {primary.name} vs. {opp.name}
-                      </Link>
-                      <span className="font-mono text-[11px] text-slate-600 shrink-0">
-                        {fmtScore(primary.score)} vs {fmtScore(opp.score)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }

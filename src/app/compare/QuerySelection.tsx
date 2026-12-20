@@ -9,10 +9,11 @@ type Props = Omit<ComponentProps<typeof DynamicCompareClient>, 'initialSlugs' | 
 export default function QuerySelection(props: Props) {
   const params = useSearchParams();
   const models = params.getAll('models').join(',').split(',').map((slug) => slug.trim());
+  const volume = Number(params.get('volume'));
   const mode = params.get('mode');
   const a = params.get('a')?.trim() || '';
   const b = params.get('b')?.trim() || '';
-  const slugs = Array.from(new Set([...models, a, b].filter(Boolean)));
-  return <DynamicCompareClient {...props} key={JSON.stringify([slugs, a, b])}
-    initialMode={mode === 'first-party' || mode === 'official' ? mode : "cheapest"} initialSlugs={slugs} initialA={a} initialB={b} />;
+  const slugs = Array.from(new Set([a, b, ...models].filter(slug => slug && props.models.some(m => m.slug === slug))));
+  return <DynamicCompareClient {...props} initialVolume={[10, 100].includes(volume) ? volume : 1} key={JSON.stringify(slugs)}
+    initialMode={mode === 'first-party' || mode === 'official' ? 'first-party' : "cheapest"} initialSlugs={slugs} initialA={slugs[0]} initialB={slugs[1]} />;
 }

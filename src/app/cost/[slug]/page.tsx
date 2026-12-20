@@ -10,7 +10,7 @@ import {
 import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
-import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
+import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 
@@ -37,7 +37,7 @@ export async function generateMetadata({
   const prov = normalizeProvider(model.provider).name;
   const inStr = formatTokenPrice(model.inputPer1M);
   const outStr = formatTokenPrice(model.outputPer1M);
-  const title = clampPageTitle(`${model.name} API Cost Calculator & Token Pricing (${prov})`);
+  const title = `${model.name} API Cost Calculator`;
   const description = clampMetaDescription(
     `Calculate ${model.name} (${prov}) API spend for 1M, 10M, and 100M tokens. Current rates: ${inStr} input / ${outStr} output per 1M tokens with caching & batch discounts.`
   );

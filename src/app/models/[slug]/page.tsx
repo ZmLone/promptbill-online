@@ -25,7 +25,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
-import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
+import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -179,7 +179,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
   const statusBadge = getModelStatusBadge(model);
   const statusPart = statusBadge ? ` (${statusBadge.label})` : '';
-  const baseTitle = clampPageTitle(`${model.name} API Pricing, Benchmarks & Cost (${model.provider})`);
+  const baseTitle = `${model.name} API Pricing & Benchmarks`;
   const description = clampMetaDescription(
     `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
@@ -380,13 +380,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
     model.inputPer1M !== null && model.outputPer1M !== null
       ? fmtMoney((3 * model.inputPer1M + model.outputPer1M) / 4)
       : 'N/A';
-  const releaseOrUpdated =
-    model.releaseDate ||
-    model.updatedAt ||
-    model.pricingProvenance?.lastVerified ||
-    model.benchmarkProvenance?.lastVerified ||
-    model.speedProvenance?.lastVerified ||
-    null;
+  const releaseOrUpdated = [
+    model.updatedAt, model.releaseDate, model.pricingProvenance?.lastVerified,
+    model.benchmarkProvenance?.lastVerified, model.speedProvenance?.lastVerified,
+  ].filter((value): value is string => !!value && Number.isFinite(Date.parse(value)))
+    .sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
 
   const overviewDescription = buildModelOverviewCopy(model, {
     isNonGen,
@@ -408,7 +406,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const geoSummaryText = `${model.name} is a${statusBadge ? ` ${statusBadge.label.toLowerCase()}` : ''} model from the ${model.provider} creator lab${
     model.family ? ` in the ${model.family} family` : ''
-  }, available through ${model.hostingEndpoints.length} hosting provider${
+  }, with ${model.hostingEndpoints.length} listed hosting provider${
     model.hostingEndpoints.length === 1 ? '' : 's'
   }. Catalog pricing is ${fmtMoney(model.inputPer1M)} per 1M input tokens and ${fmtMoney(
     model.outputPer1M
@@ -1068,6 +1066,14 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 Model facts
               </h2>
               <p className="mt-2 max-w-5xl text-sm leading-6 text-stone-600">{geoSummaryText}</p>
+              <p className="mt-3 text-sm text-slate-700">
+                Pricing status · {model.pricingProvenance.status}
+                {model.pricingProvenance.lastVerified && <> · Last checked {model.pricingProvenance.lastVerified.slice(0, 10)}</>}
+                {model.pricingProvenance.sourceUrl?.startsWith('https://') && (
+                  <> · <a className="underline" href={model.pricingProvenance.sourceUrl}>Pricing source</a></>
+                )}
+                {' · '}<Link className="underline" href="/methodology">Verification method</Link>
+              </p>
               <p className="mt-2 text-xs leading-5 text-stone-500">
                 Hosting providers: {model.hostingEndpoints.map((endpoint) => endpoint.host).join(', ') || 'not listed'}.
                 Provider prices and endpoint capabilities are shown separately from the creator lab.

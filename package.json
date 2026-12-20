@@ -16,6 +16,7 @@
     "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
     "test:dedupe-verdict": "node --experimental-strip-types src/lib/__tests__/dedupeVerdict.test.ts",
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",
+    "audit:search": "node scripts/audit-search.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs"
   },
   "dependencies": {
