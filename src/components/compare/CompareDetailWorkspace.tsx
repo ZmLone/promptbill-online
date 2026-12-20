@@ -1,4 +1,5 @@
 "use client";
+import { higherPair, workloadValue } from "../../lib/ranking";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { comparisonLink } from "@/lib/comparisonLinks";
@@ -293,7 +294,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const [isRacing, setIsRacing] = useState<boolean>(false);
   const [progressA, setProgressA] = useState<number>(0);
   const [progressB, setProgressB] = useState<number>(0);
-  const [elapsedMs, setElapsedMs] = useState<number>(0);
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
 
@@ -342,28 +342,17 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       ? (3 * inB + outB) / 4
       : null;
 
-  const valA =
-    sameModality &&
-    modelA.pricingUnit === "per_1m_tokens" &&
-    typeof modelA.score === "number" &&
-    typeof outA === "number" &&
-    outA > 0
-      ? Number((modelA.score / outA).toFixed(1))
-      : null;
-  const valB =
-    sameModality &&
-    modelB.pricingUnit === "per_1m_tokens" &&
-    typeof modelB.score === "number" &&
-    typeof outB === "number" &&
-    outB > 0
-      ? Number((modelB.score / outB).toFixed(1))
-      : null;
+  const valA = sameModality && modelA.pricingUnit === "per_1m_tokens"
+    ? workloadValue(modelA.score, inA, outA) : null;
+  const valB = sameModality && modelB.pricingUnit === "per_1m_tokens"
+    ? workloadValue(modelB.score, inB, outB) : null;
 
   const rawSpeedA = !modelA.isNonGenerative ? (effA.tokPerSec ?? modelA.tokPerSec) : null;
   const rawSpeedB = !modelB.isNonGenerative ? (effB.tokPerSec ?? modelB.tokPerSec) : null;
 
-  const raceSpeedA = typeof rawSpeedA === "number" && rawSpeedA > 0 ? rawSpeedA : 65;
-  const raceSpeedB = typeof rawSpeedB === "number" && rawSpeedB > 0 ? rawSpeedB : 65;
+  const raceSpeedA = typeof rawSpeedA === "number" && rawSpeedA > 0 ? rawSpeedA : 0;
+  const raceSpeedB = typeof rawSpeedB === "number" && rawSpeedB > 0 ? rawSpeedB : 0;
+  const canRace = sameModality && raceSpeedA > 0 && raceSpeedB > 0;
 
   const ctxNumA = parseContextNum(modelA.contextWindow);
   const ctxNumB = parseContextNum(modelB.contextWindow);
@@ -374,16 +363,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     const scoreB =
       sameModality && typeof modelB.score === "number" ? modelB.score : null;
 
-    const qualityWinner =
-      scoreA !== null && scoreB !== null && scoreA !== scoreB
-        ? scoreA > scoreB
-          ? modelA
-          : modelB
-        : scoreA !== null
-        ? modelA
-        : scoreB !== null
-        ? modelB
-        : null;
+    const qualityWinner = higherPair(scoreA, scoreB, modelA, modelB);
 
     const qualityRunnerUp =
       qualityWinner?.slug === modelA.slug
@@ -421,10 +401,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       ? blendA < blendB
         ? modelA
         : modelB
-      : valA !== null && valB !== null && valA !== valB
-      ? valA > valB
-        ? modelA
-        : modelB
       : null;
 
     const costRunnerUp =
@@ -448,29 +424,12 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             loseBlend
           )}/1M for ${costRunnerUp.name}${
             pctCheaper ? ` (${pctCheaper}% lower token spend)` : ""
-          }, yielding ${
-            costWinner.slug === modelA.slug
-              ? valA !== null
-                ? `${valA.toFixed(1)} pts/$`
-                : "N/A"
-              : valB !== null
-              ? `${valB.toFixed(1)} pts/$`
-              : "N/A"
-          } output value.`
+          }.`
         : `3:1 blended API pricing is ${blendA !== null ? formatCurrency(blendA) : "N/A"}/1M for ${
             modelA.name
           } and ${blendB !== null ? formatCurrency(blendB) : "N/A"}/1M for ${modelB.name}.`;
 
-    const speedWinner =
-      typeof rawSpeedA === "number" && typeof rawSpeedB === "number" && rawSpeedA !== rawSpeedB
-        ? rawSpeedA > rawSpeedB
-          ? modelA
-          : modelB
-        : typeof rawSpeedA === "number"
-        ? modelA
-        : typeof rawSpeedB === "number"
-        ? modelB
-        : null;
+    const speedWinner = sameModality ? higherPair(rawSpeedA, rawSpeedB, modelA, modelB) : null;
 
     const speedRunnerUp =
       speedWinner?.slug === modelA.slug
@@ -502,29 +461,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     const reA = sameModality && typeof modelA.re === "number" ? modelA.re : null;
     const reB = sameModality && typeof modelB.re === "number" ? modelB.re : null;
 
-    const techScoreA = (coA ?? 0) + (reA ?? 0);
-    const techScoreB = (coB ?? 0) + (reB ?? 0);
-
-    const codingWinner = !sameModality
-      ? null
-      :
-      (coA !== null || reA !== null || coB !== null || reB !== null) && techScoreA !== techScoreB
-        ? techScoreA > techScoreB
-          ? modelA
-          : modelB
-        : qualityWinner;
-
+    const codingWinner = higherPair(coA, coB, modelA, modelB);
     const codingProof = !sameModality
       ? "Domain benchmark scores are not compared across different modalities."
-      : coA !== null || coB !== null || reA !== null || reB !== null
-        ? `${modelA.name} scores ${fmtMetric(coA)} in Coding (CO) and ${fmtMetric(
-            reA
-          )} in Reasoning (RE), compared to ${fmtMetric(coB)} (CO) and ${fmtMetric(reB)} (RE) for ${
-            modelB.name
-          }.`
-        : `Domain sub-scores for Coding (CO) and Reasoning (RE) are ${fmtMetric(
-            coA
-          )}/${fmtMetric(reA)} vs ${fmtMetric(coB)}/${fmtMetric(reB)}.`;
+      : `Coding scores are ${fmtMetric(coA)} for ${modelA.name} and ${fmtMetric(coB)} for ${modelB.name}. Reasoning scores are shown separately at ${fmtMetric(reA)} and ${fmtMetric(reB)}.`;
 
     const contextProof =
       modelA.contextWindow || modelB.contextWindow
@@ -614,27 +554,24 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     outB,
     blendA,
     blendB,
-    valA,
-    valB,
     rawSpeedA,
     rawSpeedB,
   ]);
 
   useEffect(() => {
-    if (!isRacing) {
+    if (!isRacing || !canRace) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       return;
     }
 
-    startTimeRef.current = performance.now() - elapsedMs;
-    const maxSpd = Math.max(raceSpeedA, raceSpeedB, 20);
+    startTimeRef.current = performance.now();
+    const maxSpd = Math.max(raceSpeedA, raceSpeedB);
     const baseDurationMs = 3600;
-    const durationA = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(raceSpeedA, 20))));
-    const durationB = Math.max(1200, Math.round(baseDurationMs * (maxSpd / Math.max(raceSpeedB, 20))));
+    const durationA = Math.max(1200, Math.round(baseDurationMs * (maxSpd / raceSpeedA)));
+    const durationB = Math.max(1200, Math.round(baseDurationMs * (maxSpd / raceSpeedB)));
 
     const tick = (now: number) => {
       const dt = now - (startTimeRef.current ?? now);
-      setElapsedMs(dt);
 
       const pA = Math.min(1, dt / durationA);
       const pB = Math.min(1, dt / durationB);
@@ -652,12 +589,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isRacing, scenario, raceSpeedA, raceSpeedB, elapsedMs]);
+  }, [isRacing, scenario, raceSpeedA, raceSpeedB, canRace]);
 
   const startRace = () => {
     setProgressA(0);
     setProgressB(0);
-    setElapsedMs(0);
     setIsRacing(true);
   };
 
@@ -665,7 +601,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     setIsRacing(false);
     setProgressA(0);
     setProgressB(0);
-    setElapsedMs(0);
   };
 
   const visibleTokensA = Math.min(
@@ -826,9 +761,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           : "none",
     },
     {
-      label: "Efficiency Value (Score / $ Output)",
+      label: "Value per 1,000 standard calls",
       meaning:
-        "Composite benchmark points earned per $1.00 of output token spend (higher means better intelligence per dollar).",
+        "Composite score divided by the cost of 1,000 requests at 3,500 input and 500 output tokens each, without caching.",
       a: valA !== null ? `${valA.toFixed(1)} pts/$` : "N/A",
       b: valB !== null ? `${valB.toFixed(1)} pts/$` : "N/A",
       win: valA !== null && valB !== null && valA !== valB ? (valA > valB ? "A" : "B") : "none",
@@ -1061,7 +996,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     Head-to-Head Comparison
                   </span>
                 </div>
-                <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
+                <EndpointModeSwitcher mode={endpointMode} onChange={mode => { resetRace(); setEndpointMode(mode); }} />
               </div>
 
               <table className="pair-table">
@@ -1186,7 +1121,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         ? "Not comparable"
                         : analysis.qualityWinner
                         ? analysis.qualityWinner.name
-                        : "Pending"}
+                        : "No clear winner"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1198,14 +1133,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <DollarSign className="w-4 h-4 text-emerald-700" />
-                      Cost &amp; Token Value Winner
+                      Lower 3:1 blended price
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
                       {analysis.blendedTie
                         ? "Tied pricing"
                         : analysis.costWinner
                         ? analysis.costWinner.name
-                        : "Comparable"}
+                        : "No clear winner"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1220,7 +1155,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Throughput &amp; Speed Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {analysis.speedWinner ? analysis.speedWinner.name : "Comparable"}
+                      {analysis.speedWinner ? analysis.speedWinner.name : "No clear winner"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1232,14 +1167,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <Code2 className="w-4 h-4 text-emerald-700" />
-                      Coding &amp; Reasoning Winner
+                      Coding benchmark leader
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
                       {!sameModality
                         ? "Not comparable"
                         : analysis.codingWinner
                         ? analysis.codingWinner.name
-                        : "Pending"}
+                        : "No clear winner"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
@@ -1322,21 +1257,23 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     Interactive Simulators
                   </div>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
-                    Live Throughput Race &amp; 30-Day API Spend Simulator
+                    Throughput simulation &amp; 30-day API spend
                   </h2>
                   <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                    Simulate real-time token generation speed and calculate 30-day API bills for {modelA.name} vs {modelB.name} across realistic production traffic profiles.
+                    Speed is simulated from listed throughput with scaled timing. No live API requests are sent.
+                    {!canRace && " The simulation requires measured speeds for both models in the same modality."}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
+                    disabled={!canRace || isRacing}
                     onClick={startRace}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    <span>{isRacing ? "Running..." : "Run Live Race"}</span>
+                    <span>{isRacing ? "Running..." : "Simulate speed"}</span>
                   </button>
                   <button
                     type="button"

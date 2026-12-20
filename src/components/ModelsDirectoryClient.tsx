@@ -15,7 +15,7 @@ import {
 } from '../lib/catalogClient';
 import { ModelStatusBadge } from './ModelStatusBadge';
 
-type Capability = 'all' | 'reasoning' | 'tool-call' | 'structured-output';
+type Capability = 'reasoning' | 'toolCall' | 'structuredOutput';
 type DirectoryModality = 'all' | ModelModality;
 type StatusFilter = 'all' | ModelLifecycleKey;
 
@@ -46,10 +46,9 @@ const MODALITIES: { value: DirectoryModality; label: string }[] = [
 ];
 
 const CAPABILITIES: { value: Capability; label: string }[] = [
-  { value: 'all', label: 'All capabilities' },
   { value: 'reasoning', label: 'Reasoning' },
-  { value: 'tool-call', label: 'Tool Call' },
-  { value: 'structured-output', label: 'Structured Output' },
+  { value: 'toolCall', label: 'Tool Call' },
+  { value: 'structuredOutput', label: 'Structured Output' },
 ];
 
 const MODALITY_THEME: Record<DirectoryModality, { accent: string }> = {
@@ -106,17 +105,19 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   const [query, setQuery] = useState('');
   const [labFilter, setLabFilter] = useState('all');
   const [modalityFilter, setModalityFilter] = useState<DirectoryModality>('all');
-  const [capabilityFilter, setCapabilityFilter] = useState<Capability>('all');
+  const [required, setRequired] = useState<Capability[]>([]);
+  const [access, setAccess] = useState('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<DirectoryModel[]>([]);
-  const count = [labFilter, modalityFilter, capabilityFilter, statusFilter].filter(v => v !== 'all').length;
+  const count = [labFilter, modalityFilter, access, statusFilter].filter(v => v !== 'all').length + required.length;
   function resetFilters() {
     setQuery('');
     setLabFilter('all');
     setModalityFilter('all');
-    setCapabilityFilter('all');
+    setRequired([]);
+    setAccess('all');
     setStatusFilter('all');
     setPage(1);
   }
@@ -180,13 +181,8 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
         return false;
       }
 
-      if (
-        (capabilityFilter === 'reasoning' && !model.reasoning) ||
-        (capabilityFilter === 'tool-call' && !model.toolCall) ||
-        (capabilityFilter === 'structured-output' && !model.structuredOutput)
-      ) {
-        return false;
-      }
+      if (access !== 'all' && model.access !== access) return false;
+      if (!required.every(key => model[key])) return false;
 
       if (!needle) return true;
       const identity = canonicalModelId(model);
@@ -228,7 +224,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
       const keeperSlug = keeperByAliasSlug.get(model.slug);
       return !(keeperSlug && keeperSlug !== model.slug && presentSlugs.has(keeperSlug));
     });
-  }, [models, query, labFilter, modalityFilter, capabilityFilter, statusFilter]);
+  }, [models, query, labFilter, modalityFilter, required, access, statusFilter]);
   const pageCount = Math.max(1, Math.ceil(filteredModels.length / PAGE_SIZE));
   const pageStart = (page - 1) * PAGE_SIZE;
   const visibleModels = filteredModels.slice(pageStart, pageStart + PAGE_SIZE);
@@ -310,20 +306,13 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
           </label>
 
           <label>
-            <span className="sr-only">Filter by capability</span>
-            <select
-              value={capabilityFilter}
-              onChange={(event) => {
-                setPage(1);
-                setCapabilityFilter(event.target.value as Capability);
-              }}
-              className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
-            >
-              {CAPABILITIES.map((capability) => (
-                <option key={capability.value} value={capability.value}>
-                  {capability.label}
-                </option>
-              ))}
+            <span className="sr-only">Filter by weight access</span>
+            <select value={access} onChange={event => { setPage(1); setAccess(event.target.value); }}
+              className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800">
+              <option value="all">All weight access</option>
+              <option value="Open">Open weights</option>
+              <option value="Closed">Closed weights</option>
+              <option value="Unknown">Access unknown</option>
             </select>
           </label>
 
@@ -344,6 +333,21 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
               ))}
             </select>
           </label>
+          <div role="group" aria-label="Required capabilities" className="col-span-full flex flex-wrap items-center gap-x-3 text-sm">
+            <span className="font-medium text-slate-600">Require all selected</span>
+            {CAPABILITIES.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={required.includes(value)}
+                className="inline-flex min-h-11 items-center gap-2 text-slate-700 aria-pressed:font-semibold aria-pressed:text-emerald-800"
+                onClick={() => {
+                  setPage(1);
+                  setRequired(current => current.includes(value) ? current.filter(k => k !== value) : [...current, value]);
+                }}>
+                <span aria-hidden="true" className="grid size-5 place-items-center rounded border border-current">
+                  {required.includes(value) && <Check className="size-4" />}
+                </span> {label}
+              </button>
+            ))}
+          </div>
           </div>
         </div>
 

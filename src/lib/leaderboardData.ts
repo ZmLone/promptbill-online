@@ -1,10 +1,11 @@
+import { referenceRequest, workloadValue } from './ranking';
 import type { CatalogModel } from './catalog';
 import { isActivelyTrackedModel } from './catalogClient';
 import { getEffectiveModelRates } from './endpointPricing';
 import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
 
 export type LeaderboardEvidence = 'Verified' | 'Estimated' | 'Unavailable';
-export type LeaderboardLicense = 'Closed' | 'Open Weight';
+export type LeaderboardLicense = 'Closed' | 'Open Weight' | 'Unknown';
 export type LeaderboardLifecycle = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 
 export interface LeaderboardRates {
@@ -29,6 +30,8 @@ export interface LeaderboardModel {
   providerSlug: string;
   family: string | null;
   score: number | null;
+  co: number | null;
+  re: number | null;
   modality: ModelModality;
   modalities: ModelModalities;
   pricingUnit: ModelPricingUnit;
@@ -46,23 +49,14 @@ export interface LeaderboardModel {
 }
 
 function normalizeLicense(raw: string | null): LeaderboardLicense {
-  if (!raw) return 'Closed';
-  const value = raw.trim();
-  if (!value || /^n\/?a$/i.test(value) || /^unspecified$/i.test(value)) return 'Closed';
-  return /open|apache|mit|llama|gemma|qwen|deepseek|mistral/i.test(value)
-    ? 'Open Weight'
-    : 'Closed';
+  return raw === 'Open' ? 'Open Weight' : raw === 'Closed' ? 'Closed' : 'Unknown';
 }
 
 function normalizeEvidence(model: CatalogModel): LeaderboardEvidence {
-  if (
-    model.evidence === 'Verified' ||
-    (model.pricingProvenance.status === 'Verified' &&
-      model.benchmarkProvenance.status === 'Verified')
-  ) {
-    return 'Verified';
-  }
-  return model.evidence === 'Unavailable' ? 'Unavailable' : 'Estimated';
+  if (model.score == null || model.inputPer1M == null || model.outputPer1M == null) return 'Unavailable';
+  return model.pricingProvenance.status === 'Verified' && model.benchmarkProvenance.status === 'Verified'
+    ? 'Verified' : 'Estimated';
+
 }
 
 function normalizeLifecycle(model: CatalogModel): LeaderboardLifecycle {
@@ -113,24 +107,8 @@ function parseContextTokens(contextWindow: string | null): number {
   return number;
 }
 
-function scorePerDollar(
-  model: CatalogModel,
-  outputPer1M: number | null
-): number | null {
-  if (
-    model.modality !== 'text' ||
-    model.pricingUnit !== 'per_1m_tokens' ||
-    model.score === null ||
-    outputPer1M === null ||
-    outputPer1M <= 0
-  ) {
-    return null;
-  }
-  return Number((model.score / outputPer1M).toFixed(1));
-}
-
 function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): LeaderboardRates {
-  const rates = getEffectiveModelRates(model, mode);
+  const rates = getEffectiveModelRates(model, mode, referenceRequest);
   const inputPer1M = rates.inputPer1M ?? model.inputPer1M;
   const outputPer1M = rates.outputPer1M ?? model.outputPer1M;
   return {
@@ -144,7 +122,7 @@ function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): Leader
     providerType: rates.providerType,
     isCheapestThirdParty: rates.isCheapestThirdParty,
     savingsPercent: rates.savingsPercent,
-    scorePerDollar: scorePerDollar(model, outputPer1M),
+    scorePerDollar: model.pricingUnit === 'per_1m_tokens' ? workloadValue(model.score, inputPer1M, outputPer1M) : null,
   };
 }
 
@@ -159,6 +137,8 @@ export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[]
     providerSlug: model.providerSlug,
     family: model.family,
     score: model.score,
+    co: model.co,
+    re: model.re,
     modality: model.modality,
     modalities: model.modalities,
     pricingUnit: model.pricingUnit,

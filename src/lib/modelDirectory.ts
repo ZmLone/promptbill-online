@@ -14,6 +14,7 @@ export interface DirectoryModel {
   inputPer1M: number | null;
   outputPer1M: number | null;
   hostingProviderCount: number;
+  access: 'Open' | 'Closed' | 'Unknown';
   reasoning: boolean;
   toolCall: boolean;
   structuredOutput: boolean;

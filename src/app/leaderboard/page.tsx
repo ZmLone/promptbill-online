@@ -29,7 +29,7 @@ function sanitizeDescription(raw: string | null | undefined): string {
 }
 
 function normalizeLicense(raw: string | null | undefined): string {
-  if (!raw) return 'Closed';
+  if (!raw) return 'Unknown';
   const v = raw.trim();
   if (!v || /^n\/?a$/i.test(v) || /^unspecified$/i.test(v)) return 'Closed';
   if (/open/i.test(v) || /apache|mit|llama|gemma|qwen|deepseek|mistral/i.test(v)) {
@@ -76,44 +76,38 @@ function resolveLastVerifiedDate(): string {
 }
 
 export default async function LeaderboardPage() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const activeModels = getIncludedCatalogModels() as any[];
+  const activeSlugs = new Set(leaderboardModels.map(m => m.slug));
+  const activeModels = getIncludedCatalogModels().filter(m => activeSlugs.has(m.slug));
   const lastVerifiedIso = resolveLastVerifiedDate();
   const initialVotes: Record<string, number> = await getVoteCounts(activeModels.map((m) => m.slug)).catch(() => ({}));
 
-  const sortedForSchema = [...activeModels].sort(
+  const sortedForSchema = activeModels.filter(m => m.score !== null && m.modalities.includes('text')).sort(
     (a, b) => (b.score ?? -1) - (a.score ?? -1)
   );
 
   const topScoreModel = sortedForSchema[0];
-  const topValueModel = [...activeModels]
-    .filter((m) => typeof m.score === 'number' && typeof m.outputPer1M === 'number' && m.outputPer1M > 0)
-    .sort((a, b) => b.score / b.outputPer1M - a.score / a.outputPer1M)[0];
-  const fastestModel = [...activeModels]
-    .filter((m) => typeof m.tokPerSec === 'number')
-    .sort((a, b) => (b.tokPerSec ?? 0) - (a.tokPerSec ?? 0))[0];
+  const defaultModels = leaderboardModels.filter(m => m.modalities.includes('text'));
+  const topValueModel = defaultModels.filter(m => m.rates.cheapest.scorePerDollar !== null)
+    .sort((a,b) => (b.rates.cheapest.scorePerDollar ?? 0) - (a.rates.cheapest.scorePerDollar ?? 0))[0];
+  const fastestModel = defaultModels.map(m => ({name: m.name, tokPerSec: m.rates.cheapest.tokPerSec ?? 0}))
+    .filter(m => m.tokPerSec > 0).sort((a,b) => b.tokPerSec - a.tokPerSec)[0];
 
-  const verifiedModelsCount = activeModels.filter(
-    (m) =>
-      String(m.evidence || '').toLowerCase() === 'verified' ||
-      (String(m.pricingProvenance?.status || '').toLowerCase() === 'verified' &&
-        String(m.benchmarkProvenance?.status || '').toLowerCase() === 'verified')
-  ).length;
+  const verifiedModelsCount = leaderboardModels.filter(m => m.evidenceNorm === 'Verified').length;
 
   const faqItems = [
     {
       question: 'How is Score/$ calculated on the PromptBill LLM Leaderboard?',
       answer:
-        'Score/$ divides a model’s composite benchmark score (0–100 scale) by its official output token price per 1 million tokens in USD. Higher Score/$ indicates stronger capability per output dollar.',
+        'Score/$ divides the selected benchmark score by the cost of 1,000 requests at 3,500 input and 500 output tokens each. The default uses composite scores and the cheapest listed endpoint for that mix.',
     },
     {
       question: 'What do Verified, Active, and Closed badges mean on PromptBill?',
       answer:
-        'Verified means API token rates and benchmark metrics are cross-checked against official provider documentation. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
+        'Verified requires both pricing and composite benchmark records marked verified. Provider-specific quotes and speed measurements may have different sources. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
     },
     {
       question: 'How often are LLM benchmark scores and API prices verified?',
-      answer: `PromptBill syncs model registries daily and stamps every entry with Verified or Estimated provenance. Currently ${verifiedModelsCount} of ${activeModels.length} tracked models have Verified provenance, last updated on ${lastVerifiedIso}.`,
+      answer: `The leaderboard checks pricing and benchmark evidence separately. Currently ${verifiedModelsCount} of ${activeModels.length} tracked models have Verified provenance, last updated on ${lastVerifiedIso}.`,
     },
     {
       question: 'Which LLM currently leads the PromptBill benchmark rankings?',
@@ -184,7 +178,7 @@ export default async function LeaderboardPage() {
         publisher: { '@id': 'https://promptbill.online/#organization' },
         variableMeasured: [
           { '@type': 'PropertyValue', name: 'Composite Benchmark Score', unitText: 'points (0-100 scale)' },
-          { '@type': 'PropertyValue', name: 'Score per Dollar Ratio (Score/$)', unitText: 'benchmark points per USD per 1M output tokens' },
+          { '@type': 'PropertyValue', name: 'Score per Dollar Ratio (Score/$)', unitText: 'benchmark points per USD for 1,000 standard requests' },
           { '@type': 'PropertyValue', name: 'API Input Token Price', unitText: 'USD per 1,000,000 input tokens' },
           { '@type': 'PropertyValue', name: 'API Output Token Price', unitText: 'USD per 1,000,000 output tokens' },
           { '@type': 'PropertyValue', name: 'Output Generation Throughput', unitText: 'tokens per second (tok/s)' },

@@ -289,13 +289,9 @@ function normalizeCapabilities(
   const licenseText = nonEmptyStringOrNull(rec.license) || '';
   const inferredOpen = weightAccess(licenseText, caps?.openWeight ?? rec.openWeight) ?? false;
   return {
-    reasoning:
-      bool(caps?.reasoning) ?? bool(rec.reasoning) ??
-      (typeof rec.re === 'number' ? rec.re >= 60 : false),
-    toolCall:
-      bool(caps?.toolCall) ?? bool(rec.toolCall) ??
-      (typeof rec.ag === 'number' ? rec.ag >= 60 : typeof rec.ma === 'number' ? rec.ma >= 60 : false),
-    structuredOutput: bool(caps?.structuredOutput) ?? bool(rec.structuredOutput) ?? false,
+    reasoning: bool(caps?.reasoning) ?? bool(rec.reasoning) ?? false,
+    toolCall: bool(caps?.toolCall) ?? bool(rec.toolCall) ?? inferToolCall(rec) ?? false,
+    structuredOutput: bool(caps?.structuredOutput) ?? bool(rec.structuredOutput) ?? inferStructuredOutput(rec) ?? false,
     vision:
       bool(caps?.vision) ?? (modalities.includes('image') || modalities.includes('video')),
     openWeight: inferredOpen,

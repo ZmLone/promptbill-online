@@ -1,3 +1,4 @@
+import { workloadValue } from '@/lib/ranking';
 import { getAutoComparisonPairs } from '@/lib/catalog';
 import React from 'react';
 import type { Metadata } from 'next';
@@ -58,18 +59,9 @@ function fmtBlended3to1(m: CatalogModel): string {
 }
 
 function fmtScorePerDollar(m: CatalogModel): string {
-  if (
-    m.modality === 'text' &&
-    m.pricingUnit === 'per_1m_tokens' &&
-    typeof m.score === 'number' &&
-    Number.isFinite(m.score) &&
-    typeof m.outputPer1M === 'number' &&
-    Number.isFinite(m.outputPer1M) &&
-    m.outputPer1M > 0
-  ) {
-    return (m.score / m.outputPer1M).toFixed(1);
-  }
-  return 'N/A';
+  if (m.pricingUnit !== 'per_1m_tokens') return 'N/A';
+  return workloadValue(m.score, m.inputPer1M, m.outputPer1M)?.toFixed(1) ?? 'N/A';
+
 }
 
 function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string | null {
@@ -255,7 +247,7 @@ export default async function ComparePage({
     { metric: 'Output Price (USD / 1M)', valA: fmtRate(modelA.outputPer1M), valB: fmtRate(modelB.outputPer1M) },
     { metric: '3:1 Blended Price (USD / 1M)', valA: fmtBlended3to1(modelA), valB: fmtBlended3to1(modelB) },
     { metric: 'Composite Benchmark Score', valA: fmtScore(modelA.score), valB: fmtScore(modelB.score) },
-    { metric: 'Value Efficiency (Score / $)', valA: fmtScorePerDollar(modelA), valB: fmtScorePerDollar(modelB) },
+    { metric: 'Score per dollar for 1,000 calls (3,500 in / 500 out)', valA: fmtScorePerDollar(modelA), valB: fmtScorePerDollar(modelB) },
     { metric: 'Context Window', valA: modelA.contextWindow || 'N/A', valB: modelB.contextWindow || 'N/A' },
     {
       metric: 'Output Speed',

@@ -1,4 +1,5 @@
 'use client';
+import { taskScore, workloadValue, rankMetric } from '../lib/ranking';
 
 import { formatIsoDateUpper, isoDateOnly } from '../lib/deterministicFormat';
 
@@ -30,7 +31,7 @@ import {
 type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo' | 'community';
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
-type LicenseStatus = 'Closed' | 'Open Weight';
+type LicenseStatus = 'Closed' | 'Open Weight' | 'Unknown';
 type TaskFilter = 'ALL' | 'Coding' | 'Reasoning' | 'Long Context' | 'Budget' | 'Real-Time';
 type LeaderboardThemeKey = ModelModality | 'all';
 
@@ -245,21 +246,21 @@ function getBadgeExplanation(
     if (value === 'Verified') {
       return {
         title: 'Verified Provenance',
-        meaning: 'Token rates & benchmark metrics are cross-checked against official provider docs.',
-        impact: 'Safe for production cost estimates and procurement comparisons.',
+        meaning: 'The catalog marks both base pricing and composite benchmark evidence as verified.',
+        impact: 'Confirm individual rates and benchmark dates before adopting a model.',
       };
     }
     if (value === 'Estimated') {
       return {
         title: 'Estimated Telemetry',
-        meaning: 'Derived from third-party router rates or preliminary benchmark runs.',
+        meaning: 'Pricing or benchmark evidence lacks full verification.',
         impact: 'Confirm exact pricing on the provider console before high-volume runs.',
       };
     }
     return {
       title: 'Telemetry Unavailable',
-      meaning: 'Official benchmark or pricing figures are currently pending publication.',
-      impact: 'Excluded from value-per-dollar ranking calculations.',
+      meaning: 'A base rate or composite score is missing.',
+      impact: 'Check availability of each metric separately.',
     };
   }
 
@@ -292,11 +293,16 @@ function getBadgeExplanation(
     };
   }
 
+  if (value === 'Unknown') return {
+    title: 'Weight availability unknown',
+    meaning: 'No confirmed weight access is listed.',
+    impact: 'Check the publisher’s model card before planning a deployment.',
+  };
   if (value === 'Open Weight') {
     return {
       title: 'Open-Weight Model',
       meaning: 'Model weights are downloadable for self-hosting or multi-cloud inference.',
-      impact: 'Zero vendor lock-in; deploy on Groq, Together, Fireworks, or private GPUs.',
+      impact: 'Check license restrictions and hardware needs before deploying.',
     };
   }
 
@@ -305,52 +311,6 @@ function getBadgeExplanation(
     meaning: 'Hosted exclusively via official provider APIs or authorized cloud partners.',
     impact: 'Managed infrastructure with zero GPU maintenance overhead.',
   };
-}
-
-function Sparkline({
-  variant,
-}: {
-  variant: 'emerald' | 'teal' | 'sky';
-}) {
-  const stroke =
-    variant === 'emerald' ? '#10b981' : variant === 'teal' ? '#0d9488' : '#0284c7';
-  const fillId = `pb-spark-${variant}`;
-
-  const paths: Record<'emerald' | 'teal' | 'sky', string> = {
-    emerald: 'M2 24 L18 22 L32 23 L48 16 L62 18 L76 11 L90 14 L104 6 L116 12 L126 4',
-    teal: 'M2 25 L20 24 L36 18 L52 17 L68 12 L84 14 L98 9 L114 7 L126 5',
-    sky: 'M2 23 L18 21 L34 22 L50 18 L66 13 L82 12 L98 8 L112 9 L126 4',
-  };
-
-  const areaPaths: Record<'emerald' | 'teal' | 'sky', string> = {
-    emerald: `${paths.emerald} L126 28 L2 28 Z`,
-    teal: `${paths.teal} L126 28 L2 28 Z`,
-    sky: `${paths.sky} L126 28 L2 28 Z`,
-  };
-
-  return (
-    <svg
-      viewBox="0 0 128 28"
-      className="h-7 w-28 shrink-0 overflow-visible"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={stroke} stopOpacity="0.22" />
-          <stop offset="100%" stopColor={stroke} stopOpacity="0.0" />
-        </linearGradient>
-      </defs>
-      <path d={areaPaths[variant]} fill={`url(#${fillId})`} />
-      <path
-        d={paths[variant]}
-        fill="none"
-        stroke={stroke}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 export function LeaderboardTableClient({
@@ -443,21 +403,24 @@ export function LeaderboardTableClient({
   const enrichedModels = useMemo<EnrichedModel[]>(() => {
     return models.map((model) => {
       const rates = endpointMode === 'cheapest' ? model.rates.cheapest : model.rates.official;
+      const score = taskScore(model, taskFilter);
       return {
         ...model,
+        score,
         inputPer1M: rates.inputPer1M,
         cachedInputPer1M: rates.cachedInputPer1M,
         batchDiscount: rates.batchDiscount,
         outputPer1M: rates.outputPer1M,
         tokPerSec: rates.tokPerSec,
-        scorePerDollar: rates.scorePerDollar,
+        scorePerDollar: model.pricingUnit === 'per_1m_tokens'
+          ? workloadValue(score, rates.inputPer1M, rates.outputPer1M) : null,
         activeHost: rates.host,
         activeProviderType: rates.providerType,
         isCheapestThirdParty: rates.isCheapestThirdParty,
         savingsPercent: rates.savingsPercent,
       };
     });
-  }, [models, endpointMode]);
+  }, [models, endpointMode, taskFilter]);
 
   function buildCompareUrl(slugs: string[]): string {
     const unique = Array.from(new Set(slugs.filter(Boolean)));
@@ -586,23 +549,14 @@ export function LeaderboardTableClient({
         if (licenseFilter !== 'ALL' && m.licenseNorm !== licenseFilter) return false;
         if (lifecycleFilter !== 'ALL' && m.lifecycleNorm !== lifecycleFilter) return false;
 
-        if (taskFilter === 'Coding') {
-          if (!/code|coding|refactor|software|swe/i.test(`${m.name} ${m.cleanSummary}`)) {
-            return false;
-          }
-        } else if (taskFilter === 'Reasoning') {
-          if (
-            (m.score ?? 0) < 85 &&
-            !/reason|math|logic|frontier|pro/i.test(`${m.name} ${m.cleanSummary}`)
-          ) {
-            return false;
-          }
+        if (taskFilter === 'Coding' || taskFilter === 'Reasoning') {
+          if (m.score === null) return false;
         } else if (taskFilter === 'Long Context') {
           if (m.contextTokens < 256_000) return false;
         } else if (taskFilter === 'Budget') {
           if ((m.outputPer1M ?? Infinity) > 2.0) return false;
         } else if (taskFilter === 'Real-Time') {
-          if ((m.tokPerSec ?? 0) < 120) return false;
+          if ((m.tokPerSec ?? 0) < 150) return false;
         }
 
         return true;
@@ -622,36 +576,12 @@ export function LeaderboardTableClient({
         }
         const ma = a.model;
         const mb = b.model;
-        if (sortBy === 'score') {
-          const av = ma.score ?? -Infinity;
-          const bv = mb.score ?? -Infinity;
-          return (av - bv) * dir;
-        }
-        if (sortBy === 'value') {
-          const av = ma.scorePerDollar ?? -Infinity;
-          const bv = mb.scorePerDollar ?? -Infinity;
-          return (av - bv) * dir;
-        }
-        if (sortBy === 'inputPrice') {
-          const av = ma.inputPer1M ?? Infinity;
-          const bv = mb.inputPer1M ?? Infinity;
-          return (av - bv) * dir;
-        }
-        if (sortBy === 'outputPrice') {
-          const av = ma.outputPer1M ?? Infinity;
-          const bv = mb.outputPer1M ?? Infinity;
-          return (av - bv) * dir;
-        }
-        if (sortBy === 'speed') {
-          const av = ma.tokPerSec ?? -Infinity;
-          const bv = mb.tokPerSec ?? -Infinity;
-          return (av - bv) * dir;
-        }
-        if (sortBy === 'elo') {
-          const av = ma.elo ?? -Infinity;
-          const bv = mb.elo ?? -Infinity;
-          return (av - bv) * dir;
-        }
+        if (sortBy === 'score') return rankMetric(ma.score, mb.score, dir);
+        if (sortBy === 'value') return rankMetric(ma.scorePerDollar, mb.scorePerDollar, dir);
+        if (sortBy === 'inputPrice') return rankMetric(ma.inputPer1M, mb.inputPer1M, dir);
+        if (sortBy === 'outputPrice') return rankMetric(ma.outputPer1M, mb.outputPer1M, dir);
+        if (sortBy === 'speed') return rankMetric(ma.tokPerSec, mb.tokPerSec, dir);
+        if (sortBy === 'elo') return rankMetric(ma.elo, mb.elo, dir);
         if (sortBy === 'community') {
           const av = liveVoteCounts[ma.slug] ?? initialVotes[ma.slug] ?? 0;
           const bv = liveVoteCounts[mb.slug] ?? initialVotes[mb.slug] ?? 0;
@@ -688,27 +618,16 @@ export function LeaderboardTableClient({
     }));
   }, [filteredAndSorted, safePage, effectivePageSize]);
 
-  const modalityModels = useMemo(
-    () =>
-      modalityFilter === 'all'
-        ? enrichedModels
-        : enrichedModels.filter((model) => modelSupportsModality(model, modalityFilter)),
-    [enrichedModels, modalityFilter]
-  );
-
+  const scoreLabel = taskFilter === 'Coding' || taskFilter === 'Reasoning' ? taskFilter : 'Composite';
+  const modalityModels = filteredAndSorted;
   const highlights = useMemo(() => {
-    const byScore = [...modalityModels].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))[0];
-    const byValue = [...modalityModels].sort(
-      (a, b) => (b.scorePerDollar ?? -1) - (a.scorePerDollar ?? -1)
-    )[0];
-    const bySpeed = [...modalityModels].sort(
-      (a, b) => (b.tokPerSec ?? -1) - (a.tokPerSec ?? -1)
-    )[0];
-    return { byScore, byValue, bySpeed };
+    function leader(key: 'score' | 'scorePerDollar' | 'tokPerSec') {
+      return modalityModels.filter(model => model[key] !== null)
+        .sort((a, b) => rankMetric(a[key], b[key], -1) || a.slug.localeCompare(b.slug))[0];
+    }
+    return { byScore: leader('score'), byValue: leader('scorePerDollar'), bySpeed: leader('tokPerSec') };
   }, [modalityModels]);
 
-  // Verified count scoped to the active modality view so the numerator can
-  // never exceed the view size (e.g. 189 verified of 180 Text models).
   const verifiedInView = useMemo(
     () =>
       Math.max(
@@ -878,7 +797,7 @@ export function LeaderboardTableClient({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/15 bg-white/65 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
-              DATA LAST VERIFIED: {formattedVerifiedDate}
+              LATEST DATA CHECK: {formattedVerifiedDate}
             </span>
             <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
               {verifiedInView} of {modalityModels.length} in view verified · {verifiedTotalCount} of {enrichedModels.length} active models verified
@@ -920,7 +839,7 @@ export function LeaderboardTableClient({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  #1 BENCHMARK SCORE
+                  #1 {scoreLabel} score
                 </span>
                 <span className="rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/80">
                   {highlights.byScore.score} / 100
@@ -949,7 +868,6 @@ export function LeaderboardTableClient({
                   {formatPrice(highlights.byScore.outputPer1M)}
                 </span>
               </div>
-              <Sparkline variant="emerald" />
             </div>
           </div>
         ) : null}
@@ -962,7 +880,7 @@ export function LeaderboardTableClient({
                   #1 SCORE/$ EFFICIENCY
                 </span>
                 <span className="rounded-full bg-teal-50 px-3 py-1 font-mono text-xs font-bold text-teal-800 ring-1 ring-teal-200/80">
-                  {highlights.byValue.scorePerDollar} pts/$
+                  {highlights.byValue.scorePerDollar?.toFixed(1)} pts/$
                 </span>
               </div>
 
@@ -988,7 +906,6 @@ export function LeaderboardTableClient({
                   {formatPrice(highlights.byValue.outputPer1M)}
                 </span>
               </div>
-              <Sparkline variant="teal" />
             </div>
           </div>
         ) : null}
@@ -1027,7 +944,6 @@ export function LeaderboardTableClient({
                   {formatPrice(highlights.bySpeed.outputPer1M)}
                 </span>
               </div>
-              <Sparkline variant="sky" />
             </div>
           </div>
         ) : null}
@@ -1035,7 +951,7 @@ export function LeaderboardTableClient({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-stretch">
           {[
-            { label: 'Models in this modality', value: modalityModels.length },
+            { label: 'Matching models', value: modalityModels.length },
             { label: 'With benchmark scores', value: benchmarkedModelCount },
             { label: 'Unbenchmarked', value: modalityModels.length - benchmarkedModelCount },
           ].map((metric) => (
@@ -1213,7 +1129,8 @@ export function LeaderboardTableClient({
                 aria-label="Filter by license"
                 className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
               >
-                <option value="ALL">License: Open/Closed</option>
+                <option value="ALL">All weight access</option>
+                <option value="Unknown">Weight access unknown</option>
                 <option value="Closed">License: Closed</option>
                 <option value="Open Weight">License: Open Weight</option>
               </select>
@@ -1233,11 +1150,11 @@ export function LeaderboardTableClient({
                 className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="ALL">Task: All</option>
-                <option value="Coding">Task: Coding</option>
-                <option value="Reasoning">Task: Reasoning</option>
+                <option value="Coding">Task: Coding benchmark</option>
+                <option value="Reasoning">Task: Reasoning benchmark</option>
                 <option value="Long Context">Task: Long Context (256K+)</option>
-                <option value="Budget">Task: Budget (≤$2/1M)</option>
-                <option value="Real-Time">Task: Real-Time (120+ tok/s)</option>
+                <option value="Budget">Task: Budget (≤$2/1M output)</option>
+                <option value="Real-Time">Task: Fast (150+ tok/s)</option>
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
             </div>
@@ -1421,7 +1338,7 @@ export function LeaderboardTableClient({
                         onClick={() => handleSortToggle('score')}
                         className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
                       >
-                        <span>Benchmark Score</span>
+                        <span>{scoreLabel} score</span>
                         <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
                       </button>
                     </th>
@@ -1961,17 +1878,16 @@ export function LeaderboardTableClient({
             <dd>
               Calculated as{' '}
               <code className="font-mono text-slate-800">
-                Composite Score ÷ Output Price ($/1M)
+                {scoreLabel} score ÷ cost of 1,000 calls
               </code>
-              . Higher values indicate greater reasoning and coding capability per dollar spent on
-              generated tokens.
+              . Each call uses 3,500 input and 500 output tokens at standard rates. Free or incomplete quotes have no ratio.
             </dd>
           </div>
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-1">
             <dt className="font-bold text-slate-900">Provenance &amp; SLA Lifecycle</dt>
             <dd>
-              <strong>Verified</strong> entries match official provider rate cards;{' '}
-              <strong>Estimated</strong> entries derive from router telemetry.{' '}
+              <strong>Verified</strong> requires verified base pricing and composite benchmark records.{' '}
+              <strong>Estimated</strong> means at least one record lacks verification. Endpoint rates and speeds can have different sources.{' '}
               <strong>Active</strong> denotes production GA endpoints, distinguishing them from{' '}
               <strong>Preview</strong>, <strong>Legacy</strong>, or <strong>Deprecated</strong> IDs.
             </dd>

@@ -13,11 +13,6 @@ import { pageMetadata } from '@/lib/seo';
 // homepage hero, and search all report one consistent model count.
 const activeModels = getIncludedCatalogModels();
 const directoryModels: DirectoryModel[] = activeModels.map((model) => {
-  const description = [model.name, model.family, model.bestFor, model.notes]
-    .filter((value): value is string => Boolean(value))
-    .join(' ')
-    .toLowerCase();
-
   return {
     id: model.id,
     slug: model.slug,
@@ -31,12 +26,10 @@ const directoryModels: DirectoryModel[] = activeModels.map((model) => {
     inputPer1M: model.inputPer1M,
     outputPer1M: model.outputPer1M,
     hostingProviderCount: model.hostingEndpoints.length,
-    reasoning:
-      model.re !== null || /\b(reason(?:ing)?|thinking)\b/.test(description),
-    toolCall:
-      /\b(tool[- ]?(?:call|use|calling)|function[- ]?call|agentic)\b/.test(description),
-    structuredOutput:
-      /\b(structured[- ]output|json[- ]mode|json[- ]schema)\b/.test(description),
+    reasoning: model.capabilities?.reasoning === true,
+    toolCall: model.capabilities?.toolCall === true,
+    structuredOutput: model.capabilities?.structuredOutput === true,
+    access: model.license ?? 'Unknown',
     lifecycleStatus: model.lifecycleStatus,
     successorSlug: model.successorSlug ?? null,
     aliases: model.aliases ?? [],
