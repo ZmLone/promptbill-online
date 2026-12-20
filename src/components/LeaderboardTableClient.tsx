@@ -975,7 +975,7 @@ export function LeaderboardTableClient({
                 </Link>
                 <p className="text-xs text-slate-600 mt-0.5">
                   {highlights.byValue.provider} · Score {highlights.byValue.score} ·{' '}
-                  {highlights.byValue.tokPerSec ?? '—'} tok/s
+                  {highlights.byValue.tokPerSec?.toLocaleString('en-US') ?? '—'} tok/s
                 </p>
               </div>
             </div>
@@ -1001,7 +1001,7 @@ export function LeaderboardTableClient({
                   #1 OUTPUT SPEED
                 </span>
                 <span className="rounded-full bg-sky-50 px-3 py-1 font-mono text-xs font-bold text-sky-800 ring-1 ring-sky-200/80">
-                  {highlights.bySpeed.tokPerSec} tok/s
+                  {highlights.bySpeed.tokPerSec?.toLocaleString('en-US')} tok/s
                 </span>
               </div>
 
@@ -1676,7 +1676,7 @@ export function LeaderboardTableClient({
 
                         {showTextMetrics ? (
                           <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
-                            {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : '—'}
+                            {typeof m.tokPerSec === 'number' ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : '—'}
                           </td>
                         ) : null}
 
@@ -1797,7 +1797,7 @@ export function LeaderboardTableClient({
                       <div>
                         <div className="text-[10px] text-slate-600">Speed</div>
                         <div className="font-mono font-bold text-slate-900 mt-0.5">
-                          {typeof m.tokPerSec === 'number' ? `${m.tokPerSec} tok/s` : '—'}
+                          {typeof m.tokPerSec === 'number' ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : '—'}
                         </div>
                       </div>
                     </div>

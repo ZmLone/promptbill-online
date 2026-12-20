@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { PlaygroundNavButton } from './PlaygroundNavButton';
 import { NavLink } from './NavLink';
@@ -52,6 +51,7 @@ const FOOTER_GROUPS: {
     label: 'Cost Tools',
     ariaLabel: 'Cost tools',
     links: [
+      { label: 'All tools', href: '/tools' },
       { label: 'LLM Selector', href: '/tools/llm-selector' },
       { label: 'Token Counter', href: '/tools/token-counter' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator' },
@@ -172,19 +172,19 @@ export function SiteShell({
                   href="/sitemap.xml"
                   className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
                 >
-                  Sitemap <ExternalLink className="w-3 h-3" />
+                  Sitemap
                 </a>
                 <a
                   href="/llms.txt"
                   className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
                 >
-                  llms.txt <ExternalLink className="w-3 h-3" />
+                  llms.txt
                 </a>
                 <a
                   href="/llms-full.txt"
                   className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
                 >
-                  llms-full.txt <ExternalLink className="w-3 h-3" />
+                  llms-full.txt
                 </a>
               </div>
             </div>
@@ -210,13 +210,9 @@ export function SiteShell({
             ))}
           </div>
 
-          <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-slate-500">
-            <div className="space-y-1">
-              <div>
-                PromptBill · Normalized USD per 1M token pricing &amp; LLM benchmark intelligence.
-              </div>
-              <div>All token rates normalized per 1,000,000 tokens (USD).</div>
-            </div>
+          <div className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+            <span>© 2026 PromptBill</span>
+            <span>contact@promptbill.online</span>
           </div>
         </div>
       </footer>

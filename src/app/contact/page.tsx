@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { ContactForm } from '../../components/ContactForm';
-import { Mail, ArrowUpRight } from 'lucide-react';
+import { Mail, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = pageMetadata({ title: 'Contact PromptBill — Support & Corrections', description: 'Send feedback, report a broken link or outdated token rate, suggest a missing model, or ask PromptBill a question at promptbill.online.', path: '/contact' });
 
@@ -56,7 +56,7 @@ export default function ContactPage() {
             className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition-colors shrink-0"
           >
             <span>View Sponsorship &amp; Advertise Info</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

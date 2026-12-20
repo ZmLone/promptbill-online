@@ -6,11 +6,10 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowUpDown,
-  ArrowUpRight,
+  ArrowRight,
   BookOpen,
   Calculator,
   Cpu,
-  ExternalLink,
   Menu,
   Play,
   Scale,
@@ -64,6 +63,7 @@ const MOBILE_NAV_GROUPS: {
     label: 'Tools',
     icon: Wrench,
     links: [
+      { label: 'All tools', href: '/tools' },
       { label: 'LLM Selector', href: '/tools/llm-selector' },
       { label: 'Token Counter', href: '/tools/token-counter' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator' },
@@ -239,7 +239,7 @@ export function SiteMobileNavToggle() {
                         className="flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                       >
                         <span className="flex-1">{lnk.label}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                       </Link>
                     ))}
                   </div>
@@ -271,19 +271,19 @@ export function SiteMobileNavToggle() {
               href="/sitemap.xml"
               className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
             >
-              Sitemap <ExternalLink className="w-3 h-3" />
+              Sitemap
             </a>
             <a
               href="/llms.txt"
               className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
             >
-              llms.txt <ExternalLink className="w-3 h-3" />
+              llms.txt
             </a>
             <a
               href="/llms-full.txt"
               className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-1.5 font-mono text-[11px] text-slate-700 hover:bg-slate-100"
             >
-              llms-full.txt <ExternalLink className="w-3 h-3" />
+              llms-full.txt
             </a>
           </div>
         </div>

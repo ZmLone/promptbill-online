@@ -252,7 +252,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
         accent: 'border-sky-200 bg-sky-50/60 text-slate-900',
         badgeClass: 'bg-sky-800 text-white',
         item: bySpeed,
-        metricNote: `${bySpeed.model.tokPerSec !== null ? `${bySpeed.model.tokPerSec} tok/s` : 'N/A'} (${bySpeed.model.speedProvenance.status})`,
+        metricNote: `${bySpeed.model.tokPerSec !== null ? `${bySpeed.model.tokPerSec.toLocaleString('en-US')} tok/s` : 'N/A'} (${bySpeed.model.speedProvenance.status})`,
       },
     ];
   }, [enrichedModels]);
@@ -580,7 +580,7 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
                       </Link>
                       <div className="text-xs text-slate-700 mt-0.5">
                         {m.provider} · {m.license ?? 'N/A'} · {m.contextWindow ?? 'N/A'} ctx ·{' '}
-                        {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
+                        {m.tokPerSec !== null ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : 'N/A'}
                       </div>
                     </div>
 

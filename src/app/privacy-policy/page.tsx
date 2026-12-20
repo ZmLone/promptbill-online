@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
-import { FileLock2, ArrowUpRight } from 'lucide-react';
+import { FileLock2, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = pageMetadata({ title: 'Privacy Policy — PromptBill Data Practices', description: 'Privacy Policy for PromptBill (promptbill.online), covering advertising disclosures, cookies, GDPR and CCPA rights, and privacy contact handling.', path: '/privacy-policy' });
 
@@ -189,7 +189,7 @@ export default function PrivacyPolicyPage() {
                 className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
               >
                 <span>Go to Contact Form</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>

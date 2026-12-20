@@ -8,7 +8,7 @@ import {
   Calculator,
   Database,
   ShieldCheck,
-  ArrowUpRight,
+  ArrowRight,
   Compass,
   Scale,
 } from 'lucide-react';
@@ -90,7 +90,7 @@ export default function AboutPage() {
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800"
             >
               <span>View API Pricing</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/methodology"

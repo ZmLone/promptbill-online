@@ -58,7 +58,7 @@ export default function LlmSelectorPage() {
             '@type': 'ListItem',
             position: 2,
             name: 'Tools',
-            item: 'https://promptbill.online/tools/llm-selector',
+            item: 'https://promptbill.online/tools',
           },
           {
             '@type': 'ListItem',
@@ -99,7 +99,7 @@ export default function LlmSelectorPage() {
   return (
     <SiteShell currentPath="/tools/llm-selector"
       title="Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed"
-      subtitle="promptbill.online/tools/llm-selector · Workload Filtering, Monthly Budget Estimator & Selection Reference"
+      subtitle="COST TOOLS · MODEL FINDER"
     >
       <JsonLd data={jsonLdGraph} />
 

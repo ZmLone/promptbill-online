@@ -124,7 +124,7 @@ export default async function LeaderboardPage() {
               : 'lightweight tiers lead value per dollar'
           } and ${
             fastestModel
-              ? `${fastestModel.name} reaches ${fastestModel.tokPerSec} tok/s`
+              ? `${fastestModel.name} reaches ${fastestModel.tokPerSec.toLocaleString('en-US')} tok/s`
               : 'flash tiers lead throughput'
           }.`
         : 'Rankings update dynamically as new verified benchmarks and official provider pricing are published.',

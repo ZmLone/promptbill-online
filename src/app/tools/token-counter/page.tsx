@@ -31,7 +31,8 @@ export default function TokenCounterPage() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
-          { '@type': 'ListItem', position: 2, name: 'Token Counter', item: 'https://promptbill.online/tools/token-counter' },
+          { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://promptbill.online/tools' },
+          { '@type': 'ListItem', position: 3, name: 'Token Counter', item: 'https://promptbill.online/tools/token-counter' },
         ],
       },
     ],

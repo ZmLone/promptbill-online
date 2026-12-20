@@ -119,7 +119,7 @@ export default function Page() {
                       : 'N/A'}
                   </td>
                   <td className="py-3 px-3.5 text-right font-mono font-semibold text-slate-800">
-                    {m.tokPerSec !== null ? `${m.tokPerSec} tok/s` : 'N/A'}
+                    {m.tokPerSec !== null ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : 'N/A'}
                   </td>
                 </tr>
               ))}

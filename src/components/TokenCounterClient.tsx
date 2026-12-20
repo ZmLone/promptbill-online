@@ -14,6 +14,7 @@ function fmtRate(val: number | null): string {
 }
 
 export default function TokenCounterClient({ models }: { models: ToolModelData[] }) {
+  const [hideFree, setHideFree] = useState(true);
   const [text, setText] = useState<string>(SAMPLE_PROMPT);
   const [providerStyle, setProviderStyle] = useState<'standard' | 'anthropic' | 'gemini'>('standard');
   const [callsVolume, setCallsVolume] = useState<number>(100_000);
@@ -29,7 +30,8 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
   const estTokens = chars > 0 ? estimatePromptTokensFromText(text, providerHint) : 0;
 
   const modelEstimates = useMemo(() => {
-    return [...models]
+    return models
+      .filter(m => !hideFree || (m.inputPer1M != null && m.inputPer1M > 0 && !/\bcontributor\b/i.test(m.name)))
       .map((m) => {
         const hasIn = typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M);
         const hasCached =
@@ -59,12 +61,12 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
         return a.volumeCost - b.volumeCost;
       })
       .slice(0, 8);
-  }, [models, estTokens, callsVolume]);
+  }, [models, estTokens, callsVolume, hideFree]);
 
   return (
     <SiteShell
       title="Estimated LLM Token Counter & Input Cost Estimator"
-      subtitle="promptbill.online/tools/token-counter · Heuristic Token Estimates & Cost"
+      subtitle="COST TOOLS · HEURISTIC TOKEN ESTIMATES"
     >
       <div className="space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
@@ -160,6 +162,11 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
             </div>
           </div>
 
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+            <input type="checkbox" checked={hideFree} onChange={event => setHideFree(event.target.checked)}
+              className="size-4 accent-emerald-700" />
+            Hide free / contributor models
+          </label>
           <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <caption className="sr-only">

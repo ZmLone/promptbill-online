@@ -22,7 +22,6 @@ import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../compo
 import { HomePlaygroundDeferred } from '../components/HomePlaygroundDeferred';
 import {
   ArrowRight,
-  ArrowUpRight,
 
   CheckCircle2,
   FileText,
@@ -138,7 +137,7 @@ const CORE_TOOLS = [
     title: 'Benchmark Leaderboard',
     badge: 'Quality & Speed',
     description:
-      'Rank LLMs by overall score, coding (CO), reasoning (RE), latency (<175ms), throughput (tok/s), and value.',
+      'Rank LLMs by overall score, coding and reasoning benchmarks, latency (<175ms), throughput (tok/s), and value.',
     icon: Trophy,
   },
   {
@@ -179,7 +178,7 @@ const CURATED_HUBS = [
   {
     href: '/best-llms-for-coding',
     title: 'Best LLMs for Coding',
-    subtitle: 'Ranked by CO benchmark & repository agent efficiency',
+    subtitle: 'Ranked by coding benchmark & repository agent efficiency',
   },
   {
     href: '/best-open-weight-llms',
@@ -423,7 +422,7 @@ export default async function HomePage() {
                       <div className="min-w-0">
                         <Link prefetch={false}
                           href={`/models/${m.slug}`}
-                          className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
+                          className="text-[13px] leading-snug font-bold text-slate-950 hover:text-emerald-900 line-clamp-2 break-words"
                         >
                           {i + 1}. {m.name}
                         </Link>
@@ -463,7 +462,7 @@ export default async function HomePage() {
                       <div className="min-w-0">
                         <Link prefetch={false}
                           href={`/models/${m.slug}`}
-                          className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
+                          className="text-[13px] leading-snug font-bold text-slate-950 hover:text-emerald-900 line-clamp-2 break-words"
                         >
                           {i + 1}. {m.name}
                         </Link>
@@ -503,7 +502,7 @@ export default async function HomePage() {
                       <div className="min-w-0">
                         <Link prefetch={false}
                           href={`/models/${m.slug}`}
-                          className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
+                          className="text-[13px] leading-snug font-bold text-slate-950 hover:text-emerald-900 line-clamp-2 break-words"
                         >
                           {i + 1}. {m.name}
                         </Link>
@@ -514,7 +513,7 @@ export default async function HomePage() {
                       </div>
                     </div>
                     <span className="font-mono text-sm font-bold text-slate-950 shrink-0">
-                      ~{effective.tokPerSec} tok/s
+                      ~{effective.tokPerSec?.toLocaleString('en-US')} tok/s
                     </span>
                   </li>
                 ))}
@@ -560,7 +559,7 @@ export default async function HomePage() {
                       <h3 className="text-sm font-bold text-slate-950 group-hover:text-emerald-900">
                         {tool.title}
                       </h3>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 transition-colors group-hover:text-emerald-800" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-600 transition-colors group-hover:text-emerald-800" />
                     </div>
                     <p className="text-xs leading-relaxed text-slate-700">{tool.description}</p>
                   </div>
@@ -574,7 +573,7 @@ export default async function HomePage() {
               <Link prefetch={false} key={hub.href} href={hub.href} className="group space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-slate-950 group-hover:text-emerald-900">{hub.title}</h3>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-emerald-800" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-emerald-800" />
                 </div>
                 <p className="text-xs leading-relaxed text-slate-700">{hub.subtitle}</p>
               </Link>

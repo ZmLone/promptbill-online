@@ -374,7 +374,7 @@ body {
 }
 
 [data-site-shell] > header {
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: #fff;
 }
 
 [data-site-shell] > footer {

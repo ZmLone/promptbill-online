@@ -37,7 +37,7 @@ function metricFor(entry: CatalogIndexEntry, category: VoteCategoryId): number |
 function metricLabel(entry: CatalogIndexEntry, category: VoteCategoryId): string {
   const value = metricFor(entry, category);
   if (value === null) return 'Metric N/A';
-  if (category === 'fastest') return `~${value} tok/s`;
+  if (category === 'fastest') return `~${value.toLocaleString('en-US')} tok/s`;
   if (category === 'value') return `${value.toFixed(1)} pts/$`;
   return `${value.toFixed(1)} pts`;
 }
@@ -94,8 +94,8 @@ function CommunityVoting({
         const mine = votes[entry.slug]?.[category] === true;
         const community = liveCounts[entry.slug] ?? communityVotes[entry.slug] ?? 0;
         const rankBase = communityVotes[entry.slug] ?? community;
-        return { entry, votes: community + (mine && category !== 'coding' ? 1 : 0), rankBase, mine };
-      }).sort((a, b) => b.rankBase - a.rankBase || (a.entry.name ?? a.entry.slug).localeCompare(b.entry.name ?? b.entry.slug));
+        return { entry, rated: metricFor(entry, category) !== null, votes: community + (mine && category !== 'coding' ? 1 : 0), rankBase, mine };
+      }).sort((a, b) => Number(b.rated) - Number(a.rated) || b.rankBase - a.rankBase || (a.entry.name ?? a.entry.slug).localeCompare(b.entry.name ?? b.entry.slug));
   }, [category, entries, query, votes, liveCounts, communityVotes]);
   const pageCount = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -134,7 +134,7 @@ function CommunityVoting({
                   <Link href={`/models/${row.entry.slug}`} className={`block truncate rounded text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline ${FOCUS}`}>{label}</Link>
                   <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} · {metricLabel(row.entry, category)} · {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
                 </span>
-                <span className="min-w-[64px] text-right font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes} votes</span>
+                <span className="min-w-[64px] text-right font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes.toLocaleString('en-US')} {row.votes === 1 ? 'vote' : 'votes'}</span>
                 <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
                   {row.mine ? <Check className="h-4 w-4" aria-hidden="true" /> : <ArrowBigUp className="h-4 w-4" aria-hidden="true" />}{row.mine ? 'Voted' : 'Vote'}
                 </button>

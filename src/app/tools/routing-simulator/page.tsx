@@ -31,7 +31,8 @@ export default function RoutingSimulatorPage() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://promptbill.online/' },
-          { '@type': 'ListItem', position: 2, name: 'Routing Simulator', item: 'https://promptbill.online/tools/routing-simulator' },
+          { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://promptbill.online/tools' },
+          { '@type': 'ListItem', position: 3, name: 'Routing Simulator', item: 'https://promptbill.online/tools/routing-simulator' },
         ],
       },
     ],

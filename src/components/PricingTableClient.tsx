@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { CatalogModel } from '../lib/catalog';
 import {
   Search,
-  ArrowUpRight,
+  ArrowRight,
   Calculator,
   CheckCircle2,
   Clock,
@@ -374,7 +374,7 @@ export function PricingTableClient({ models }: { models: CatalogModel[] }) {
                           className="inline-flex h-8 items-center gap-0.5 rounded-lg bg-slate-900 px-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
                         >
                           <span>Model</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </td>

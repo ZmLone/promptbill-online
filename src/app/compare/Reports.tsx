@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 
 type Report = { slug: string; a: string; b: string; labs: string };
 
@@ -29,7 +29,7 @@ export default function Reports({ items }: { items: Report[] }) {
         {results.slice(0, limit).map(({ slug, a, b }) => (
           <li key={slug}>
             <Link href={`/compare/${slug}`} prefetch={false}>
-              <span>{a}<small> vs </small>{b}</span><ArrowUpRight size={18} />
+              <span>{a}<small> vs </small>{b}</span><ArrowRight size={18} />
             </Link>
           </li>
         ))}

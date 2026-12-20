@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Calculator, ArrowUpRight } from 'lucide-react';
+import { Calculator, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 type Rate = { name: string; input: number; output: number };
@@ -16,7 +16,7 @@ export function QuickEstimate({ rates }: { rates: Rate[] }) {
   const cost = rate.input * input + rate.output * output;
 
   return (
-    <section className="estimate" aria-label="Quick estimate">
+    <section id="estimator" className="estimate scroll-mt-24" aria-label="Quick estimate">
       <h2 className="flex items-center gap-2 font-bold"><Calculator size={18}/> Quick estimate</h2>
       <select aria-label="Model for estimate" value={index} onChange={e => setIndex(Number(e.target.value))}>
         {rates.map(({ name }, i) => <option key={i} value={i}>{name}</option>)}
@@ -41,7 +41,7 @@ export function QuickEstimate({ rates }: { rates: Rate[] }) {
           </output>
         </div>
         <Link href="#community-playground" className="flex items-center gap-1 py-2 font-bold text-emerald-800 hover:underline">
-          Try a model <ArrowUpRight size={15}/>
+          Try a model <ArrowRight size={15}/>
         </Link>
       </div>
     </section>

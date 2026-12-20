@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowUpRight, CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
+import { ArrowRight, CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
 
 const ACCOUNT_TYPES = ['Company', 'Individual'] as const;
 
@@ -324,7 +324,7 @@ export function EnquiryForm() {
           ) : (
             <>
               <span>Submit Enquiry</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" />
             </>
           )}
         </button>

@@ -401,7 +401,7 @@ export function HomeCalculatorWorkbench({
               const contextLabel = entry.contextWindow?.trim() ? entry.contextWindow.trim() : null;
               const speedLabel =
                 typeof tokPerSec === 'number' && tokPerSec > 0
-                  ? `~${tokPerSec} tok/s`
+                  ? `~${tokPerSec.toLocaleString('en-US')} tok/s`
                   : entry.isNonGenerative
                     ? 'Single-pass'
                     : null;

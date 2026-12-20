@@ -30,8 +30,9 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: 'tools',
     label: 'Tools',
-    hrefs: ['/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
+    hrefs: ['/tools', '/tools/llm-selector', '/tools/token-counter', '/tools/routing-simulator'],
     links: [
+      { label: 'All tools', href: '/tools', hint: 'Explore calculators and model tools' },
       { label: 'LLM Selector', href: '/tools/llm-selector', hint: 'Match a model to your workload & budget' },
       { label: 'Token Counter', href: '/tools/token-counter', hint: 'Count tokens in any prompt instantly' },
       { label: 'Routing Simulator', href: '/tools/routing-simulator', hint: 'Split traffic to cut monthly spend' },
@@ -117,10 +118,6 @@ export function SiteNavGroups() {
         <div className="absolute right-0 top-full z-50 pt-2">
           <div className="menu-pop-in max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl ring-1 ring-slate-950/5">
             <div className="py-1.5 first:pt-0.5">
-              <Link prefetch={false} href="/advertise" onClick={() => setOpen(false)}
-                className="float-right rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
-                Advertise ↗
-              </Link>
               <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Featured
               </p>

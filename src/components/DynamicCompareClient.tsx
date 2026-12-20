@@ -16,7 +16,7 @@ import {
   Building2,
   Search,
   ChevronDown,
-  ArrowUpRight,
+  ArrowRight,
   Check,
   X,
 } from 'lucide-react';
@@ -694,7 +694,7 @@ export function DynamicCompareClient({
       </section>
       <div className="bench-title">
         <h2>Model specifications</h2>
-        {dedicatedCanonicalHref && <Link prefetch={false} className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowUpRight size={16}/></Link>}
+        {dedicatedCanonicalHref && <Link prefetch={false} className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowRight size={16}/></Link>}
       </div>
       <div className="mobile-matrix sm:hidden">
         {comparedModels.length > 2 && <p className="mb-2 text-xs text-slate-600">Swipe across to see all {comparedModels.length} models.</p>}

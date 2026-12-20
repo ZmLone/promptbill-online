@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
-import { FileText, ArrowUpRight } from 'lucide-react';
+import { FileText, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = pageMetadata({ title: 'Terms of Use & LLM Pricing Disclaimer', description: 'Terms of Use for PromptBill (promptbill.online), including disclaimers for LLM token pricing estimates, latency benchmarks, and cost calculators.', path: '/terms' });
 
@@ -93,7 +93,7 @@ export default function TermsPage() {
               className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
             >
               <span>Read Privacy Policy</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </article>

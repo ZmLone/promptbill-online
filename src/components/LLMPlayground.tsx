@@ -1025,7 +1025,7 @@ function PromptComposer(props: {
               ) : null}
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${systemOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
-            <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
+            <button type="button" aria-expanded={byokOpen} aria-controls={`${headingId}-byok-panel`} onClick={onToggleByok} title="Use my key" aria-label="Toggle use my key panel" className={`relative inline-flex gap-1.5 px-3 min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition-colors hover:border-emerald-800 hover:text-emerald-900 ${FOCUS}`}>
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> API key
               {byokHasKey ? (
                 <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-700 ring-2 ring-white" aria-hidden="true" />
@@ -1316,7 +1316,7 @@ function DrawerRow(props: { model: PlaygroundModelView; selected: boolean; disab
           <span className="block truncate text-sm font-bold text-slate-950">{model.name}</span>
           <span className="block truncate text-[11px] font-medium text-slate-500">
             {SPEED_LABELS[speedTier(model)]}
-            {model.tokPerSec ? ` · ~${model.tokPerSec} tok/s` : ''}
+            {model.tokPerSec ? ` · ~${model.tokPerSec.toLocaleString('en-US')} tok/s` : ''}
             {model.score !== null ? ` · score ${model.score.toFixed(1)}` : ''}
           </span>
         </span>
@@ -1501,7 +1501,7 @@ function ArenaCardHeader(props: {
             </Link>
           </h4>
           <p className="truncate text-[11px] font-medium text-slate-500">
-            {model.contextWindow ? `${model.contextWindow} context` : model.provider}
+            {model.contextWindow ? `${String(model.contextWindow).replace(/\.0+(?=[MK]$)/i, '')} context` : model.provider}
           </p>
           {result?.speedNote ? (
             <p className="mt-1">

@@ -113,7 +113,7 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
     return (
       <SiteShell
         title="Hybrid LLM Routing Simulator"
-        subtitle="promptbill.online/tools/routing-simulator"
+        subtitle="COST TOOLS · TRAFFIC SPLIT SIMULATOR"
       >
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
           Model data is unavailable. Visit{' '}
@@ -129,7 +129,7 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
   return (
     <SiteShell
       title="Hybrid LLM Routing Simulator"
-      subtitle="promptbill.online/tools/routing-simulator · Primary vs. Routed Traffic Split"
+      subtitle="COST TOOLS · TRAFFIC SPLIT SIMULATOR"
     >
       <div className="space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
