@@ -368,6 +368,7 @@ export function DynamicCompareClient({
   initialSlugs,
   initialMode,
   initialVolume,
+  workload,
   initialA,
   initialB,
 }: {
@@ -376,6 +377,7 @@ export function DynamicCompareClient({
   reportSlugs: string[];
   initialSlugs: string[];
   initialVolume?: number;
+  workload?: { input: number; output: number };
   initialMode?: EndpointSelectionMode;
   initialA?: string;
   initialB?: string;
@@ -499,6 +501,7 @@ export function DynamicCompareClient({
     if (list.length > 0) params.set('models', list.join(','));
     params.set('mode', mode);
     params.set('volume', String(millions));
+    if (workload) { params.set('workloadInput', String(workload.input)); params.set('workloadOutput', String(workload.output)); }
     if (nextA) params.set('a', nextA);
     if (nextB) params.set('b', nextB);
     window.history.replaceState(null, "", `/compare?${params.toString()}`);
@@ -542,7 +545,12 @@ export function DynamicCompareClient({
     ['Batch', m => m.batchDiscount > 0 ? `−${Math.round(m.batchDiscount * 100)}%` : 'Standard'],
     ['Endpoint', m => m._activeHost || 'N/A'],
   ];
-  const maxCost = Math.max(0, ...comparedModels.map(m => m.blendedPer1M ?? 0));
+  function estimatedCost(m: typeof comparedModels[number]) {
+    if (!workload) return m.blendedPer1M == null ? null : m.blendedPer1M * volume;
+    if (m.pricingUnit !== 'per_1m_tokens' || m.inputPer1M == null || m.outputPer1M == null) return null;
+    return (m.inputPer1M * workload.input + m.outputPer1M * workload.output) / 1e6;
+  }
+  const maxCost = Math.max(0, ...comparedModels.map(m => estimatedCost(m) ?? 0));
 
   return (
     <section
@@ -670,23 +678,23 @@ export function DynamicCompareClient({
         <div className="chart-top">
           <div>
             <h2>Estimated API cost</h2>
-            <p>USD for {volume * 0.75}M input and {volume * 0.25}M output tokens</p>
+            <p>{workload ? 'Saved monthly workload' : 'USD'} for {workload ? (workload.input / 1e6).toLocaleString('en-US') : volume * 0.75}M input and {workload ? (workload.output / 1e6).toLocaleString('en-US') : volume * 0.25}M output tokens</p>
           </div>
-          <div role="group" aria-label="Total tokens">
+          {!workload && <div role="group" aria-label="Total tokens">
             {[1, 10, 100].map(n => (
               <button type="button" key={n} aria-pressed={volume === n} onClick={() => {
                 setVolume(n);
                 handleCompareUrlSync(modelASlug, modelBSlug, extraSlugs, endpointMode, n);
               }}>{n}M</button>
             ))}
-          </div>
+          </div>}
         </div>
         <div aria-live="polite">
           {comparedModels.map(m => (
             <div key={m.slug} className="cost-line">
               <Link prefetch={false} href={`/models/${m.slug}`}>{m.name} <ModelStatusBadge record={m} /></Link>
-              <div aria-hidden="true"><i style={{width: maxCost ? `${100 * (m.blendedPer1M ?? 0) / maxCost}%` : '0%'}} /></div>
-              <strong>{m.blendedPer1M == null ? 'N/A' : fmtPrice(m.blendedPer1M * volume)}</strong>
+              <div aria-hidden="true"><i style={{width: maxCost ? `${100 * (estimatedCost(m) ?? 0) / maxCost}%` : '0%'}} /></div>
+              <strong>{estimatedCost(m) == null ? 'N/A' : fmtPrice(estimatedCost(m))}</strong>
             </div>
           ))}
         </div>
