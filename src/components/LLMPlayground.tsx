@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
-import { isActivelyTrackedModel, loadCatalogIndex } from '../lib/catalogClient';
+import { isActivelyTrackedModel } from '../lib/catalogClient';
 import {
   blendedPer1M,
   parseMarkdown,
@@ -421,13 +421,6 @@ export function LLMPlayground({
   }, [draft]);
 
   useEffect(() => {
-    // Background catalog refresh only (no layout impact): preload the slim
-    // index so the model drawer opens instantly. The arena renders from
-    // server-provided entries; swapping them post-mount re-sorted chips
-    // and re-priced cards visibly, so we never setEntries from the fetch.
-    loadCatalogIndex().catch(() => {
-      /* keep server-provided entries */
-    });
     return () => {
       timersRef.current.forEach((t) => window.clearInterval(t));
       timersRef.current = [];

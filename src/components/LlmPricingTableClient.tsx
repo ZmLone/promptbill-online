@@ -36,6 +36,7 @@ export function LlmPricingTableClient({
   const [outputPct, setOutputPct] = useState<number>(20);
   const [sortBy, setSortBy] = useState<SortKey>('blended');
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [limit, setLimit] = useState(25);
   // Endpoint evaluation depends on cache usage, not search, sort or output mix.
   const quotes = useMemo(() => new Map(models.map(m => [m, evaluateModelEndpoints(m, {
@@ -168,23 +169,27 @@ export function LlmPricingTableClient({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="pricing-sheet space-y-5">
       {/* Uniform Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_200px] gap-3 items-center">
+      <div data-expanded={filtersOpen} className="rate-filters grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_200px] gap-3 items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search model or provider..."
           aria-label="Search model or provider"
-          className="sm:col-span-2 xl:col-span-1 h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-slate-950 focus:outline-none"
+          className="sm:col-span-2 xl:col-span-1 h-11 min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-slate-950 focus:outline-none"
         />
 
+        <button type="button" className="h-11 rounded-md border border-slate-300 px-3 font-semibold sm:hidden"
+          aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>
+          {filtersOpen ? 'Done' : 'Filters'}
+        </button>
         <select
           aria-label="Filter by provider"
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
-          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           {providers.map((p) => (
             <option key={p} value={p}>
@@ -197,7 +202,7 @@ export function LlmPricingTableClient({
           aria-label="Endpoint selection mode"
           value={endpointMode}
           onChange={(e) => setEndpointMode(e.target.value as EndpointSelectionMode)}
-          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           <option value="cheapest">Cheapest Endpoint</option>
           <option value="first-party">First-Party API</option>
@@ -207,7 +212,7 @@ export function LlmPricingTableClient({
           aria-label="Sort models"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           <option value="blended">Sort: Blended / 1M</option>
           <option value="input">Sort: Input / 1M</option>
@@ -215,7 +220,7 @@ export function LlmPricingTableClient({
           <option value="output">Sort: Output / 1M</option>
         </select>
 
-        <div className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 flex items-center justify-between text-xs text-slate-800">
+        <div className="h-11 min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 flex items-center justify-between text-xs text-slate-800">
           <label className="flex items-center gap-1">
             <span>Cache</span>
             <select
@@ -280,7 +285,7 @@ export function LlmPricingTableClient({
       </div>
 
       {/* Uniform Table */}
-      <div className="overflow-x-auto table-scroll-x rounded-2xl border border-slate-300 bg-white">
+      <div className="overflow-x-auto table-scroll-x border-y border-slate-300">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">
@@ -332,6 +337,10 @@ export function LlmPricingTableClient({
                           {statusLabel}
                         </span>
                       </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs sm:hidden">
+                        {m.contextWindow && <span>{m.contextWindow} context</span>}
+                        <Link prefetch={false} className="inline-flex min-h-10 items-center font-semibold text-emerald-800" href={`/cost/${m.slug}`}>Costs →</Link>
+                      </div>
                     </th>
                     <td className="py-3 px-4 font-sans text-xs text-slate-800 hidden lg:table-cell">
                       {host}
@@ -353,7 +362,7 @@ export function LlmPricingTableClient({
                     </td>
                     <td className="py-3 px-4 text-right font-sans text-xs whitespace-nowrap">
                       <Link prefetch={false}
-                        href={`/?model=${encodeURIComponent(m.slug)}#estimator`}
+                        href={`/cost/${m.slug}`}
                         className="font-medium text-slate-900 underline underline-offset-2 hover:text-emerald-800"
                       >
                         Calc

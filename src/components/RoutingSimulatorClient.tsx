@@ -132,8 +132,8 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
       subtitle="COST TOOLS · TRAFFIC SPLIT SIMULATOR"
     >
       <div className="space-y-6">
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+        <section className="border-t border-slate-300 py-6 space-y-5">
+          <div className="border-l-2 border-emerald-700 pl-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Routing Estimate Disclaimer:</strong> This simulator models hypothetical cost differences when routing a share of requests to a lower-cost model. Actual accuracy, latency, and API invoices depend on your workload and prompt complexity.
           </div>
 

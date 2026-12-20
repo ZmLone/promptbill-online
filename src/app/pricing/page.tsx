@@ -11,11 +11,11 @@ import { formatTokenPrice } from '../../lib/formatPrice';
 import { modelSupportsModality } from '../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
-const TITLE = 'LLM API Token Pricing — Input & Output per 1M';
+const TITLE = 'LLM API pricing — Input & Output per 1M';
 const DESCRIPTION =
   'Compare LLM APIs by input, cached, output, and blended cost per 1M: live USD rates, providers, throughput, and benchmark scores on PromptBill.';
 
-export const metadata: Metadata = pageMetadata({ title: 'LLM API Token Pricing — Input & Output per 1M', description: DESCRIPTION, path: '/pricing', ogImage: 'https://promptbill.online/api/og/race?view=home' });
+export const metadata: Metadata = pageMetadata({ title: 'LLM API pricing — Input & Output per 1M', description: DESCRIPTION, path: '/pricing', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
 function fmtRate(val: number | null): string {
   return formatTokenPrice(val);
@@ -77,7 +77,7 @@ export default function Page() {
       {
         '@type': 'Dataset',
         '@id': `${BASE_URL}/pricing#dataset`,
-        name: 'PromptBill LLM API Token Pricing Dataset',
+        name: 'PromptBill LLM API pricing Dataset',
         description: DESCRIPTION,
         url: `${BASE_URL}/pricing`,
         dateModified: lastModified,
@@ -100,7 +100,7 @@ export default function Page() {
       },
       {
         '@type': 'ItemList',
-        name: 'LLM API Token Pricing Directory',
+        name: 'LLM API pricing Directory',
         numberOfItems: activeModels.length,
         itemListElement: activeModels.map((m, idx) => ({
           '@type': 'ListItem',
@@ -127,7 +127,7 @@ export default function Page() {
 
   return (
     <SiteShell currentPath="/pricing" hidePageHeader>
-      <div className="max-w-6xl mx-auto space-y-8 pb-12">
+      <div className="pricing-index mx-auto space-y-5 pb-12">
         <JsonLd data={jsonLd} />
 
         <PricingSectionNav active="llm-pricing" />
@@ -136,13 +136,13 @@ export default function Page() {
             PromptBill · LLM API Token Rates
           </p>
           <h1 data-hero-heading="true" className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
-            LLM API Token Pricing
+            LLM API pricing
           </h1>
           <p
             data-geo-summary="true"
             className="text-sm sm:text-base text-slate-600 leading-relaxed"
           >
-            Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
+            Compare input, output and cached rates in USD per million tokens.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
             <span>{activeModels.length} Models</span>

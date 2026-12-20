@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { ArrowBigUp, Check, Heart, Search } from 'lucide-react';
 import {
   isActivelyTrackedModel,
-  loadCatalogIndex,
   type CatalogIndexEntry,
 } from '../lib/catalogClient';
 import { formatCurrency } from '../lib/pricingEngine';
@@ -106,14 +105,14 @@ function CommunityVoting({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900"><Heart className="h-3.5 w-3.5" aria-hidden="true" /> Community voting</p>
-          <h3 id="community-voting-heading" className="mt-1 text-lg font-extrabold text-slate-950">Vote for the models you actually use</h3>
-          <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-700">Rankings cover {entries.length} currently active models. Vote counts are stored centrally and shared with the leaderboard and model pages.</p>
+          <h2 id="community-voting-heading" className="mt-1 text-lg font-extrabold text-slate-950">Community picks</h2>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-700">Choose a category and vote for your favorites among {entries.length} active models.</p>
         </div>
         <span className="inline-flex min-w-[118px] items-center justify-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold tabular-nums text-emerald-900 ring-1 ring-emerald-700/20">Your votes: {myVotes}</span>
       </div>
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Voting category">
         {VOTE_CATEGORIES.map((item) => { const active = category === item.id; return (
-          <button key={item.id} type="button" aria-pressed={active} onClick={() => { setCategory(item.id); setPage(1); }} className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-bold ${FOCUS} ${active ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'}`}>{item.label}</button>); })}
+          <button key={item.id} type="button" aria-pressed={active} onClick={() => { setCategory(item.id); setPage(1); }} className={`inline-flex min-h-[44px] items-center rounded-md px-4 text-sm font-bold ${FOCUS} ${active ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'}`}>{item.label}</button>); })}
       </div>
       <div className="relative mt-3 max-w-md">
         <label htmlFor="community-vote-search" className="sr-only">Search models to vote for</label>
@@ -127,15 +126,15 @@ function CommunityVoting({
             const rank = (safePage - 1) * PAGE_SIZE + index + 1;
             const label = row.entry.name ?? row.entry.slug;
             return (
-              <li key={row.entry.slug} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-3">
+              <li key={row.entry.slug} className="flex flex-wrap items-center gap-3 border-t border-slate-200 py-3">
                 <span className="w-9 shrink-0 font-mono text-sm font-extrabold tabular-nums text-slate-950">#{rank}</span>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-slate-200"><ProviderLogo provider={row.entry.provider ?? ''} providerSlug={row.entry.providerSlug ?? undefined} modelId={row.entry.id} modelName={label} modelSlug={row.entry.slug} size="sm" /></span>
                 <span className="min-w-0 flex-1 basis-48">
-                  <Link href={`/models/${row.entry.slug}`} className={`block truncate rounded text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline ${FOCUS}`}>{label}</Link>
+                  <Link prefetch={false} href={`/models/${row.entry.slug}`} className={`block truncate rounded text-sm font-bold text-slate-950 hover:text-emerald-900 hover:underline ${FOCUS}`}>{label}</Link>
                   <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} · {metricLabel(row.entry, category)} · {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
                 </span>
                 <span className="min-w-[64px] text-right font-mono text-sm font-bold tabular-nums text-slate-950">{row.votes.toLocaleString('en-US')} {row.votes === 1 ? 'vote' : 'votes'}</span>
-                <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
+                <button type="button" onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-md px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
                   {row.mine ? <Check className="h-4 w-4" aria-hidden="true" /> : <ArrowBigUp className="h-4 w-4" aria-hidden="true" />}{row.mine ? 'Voted' : 'Vote'}
                 </button>
               </li>
@@ -164,36 +163,14 @@ export function HomeCommunityPlayground({
   initialVotes?: CommunityVoteMap;
   communityVotes?: Record<string, number>;
 }) {
-  const [entries, setEntries] = useState<CatalogIndexEntry[]>(initialEntries);
+  const entries = initialEntries;
   const trackedEntries = useMemo(
     () => entries.filter(isActivelyTrackedModel),
     [entries],
   );
-  useEffect(() => {
-    // Warm the slim catalog index for hover/search use, but never swap the
-    // rendered entries post-mount — server entries are the paint source
-    // of truth; replacing them re-rendered the whole voting list.
-    loadCatalogIndex().catch(() => { /* keep server entries */ });
-  }, []);
   return (
-    <section id="community-playground" aria-labelledby="community-playground-heading" className="scroll-mt-24 space-y-4">
-      <div className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">Community &amp; playground</p>
-        <h2 id="community-playground-heading" className="mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Community voting &amp; Try Model playground</h2>
-        <p className="mt-1 text-sm leading-relaxed text-slate-700">Vote across all {trackedEntries.length} currently active models, then test any prompt against real catalog rates — standard, cached, and batch — with no API key required. Preview, deprecated, retired and superseded models keep their own pages in the directory.</p>
-      </div>
+    <section id="community-playground" aria-label="Community voting" className="scroll-mt-24">
       <CommunityVoting entries={trackedEntries} initialVotes={initialVotes} communityVotes={communityVotes} />
-      <p className="text-xs leading-relaxed text-slate-700">
-        The full multi-model playground is embedded below and at{' '}
-        <Link href="/playground" className={`rounded font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 ${FOCUS}`}>
-          promptbill.online/playground
-        </Link>{' '}
-        — votes there, on the{' '}
-        <Link href="/leaderboard" className={`rounded font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 ${FOCUS}`}>
-          leaderboard
-        </Link>
-        , and on model pages all share one count.
-      </p>
     </section>
   );
 }

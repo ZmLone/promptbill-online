@@ -817,53 +817,6 @@ export function LeaderboardTableClient({
         data-modality={modalityFilter}
         className="relative isolate flex flex-col justify-between gap-4 border-b border-slate-200 pb-2 sm:pb-3 lg:flex-row lg:items-center"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div
-            className={`absolute -right-14 -top-20 h-64 w-64 rounded-full blur-3xl transition-colors duration-700 ${theme.orb} animate-pulse`}
-          />
-          {modalityFilter === 'text' ? (
-            <div
-              className="absolute inset-0 opacity-[0.12]"
-              style={{
-                backgroundImage:
-                  'linear-gradient(rgba(167,243,208,.42) 1px, transparent 1px), linear-gradient(90deg, rgba(167,243,208,.42) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-                maskImage: 'linear-gradient(90deg, transparent, black)',
-              }}
-            />
-          ) : null}
-          {modalityFilter === 'image' || modalityFilter === 'embedding' ? (
-            <div
-              className="absolute inset-y-0 right-0 w-1/2 opacity-15"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.55) 1px, transparent 1px)',
-                backgroundSize: '24px 24px',
-              }}
-            />
-          ) : null}
-          {modalityFilter === 'video' ? (
-            <div className="leaderboard-video-filmstrip absolute right-8 top-6 flex h-24 gap-2 opacity-30">
-              {Array.from({ length: 5 }, (_, index) => (
-                <span
-                  key={index}
-                  className="h-full w-4 rounded-md border border-indigo-100 bg-indigo-300/10"
-                />
-              ))}
-            </div>
-          ) : null}
-          {modalityFilter === 'audio' ? (
-            <div className="absolute right-8 top-1/2 flex -translate-y-1/2 items-center gap-1 opacity-45">
-              {[18, 30, 42, 24, 54, 34, 20, 46, 28, 38, 16].map((height, index) => (
-                <span
-                  key={index}
-                  className="w-1.5 rounded-full bg-cyan-200 animate-pulse"
-                  style={{ height, animationDelay: `${index * 90}ms` }}
-                />
-              ))}
-            </div>
-          ) : null}
-        </div>
         <div className="relative z-10 space-y-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-700">
             Viewing: {MODALITY_LABELS[modalityFilter]} catalog

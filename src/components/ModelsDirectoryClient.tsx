@@ -380,14 +380,14 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
             with name, lab, price and capabilities — no sideways swipe
             needed. The table still serves xl+ (and stays crawlable
             underneath via DOM order). */}
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden" aria-label="Models">
+        <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2 xl:hidden" aria-label="Models">
           {visibleModels.map((model) => {
             const identity = canonicalModelId(model);
             const matchedAlias = findMatchedAlias(model, query);
             return (
               <li
                 key={model.slug}
-                className="rounded-2xl border border-slate-300/70 bg-white/80 p-4 shadow-2xs"
+                className="border-t border-slate-200 py-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   {selection(model)}

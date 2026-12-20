@@ -69,8 +69,8 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
       subtitle="COST TOOLS · HEURISTIC TOKEN ESTIMATES"
     >
       <div className="space-y-6">
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
+        <section className="border-t border-slate-300 py-6 space-y-5">
+          <div className="border-l-2 border-emerald-700 pl-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
             <p>
               <strong>Estimated token count:</strong> Counts are character-length approximations, not exact model tokenizer outputs; actual token counts vary across code, JSON, languages, and special characters.
             </p>

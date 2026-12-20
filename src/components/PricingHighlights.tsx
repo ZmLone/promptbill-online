@@ -66,7 +66,7 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
   ];
 
   return (
-    <section className="grid divide-y overflow-hidden rounded-2xl border border-slate-200 bg-white divide-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <section className="grid divide-y overflow-hidden border-y border-slate-200 divide-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {cards.map((card) => (
         <div key={card.label} className="grid grid-cols-2 items-center gap-x-2 px-4 py-3 sm:block">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">{card.label}</p>

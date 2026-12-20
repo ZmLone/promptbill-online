@@ -43,25 +43,24 @@ export default function ToolsPage() {
           })),
         },
       }} />
-      <div className="mx-auto max-w-6xl space-y-9 py-4">
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-10">
+      <div className="tools-index mx-auto max-w-6xl space-y-9 py-4">
+        <header className="py-6 sm:py-10">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">PromptBill · Tools</p>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">AI tools &amp; cost calculators</h1>
           <p className="mt-3 max-w-xl leading-relaxed text-slate-700">Estimate what a workload will cost, find a model that fits your budget and test it with your own prompts.</p>
         </header>
         {groups.map(([label, tools]) => (
-          <section key={label}>
+          <section key={label} className="grid items-start gap-x-8 border-t border-slate-300 pt-5 md:grid-cols-[1fr_3fr]">
             <h2 className="mb-4 text-xl font-bold tracking-tight text-slate-950">{label}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="divide-y divide-slate-200">
               {tools.map(([href, name, detail, Icon]) => (
                 <Link key={href} href={href} prefetch={false}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-teal-500 active:bg-teal-50">
-                  <div className="flex items-center justify-between text-teal-800">
-                    <Icon className="size-10 rounded-xl bg-emerald-50 p-2.5" aria-hidden="true"/>
-                    <ArrowRight size={18} className="motion-safe:transition-transform group-hover:translate-x-1" aria-hidden="true"/>
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-950">{name}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{detail}</p>
+                  className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 py-5 first:pt-0 active:bg-teal-50">
+
+                    <Icon className="row-span-2 size-5 text-teal-800" aria-hidden="true"/>
+                    <ArrowRight size={18} className="col-start-3 row-start-1 row-span-2 text-teal-800 motion-safe:transition-transform group-hover:translate-x-1" aria-hidden="true"/>
+                  <h3 className="col-start-2 row-start-1 text-base font-semibold text-slate-950 group-hover:text-emerald-800">{name}</h3>
+                  <p className="col-start-2 mt-1 text-sm leading-relaxed text-slate-600">{detail}</p>
                 </Link>
               ))}
             </div>
