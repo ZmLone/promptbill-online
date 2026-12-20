@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
 import { SiteShell } from './SiteShell';
-import { calculateModelCost, formatCurrency } from '../lib/pricingEngine';
+import { estimateRouting, formatCurrency } from '../lib/pricingEngine';
 
 function fmtRateLabel(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
@@ -37,76 +37,7 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
       return { baseCost: null, routedCost: null, savings: null, savingsPct: null, batchSupported: false };
     }
 
-    const batchPct = batchEnabled ? 100 : 0;
-    const baseCalc = calculateModelCost(flagship, {
-      inputTokensPerCall: 6000,
-      outputTokensPerCall: 800,
-      reasoningTokensPerCall: 0,
-      callsPerDay,
-      cacheHitPercent: 0,
-      cacheWriteSharePercent: 0,
-      batchPercent: batchPct,
-      retriesPercent: 0,
-    });
-
-    const simpleFrac = simpleSharePct / 100;
-    const complexFrac = 1 - simpleFrac;
-
-    const complexCalc = calculateModelCost(flagship, {
-      inputTokensPerCall: 6000,
-      outputTokensPerCall: 800,
-      reasoningTokensPerCall: 0,
-      callsPerDay: callsPerDay * complexFrac,
-      cacheHitPercent: 0,
-      cacheWriteSharePercent: 0,
-      batchPercent: batchPct,
-      retriesPercent: 0,
-    });
-
-    const simpleCalc = calculateModelCost(economy, {
-      inputTokensPerCall: 2400,
-      outputTokensPerCall: 320,
-      reasoningTokensPerCall: 0,
-      callsPerDay: callsPerDay * simpleFrac,
-      cacheHitPercent: 0,
-      cacheWriteSharePercent: 0,
-      batchPercent: batchPct,
-      retriesPercent: 0,
-    });
-
-    const batchSupported = baseCalc.batchSupported || simpleCalc.batchSupported;
-
-    if (
-      !baseCalc.hasPricingData ||
-      !complexCalc.hasPricingData ||
-      !simpleCalc.hasPricingData ||
-      baseCalc.monthlyTotalCost === null ||
-      complexCalc.monthlyTotalCost === null ||
-      simpleCalc.monthlyTotalCost === null
-    ) {
-      return {
-        baseCost: baseCalc.monthlyTotalCost,
-        routedCost: null,
-        savings: null,
-        savingsPct: null,
-        batchSupported,
-      };
-    }
-
-    const routedCost = Number((complexCalc.monthlyTotalCost + simpleCalc.monthlyTotalCost).toFixed(4));
-    const savings = Math.max(0, Number((baseCalc.monthlyTotalCost - routedCost).toFixed(4)));
-    const savingsPct =
-      baseCalc.monthlyTotalCost > 0
-        ? Math.round((savings / baseCalc.monthlyTotalCost) * 100)
-        : 0;
-
-    return {
-      baseCost: baseCalc.monthlyTotalCost,
-      routedCost,
-      savings,
-      savingsPct,
-      batchSupported,
-    };
+    return estimateRouting(flagship, economy, callsPerDay, simpleSharePct, batchEnabled);
   }, [simpleSharePct, callsPerDay, flagship, economy, batchEnabled]);
 
   if (!flagship || !economy) {
@@ -134,7 +65,7 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
       <div className="space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
-            <strong>Routing Estimate Disclaimer:</strong> This simulator models hypothetical cost differences when routing a share of requests to a lower-cost model. Actual accuracy, latency, and API invoices depend on your workload and prompt complexity.
+            <strong>Routing Estimate Disclaimer:</strong> Both estimates use the same 30-day workload. Simple calls use 2,400 input and 320 output tokens. Complex calls use 6,000 input and 800 output tokens. Only simple calls switch models. Actual accuracy, latency, and API invoices depend on your workload and prompt complexity.
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
@@ -170,17 +101,17 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
 
             <label className="space-y-1.5">
               <span className="text-slate-800 font-medium block">
-                Routed % to {economy.name}
+                Simple calls (%) routed to {economy.name}
               </span>
               <input
                 type="number"
                 min={0}
-                max={95}
+                max={100}
                 value={simpleSharePct}
                 onChange={(e) => {
                   const parsed = Number(e.target.value);
                   const safe = Number.isFinite(parsed) ? parsed : 0;
-                  setSimpleSharePct(Math.min(95, Math.max(0, safe)));
+                  setSimpleSharePct(Math.min(100, Math.max(0, safe)));
                 }}
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-slate-900"
               />
@@ -247,11 +178,11 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
             </div>
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5">
               <div className="text-[11px] font-sans font-semibold text-emerald-900">
-                Estimated Monthly Difference
+                {stats.savings === null ? 'Monthly difference' : stats.savings < 0 ? 'Monthly cost increase' : stats.savings > 0 ? 'Monthly savings' : 'No cost change'}
               </div>
               <div className="text-lg font-bold text-emerald-800 mt-0.5">
                 {stats.savings !== null
-                  ? `${formatCurrency(stats.savings)}/mo (-${stats.savingsPct ?? 0}%)`
+                  ? `${formatCurrency(Math.abs(stats.savings))}/mo${stats.savingsPct === null ? "" : " (" + Math.abs(stats.savingsPct) + "%)"}`
                   : 'N/A'}
               </div>
             </div>

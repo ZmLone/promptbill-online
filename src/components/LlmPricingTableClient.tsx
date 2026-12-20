@@ -353,7 +353,7 @@ export function LlmPricingTableClient({
                     </td>
                     <td className="py-3 px-4 text-right font-sans text-xs whitespace-nowrap">
                       <Link prefetch={false}
-                        href={`/?model=${encodeURIComponent(m.slug)}#estimator`}
+                        href={`/cost/${encodeURIComponent(m.slug)}`}
                         className="font-medium text-slate-900 underline underline-offset-2 hover:text-emerald-800"
                       >
                         Calc

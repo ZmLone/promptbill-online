@@ -497,3 +497,32 @@ export function formatCurrency(amount: number | null | undefined): string {
     maximumFractionDigits: 2,
   })}`;
 }
+
+// Keep each traffic class identical across policies, including long-context rates.
+export function estimateRouting(primary: LLMModel, secondary: LLMModel,
+  callsPerDay: number, simpleSharePct: number, batchEnabled: boolean) {
+  const fraction = Math.min(100, Math.max(0, simpleSharePct)) / 100;
+  function price(model: LLMModel, simple: boolean) {
+    const share = simple ? fraction : 1 - fraction;
+    const result = calculateModelCost(model, {
+      inputTokensPerCall: simple ? 2400 : 6000,
+      outputTokensPerCall: simple ? 320 : 800,
+      callsPerDay: callsPerDay * share,
+      batchPercent: batchEnabled ? 100 : 0,
+      cacheHitPercent: 0, cacheWriteSharePercent: 0, retriesPercent: 0,
+      reasoningTokensPerCall: 0,
+    });
+    return { cost: share === 0 ? 0 : result.monthlyTotalCost, batch: result.batchSupported };
+  }
+  const complex = price(primary, false);
+  const before = price(primary, true);
+  const after = price(secondary, true);
+  function total(simple: number | null) {
+    return complex.cost === null || simple === null ? null : roundMoney(complex.cost + simple);
+  }
+  const baseCost = total(before.cost);
+  const routedCost = total(after.cost);
+  const savings = baseCost === null || routedCost === null ? null : roundMoney(baseCost - routedCost);
+  const savingsPct = baseCost && savings !== null ? Math.round(100 * savings / baseCost) : null;
+  return { baseCost, routedCost, savings, savingsPct, batchSupported: before.batch || after.batch };
+}

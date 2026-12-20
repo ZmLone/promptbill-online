@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calculateModelCost, type LLMModel } from '../pricingEngine.ts';
+import { estimateRouting, calculateModelCost, type LLMModel } from '../pricingEngine.ts';
 
 const sampleModel: LLMModel = {
   id: 'test-model',
@@ -131,4 +131,14 @@ const missingPriceRes = calculateModelCost(missingPriceModel, {
 assert.equal(missingPriceRes.hasPricingData, false);
 assert.equal(missingPriceRes.monthlyTotalCost, null);
 
-console.log('All pricingEngine unit assertions passed.');
+
+const primary = { ...sampleModel, inputPer1M: 8, outputPer1M: 40 };
+const same = estimateRouting(primary, primary, 5000, 65, false);
+assert.equal(same.baseCost, 7320);
+assert.equal(same.savings, 0);
+assert.equal(estimateRouting(primary, primary, 5000, 65, true).baseCost, 3660);
+assert.equal(estimateRouting(primary, sampleModel, 5000, 65, false).savings, 1560);
+assert.equal(estimateRouting(sampleModel, primary, 5000, 65, false).savings, -1560);
+assert.equal(estimateRouting(primary, sampleModel, 5000, 100, false).routedCost, 2400);
+assert.equal(estimateRouting(primary, { ...sampleModel, outputPer1M: null }, 5000, 0, false).routedCost, 12000);
+assert.equal(estimateRouting(primary, primary, 0, 65, false).savingsPct, null);

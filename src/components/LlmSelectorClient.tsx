@@ -151,8 +151,8 @@ export const LlmSelectorClient: React.FC<LlmSelectorClientProps> = ({ models }) 
     const callsPerDay = monthlyCallsPreset > 0 ? monthlyCallsPreset / 30 : 0;
     return tokenBilledTextModels
       .filter((m) => {
-        if (m.outputPer1M !== null && m.outputPer1M > maxOutputPrice) return false;
-        if (m.score !== null && m.score < minScore) return false;
+        if (m.outputPer1M == null || m.outputPer1M > maxOutputPrice) return false;
+        if (minScore > 0 && (m.score == null || m.score < minScore)) return false;
         if (openWeightOnly && m.license !== 'Open') return false;
         if (goal === 'coding') {
           return (
