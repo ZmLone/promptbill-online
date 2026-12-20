@@ -10,6 +10,7 @@ export const metadata = pageMetadata({ title, description, path: '/tools' });
 
 const groups = [
   ['Estimate costs', [
+    ['/workloads', 'Saved Workloads', 'Save application usage and revisit monthly estimates.', Calculator],
     ['/tools/token-counter', 'Token Counter', 'Paste a prompt to estimate tokens and input costs across providers.', TextCursorInput],
     ['/#estimator', 'API Cost Calculator', 'Adjust input and output volumes to estimate your model bill in USD.', Calculator],
     ['/tools/routing-simulator', 'Routing Simulator', 'Split requests between two models and estimate monthly savings.', GitBranch],

@@ -7,3 +7,7 @@ Resume by checking git status and the latest commit. Run type checks and relevan
 Usage limits can pause execution. GitHub commits preserve published work. Automatic resumption is not guaranteed.
 
 Playground responses now include usage provenance for provider, mixed and estimated counts. Costs remain catalog estimates.
+
+Saved workloads are available at /workloads with a Tools hub entry.
+Users can create, edit and delete browser-local applications with standard token usage and a saved cost baseline.
+Next extend workload handoff into comparison and calculators, then add watchlists and change monitoring.
