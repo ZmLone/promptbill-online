@@ -1147,7 +1147,7 @@ function TelemetryStrip(props: {
     : [
         `${result.latencyMs.toLocaleString('en-US')}ms`,
         `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tokens (${result.totalTokens.toLocaleString('en-US')} total)`,
-        scale > 1 ? `${fmtCost(scaled)}/${scale.toLocaleString('en-US')}` : fmtCost(scaled),
+        'Estimated cost ' + (scale > 1 ? `${fmtCost(scaled)}/${scale.toLocaleString('en-US')}` : fmtCost(scaled)),
       ].join(' · ');
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-medium tabular-nums text-slate-600">

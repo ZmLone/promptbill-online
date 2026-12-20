@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
 import { SiteShell } from './SiteShell';
@@ -19,6 +19,25 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
   const [providerStyle, setProviderStyle] = useState<'standard' | 'anthropic' | 'gemini'>('standard');
   const [callsVolume, setCallsVolume] = useState<number>(100_000);
 
+  const [encoding, setEncoding] = useState('estimate');
+  const [exact, setExact] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    if (encoding === 'estimate') return;
+    const timer = setTimeout(async () => {
+      try {
+        const tokenizer = encoding === 'o200k_base'
+          ? await import('gpt-tokenizer/encoding/o200k_base')
+          : await import('gpt-tokenizer/encoding/cl100k_base');
+        const count = tokenizer.encode(text, { disallowedSpecial: new Set() }).length;
+        if (!cancelled) setExact(count);
+      } catch {
+        if (!cancelled) setError('Tokenizer unavailable. Choose an estimate or retry.');
+      }
+    }, 180);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [text, encoding]);
   const chars = text.length;
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   const providerHint =
@@ -27,9 +46,11 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
       : providerStyle === 'gemini'
       ? 'Google Gemini'
       : 'Standard';
-  const estTokens = chars > 0 ? estimatePromptTokensFromText(text, providerHint) : 0;
+  const estTokens = encoding === 'estimate'
+    ? (chars > 0 ? estimatePromptTokensFromText(text, providerHint) : 0) : exact;
 
   const modelEstimates = useMemo(() => {
+    if (estTokens === null) return [];
     return models
       .filter(m => !hideFree || (m.inputPer1M != null && m.inputPer1M > 0 && !/\bcontributor\b/i.test(m.name)))
       .map((m) => {
@@ -79,6 +100,15 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
             </p>
           </div>
 
+          <label className="grid gap-2 text-sm font-medium">Counting method
+            <select value={encoding} onChange={e => { setExact(null); setError(''); setEncoding(e.target.value); }} className="min-h-11 rounded-lg border border-slate-300 px-3">
+              <option value="estimate">Character estimate</option>
+              <option value="o200k_base">o200k_base encoding</option>
+              <option value="cl100k_base">cl100k_base encoding</option>
+            </select>
+          </label>
+          <p className="text-xs text-slate-600">Encoding counts cover entered text only. Choose the encoding documented for your model. Chat wrappers, tools and media add tokens. Prices apply this count across models as an estimate.</p>
+          {error && <p role="alert">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-slate-800">Heuristic:</span>
@@ -128,7 +158,7 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
             rows={6}
             aria-label="Prompt text for estimated token count"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => { setExact(null); setError(''); setText(e.target.value); }}
             className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 font-mono text-xs sm:text-sm text-slate-900"
           />
 
@@ -141,20 +171,20 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
                 Words: <strong>{words.toLocaleString('en-US')}</strong>
               </span>
               <span className="text-emerald-800">
-                Estimated token count: <strong>~{estTokens.toLocaleString('en-US')}</strong>
+                Estimated token count: <strong>{encoding === 'estimate' ? '~' : ''}{estTokens?.toLocaleString('en-US') ?? 'Counting…'}</strong>
               </span>
             </div>
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => setText('')}
+                onClick={() => { setExact(null); setText(''); }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Clear
               </button>
               <button
                 type="button"
-                onClick={() => setText(SAMPLE_PROMPT)}
+                onClick={() => { setExact(null); setText(SAMPLE_PROMPT); }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Reset sample
