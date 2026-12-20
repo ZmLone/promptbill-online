@@ -52,7 +52,7 @@ export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
         {NAV_LINKS.map((item) => {
           const isCurrent = item.key === active;
           return (
-            <Link
+            <Link prefetch={false}
               key={item.key}
               href={item.href}
               aria-current={isCurrent ? 'page' : undefined}

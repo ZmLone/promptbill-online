@@ -164,7 +164,7 @@ export default function Page() {
           </h2>
           <p className="leading-relaxed">
             {faqAnswer} Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
-            <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
+            <Link prefetch={false} href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
               Methodology
             </Link>
             .

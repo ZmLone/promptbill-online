@@ -893,7 +893,7 @@ export function LeaderboardTableClient({
                 setCurrentPage(1);
               }}
             />
-            <Link
+            <Link prefetch={false}
               href="/pricing"
               className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-900 shadow-2xs transition-colors hover:border-slate-950 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
             >
@@ -928,7 +928,7 @@ export function LeaderboardTableClient({
               </div>
 
               <div>
-                <Link
+                <Link prefetch={false}
                   href={`/models/${highlights.byScore.slug}`}
                   className="text-lg font-extrabold text-slate-950 hover:text-emerald-800 transition-colors"
                 >
@@ -967,7 +967,7 @@ export function LeaderboardTableClient({
               </div>
 
               <div>
-                <Link
+                <Link prefetch={false}
                   href={`/models/${highlights.byValue.slug}`}
                   className="text-lg font-extrabold text-slate-950 hover:text-teal-800 transition-colors"
                 >
@@ -1006,7 +1006,7 @@ export function LeaderboardTableClient({
               </div>
 
               <div>
-                <Link
+                <Link prefetch={false}
                   href={`/models/${highlights.bySpeed.slug}`}
                   className="text-lg font-extrabold text-slate-950 hover:text-sky-800 transition-colors"
                 >
@@ -1532,7 +1532,7 @@ export function LeaderboardTableClient({
                             />
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <Link
+                                <Link prefetch={false}
                                   href={`/models/${m.slug}`}
                                   className="text-sm font-bold text-slate-950 group-hover/row:text-emerald-800 transition-colors"
                                 >
@@ -1751,7 +1751,7 @@ export function LeaderboardTableClient({
                           <span className="font-mono text-xs font-bold text-slate-500">
                             #{dynamicRank}
                           </span>
-                          <Link
+                          <Link prefetch={false}
                             href={`/models/${m.slug}`}
                             className="text-sm font-bold text-slate-950 hover:text-emerald-800 truncate"
                           >
@@ -1833,7 +1833,7 @@ export function LeaderboardTableClient({
                       >
                         {isSelected ? '✓ In Compare' : '+ Compare'}
                       </button>
-                      <Link
+                      <Link prefetch={false}
                         href={`/models/${m.slug}`}
                         className="min-h-[40px] flex-1 inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 font-semibold text-slate-900"
                       >

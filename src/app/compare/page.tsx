@@ -3,7 +3,8 @@ import { Suspense } from 'react';
 import { ArrowDown, Scale } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
-import { getAutoComparisonPairs, getIncludedCatalogModels } from '@/lib/catalog';
+import { getEffectiveModelRates } from '@/lib/endpointPricing';
+import { getAutoComparisonPairs, getIncludedCatalogModels, type CatalogModel } from '@/lib/catalog';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import { canonicalUrl, pageMetadata, SITE_URL } from '@/lib/seo';
 import QuerySelection from './QuerySelection';
@@ -20,6 +21,25 @@ const questions = [
   ['How should I compare model speed?', 'Latency measures how long you wait for a response to start. Throughput measures how many tokens arrive per second. For chat, check both. For long outputs, throughput has more influence on total time.'],
   ['Can I compare any two benchmark scores?', 'Compare scores within the same modality. A text score and an image score measure different tasks. Test your own prompts before choosing a model.'],
 ];
+
+// Only serialize the two rate choices the comparator can display.
+function comparisonModel(model: CatalogModel) {
+  const { id, slug, name, family, provider, modality, lifecycleStatus, archived, deprecated,
+    active, score, contextWindow, pricingUnit, inputPer1M, outputPer1M, isNonGenerative } = model;
+  function rates(mode: 'cheapest' | 'first-party') {
+    const r = getEffectiveModelRates(model, mode);
+    return {
+      host: r.host, inputPer1M: r.inputPer1M, outputPer1M: r.outputPer1M,
+      cachedInputPer1M: r.cachedInputPer1M ?? model.cachedInputPer1M,
+      batchDiscount: r.batchDiscount ?? model.batchDiscount,
+      tokPerSec: r.tokPerSec ?? model.tokPerSec, latencyMs: r.latencyMs,
+      isNonGenerative: r.isNonGenerative,
+    };
+  }
+  return { id, slug, name, family, provider, modality, lifecycleStatus, archived, deprecated,
+    active, score, contextWindow, pricingUnit, inputPer1M, outputPer1M, isNonGenerative,
+    cheapest: rates('cheapest'), official: rates('first-party') };
+}
 
 export default function ComparePage() {
   const models = getIncludedCatalogModels();
@@ -66,11 +86,11 @@ export default function ComparePage() {
           <a href="#reports">Browse reports <ArrowDown size={15} /></a>
         </header>
         <Suspense fallback={<div className="bench-loading" role="status">Loading model controls…</div>}>
-          <QuerySelection reportSlugs={reports.map(r => r.slug)} models={models} />
+          <QuerySelection reportSlugs={reports.map(r => r.slug)} models={models.map(comparisonModel)} />
         </Suspense>
         <p className="bench-source">
           {date && <>Latest catalog verification <time dateTime={date}>{date}</time> · </>}
-          <Link href="/methodology">Methodology</Link> · <Link href="/models">Model directory</Link> · <Link href="/pricing">API pricing</Link>
+          <Link prefetch={false} href="/methodology">Methodology</Link> · <Link prefetch={false} href="/models">Model directory</Link> · <Link prefetch={false} href="/pricing">API pricing</Link>
         </p>
         <Reports items={reports} />
         <section id="guide">

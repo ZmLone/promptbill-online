@@ -327,14 +327,14 @@ export default async function HomePage() {
         <section className="overview">
           <div className="intro">
             <div className="relative">
-              <Link href="/models" className="catalog-link">
+              <Link prefetch={false} href="/models" className="catalog-link">
                 <Layers size={15}/> {includedModels.length} models across {providers.length} providers <ArrowRight size={14}/>
               </Link>
               <h1 data-hero-heading="true">LLM API pricing<br/><span>&amp; cost calculator</span></h1>
               <p data-geo-summary="true">Compare token prices, estimate your API bill and find the right model for your workload.</p>
               <div className="actions">
-                <Link href="/pricing">Explore pricing <ArrowRight size={17}/></Link>
-                <Link href="/compare"><Scale size={17}/> Compare models</Link>
+                <Link prefetch={false} href="/pricing">Explore pricing <ArrowRight size={17}/></Link>
+                <Link prefetch={false} href="/compare"><Scale size={17}/> Compare models</Link>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
                 <CheckCircle2 size={14}/> {verifiedEndpoints} verified endpoints
@@ -347,7 +347,7 @@ export default async function HomePage() {
             <div className="mt-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xl font-bold tracking-tight">Latest releases</h2>
-                <Link href="/models" className="flex items-center gap-1 py-2 text-sm font-semibold text-emerald-800 hover:underline">
+                <Link prefetch={false} href="/models" className="flex items-center gap-1 py-2 text-sm font-semibold text-emerald-800 hover:underline">
                   All models <ArrowRight size={15}/>
                 </Link>
               </div>
@@ -355,7 +355,7 @@ export default async function HomePage() {
               <ul className="releases">
                 {latestReleases.map(({ model: m, inputPer1M, outputPer1M }) => (
                   <li key={m.id}>
-                    <Link href={`/models/${m.slug}`}>
+                    <Link prefetch={false} href={`/models/${m.slug}`}>
                       <span className="flex items-center justify-between text-xs text-slate-500">
                         <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="sm"/>
                         {fmtShortDate(newestModelDate(m))}
@@ -391,7 +391,7 @@ export default async function HomePage() {
             >
               Current Leaders by Quality, Value &amp; Speed
             </h2>
-            <Link
+            <Link prefetch={false}
               href="/leaderboard"
               className="mt-2 inline-flex min-h-[40px] items-center text-xs font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 sm:text-sm"
             >
@@ -421,7 +421,7 @@ export default async function HomePage() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
                         >
@@ -461,7 +461,7 @@ export default async function HomePage() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
                         >
@@ -501,7 +501,7 @@ export default async function HomePage() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="text-sm font-bold text-slate-950 hover:text-emerald-900 truncate block"
                         >
@@ -535,7 +535,7 @@ export default async function HomePage() {
             >
               Tools &amp; Shortlists by Use Case
             </h2>
-            <Link
+            <Link prefetch={false}
               href="/models"
               className="mt-2 inline-flex min-h-[40px] items-center text-xs font-semibold text-emerald-900 underline underline-offset-4 sm:text-sm"
             >
@@ -547,7 +547,7 @@ export default async function HomePage() {
             {CORE_TOOLS.map((tool) => {
               const Icon = tool.icon;
               return (
-                <Link
+                <Link prefetch={false}
                   key={tool.href}
                   href={tool.href}
                   className="group flex items-start gap-3 border-t border-slate-200 pt-3.5"
@@ -571,7 +571,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-slate-200 py-4 lg:grid-cols-4">
             {CURATED_HUBS.map((hub) => (
-              <Link key={hub.href} href={hub.href} className="group space-y-0.5">
+              <Link prefetch={false} key={hub.href} href={hub.href} className="group space-y-0.5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-slate-950 group-hover:text-emerald-900">{hub.title}</h3>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-emerald-800" />

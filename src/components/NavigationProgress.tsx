@@ -38,7 +38,7 @@ function NavigationProgressInner() {
 
   // Start on any internal anchor click (capture phase = pre-fetch).
   // DELAY-BEFORE-SHOW: the bar only appears if navigation is still
-  // pending after 200ms — instant (prefetched) navigations never
+  // pending after 80ms — instant (prefetched) navigations never
   // flash it, so it never interferes with a normal tap.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -62,7 +62,7 @@ function NavigationProgressInner() {
       startedAtRef.current = Date.now();
       setDone(false);
       setVisible(false);
-      delayRef.current = window.setTimeout(() => setVisible(true), 200);
+      delayRef.current = window.setTimeout(() => setVisible(true), 80);
       // Failsafe: never stay stuck (cancelled nav, back button, error).
       failsafeRef.current = window.setTimeout(() => {
         targetRef.current = null;
@@ -76,7 +76,6 @@ function NavigationProgressInner() {
       document.removeEventListener('click', onClick, true);
       clearAll();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Complete when the route actually changes. Match on the NORMALISED
@@ -98,7 +97,7 @@ function NavigationProgressInner() {
     delayRef.current = failsafeRef.current = null;
     // Navigations faster than the delay: bar never appeared, and now
     // never will — no flicker, no leftover timers.
-    if (Date.now() - startedAtRef.current < 200) {
+    if (Date.now() - startedAtRef.current < 80) {
       setVisible(false);
       return;
     }
@@ -107,7 +106,6 @@ function NavigationProgressInner() {
       setVisible(false);
       setDone(false);
     }, 300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey]);
 
   if (!visible) return null;

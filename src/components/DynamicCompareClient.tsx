@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTokenPrice as fmtPrice } from '@/lib/formatPrice';
 import { reportLink } from '@/lib/comparisonLinks';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ArrowLeftRight,
   Plus,
@@ -21,10 +20,9 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import type { ModelEntry } from '../lib/catalog';
-import { getActivelyTrackedModels } from '../lib/catalogClient';
+import { isActivelyTrackedModel } from '../lib/catalogClient';
 import { ModelStatusBadge } from './ModelStatusBadge';
-import { getEffectiveModelRates, type EndpointSelectionMode } from '../lib/endpointPricing';
+import type { EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
@@ -192,6 +190,7 @@ function SearchableModelSelect({
   compact = false,
 }: SearchableModelSelectProps) {
   const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState(24);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -259,7 +258,7 @@ function SearchableModelSelect({
         aria-expanded={open}
         onClick={() => {
           setOpen((prev) => {
-            if (!prev) setQuery('');
+            if (!prev) { setQuery(''); setLimit(24); }
             return !prev;
           });
         }}
@@ -310,6 +309,11 @@ function SearchableModelSelect({
           </div>
 
           <ul
+            onScroll={({ currentTarget: list }) => {
+              if (limit < filtered.length && list.scrollTop + list.clientHeight >= list.scrollHeight - 120) {
+                setLimit(n => n + 24);
+              }
+            }}
             role="listbox"
             className="max-h-64 overflow-y-auto divide-y divide-slate-50 py-1 text-xs"
           >
@@ -318,7 +322,7 @@ function SearchableModelSelect({
                 No models matching &ldquo;{query}&rdquo;
               </li>
             ) : (
-              filtered.map((m) => {
+              filtered.slice(0, limit).map((m) => {
                 const slug = String(m.slug);
                 const isSelected = slug === value;
                 const provName = normalizeProvider(m.provider).name;
@@ -376,15 +380,15 @@ export function DynamicCompareClient({
   initialA?: string;
   initialB?: string;
 }) {
-  const router = useRouter();
+
 
   // Every lifecycle status is comparable, active models first.
   const trackedModels = useMemo(
     () =>
       [...models].sort(
         (a, b) =>
-          Number(getActivelyTrackedModels([b]).length > 0) -
-          Number(getActivelyTrackedModels([a]).length > 0),
+          Number(isActivelyTrackedModel(b)) -
+          Number(isActivelyTrackedModel(a)),
       ),
     [models],
   );
@@ -406,7 +410,7 @@ export function DynamicCompareClient({
     const second = sortedCatalog.find(m =>
       m.provider !== first?.provider && m.modality === first?.modality &&
       m.inputPer1M != null && m.inputPer1M !== first?.inputPer1M &&
-      m.outputPer1M != null && getActivelyTrackedModels([m]).length > 0
+      m.outputPer1M != null && isActivelyTrackedModel(m)
     ) ?? sortedCatalog.find(m => m.slug !== modelASlug);
     return String(second?.slug || sortedCatalog[1]?.slug || trackedModels[1]?.slug || trackedModels[0]?.slug || '');
   });
@@ -436,7 +440,7 @@ export function DynamicCompareClient({
       .map((slug) => trackedModels.find((m) => String(m.slug) === slug))
       .filter(Boolean)
       .map((m) => {
-        const eff = getEffectiveModelRates(m as ModelEntry, endpointMode);
+        const eff = endpointMode === 'cheapest' ? m.cheapest : m.official;
         const isNonGen = Boolean(m.isNonGenerative || eff.isNonGenerative);
         const rawSpeed = eff.tokPerSec ?? m.tokPerSec;
         const cleanSpeed =
@@ -497,7 +501,7 @@ export function DynamicCompareClient({
     params.set('volume', String(millions));
     if (nextA) params.set('a', nextA);
     if (nextB) params.set('b', nextB);
-    router.replace(`/compare?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, "", `/compare?${params.toString()}`);
   }
 
   function handleSwapModels() {
@@ -680,17 +684,17 @@ export function DynamicCompareClient({
         <div aria-live="polite">
           {comparedModels.map(m => (
             <div key={m.slug} className="cost-line">
-              <Link href={`/models/${m.slug}`}>{m.name} <ModelStatusBadge record={m} /></Link>
+              <Link prefetch={false} href={`/models/${m.slug}`}>{m.name} <ModelStatusBadge record={m} /></Link>
               <div aria-hidden="true"><i style={{width: maxCost ? `${100 * (m.blendedPer1M ?? 0) / maxCost}%` : '0%'}} /></div>
               <strong>{m.blendedPer1M == null ? 'N/A' : fmtPrice(m.blendedPer1M * volume)}</strong>
             </div>
           ))}
         </div>
-        <p>Standard rates without caching or batch discounts. N/A indicates missing rates or other billing units. <Link href="/calculator">Customize usage →</Link></p>
+        <p>Standard rates without caching or batch discounts. N/A indicates missing rates or other billing units. <Link prefetch={false} href="/calculator">Customize usage →</Link></p>
       </section>
       <div className="bench-title">
         <h2>Model specifications</h2>
-        {dedicatedCanonicalHref && <Link className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowUpRight size={16}/></Link>}
+        {dedicatedCanonicalHref && <Link prefetch={false} className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowUpRight size={16}/></Link>}
       </div>
       <div className="mobile-matrix sm:hidden">
         {comparedModels.length > 2 && <p className="mb-2 text-xs text-slate-600">Swipe across to see all {comparedModels.length} models.</p>}
@@ -702,7 +706,7 @@ export function DynamicCompareClient({
                 <th scope="col">Metric</th>
                 {comparedModels.map(m => (
                   <th key={m.slug} scope="col">
-                    <Link href={`/models/${m.slug}`}>{m.name}</Link>
+                    <Link prefetch={false} href={`/models/${m.slug}`}>{m.name}</Link>
                   </th>
                 ))}
               </tr>
@@ -736,7 +740,7 @@ export function DynamicCompareClient({
                       modelSlug={m.slug}
                       size="xs"
                     />
-                    <Link
+                    <Link prefetch={false}
                       href={`/models/${m.slug}`}
                       className="text-xs sm:text-sm font-bold text-slate-950 hover:text-emerald-800"
                     >
@@ -745,7 +749,7 @@ export function DynamicCompareClient({
                     <ModelStatusBadge record={m} />
                   </div>
                   <div className="mt-0.5 pl-6 text-[11px] font-normal text-slate-500">
-                    <Link
+                    <Link prefetch={false}
                       href={`/providers/${m.providerSlug}`}
                       className="hover:text-emerald-800 hover:underline"
                     >

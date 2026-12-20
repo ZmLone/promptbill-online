@@ -194,7 +194,7 @@ export function SiteMobileNavToggle() {
                     key={item.href}
                     href={item.href}
                     active={active}
-                    prefetch={true}
+                    prefetch={false}
                     onClick={(e) => handleLinkClick(e, item.href)}
                     className="h-auto min-h-[48px] w-full justify-center rounded-xl px-3.5 py-2 text-xs"
                   />
@@ -204,7 +204,7 @@ export function SiteMobileNavToggle() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={true}
+                  prefetch={false}
                   aria-current={active ? 'page' : undefined}
                   onClick={(e) => handleLinkClick(e, item.href)}
                   className={`flex min-h-[48px] touch-manipulation items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
@@ -234,7 +234,7 @@ export function SiteMobileNavToggle() {
                       <Link
                         key={lnk.href}
                         href={lnk.href}
-                        prefetch={true}
+                        prefetch={false}
                         onClick={(e) => handleLinkClick(e, lnk.href)}
                         className="flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                       >
@@ -255,7 +255,7 @@ export function SiteMobileNavToggle() {
                   <Link
                     key={lnk.href}
                     href={lnk.href}
-                    prefetch={true}
+                    prefetch={false}
                     onClick={(e) => handleLinkClick(e, lnk.href)}
                     className="flex min-h-[44px] touch-manipulation items-center rounded-xl bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                   >

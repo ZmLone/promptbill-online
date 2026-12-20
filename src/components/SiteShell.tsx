@@ -111,7 +111,7 @@ export function SiteShell({
     >
       <header className="site-header sticky z-40">
         <div className="header-row">
-          <Link href="/" aria-label="PromptBill Home" className="wordmark">
+          <Link prefetch={false} href="/" aria-label="PromptBill Home" className="wordmark">
             <BrandMark size={34} />
             PromptBill
           </Link>
@@ -197,7 +197,7 @@ export function SiteShell({
                 <ul className="space-y-0.5">
                   {group.links.map((lnk) => (
                     <li key={lnk.href}>
-                      <Link
+                      <Link prefetch={false}
                         href={lnk.href}
                         className="inline-flex min-h-[40px] items-center hover:text-slate-950"
                       >

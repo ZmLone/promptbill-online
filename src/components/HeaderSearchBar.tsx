@@ -206,7 +206,7 @@ export function HeaderSearchBar({
             <ul className="max-h-[320px] divide-y divide-slate-100 overflow-y-auto">
               {matches.map(({ item, matchedAlias }, idx) => (
                 <li key={item.id}>
-                  <Link
+                  <Link prefetch={false}
                     href={`/models/${item.slug}`}
                     onClick={() => {
                       setOpen(false);
@@ -258,7 +258,7 @@ export function HeaderSearchBar({
             </div>
           )}
           <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3.5 py-2 text-[11px] font-semibold">
-            <Link
+            <Link prefetch={false}
               href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
               onClick={() => {
                 setOpen(false);
@@ -268,7 +268,7 @@ export function HeaderSearchBar({
             >
               Browse all models →
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/pricing"
               onClick={() => {
                 setOpen(false);
