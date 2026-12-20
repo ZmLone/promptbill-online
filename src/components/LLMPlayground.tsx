@@ -60,6 +60,7 @@ interface LiveModelResult {
   outputTokens: number;
   totalTokens: number;
   latencyMs: number;
+  usageSource?: 'provider' | 'estimated' | 'mixed';
   costUsd: number | null;
   providerNote: string | null;
   truncated?: boolean;
@@ -702,6 +703,7 @@ export function LLMPlayground({
             outputTokens: live.outputTokens,
             totalTokens: live.totalTokens,
             latencyMs: live.latencyMs,
+            usageSource: live.usageSource,
             costUsd: live.costUsd,
             speedNote: live.providerNote ?? '',
             truncated: live.truncated === true,
@@ -1146,7 +1148,7 @@ function TelemetryStrip(props: {
       : '—'
     : [
         `${result.latencyMs.toLocaleString('en-US')}ms`,
-        `${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tokens (${result.totalTokens.toLocaleString('en-US')} total)`,
+        `${result.usageSource === 'provider' ? 'Provider usage' : result.usageSource === 'mixed' ? 'Partly estimated usage' : 'Estimated usage'} · ${result.inputTokens.toLocaleString('en-US')} → ${result.outputTokens.toLocaleString('en-US')} tokens (${result.totalTokens.toLocaleString('en-US')} total)`,
         'Estimated cost ' + (scale > 1 ? `${fmtCost(scaled)}/${scale.toLocaleString('en-US')}` : fmtCost(scaled)),
       ].join(' · ');
   return (

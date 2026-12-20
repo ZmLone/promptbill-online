@@ -79,6 +79,7 @@ interface ModelResult {
   outputTokens: number;
   totalTokens: number;
   latencyMs: number;
+  usageSource?: 'provider' | 'estimated' | 'mixed';
   costUsd: number | null;
   providerNote: string | null;
   truncated?: boolean;
@@ -487,6 +488,8 @@ async function runForModel(
       outputTokens,
       totalTokens: inputTokens + outputTokens,
       latencyMs: Math.max(1, Date.now() - startedAt),
+      usageSource: typeof reply.inputTokens === 'number' && typeof reply.outputTokens === 'number' ? 'provider'
+        : typeof reply.inputTokens === 'number' || typeof reply.outputTokens === 'number' ? 'mixed' : 'estimated',
       costUsd: costFor(model, inputTokens, outputTokens),
       providerNote,
       truncated: reply.truncated === true,

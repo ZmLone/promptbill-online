@@ -20,6 +20,7 @@ export interface PlaygroundResult {
   outputTokens: number;
   totalTokens: number;
   latencyMs: number;
+  usageSource?: 'provider' | 'estimated' | 'mixed';
   costUsd: number | null;
   speedNote: string;
   truncated?: boolean;
