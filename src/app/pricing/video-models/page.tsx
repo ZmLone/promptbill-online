@@ -63,7 +63,6 @@ export default function Page() {
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-6xl space-y-8 pb-12">
         <PricingSectionNav active="video-models" />
-        <PricingHighlights models={videoModels} />
         <header data-pricing-hero="true" className="mx-auto max-w-3xl space-y-3 text-center">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Video Model Catalog
@@ -77,6 +76,8 @@ export default function Page() {
           </p>
           <p className="text-xs text-slate-700">{videoModels.length} Active Video-Capable Models</p>
         </header>
+
+        <PricingHighlights models={videoModels} />
 
         <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full border-collapse text-left text-sm">

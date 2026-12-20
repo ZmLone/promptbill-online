@@ -80,8 +80,6 @@ export default function Page() {
         />
 
         <PricingSectionNav active="image-models" />
-        <PricingHighlights models={visionModels} />
-
         <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Vision &amp; Multimodal Catalog
@@ -98,6 +96,8 @@ export default function Page() {
             <span>Video models: <Link href="/pricing/video-models" className="underline">Video Pricing</Link></span>
           </div>
         </header>
+
+        <PricingHighlights models={visionModels} />
 
         <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full text-left border-collapse text-sm">

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
-import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
 import { buildLeaderboardData } from '../../lib/leaderboardData';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
@@ -15,9 +14,6 @@ const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
   'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
 );
-const OG_DESC =
-  'Rank active LLMs by benchmark score, Score/$, API price (USD/1M), context window, and speed (tok/s).';
-const OG_IMAGE_URL = 'https://promptbill.online/api/og/race?view=leaderboard';
 const leaderboardModels = buildLeaderboardData(getIncludedCatalogModels());
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM Leaderboard 2026 — Pricing & Benchmarks', description: 'Compare currently active LLMs by benchmark score, Score/$ efficiency, live API price per 1M tokens, context window, latency, and tok/s throughput.', path: '/leaderboard', ogImage: 'https://promptbill.online/api/og/race?view=leaderboard' });
@@ -245,18 +241,12 @@ export default async function LeaderboardPage() {
       <JsonLd data={jsonLd} />
       {/* The single server-rendered heading and summary for this route. The
           client table below must not render a second heading block. */}
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="page-title">
         <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-          LLM Leaderboard 2026 — Benchmarks, Pricing &amp; Speed
+          LLM leaderboard
         </h1>
         <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-          {leaderboardModels.length} LLMs ranked by benchmark score, Score/$, price per 1M tokens,
-          context, and tok/s. Missing metrics show N/A;{' '}
-          <Link href="/playground" className="font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950">
-            playground
-          </Link>{' '}
-          votes update live. Verified{' '}
-          <time dateTime={lastVerifiedIso}>{lastVerifiedIso}</time>.
+          Rank {leaderboardModels.length} models by benchmark score, price, context length or speed.
         </p>
       </div>
       <LeaderboardTableClient

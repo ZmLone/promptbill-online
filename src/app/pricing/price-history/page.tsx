@@ -213,8 +213,6 @@ export default async function Page() {
         />
 
         <PricingSectionNav active="price-history" />
-        <PricingHighlights models={trackedTextModels} />
-
         {/* Centered page intro heading and summary */}
         <header data-pricing-hero="true" className="text-center max-w-3xl mx-auto space-y-2.5 pt-2">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
@@ -237,6 +235,7 @@ export default async function Page() {
             </p>
           </div>
         </header>
+        <PricingHighlights models={trackedTextModels} />
 
         <LazyPriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
 

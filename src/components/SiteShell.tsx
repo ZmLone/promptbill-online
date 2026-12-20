@@ -1,5 +1,4 @@
 import React from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Calculator,
@@ -169,10 +168,9 @@ export function SiteShell({
           >
             <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-[1.03]" />
             <div className="leading-none">
-              <div className="text-[15px] font-bold tracking-tight text-slate-950">
+              <div className="text-xl font-bold tracking-tight text-slate-950">
                 PromptBill
               </div>
-              <div className="mt-1 text-[11px] font-mono leading-none text-slate-500">promptbill.online</div>
             </div>
           </Link>
 
@@ -182,7 +180,7 @@ export function SiteShell({
               768px viewport without clipping; lg+ spreads apart. */}
           <nav
             aria-label="Main Navigation"
-            className="hidden min-w-0 items-center gap-1 rounded-full border border-slate-200 bg-white/80 p-1.5 text-sm font-semibold shadow-[0_2px_10px_-4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] md:flex lg:gap-2 [&_a]:px-2.5 lg:[&_a]:px-4"
+            className="hidden min-w-0 items-center gap-1 md:flex lg:gap-2 [&_a]:px-2.5 lg:[&_a]:px-4"
           >
             {PRIMARY_NAV_BEFORE_PLAYGROUND.map(renderPrimaryItem)}
 
@@ -198,7 +196,7 @@ export function SiteShell({
               baseline. Search is wide at rest and grows on focus;
               the container's min-w-0 lets it yield gracefully. */}
           <div className="flex shrink-0 items-center gap-2.5">
-            <HeaderSearchBar className="hidden w-48 min-w-[160px] shrink transition-[width] duration-300 focus-within:w-64 lg:block xl:w-64 xl:focus-within:w-80" />
+            <HeaderSearchBar className="hidden w-48 min-w-[160px] shrink transition-[width] duration-300 lg:block xl:w-56 xl:focus-within:w-60" />
             <NavLink
               href="/advertise"
               aria-current={currentPath === '/advertise' ? 'page' : undefined}
@@ -222,7 +220,7 @@ export function SiteShell({
         }
       >
         {!hidePageHeader && title ? (
-          <div className="mx-auto max-w-3xl border-b border-slate-200 pb-5 text-center sm:pb-6">
+          <div className="page-title">
             {subtitle ? (
               <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 break-words">
                 {subtitle}

@@ -119,6 +119,9 @@ export function SiteMobileNavToggle() {
   // the toggle when the drawer closes.
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    desktop.addEventListener("change", closeMenu);
+    const trigger = toggleRef.current;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
@@ -127,9 +130,10 @@ export function SiteMobileNavToggle() {
     document.addEventListener('keydown', onKeyDown);
     panelRef.current?.querySelector<HTMLElement>('input, a, button')?.focus();
     return () => {
+      desktop.removeEventListener("change", closeMenu);
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', onKeyDown);
-      toggleRef.current?.focus();
+      trigger?.focus();
     };
   }, [mobileMenuOpen, closeMenu]);
 

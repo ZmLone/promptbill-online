@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calculateModelCost, type LLMModel } from '../pricingEngine';
+import { calculateModelCost, type LLMModel } from '../pricingEngine.ts';
 
 const sampleModel: LLMModel = {
   id: 'test-model',

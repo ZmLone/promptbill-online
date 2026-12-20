@@ -131,8 +131,6 @@ export default function Page() {
         <JsonLd data={jsonLd} />
 
         <PricingSectionNav active="llm-pricing" />
-        <PricingHighlights models={activeModels} />
-
         <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · LLM API Token Rates
@@ -154,7 +152,9 @@ export default function Page() {
           </div>
         </header>
 
-        <div className="min-h-[1700px]">
+        <PricingHighlights models={activeModels} />
+
+        <div className="min-w-0">
           <LazyLlmPricingTableClient models={activeModels} defaultTier="all" />
         </div>
 

@@ -167,21 +167,21 @@ export function LlmPricingTableClient({
   return (
     <div className="space-y-5">
       {/* Uniform Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_200px] gap-3 items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search model or provider..."
           aria-label="Search model or provider"
-          className="lg:col-span-2 h-10 w-full border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-slate-950 focus:outline-none"
+          className="sm:col-span-2 xl:col-span-1 h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-slate-950 focus:outline-none"
         />
 
         <select
           aria-label="Filter by provider"
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
-          className="h-10 w-full border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           {providers.map((p) => (
             <option key={p} value={p}>
@@ -194,7 +194,7 @@ export function LlmPricingTableClient({
           aria-label="Endpoint selection mode"
           value={endpointMode}
           onChange={(e) => setEndpointMode(e.target.value as EndpointSelectionMode)}
-          className="h-10 w-full border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           <option value="cheapest">Cheapest Endpoint</option>
           <option value="first-party">First-Party API</option>
@@ -204,7 +204,7 @@ export function LlmPricingTableClient({
           aria-label="Sort models"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          className="h-10 w-full border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
+          className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 focus:border-slate-950 focus:outline-none"
         >
           <option value="blended">Sort: Blended / 1M</option>
           <option value="input">Sort: Input / 1M</option>
@@ -212,7 +212,7 @@ export function LlmPricingTableClient({
           <option value="output">Sort: Output / 1M</option>
         </select>
 
-        <div className="h-10 w-full border border-slate-300 bg-white px-3 flex items-center justify-between text-xs text-slate-800">
+        <div className="h-11 min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 flex items-center justify-between text-xs text-slate-800">
           <label className="flex items-center gap-1">
             <span>Cache</span>
             <select
@@ -256,7 +256,8 @@ export function LlmPricingTableClient({
                   key={btn.id}
                   type="button"
                   onClick={() => setTier(btn.id)}
-                  className={`h-8 px-3 text-xs font-medium transition-colors cursor-pointer border ${
+                  aria-pressed={active}
+                  className={`rounded-full min-h-10 px-3 text-xs font-medium transition-colors cursor-pointer border ${
                     active
                       ? 'border-slate-950 bg-slate-950 text-white'
                       : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
@@ -276,7 +277,7 @@ export function LlmPricingTableClient({
       </div>
 
       {/* Uniform Table */}
-      <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
+      <div className="overflow-x-auto table-scroll-x rounded-2xl border border-slate-300 bg-white">
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">

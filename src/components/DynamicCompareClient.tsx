@@ -438,7 +438,6 @@ function ScoreRing({
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function DynamicCompareClient({
   models,
   initialSlugs,
@@ -696,19 +695,6 @@ export function DynamicCompareClient({
     <section
       className="space-y-6 pb-14"
     >
-      {/* Toolbar only: the single page heading and summary live in compare/page.tsx. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-700 sm:text-sm">
-          Evaluating <strong className="text-slate-950">{trackedModels.length} models</strong> across every lifecycle status — pick any two, then open the full head-to-head report below.
-        </p>
-        <Link
-          href="/leaderboard"
-          className="inline-flex min-h-[44px] items-center rounded-full px-2 text-xs font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
-        >
-          ← Back to Leaderboard
-        </Link>
-      </div>
-
       {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
       <div className="space-y-3 border-b border-slate-200 pb-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">

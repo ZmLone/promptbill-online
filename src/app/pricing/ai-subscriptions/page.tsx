@@ -118,8 +118,6 @@ export default function Page() {
         />
 
         <PricingSectionNav active="ai-subscriptions" />
-        <PricingHighlights models={tokenTextModels} />
-
         <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Flat Monthly Plans vs. Token APIs
@@ -141,6 +139,8 @@ export default function Page() {
             </span>
           </div>
         </header>
+
+        <PricingHighlights models={tokenTextModels} />
 
         <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
           <table className="w-full text-left border-collapse text-sm">

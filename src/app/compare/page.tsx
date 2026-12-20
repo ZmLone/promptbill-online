@@ -110,13 +110,12 @@ export default function ComparePage() {
       <JsonLd data={jsonLd} />
       {/* The single server-rendered heading and summary for this route. The
           client comparator below must not render a second heading block. */}
-      <div className="mx-auto max-w-3xl text-center">
+      <div className="page-title">
         <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-          Compare LLM API Pricing, Benchmarks &amp; Speed Side by Side
+          Compare LLMs
         </h1>
         <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-          {activeModels.length} LLMs side by side: benchmark scores, prices per 1M tokens, blended
-          cost, latency, and tok/s. Pick any two for a full head-to-head report.
+          Choose from {activeModels.length} models to compare token costs, benchmark scores and speed.
         </p>
       </div>
       <Suspense fallback={null}>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
@@ -8,13 +8,13 @@ import { getAllSiteUpdates } from '@/lib/siteUpdatesServer';
 import { getActiveSiteUpdates } from '@/lib/siteUpdates';
 import { clampMetaDescription, SITE_URL, SITE_NAME } from '@/lib/seo';
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: 'variable',
+const inter = localFont({
+  src: './inter.woff2',
+  weight: '100 900',
   variable: '--font-inter',
   display: 'swap',
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
 // JetBrains Mono intentionally not loaded: no CSS variable consumed it
@@ -174,19 +174,9 @@ export default async function RootLayout({
       lang="en"
       className={inter.variable}
       suppressHydrationWarning
-      style={{ ['--site-banner-offset' as string]: bannerOffset }}
+      style={{ ['--banner-reserve' as string]: bannerOffset }}
     >
       <head>
-        <script
-          // Enables the real Inter family once its preload has landed
-          // (document.fonts.ready). Until then globals.css paints text in
-          // the metric-adjusted "Inter Fallback" only — Arial's advances
-          // differ from Inter's, so swapping families mid-paint reflowed
-          // centered header/hero text by a few px on every route.
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var done=false,mark=function(){if(done)return;done=true;document.documentElement.classList.add('font-inter-ready');};var fail=setTimeout(mark,1500);if(document.fonts&&document.fonts.load){try{Promise.all([document.fonts.load('600 16px Inter'),document.fonts.load('800 16px Inter')]).then(function(){clearTimeout(fail);mark();},function(){clearTimeout(fail);mark();});}catch(e){clearTimeout(fail);mark();}}else{clearTimeout(fail);mark();}})();`,
-          }}
-        />
         <script
           // Runs before first paint, so already-dismissed updates never
           // paint and the reserved offset is released in the same frame.

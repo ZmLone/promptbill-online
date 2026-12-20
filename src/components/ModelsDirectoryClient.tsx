@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ProviderLogo } from './ProviderLogo';
 import Link from 'next/link';
 import { Check, Copy, Search } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
@@ -212,8 +211,8 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
       className="px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
     >
       <div className="mx-auto max-w-[1800px]">
-        <div className="grid gap-3 border-b border-slate-300/70 pb-5 sm:grid-cols-2 lg:grid-cols-[minmax(260px,1fr)_220px_200px_220px_200px]">
-          <label className="relative block">
+        <div className="grid gap-3 border-b border-slate-300/70 pb-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))] [&>label]:min-w-0">
+          <label className="relative block sm:col-span-2 lg:col-span-4 xl:col-span-1">
             <span className="sr-only">Search model, slug, or lab</span>
             <Search
               aria-hidden="true"

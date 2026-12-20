@@ -44,18 +44,16 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
     {
       label: 'Cheapest Listed Rate',
       value: cheapest
-        ? `${formatRate(cheapest.rate, ratePrecision(cheapest.rate))} ${pricingUnitLabel(cheapest.model.pricingUnit)}`
+        ? `${formatRate(cheapest.rate, ratePrecision(cheapest.rate))} ${pricingUnitLabel(cheapest.model.pricingUnit).replace(/^\$/, "")}`
         : 'Rates pending',
       detail: cheapest ? cheapest.model.name : 'No priced models in this view',
       href: cheapest ? `/models/${cheapest.model.slug}` : undefined,
-      color: 'border-lime-200 bg-lime-50/70',
     },
     {
       label: 'Top Benchmarked Model',
       value: bestBenchmarked ? `${bestBenchmarked.score} score` : 'Benchmarks pending',
       detail: bestBenchmarked ? bestBenchmarked.name : 'No benchmark scores in this view',
       href: bestBenchmarked ? `/models/${bestBenchmarked.slug}` : undefined,
-      color: 'border-indigo-200 bg-indigo-50/70',
     },
     {
       label: 'Latest Price Drop',
@@ -64,16 +62,15 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
         ? `${latestDrop.model.name} · ${latestDrop.date}`
         : 'Catalog history updates with tracked rate changes',
       href: latestDrop ? `/models/${latestDrop.model.slug}` : undefined,
-      color: 'border-amber-200 bg-amber-50/70',
     },
   ];
 
   return (
-    <section className="grid gap-3 sm:grid-cols-3">
+    <section className="grid divide-y overflow-hidden rounded-2xl border border-slate-200 bg-white divide-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {cards.map((card) => (
-        <div key={card.label} className={`rounded-2xl border p-4 shadow-sm ${card.color}`}>
+        <div key={card.label} className="grid grid-cols-2 items-center gap-x-2 px-4 py-3 sm:block">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">{card.label}</p>
-          <p className="mt-2 text-lg font-extrabold leading-snug text-slate-950">{card.value}</p>
+          <p className="row-span-2 col-start-2 row-start-1 text-right text-sm font-bold leading-snug text-emerald-900 sm:mt-1 sm:text-left sm:text-lg">{card.value}</p>
           {card.href ? (
             <Link href={card.href} className="mt-1 inline-block text-xs text-slate-600 underline-offset-2 hover:underline">
               {card.detail}

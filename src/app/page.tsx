@@ -1,3 +1,4 @@
+import { QuickEstimate } from '../components/QuickEstimate';
 import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
@@ -20,12 +21,12 @@ import { JsonLd } from '../components/JsonLd';
 import { LazyHomeCommunityPlayground as HomeCommunityPlayground } from '../components/LazyHomeCommunityPlayground';
 import { HomePlaygroundDeferred } from '../components/HomePlaygroundDeferred';
 import {
-  ArrowDown,
+  ArrowRight,
   ArrowUpRight,
-  Calculator,
+
   CheckCircle2,
   FileText,
-  Gauge,
+
   GitBranch,
   Layers,
   Scale,
@@ -37,13 +38,9 @@ import {
 } from 'lucide-react';
 
 const HOME_URL = 'https://promptbill.online';
-const HOME_TITLE = 'PromptBill — LLM API Pricing & Token Calculator';
 const HOME_DESCRIPTION = clampMetaDescription(
   'Compare LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.'
 );
-const HOME_OG_DESCRIPTION =
-  'Compare LLM API token prices (USD per 1M), estimate 30-day spend with caching, and track benchmarks.';
-const HOME_OG_IMAGE = 'https://promptbill.online/api/og/race?view=home';
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing & Token Cost Calculator', description: 'Compare live LLM API prices per 1M tokens across hundreds of models and providers, estimate 30-day spend, test models free, and track benchmarks.', path: '/', ogImage: 'https://promptbill.online/api/og/race?view=home' });
 
@@ -225,6 +222,13 @@ export default async function HomePage() {
     0,
   );
 
+  const rates = activeModels.flatMap(m =>
+    m.modality === 'text' && m.pricingUnit === 'per_1m_tokens' &&
+    typeof m.inputPer1M === 'number' && typeof m.outputPer1M === 'number'
+      ? [{ name: m.name, input: m.inputPer1M, output: m.outputPer1M, score: m.score ?? 0 }]
+      : []
+  ).sort((a, b) => b.score - a.score).slice(0, 30);
+
   const latestReleases = [...activeModels]
     .filter((m) => !m.archived)
     .sort((a, b) => {
@@ -320,152 +324,50 @@ export default async function HomePage() {
         <JsonLd data={structuredGraph} />
 
         {/* Hero — open canvas: centered value prop/CTAs + catalog snapshot */}
-        <section className="mx-auto w-full max-w-6xl">
-          <div className="border-b border-slate-200 pb-8">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)] lg:gap-10">
-            {/* Left — value proposition + primary actions */}
-            <div className="text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/20 bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> USD per 1M tokens · verified &amp; estimated rates labeled
-            </p>
-            <h1 data-hero-heading="true" className="mx-auto mt-4 max-w-3xl text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-950 sm:text-[2.75rem]">
-              LLM API pricing &amp; token cost calculator
-            </h1>
-            <p data-geo-summary="true" className="mx-auto mt-3 max-w-xl text-balance text-sm leading-relaxed text-slate-600 sm:text-base">
-              Compare rates across official APIs, clouds &amp; routers — then price your real workload with caching, batch &amp; latency math.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-              <a href="#community-playground" className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-emerald-900 px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">
-                <Calculator className="h-4 w-4" aria-hidden="true" /> Try a model — no API key <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <Link href="/leaderboard" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-emerald-700 hover:text-emerald-950">
-                <Trophy className="h-4 w-4 text-emerald-800" /> View leaderboard
+        <section className="overview">
+          <div className="intro">
+            <div className="relative">
+              <Link href="/models" className="catalog-link">
+                <Layers size={15}/> {includedModels.length} models across {providers.length} providers <ArrowRight size={14}/>
               </Link>
-              <Link href="/compare" className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-emerald-700 hover:text-emerald-950">
-                <Scale className="h-4 w-4 text-emerald-800" /> Compare models
-              </Link>
-            </div>
-            <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700">
-              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Input, cached read &amp; output rates</li>
-              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> 30-day spend with cache &amp; batch math</li>
-              <li className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" /> Benchmarks, tok/s &amp; context side by side</li>
-            </ul>
-            </div>
-            {/* Right — catalog snapshot panel (full visible catalog) */}
-            <aside aria-labelledby="hero-catalog-heading" className="self-start border-t border-slate-200 pt-4 lg:border-t-0 lg:pt-0">
-              <div className="flex items-center justify-between gap-3">
-                <h2 id="hero-catalog-heading" className="text-xs font-extrabold uppercase tracking-wider text-slate-950">
-                  Catalog snapshot
-                </h2>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-700/15">
-                  Full catalog
-                </span>
+              <h1 data-hero-heading="true">LLM API pricing<br/><span>&amp; cost calculator</span></h1>
+              <p data-geo-summary="true">Compare token prices, estimate your API bill and find the right model for your workload.</p>
+              <div className="actions">
+                <Link href="/pricing">Explore pricing <ArrowRight size={17}/></Link>
+                <Link href="/compare"><Scale size={17}/> Compare models</Link>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                One public catalog — the same{' '}
-                <strong className="text-slate-950">{includedModels.length} models</strong> power the
-                calculator, directory, leaderboard &amp; compare — including active, preview,
-                deprecated, retired and superseded models, each with its own page and status badge.
-              </p>
-              <dl className="mt-3 grid grid-cols-2 gap-2">
-                <div className="px-1 py-2.5">
-                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Models</dt>
-                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{includedModels.length}</dd>
-                </div>
-                <div className="px-1 py-2.5">
-                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Providers</dt>
-                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{providers.length}</dd>
-                </div>
-                <div className="px-1 py-2.5">
-                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Verified endpoints</dt>
-                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-emerald-900">{verifiedEndpoints}</dd>
-                </div>
-                <div className="px-1 py-2.5">
-                  <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Last sync</dt>
-                  <dd className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-slate-950">{syncDateIso}</dd>
-                </div>
-              </dl>
-              {topBenchmarkLeaders[0] ? (
-                <div className="mt-3 flex items-center gap-2.5 border-t border-slate-200 pt-3">
-                  <ProviderLogo
-                    provider={topBenchmarkLeaders[0].provider}
-                    providerSlug={topBenchmarkLeaders[0].providerSlug}
-                    modelId={topBenchmarkLeaders[0].id}
-                    modelName={topBenchmarkLeaders[0].name}
-                    modelSlug={topBenchmarkLeaders[0].slug}
-                    size="sm"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                      <Trophy className="h-3 w-3 text-emerald-800" /> Benchmark leader
-                    </p>
-                    <Link href={`/models/${topBenchmarkLeaders[0].slug}`} className="block truncate text-sm font-bold text-slate-950 hover:text-emerald-900">
-                      {topBenchmarkLeaders[0].name}
-                      <span className="ml-1.5 font-mono text-xs font-semibold text-slate-500">{topBenchmarkLeaders[0].score?.toFixed(1)}</span>
-                    </Link>
-                  </div>
-                  <Link href="/leaderboard" className="shrink-0 text-xs font-bold text-emerald-900 hover:underline">
-                    Rankings →
-                  </Link>
-                </div>
-              ) : null}
-              {topSpeedLeaders[0] ? (
-                <div className="mt-2.5 flex items-center gap-2.5">
-                  <ProviderLogo
-                    provider={topSpeedLeaders[0].model.provider}
-                    providerSlug={topSpeedLeaders[0].model.providerSlug}
-                    modelId={topSpeedLeaders[0].model.id}
-                    modelName={topSpeedLeaders[0].model.name}
-                    modelSlug={topSpeedLeaders[0].model.slug}
-                    size="sm"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                      <Gauge className="h-3 w-3 text-emerald-800" /> Fastest throughput
-                    </p>
-                    <Link href={`/models/${topSpeedLeaders[0].model.slug}`} className="block truncate text-sm font-bold text-slate-950 hover:text-emerald-900">
-                      {topSpeedLeaders[0].model.name}
-                      <span className="ml-1.5 font-mono text-xs font-semibold text-slate-500">~{topSpeedLeaders[0].effective.tokPerSec} tok/s</span>
-                    </Link>
-                  </div>
-                </div>
-              ) : null}
-            </aside>
+              <div className="mt-5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
+                <CheckCircle2 size={14}/> {verifiedEndpoints} verified endpoints
+                {freshness.latestVerifiedDate && <span>· Updated {syncDateIso}</span>}
+              </div>
             </div>
+            <QuickEstimate rates={rates}/>
           </div>
-
           {latestReleases.length > 0 && (
-            <div className="mt-4 border-t border-slate-200 px-1 py-3 sm:px-2">
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-950">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-800" /> Latest releases
-                </span>
-                <Link href="/models" className="shrink-0 text-xs font-bold text-emerald-900 hover:underline">
-                  View all models →
+            <div className="mt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-bold tracking-tight">Latest releases</h2>
+                <Link href="/models" className="flex items-center gap-1 py-2 text-sm font-semibold text-emerald-800 hover:underline">
+                  All models <ArrowRight size={15}/>
                 </Link>
               </div>
-              {/* Connected-node timeline: colored track + nodes, date above, one-line callout below (~100px). */}
-              <ol className="relative grid grid-cols-3 gap-0 sm:grid-cols-6">
-                <span aria-hidden="true" className="absolute left-[8%] right-[8%] top-[26px] h-[3px] rounded-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-sky-500" />
-                {latestReleases.map(({ model: m, inputPer1M, outputPer1M }, i) => (
-                  <li key={m.id} className={`relative min-w-0 px-1 text-center ${i >= 3 ? 'hidden sm:block' : ''}`}>
-                    <Link href={`/models/${m.slug}`} className="group block py-1">
-                      <span className="block truncate font-mono text-[10px] font-semibold tabular-nums text-slate-500">
+              <p className="text-xs text-slate-600">Input / output · USD per 1M tokens</p>
+              <ul className="releases">
+                {latestReleases.map(({ model: m, inputPer1M, outputPer1M }) => (
+                  <li key={m.id}>
+                    <Link href={`/models/${m.slug}`}>
+                      <span className="flex items-center justify-between text-xs text-slate-500">
+                        <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="sm"/>
                         {fmtShortDate(newestModelDate(m))}
                       </span>
-                      <span className="relative z-10 mx-auto mt-1 flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-emerald-600 transition-shadow group-hover:ring-emerald-800">
-                        <ProviderLogo provider={m.provider} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="xs" />
-                      </span>
-                      <span className="mt-1.5 block truncate px-0.5 text-[11px] font-bold text-slate-950 group-hover:text-emerald-900">
-                        {m.name}
-                      </span>
-                      <span className="block truncate font-mono text-[10px] tabular-nums text-slate-600">
-                        {fmtRate(inputPer1M)} / {fmtRate(outputPer1M)}
+                      <strong>{m.name}</strong>
+                      <span className="text-xs tabular-nums text-slate-600">
+                        {m.pricingUnit === 'per_1m_tokens' ? fmtRate(inputPer1M) + ' / ' + fmtRate(outputPer1M) : 'View pricing →'}
                       </span>
                     </Link>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
           )}
         </section>

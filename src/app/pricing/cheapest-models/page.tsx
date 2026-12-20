@@ -95,8 +95,6 @@ export default function Page() {
         />
 
         <PricingSectionNav active="cheapest-models" />
-        <PricingHighlights models={economyModels} />
-
         <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · Economy Tier (&lt;$0.50 / 1M Input USD)
@@ -114,7 +112,9 @@ export default function Page() {
           </div>
         </header>
 
-        <div className="min-h-[1700px]">
+        <PricingHighlights models={economyModels} />
+
+        <div className="min-w-0">
           <LazyLlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
         </div>
 

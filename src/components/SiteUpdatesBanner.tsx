@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { SiteUpdate } from '@/lib/siteUpdates';
 
@@ -43,42 +43,43 @@ function safeHref(url: string): string | null {
 }
 
 export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
-  // Lazy initializer: reads localStorage on the client only (try/catch
-  // returns {} on the server), so SSR and hydration agree; the pre-paint
-  // script in layout.tsx already hides dismissed banners, and this state
-  // aligns React with that DOM on the first client render.
-  const [dismissed, setDismissed] = useState<Record<string, boolean>>(() => readDismissed());
+  // The pre-paint stylesheet hides persisted dismissals. Keep the first
+  // React tree identical to the server, including on returning visits.
+  const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
+  const container = useRef<HTMLDivElement>(null);
+  const visible = updates.filter(u => !dismissed[u.id]);
 
-  // Server-rendered into the initial HTML (layout.tsx) so the banner is part
-  // of first paint on every route — never injected after hydration, which
-  // used to push the header and all page content down. A beforeInteractive
-  // script in layout.tsx hides already-dismissed updates pre-paint and
-  // zeroes --site-banner-offset, so this first client render (everything
-  // visible) matches the painted DOM; only a click changes it.
-  if (updates.length === 0) return null;
-  const visible = updates.filter((u) => !dismissed[u.id]);
-  if (visible.length === 0) return null;
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const root = document.documentElement;
+    let last = -1;
+    const measure = () => {
+      const height = Math.max(0, Math.ceil(element.getBoundingClientRect().bottom));
+      if (last === height) return;
+      last = height;
+      root.style.setProperty('--site-banner-offset', height + 'px');
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', measure);
+      root.style.setProperty('--site-banner-offset', '0px');
+    };
+  }, [visible.length]);
+
+  if (!visible.length) return null;
 
   const dismiss = (id: string) => {
     writeDismissed(id);
-    setDismissed((prev) => ({ ...prev, [id]: true }));
-    // Keep the sticky/fixed header offset in sync without a reload when the
-    // last in-flow banner goes away. The pre-paint script owns this on the
-    // next load; here we just release the reserved space immediately.
-    if (typeof document !== 'undefined') {
-      const remaining = document.querySelectorAll('[data-site-update-bar]:not([hidden])');
-      if (remaining.length <= 1) {
-        document.documentElement.style.setProperty('--site-banner-offset', '0px');
-      }
-    }
+    setDismissed(prev => ({ ...prev, [id]: true }));
   };
 
   return (
-    // suppressHydrationWarning: the pre-paint script in layout.tsx may hide
-    // already-dismissed banners (display:none) and adjust the CSS offset var
-    // before React hydrates; that DOM drift is intentional and must not
-    // surface as a #418 mismatch anywhere (it also renders on /admin).
-    <div className="space-y-2" aria-label="Site updates" suppressHydrationWarning>
+    <div ref={container} aria-label="Site updates">
       {visible.map((update) => {
         const href = safeHref(update.linkUrl);
         const isSticky = update.displayStyle === 'sticky-note';
@@ -87,7 +88,7 @@ export function SiteUpdatesBanner({ updates }: { updates: SiteUpdate[] }) {
             <div
               key={update.id}
               data-site-update={update.id}
-              className="fixed right-4 z-50 max-w-sm rounded-xl border border-slate-300 bg-white p-4 shadow-lg bottom-[calc(6.5rem+env(safe-area-inset-bottom))] md:bottom-6"
+              className="fixed right-4 z-50 w-[calc(100%-2rem)] max-w-sm rounded-xl border border-slate-300 bg-white p-4 shadow-lg bottom-[calc(6.5rem+env(safe-area-inset-bottom))] md:bottom-6"
               role="status"
             >
               <div className="flex items-start justify-between gap-3">
