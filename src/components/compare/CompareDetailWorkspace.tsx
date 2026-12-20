@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { comparisonLink } from "@/lib/comparisonLinks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CatalogModel } from "@/lib/catalog";
@@ -31,6 +32,7 @@ interface CompareDetailWorkspaceProps {
   modelA: CatalogModel;
   modelB: CatalogModel;
   allModels: CatalogModel[];
+  reportSlugs: string[];
 }
 
 function ProviderMark({
@@ -269,26 +271,13 @@ function parseContextNum(ctx: string | null | undefined): number | null {
   return num;
 }
 
-function buildCanonicalSlug(aSlug: string, bSlug: string, models: CatalogModel[]): string {
-  const rankMap = new Map<string, number>();
-  for (const m of models) {
-    if (typeof m.rank === "number" && Number.isFinite(m.rank)) {
-      rankMap.set(m.slug, m.rank);
-    }
-  }
-  const rA = rankMap.get(aSlug) ?? 999999;
-  const rB = rankMap.get(bSlug) ?? 999999;
-  if (rA !== rB) {
-    return rA < rB ? `${aSlug}-vs-${bSlug}` : `${bSlug}-vs-${aSlug}`;
-  }
-  return [aSlug, bSlug].sort()[0] === aSlug ? `${aSlug}-vs-${bSlug}` : `${bSlug}-vs-${aSlug}`;
-}
-
 export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   modelA,
   modelB,
   allModels,
+  reportSlugs,
 }) => {
+  const reports = useMemo(() => new Set(reportSlugs), [reportSlugs]);
   const router = useRouter();
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
@@ -724,7 +713,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     const a = swapTarget === "A" ? targetSlug : modelA.slug;
     const b = swapTarget === "B" ? targetSlug : modelB.slug;
     if (a === b) return;
-    router.push(`/compare/${buildCanonicalSlug(a, b, allModels)}`);
+    router.push(comparisonLink(reports, a, b));
   };
 
   const benchmarkDims = [
@@ -806,7 +795,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     const list: { slug: string; label: string; meta: string }[] = [];
     for (const m of allModels) {
       if (!isActivelyTrackedModel(m) || m.slug === modelA.slug || m.slug === modelB.slug) continue;
-      const canon = buildCanonicalSlug(modelA.slug, m.slug, allModels);
+      const canon = comparisonLink(reports, modelA.slug, m.slug);
       if (list.some((x) => x.slug === canon)) continue;
       list.push({
         slug: canon,
@@ -816,7 +805,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       if (list.length >= 4) break;
     }
     return list;
-  }, [allModels, modelA, modelB.slug]);
+  }, [allModels, modelA, modelB.slug, reports]);
 
   const specRows: {
     label: string;
@@ -979,10 +968,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       : null;
 
   return (
-    <div className="bg-[#fffbf5] text-stone-900">
+    <div className="bg-slate-50 text-stone-900">
       {/* Sticky section sub-nav on mobile/tablet (single-row scroll);
           the desktop side rail below carries the same sections. */}
-      <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md lg:hidden">
+      <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md lg:hidden">
         <ModelStickyNav items={NAV_ITEMS} actions={NAV_ACTIONS} ariaLabel="Comparison sections" />
       </div>
       <div className="mx-auto flex flex-col lg:flex-row">
@@ -1062,7 +1051,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             <section
               id="overview"
               data-geo-facts="true"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
+              className="pair-overview scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1080,73 +1069,35 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
               </div>
 
-              <div className="space-y-4">
-                {/* Not an h1: the server page renders the route's single h1. */}
-                <p className="text-2xl sm:text-4xl font-black tracking-tight text-stone-950">
-                  {modelA.name} vs {modelB.name}
-                </p>
-
-                {/* Unlabeled, clean, elaborate answer block for users, SEO, and GEO */}
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-4 sm:p-6 space-y-2.5 border-l-4 border-l-emerald-700">
-                  <p className="text-sm sm:text-base font-bold text-stone-950 leading-relaxed">
-                    {analysis.elaborateLead}
-                  </p>
-                  <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                    {analysis.elaborateDetail}
-                  </p>
-                </div>
-              </div>
-
-              {/* 6-Tile KPI Strip matching /models/[slug] */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Benchmark Score</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {sameModality
-                      ? `${fmtScore(modelA.score)} vs ${fmtScore(modelB.score)}`
-                      : "Not comparable"}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Input / 1M</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {typeof inA === "number" ? formatCurrency(inA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-600">vs</span>{" "}
-                    {typeof inB === "number" ? formatCurrency(inB) : "N/A"}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Output / 1M</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {typeof outA === "number" ? formatCurrency(outA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-600">vs</span>{" "}
-                    {typeof outB === "number" ? formatCurrency(outB) : "N/A"}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">3:1 Blended / 1M</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-emerald-900">
-                    {blendA !== null ? formatCurrency(blendA) : "N/A"}{" "}
-                    <span className="font-normal text-stone-600">vs</span>{" "}
-                    {blendB !== null ? formatCurrency(blendB) : "N/A"}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Throughput</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}{" "}
-                    <span className="font-normal text-stone-600">vs</span>{" "}
-                    {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-stone-200/90 bg-[#fffbf5] p-3.5">
-                  <div className="text-[11px] font-semibold text-stone-500">Context Window</div>
-                  <div className="mt-1 font-mono text-xs sm:text-sm font-extrabold text-stone-950">
-                    {modelA.contextWindow ?? "N/A"}{" "}
-                    <span className="font-normal text-stone-600">vs</span>{" "}
-                    {modelB.contextWindow ?? "N/A"}
-                  </div>
-                </div>
+              <table className="pair-table">
+                <caption className="sr-only">Pricing and performance by model</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    {[modelA, modelB].map(model => (
+                      <th key={model.slug} scope="col">
+                        <Link href={`/models/${model.slug}`}>{model.name}</Link>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Benchmark", sameModality ? fmtScore(modelA.score) : "N/A", sameModality ? fmtScore(modelB.score) : "N/A"],
+                    ["Input / 1M", modelA.pricingUnit === "per_1m_tokens" && inA != null ? formatCurrency(inA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && inB != null ? formatCurrency(inB) : "N/A"],
+                    ["Output / 1M", modelA.pricingUnit === "per_1m_tokens" && outA != null ? formatCurrency(outA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && outB != null ? formatCurrency(outB) : "N/A"],
+                    ["3:1 blend / 1M", blendA == null ? "N/A" : formatCurrency(blendA), blendB == null ? "N/A" : formatCurrency(blendB)],
+                    ["Throughput", fmtSpeed(rawSpeedA, modelA.isNonGenerative), fmtSpeed(rawSpeedB, modelB.isNonGenerative)],
+                    ["Context", modelA.contextWindow ?? "N/A", modelB.contextWindow ?? "N/A"],
+                  ].map(([label, a, b]) => (
+                    <tr key={label}><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              {!sameModality && <p>Benchmark scores use different modalities and cannot be compared directly.</p>}
+              <div className="insight">
+                <p className="font-semibold">{analysis.elaborateLead}</p>
+                <details><summary>More analysis</summary><p>{analysis.elaborateDetail}</p></details>
               </div>
 
               {/* Interactive Challenger Swapper */}
@@ -1228,7 +1179,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <Trophy className="w-4 h-4 text-emerald-700" />
@@ -1247,7 +1198,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <DollarSign className="w-4 h-4 text-emerald-700" />
@@ -1266,7 +1217,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <Gauge className="w-4 h-4 text-emerald-700" />
@@ -1281,7 +1232,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-5 space-y-2">
+                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <Code2 className="w-4 h-4 text-emerald-700" />
@@ -1320,7 +1271,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs sm:text-sm text-stone-800 leading-relaxed">
-                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
                   <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
                     <Scale className="w-4 h-4 text-emerald-800" />
                     1. Token Economics &amp; Scaling Cost
@@ -1330,7 +1281,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </article>
 
-                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
                   <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-emerald-800" />
                     2. Reasoning, Coding &amp; Agent Reliability
@@ -1340,7 +1291,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </article>
 
-                <article className="rounded-2xl border border-stone-200/80 bg-[#fffbf5] p-5 space-y-2">
+                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
                   <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-800" />
                     3. Deployment &amp; Workload Fit
@@ -1427,7 +1378,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#fffbf5] border border-stone-200/80 px-4 py-3 text-xs text-stone-700">
+              <div className="rounded-2xl bg-slate-50 border border-stone-200/80 px-4 py-3 text-xs text-stone-700">
                 <span className="font-bold text-stone-900">Benchmark Task Prompt:</span>{" "}
                 {scenario.prompt}
               </div>
@@ -1526,7 +1477,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
+                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Calls / Day</span>
                       <span className="font-mono">{callsPerDay.toLocaleString('en-US')}</span>
@@ -1541,7 +1492,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       className="w-full accent-emerald-800"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
+                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Input Tokens / Call</span>
                       <span className="font-mono">{inputTokensPerCall.toLocaleString('en-US')}</span>
@@ -1556,7 +1507,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       className="w-full accent-emerald-800"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
+                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Output Tokens / Call</span>
                       <span className="font-mono">{outputTokensPerCall.toLocaleString('en-US')}</span>
@@ -1571,7 +1522,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       className="w-full accent-emerald-800"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-[#fffbf5] p-3 space-y-1.5">
+                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Prompt Cache Hit %</span>
                       <span className="font-mono">{cacheHitPercent}%</span>
@@ -1589,7 +1540,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
+                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4">
                     <div className="text-xs font-bold text-stone-600">{modelA.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
                       {effA.monthlyTotalCost !== null
@@ -1598,7 +1549,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">routed via {effA.host}</div>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4">
+                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4">
                     <div className="text-xs font-bold text-stone-600">{modelB.name} (30-Day Spend)</div>
                     <div className="mt-1 font-mono text-2xl font-black text-stone-950">
                       {effB.monthlyTotalCost !== null
@@ -1607,7 +1558,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">routed via {effB.host}</div>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-4 border-l-4 border-l-emerald-700">
+                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4 border-l-4 border-l-emerald-700">
                     <div className="text-xs font-bold text-emerald-950">30-Day Cost Summary</div>
                     <p className="mt-1 text-xs font-semibold text-stone-900 leading-relaxed">
                       {cheaperMonthlyModel && monthlyDiff !== null
@@ -1708,12 +1659,12 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="rounded-2xl border border-stone-300">
-                <table className="w-full text-left border-collapse">
+                <table className="pair-table w-full text-left border-collapse">
                   <caption className="sr-only">
                     Detailed comparison of {modelA.name} and {modelB.name} specifications, API token pricing, and metric definitions.
                   </caption>
                   <thead>
-                    <tr className="border-b border-stone-200 bg-[#fffbf5] text-xs font-bold text-stone-900">
+                    <tr className="border-b border-stone-200 bg-slate-50 text-xs font-bold text-stone-900">
                       <th scope="col" className="py-3.5 px-4">
                         Metric &amp; Definition
                       </th>
@@ -1787,8 +1738,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 {relatedMatchups.map((rel) => (
                   <Link
                     key={rel.slug}
-                    href={`/compare/${rel.slug}`}
-                    className="rounded-2xl border border-stone-200 bg-[#fffbf5] p-3.5 hover:border-emerald-700 transition-colors"
+                    href={rel.slug}
+                    className="rounded-2xl border border-stone-200 bg-slate-50 p-3.5 hover:border-emerald-700 transition-colors"
                   >
                     <div className="text-xs font-bold text-stone-900">{rel.label}</div>
                     <div className="mt-1 font-mono text-[11px] text-stone-600">{rel.meta}</div>

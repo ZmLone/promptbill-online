@@ -1,3 +1,4 @@
+import { pricingUnitLabel } from '@/lib/modelTypes';
 import React from 'react';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -478,14 +479,14 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : []),
     { id: 'specifications', label: 'Endpoints' },
     ...(aliases.length > 0 ? [{ id: 'aliases', label: 'Aliases' }] : []),
-    ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Compare' }] : []),
+    ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Alternatives' }] : []),
     ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Editorial' }] : []),
     { id: 'faq', label: 'FAQ' },
   ];
 
   const navActions = [
     { label: 'Try in Playground', href: `/playground?models=${model.slug}` },
-    { label: 'Compare', href: '/compare' },
+    { label: 'Compare', href: `/compare?a=${model.slug}` },
   ];
 
   const canonical = `https://promptbill.online/models/${model.slug}`;
@@ -686,16 +687,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
   };
 
   return (
-    <ModelDetailShell>
-      <div className="min-h-screen w-full bg-[#fffbf5] text-stone-900">
+    <ModelDetailShell currentPath="/models">
+      <div className="min-h-screen w-full bg-slate-50 text-stone-900">
         <JsonLd data={pageJsonLd} />
 
-        <div className="w-full min-w-0 bg-[#fffbf5]">
-          <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-[#fffbf5]/95 backdrop-blur-md">
+        <div className="w-full min-w-0 bg-slate-50">
+          <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md">
             <ModelStickyNav items={navItems} actions={navActions} ariaLabel="Model sections" />
           </div>
-          <article className="mx-auto w-full max-w-[1900px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
-            <section id="overview" className="scroll-mt-subnav">
+          <article className="mx-auto w-full max-w-[1480px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
+            <section id="overview" className="model-overview scroll-mt-subnav">
+              <Link href="/models" className="detail-back">← Model directory</Link>
               <div className="flex flex-wrap items-center gap-2">
                 <ProviderBrandBadge
                   provider={model.provider}
@@ -712,35 +714,31 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 {model.rank !== null ? (
                   <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
                 ) : null}
-                <div className="ml-auto flex flex-wrap items-center gap-2">
+                <div className="ml-auto">
                   <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={modelVoteCount} size="sm" />
-                  <Link
-                    href="/leaderboard"
-                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
-                  >
-                    Leaderboard →
-                  </Link>
-                  <Link
-                    href="/compare"
-                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
-                  >
-                    Compare Models →
-                  </Link>
-                  <Link
-                    href={`/cost/${model.slug}`}
-                    className="rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold text-stone-800 hover:border-amber-500 hover:bg-amber-50/50 transition-colors"
-                  >
-                    Open Cost Calculator →
-                  </Link>
                 </div>
               </div>
-
-              <h1 data-hero-heading="true" className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-stone-950 sm:text-5xl lg:text-6xl">
-                {model.name}
-              </h1>
-              <p className="mt-3 max-w-4xl text-sm leading-6 text-stone-600 sm:text-base">
-                {overviewDescription}
-              </p>
+              <div className="model-title">
+                <h1 data-hero-heading="true">{model.name}</h1>
+                <div className="model-actions">
+                  <Link href={`/compare?a=${model.slug}`}>Compare model</Link>
+                  <Link href={`/cost/${model.slug}`}>Cost calculator →</Link>
+                </div>
+              </div>
+              <dl className="model-metrics">
+                {[
+                  [`Input · ${pricingUnitLabel(model.pricingUnit)}`, fmtMoney(model.inputPer1M)],
+                  [`Output · ${pricingUnitLabel(model.pricingUnit)}`, fmtMoney(model.outputPer1M)],
+                  ['Benchmark', fmtNum(model.score)],
+                  ['Throughput', fmtNum(primaryTps, ' tok/s')],
+                ].map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+              <details className="model-description">
+                <summary>About {model.name}</summary>
+                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{overviewDescription}</p>
+              </details>
 
               {statusBadge || successor ? (
                 <div className="mt-4 max-w-4xl rounded-2xl border border-stone-300 bg-stone-50 p-4 text-sm leading-6 text-stone-700">
@@ -786,7 +784,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </div>
               ) : null}
 
-              <dl className="mt-8 grid grid-cols-2 border-y border-stone-300/80 sm:grid-cols-4 xl:grid-cols-7">
+              <dl className="model-specs grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7">
                 {[
                   ['Lab', model.provider],
                   ['Family', model.family || '—'],
@@ -803,7 +801,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                       : 'Not listed',
                   ],
                 ].map(([label, value]) => (
-                  <div key={label} className="border-b border-stone-200 px-3 py-4 sm:border-r xl:border-b-0">
+                  <div key={label} className="min-w-0 py-3">
                     <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
                       {label}
                     </dt>
@@ -823,7 +821,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
             <ProvidersAndEndpoints model={model} />
 
-            <section id="benchmarks-charts" className="min-h-[900px] min-w-0 scroll-mt-subnav xl:min-h-[860px]">
+            <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
               <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
             </section>
 
@@ -1017,7 +1015,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   {peers.map((peer) => (
                     <Link
                       key={peer.slug}
-                      href={`/compare/${model.slug}-vs-${peer.slug}`}
+                      href={`/compare?a=${model.slug}&b=${peer.slug}`}
                       className="group flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50/70 p-4 text-xs transition-all hover:border-amber-400 hover:bg-amber-50/60"
                     >
                       <div>

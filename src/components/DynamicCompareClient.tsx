@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { comparisonLink, reportLink } from '@/lib/comparisonLinks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -71,25 +72,6 @@ function computeBlended3to1(input: unknown, output: unknown): number | null {
     return (3 * input + output) / 4;
   }
   return null;
-}
-
-function toCanonicalPairSlug(
-  slugA: string,
-  slugB: string,
-  models: Array<{ slug?: unknown; rank?: unknown }>
-): string {
-  const rankMap = new Map<string, number>();
-  for (const m of models) {
-    if (m.slug && typeof m.rank === 'number' && Number.isFinite(m.rank)) {
-      rankMap.set(String(m.slug), m.rank);
-    }
-  }
-  const rA = rankMap.get(slugA) ?? 999999;
-  const rB = rankMap.get(slugB) ?? 999999;
-  if (rA !== rB) {
-    return rA < rB ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
-  }
-  return [slugA, slugB].sort()[0] === slugA ? `${slugA}-vs-${slugB}` : `${slugB}-vs-${slugA}`;
 }
 
 function normalizeSearchText(raw: string): string {
@@ -270,7 +252,7 @@ function SearchableModelSelect({
     : 'Select a model...';
 
   return (
-    <div ref={containerRef} className="relative space-y-1">
+    <div ref={containerRef} className="relative min-w-0 space-y-1">
       {label ? (
         <label htmlFor={id} className="block text-[11px] font-semibold text-slate-600">
           {label}
@@ -292,7 +274,8 @@ function SearchableModelSelect({
           compact ? 'min-h-[40px] px-2.5 text-xs' : 'min-h-[44px] px-3 text-xs'
         } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
       >
-        <span className="truncate">{displayLabel}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere] py-2 sm:hidden">{selectedModel?.name ?? 'Select a model'}</span>
+        <span className="hidden truncate sm:block" title={displayLabel}>{displayLabel}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform ${
             open ? 'rotate-180' : ''
@@ -301,7 +284,7 @@ function SearchableModelSelect({
       </button>
 
       {open ? (
-        <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden min-w-[260px]">
+        <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
           <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 bg-slate-50/70">
             <Search className="w-3.5 h-3.5 text-slate-600 shrink-0" />
             <input
@@ -440,13 +423,17 @@ function ScoreRing({
 
 export function DynamicCompareClient({
   models,
+  reportSlugs,
   initialSlugs,
+  initialMode,
   initialA,
   initialB,
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   models: any[];
+  reportSlugs: string[];
   initialSlugs: string[];
+  initialMode?: EndpointSelectionMode;
   initialA?: string;
   initialB?: string;
 }) {
@@ -474,10 +461,10 @@ export function DynamicCompareClient({
   });
 
   const [modelBSlug, setModelBSlug] = useState<string>(() => {
-    if (initialB && trackedModels.some((m) => String(m.slug) === initialB)) return initialB;
-    if (initialSlugs[1] && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
+    if (initialB && initialB !== modelASlug && trackedModels.some((m) => String(m.slug) === initialB)) return initialB;
+    if (initialSlugs[1] && initialSlugs[1] !== modelASlug && trackedModels.some((m) => String(m.slug) === initialSlugs[1])) return initialSlugs[1];
     const second = sortedCatalog.find(
-      (m) => String(m.slug) !== (initialA || initialSlugs[0] || sortedCatalog[0]?.slug)
+      (m) => String(m.slug) !== modelASlug
     );
     return String(second?.slug || sortedCatalog[1]?.slug || trackedModels[1]?.slug || trackedModels[0]?.slug || '');
   });
@@ -486,13 +473,13 @@ export function DynamicCompareClient({
   const [showAddRow, setShowAddRow] = useState<boolean>(initialSlugs.length > 2);
   const [pickerSlug, setPickerSlug] = useState<string>(() => {
     const unused = sortedCatalog.find(
-      (m) => String(m.slug) !== modelASlug && String(m.slug) !== modelBSlug
+      (m) => String(m.slug) !== modelASlug && String(m.slug) !== modelBSlug && !extraSlugs.includes(m.slug)
     );
     return String(unused?.slug || sortedCatalog[0]?.slug || '');
   });
 
   const [providerTab, setProviderTab] = useState<string>('ALL');
-  const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
+  const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>(initialMode ?? 'cheapest');
 
   // Prop-driven selection is already applied by the useState initializers
   // above (first paint is correct); no post-mount effect needed. (Removed:
@@ -564,6 +551,7 @@ export function DynamicCompareClient({
     const list = Array.from(new Set([nextA, nextB, ...nextExtra].filter(Boolean)));
     const params = new URLSearchParams();
     if (list.length > 0) params.set('models', list.join(','));
+    params.set('mode', endpointMode);
     if (nextA) params.set('a', nextA);
     if (nextB) params.set('b', nextB);
     router.replace(`/compare?${params.toString()}`, { scroll: false });
@@ -577,19 +565,16 @@ export function DynamicCompareClient({
 
   function handleAddExtraModel(slug: string) {
     if (!slug || slug === modelASlug || slug === modelBSlug) return;
-    setExtraSlugs((prev) => {
-      const updated = prev.includes(slug) ? prev : [...prev.slice(-3), slug];
-      handleCompareUrlSync(modelASlug, modelBSlug, updated);
-      return updated;
-    });
+    if (extraSlugs.includes(slug) || extraSlugs.length >= 4) return;
+    const updated = [...extraSlugs, slug];
+    setExtraSlugs(updated);
+    handleCompareUrlSync(modelASlug, modelBSlug, updated);
   }
 
   function handleRemoveExtraModel(slug: string) {
-    setExtraSlugs((prev) => {
-      const updated = prev.filter((s) => s !== slug);
-      handleCompareUrlSync(modelASlug, modelBSlug, updated);
-      return updated;
-    });
+    const updated = extraSlugs.filter(s => s !== slug);
+    setExtraSlugs(updated);
+    handleCompareUrlSync(modelASlug, modelBSlug, updated);
   }
 
   const popularMatchups = useMemo(() => {
@@ -635,10 +620,10 @@ export function DynamicCompareClient({
     });
   }, [sortedCatalog, providerTab]);
 
-  const dedicatedCanonicalHref =
-    modelA && modelB && String(modelA.slug) !== String(modelB.slug)
-      ? `/compare/${toCanonicalPairSlug(String(modelA.slug), String(modelB.slug), trackedModels)}`
-      : null;
+  const reports = useMemo(() => new Set(reportSlugs), [reportSlugs]);
+  const dedicatedCanonicalHref = modelA && modelB
+    ? reportLink(reports, modelA.slug, modelB.slug)
+    : null;
 
   const geoVerdict = useMemo(() => {
     if (!modelA || !modelB || String(modelA.slug) === String(modelB.slug)) return null;
@@ -689,21 +674,34 @@ export function DynamicCompareClient({
     };
   }, [modelA, modelB, endpointMode]);
 
+  const mobileRows: [string, (m: (typeof comparedModels)[number]) => string][] = [
+    ['Score', m => fmtScore(m.score)],
+    ['Rate unit', m => pricingUnitLabel(m.pricingUnit)],
+    ['Input', m => fmtPrice(m.inputPer1M)],
+    ['Output', m => fmtPrice(m.outputPer1M)],
+    ['Cached', m => fmtPrice(m.cachedInputPer1M)],
+    ['3:1 blend', m => fmtPrice(m.blendedPer1M)],
+    ['Tokens/s', m => fmtThroughput(m.tokPerSec, m.isNonGenerative)],
+    ['Latency', m => fmtLatency(m._activeLatencyMs)],
+    ['Context', m => fmtContext(m.contextWindow)],
+    ['Batch', m => m.batchDiscount > 0 ? `−${Math.round(m.batchDiscount * 100)}%` : 'Standard'],
+    ['Endpoint', m => m._activeHost || 'N/A'],
+  ];
   const cardModels = comparedModels.slice(0, 2);
 
   return (
     <section
-      className="space-y-6 pb-14"
+      className="comparison space-y-5 pb-6"
     >
       {/* Selector & Mode Toolbar with Smart Searchable Dropdowns */}
-      <div className="space-y-3 border-b border-slate-200 pb-4">
+      <div className="compare-controls space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5 flex-1">
+          <div className="model-pickers min-w-0 flex-1">
             <SearchableModelSelect
               id="pb-select-model-a"
-              label="Select Model A"
+              label="Model A"
               value={modelASlug}
-              models={sortedCatalog}
+              models={sortedCatalog.filter(m => m.slug !== modelBSlug && !extraSlugs.includes(m.slug))}
               placeholder="Type any model or provider (e.g. gpt 6.2, claude, gemini)..."
               onChange={(next) => {
                 setModelASlug(next);
@@ -723,9 +721,9 @@ export function DynamicCompareClient({
 
             <SearchableModelSelect
               id="pb-select-model-b"
-              label="Select Model B"
+              label="Model B"
               value={modelBSlug}
-              models={sortedCatalog}
+              models={sortedCatalog.filter(m => m.slug !== modelASlug && !extraSlugs.includes(m.slug))}
               placeholder="Type any model or provider (e.g. fable, deepseek, qwen)..."
               onChange={(next) => {
                 setModelBSlug(next);
@@ -734,16 +732,17 @@ export function DynamicCompareClient({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="compare-options flex flex-wrap items-center gap-2 shrink-0">
             <EndpointModeSwitcher mode={endpointMode} onChange={setEndpointMode} />
 
             <button
               type="button"
+              aria-expanded={showAddRow}
               onClick={() => setShowAddRow((prev) => !prev)}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Model</span>
+              <span>{showAddRow ? 'Hide extras' : 'Add model'}</span>
             </button>
           </div>
         </div>
@@ -774,12 +773,12 @@ export function DynamicCompareClient({
                 <span className="text-slate-500">Search and add up to 4 extra models:</span>
               ) : null}
             </div>
-            <div className="flex items-center gap-2 min-w-[260px]">
+            <div className="flex w-full max-w-sm items-center gap-2">
               <div className="flex-1">
                 <SearchableModelSelect
                   id="pb-select-extra-model"
                   value={pickerSlug}
-                  models={sortedCatalog}
+                  models={sortedCatalog.filter(m => !activeSlugs.includes(m.slug))}
                   placeholder="Type any model..."
                   compact
                   onChange={(next) => setPickerSlug(next)}
@@ -787,10 +786,10 @@ export function DynamicCompareClient({
               </div>
               <button
                 type="button"
-                onClick={() => handleAddExtraModel(pickerSlug)}
+                disabled={extraSlugs.length >= 4} onClick={() => handleAddExtraModel(pickerSlug)}
                 className="min-h-[40px] rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0"
               >
-                Add
+                {extraSlugs.length >= 4 ? "Limit reached" : "Add"}
               </button>
             </div>
           </div>
@@ -810,7 +809,7 @@ export function DynamicCompareClient({
       ) : null}
 
       {/* Two Summary Cards with Circular Score Gauges */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="score-cards">
         {cardModels.map((m) => {
           const isTop =
             topScoreVal !== null &&
@@ -819,7 +818,7 @@ export function DynamicCompareClient({
           return (
             <div
               key={m.slug}
-              className="flex items-center gap-4 border-t border-slate-200 px-1 py-4 sm:gap-5"
+              className="score-card"
             >
               <ProviderLogo
                 provider={m.providerName}
@@ -834,21 +833,21 @@ export function DynamicCompareClient({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Link
                     href={`/models/${m.slug}`}
-                    className="truncate text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
+                    className="break-words text-base sm:text-lg font-bold text-slate-950 hover:text-emerald-800"
                   >
-                    {m.name} • {m.providerName}
+                    {m.name}
                   </Link>
                   <ModelStatusBadge record={m} />
                 </div>
                 <div className="text-[11px] font-medium text-slate-500">
-                  API Cost Summary
+                  {m.providerName} · {pricingUnitLabel(m.pricingUnit)}
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-0.5 font-mono text-sm sm:text-[15px] font-bold text-slate-950">
                   <span>
-                    {fmtPrice(m.inputPer1M)} input · {pricingUnitLabel(m.pricingUnit)}
+                    {fmtPrice(m.inputPer1M)} input
                   </span>
                   <span>
-                    {fmtPrice(m.outputPer1M)} output · {pricingUnitLabel(m.pricingUnit)}
+                    {fmtPrice(m.outputPer1M)} output
                   </span>
                 </div>
               </div>
@@ -857,34 +856,37 @@ export function DynamicCompareClient({
         })}
       </div>
 
-      {/* Comparison matrix: stacked per-metric rows on mobile (no horizontal
-          scrollbar), full table from sm up. */}
-      <div className="border-y border-slate-200 sm:hidden">
-        <div className="space-y-3 p-3">
-          {comparedModels.map((m) => (
-            <article key={m.slug} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-              <div className="flex items-center gap-2">
-                <ProviderLogo provider={m.providerName} providerSlug={m.providerSlug} modelId={m.id} modelName={m.name} modelSlug={m.slug} size="sm" />
-                <Link href={`/models/${m.slug}`} className="min-h-[40px] min-w-0 flex-1 truncate text-sm font-bold text-slate-950 hover:text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
-                  {m.name}
-                </Link>
-              </div>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                <div><dt className="font-bold text-slate-700">Score</dt><dd className="font-mono font-bold text-slate-950">{fmtScore(m.score)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Blended</dt><dd className="font-mono font-bold text-slate-950">{fmtPrice(m.blendedPer1M)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Input</dt><dd className="font-mono text-slate-900">{fmtPrice(m.inputPer1M)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Cached</dt><dd className="font-mono text-slate-900">{fmtPrice(m.cachedInputPer1M)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Output</dt><dd className="font-mono text-slate-900">{fmtPrice(m.outputPer1M)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Speed</dt><dd className="font-mono text-slate-900">{fmtThroughput(m.tokPerSec, m.isNonGenerative)} tok/s · {fmtLatency(m._activeLatencyMs)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Context</dt><dd className="font-mono text-slate-900">{fmtContext(m.contextWindow)}</dd></div>
-                <div><dt className="font-bold text-slate-700">Batch</dt><dd className="text-slate-900">{typeof m.batchDiscount === 'number' && m.batchDiscount > 0 ? `−${Math.round(m.batchDiscount * 100)}%` : 'Standard rate'}</dd></div>
-              </dl>
-              <p className="mt-1.5 text-[11px] text-slate-600">via {m._activeHost}</p>
-            </article>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold tracking-tight">Side by side</h2>
+        {dedicatedCanonicalHref && <Link className="report-link" href={dedicatedCanonicalHref}>Full report for A &amp; B <ArrowUpRight size={16}/></Link>}
+      </div>
+      <div className="mobile-matrix sm:hidden">
+        {comparedModels.length > 2 && <p className="mb-2 text-xs text-slate-600">Swipe across to see all {comparedModels.length} models.</p>}
+        <div className="table-scroll-x rounded-2xl border border-slate-200 bg-white">
+          <table className="pair-table" style={{ minWidth: 88 + comparedModels.length * 92 }}>
+            <caption className="sr-only">Compare model metrics and endpoint prices</caption>
+            <thead>
+              <tr>
+                <th scope="col">Metric</th>
+                {comparedModels.map(m => (
+                  <th key={m.slug} scope="col">
+                    <Link href={`/models/${m.slug}`}>{m.name}</Link>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {mobileRows.map(([label, format]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {comparedModels.map(m => <td key={m.slug}>{format(m)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
-      <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-200 sm:block">
+      <div className="matrix hidden overflow-x-auto table-scroll-x sm:block">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70">
@@ -971,7 +973,7 @@ export function DynamicCompareClient({
                   key={m.slug}
                   className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
                 >
-                  {fmtPrice(m.inputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
+                  {fmtPrice(m.inputPer1M)} {pricingUnitLabel(m.pricingUnit).slice(1)}
                 </td>
               ))}
             </tr>
@@ -988,7 +990,7 @@ export function DynamicCompareClient({
                   key={m.slug}
                   className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900"
                 >
-                  {fmtPrice(m.outputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
+                  {fmtPrice(m.outputPer1M)} {pricingUnitLabel(m.pricingUnit).slice(1)}
                 </td>
               ))}
             </tr>
@@ -1002,7 +1004,7 @@ export function DynamicCompareClient({
               </td>
               {comparedModels.map((m) => (
                 <td key={m.slug} className="py-3.5 px-4 sm:px-5 font-mono font-medium text-slate-900">
-                  {fmtPrice(m.cachedInputPer1M)} / {pricingUnitLabel(m.pricingUnit)}
+                  {fmtPrice(m.cachedInputPer1M)} {pricingUnitLabel(m.pricingUnit).slice(1)}
                   <span className="block font-sans text-[11px] font-normal text-slate-600">
                     {typeof m.batchDiscount === 'number' && m.batchDiscount > 0
                       ? `Batch −${Math.round(m.batchDiscount * 100)}% when batch applies`
@@ -1125,7 +1127,7 @@ export function DynamicCompareClient({
             className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-emerald-950 bg-emerald-900 px-6 py-3 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 sm:text-base"
           >
             <span>Open Full Head-to-Head Report</span>
-            <span className="hidden font-semibold text-emerald-100 sm:inline">{modelA.name} vs {modelB.name}</span>
+            <span className="sr-only">{modelA.name} vs {modelB.name}</span>
             <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </article>
@@ -1147,11 +1149,7 @@ export function DynamicCompareClient({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {popularMatchups.map(({ a, b }) => {
-            const pairHref = `/compare/${toCanonicalPairSlug(
-              String(a.slug),
-              String(b.slug),
-              trackedModels
-            )}`;
+            const pairHref = comparisonLink(reports, a.slug, b.slug);
             return (
               <div
                 key={`${a.slug}-${b.slug}`}
@@ -1265,11 +1263,7 @@ export function DynamicCompareClient({
               </div>
               <ul className="space-y-1.5 text-xs">
                 {opponents.map((opp) => {
-                  const pairHref = `/compare/${toCanonicalPairSlug(
-                    String(primary.slug),
-                    String(opp.slug),
-                    trackedModels
-                  )}`;
+                  const pairHref = comparisonLink(reports, primary.slug, opp.slug);
                   return (
                     <li key={opp.slug} className="flex items-center justify-between gap-2">
                       <Link

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Search } from 'lucide-react';
+import { Check, Copy, Search, SlidersHorizontal, Scale, X } from 'lucide-react';
 import { formatCurrency } from '../lib/pricingEngine';
 import type { DirectoryModel } from '../lib/modelDirectory';
 import type { ModelModality } from '../lib/modelTypes';
@@ -102,6 +102,37 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   const [capabilityFilter, setCapabilityFilter] = useState<Capability>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [selected, setSelected] = useState<DirectoryModel[]>([]);
+  const count = [labFilter, modalityFilter, capabilityFilter, statusFilter].filter(v => v !== 'all').length;
+  function resetFilters() {
+    setQuery('');
+    setLabFilter('all');
+    setModalityFilter('all');
+    setCapabilityFilter('all');
+    setStatusFilter('all');
+    setPage(1);
+  }
+
+  function selection(model: DirectoryModel) {
+    const checked = selected.some(item => item.slug === model.slug);
+    return (
+      <label className="pick-model">
+        <input type="checkbox" checked={checked} disabled={!checked && selected.length === 2}
+          aria-label={`Compare ${model.name}`}
+          onChange={() => setSelected(items => checked
+            ? items.filter(item => item.slug !== model.slug)
+            : [...items, model])}/>
+      </label>
+    );
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    document.getElementById('directory-results')?.focus();
+    document.getElementById('directory-results')?.scrollIntoView({ block: 'start' });
+  }
+
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
 
@@ -207,12 +238,10 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   }
 
   return (
-    <section
-      className="px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
-    >
-      <div className="mx-auto max-w-[1800px]">
-        <div className="grid gap-3 border-b border-slate-300/70 pb-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.4fr_repeat(4,minmax(0,1fr))] [&>label]:min-w-0">
-          <label className="relative block sm:col-span-2 lg:col-span-4 xl:col-span-1">
+    <section className="directory">
+      <div>
+        <div className="directory-controls">
+          <label className="relative block min-w-0">
             <span className="sr-only">Search model, slug, or lab</span>
             <Search
               aria-hidden="true"
@@ -225,11 +254,16 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                 setPage(1);
                 setQuery(event.target.value);
               }}
-              placeholder="Search model, slug, or lab"
+              placeholder="Search models"
               className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 pl-10 pr-4 text-sm text-slate-950 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
             />
           </label>
 
+          <button type="button" className="filter-toggle" aria-expanded={filtersOpen}
+            aria-controls="catalog-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={16}/> Filters{count > 0 && ` (${count})`}
+          </button>
+          <div id="catalog-filters" data-open={filtersOpen}>
           <label>
             <span className="sr-only">Filter by lab</span>
             <select
@@ -302,34 +336,14 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
               ))}
             </select>
           </label>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 pt-4" role="group" aria-label="Filter by model status">
-          {STATUS_FILTERS.map((status) => (
-            <button
-              key={status.value}
-              type="button"
-              aria-pressed={statusFilter === status.value}
-              onClick={() => {
-                setPage(1);
-                setStatusFilter(status.value);
-              }}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                statusFilter === status.value
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {status.label === 'All statuses' ? 'All' : status.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between gap-3 py-4 text-xs text-slate-500">
-          <p aria-live="polite">
-            <span className="font-semibold text-slate-900">{filteredModels.length}</span>
-            {' '}of {models.length} models
-          </p>
+        <div id="directory-results" tabIndex={-1} className="flex flex-wrap items-center gap-3 py-3 text-sm text-slate-600">
+          <p aria-live="polite"><strong>{filteredModels.length}</strong> models</p>
+          {(count > 0 || query) && (
+            <button type="button" onClick={resetFilters} className="min-h-10 font-semibold text-emerald-800 hover:underline">Clear filters</button>
+          )}
           {copyError ? (
             <p role="status" className="text-rose-700">
               Could not copy model ID. Check clipboard permissions and try again.
@@ -339,12 +353,26 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
           ) : null}
         </div>
 
-        {/* Mobile card list (< md): the 1120px-minimum table below is
+        {selected.length > 0 && (
+          <aside className="selection-bar" aria-label="Selected models">
+            {selected.map(item => (
+              <button key={item.slug} onClick={() => setSelected(items => items.filter(v => v.slug !== item.slug))}
+                aria-label={`Remove ${item.name}`} title={item.name}>
+                <span className="truncate">{item.name}</span><X size={15} className="shrink-0"/>
+              </button>
+            ))}
+            {selected.length === 2
+              ? <Link href={`/compare?models=${selected.map(m => encodeURIComponent(m.slug)).join(',')}`}><Scale size={16}/> Compare</Link>
+              : <span role="status">Select one more</span>}
+          </aside>
+        )}
+
+        {/* Mobile and tablet card list: the desktop table is
             unreadable at 375px, so each model becomes a stacked card
             with name, lab, price and capabilities — no sideways swipe
-            needed. The table still serves md+ (and stays crawlable
+            needed. The table still serves xl+ (and stays crawlable
             underneath via DOM order). */}
-        <ul className="space-y-3 md:hidden" aria-label="Models">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden" aria-label="Models">
           {visibleModels.map((model) => {
             const identity = canonicalModelId(model);
             const matchedAlias = findMatchedAlias(model, query);
@@ -353,11 +381,12 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                 key={model.slug}
                 className="rounded-2xl border border-slate-300/70 bg-white/80 p-4 shadow-2xs"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  {selection(model)}
+                  <div className="min-w-0 flex-1">
                     <Link
                       href={`/models/${model.slug}`}
-                      className="block truncate text-[15px] font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 active:underline"
+                      className="block break-words text-[15px] font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 active:underline"
                     >
                       {model.name}
                     </Link>
@@ -435,19 +464,24 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
           ) : null}
         </ul>
 
-        <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-300/80 md:block">
-          <table className="w-full min-w-[1120px] border-collapse text-left text-sm">
+        <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-300/80 xl:block">
+          <table className="w-full table-fixed border-collapse text-left text-sm">
+            <colgroup>
+              {[26, 11, 9, 11, 9, 8, 7, 8, 11].map((width, index) => (
+                <col key={index} style={{ width: width + '%' }} />
+              ))}
+            </colgroup>
             <thead>
               <tr className="border-b border-slate-300/80 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                <th scope="col" className="py-3 pr-5">Model</th>
+                <th scope="col" className="py-3 pl-12 pr-5">Model</th>
                 <th scope="col" className="px-4 py-3">Lab</th>
                 <th scope="col" className="px-4 py-3 text-center">Providers</th>
                 <th scope="col" className="px-4 py-3">Context / Output</th>
                 <th scope="col" className="px-4 py-3">Input</th>
                 <th scope="col" className="px-3 py-3 text-center">Reasoning</th>
                 <th scope="col" className="px-3 py-3 text-center">Tool Call</th>
-                <th scope="col" className="px-3 py-3 text-center">Structured Output</th>
-                <th scope="col" className="py-3 pl-4 text-right">Pricing · $/1M</th>
+                <th scope="col" className="px-3 py-3 text-center">JSON</th>
+                <th scope="col" className="py-3 pl-4 text-right">In / out · $/1M</th>
               </tr>
             </thead>
             <tbody>
@@ -460,7 +494,8 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     key={model.slug}
                     className="group border-b border-slate-200/80 transition-colors hover:bg-white/65"
                   >
-                    <th scope="row" className="py-4 pr-5 align-top font-normal">
+                    <th scope="row" className="relative py-4 pl-12 pr-5 align-top font-normal">
+                      {selection(model)}
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/models/${model.slug}`}
@@ -560,7 +595,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                 <button
                   type="button"
                   disabled={page === 1}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  onClick={() => changePage(page - 1)}
                   className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
@@ -571,7 +606,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                 <button
                   type="button"
                   disabled={page === pageCount}
-                  onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+                  onClick={() => changePage(page + 1)}
                   className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next

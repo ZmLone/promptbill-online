@@ -363,32 +363,30 @@ export default async function ComparePage({
   };
 
   return (
-    <ModelDetailShell>
+    <ModelDetailShell currentPath="/compare">
       <JsonLd data={jsonLd} />
-      <div className="bg-[#fffbf5] px-4 pt-4 sm:px-8 sm:pt-5 lg:pr-8">
-        <div className="mx-auto max-w-5xl lg:pl-[268px]">
-          {/* The single server-rendered h1 + facts block for this route.
-              The client workspace below renders its title as a p, not an h1. */}
-          <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} vs {modelB.name}: API Pricing, Speed &amp; Benchmarks</h1>
+      <div className="bg-slate-50 px-4 pt-4 sm:px-8 sm:pt-5 lg:pr-8">
+        <div className="mx-auto max-w-[1292px] lg:pl-[268px]">
+          <Link href={`/compare?a=${modelA.slug}&b=${modelB.slug}`} className="detail-back">← Edit comparison</Link>
+          <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} <span className="text-emerald-700">vs</span> {modelB.name}</h1>
           {badgeA || badgeB ? (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
-              <span>{modelA.name}</span>
-              <ModelStatusBadge record={modelA} />
-              <span>{modelB.name}</span>
-              <ModelStatusBadge record={modelB} />
+              {badgeA && <>{modelA.name} <ModelStatusBadge record={modelA} /></>}
+              {badgeB && <>{modelB.name} <ModelStatusBadge record={modelB} /></>}
             </p>
           ) : null}
         </div>
       </div>
-      <div className="min-h-[1800px]">
+      <div className="min-w-0">
       <LazyCompareDetailWorkspace
         modelA={modelA}
         modelB={modelB}
+        reportSlugs={getAutoComparisonPairs(300).map(pair => pair.slug)}
         allModels={getIncludedCatalogModels()}
       />
       </div>
 
-      <div className="bg-[#fffbf5] pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
+      <div className="bg-slate-50 pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
         <section
           className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
         >
@@ -419,7 +417,7 @@ export default async function ComparePage({
           </p>
 
           <div className="rounded-2xl border border-stone-300">
-            <table className="w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
+            <table className="pair-table w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
               <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">
@@ -440,7 +438,7 @@ export default async function ComparePage({
               <tbody className="divide-y divide-stone-100 bg-white">
                 {comparisonRows.map((row) => (
                   <tr key={row.metric}>
-                    <th scope="row" className="px-4 py-3 font-semibold text-stone-700 whitespace-nowrap">
+                    <th scope="row" className="px-4 py-3 font-semibold text-stone-700">
                       {row.metric}
                     </th>
                     <td className="px-4 py-3 font-mono text-stone-900">{row.valA}</td>

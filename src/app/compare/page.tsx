@@ -110,16 +110,15 @@ export default function ComparePage() {
       <JsonLd data={jsonLd} />
       {/* The single server-rendered heading and summary for this route. The
           client comparator below must not render a second heading block. */}
-      <div className="page-title">
-        <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-          Compare LLMs
-        </h1>
-        <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-          Choose from {activeModels.length} models to compare token costs, benchmark scores and speed.
-        </p>
-      </div>
+      <header className="catalog-heading">
+        <div>
+          <h1 data-hero-heading="true">Compare models</h1>
+          <p data-geo-summary="true">Compare pricing, speed and benchmarks across {activeModels.length} models.</p>
+        </div>
+        <Link href="/models">Browse directory →</Link>
+      </header>
       <Suspense fallback={null}>
-        <QuerySelection models={activeModels} />
+        <QuerySelection reportSlugs={getAutoComparisonPairs(300).map(pair => pair.slug)} models={activeModels} />
       </Suspense>
 
       <section className="mx-auto max-w-5xl px-4 pb-14 sm:px-8" aria-labelledby="popular-comparisons-heading">

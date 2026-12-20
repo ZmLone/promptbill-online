@@ -175,7 +175,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
                 aria-current={isActive ? "location" : undefined}
                 className={`inline-flex min-h-[44px] items-center rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                   isActive
-                    ? "bg-[#0f172a] text-white"
+                    ? "bg-emerald-900 text-white"
                     : "text-stone-700 hover:bg-stone-100 hover:text-stone-950"
                 }`}
               >
@@ -227,7 +227,7 @@ export function ModelStickyNav({ items, actions, variant = "bar", ariaLabel }: M
               aria-current={isActive ? "location" : undefined}
               className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
                 isActive
-                  ? "bg-[#0f172a] text-white"
+                  ? "bg-emerald-900 text-white"
                   : "text-stone-700 hover:bg-stone-200/70 hover:text-stone-950"
               }`}
             >

@@ -103,22 +103,12 @@ export default function ModelsPage() {
     <SiteShell currentPath="/models" hidePageHeader fullBleed>
       <div className="min-h-screen">
         <JsonLd data={jsonLd} />
-        <header className="border-b border-slate-200 px-4 py-7 sm:px-8 sm:py-9 lg:px-12">
-          <div className="mx-auto w-full max-w-3xl text-center">
-            <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-              Model directory
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              {activeModels.length} models by lab — compare hosting, capabilities, context, and
-              pricing per 1M tokens.
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-              <Link href="/leaderboard" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Leaderboard →</Link>
-              <Link href="/compare" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Compare Models →</Link>
-              <Link href="/pricing" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">API Pricing →</Link>
-              <Link href="/#community-playground" className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50">Try Model Playground →</Link>
-            </div>
+        <header className="catalog-heading">
+          <div>
+            <h1 data-hero-heading="true">Model directory</h1>
+            <p>Browse {activeModels.length} models. Select two to compare prices and capabilities.</p>
           </div>
+          <Link href="/leaderboard">View leaderboard →</Link>
         </header>
 
         <ModelsDirectoryClient models={directoryModels} />
