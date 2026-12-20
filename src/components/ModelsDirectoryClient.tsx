@@ -60,7 +60,7 @@ const MODALITY_THEME: Record<DirectoryModality, { accent: string }> = {
   audio: { accent: '#0e7490' },
   embedding: { accent: '#b45309' },
 };
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 20;
 
 const GATEWAY_SLUG_PREFIX =
   /^(?:openrouter|vercel|kilo|venice|nano-?gpt|opencode(?:-go)?|llm-gateway|llmgateway|aimlapi|chutes)-/i;
@@ -370,7 +370,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
               </button>
             ))}
             {selected.length === 2
-              ? <Link href={`/compare?models=${selected.map(m => encodeURIComponent(m.slug)).join(',')}`}><Scale size={16}/> Compare</Link>
+              ? <Link prefetch={false} href={`/compare?models=${selected.map(m => encodeURIComponent(m.slug)).join(',')}`}><Scale size={16}/> Compare</Link>
               : <span role="status">Select one more</span>}
           </aside>
         )}
@@ -392,7 +392,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                 <div className="flex items-start justify-between gap-2">
                   {selection(model)}
                   <div className="min-w-0 flex-1">
-                    <Link
+                    <Link prefetch={false}
                       href={`/models/${model.slug}`}
                       className="block break-words text-[15px] font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 active:underline"
                     >
@@ -505,7 +505,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     <th scope="row" className="relative py-4 pl-12 pr-5 align-top font-normal">
                       {selection(model)}
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${model.slug}`}
                           className="font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 group-hover:underline"
                         >
@@ -537,7 +537,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     </th>
                     <td className="px-4 py-4 align-top text-slate-700">{model.provider}</td>
                     <td className="px-4 py-4 align-top text-center">
-                      <Link
+                      <Link prefetch={false}
                         href={`/models/${model.slug}#hosting-endpoints`}
                         aria-label={`${model.hostingProviderCount} hosting providers for ${model.name}`}
                         className="font-mono font-semibold tabular-nums text-[var(--models-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current"

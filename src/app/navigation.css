@@ -87,3 +87,20 @@
 nav[aria-label="Pricing sections"] { background:#ecf4f2; border:0; border-radius:12px; padding:5px; }
 nav[aria-label="Pricing sections"] a { margin:0; border:0; border-radius:9px; min-height:40px; font-size:13px; }
 nav[aria-label="Pricing sections"] a[aria-current] { background:white; color:#006753; box-shadow:0 1px 4px #0e39391a; }
+
+@media (pointer:coarse) {
+  :where(a,button,summary,select,[role=button]) { touch-action:manipulation; }
+  [data-site-shell] :is(button:enabled,a[href],summary):active,
+  nav[aria-label="Mobile Quick Navigation"] a:active {
+    transition-duration:0s;
+    opacity:.72;
+  }
+}
+@media (pointer:coarse) and (max-width:767px) {
+  [data-site-shell] :is(.compare-options, .chart-top, .experiment, .directory-controls, .header-tools) button,
+  [data-site-shell] .prompt-editor [aria-label="Prompt presets"] button,
+  [data-site-shell] :is(.model-actions, .selection-bar) a { min-height:44px; }
+  [data-site-shell] .chosen-models button { width:44px; }
+  [data-site-shell] .model-pickers > button { width:44px; min-height:44px; }
+  [data-site-shell] .model-pickers { grid-template-columns:minmax(0,1fr) 44px; }
+}

@@ -36,6 +36,16 @@ export function LlmPricingTableClient({
   const [outputPct, setOutputPct] = useState<number>(20);
   const [sortBy, setSortBy] = useState<SortKey>('blended');
 
+  const [limit, setLimit] = useState(25);
+  // Endpoint evaluation depends on cache usage, not search, sort or output mix.
+  const quotes = useMemo(() => new Map(models.map(m => [m, evaluateModelEndpoints(m, {
+    inputTokensPerCall: 8000,
+    outputTokensPerCall: 600,
+    callsPerDay: 2000,
+    cacheHitPercent: cachePct,
+    batchPercent: 0,
+  })])), [models, cachePct]);
+
   const providers = useMemo(() => {
     const set = new Set<string>();
     for (const m of models) {
@@ -81,14 +91,7 @@ export function LlmPricingTableClient({
         );
       })
       .map((m) => {
-        const evalRes = evaluateModelEndpoints(m, {
-          inputTokensPerCall: 8000,
-          outputTokensPerCall: 600,
-          callsPerDay: 2000,
-          cacheHitPercent: cachePct,
-          batchPercent: 0,
-        });
-
+        const evalRes = quotes.get(m)!;
         const quote =
           endpointMode === 'first-party'
             ? evalRes.firstPartyQuote
@@ -154,7 +157,7 @@ export function LlmPricingTableClient({
         }
         return a.blendedRate - b.blendedRate;
       });
-  }, [models, provider, tier, query, cachePct, outputPct, endpointMode, sortBy]);
+  }, [models, quotes, provider, tier, query, cachePct, outputPct, endpointMode, sortBy]);
 
   const tierButtons: Array<{ id: TierKey; label: string }> = [
     { id: 'all', label: 'All' },
@@ -299,7 +302,7 @@ export function LlmPricingTableClient({
                 </td>
               </tr>
             ) : (
-              rows.map(
+              rows.slice(0, limit).map(
                 ({ model: m, host, inRate, cachedRate, outRate, blendedRate, statusRaw, statusLabel }, idx) => (
                   <tr
                     key={m.id}
@@ -315,7 +318,7 @@ export function LlmPricingTableClient({
                           modelSlug={m.slug}
                           size="sm"
                         />
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="font-semibold text-slate-950 hover:underline underline-offset-2"
                         >
@@ -349,7 +352,7 @@ export function LlmPricingTableClient({
                       {m.contextWindow ?? 'N/A'}
                     </td>
                     <td className="py-3 px-4 text-right font-sans text-xs whitespace-nowrap">
-                      <Link
+                      <Link prefetch={false}
                         href={`/?model=${encodeURIComponent(m.slug)}#estimator`}
                         className="font-medium text-slate-900 underline underline-offset-2 hover:text-emerald-800"
                       >
@@ -363,6 +366,12 @@ export function LlmPricingTableClient({
           </tbody>
         </table>
       </div>
+      {limit < rows.length && (
+        <button type="button" onClick={() => setLimit(n => n + 25)}
+          className="mx-auto block min-h-12 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-emerald-900">
+          Show {Math.min(rows.length - limit, 25)} more models ({limit} of {rows.length})
+        </button>
+      )}
     </div>
   );
 }

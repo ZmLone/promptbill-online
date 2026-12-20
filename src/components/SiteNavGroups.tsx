@@ -117,14 +117,14 @@ export function SiteNavGroups() {
         <div className="absolute right-0 top-full z-50 pt-2">
           <div className="menu-pop-in max-h-[calc(100vh-6rem)] w-[min(340px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-xl ring-1 ring-slate-950/5">
             <div className="py-1.5 first:pt-0.5">
-              <Link href="/advertise" onClick={() => setOpen(false)}
+              <Link prefetch={false} href="/advertise" onClick={() => setOpen(false)}
                 className="float-right rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
                 Advertise ↗
               </Link>
               <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Featured
               </p>
-              <Link
+              <Link prefetch={false}
                 href={LEADERBOARD_HREF}
                 aria-current={routeActive(LEADERBOARD_HREF) ? 'page' : undefined}
                 onClick={() => setOpen(false)}
@@ -146,7 +146,7 @@ export function SiteNavGroups() {
                     <li key={lnk.href}>
                       <Link
                         href={lnk.href}
-                        prefetch={true}
+                        prefetch={false}
                         onClick={() => setOpen(false)}
                         className="flex min-h-[44px] flex-col justify-center rounded-xl px-2.5 py-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
                       >

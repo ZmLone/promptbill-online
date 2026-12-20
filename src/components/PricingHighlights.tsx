@@ -72,7 +72,7 @@ export function PricingHighlights({ models }: { models: CatalogModel[] }) {
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">{card.label}</p>
           <p className="row-span-2 col-start-2 row-start-1 text-right text-sm font-bold leading-snug text-emerald-900 sm:mt-1 sm:text-left sm:text-lg">{card.value}</p>
           {card.href ? (
-            <Link href={card.href} className="mt-1 inline-block text-xs text-slate-600 underline-offset-2 hover:underline">
+            <Link prefetch={false} href={card.href} className="mt-1 inline-block text-xs text-slate-600 underline-offset-2 hover:underline">
               {card.detail}
             </Link>
           ) : (
