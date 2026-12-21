@@ -1,13 +1,14 @@
 import { SiteShell } from '@/components/SiteShell';
 import { WorkspaceAlerts } from '@/components/WorkspaceAlerts';
 import { getIncludedCatalogModels, getModelLifecycleKey } from '@/lib/catalog';
+import { buildCatalogAlternativeChanges } from '@/lib/catalogAlternativeAlerts';
 import { buildCatalogTimeline } from '@/lib/catalogUpdates';
 import { buildCatalogPriceChanges } from '@/lib/catalogPriceAlerts';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Model alerts',
-  description: 'Opt in to in-app alerts for model deprecations, price changes and workload budget crossings.',
+  description: 'Opt in to in-app alerts for model deprecations, successor changes, price changes and workload budget crossings.',
   path: '/alerts',
 });
 
@@ -20,6 +21,7 @@ export default function Page() {
   const events = buildCatalogTimeline(models).filter(event => event.category === 'deprecation');
 
   return <SiteShell title="Model alerts" currentPath="/alerts" subtitle="YOUR WORKSPACE">
-    <WorkspaceAlerts events={events} deprecatedSlugs={deprecatedSlugs} priceChanges={buildCatalogPriceChanges(models)} />
+    <WorkspaceAlerts events={events} deprecatedSlugs={deprecatedSlugs}
+      priceChanges={buildCatalogPriceChanges(models)} alternativeChanges={buildCatalogAlternativeChanges(models)} />
   </SiteShell>;
 }

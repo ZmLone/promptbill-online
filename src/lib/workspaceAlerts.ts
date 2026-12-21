@@ -4,6 +4,7 @@ import { filterTimeline, isCalendarDate, localDateKey, type TimelineEvent } from
 
 export const workspaceAlertsKey = 'promptbill-alerts-v1';
 export const defaultPriceThresholdPercent = 10;
+const catalogRevisionUrl = /^https:\/\/github\.com\/ZmLone\/promptbill-online\/commit\/[a-f0-9]{40}$/;
 
 export type AlertSettings = {
   status: 'off' | 'active' | 'paused';
@@ -36,7 +37,7 @@ export function deprecationAlerts(
   if (settings.status !== 'active') return [];
   const eligible = events.filter(event => event.modelSlug && deprecatedSlugs.has(event.modelSlug) &&
     isCalendarDate(event.date) && event.dateLabel === 'Catalog revision' &&
-    /^https:\/\/github\.com\/ZmLone\/promptbill-online\/commit\/[a-f0-9]{40}$/.test(event.sourceUrl ?? ''));
+    catalogRevisionUrl.test(event.sourceUrl ?? ''));
   const recent = filterTimeline(eligible, { now, previousDate: null, period: 'month', category: 'deprecation', watchedSlugs })
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const dismissed = new Set(settings.dismissed);
@@ -46,6 +47,50 @@ export function deprecationAlerts(
     seen.add(event.modelSlug);
     return !dismissed.has(event.id);
   });
+}
+
+export type ObservedAlternativeChange = {
+  id: string;
+  slug: string;
+  modelName: string;
+  successorSlug: string;
+  successorName: string;
+  date: string;
+  sourceUrl: string;
+  host: string;
+  context: number;
+  maxOutput: number | null;
+};
+
+function recentAlertWindow(now: Date) {
+  const earliest = new Date(now);
+  earliest.setDate(earliest.getDate() - 29);
+  return { start: localDateKey(earliest), today: localDateKey(now) };
+}
+
+export function alternativeAlerts(
+  changes: ObservedAlternativeChange[],
+  watchedSlugs: ReadonlySet<string>,
+  workloads: SavedWorkload[],
+  settings: AlertSettings,
+  now: Date,
+) {
+  if (settings.status !== 'active') return [];
+  const { start, today } = recentAlertWindow(now);
+  const dismissed = new Set(settings.dismissed);
+  const seen = new Set<string>();
+
+  return [...changes].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+    .filter(change => {
+      if (!isCalendarDate(change.date) || change.date < start || change.date > today ||
+          !catalogRevisionUrl.test(change.sourceUrl) || seen.has(change.slug)) return false;
+      seen.add(change.slug);
+      if (dismissed.has(change.id)) return false;
+      return watchedSlugs.has(change.slug) || workloads.some(workload =>
+        workload.slug === change.slug && change.maxOutput !== null && workload.output <= change.maxOutput &&
+        workload.input + workload.output <= change.context &&
+        workload.cacheHitPercent === 0 && workload.batchPercent === 0);
+    });
 }
 
 type DatedRates = {
@@ -106,10 +151,7 @@ export function priceAlerts(
   now: Date,
 ) {
   if (settings.status !== 'active') return [];
-  const earliest = new Date(now);
-  earliest.setDate(earliest.getDate() - 29);
-  const start = localDateKey(earliest);
-  const today = localDateKey(now);
+  const { start, today } = recentAlertWindow(now);
   const dismissed = new Set(settings.dismissed);
   const seen = new Set<string>();
 

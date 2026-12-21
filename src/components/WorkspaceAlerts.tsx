@@ -5,16 +5,17 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { TimelineEvent } from '@/lib/updateTimeline';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { formatWorkloadAmount, nonnegative, type SavedWorkload } from '@/lib/savedWorkloads';
-import { deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedPriceChange } from '@/lib/workspaceAlerts';
+import { alternativeAlerts, deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedAlternativeChange, type ObservedPriceChange } from '@/lib/workspaceAlerts';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
 import { WorkspaceNav } from './WorkspaceNav';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60';
 
-export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges }: {
+export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges }: {
   events: TimelineEvent[];
   deprecatedSlugs: string[];
   priceChanges: ObservedPriceChange[];
+  alternativeChanges: ObservedAlternativeChange[];
 }) {
   const [settings, setSettings] = useState<AlertSettings | null>(null);
   const [watches, setWatches] = useState<Watch[] | null>(null);
@@ -82,9 +83,26 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges }: {
     events, watchedSlugs, new Set(deprecatedSlugs), settings, now,
   ) : [];
   const prices = settings ? priceAlerts(priceChanges, watchedSlugs, workloads ?? [], settings, now) : [];
+  const alternatives = settings ? alternativeAlerts(alternativeChanges, watchedSlugs, workloads ?? [], settings, now) : [];
   const alerts = [
     ...deprecations.map(alert => ({
       ...alert, sourceLabel: 'View catalog revision', extra: null,
+    })),
+    ...alternatives.map(change => ({
+      id: change.id,
+      date: change.date,
+      dateLabel: 'Catalog revision',
+      title: `${change.modelName} · Listed successor changed`,
+      modelHref: '/models/' + change.slug,
+      detail: `Both models have verified ${change.host} listings. The successor preserves the catalog's listed capabilities and has a context window of ${change.context.toLocaleString('en-US')} tokens.`,
+      sourceUrl: change.sourceUrl,
+      sourceLabel: 'View catalog revision',
+      extra: <p className="text-sm">
+        <Link href={'/models/' + change.successorSlug} className="underline">{change.successorName}</Link>
+        {change.maxOutput === null
+          ? ' · Output limit is unverified. Check the endpoint before switching.'
+          : ` · Listed output limit ${change.maxOutput.toLocaleString('en-US')} tokens. Check your request requirements before switching.`}
+      </p>,
     })),
     ...prices.map(({ change, impacts }) => ({
       id: change.id,
@@ -123,7 +141,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges }: {
     <WorkspaceNav current="alerts" />
     <section aria-labelledby="in-app-alerts" className="space-y-3">
       <h2 id="in-app-alerts" className="text-xl font-semibold">In-app alerts</h2>
-      <p className="max-w-2xl text-slate-600">Get the last 30 days of documented deprecations for watched models and price changes for watched models or saved workloads. Your preferences stay in this browser.</p>
+      <p className="max-w-2xl text-slate-600">See 30 days of documented deprecations, successor changes, price changes and budget crossings relevant to your watchlist or saved workloads. Preferences stay in this browser.</p>
       {!loaded && <p role="status">Loading alert settings…</p>}
       {loaded && !settings && <p role="alert" className="text-rose-700">Unable to read alert settings from browser storage.</p>}
       {error && <p role="alert" className="text-rose-700">{error}</p>}

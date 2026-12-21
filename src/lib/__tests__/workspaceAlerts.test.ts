@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedPriceChange } from '../workspaceAlerts.ts';
+import { buildCatalogAlternativeChanges } from '../catalogAlternativeAlerts.ts';
+import { alternativeAlerts, deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedPriceChange } from '../workspaceAlerts.ts';
 import type { SavedWorkload } from '../savedWorkloads.ts';
 import type { TimelineEvent } from '../updateTimeline.ts';
 
@@ -110,4 +111,79 @@ test('fixed usage, retries and display currency determine crossings independentl
   assert.equal(alerts(priceChange, { ...workload, batchPercent: 50 }).length, 0);
   assert.equal(alerts({ ...priceChange, longContextThresholdTokens: 500 }, workload).length, 0);
   assert.equal(alerts({ ...priceChange, contextWindow: '1K' }, workload).length, 0);
+});
+
+type AlternativeModel = Parameters<typeof buildCatalogAlternativeChanges>[0][number];
+const router: AlternativeModel['hostingEndpoints'][number] = {
+  host: 'OpenRouter', providerType: 'Router', sourceUrl: 'https://openrouter.ai/api/v1/models',
+  evidenceStatus: 'Verified', inputPer1M: 0.2, outputPer1M: 0.6,
+  cachedInputPer1M: null, cacheWritePer1M: null, batchDiscount: null,
+};
+const original: AlternativeModel = {
+  slug: 'qwen3-5-plus-20260420', name: 'Qwen3.5 Plus', providerSlug: 'alibaba',
+  lifecycleStatus: 'Superseded', successorSlug: 'qwen3-7-plus',
+  modality: 'text', modalities: ['text', 'image'], pricingUnit: 'per_1m_tokens',
+  isNonGenerative: false, license: 'Open', contextWindow: '1M', maxOutputTokens: '16,384',
+  capabilities: { reasoning: false, toolCall: true, structuredOutput: true, vision: true, openWeight: true },
+  hostingEndpoints: [router],
+};
+const successor: AlternativeModel = {
+  ...original, slug: 'qwen3-7-plus', name: 'Qwen3.7 Plus',
+  lifecycleStatus: 'Active', successorSlug: null,
+};
+
+test('reviewed successor changes require the current listing, known capabilities, limits and shared verified route', () => {
+  const [change] = buildCatalogAlternativeChanges([original, successor]);
+  assert.equal(change.successorSlug, successor.slug);
+  assert.equal(change.maxOutput, 16_384);
+  assert.equal(change.context, 1_000_000);
+  assert.equal(change.host, 'OpenRouter');
+
+  for (const override of [
+    { lifecycleStatus: 'Preview' }, { archived: true }, { contextWindow: '512K' },
+    { contextWindow: '1M / 32K' }, { maxOutputTokens: null }, { maxOutputTokens: '8K' },
+    { modalities: ['text'] as AlternativeModel['modalities'] },
+    { capabilities: { ...original.capabilities!, structuredOutput: false } },
+    { capabilities: { ...original.capabilities!, openWeight: false } },
+    { license: 'Closed' as const },
+    { hostingEndpoints: [] },
+    { hostingEndpoints: [{ ...router, evidenceStatus: 'Estimated' as const }] },
+    { hostingEndpoints: [{ ...router, toolCall: false }] },
+    { hostingEndpoints: [{ ...router, contextWindow: '256K' }] },
+  ]) {
+    assert.deepEqual(buildCatalogAlternativeChanges([original, { ...successor, ...override }]), []);
+  }
+  assert.deepEqual(buildCatalogAlternativeChanges([{ ...original, successorSlug: 'new-listing' }, successor]), []);
+  assert.deepEqual(buildCatalogAlternativeChanges([{ ...original, lifecycleStatus: 'Active' }, successor]), []);
+  assert.equal(buildCatalogAlternativeChanges([
+    { ...original, maxOutputTokens: null }, { ...successor, maxOutputTokens: null },
+  ])[0].maxOutput, null);
+});
+
+test('alternative inbox suppresses stale, unevidenced and duplicate events and respects workload limits and consent', () => {
+  const [change] = buildCatalogAlternativeChanges([original, successor]);
+  const watched = new Set([original.slug]);
+  const alternatives = (changes = [change], settings = active, watches = watched, items: SavedWorkload[] = []) =>
+    alternativeAlerts(changes, watches, items, settings, now);
+
+  assert.deepEqual(alternatives(), [change]);
+  assert.deepEqual(alternatives([change, change]), [change]);
+  const older = { ...change, id: 'older', date: '2026-12-19' };
+  assert.deepEqual(alternatives([older, change], { ...active, dismissed: [change.id] }), []);
+  for (const status of ['off', 'paused'] as const) {
+    assert.deepEqual(alternatives([change], { ...active, status }), []);
+  }
+  for (const override of [
+    { date: '2026-11-21' }, { date: '2026-12-22' }, { date: '2026-11-31' },
+    { sourceUrl: 'https://example.com/unreviewed' },
+  ]) {
+    assert.deepEqual(alternatives([{ ...change, ...override }]), []);
+  }
+  assert.deepEqual(alternatives([change], active, new Set([successor.slug])), []);
+  const related = { ...workload, slug: original.slug };
+  assert.deepEqual(alternatives([change], active, new Set(), [related]), [change]);
+  assert.deepEqual(alternatives([{ ...change, maxOutput: null }], active, new Set(), [related]), []);
+  for (const override of [{ output: 20_000 }, { input: 1_000_000 }, { batchPercent: 5 }, { cacheHitPercent: 5 }]) {
+    assert.deepEqual(alternatives([change], active, new Set(), [{ ...related, ...override }]), []);
+  }
 });
