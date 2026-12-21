@@ -135,3 +135,53 @@ test('rankCacheBatchModels filters by context fit and savings support', () => {
   assert.equal(savingsOnly.length, 1);
   assert.equal(savingsOnly[0].model.slug, 'model-full');
 });
+
+test('cache write premium exceeding cache read savings reports negative delta cleanly', () => {
+  const result = evaluateCacheBatchScenario(fullFeatureModel, {
+    ...baseInputs,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 100,
+    batchPercent: 0,
+  });
+
+  assert.ok((result.cacheSavings.monthlyDeltaUsd ?? 0) < 0);
+  assert.ok((result.cacheSavings.savingsPercent ?? 0) < 0);
+  assert.ok((result.combined.monthlyTotalCost ?? 0) > (result.baseline.monthlyTotalCost ?? 0));
+});
+
+test('onlyFittingContext excludes models with unknown contextWindow', () => {
+  const unknownCtxModel: ToolModelData = {
+    ...standardOnlyModel,
+    id: 'model-unknown-ctx',
+    slug: 'model-unknown-ctx',
+    name: 'Model Unknown Context',
+    contextWindow: null,
+  };
+
+  const fittingOnly = rankCacheBatchModels([fullFeatureModel, unknownCtxModel], baseInputs, {
+    onlyFittingContext: true,
+  });
+  assert.equal(fittingOnly.length, 1);
+  assert.equal(fittingOnly[0].model.slug, 'model-full');
+});
+
+test('zero-token and zero-call edge cases return finite zero costs and zero savings', () => {
+  const zeroTokens = evaluateCacheBatchScenario(fullFeatureModel, {
+    ...baseInputs,
+    inputTokensPerCall: 0,
+    outputTokensPerCall: 0,
+  });
+  assert.equal(zeroTokens.baseline.monthlyTotalCost, 0);
+  assert.equal(zeroTokens.combined.monthlyTotalCost, 0);
+  assert.equal(zeroTokens.combinedSavings.monthlyDeltaUsd, 0);
+  assert.equal(zeroTokens.combinedSavings.savingsPercent, 0);
+
+  const zeroCalls = evaluateCacheBatchScenario(fullFeatureModel, {
+    ...baseInputs,
+    callsPerDay: 0,
+  });
+  assert.equal(zeroCalls.baseline.monthlyTotalCost, 0);
+  assert.equal(zeroCalls.combined.monthlyTotalCost, 0);
+  assert.equal(zeroCalls.combinedSavings.monthlyDeltaUsd, 0);
+  assert.equal(zeroCalls.combinedSavings.savingsPercent, 0);
+});

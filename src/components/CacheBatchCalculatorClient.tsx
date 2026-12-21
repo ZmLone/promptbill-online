@@ -115,7 +115,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
       outputTokensPerCall: w.output,
       callsPerDay: w.calls,
       cacheHitPercent: w.cacheHitPercent ?? 0,
-      cacheWriteSharePercent: 10,
+      cacheWriteSharePercent: 0,
       batchPercent: w.batchPercent ?? 0,
       retriesPercent: w.retriesPercent ?? 0,
     });
@@ -133,7 +133,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <strong>Shared catalog rates:</strong> Calculations use the same 30-day pricing engine (per 1M tokens) as PromptBill&apos;s estimator and saved workloads. Models without documented cache or batch rates show $0 savings rather than assumed discounts.
             </p>
             <p className="text-xs text-slate-700">
-              All inputs stay local in your browser. Unsupported factors: provider cache TTLs, minimum cacheable prompt lengths, and batch turnaround SLAs.
+              All inputs stay local in your browser. Combined estimates multiply cache and batch factors per the shared pricing engine; check your provider&apos;s stacking rules and compare Cache-only vs. Batch-only if they cannot be combined. Unsupported factors: provider cache TTLs, minimum cacheable prompt lengths, and batch turnaround SLAs.
             </p>
           </div>
 
@@ -309,10 +309,20 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                 <p className="mt-2 text-2xl font-extrabold text-slate-950">
                   {fmtUsd(evaluation.cacheOnly.monthlyTotalCost)}
                 </p>
-                <p className="mt-1 text-xs text-emerald-800">
-                  {evaluation.capabilities.hasCacheRead
-                    ? `Saves ${fmtUsd(evaluation.cacheSavings.monthlyDeltaUsd)} (${evaluation.cacheSavings.savingsPercent ?? 0}%)`
-                    : 'No documented cache-read rate'}
+                <p
+                  className={`mt-1 text-xs ${
+                    !evaluation.capabilities.hasCacheRead
+                      ? 'text-slate-600'
+                      : (evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
+                      ? 'text-amber-800'
+                      : 'text-emerald-800'
+                  }`}
+                >
+                  {!evaluation.capabilities.hasCacheRead
+                    ? 'No documented cache-read rate'
+                    : (evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
+                    ? `Adds ${fmtUsd(Math.abs(evaluation.cacheSavings.monthlyDeltaUsd ?? 0))} (+${Math.abs(evaluation.cacheSavings.savingsPercent ?? 0)}%)`
+                    : `Saves ${fmtUsd(evaluation.cacheSavings.monthlyDeltaUsd)} (${evaluation.cacheSavings.savingsPercent ?? 0}%)`}
                 </p>
               </div>
 
@@ -337,9 +347,16 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                 <p className="mt-2 text-2xl font-extrabold text-teal-950">
                   {fmtUsd(evaluation.combined.monthlyTotalCost)}
                 </p>
-                <p className="mt-1 text-xs font-medium text-teal-900">
-                  Saves {fmtUsd(evaluation.combinedSavings.monthlyDeltaUsd)} (
-                  {evaluation.combinedSavings.savingsPercent ?? 0}%) vs. standard
+                <p
+                  className={`mt-1 text-xs font-medium ${
+                    (evaluation.combinedSavings.monthlyDeltaUsd ?? 0) < 0
+                      ? 'text-amber-900'
+                      : 'text-teal-900'
+                  }`}
+                >
+                  {(evaluation.combinedSavings.monthlyDeltaUsd ?? 0) < 0
+                    ? `Adds ${fmtUsd(Math.abs(evaluation.combinedSavings.monthlyDeltaUsd ?? 0))} (+${Math.abs(evaluation.combinedSavings.savingsPercent ?? 0)}%) vs. standard`
+                    : `Saves ${fmtUsd(evaluation.combinedSavings.monthlyDeltaUsd)} (${evaluation.combinedSavings.savingsPercent ?? 0}%) vs. standard`}
                 </p>
               </div>
             </section>
@@ -508,10 +525,19 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                     <td className="py-2.5 px-3 text-right font-semibold text-slate-950">
                       {fmtUsd(item.combined.monthlyTotalCost)}
                     </td>
-                    <td className="py-2.5 pl-3 text-right text-emerald-800">
+                    <td
+                      className={`py-2.5 pl-3 text-right ${
+                        (item.combinedSavings.monthlyDeltaUsd ?? 0) < 0
+                          ? 'text-amber-800'
+                          : 'text-emerald-800'
+                      }`}
+                    >
                       {item.combinedSavings.monthlyDeltaUsd !== null &&
                       item.combinedSavings.monthlyDeltaUsd > 0
                         ? `-${fmtUsd(item.combinedSavings.monthlyDeltaUsd)} (${item.combinedSavings.savingsPercent ?? 0}%)`
+                        : item.combinedSavings.monthlyDeltaUsd !== null &&
+                          item.combinedSavings.monthlyDeltaUsd < 0
+                        ? `+${fmtUsd(Math.abs(item.combinedSavings.monthlyDeltaUsd))} (+${Math.abs(item.combinedSavings.savingsPercent ?? 0)}%)`
                         : '—'}
                     </td>
                   </tr>

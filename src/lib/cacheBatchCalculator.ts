@@ -282,7 +282,7 @@ export function rankCacheBatchModels(
     .map((m) => evaluateCacheBatchScenario(m, inputs))
     .filter((ev) => {
       if (!ev.combined.hasPricingData || ev.combined.monthlyTotalCost === null) return false;
-      if (onlyFittingContext && ev.contextFit.exceedsContextWindow === true) return false;
+      if (onlyFittingContext && ev.contextFit.exceedsContextWindow !== false) return false;
       if (onlyWithSavingsSupport && !ev.capabilities.hasCacheRead && !ev.capabilities.hasBatch) {
         return false;
       }
