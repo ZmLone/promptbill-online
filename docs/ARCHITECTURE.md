@@ -1,0 +1,59 @@
+# Architecture and navigation
+
+## Runtime
+Next.js 15 App Router, React 19, TypeScript, Tailwind 4. next.config.ts uses output export; public HTML builds into out. Cloudflare Worker worker/index.ts serves API routes and assets using wrangler.jsonc. next/server is aliased to worker/http.ts there. npm run preview uses Wrangler after a build. next start is not the production architecture.
+
+HYBRID.md contains runtime integration and operational guidance. It is complementary to this map. README.md is an old blog-kit description, not a current application overview. SETUP_README.md, CLEANUP_GUIDE.md and SEO_GEO_CLEANUP_NOTES.md have historical recipes including obsolete deployment references. README-CHARTS.md describes chart intent; validate current source before using examples. Do not apply old cleanup/deletion recipes automatically.
+
+## Data flow
+- src/data/models.json and live registry bridge → scripts/build-split-data.mjs → ignored public/data model index/details/full files.
+- scripts/worker-catalog.mjs emits the worker catalog used by worker/catalog.ts. npm run data:build runs both.
+- src/lib/catalog.ts normalizes server models and endpoint capabilities. catalogClient.ts holds client identity/lifecycle helpers and lazy fetches.
+- src/lib/modelTypes.ts defines modalities and pricing units; weightAccess.mjs is shared with the data build.
+- src/lib/pricingEngine.ts calculates standard/cache/batch/long-context costs. endpointPricing.ts evaluates hosting quotes.
+- src/lib/ranking.ts defines reference workload value and comparable metric rules. leaderboardData.ts serializes ranking data.
+- Price history lives in priceHistoryData.ts, priceHistoryArchive.ts and openrouterHistory.ts; source status and date remain important.
+
+## Find the feature
+| Feature | Primary source |
+|---|---|
+| Shared header/footer and mobile navigation | components/SiteShell.tsx, SiteShellIslands.tsx, SiteMobileNav.tsx |
+| Main routes and responsive CSS | app/layout.tsx, globals.css, navigation.css |
+| Directory and models | app/models/page.tsx, components/ModelsDirectoryClient.tsx, lib/modelDirectory.ts, app/models/[slug]/page.tsx |
+| Model cost pages | app/cost/[slug]/page.tsx |
+| Pricing and endpoint selection | components/LlmPricingTableClient.tsx, PricingHighlights.tsx, app/pricing |
+| Compare hub and shared query | app/compare/QuerySelection.tsx, components/DynamicCompareClient.tsx |
+| Pair reports | app/compare/[slug]/page.tsx, components/compare/CompareDetailWorkspace.tsx |
+| Rankings | app/leaderboard/page.tsx, components/LeaderboardTableClient.tsx, lib/leaderboardData.ts |
+| Tools | app/tools/page.tsx, components/TokenCounterClient.tsx, LlmSelectorClient.tsx, RoutingSimulatorClient.tsx |
+| Inference | components/LLMPlayground.tsx, lib/playgroundEngine.ts, app/_api/playground/route.ts |
+| Community voting | components/HomeCommunityPlayground.tsx, lib/communityPlayground.ts, votesClient.ts, votesServer.ts, app/_api/votes/route.ts |
+| Saved workloads | app/workloads/page.tsx, components/Workloads.tsx |
+| Partial personal workspace | components/PersonalWorkspace.tsx, app/dashboard, app/watchlist, app/updates |
+| Search metadata | lib/seo.ts, seoSchemas.ts, structured-data.ts, app/sitemap.ts, robots.ts, llms.txt and llms-full.txt |
+| Registry/admin | app/admin, app/_api/admin, worker/registry.ts, lib/adminAuth.ts, liveRegistryBridge.ts |
+
+Paths in the table are relative to src except worker paths. The partial personal workspace was preserved on the recovery branch and later merged externally into main; read PROGRESS for validation status.
+
+## Personal data contracts
+Workloads.tsx uses promptbill-workloads-v1 in localStorage. Saved items contain ID/name/model slug, input/output tokens per request, daily calls, saved monthly baseline and save time. Costs assume 30 days with no cache/batch. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
+The unfinished PersonalWorkspace (backed up on recovery/p04-personal-workspace and externally merged into main) uses promptbill-watchlist-v1 for slug/input/output/seen snapshots. It compares those to the current active text catalog on visit. Updates are snapshot differences, not a historical event feed or background/email alerts. No account backend exists for these features.
+
+## Integrations and boundaries
+- Cloudflare Worker runtime secrets configure admin, inference and contact. Read HYBRID.md for variable names. Never copy values into memory.
+- Upstash Redis stores votes. Memory fallback resets across instances; persistent=true must be checked.
+- Turso/libSQL can back registry/admin reads; reconcile DB and published files before enabling both.
+- Gemini/OpenRouter handle inference; Turnstile and server rate limiting protect free usage.
+- Contact can use webhook or Resend. GitHub admin publishing and registry sync can write remote files.
+- .github/workflows contains sync-model-registry, IndexNow and cache warming. A main push is not proof of production deployment.
+
+## Verification
+Use Node 22/24 with type stripping available for tests. package.json is the command authority.
+- npm ci for clean dependency installation when needed.
+- npm run data:build then npm run type-check, or a full npm run build:next.
+- env -u KV_REST_API_URL node --test src/lib/__tests__/*.test.ts for existing isolated tests on Linux. Confirm test configuration cannot reach live write services.
+- npm run test:pricing and related scripts for targeted calculations.
+- npm run audit:search after export; audit:duplicates for identity changes.
+- Use browser tests for changed user workflows at 390 and 1440 pixels, expanding when needed. Existing /tmp scripts are disposable and not a durable test suite.
+- Avoid next dev/build overlap in a checkout. Generated outputs and public/data are ignored and must be rebuilt in a new workspace.
+- No production API charge, email send, vote mutation or admin publishing is needed for ordinary local verification.
