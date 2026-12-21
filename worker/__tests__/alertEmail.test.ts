@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from '../alertEmail.ts';
 import type { TimelineEvent } from '../../src/lib/updateTimeline';
+import type { ObservedPriceChange } from '../../src/lib/workspaceAlerts';
 
 const origin = 'https://alerts.example.invalid';
 const address = 'reader@example.invalid';
@@ -18,25 +19,34 @@ const evidence: TimelineEvent = {
   sourceUrl: 'https://github.com/ZmLone/promptbill-online/commit/' + 'a'.repeat(40),
 };
 
+const priceEvidence: ObservedPriceChange = {
+  id: 'reviewed-price-change', slug: validSlug, modelName: 'Watched Model', host: 'Router',
+  before: { date: '2026-11-30', inputPer1M: 1, outputPer1M: 1, sourceUrl: evidence.sourceUrl! },
+  after: { date: '2026-12-02', inputPer1M: 1.1, outputPer1M: 0.95,
+    sourceUrl: evidence.sourceUrl!.replace(/a{40}$/, 'b'.repeat(40)) },
+};
+
 const bindings = {
   ALERT_EMAIL_ENABLED: 'true', ALERT_EMAIL_ORIGIN: origin,
   ALERT_EMAIL_RESEND_KEY: 'fake-key', ALERT_EMAIL_FROM: 'alerts@example.invalid',
   ALERT_EMAIL_SIGNING_KEY: 'f4'.repeat(32),
 };
 
-async function installSchema(db: D1Database) {
+async function installSchema(db: D1Database, beforeMigration?: (db: D1Database) => Promise<void>) {
   const sql = await readFile('db/alert-email.sql', 'utf8');
   await db.batch(sql.split(';').filter(part => part.trim()).map(part => db.prepare(part)));
+  await beforeMigration?.(db);
+  await db.prepare(await readFile('db/alert-email-price-threshold.sql', 'utf8')).run();
 }
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, beforeMigration?: (db: D1Database) => Promise<void>) {
   const local = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: 'export default { fetch() { return new Response() } }',
     d1Databases: ['ALERT_EMAIL_DB'],
   }));
   t.after(() => local.dispose());
   const db = await local.getD1Database('ALERT_EMAIL_DB') as unknown as D1Database;
-  await installSchema(db);
+  await installSchema(db, beforeMigration);
   const env: AlertEmailEnv = { ...bindings, ALERT_EMAIL_DB: db };
   const mail: { to: string; text: string; subject: string; key: string }[] = [];
   const send: NonNullable<Parameters<typeof emailAlertRequest>[3]> = async (message, key) => {
@@ -55,8 +65,10 @@ async function fixture(t: TestContext) {
   const token = (purpose: 'confirm' | 'manage', index = 0) =>
     mail[index].text.match(new RegExp(purpose + '#([a-f0-9.]+)'))![1];
   const run = (events = [evidence], clock = later, transport = send, deprecated = new Set([validSlug])) =>
-    scheduledAlertEmail(env, events, deprecated, clock, transport);
-  return { db, env, get, post, mail, send, subscribe, token, run };
+    scheduledAlertEmail(env, { events, deprecatedSlugs: deprecated, priceChanges: [] }, clock, transport);
+  const runPrices = (priceChanges = [priceEvidence], clock = later, transport = send) =>
+    scheduledAlertEmail(env, { events: [evidence], deprecatedSlugs: new Set([validSlug]), priceChanges }, clock, transport);
+  return { db, env, get, post, mail, send, subscribe, token, run, runPrices };
 }
 
 test('email stays disabled without approval and enrollment requires same-origin explicit consent', async t => {
@@ -219,6 +231,96 @@ test('bounds verification traffic and never retries an ambiguous provider failur
   assert.equal(attempts, 1);
   assert.equal(mail.length, 20);
   assert.equal(await db.prepare('SELECT count(*) FROM alert_email_attempts').first('count(*)'), 1);
+});
+
+test('price enrollment requires category-specific consent and a finite nonnegative threshold', async t => {
+  const { db, post, mail, token, runPrices } = await fixture(t);
+  const request = { email: address, slug: validSlug, category: 'price', consent: true };
+  for (const body of [request, { ...request, consent: false, priceThresholdPercent: 0 },
+    { ...request, category: 'deprecation', priceThresholdPercent: 0 },
+    { ...request, frequency: 'weekly', priceThresholdPercent: 0 },
+    ...[null, -1, '10', Infinity].map(priceThresholdPercent => ({ ...request, priceThresholdPercent }))]) {
+    assert.equal((await post(body)).status, 400);
+  }
+  assert.equal(mail.length, 0);
+  assert.equal((await post({ ...request, priceThresholdPercent: 0 })).status, 202);
+  assert.match(mail[0].text, /reviewed price-change alerts.*watched-model/);
+  assert.match(mail[0].text, /by at least 0%/);
+  assert.deepEqual(await db.prepare('SELECT consent_version, price_threshold_percent FROM alert_email_preferences').first(),
+    { consent_version: 'price-changes-v1', price_threshold_percent: 0 });
+  await runPrices([priceEvidence], new Date('2026-12-02T00:00:00Z'));
+  assert.equal(mail.length, 1);
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  await runPrices([{ ...priceEvidence, after: { ...priceEvidence.after, date: '2026-12-01' } }]);
+  assert.equal(mail.length, 1);
+  await runPrices([{ ...priceEvidence, before: { ...priceEvidence.before, inputPer1M: 1.1, outputPer1M: 0.95 } }]);
+  assert.equal(mail.length, 1);
+  await runPrices();
+  assert.equal(mail.length, 2);
+});
+
+test('migration preserves existing deprecation consent and exact price thresholds deduplicate concurrent claims', async t => {
+  const { db, post, mail, token, runPrices } = await fixture(t, async db => {
+    for (const [index, version] of ['deprecations-v1', 'deprecations-weekly-v1'].entries()) {
+      const id = String(index).padStart(32, '0');
+      await db.prepare(`INSERT INTO alert_email_preferences
+        (id, email_key, email, model_slug, consent_version, requested_at, expires_at, verified_at, eligible_after)
+        VALUES (?, ?, ?, ?, ?, 0, 86400, 0, '2026-12-01')`)
+        .bind(id, id, `${version}@example.invalid`, validSlug, version).run();
+    }
+  });
+  for (const [index, priceThresholdPercent] of [10, 10.0001].entries()) {
+    await post({ email: `price${index}@example.invalid`, slug: validSlug, consent: true, category: 'price', priceThresholdPercent });
+    assert.equal((await post({ token: token('confirm', index), action: 'confirm' }, '/confirm')).status, 200);
+  }
+  await Promise.all([runPrices(), runPrices(), runPrices()]);
+  const prices = mail.filter(message => message.subject === 'PromptBill model price-change alert');
+  assert.equal(prices.length, 1);
+  assert.equal(prices[0].to, 'price0@example.invalid');
+  assert.match(prices[0].text, /USD per 1M tokens/);
+  assert.match(prices[0].text, /Before: 2026-11-30: \$1 input \/ \$1 output/);
+  assert.match(prices[0].text, /After: 2026-12-02: \$1.1 input \/ \$0.95 output/);
+  assert.ok(prices[0].text.includes(priceEvidence.before.sourceUrl));
+  assert.ok(prices[0].text.includes(priceEvidence.after.sourceUrl));
+  assert.match(prices[0].text, /manage#/);
+  assert.match(prices[0].key, /^alert-price-[a-f0-9]{64}$/);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_attempts WHERE event_id = ?')
+    .bind(priceEvidence.id).first('count(*)'), 1);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_preferences WHERE price_threshold_percent IS NULL')
+    .first('count(*)'), 2);
+  await runPrices([priceEvidence], new Date('2026-12-07T00:00:00Z'));
+  assert.deepEqual(mail.filter(message => message.subject.includes('deprecation')).map(message => message.to),
+    ['deprecations-v1@example.invalid', 'deprecations-weekly-v1@example.invalid']);
+});
+
+test('price delivery skips stale, future, unreviewed and irrelevant evidence and respects management controls', async t => {
+  const { post, mail, token, runPrices } = await fixture(t);
+  await post({ email: address, slug: validSlug, category: 'price', priceThresholdPercent: 1000, consent: true });
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  const manage = (action: string, clock = starts) => post({ token: token('manage'), action }, '/manage', clock);
+  const freeToPaid = { ...priceEvidence, before: { ...priceEvidence.before, inputPer1M: 0 } };
+  await runPrices([freeToPaid], new Date('2027-01-01T00:00:00Z'));
+  await runPrices([{ ...freeToPaid, after: { ...freeToPaid.after, date: '2026-12-04' } }]);
+  await runPrices([{ ...freeToPaid, after: { ...freeToPaid.after, sourceUrl: 'https://unreviewed.invalid/' } }]);
+  await runPrices([{ ...freeToPaid, slug: 'different-model' }]);
+  assert.equal((await manage('pause')).status, 200);
+  await runPrices([freeToPaid]);
+  assert.equal((await manage('resume', later)).status, 200);
+  await runPrices([freeToPaid]);
+  assert.equal(mail.length, 1);
+  const newer = { ...freeToPaid, id: 'new-price-change', after: { ...freeToPaid.after, date: '2026-12-04' } };
+  const nextDay = new Date('2026-12-04T00:00:00Z');
+  let attempts = 0;
+  await runPrices([newer], nextDay, async () => {
+    attempts++;
+    throw new Error('Fake transport timed out');
+  });
+  await runPrices([newer], nextDay);
+  assert.equal(attempts, 1);
+  assert.equal((await manage('unsubscribe', nextDay)).status, 200);
+  await runPrices([{ ...newer, id: 'after-unsubscribe', after: { ...newer.after, date: '2026-12-05' } }],
+    new Date('2026-12-05T00:00:00Z'));
+  assert.equal(mail.length, 1);
 });
 
 test('the Worker mail adapter sends one fixed verification request and refuses provider redirects', async t => {

@@ -4,6 +4,7 @@ import alertEvidence from '../public/data/worker-alerts.json';
 import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from './alertEmail';
 import { getActivelyTrackedCatalogModels } from './catalog';
 import type { TimelineEvent } from '../src/lib/updateTimeline';
+import type { ObservedPriceChange } from '../src/lib/workspaceAlerts';
 
 type Env = AlertEmailEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
 const emailModels = new Set(getActivelyTrackedCatalogModels().map(model => model.slug));
@@ -30,7 +31,11 @@ const routes: Record<string, () => Promise<{ GET?: Handler; POST?: Handler }>> =
 
 const worker = {
   async scheduled(_event: unknown, env: Env) {
-    await scheduledAlertEmail(env, alertEvidence.events as TimelineEvent[], new Set(alertEvidence.deprecatedSlugs), new Date());
+    await scheduledAlertEmail(env, {
+      events: alertEvidence.events as TimelineEvent[],
+      deprecatedSlugs: new Set(alertEvidence.deprecatedSlugs),
+      priceChanges: alertEvidence.priceChanges as ObservedPriceChange[],
+    }, new Date());
   },
   async fetch(request: Request, env: Env, context: ExecutionContext) {
     const path = new URL(request.url).pathname.replace(/\/$/, '');

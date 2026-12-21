@@ -1,4 +1,4 @@
--- Apply only to the dedicated alert email database.
+-- Apply only to the dedicated alert email database, followed by db/alert-email-price-threshold.sql once.
 CREATE TABLE IF NOT EXISTS alert_email_preferences (
   id TEXT PRIMARY KEY,
   email_key TEXT NOT NULL UNIQUE,

@@ -1,6 +1,10 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import type { TimelineEvent } from '../src/lib/updateTimeline';
-import { deprecationAlerts, defaultPriceThresholdPercent } from '../src/lib/workspaceAlerts';
+import {
+  deprecationAlerts, defaultPriceThresholdPercent, hasReviewedPriceSources, largestRateChangePercent,
+  priceThresholdTolerance, recentPriceChanges, type ObservedPriceChange,
+} from '../src/lib/workspaceAlerts';
+import { nonnegative } from '../src/lib/savedWorkloads';
 
 export type AlertEmailEnv = {
   ALERT_EMAIL_DB?: D1Database;
@@ -21,8 +25,9 @@ type SendEmail = (mail: Email, idempotencyKey: string) => Promise<void>;
 const emailConsent = {
   'as-published': 'deprecations-v1',
   weekly: 'deprecations-weekly-v1',
+  price: 'price-changes-v1',
 } as const;
-type EmailFrequency = keyof typeof emailConsent;
+type EmailConsent = typeof emailConsent[keyof typeof emailConsent];
 const day = 86400;
 const tokenPattern = /^[a-f0-9]{32}\.[a-f0-9]{64}$/;
 const encoder = new TextEncoder();
@@ -110,7 +115,7 @@ async function mailWithResend(env: AlertEmailEnv, mail: Email, idempotencyKey: s
 }
 
 async function enroll(db: D1Database, key: CryptoKey, origin: string, address: string, slug: string,
-  frequency: EmailFrequency, network: string, now: number, send: SendEmail) {
+  consent: EmailConsent, threshold: number | null, network: string, now: number, send: SendEmail) {
   const id = crypto.randomUUID().replaceAll('-', '');
   const emailKey = await digest(key, 'recipient', address.toLowerCase());
   const networkKey = await digest(key, 'network', network);
@@ -123,17 +128,21 @@ async function enroll(db: D1Database, key: CryptoKey, origin: string, address: s
         AND (SELECT count(*) FROM alert_email_requests WHERE requested_at > ? AND network_key = ?) < 3
         AND (SELECT count(*) FROM alert_email_requests WHERE requested_at > ?) < 20`)
       .bind(id, emailKey, networkKey, now, emailKey, now - day, emailKey, now - day, networkKey, now - 3600),
-    db.prepare(`INSERT INTO alert_email_preferences (id, email_key, email, model_slug, consent_version, requested_at, expires_at)
-      SELECT id, email_key, ?, ?, ?, requested_at, ? FROM alert_email_requests WHERE id = ?`)
-      .bind(address, slug, emailConsent[frequency], now + day, id),
+    db.prepare(`INSERT INTO alert_email_preferences (id, email_key, email, model_slug, consent_version, price_threshold_percent, requested_at, expires_at)
+      SELECT id, email_key, ?, ?, ?, ?, requested_at, ? FROM alert_email_requests WHERE id = ?`)
+      .bind(address, slug, consent, threshold, now + day, id),
   ]);
   if (!attempt.meta.changes) return;
+  const summary = consent === emailConsent.price
+    ? `Confirm reviewed price-change alerts for ${slug} within 24 hours.\n`
+      + `Delivery: When either the standard input or output rate changes by at least ${threshold}%.\n`
+    : `Confirm deprecation alerts for ${slug} within 24 hours.\n`
+      + `Delivery: ${consent === emailConsent.weekly ? 'Weekly digest' : 'When a deprecation is published in the catalog'}\n`;
   try {
     await send({
       to: address,
       subject: 'Confirm your PromptBill email alerts',
-      text: `Confirm deprecation alerts for ${slug} within 24 hours.\n`
-        + `Delivery: ${frequency === 'weekly' ? 'Weekly digest' : 'When a deprecation is published in the catalog'}\n`
+      text: summary
         + `${await actionUrl(origin, key, 'confirm', id)}\n\n`
         + `To cancel this request, open ${await actionUrl(origin, key, 'manage', id)}\n\n`
         + 'If you did not request this email, you can ignore it.',
@@ -151,7 +160,7 @@ function actionPage(purpose: 'confirm' | 'manage') {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | PromptBill</title>
 <main><h1>${title}</h1><p>${confirm
-    ? 'Confirm that you want PromptBill to email you about documented deprecations for your selected model on the schedule in your confirmation email.'
+    ? 'Confirm that you want PromptBill to send the alerts described in your confirmation email for your selected model.'
     : 'Pause, resume or cancel email alerts for your selected model.'}</p>
 <form hidden>
 ${confirm ? '<button value="confirm">Confirm email alerts</button>' : '<button value="pause">Pause email alerts</button> <button value="resume">Resume email alerts</button> <button value="unsubscribe">Unsubscribe</button>'}
@@ -234,11 +243,18 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
       const email = canonicalEmail(body.email);
       const slug = body.slug;
       const frequency = Object.hasOwn(body, 'frequency') ? body.frequency : 'as-published';
+      const category = Object.hasOwn(body, 'category') ? body.category : 'deprecation';
+      const threshold = body.priceThresholdPercent;
       const network = request.headers.get('CF-Connecting-IP');
       if (!email || typeof slug !== 'string' || slug.length > 160 || !eligibleModel(slug) ||
         (frequency !== 'as-published' && frequency !== 'weekly') ||
         body.consent !== true || !network || network.length > 45) return json({}, 400);
-      const attempt = enroll(db, key, origin!, email, slug, frequency, network, now, send).catch(() => {
+      if (category !== 'price' && category !== 'deprecation') return json({}, 400);
+      if (category === 'price' && (frequency !== 'as-published' || !nonnegative(threshold))) return json({}, 400);
+      if (category === 'deprecation' && Object.hasOwn(body, 'priceThresholdPercent')) return json({}, 400);
+      const consent = category === 'price' ? emailConsent.price : emailConsent[frequency];
+      const attempt = enroll(db, key, origin!, email, slug, consent, nonnegative(threshold) ? threshold : null,
+        network, now, send).catch(() => {
         console.warn('Alert email enrollment failed');
       });
       if (defer) defer(attempt);
@@ -254,8 +270,9 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
     if (path === 'confirm' && action === 'confirm') {
       const result = await db.prepare(`UPDATE alert_email_preferences
         SET verified_at = ?, eligible_after = ?
-        WHERE id = ? AND verified_at IS NULL AND expires_at > ? AND consent_version IN (?, ?)`)
-        .bind(now, today, id, now, emailConsent['as-published'], emailConsent.weekly).run();
+        WHERE id = ? AND verified_at IS NULL AND expires_at > ?
+          AND (consent_version IN (?, ?) OR (consent_version = ? AND price_threshold_percent IS NOT NULL))`)
+        .bind(now, today, id, now, emailConsent['as-published'], emailConsent.weekly, emailConsent.price).run();
       return json({}, result.meta.changes ? 200 : 400);
     }
     if (path === 'manage' && action === 'unsubscribe') {
@@ -276,8 +293,13 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
   }
 }
 
-export async function scheduledAlertEmail(env: AlertEmailEnv, events: TimelineEvent[], deprecatedSlugs: ReadonlySet<string>,
-  clock: Date,
+type AlertEvidence = {
+  events: TimelineEvent[];
+  deprecatedSlugs: ReadonlySet<string>;
+  priceChanges: ObservedPriceChange[];
+};
+
+export async function scheduledAlertEmail(env: AlertEmailEnv, evidence: AlertEvidence, clock: Date,
   send: SendEmail = (mail, key) => mailWithResend(env, mail, key)) {
   const db = database(env);
   if (!db) return;
@@ -292,6 +314,46 @@ export async function scheduledAlertEmail(env: AlertEmailEnv, events: TimelineEv
   if (!origin) return;
   const key = await signingKey(env);
   let remaining = 25;
+  for (const delivery of eligibleDeliveries(evidence, clock, oldest)) {
+    const { slug, date, claimId, consent, percent } = delivery;
+    const eligible = `p.model_slug = ? AND p.verified_at IS NOT NULL AND p.paused = 0
+      AND p.consent_version = ? AND p.eligible_after < ?`;
+    const withThreshold = percent === null ? eligible : `${eligible}
+      AND (p.price_threshold_percent <= ? OR p.price_threshold_percent - ? < ?)`;
+    const match = percent === null ? [slug, consent, date]
+      : [slug, consent, date, percent, percent, priceThresholdTolerance];
+    const { results } = await db.prepare(`SELECT p.id FROM alert_email_preferences p
+      WHERE ${withThreshold}
+        AND NOT EXISTS (SELECT 1 FROM alert_email_attempts a WHERE a.email_key = p.email_key AND a.event_id = ?)
+      ORDER BY p.id LIMIT ?`).bind(...match, claimId, remaining).all<{ id: string }>();
+    for (const { id } of results) {
+      const manageUrl = await actionUrl(origin, key, 'manage', id);
+      const deliveryKey = await digest(key, 'delivery', JSON.stringify([id, claimId]));
+      const claim = await db.prepare(`INSERT INTO alert_email_attempts (email_key, event_id, event_day)
+        SELECT p.email_key, ?, ? FROM alert_email_preferences p WHERE p.id = ? AND ${withThreshold}
+        ON CONFLICT (email_key, event_id) DO NOTHING`)
+        .bind(claimId, date, id, ...match).run();
+      if (!claim.meta.changes) continue;
+      remaining--;
+      const preference = await db.prepare(`SELECT p.email FROM alert_email_preferences p
+        WHERE p.id = ? AND ${withThreshold}`).bind(id, ...match).first<{ email: string }>();
+      if (preference) {
+        try {
+          await send({
+            to: preference.email,
+            subject: delivery.subject,
+            text: delivery.text + `\n\nManage or unsubscribe from email alerts: ${manageUrl}`,
+          }, `alert-${delivery.kind}-${deliveryKey}`);
+        } catch {
+          console.warn('Alert email delivery attempt failed');
+        }
+      }
+      if (remaining === 0) return;
+    }
+  }
+}
+
+function* eligibleDeliveries({ events, deprecatedSlugs, priceChanges }: AlertEvidence, clock: Date, oldest: string) {
   // Digest windows and the consent floor use UTC, independent of the run time.
   const monday = new Date(clock);
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
@@ -301,46 +363,43 @@ export async function scheduledAlertEmail(env: AlertEmailEnv, events: TimelineEv
 
   for (const frequency of ['weekly', 'as-published'] as const) {
     const weekly = frequency === 'weekly';
-    const consent = emailConsent[frequency];
     const evidence = weekly ? events.filter(event => event.date >= weekStart && event.date < weekEnd) : events;
     const eligible = deprecationAlerts(evidence, deprecatedSlugs, deprecatedSlugs, {
       status: 'active', dismissed: [], priceThresholdPercent: defaultPriceThresholdPercent,
     }, clock);
     for (const event of eligible) {
-      const claimId = weekly ? `weekly-deprecations:${weekStart}` : event.id;
-      const { results } = await db.prepare(`SELECT p.id FROM alert_email_preferences p
-        WHERE p.model_slug = ? AND p.verified_at IS NOT NULL AND p.paused = 0
-          AND p.consent_version = ? AND p.eligible_after < ?
-          AND NOT EXISTS (SELECT 1 FROM alert_email_attempts a WHERE a.email_key = p.email_key AND a.event_id = ?)
-        ORDER BY p.id LIMIT ?`).bind(event.modelSlug, consent, event.date, claimId, remaining).all<{ id: string }>();
-      for (const { id } of results) {
-        const manageUrl = await actionUrl(origin, key, 'manage', id);
-        const deliveryKey = await digest(key, 'delivery', JSON.stringify([id, claimId]));
-        const claim = await db.prepare(`INSERT INTO alert_email_attempts (email_key, event_id, event_day)
-          SELECT email_key, ?, ? FROM alert_email_preferences
-          WHERE id = ? AND model_slug = ? AND verified_at IS NOT NULL AND paused = 0
-            AND consent_version = ? AND eligible_after < ?
-          ON CONFLICT (email_key, event_id) DO NOTHING`)
-          .bind(claimId, event.date, id, event.modelSlug, consent, event.date).run();
-        if (!claim.meta.changes) continue;
-        remaining--;
-        const preference = await db.prepare(`SELECT email FROM alert_email_preferences
-          WHERE id = ? AND paused = 0 AND eligible_after < ?`).bind(id, event.date).first<{ email: string }>();
-        if (preference) {
-          try {
-            await send({
-              to: preference.email,
-              subject: weekly ? 'PromptBill weekly deprecation digest' : 'PromptBill model deprecation alert',
-              text: (weekly ? `Week of ${weekStart} (UTC)\n\n` : '')
-                + `${event.title}\n${event.detail}\nCatalog publication date: ${event.date}\n${event.sourceUrl}\n\n`
-                + `Manage or unsubscribe from email alerts: ${manageUrl}`,
-            }, `alert-${weekly ? 'weekly' : 'deprecation'}-${deliveryKey}`);
-          } catch {
-            console.warn('Alert email delivery attempt failed');
-          }
-        }
-        if (remaining === 0) return;
-      }
+      yield {
+        slug: event.modelSlug!,
+        date: event.date,
+        claimId: weekly ? `weekly-deprecations:${weekStart}` : event.id,
+        consent: emailConsent[frequency],
+        percent: null,
+        kind: weekly ? 'weekly' : 'deprecation',
+        subject: weekly ? 'PromptBill weekly deprecation digest' : 'PromptBill model deprecation alert',
+        text: (weekly ? `Week of ${weekStart} (UTC)\n\n` : '')
+          + `${event.title}\n${event.detail}\nCatalog publication date: ${event.date}\n${event.sourceUrl}`,
+      };
     }
+  }
+
+  const today = clock.toISOString().slice(0, 10);
+  for (const change of recentPriceChanges(priceChanges, { start: oldest, today })) {
+    if (!hasReviewedPriceSources(change)) continue;
+    const percent = largestRateChangePercent(change);
+    if (percent === null) continue;
+    const quote = ({ inputPer1M, outputPer1M, date, sourceUrl }: ObservedPriceChange['before']) =>
+      `${date}: $${inputPer1M} input / $${outputPer1M} output\n${sourceUrl}`;
+    yield {
+      slug: change.slug,
+      date: change.after.date,
+      claimId: change.id,
+      consent: emailConsent.price,
+      // D1 bindings must be finite. An increase from zero qualifies at every finite threshold.
+      percent: Math.min(percent, Number.MAX_VALUE),
+      kind: 'price',
+      subject: 'PromptBill model price-change alert',
+      text: `Reviewed ${change.host} quotes for ${change.modelName} (USD per 1M tokens)\n`
+        + `Before: ${quote(change.before)}\nAfter: ${quote(change.after)}`,
+    };
   }
 }

@@ -39,7 +39,10 @@ and operator recipients. Run `npm run test:alert-email` for local D1 and
 fake-mail checks.
 
 - Bind a dedicated D1 database as `ALERT_EMAIL_DB` and apply
-  `db/alert-email.sql`. Use distinct databases and secrets for each environment.
+  `db/alert-email.sql`, then apply `db/alert-email-price-threshold.sql` once.
+  For an existing database, apply only the threshold migration before deploying
+  the new Worker. The migration leaves existing deprecation consent intact.
+  Use distinct databases and secrets for each environment.
 - Set `ALERT_EMAIL_ORIGIN` to the exact public HTTPS origin and provide a
   dedicated 32-byte random `ALERT_EMAIL_SIGNING_KEY` encoded as 64 lowercase
   hex digits. Preserve the key across deploys. Rotating it invalidates emailed
@@ -55,12 +58,15 @@ fake-mail checks.
 - Set the enabled flag to false to stop enrollment and new dispatch while
   keeping management links and cleanup available. Preserve the origin, key and
   database for this. Allow already in-flight provider requests to finish.
-- Only confirmed subscriptions receive future reviewed deprecations dated
-  after the confirmation or resume day (UTC), within the last 30 calendar days.
-  At enrollment, subscribers choose individual alerts or a weekly digest for
-  one watched model. A digest covers the previous completed Monday-through-Sunday
-  UTC week and is sent only when there is an eligible deprecation. No separate
-  weekly trigger or schema migration is needed.
+- Only confirmed subscriptions receive reviewed events dated after the
+  confirmation or resume day (UTC), within the last 30 calendar days. Each
+  email address subscribes to one watched model and one alert type. For
+  deprecations, subscribers choose individual alerts or a digest for the
+  previous completed Monday-through-Sunday UTC week. For price changes,
+  subscribers choose a minimum percent change in either standard rate and
+  receive individual emails with the dated before-and-after quotes. The
+  Worker uses the same reviewed catalog pairs as the in-app inbox. Saved
+  usage stays in the browser.
   One verification attempt per address, three per connection address per
   day, and twenty globally per hour bound enrollment abuse. A scheduled run
   claims at most 25 deliveries. Unsubscribe deletes the address and preference.

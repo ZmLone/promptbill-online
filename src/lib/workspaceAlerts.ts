@@ -4,6 +4,7 @@ import { filterTimeline, isCalendarDate, localDateKey, type TimelineEvent } from
 
 export const workspaceAlertsKey = 'promptbill-alerts-v1';
 export const defaultPriceThresholdPercent = 10;
+export const priceThresholdTolerance = 1e-10;
 const catalogRevisionUrl = /^https:\/\/github\.com\/ZmLone\/promptbill-online\/commit\/[a-f0-9]{40}$/;
 
 export type AlertSettings = {
@@ -111,6 +112,39 @@ export type ObservedPriceChange = {
   longContextThresholdTokens?: number | null;
 };
 
+export function hasReviewedPriceSources(change: ObservedPriceChange) {
+  return change.before.sourceUrl !== change.after.sourceUrl &&
+    catalogRevisionUrl.test(change.before.sourceUrl) && catalogRevisionUrl.test(change.after.sourceUrl);
+}
+
+export function recentPriceChanges(changes: ObservedPriceChange[], { start, today }: { start: string; today: string }) {
+  const seen = new Set<string>();
+  return [...changes].sort((a, b) => b.after.date.localeCompare(a.after.date) || a.id.localeCompare(b.id))
+    .filter(change => {
+      const { before, after } = change;
+      if (!isCalendarDate(before.date) || !isCalendarDate(after.date) || before.date >= after.date ||
+          after.date < start || after.date > today ||
+          ![before.inputPer1M, before.outputPer1M, after.inputPer1M, after.outputPer1M].every(nonnegative)) return false;
+      const listing = JSON.stringify([change.slug, change.host]);
+      if (seen.has(listing)) return false;
+      seen.add(listing);
+      return true;
+    });
+}
+
+export function largestRateChangePercent({ before, after }: ObservedPriceChange) {
+  const percent = (oldRate: number, newRate: number) => {
+    if (oldRate === newRate) return null;
+    if (oldRate === 0) return Infinity;
+    return Math.abs(newRate - oldRate) / oldRate * 100;
+  };
+  const input = percent(before.inputPer1M, after.inputPer1M);
+  const output = percent(before.outputPer1M, after.outputPer1M);
+  if (input === null) return output;
+  if (output === null) return input;
+  return Math.max(input, output);
+}
+
 function workloadImpact(change: ObservedPriceChange, workload: SavedWorkload) {
   const contextLimit = parseContextTokens(change.contextWindow);
   if ((workload.cacheHitPercent > 0 && workload.input > 0) || workload.batchPercent > 0 ||
@@ -151,36 +185,18 @@ export function priceAlerts(
   now: Date,
 ) {
   if (settings.status !== 'active') return [];
-  const { start, today } = recentAlertWindow(now);
   const dismissed = new Set(settings.dismissed);
-  const seen = new Set<string>();
+  return recentPriceChanges(changes, recentAlertWindow(now)).flatMap(change => {
+    if (dismissed.has(change.id)) return [];
 
-  return [...changes].sort((a, b) => b.after.date.localeCompare(a.after.date) || a.id.localeCompare(b.id))
-    .flatMap(change => {
-      const { before, after } = change;
-      if (!isCalendarDate(before.date) || !isCalendarDate(after.date) || before.date >= after.date ||
-          after.date < start || after.date > today ||
-          ![before.inputPer1M, before.outputPer1M, after.inputPer1M, after.outputPer1M].every(nonnegative)) return [];
-      const listing = JSON.stringify([change.slug, change.host]);
-      if (seen.has(listing)) return [];
-      seen.add(listing);
-      if (dismissed.has(change.id)) return [];
+    const related = workloads.filter(workload => workload.slug === change.slug);
+    if (!watchedSlugs.has(change.slug) && !related.length) return [];
 
-      const related = workloads.filter(workload => workload.slug === change.slug);
-      if (!watchedSlugs.has(change.slug) && !related.length) return [];
-
-      const meetsThreshold = (oldRate: number, newRate: number) => {
-        if (oldRate === newRate) return false;
-        if (oldRate === 0) return true;
-        const percent = Math.abs(newRate - oldRate) / oldRate * 100;
-        return percent >= settings.priceThresholdPercent ||
-          settings.priceThresholdPercent - percent < 1e-10;
-      };
-      const impacts = related.map(workload => ({ workload, estimate: workloadImpact(change, workload) }));
-      const budgetCrossed = impacts.some(({ estimate }) => estimate?.crossing);
-      if (!budgetCrossed &&
-          !meetsThreshold(before.inputPer1M, after.inputPer1M) &&
-          !meetsThreshold(before.outputPer1M, after.outputPer1M)) return [];
-      return [{ change, impacts }];
-    });
+    const percent = largestRateChangePercent(change);
+    const meetsThreshold = percent !== null && (percent >= settings.priceThresholdPercent ||
+      settings.priceThresholdPercent - percent < priceThresholdTolerance);
+    const impacts = related.map(workload => ({ workload, estimate: workloadImpact(change, workload) }));
+    if (!meetsThreshold && !impacts.some(({ estimate }) => estimate?.crossing)) return [];
+    return [{ change, impacts }];
+  });
 }

@@ -7,6 +7,7 @@ buildSync({
   stdin: {
     contents: `
       export { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey } from './src/lib/catalog';
+      export { buildCatalogPriceChanges } from './src/lib/catalogPriceAlerts';
       export { buildCatalogTimeline } from './src/lib/catalogUpdates';
     `,
     resolveDir: process.cwd(),
@@ -16,7 +17,7 @@ buildSync({
   packages: 'external',
   outfile: output,
 });
-const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, buildCatalogTimeline } =
+const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, buildCatalogTimeline, buildCatalogPriceChanges } =
   (await import(pathToFileURL(output).href)).default;
 const models = getIncludedCatalogModels().map((model) => {
   const { id, slug, name, provider, inputPer1M, outputPer1M } = model;
@@ -37,4 +38,5 @@ const catalog = getIncludedCatalogModels();
 fs.writeFileSync('public/data/worker-alerts.json', JSON.stringify({
   deprecatedSlugs: catalog.filter(model => ['deprecated', 'retired'].includes(getModelLifecycleKey(model))).map(model => model.slug),
   events: buildCatalogTimeline(catalog).filter(event => event.category === 'deprecation'),
+  priceChanges: buildCatalogPriceChanges(catalog),
 }));
