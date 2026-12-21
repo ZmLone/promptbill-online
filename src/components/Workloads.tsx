@@ -40,7 +40,7 @@ export function Workloads({models}: {models: ToolModelData[]}) {
     try { localStorage.setItem(key,JSON.stringify(next)); setItems(next); setMessage('Saved on this browser.'); return true; }
     catch { setMessage('Browser storage is unavailable or full. Your changes have not been saved.'); return false; }
   }
-  return <div className="space-y-8">
+  return <div className="space-y-8"><Link className={action} href="/dashboard">Your dashboard →</Link>
     <p className="max-w-2xl leading-7 text-slate-600">Save a named application and revisit its estimate using current catalog rates. Workloads stay in this browser. Estimates use 30 days, standard input and output pricing, with no cache or batch discounts.</p>
     <form className="grid gap-4 border-y border-slate-200 py-6 sm:grid-cols-2" onSubmit={e => {
       e.preventDefault();
