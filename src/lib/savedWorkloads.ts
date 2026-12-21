@@ -1,4 +1,4 @@
-import type { CostInputs } from './pricingEngine';
+import { formatCurrency, type CostInputs } from './pricingEngine.ts';
 
 export type WorkloadUsage = {
   slug: string;
@@ -29,6 +29,13 @@ export type SavedWorkload = WorkloadUsage & WorkloadMoney & {
 
 export const savedWorkloadsKey = 'promptbill-workloads-v1';
 export const defaultWorkloadMoney: WorkloadMoney = { currency: 'USD', unitsPerUsd: 1, monthlyBudget: null };
+
+export function formatWorkloadAmount(amount: number | null, money: WorkloadMoney) {
+  if (amount === null || !Number.isFinite(amount * money.unitsPerUsd)) return 'N/A';
+  if (money.currency === 'USD') return formatCurrency(amount);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: money.currency, maximumFractionDigits: 4 })
+    .format(amount * money.unitsPerUsd);
+}
 
 export function nonnegative(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;

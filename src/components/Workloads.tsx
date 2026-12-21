@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ToolModelData } from '@/lib/toolModelData';
 import { calculateModelCost, formatCurrency } from '@/lib/pricingEngine';
 import {
-  defaultWorkloadMoney, matchesBaseline, workloadCostInputs, workloadCurrencies,
+  defaultWorkloadMoney, formatWorkloadAmount as displayAmount, matchesBaseline, workloadCostInputs, workloadCurrencies,
   type SavedWorkload, type WorkloadMoney, type WorkloadUsage,
 } from '@/lib/savedWorkloads';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict } from '@/lib/workspaceStorage';
@@ -20,13 +20,6 @@ const usageFields = [
   { key: 'batchPercent', label: 'Batch requests (%)', max: 100, step: 'any' },
   { key: 'retriesPercent', label: 'Additional requests for retries (%)', max: 100, step: 'any' },
 ] as const;
-
-function displayAmount(amount: number | null, money: WorkloadMoney) {
-  if (amount === null || !Number.isFinite(amount * money.unitsPerUsd)) return 'N/A';
-  if (money.currency === 'USD') return formatCurrency(amount);
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: money.currency, maximumFractionDigits: 4 })
-    .format(amount * money.unitsPerUsd);
-}
 
 export function Workloads({ models }: { models: ToolModelData[] }) {
   const [items, setItems] = useState<SavedWorkload[]>([]);

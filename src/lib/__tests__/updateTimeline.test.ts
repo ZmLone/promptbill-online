@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { PriceHistoryEntry } from '../catalog';
 import { buildCatalogTimeline } from '../catalogUpdates';
+import { buildCatalogPriceChanges } from '../catalogPriceAlerts';
+import { applyLiveRegistryPricing, type PriceableModelShape } from '../liveRegistryBridge';
 import { beginUpdatesVisit, filterTimeline, updatesVisitKey, type TimelineEvent } from '../updateTimeline';
 
 test('rate observations only compare dated points from the same model, host and source', () => {
@@ -21,6 +23,41 @@ test('rate observations only compare dated points from the same model, host and 
     ['price', '2026-03-10', '/models/example'], ['launch', '2026-03-07', '/models/example'],
   ]);
   assert.match(events[0].detail, /Input \$1\.00 → \$0\.50/);
+});
+
+test('price alerts require reviewed pairs and a matching verified quote', () => {
+  const observation = { host: 'OpenRouter', source: 'openrouter-live' };
+  const first = { date: '2026-12-05', inputPer1M: 0.259, outputPer1M: 0.8, note: '', observation };
+  const second = { date: '2026-12-06', inputPer1M: 0.28, outputPer1M: 0.42, note: '', observation };
+  const endpoint = {
+    host: 'OpenRouter', providerType: 'Router', inputPer1M: 0.28, outputPer1M: 0.42,
+    cachedInputPer1M: null, cacheWritePer1M: null, batchDiscount: null, currency: 'USD',
+    pricingUnit: 'per 1M tokens', sourceUrl: 'https://openrouter.ai/api/v1/models',
+    lastVerified: '2026-12-06T05:45:54.787Z', evidenceStatus: 'Verified',
+  } as const;
+  const model = {
+    slug: 'deepseek-v3-2', name: 'DeepSeek V3.2', modality: 'text', pricingUnit: 'per_1m_tokens',
+    contextWindow: '160K', longContextThresholdTokens: null, priceHistory: [first, second], hostingEndpoints: [endpoint],
+  } as const;
+  const catalogModel = { ...model, priceHistory: [...model.priceHistory], hostingEndpoints: [endpoint] };
+  const [change] = buildCatalogPriceChanges([catalogModel]);
+  assert.equal(change.before.outputPer1M, 0.8);
+  assert.equal(change.after.outputPer1M, 0.42);
+  assert.notEqual(change.before.sourceUrl, change.after.sourceUrl);
+  const liveMerged = applyLiveRegistryPricing<PriceableModelShape>({
+    slug: catalogModel.slug, inputPer1M: null, outputPer1M: null, priceHistory: [],
+  });
+  assert.ok(liveMerged.priceHistory?.some(point => point.observation?.source === 'openrouter-live'));
+  assert.equal(buildCatalogPriceChanges([{ ...catalogModel, priceHistory: liveMerged.priceHistory ?? [] }]).length, 1);
+  for (const variant of [
+    { ...catalogModel, lifecycleStatus: 'deprecated' },
+    { ...catalogModel, priceHistory: [first, { ...second, observation: { ...observation, source: 'catalog' } }] },
+    { ...catalogModel, priceHistory: [first, second, { ...second, inputPer1M: 0.3 }] },
+    { ...catalogModel, priceHistory: [first, second, { ...second, date: '2026-12-07', inputPer1M: 0.3 }] },
+    { ...catalogModel, hostingEndpoints: [{ ...endpoint, evidenceStatus: 'Estimated' as const }] },
+    { ...catalogModel, hostingEndpoints: [{ ...endpoint, currency: 'EUR' }] },
+    { ...catalogModel, hostingEndpoints: [{ ...endpoint, outputPer1M: 0.41 }] },
+  ]) assert.deepEqual(buildCatalogPriceChanges([variant]), []);
 });
 
 test('date and watch filters compose, including the last visit day and excluding future events', () => {

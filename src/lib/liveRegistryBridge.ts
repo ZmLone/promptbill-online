@@ -27,6 +27,14 @@ export interface LivePriceHistoryEntry {
   outputPer1M: number;
   note?: string;
   sourceUrl?: string | null;
+  host?: string | null;
+  source?: string | null;
+}
+
+export function priceObservation(entry: { host?: unknown; source?: unknown }) {
+  const host = typeof entry.host === 'string' ? entry.host.trim() : '';
+  const source = typeof entry.source === 'string' ? entry.source.trim() : '';
+  return host && source ? { observation: { host, source } } : {};
 }
 
 export interface LiveHostingEndpoint {
@@ -162,6 +170,7 @@ export interface PriceableModelShape {
     outputPer1M: number;
     note: string;
     sourceUrl?: string | null;
+    observation?: { host: string; source: string } | null;
   }>;
   hostingEndpoints?: Array<{
     host: string;
@@ -329,6 +338,7 @@ export function applyLiveRegistryPricing<T extends PriceableModelShape>(model: T
               inputPer1M: h.inputPer1M,
               outputPer1M: h.outputPer1M,
               note: h.note || 'Recorded price entry',
+              ...priceObservation(h),
               sourceUrl: h.sourceUrl ?? null,
             })),
         }
