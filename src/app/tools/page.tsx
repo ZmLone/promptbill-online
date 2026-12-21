@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Calculator, ChartNoAxesCombined, Coins, Cpu, GitBranch, History, Image, Layers, ListFilter, Play, Scale, TextCursorInput, Trophy, Video } from 'lucide-react';
+import { ArrowRight, Bot, Calculator, ChartNoAxesCombined, Coins, Cpu, GitBranch, History, Image, Layers, ListFilter, Play, Scale, TextCursorInput, Trophy, Video } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata, canonicalUrl } from '@/lib/seo';
@@ -18,6 +18,7 @@ const groups = [
     ['/workloads', 'Saved Workloads', 'Save application usage and revisit monthly estimates.', Calculator],
     ['/tools/cache-batch-calculator', 'Cache & Batch Calculator', 'Estimate prompt caching, Batch API discounts and context-window fit.', Layers],
     ['/tools/budget-margin-calculator', 'Budget & SaaS Margin Calculator', 'Model API budget capacity, subscription break-even and per-seat gross margins.', Coins],
+    ['/tools/agent-rag-calculator', 'Agent, Chatbot & RAG Calculator', 'Model multi-turn history growth, retrieved RAG chunks, tool loops and prefix caching.', Bot],
     ['/tools/token-counter', 'Token Counter', 'Paste a prompt to estimate tokens and input costs across providers.', TextCursorInput],
     ['/#estimator', 'API Cost Calculator', 'Adjust input and output volumes to estimate your model bill in USD.', Calculator],
     ['/tools/routing-simulator', 'Routing Simulator', 'Split requests between two models and estimate monthly savings.', GitBranch],
