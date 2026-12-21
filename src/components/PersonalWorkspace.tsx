@@ -6,10 +6,14 @@ import type { ToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
 import { WorkspaceBackup } from './WorkspaceBackup';
+import { UpdatesTimeline } from './UpdatesTimeline';
+import type { TimelineEvent } from '@/lib/updateTimeline';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
 
-export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; view: 'dashboard' | 'watchlist' | 'updates' }) {
+export function PersonalWorkspace({ models, view, events }: { models: ToolModelData[] } & (
+  { view: 'dashboard' | 'watchlist'; events?: never } | { view: 'updates'; events: TimelineEvent[] }
+)) {
   const [watches, setWatches] = useState<Watch[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -80,7 +84,14 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
         </Link>
       )}
     </nav>
-    <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>
+    {view === 'updates'
+      ? <>
+        <Link href="#saved-snapshot" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline">
+          Review saved snapshots
+        </Link>
+        <UpdatesTimeline events={events} watchedSlugs={ready ? new Set(watches.map(watch => watch.slug)) : null} />
+      </>
+      : <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>}
     {error && <p role="alert" className="text-rose-700">{error}</p>}
     {!ready && !error && <p>Loading your workspace…</p>}
     {view === 'dashboard' && <WorkspaceBackup />}
@@ -89,7 +100,7 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
       <div className="grid grid-cols-3 gap-3 border-y border-slate-200 py-6">
         <Link href="/workloads"><strong className="block text-3xl">{workloads ?? 'N/A'}</strong><span className="text-sm">Saved workloads</span></Link>
         <Link href="/watchlist"><strong className="block text-3xl">{watches.length}</strong><span className="text-sm">Watched models</span></Link>
-        <Link href="/updates"><strong className="block text-3xl">{changes.length}</strong><span className="text-sm">Watchlist changes</span></Link>
+        <Link href="/updates#saved-snapshot"><strong className="block text-3xl">{changes.length}</strong><span className="text-sm">Watchlist changes</span></Link>
       </div>
     </>}
     {view !== 'updates' && <section className="space-y-3">
@@ -110,8 +121,9 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
         </li>)}
       </ul>}
     </section>}
-    <section className="space-y-3">
+    <section id={view === 'updates' ? 'saved-snapshot' : undefined} className="scroll-mt-24 space-y-3">
       <h2 className="text-xl font-semibold">{view === 'updates' ? 'Changes since your saved snapshot' : 'Watched models'}</h2>
+      {view === 'updates' && <p className="text-sm text-slate-600">Review changes to watched models against snapshots saved in this browser.</p>}
       {ready && visible.length === 0 && <p className="text-slate-600">
         {view === 'updates' ? 'No changes detected. Follow models to start tracking.' : 'Follow your first model using search above.'}
       </p>}

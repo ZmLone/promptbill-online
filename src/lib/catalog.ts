@@ -65,6 +65,7 @@ export interface PriceHistoryEntry {
   inputPer1M: number;
   outputPer1M: number;
   note: string;
+  observation?: { host: string; source: string } | null;
   sourceUrl?: string | null;
 }
 
@@ -799,13 +800,18 @@ function normalizeRecord(
     priceHistory: Array.isArray(rec.priceHistory)
       ? rec.priceHistory
           .filter((h: { date?: unknown; inputPer1M?: unknown; outputPer1M?: unknown; note?: unknown; sourceUrl?: unknown }) => h && typeof h.date === 'string' && typeof h.inputPer1M === 'number' && typeof h.outputPer1M === 'number')
-          .map((h: { date: string; inputPer1M: number; outputPer1M: number; note?: unknown; sourceUrl?: unknown }) => ({
-            date: h.date,
-            inputPer1M: h.inputPer1M,
-            outputPer1M: h.outputPer1M,
-            note: cleanCatalogText(h.note) || 'Recorded price change',
-            sourceUrl: nonEmptyStringOrNull(h.sourceUrl),
-          }))
+          .map((h: { date: string; inputPer1M: number; outputPer1M: number; note?: unknown; host?: unknown; source?: unknown; sourceUrl?: unknown }) => {
+            const host = nonEmptyStringOrNull(h.host);
+            const source = nonEmptyStringOrNull(h.source);
+            return {
+              date: h.date,
+              inputPer1M: h.inputPer1M,
+              outputPer1M: h.outputPer1M,
+              note: cleanCatalogText(h.note) || 'Recorded price change',
+              ...(host && source ? { observation: { host, source } } : {}),
+              sourceUrl: nonEmptyStringOrNull(h.sourceUrl),
+            };
+          })
       : [],
     hostingEndpoints: sanitizedEndpoints,
   };

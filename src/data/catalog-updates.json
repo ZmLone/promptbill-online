@@ -1,0 +1,56 @@
+[
+  {
+    "id": "catalog-4512dc6-astra-score",
+    "date": "2026-12-20",
+    "category": "benchmark",
+    "modelSlug": "gpt-6-2-astra",
+    "title": "GPT-6.2 Astra catalog score revised",
+    "detail": "PromptBill's recorded score changed from 91.4 to 91.3.",
+    "revision": "4512dc6731ba8a8fc9bd7f07ef1550bac05f97bf"
+  },
+  {
+    "id": "catalog-3dc4317-astra-output",
+    "date": "2026-12-20",
+    "category": "specification",
+    "modelSlug": "gpt-6-2-astra",
+    "title": "GPT-6.2 Astra output limit revised",
+    "detail": "The catalog's maximum output changed from 128,000 to 16,384 tokens.",
+    "revision": "3dc4317687689fe4cbb18bb2162a3a4937854256"
+  },
+  {
+    "id": "catalog-431434c-astra-output",
+    "date": "2026-12-13",
+    "category": "specification",
+    "modelSlug": "gpt-6-2-astra",
+    "title": "GPT-6.2 Astra output limit revised",
+    "detail": "The catalog's maximum output changed from 16,384 to 128,000 tokens.",
+    "revision": "431434cf0aa1a0e486b235d5844cf4c79930975e"
+  },
+  {
+    "id": "catalog-3d4c381-deepseek-status",
+    "date": "2026-12-12",
+    "category": "deprecation",
+    "modelSlug": "deepseek-v4-flash-0731",
+    "title": "DeepSeek V4 Flash 0731 marked deprecated",
+    "detail": "The catalog changed the status from Superseded to Deprecated and lists DeepSeek V4.1 Flash as the successor.",
+    "revision": "3d4c381f86614995dfc520f4ed59ffaa7a183f1c"
+  },
+  {
+    "id": "catalog-ce0992e-deepseek-deepinfra",
+    "date": "2026-12-07",
+    "category": "endpoint",
+    "modelSlug": "deepseek-v4-pro-0813",
+    "title": "DeepInfra endpoint listed for DeepSeek V4 Pro 0813",
+    "detail": "PromptBill added DeepInfra to the model's hosting endpoints.",
+    "revision": "ce0992e65360a8b11df4df7e6adc5b21698ec485"
+  },
+  {
+    "id": "catalog-b3cb456-minimax-score",
+    "date": "2026-12-07",
+    "category": "benchmark",
+    "modelSlug": "minimax-m4",
+    "title": "MiniMax M4 catalog score revised",
+    "detail": "PromptBill's recorded score changed from 47 to 76.4.",
+    "revision": "b3cb456020b14d37810edb7f18c4bc8a40274ffe"
+  }
+]
