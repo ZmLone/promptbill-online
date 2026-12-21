@@ -9,6 +9,11 @@ const description = 'Count prompt tokens, estimate API spend, simulate traffic r
 export const metadata = pageMetadata({ title, description, path: '/tools' });
 
 const groups = [
+  ['Your workspace', [
+    ['/dashboard', 'Dashboard', 'Review saved workloads and watched models.', Calculator],
+    ['/watchlist', 'Model Watchlist', 'Follow models and keep a pricing snapshot.', Cpu],
+    ['/updates', 'Watched Changes', 'Review differences since your last saved snapshot.', History],
+  ]],
   ['Estimate costs', [
     ['/workloads', 'Saved Workloads', 'Save application usage and revisit monthly estimates.', Calculator],
     ['/tools/token-counter', 'Token Counter', 'Paste a prompt to estimate tokens and input costs across providers.', TextCursorInput],
