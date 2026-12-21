@@ -29,15 +29,15 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 | Inference | components/LLMPlayground.tsx, lib/playgroundEngine.ts, app/_api/playground/route.ts |
 | Community voting | components/HomeCommunityPlayground.tsx, lib/communityPlayground.ts, votesClient.ts, votesServer.ts, app/_api/votes/route.ts |
 | Saved workloads | app/workloads/page.tsx, components/Workloads.tsx |
-| Partial personal workspace | components/PersonalWorkspace.tsx, app/dashboard, app/watchlist, app/updates |
+| Personal workspace | components/PersonalWorkspace.tsx, app/dashboard, app/watchlist, app/updates |
 | Search metadata | lib/seo.ts, seoSchemas.ts, structured-data.ts, app/sitemap.ts, robots.ts, llms.txt and llms-full.txt |
 | Registry/admin | app/admin, app/_api/admin, worker/registry.ts, lib/adminAuth.ts, liveRegistryBridge.ts |
 
-Paths in the table are relative to src except worker paths. The partial personal workspace was preserved on the recovery branch and later merged externally into main; read PROGRESS for validation status.
+Paths in the table are relative to src except worker paths. See PROGRESS for branch and verification status.
 
 ## Personal data contracts
-Workloads.tsx uses promptbill-workloads-v1 in localStorage. Saved items contain ID/name/model slug, input/output tokens per request, daily calls, saved monthly baseline and save time. Costs assume 30 days with no cache/batch. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
-The unfinished PersonalWorkspace (backed up on recovery/p04-personal-workspace and externally merged into main) uses promptbill-watchlist-v1 for slug/input/output/seen snapshots. It compares those to the current active text catalog on visit. Updates are snapshot differences, not a historical event feed or background/email alerts. No account backend exists for these features.
+Workloads.tsx uses promptbill-workloads-v1 in localStorage. lib/savedWorkloads.ts validates records for both that page and the dashboard count. Saved items contain ID/name/model slug, input/output tokens per request, daily calls, saved monthly baseline and save time. Costs assume 30 days with no cache/batch. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
+PersonalWorkspace uses promptbill-watchlist-v1 for slug/input/output/seen snapshots. It compares those to the active text catalog on visit and replaces a saved snapshot only after an explicit review succeeds. An unreadable workload store leaves the watchlist usable and makes the dashboard workload count unavailable. Updates are snapshot differences, not a historical event feed or background/email alerts. No account backend exists for these features.
 
 ## Integrations and boundaries
 - Cloudflare Worker runtime secrets configure admin, inference and contact. Read HYBRID.md for variable names. Never copy values into memory.

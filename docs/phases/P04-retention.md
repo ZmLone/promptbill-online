@@ -6,7 +6,7 @@ Status IN PROGRESS. Dependencies — P01 foundation; trustworthy P02 data before
 
 - **P04-01 · COMPLETED** — Browser-local /workloads supports create/edit/delete, a named model, token mix, daily requests, 30-day estimate and saved cost baseline. c33f988. Comparison link preserves monthly totals and reload behavior. 1b70d4b.
 
-- **P04-02 · PARTIAL** — Recover /dashboard, /watchlist and /updates plus PersonalWorkspace.tsx. Follow/unfollow models, show saved price snapshots and changed quotes, mark reviewed, count saved workloads. Build passed; browser/storage/error tests still pending. Preserved at recovery/p04-personal-workspace (4f3dfec), subsequently merged externally into main by PR #19 (d17fdd0). Still PARTIAL. Follow PROGRESS before testing.
+- **P04-02 · COMPLETED on recovery/p04-02-validation** — /dashboard, /watchlist and /updates support follow/unfollow, local snapshots, quote and catalog availability changes, explicit review and saved workload counts. The original workspace reached main through PR #19. The recovery branch adds independent workload count validation and clearer save status. Full export and both browser widths passed, including failed writes and blocked or malformed storage. See [PROGRESS](../PROGRESS.md) for local, remote and production evidence.
 
 - **P04-03 · PENDING** — Complete durable workspace storage helpers and recovery behavior, export/import, cross-tab synchronization, optional account sync, reusable cache/batch/retry/budget/currency inputs and dated immutable baselines. Never put application names, prompts or keys in share URLs.
 
