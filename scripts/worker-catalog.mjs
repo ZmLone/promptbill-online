@@ -3,8 +3,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const output = path.resolve('node_modules/.cache/promptbill-catalog.cjs');
-buildSync({ entryPoints: ['src/lib/catalog.ts'], platform: 'node', bundle: true, packages: 'external', outfile: output });
-const { getIncludedCatalogModels, isActivelyTrackedModel } = (await import(pathToFileURL(output).href)).default;
+buildSync({
+  stdin: {
+    contents: `
+      export { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey } from './src/lib/catalog';
+      export { buildCatalogTimeline } from './src/lib/catalogUpdates';
+    `,
+    resolveDir: process.cwd(),
+  },
+  platform: 'node',
+  bundle: true,
+  packages: 'external',
+  outfile: output,
+});
+const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, buildCatalogTimeline } =
+  (await import(pathToFileURL(output).href)).default;
 const models = getIncludedCatalogModels().map((model) => {
   const { id, slug, name, provider, inputPer1M, outputPer1M } = model;
   return { id, slug, name, provider, inputPer1M, outputPer1M, active: isActivelyTrackedModel(model) };
@@ -19,3 +32,9 @@ const history = getIncludedCatalogModels().filter(isActivelyTrackedModel).map((m
     pricingUnit, priceHistory, pricingProvenance };
 });
 fs.writeFileSync('public/data/worker-history.json', JSON.stringify(history));
+
+const catalog = getIncludedCatalogModels();
+fs.writeFileSync('public/data/worker-alerts.json', JSON.stringify({
+  deprecatedSlugs: catalog.filter(model => ['deprecated', 'retired'].includes(getModelLifecycleKey(model))).map(model => model.slug),
+  events: buildCatalogTimeline(catalog).filter(event => event.category === 'deprecation'),
+}));

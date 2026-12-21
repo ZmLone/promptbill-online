@@ -157,6 +157,21 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
+          <section id="email-alert-privacy" className="space-y-2">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">Email alerts</h3>
+            <p className="text-slate-600">
+              Email alerts require your consent and an email confirmation. PromptBill stores your email address,
+              selected model and consent record for that subscription. Resend processes your address and the
+              message to deliver the confirmation and alerts. Your saved workloads and watchlist stay in your browser.
+            </p>
+            <p className="text-slate-600">
+              The link in each message lets you pause or withdraw consent. Unsubscribing removes the subscription
+              and email address from our alert database. Unconfirmed requests expire after 24 hours. We retain
+              keyed identifiers for up to 24 hours for abuse prevention and within the 30-day alert window for
+              duplicate prevention. You can contact us below for help with an alert data request.
+            </p>
+          </section>
+
           <section id="privacy-contact" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Contact for Privacy Questions</h3>
             <p className="text-slate-600">

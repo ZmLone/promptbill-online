@@ -29,3 +29,42 @@ playground request, vote persistence, contact delivery and history refresh.
 Check Workers logs for CPU time including cold starts. Large history merges
 and admin writes remain potential Free plan limits. Legacy social image
 requests use a static icon. No production deployment is required for local tests.
+
+
+## Email alert runtime
+
+Email alerts ship disabled. Enable only after explicit approval for live mail and
+any required provisioning. The contact integration keeps its own credentials
+and operator recipients. Run `npm run test:alert-email` for local D1 and
+fake-mail checks.
+
+- Bind a dedicated D1 database as `ALERT_EMAIL_DB` and apply
+  `db/alert-email.sql`. Use distinct databases and secrets for each environment.
+- Set `ALERT_EMAIL_ORIGIN` to the exact public HTTPS origin and provide a
+  dedicated 32-byte random `ALERT_EMAIL_SIGNING_KEY` encoded as 64 lowercase
+  hex digits. Preserve the key across deploys. Rotating it invalidates emailed
+  links and changes the abuse and deduplication keys, so reset subscriptions
+  and reverify recipients as part of a planned rotation.
+- Use an alert-only `ALERT_EMAIL_RESEND_KEY` with a verified
+  `ALERT_EMAIL_FROM` sender. Disable link and open tracking. Keep message
+  bodies, addresses, request bodies and tokens out of observability tools.
+- Configure a Worker Cron Trigger after approval (an hourly run is suitable).
+  The scheduled handler prunes expired requests and old delivery claims. Enable
+  sends explicitly with `ALERT_EMAIL_ENABLED=true` once the trigger and schema
+  are working. Monitor aggregate failures and scheduled-run health.
+- Set the enabled flag to false to stop enrollment and new dispatch while
+  keeping management links and cleanup available. Preserve the origin, key and
+  database for this. Allow already in-flight provider requests to finish.
+- Only confirmed subscriptions receive future reviewed deprecations dated
+  after the confirmation or resume day (UTC), within the last 30 calendar days.
+  One verification attempt per address, three per connection address per
+  day, and twenty globally per hour bound enrollment abuse. A scheduled run
+  claims at most 25 deliveries. Unsubscribe deletes the address and preference.
+  Maintenance prunes pending addresses and abuse identifiers after 24 hours and
+  delivery identifiers when their events leave the 30-day window. Review
+  provider and hosting backup retention before enabling.
+- The Worker claims each recipient/event before transport and uses a provider
+  idempotency key. Failed or ambiguous attempts are never retried automatically
+  to prevent duplicate mail. A crash after claim or provider outage can drop
+  that alert. An unsubscribe stops future claims and eligibility is checked
+  again before dispatch. An in-flight delivery may still arrive.

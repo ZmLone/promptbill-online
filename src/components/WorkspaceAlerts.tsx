@@ -8,12 +8,14 @@ import { formatWorkloadAmount, nonnegative, type SavedWorkload } from '@/lib/sav
 import { alternativeAlerts, deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedAlternativeChange, type ObservedPriceChange } from '@/lib/workspaceAlerts';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
 import { WorkspaceNav } from './WorkspaceNav';
+import { EmailAlerts } from './EmailAlerts';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60';
 
-export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges }: {
+export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges, emailSlugs }: {
   events: TimelineEvent[];
   deprecatedSlugs: string[];
+  emailSlugs: string[];
   priceChanges: ObservedPriceChange[];
   alternativeChanges: ObservedAlternativeChange[];
 }) {
@@ -202,5 +204,6 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         </li>)}
       </ul>}
     </section>}
+    <EmailAlerts watches={watches} eligibleSlugs={emailSlugs} />
   </div>;
 }

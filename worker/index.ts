@@ -1,4 +1,13 @@
 import { NextRequest } from 'next/dist/server/web/spec-extension/request';
+import type { ExecutionContext } from '@cloudflare/workers-types';
+import alertEvidence from '../public/data/worker-alerts.json';
+import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from './alertEmail';
+import { getActivelyTrackedCatalogModels } from './catalog';
+import type { TimelineEvent } from '../src/lib/updateTimeline';
+
+type Env = AlertEmailEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
+const emailModels = new Set(getActivelyTrackedCatalogModels().map(model => model.slug));
+const emailPaths = new Set(['/api/alert-email', '/api/alert-email/confirm', '/api/alert-email/manage']);
 
 type Handler = (request: NextRequest) => Response | Promise<Response>;
 const routes: Record<string, () => Promise<{ GET?: Handler; POST?: Handler }>> = {
@@ -19,9 +28,16 @@ const routes: Record<string, () => Promise<{ GET?: Handler; POST?: Handler }>> =
   '/api/votes': () => import('../src/app/_api/votes/route'),
 };
 
-export default {
-  async fetch(request: Request, env: { ASSETS: { fetch(request: Request): Promise<Response> } }) {
+const worker = {
+  async scheduled(_event: unknown, env: Env) {
+    await scheduledAlertEmail(env, alertEvidence.events as TimelineEvent[], new Set(alertEvidence.deprecatedSlugs), new Date());
+  },
+  async fetch(request: Request, env: Env, context: ExecutionContext) {
     const path = new URL(request.url).pathname.replace(/\/$/, '');
+    if (emailPaths.has(path)) {
+      return emailAlertRequest(request, env, slug => emailModels.has(slug), undefined, undefined,
+        task => context.waitUntil(task));
+    }
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
     // Use a static fallback for legacy share links without running image generation.
     if (path === '/api/og/race') {
@@ -35,3 +51,5 @@ export default {
     return handler(new NextRequest(request));
   },
 };
+
+export default worker;
