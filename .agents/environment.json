@@ -1,0 +1,3 @@
+{
+  "install": "hash=$(sha256sum package-lock.json | awk '{print $1}'); if [ ! -d node_modules ] || [ ! -f node_modules/.env-setup-lock.sha256 ] || [ \"$(cat node_modules/.env-setup-lock.sha256)\" != \"$hash\" ]; then npm ci --no-audit --no-fund && printf '%s\\n' \"$hash\" > node_modules/.env-setup-lock.sha256; fi"
+}
