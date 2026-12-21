@@ -31,7 +31,7 @@ Work has interleaved foundational fixes and retention features at the user's req
 - Avoid fake scores/popularity, broad news aggregation, redundant tools, unsolicited notifications and unsupported savings.
 - Keep subscription plans separate from metered API prices. Preserve unknowns and licensing restrictions.
 - No budget, launch deadline, auth provider, email vendor or account schema has been approved.
-- Existing domain is promptbill.online. main is the development target, but publication always follows the current authorization in PROGRESS.
+- Existing domain is promptbill.online. main is the production target. Standing authorization in AGENTS permits automatic verified phase/task merges and development checkpoints, subject to protection and quality gates.
 
 ## Navigation direction
 Pricing (text/image/video/audio/embeddings/history), Models (directory/finder/providers/alternatives/releases), Compare (models/providers/saved), Intelligence (rankings/benchmarks/trends/updates), Tools, Playground (chat/arena/evaluations), Workspace (dashboard/watchlist/workloads/spend/alerts), Developers (API/MCP/docs/exports). This is a product direction, not a mandate to add all header links at once.

@@ -2,18 +2,20 @@
 
 ## Current status
 - MEM-01 — COMPLETED. Repository memory setup and consistency/fresh-session walkthrough passed.
-- MEM-02 — COMPLETED. Memory verified and published on docs/repository-memory for review against main; unfinished code preserved separately. Confirm current remote refs on recovery.
+- MEM-02 — COMPLETED. Memory published on docs/repository-memory in PR #18.
+- MEM-03 — IN PROGRESS. Record standing Git authorization, reconcile external main merge, verify documentation and required checks, merge PR #18 when safe, verify remote/deployment evidence.
 - Application phase — P04 Retention, task [P04-02](phases/P04-retention.md) — PARTIAL.
 - Latest completed application task — P04-01 comparison handoff, commit 1b70d4b.
 - Exact next development task — recover and validate P04-02 personal workspace, then update its status. Do not start another phase first.
-- Current authorization — commit/push memory on a separate review branch and unfinished code on a recovery branch. No merge or deployment of unfinished code. No additional application implementation during this operation.
+- Standing authorization — automatically checkpoint meaningful work on development/recovery branches, and commit/push/merge whole verified phases or independently complete requested tasks into main after appropriate checks and memory updates. No additional approval required. Never merge unfinished work or bypass protections/security. See AGENTS.
+- This operation changes documentation only. It does not implement or validate P04-02.
 
 ## Checkout and persistence
-- main was refreshed from origin at 1b70d4b before creating the documentation and recovery branches.
+- Latest observed remote main is d17fdd0, the externally performed merge of recovery PR #19. This was discovered while starting MEM-03; it was not performed by this agent operation.
 - Published earlier commits include 5e42a31, 1080c28, 5983116 (accuracy); fac27c0 (tokenizers); 3dfdaa5 (usage provenance); c33f988 (workloads); 1b70d4b (comparison handoff).
-- Memory lives on docs/repository-memory, a documentation-only review branch based on main. It is not merged into main. This operation creates and pushes its documentation commit; verify remote refs before relying on any checkout.
+- Memory is reviewed in PR #18 from docs/repository-memory. MEM-03 will merge this documentation task after verification; verify PR/remote state when resuming.
 - Unfinished application work is committed and pushed on recovery/p04-personal-workspace at 4f3dfec225cf824424d8591a1a2e35967be3a0b3. All six original files were verified byte-for-byte against saved hashes. No code was discarded or altered during persistence.
-- The documentation branch excludes the unfinished application changes. They will not appear in its checkout. Inspect the recovery branch explicitly.
+- Recovery code is now also present on remote main through externally merged PR #19. It remains PARTIAL and insufficiently tested regardless of its Git location. Do not cherry-pick it again if already in the checkout.
 - No application changes were implemented, merged into main or deployed by MEM-02. Recovery commits are backups, not completion evidence.
 
 ## Partial implementation preserved on the recovery branch
@@ -24,13 +26,13 @@
 - No historical event feed, background monitoring, account sync, actual spend tracking or email delivery.
 
 ## Exact recovery actions
-1. Fetch origin and inspect status. Read this checkpoint from docs/repository-memory (or main after its documentation PR merges).
-2. Inspect the recovery commit with git show --stat 4f3dfec225cf824424d8591a1a2e35967be3a0b3 and compare it with current main. Do not merge the recovery branch directly into main.
-3. When asked to resume implementation, create a working branch from the memory branch (or main after memory merges), then cherry-pick 4f3dfec225cf824424d8591a1a2e35967be3a0b3 onto it. Inspect conflicts and preserve intervening changes. This combines memory and partial code for testing without publishing to production.
+1. Fetch origin and inspect status. Read this checkpoint from main after PR #18 merges, or its documentation branch while open.
+2. Confirm whether d17fdd0/4f3dfec is already an ancestor of the current checkout. Inspect the six partial files and preserve any intervening changes.
+3. When asked to resume implementation, branch from current main with memory. Recovery files should already be present after PR #19; retrieve the backup only if missing and inspect conflicts rather than duplicating the commit.
 4. Read P04-02 and inspect PersonalWorkspace storage validation and change detection.
 5. Run targeted browser tests for follow/reload, seeded price change, review, unfollow, missing model, blocked/corrupt storage and failed writes at 390/1440 pixels. Cover cross-page counts and unknown rates.
 6. Fix observed issues only within the approved task; run appropriate type/build checks after edits. Build using npm run build:next in a fresh environment to regenerate ignored data.
-7. Update phase/checkpoint with actual results and next task. Request publication approval only after a concrete verified increment if it has not been restored.
+7. Update phase/checkpoint with actual results and next task. Push meaningful recovery milestones automatically. Merge only a fully verified phase or independently requested complete task under standing authorization.
 
 ## Verification evidence and issues
 - Partial workspace Next build succeeded in this environment (prior /tmp/personalbuild2 log). A JSX syntax error was corrected before that success. No browser test was run for P04-02.
@@ -39,7 +41,7 @@
 - Potential P04-02 issues to inspect, not confirmed failures — workload storage parse failure may block watchlist initialization; storage checks do not establish a durable migration policy; generic snapshot dates do not establish price effective dates.
 - Known wider issues — existing endpoint quotes can use another reference workload; output-only value variants may remain; unknown license/access and benchmark sources need further normalization.
 - Missing evidence — full route audit, field performance/retention baseline, exhaustive production behavior, external provider billing reconciliation and email delivery verification.
-- Live follow-up check — /, /tools, /workloads, /tools/token-counter and a workload comparison URL returned 200 in Chromium. Comparison displayed 105M input / 15M output from query settings. /dashboard, /watchlist and /updates returned 404, consistent with the unfinished work not being merged or deployed. No runtime errors observed during these page loads; create/edit/provider execution were not retested.
+- Live follow-up check — /, /tools, /workloads, /tools/token-counter and a workload comparison URL returned 200 in Chromium. Comparison displayed 105M input / 15M output from query settings. /dashboard, /watchlist and /updates returned 404, observed before PR #19 merged. This is historical evidence, not the current deployment status. No runtime errors observed during these page loads; create/edit/provider execution were not retested.
 - UNRESOLVED TLS — Browser environment could not validate the site's TLS certificate. Content inspection was retried with certificate validation disabled in that temporary browser context; this does not establish TLS health. No permanent certificate bypass was added. Diagnose certificate chain/trust normally before claiming resolution.
 - Phase accounting — zero entire phases are complete. Completed task IDs represent scoped increments only; broad PARTIAL tasks are not completed phases and do not support a reliable completion percentage.
 

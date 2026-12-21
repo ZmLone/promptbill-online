@@ -41,8 +41,15 @@
 - Distinguish saved local, uncommitted, committed, pushed and deployed states.
 - If previous changes are unavailable, report what is missing; do not recreate them as if verified.
 - Save meaningful checkpoints while execution is available. No guarantee exists after abrupt termination.
-- Commit, push, merge and deployment require user authorization. The latest explicit restriction controls.
-- Current publication permission/restrictions are recorded in PROGRESS. Do not infer new approval from "Next" after an approval-only restriction.
-- Do not require extra approval for routine authorized editing or testing.
+- Standing user authorization permits automatic commits/pushes of meaningful implementation and memory checkpoints to development/recovery branches.
+- After an entire phase satisfies every subtask and acceptance criterion, automatically commit, push and merge verified work into main through the repository workflow; no renewed approval is needed.
+- The same authorization applies to independently requested, complete and verified non-roadmap tasks. Completing one must not advance unrelated roadmap work.
+- Before merging, run appropriate tests/build/integration checks, resolve blockers, update affected memory and exact next task, and review the diff for secrets, unrelated files and unintended changes.
+- Never merge partial, broken or insufficiently verified work, ignore failing required checks, force-push main, bypass protections, disable security checks or perform destructive Git operations.
+- On conflicts, failed verification or significant blockers, preserve/push the development checkpoint, record the blocker and report it; do not force a merge.
+- Verify expected changes on remote main after merging. Check automatic deployment and affected live behavior when accessible; report local, remote and production evidence separately.
+- Mark a phase COMPLETED only with verification of its entire scope. Partial checkpoints remain on development branches.
+- This standing authorization persists across sessions until explicitly modified or revoked. Read-only requests need no unnecessary commits.
+- Deployment inspection is authorized; do not infer permission to change deployment security or infrastructure merely to obtain a passing check.
 - Fresh sessions can rely only on the checkout they actually have. Unpushed changes may be unavailable.
 - Before handoff, record exact next action, remaining verification, changed files and persistence state.
