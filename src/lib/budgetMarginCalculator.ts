@@ -1,0 +1,403 @@
+import {
+  calculateModelCost,
+  parseContextTokens,
+  type CostBreakdown,
+} from './pricingEngine.ts';
+import type { ToolModelData } from './toolModelData.ts';
+
+export const DAYS_PER_MONTH = 30;
+
+export interface BudgetMarginInputs {
+  /** Monthly AI API budget cap in USD */
+  monthlyBudgetUsd: number;
+  /** Fixed subscription / seat plan cost in USD/month for API vs. subscription break-even */
+  subscriptionMonthlyUsd: number;
+  /** SaaS subscription price charged per active user/seat in USD/month */
+  seatPriceMonthlyUsd: number;
+  /** Number of active users / seats */
+  activeUsers: number;
+  /** Average API calls per user per day */
+  callsPerUserPerDay: number;
+  /** Non-AI COGS per user/month (hosting, DB, payment fees) in USD */
+  otherCogsPerUserUsd: number;
+  /** Target gross margin percentage (0–99) */
+  targetGrossMarginPercent: number;
+  /** Token & optimization assumptions shared with pricingEngine */
+  inputTokensPerCall: number;
+  outputTokensPerCall: number;
+  cacheHitPercent: number;
+  cacheWriteSharePercent: number;
+  batchPercent: number;
+  retriesPercent: number;
+}
+
+export interface BudgetMarginPreset {
+  id: string;
+  label: string;
+  description: string;
+  inputs: BudgetMarginInputs;
+}
+
+export const DEFAULT_BUDGET_MARGIN_INPUTS: BudgetMarginInputs = {
+  monthlyBudgetUsd: 500,
+  subscriptionMonthlyUsd: 20,
+  seatPriceMonthlyUsd: 29,
+  activeUsers: 100,
+  callsPerUserPerDay: 20,
+  otherCogsPerUserUsd: 2,
+  targetGrossMarginPercent: 75,
+  inputTokensPerCall: 2500,
+  outputTokensPerCall: 600,
+  cacheHitPercent: 30,
+  cacheWriteSharePercent: 10,
+  batchPercent: 0,
+  retriesPercent: 3,
+};
+
+export const BUDGET_MARGIN_PRESETS: BudgetMarginPreset[] = [
+  {
+    id: 'b2b-saas-copilot',
+    label: 'B2B SaaS Copilot ($29/seat)',
+    description: '100 users, 20 calls/user/day, 2.5K in / 600 out, 30% cache, 75% target margin',
+    inputs: { ...DEFAULT_BUDGET_MARGIN_INPUTS },
+  },
+  {
+    id: 'indie-pro-app',
+    label: 'Indie Pro App ($15/mo)',
+    description: '250 users, 12 calls/user/day, 1.5K in / 450 out, $200 AI budget',
+    inputs: {
+      monthlyBudgetUsd: 200,
+      subscriptionMonthlyUsd: 20,
+      seatPriceMonthlyUsd: 15,
+      activeUsers: 250,
+      callsPerUserPerDay: 12,
+      otherCogsPerUserUsd: 1,
+      targetGrossMarginPercent: 80,
+      inputTokensPerCall: 1500,
+      outputTokensPerCall: 450,
+      cacheHitPercent: 20,
+      cacheWriteSharePercent: 5,
+      batchPercent: 0,
+      retriesPercent: 2,
+    },
+  },
+  {
+    id: 'solo-dev-vs-sub',
+    label: 'Solo Dev: API vs. $20/mo Sub',
+    description: '1 seat, 40 calls/day, 4K in / 1K out — compare metered API to a $20/mo plan',
+    inputs: {
+      monthlyBudgetUsd: 50,
+      subscriptionMonthlyUsd: 20,
+      seatPriceMonthlyUsd: 20,
+      activeUsers: 1,
+      callsPerUserPerDay: 40,
+      otherCogsPerUserUsd: 0,
+      targetGrossMarginPercent: 70,
+      inputTokensPerCall: 4000,
+      outputTokensPerCall: 1000,
+      cacheHitPercent: 50,
+      cacheWriteSharePercent: 10,
+      batchPercent: 0,
+      retriesPercent: 3,
+    },
+  },
+  {
+    id: 'high-volume-support',
+    label: 'Support Automation ($99/seat)',
+    description: '50 seats, 80 calls/seat/day, 3K in / 500 out, 60% cache, $1,500 budget',
+    inputs: {
+      monthlyBudgetUsd: 1500,
+      subscriptionMonthlyUsd: 60,
+      seatPriceMonthlyUsd: 99,
+      activeUsers: 50,
+      callsPerUserPerDay: 80,
+      otherCogsPerUserUsd: 5,
+      targetGrossMarginPercent: 75,
+      inputTokensPerCall: 3000,
+      outputTokensPerCall: 500,
+      cacheHitPercent: 60,
+      cacheWriteSharePercent: 10,
+      batchPercent: 20,
+      retriesPercent: 4,
+    },
+  },
+];
+
+export interface BudgetCapacityMetrics {
+  hasPricingData: boolean;
+  costPerCallUsd: number | null;
+  monthlyAiSpendUsd: number | null;
+  maxCallsPerMonth: number | null;
+  maxCallsPerDay: number | null;
+  maxUsersWithinBudget: number | null;
+  budgetUtilizationPercent: number | null;
+  fitsBudget: boolean | null;
+}
+
+export interface SubscriptionBreakEvenMetrics {
+  subscriptionMonthlyUsd: number;
+  aiSpendPerSeatUsd: number | null;
+  breakEvenCallsPerMonth: number | null;
+  breakEvenCallsPerDay: number | null;
+  apiCheaperPerSeat: boolean | null;
+  seatSavingsVsSubscriptionUsd: number | null;
+}
+
+export interface SaasMarginMetrics {
+  aiCogsPerUserUsd: number | null;
+  otherCogsPerUserUsd: number;
+  totalCogsPerUserUsd: number | null;
+  grossProfitPerUserUsd: number | null;
+  grossMarginPercent: number | null;
+  meetsTargetMargin: boolean | null;
+  totalMonthlyRevenueUsd: number;
+  totalMonthlyCogsUsd: number | null;
+  totalMonthlyGrossProfitUsd: number | null;
+  recommendedSeatPriceUsd: number | null;
+  maxCallsPerUserPerDayForTargetMargin: number | null;
+}
+
+export interface BudgetMarginEvaluation {
+  model: ToolModelData;
+  breakdown: CostBreakdown;
+  budget: BudgetCapacityMetrics;
+  breakEven: SubscriptionBreakEvenMetrics;
+  saas: SaasMarginMetrics;
+  contextFit: {
+    maxContextTokens: number | null;
+    requestTokens: number;
+    exceedsContextWindow: boolean | null;
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.min(max, Math.max(min, value));
+}
+
+function nonNegative(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, value);
+}
+
+export function sanitizeBudgetMarginInputs(inputs: BudgetMarginInputs): BudgetMarginInputs {
+  const cacheHitPercent = clamp(inputs.cacheHitPercent, 0, 100);
+  const cacheWriteSharePercent = clamp(inputs.cacheWriteSharePercent, 0, Math.max(0, 100 - cacheHitPercent));
+  return {
+    monthlyBudgetUsd: nonNegative(inputs.monthlyBudgetUsd),
+    subscriptionMonthlyUsd: nonNegative(inputs.subscriptionMonthlyUsd),
+    seatPriceMonthlyUsd: nonNegative(inputs.seatPriceMonthlyUsd),
+    activeUsers: Math.round(nonNegative(inputs.activeUsers)),
+    callsPerUserPerDay: nonNegative(inputs.callsPerUserPerDay),
+    otherCogsPerUserUsd: nonNegative(inputs.otherCogsPerUserUsd),
+    targetGrossMarginPercent: clamp(inputs.targetGrossMarginPercent, 0, 99),
+    inputTokensPerCall: Math.round(nonNegative(inputs.inputTokensPerCall)),
+    outputTokensPerCall: Math.round(nonNegative(inputs.outputTokensPerCall)),
+    cacheHitPercent,
+    cacheWriteSharePercent,
+    batchPercent: clamp(inputs.batchPercent, 0, 100),
+    retriesPercent: clamp(inputs.retriesPercent, 0, 200),
+  };
+}
+
+export function evaluateBudgetMargin(
+  model: ToolModelData,
+  rawInputs: BudgetMarginInputs
+): BudgetMarginEvaluation {
+  const inputs = sanitizeBudgetMarginInputs(rawInputs);
+  const totalCallsPerDay = inputs.activeUsers * inputs.callsPerUserPerDay;
+
+  const singleCallBreakdown = calculateModelCost(model, {
+    inputTokensPerCall: inputs.inputTokensPerCall,
+    outputTokensPerCall: inputs.outputTokensPerCall,
+    callsPerDay: 1,
+    cacheHitPercent: inputs.cacheHitPercent,
+    cacheWriteSharePercent: inputs.cacheWriteSharePercent,
+    batchPercent: inputs.batchPercent,
+    retriesPercent: inputs.retriesPercent,
+  });
+
+  const breakdown = calculateModelCost(model, {
+    inputTokensPerCall: inputs.inputTokensPerCall,
+    outputTokensPerCall: inputs.outputTokensPerCall,
+    callsPerDay: totalCallsPerDay,
+    cacheHitPercent: inputs.cacheHitPercent,
+    cacheWriteSharePercent: inputs.cacheWriteSharePercent,
+    batchPercent: inputs.batchPercent,
+    retriesPercent: inputs.retriesPercent,
+  });
+
+  const hasPricingData =
+    breakdown.hasPricingData &&
+    singleCallBreakdown.costPerRequest !== null &&
+    breakdown.monthlyTotalCost !== null;
+
+  const costPerCallUsd = hasPricingData ? singleCallBreakdown.costPerRequest : null;
+  const monthlyAiSpendUsd = hasPricingData ? breakdown.monthlyTotalCost : null;
+  const aiCogsPerUserUsd =
+    hasPricingData && costPerCallUsd !== null && monthlyAiSpendUsd !== null
+      ? inputs.activeUsers > 0
+        ? monthlyAiSpendUsd / inputs.activeUsers
+        : costPerCallUsd * inputs.callsPerUserPerDay * DAYS_PER_MONTH
+      : null;
+
+  // Budget capacity
+  const maxCallsPerMonth =
+    costPerCallUsd !== null && costPerCallUsd > 0
+      ? Math.floor(inputs.monthlyBudgetUsd / costPerCallUsd)
+      : null;
+  const maxCallsPerDay =
+    maxCallsPerMonth !== null ? maxCallsPerMonth / DAYS_PER_MONTH : null;
+  const maxUsersWithinBudget =
+    aiCogsPerUserUsd !== null && aiCogsPerUserUsd > 0
+      ? Math.floor(inputs.monthlyBudgetUsd / aiCogsPerUserUsd)
+      : null;
+  const budgetUtilizationPercent =
+    monthlyAiSpendUsd !== null && inputs.monthlyBudgetUsd > 0
+      ? (monthlyAiSpendUsd / inputs.monthlyBudgetUsd) * 100
+      : null;
+  const fitsBudget =
+    monthlyAiSpendUsd !== null ? monthlyAiSpendUsd <= inputs.monthlyBudgetUsd : null;
+
+  // API vs. fixed subscription break-even
+  const breakEvenCallsPerMonth =
+    costPerCallUsd !== null && costPerCallUsd > 0 && inputs.subscriptionMonthlyUsd > 0
+      ? inputs.subscriptionMonthlyUsd / costPerCallUsd
+      : null;
+  const breakEvenCallsPerDay =
+    breakEvenCallsPerMonth !== null ? breakEvenCallsPerMonth / DAYS_PER_MONTH : null;
+  const seatSavingsVsSubscriptionUsd =
+    aiCogsPerUserUsd !== null ? inputs.subscriptionMonthlyUsd - aiCogsPerUserUsd : null;
+  const apiCheaperPerSeat =
+    aiCogsPerUserUsd !== null ? aiCogsPerUserUsd < inputs.subscriptionMonthlyUsd : null;
+
+  // SaaS unit economics & gross margin
+  const totalCogsPerUserUsd =
+    aiCogsPerUserUsd !== null ? aiCogsPerUserUsd + inputs.otherCogsPerUserUsd : null;
+  const grossProfitPerUserUsd =
+    totalCogsPerUserUsd !== null ? inputs.seatPriceMonthlyUsd - totalCogsPerUserUsd : null;
+  const grossMarginPercent =
+    grossProfitPerUserUsd !== null && inputs.seatPriceMonthlyUsd > 0
+      ? (grossProfitPerUserUsd / inputs.seatPriceMonthlyUsd) * 100
+      : null;
+  const meetsTargetMargin =
+    grossMarginPercent !== null ? grossMarginPercent >= inputs.targetGrossMarginPercent : null;
+
+  const totalMonthlyRevenueUsd = inputs.seatPriceMonthlyUsd * inputs.activeUsers;
+  const totalMonthlyCogsUsd =
+    totalCogsPerUserUsd !== null ? totalCogsPerUserUsd * inputs.activeUsers : null;
+  const totalMonthlyGrossProfitUsd =
+    totalMonthlyCogsUsd !== null ? totalMonthlyRevenueUsd - totalMonthlyCogsUsd : null;
+
+  const targetCostRatio = 1 - inputs.targetGrossMarginPercent / 100;
+  const recommendedSeatPriceUsd =
+    totalCogsPerUserUsd !== null
+      ? targetCostRatio > 0
+        ? totalCogsPerUserUsd / targetCostRatio
+        : totalCogsPerUserUsd
+      : null;
+
+  const allowedAiCogsPerUser =
+    inputs.seatPriceMonthlyUsd * targetCostRatio - inputs.otherCogsPerUserUsd;
+  let maxCallsPerUserPerDayForTargetMargin: number | null = null;
+  if (hasPricingData) {
+    if (allowedAiCogsPerUser <= 0) {
+      maxCallsPerUserPerDayForTargetMargin = 0;
+    } else if (costPerCallUsd !== null && costPerCallUsd > 0) {
+      maxCallsPerUserPerDayForTargetMargin =
+        allowedAiCogsPerUser / (costPerCallUsd * DAYS_PER_MONTH);
+    }
+  }
+
+  // Context fit
+  const requestTokens = inputs.inputTokensPerCall + inputs.outputTokensPerCall;
+  const maxContextTokens = parseContextTokens(model.contextWindow);
+  const exceedsContextWindow =
+    maxContextTokens !== null ? requestTokens > maxContextTokens : null;
+
+  return {
+    model,
+    breakdown,
+    budget: {
+      hasPricingData,
+      costPerCallUsd,
+      monthlyAiSpendUsd,
+      maxCallsPerMonth,
+      maxCallsPerDay,
+      maxUsersWithinBudget,
+      budgetUtilizationPercent,
+      fitsBudget,
+    },
+    breakEven: {
+      subscriptionMonthlyUsd: inputs.subscriptionMonthlyUsd,
+      aiSpendPerSeatUsd: aiCogsPerUserUsd,
+      breakEvenCallsPerMonth,
+      breakEvenCallsPerDay,
+      apiCheaperPerSeat,
+      seatSavingsVsSubscriptionUsd,
+    },
+    saas: {
+      aiCogsPerUserUsd,
+      otherCogsPerUserUsd: inputs.otherCogsPerUserUsd,
+      totalCogsPerUserUsd,
+      grossProfitPerUserUsd,
+      grossMarginPercent,
+      meetsTargetMargin,
+      totalMonthlyRevenueUsd,
+      totalMonthlyCogsUsd,
+      totalMonthlyGrossProfitUsd,
+      recommendedSeatPriceUsd,
+      maxCallsPerUserPerDayForTargetMargin,
+    },
+    contextFit: {
+      maxContextTokens,
+      requestTokens,
+      exceedsContextWindow,
+    },
+  };
+}
+
+export type BudgetMarginSortKey = 'margin' | 'spend' | 'capacity';
+
+export function rankModelsForBudgetMargin(
+  models: ToolModelData[],
+  inputs: BudgetMarginInputs,
+  options?: {
+    onlyFitBudget?: boolean;
+    onlyMeetTargetMargin?: boolean;
+    onlyFitContext?: boolean;
+    sortBy?: BudgetMarginSortKey;
+  }
+): BudgetMarginEvaluation[] {
+  const sortBy = options?.sortBy ?? 'margin';
+  let evaluations = models
+    .map((model) => evaluateBudgetMargin(model, inputs))
+    .filter((item) => item.budget.hasPricingData);
+
+  if (options?.onlyFitBudget) {
+    evaluations = evaluations.filter((item) => item.budget.fitsBudget === true);
+  }
+  if (options?.onlyMeetTargetMargin) {
+    evaluations = evaluations.filter((item) => item.saas.meetsTargetMargin === true);
+  }
+  if (options?.onlyFitContext) {
+    evaluations = evaluations.filter((item) => item.contextFit.exceedsContextWindow !== true);
+  }
+
+  return evaluations.sort((a, b) => {
+    const aSpend = a.budget.monthlyAiSpendUsd ?? Number.POSITIVE_INFINITY;
+    const bSpend = b.budget.monthlyAiSpendUsd ?? Number.POSITIVE_INFINITY;
+    if (sortBy === 'spend') {
+      return aSpend - bSpend || a.model.name.localeCompare(b.model.name);
+    }
+    if (sortBy === 'capacity') {
+      const aCap = a.budget.maxCallsPerMonth ?? Number.POSITIVE_INFINITY;
+      const bCap = b.budget.maxCallsPerMonth ?? Number.POSITIVE_INFINITY;
+      return bCap - aCap || a.model.name.localeCompare(b.model.name);
+    }
+    // default: highest gross margin first
+    const aMargin = a.saas.grossMarginPercent ?? Number.NEGATIVE_INFINITY;
+    const bMargin = b.saas.grossMarginPercent ?? Number.NEGATIVE_INFINITY;
+    return bMargin - aMargin || aSpend - bSpend;
+  });
+}

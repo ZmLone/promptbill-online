@@ -1,0 +1,724 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import type { ToolModelData } from '../lib/toolModelData';
+import { SiteShell } from './SiteShell';
+import {
+  BUDGET_MARGIN_PRESETS,
+  DAYS_PER_MONTH,
+  DEFAULT_BUDGET_MARGIN_INPUTS,
+  evaluateBudgetMargin,
+  rankModelsForBudgetMargin,
+  type BudgetMarginInputs,
+  type BudgetMarginSortKey,
+} from '../lib/budgetMarginCalculator';
+import { formatCurrency } from '../lib/pricingEngine';
+import { readWorkspace } from '../lib/workspaceStorage';
+import type { SavedWorkload } from '../lib/savedWorkloads';
+
+function fmtUsd(val: number | null): string {
+  return val === null || !Number.isFinite(val) ? 'N/A' : formatCurrency(val);
+}
+
+function fmtInt(val: number | null): string {
+  if (val === null || !Number.isFinite(val)) return 'N/A';
+  return Math.round(val).toLocaleString('en-US');
+}
+
+function fmtDecimal(val: number | null, digits = 1): string {
+  if (val === null || !Number.isFinite(val)) return 'N/A';
+  return val.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function fmtPct(val: number | null): string {
+  if (val === null || !Number.isFinite(val)) return 'N/A';
+  return `${val.toFixed(1)}%`;
+}
+
+export default function BudgetMarginCalculatorClient({ models }: { models: ToolModelData[] }) {
+  const defaultModelSlug = useMemo(() => {
+    const priced = models.find(
+      (m) => m.inputPer1M != null && m.inputPer1M > 0 && m.outputPer1M != null && m.outputPer1M > 0
+    );
+    return priced?.slug ?? models[0]?.slug ?? '';
+  }, [models]);
+
+  const [selectedSlug, setSelectedSlug] = useState<string>(defaultModelSlug);
+  const [inputs, setInputs] = useState<BudgetMarginInputs>(DEFAULT_BUDGET_MARGIN_INPUTS);
+  const [sortBy, setSortBy] = useState<BudgetMarginSortKey>('margin');
+  const [onlyFitBudget, setOnlyFitBudget] = useState(false);
+  const [onlyMeetTargetMargin, setOnlyMeetTargetMargin] = useState(false);
+  const [onlyFitContext, setOnlyFitContext] = useState(true);
+  const [hideFree, setHideFree] = useState(true);
+  const [savedWorkloads, setSavedWorkloads] = useState<SavedWorkload[]>([]);
+
+  useEffect(() => {
+    const load = () => {
+      try {
+        const list = readWorkspace(window.localStorage, 'workloads');
+        if (Array.isArray(list)) setSavedWorkloads(list);
+      } catch {
+        // Ignore storage read errors in restricted environments
+      }
+    };
+    let active = true;
+    queueMicrotask(() => {
+      if (active) load();
+    });
+    window.addEventListener('storage', load);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', load);
+    };
+  }, []);
+
+  const selectedModel = useMemo(
+    () => models.find((m) => m.slug === selectedSlug) ?? models[0],
+    [models, selectedSlug]
+  );
+
+  const selectedEval = useMemo(
+    () => (selectedModel ? evaluateBudgetMargin(selectedModel, inputs) : null),
+    [selectedModel, inputs]
+  );
+
+  const rankedModels = useMemo(() => {
+    const pool = hideFree
+      ? models.filter((m) => (m.inputPer1M ?? 0) > 0 || (m.outputPer1M ?? 0) > 0)
+      : models;
+    return rankModelsForBudgetMargin(pool, inputs, {
+      onlyFitBudget,
+      onlyMeetTargetMargin,
+      onlyFitContext,
+      sortBy,
+    }).slice(0, 30);
+  }, [models, inputs, hideFree, onlyFitBudget, onlyMeetTargetMargin, onlyFitContext, sortBy]);
+
+  function updateField<K extends keyof BudgetMarginInputs>(key: K, raw: string) {
+    const num = Number(raw);
+    setInputs((prev) => ({
+      ...prev,
+      [key]: Number.isFinite(num) ? Math.max(0, num) : 0,
+    }));
+  }
+
+  function applyWorkload(workload: SavedWorkload) {
+    setInputs((prev) => ({
+      ...prev,
+      inputTokensPerCall: workload.input ?? prev.inputTokensPerCall,
+      outputTokensPerCall: workload.output ?? prev.outputTokensPerCall,
+      callsPerUserPerDay:
+        prev.activeUsers > 0 && workload.calls > 0
+          ? Number((workload.calls / prev.activeUsers).toFixed(2))
+          : prev.callsPerUserPerDay,
+      cacheHitPercent: workload.cacheHitPercent ?? prev.cacheHitPercent,
+      batchPercent: workload.batchPercent ?? prev.batchPercent,
+      retriesPercent: workload.retriesPercent ?? prev.retriesPercent,
+    }));
+    if (workload.slug && models.some((m) => m.slug === workload.slug)) {
+      setSelectedSlug(workload.slug);
+    }
+  }
+
+  return (
+    <SiteShell currentPath="/tools/budget-margin-calculator" hidePageHeader>
+      <div className="mx-auto max-w-6xl space-y-6 py-4">
+        {/* Header */}
+        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
+            PromptBill · Tools · Unit Economics
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+            AI Budget, Break-Even &amp; SaaS Margin Calculator
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
+            Model 30-day API budget capacity, compare metered API spend against a fixed monthly seat subscription, and check per-seat SaaS gross margins using verified token rates.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {BUDGET_MARGIN_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setInputs(preset.inputs)}
+                className="rounded-full border border-teal-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-teal-900 shadow-xs transition-colors hover:border-teal-500 hover:bg-teal-50"
+                title={preset.description}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {/* Saved Workloads Loader */}
+        {savedWorkloads.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Load from Saved Workloads
+              </p>
+              <Link
+                href="/workloads"
+                className="text-xs font-semibold text-teal-700 hover:underline"
+              >
+                Manage workloads →
+              </Link>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {savedWorkloads.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => applyWorkload(w)}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-teal-500 hover:bg-teal-50"
+                >
+                  {w.name}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Controls Grid */}
+        <section className="grid gap-4 lg:grid-cols-2">
+          {/* Business & Budget Inputs */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="text-base font-bold text-slate-950">Budget, Seats &amp; Pricing</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="text-xs font-semibold text-slate-700">Selected Model</span>
+                <select
+                  value={selectedSlug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                >
+                  {models.map((m) => (
+                    <option key={m.slug} value={m.slug}>
+                      {m.name} ({m.provider})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Monthly AI Budget (USD)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={inputs.monthlyBudgetUsd}
+                  onChange={(e) => updateField('monthlyBudgetUsd', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Fixed Sub Benchmark (USD/seat/mo)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={5}
+                  value={inputs.subscriptionMonthlyUsd}
+                  onChange={(e) => updateField('subscriptionMonthlyUsd', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">SaaS Seat Price (USD/mo)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={inputs.seatPriceMonthlyUsd}
+                  onChange={(e) => updateField('seatPriceMonthlyUsd', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Active Users (Seats)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={inputs.activeUsers}
+                  onChange={(e) => updateField('activeUsers', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Calls / User / Day</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={inputs.callsPerUserPerDay}
+                  onChange={(e) => updateField('callsPerUserPerDay', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Other COGS / User (USD/mo)</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={inputs.otherCogsPerUserUsd}
+                  onChange={(e) => updateField('otherCogsPerUserUsd', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-xs font-semibold text-slate-700">
+                  Target Gross Margin: {inputs.targetGrossMarginPercent}%
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={95}
+                  step={1}
+                  value={inputs.targetGrossMarginPercent}
+                  onChange={(e) => updateField('targetGrossMarginPercent', e.target.value)}
+                  className="mt-1.5 w-full accent-teal-600"
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Token & Optimization Inputs */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="text-base font-bold text-slate-950">Token &amp; API Assumptions</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Input Tokens / Call</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={100}
+                  value={inputs.inputTokensPerCall}
+                  onChange={(e) => updateField('inputTokensPerCall', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Output Tokens / Call</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={100}
+                  value={inputs.outputTokensPerCall}
+                  onChange={(e) => updateField('outputTokensPerCall', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Cache Hit (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={inputs.cacheHitPercent}
+                  onChange={(e) => updateField('cacheHitPercent', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Cache Write Share (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={inputs.cacheWriteSharePercent}
+                  onChange={(e) => updateField('cacheWriteSharePercent', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Batch API Share (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={inputs.batchPercent}
+                  onChange={(e) => updateField('batchPercent', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-slate-700">Retries Overhead (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={200}
+                  step={1}
+                  value={inputs.retriesPercent}
+                  onChange={(e) => updateField('retriesPercent', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
+                />
+              </label>
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              Total workload: <strong>{fmtInt(inputs.activeUsers * inputs.callsPerUserPerDay)}</strong> calls/day (
+              <strong>{fmtInt(inputs.activeUsers * inputs.callsPerUserPerDay * DAYS_PER_MONTH)}</strong> calls / 30-day month).
+            </p>
+          </div>
+        </section>
+
+        {/* Context Warning */}
+        {selectedEval?.contextFit.exceedsContextWindow && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <strong>Context window exceeded:</strong> {fmtInt(selectedEval.contextFit.requestTokens)} tokens/call exceeds{' '}
+            {selectedEval.model.name}&apos;s {selectedEval.model.contextWindow ?? 'unknown'} context window.
+          </div>
+        )}
+
+        {/* Summary Cards */}
+        {selectedEval && (
+          <section className="grid gap-4 md:grid-cols-3">
+            {/* Budget Capacity */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                  Budget Capacity
+                </h2>
+                {selectedEval.budget.fitsBudget !== null && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      selectedEval.budget.fitsBudget
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-rose-100 text-rose-800'
+                    }`}
+                  >
+                    {selectedEval.budget.fitsBudget ? 'Within Budget' : 'Over Budget'}
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-2xl font-extrabold text-slate-950">
+                {fmtUsd(selectedEval.budget.monthlyAiSpendUsd)}
+                <span className="text-sm font-medium text-slate-500"> / mo AI spend</span>
+              </p>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Budget utilization</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtPct(selectedEval.budget.budgetUtilizationPercent)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Max calls / month</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {selectedEval.budget.costPerCallUsd === 0
+                      ? 'Unlimited ($0 rate)'
+                      : fmtInt(selectedEval.budget.maxCallsPerMonth)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Max calls / day</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {selectedEval.budget.costPerCallUsd === 0
+                      ? 'Unlimited ($0 rate)'
+                      : fmtDecimal(selectedEval.budget.maxCallsPerDay, 1)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Max users in budget</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {selectedEval.budget.maxUsersWithinBudget !== null
+                      ? fmtInt(selectedEval.budget.maxUsersWithinBudget)
+                      : 'N/A'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* API vs Subscription Break-Even */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                  API vs. Subscription
+                </h2>
+                {selectedEval.breakEven.apiCheaperPerSeat !== null && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      selectedEval.breakEven.apiCheaperPerSeat
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-900'
+                    }`}
+                  >
+                    {selectedEval.breakEven.apiCheaperPerSeat ? 'API Cheaper' : 'Sub Cheaper'}
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-2xl font-extrabold text-slate-950">
+                {fmtDecimal(selectedEval.breakEven.breakEvenCallsPerDay, 1)}
+                <span className="text-sm font-medium text-slate-500"> calls/day break-even</span>
+              </p>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Break-even calls / mo</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtInt(selectedEval.breakEven.breakEvenCallsPerMonth)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Metered API / seat / mo</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtUsd(selectedEval.breakEven.aiSpendPerSeatUsd)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Fixed sub benchmark</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtUsd(selectedEval.breakEven.subscriptionMonthlyUsd)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Difference / seat</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {selectedEval.breakEven.seatSavingsVsSubscriptionUsd !== null
+                      ? `${selectedEval.breakEven.seatSavingsVsSubscriptionUsd >= 0 ? '+' : ''}${fmtUsd(
+                          selectedEval.breakEven.seatSavingsVsSubscriptionUsd
+                        )}`
+                      : 'N/A'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* SaaS Unit Economics */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                  SaaS Gross Margin
+                </h2>
+                {selectedEval.saas.meetsTargetMargin !== null && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      selectedEval.saas.meetsTargetMargin
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-rose-100 text-rose-800'
+                    }`}
+                  >
+                    {selectedEval.saas.meetsTargetMargin ? 'Meets Target' : 'Below Target'}
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-2xl font-extrabold text-slate-950">
+                {fmtPct(selectedEval.saas.grossMarginPercent)}
+                <span className="text-sm font-medium text-slate-500"> gross margin</span>
+              </p>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Gross profit / user / mo</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtUsd(selectedEval.saas.grossProfitPerUserUsd)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Total monthly gross profit</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtUsd(selectedEval.saas.totalMonthlyGrossProfitUsd)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Price for {inputs.targetGrossMarginPercent}% margin</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {fmtUsd(selectedEval.saas.recommendedSeatPriceUsd)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Max calls/user/day at target</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {selectedEval.saas.maxCallsPerUserPerDayForTargetMargin !== null
+                      ? fmtDecimal(selectedEval.saas.maxCallsPerUserPerDayForTargetMargin, 1)
+                      : 'Unlimited'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        )}
+
+        {/* Ranked Models Table */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-slate-950">Compare Models by Margin &amp; Budget</h2>
+              <p className="text-xs text-slate-600">
+                Showing top {rankedModels.length} priced models matching your filters. Click any model to inspect it above.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <label className="flex items-center gap-1.5 font-medium text-slate-700">
+                <span>Sort:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as BudgetMarginSortKey)}
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-900"
+                >
+                  <option value="margin">Highest Gross Margin</option>
+                  <option value="spend">Lowest Monthly Spend</option>
+                  <option value="capacity">Highest Budget Capacity</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={onlyFitBudget}
+                  onChange={(e) => setOnlyFitBudget(e.target.checked)}
+                />
+                Fits budget
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={onlyMeetTargetMargin}
+                  onChange={(e) => setOnlyMeetTargetMargin(e.target.checked)}
+                />
+                Meets target margin
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={onlyFitContext}
+                  onChange={(e) => setOnlyFitContext(e.target.checked)}
+                />
+                Fits context
+              </label>
+              <label className="flex items-center gap-1.5 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={hideFree}
+                  onChange={(e) => setHideFree(e.target.checked)}
+                />
+                Hide $0 models
+              </label>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="py-2.5 pr-3">Model</th>
+                  <th className="px-3 py-2.5 text-right">Monthly AI Spend</th>
+                  <th className="px-3 py-2.5 text-right">AI COGS / Seat</th>
+                  <th className="px-3 py-2.5 text-right">Gross Margin</th>
+                  <th className="px-3 py-2.5 text-right">Max Calls / Mo</th>
+                  <th className="px-3 py-2.5 text-right">Break-Even / Day</th>
+                  <th className="py-2.5 pl-3 text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {rankedModels.map((item) => {
+                  const isSelected = item.model.slug === selectedSlug;
+                  return (
+                    <tr
+                      key={item.model.slug}
+                      onClick={() => setSelectedSlug(item.model.slug ?? '')}
+                      className={`cursor-pointer transition-colors hover:bg-teal-50/50 ${
+                        isSelected ? 'bg-teal-50/80' : ''
+                      }`}
+                    >
+                      <td className="py-2.5 pr-3">
+                        <div className="font-semibold text-slate-950">{item.model.name}</div>
+                        <div className="text-xs text-slate-500">
+                          {item.model.provider} · {item.model.contextWindow ?? 'N/A'}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-900">
+                        {fmtUsd(item.budget.monthlyAiSpendUsd)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right text-slate-700">
+                        {fmtUsd(item.saas.aiCogsPerUserUsd)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-semibold">
+                        <span
+                          className={
+                            item.saas.meetsTargetMargin
+                              ? 'text-emerald-700'
+                              : 'text-rose-700'
+                          }
+                        >
+                          {fmtPct(item.saas.grossMarginPercent)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right text-slate-700">
+                        {item.budget.costPerCallUsd === 0
+                          ? 'Unlimited'
+                          : fmtInt(item.budget.maxCallsPerMonth)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right text-slate-700">
+                        {fmtDecimal(item.breakEven.breakEvenCallsPerDay, 1)}
+                      </td>
+                      <td className="py-2.5 pl-3 text-right">
+                        <Link
+                          href={`/models/${item.model.slug}`}
+                          prefetch={false}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-xs font-semibold text-teal-700 hover:underline"
+                        >
+                          Model →
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {rankedModels.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-6 text-center text-sm text-slate-500">
+                      No models match the active filters. Try relaxing the budget, margin, or context filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Formulas & Disclosures */}
+        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs leading-relaxed text-slate-600">
+          <h2 className="text-sm font-bold text-slate-900">Formulas, Units &amp; Disclosures</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              <strong>Units &amp; Engine:</strong> All estimates use USD per 30-day month via PromptBill&apos;s shared{' '}
+              <code>pricingEngine.ts</code> (including cache read/write rates, Batch API discounts, retries overhead, and long-context pricing tiers where verified).
+            </li>
+            <li>
+              <strong>Subscription Benchmark:</strong> Metered API pricing is kept strictly separate from fixed subscription plans. The break-even calculation compares your per-seat metered API cost against the fixed monthly benchmark you enter and does not model subscription rate limits, fair-use caps, or seat bundling.
+            </li>
+            <li>
+              <strong>Unsupported Factors:</strong> Non-token tool fees (web search, code execution, file storage), taxes, payment gateway fees (unless included in Other COGS), and custom enterprise volume discounts are excluded.
+            </li>
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-teal-800">
+            <Link href="/tools/cache-batch-calculator" className="hover:underline">
+              Cache &amp; Batch Calculator →
+            </Link>
+            <Link href="/pricing/ai-subscriptions" className="hover:underline">
+              Compare AI Subscriptions →
+            </Link>
+            <Link href="/tools" className="hover:underline">
+              All Tools →
+            </Link>
+          </div>
+        </section>
+      </div>
+    </SiteShell>
+  );
+}
