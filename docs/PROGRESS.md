@@ -3,8 +3,11 @@
 ## Current status
 
 - **P04-05 — IN PROGRESS on recovery/p04-02-validation.** The browser-local /alerts inbox supports reviewed deprecations, price changes, workload budget crossings and qualifying successor changes, with opt-in, pause, unsubscribe and dismissal.
-- Exact next task — continue [P04-05](phases/P04-retention.md) with opt-in email alerts. Inspect the contact delivery integration, server storage and scheduler for a verified recipient, server-side preferences and idempotent delivery before implementing or testing sends. Weekly digest and optional webhook work follows.
-- Email, weekly digests and optional webhooks remain pending. The contact form has operator-only delivery. Personal external delivery needs recipient consent and scheduled delivery infrastructure.
+- **Active increment — verified-recipient email for future reviewed deprecations.** Implement one explicitly selected catalog model per address, explicit consent and mailbox confirmation, server-side preferences, pause and unsubscribe, and an idempotent scheduled delivery path.
+- Resume from b899883 on recovery/p04-02-validation. Reconciled main ec218b3 in 374d79a without conflicts. Main's new commit updates only the pending admin queue.
+- Inspected Worker routing, operator-only contact delivery (Resend/webhook), Turso catalog/admin storage, the scheduled registry workflow and the privacy policy. Use a dedicated optional Worker D1 binding and alert-only Resend credentials. No account backend or alert scheduler is active in this checkout.
+- Plan — add the isolated Worker API, schema and scheduled handler, reuse reviewed catalog deprecations, wire the /alerts form and document processing. Verify consent, replay, concurrency, suppression and unsubscribe with local storage and a fake mail transport, then run full export, Worker and mobile checks.
+- Live mail, provisioning and scheduler activation require explicit approval. Weekly digests and optional webhooks remain pending.
 - **P04-04 — COMPLETED on recovery/p04-02-validation.** /updates has a dated public timeline with date, category and watched-model filters. Snapshot review stays available from /updates and through the dashboard. P04 remains IN PROGRESS.
 - **P04-03 — COMPLETED on recovery/p04-02-validation.** Local workspace storage, backup and restore, cross-tab updates, and reusable workload settings passed verification. Optional account sync is deferred pending an account backend. P04 remains IN PROGRESS.
 - **P04-02 — COMPLETED on the same branch.** Dashboard, watchlist and updates were verified in ee4186d. P04-03 rechecked the affected flows.
