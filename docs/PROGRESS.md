@@ -1,5 +1,12 @@
 # Active checkpoint
 
+## P04-02 recovery and storage fix
+- Objective — validate the existing personal workspace against the P04-02 acceptance criteria and fix confirmed issues within scope.
+- Base — clean main at 0e721a1; PRs #18 and #19 are already merged, and the six recovery files match 4f3dfec. Working branch: recovery/p04-02-validation.
+- Relevant files — PersonalWorkspace, dashboard/watchlist/updates, saved workload storage, and P04 memory.
+- Plan — reproduce storage behavior, run mobile/desktop browser checks and full export after any fix, then publish the verified checkpoint. P04 phase merge remains gated by its unfinished tasks.
+- Confirmed at 390 px on the recovered baseline — malformed workload JSON disables follow even when watchlist storage is valid. The fix validates workload counts independently, keeps the watchlist usable, and preserves the follow query when a write fails. Snapshot and update labels describe saved dates and catalog availability. Export and browser verification are pending.
+
 ## Current status
 - MEM-01 — COMPLETED. Repository memory setup and consistency/fresh-session walkthrough passed.
 - MEM-02 — COMPLETED. Memory published on docs/repository-memory in PR #18.

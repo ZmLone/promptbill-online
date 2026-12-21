@@ -3,13 +3,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '@/lib/toolModelData';
 import { calculateModelCost, formatCurrency } from '@/lib/pricingEngine';
+import { readSavedWorkloads, savedWorkloadsKey, type SavedWorkload } from '@/lib/savedWorkloads';
 
-type Workload = { id: string; name: string; slug: string; input: number; output: number; calls: number; baseline: number | null; saved: string };
-const key = 'promptbill-workloads-v1';
 const field = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900';
 const action = 'min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
 export function Workloads({models}: {models: ToolModelData[]}) {
-  const [items, setItems] = useState<Workload[]>([]);
+  const [items, setItems] = useState<SavedWorkload[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -21,11 +20,7 @@ export function Workloads({models}: {models: ToolModelData[]}) {
   useEffect(() => {
     const timer = setTimeout(() => {
     try {
-      const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-      if (!Array.isArray(data) || !data.every(x => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.slug === 'string'
-        && ['input','output','calls'].every(k => Number.isFinite(x[k]) && x[k] >= 0)
-        && (x.baseline === null || Number.isFinite(x.baseline)) && typeof x.saved === 'string')) throw new Error();
-      setItems(data);
+      setItems(readSavedWorkloads(localStorage));
     } catch { setMessage('Saved data could not be loaded. Existing browser data has been preserved.'); }
     setReady(true);
     }, 0);
@@ -36,8 +31,8 @@ export function Workloads({models}: {models: ToolModelData[]}) {
     return model ? calculateModelCost(model, {inputTokensPerCall:i, outputTokensPerCall:o, callsPerDay:c, cacheHitPercent:0, batchPercent:0}) : null;
   }
   const quote = estimate(slug,input,output,calls);
-  function persist(next: Workload[]) {
-    try { localStorage.setItem(key,JSON.stringify(next)); setItems(next); setMessage('Saved on this browser.'); return true; }
+  function persist(next: SavedWorkload[]) {
+    try { localStorage.setItem(savedWorkloadsKey,JSON.stringify(next)); setItems(next); setMessage('Saved on this browser.'); return true; }
     catch { setMessage('Browser storage is unavailable or full. Your changes have not been saved.'); return false; }
   }
   return <div className="space-y-8"><Link className={action} href="/dashboard">Your dashboard →</Link>
