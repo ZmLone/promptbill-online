@@ -7,6 +7,7 @@ import {
   Bot,
   CheckCircle2,
   Database,
+  HelpCircle,
   Layers,
   MessageSquare,
   Search,
@@ -16,8 +17,11 @@ import { SiteShell } from '@/components/SiteShell';
 import type { ToolModelData } from '@/lib/toolModelData';
 import {
   AGENT_RAG_PRESETS,
+  MAX_EMBEDDING_RATE_PER_1M,
+  MAX_RAG_CHUNKS,
+  MAX_SESSIONS_PER_DAY,
+  MAX_TOKENS_PER_FIELD,
   MAX_TURNS_PER_SESSION,
-  evaluateAgentRagModel,
   rankAgentRagModels,
   type AgentRagInputs,
   type HistoryRetentionMode,
@@ -31,9 +35,15 @@ interface Props {
 function formatUsd(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return '—';
   if (value === 0) return '$0.00';
-  if (value < 0.01) return `$${value.toFixed(4)}`;
-  if (value < 100) return `$${value.toFixed(2)}`;
-  return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.abs(value);
+  if (abs < 0.0001) return `${sign}<$0.0001`;
+  if (abs < 0.01) return `${sign}$${abs.toFixed(4)}`;
+  if (abs < 100) return `${sign}$${abs.toFixed(2)}`;
+  return `${sign}$${abs.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 function formatInt(value: number | null): string {
@@ -48,43 +58,71 @@ function formatCompactTokens(value: number | null): string {
   return String(Math.round(value));
 }
 
+const FIELD_BOUNDS: Partial<Record<keyof AgentRagInputs, { min: number; max: number }>> = {
+  sessionsPerDay: { min: 0, max: MAX_SESSIONS_PER_DAY },
+  turnsPerSession: { min: 1, max: MAX_TURNS_PER_SESSION },
+  systemPromptTokens: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  ragChunksPerTurn: { min: 0, max: MAX_RAG_CHUNKS },
+  tokensPerChunk: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  userPromptTokensPerTurn: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  toolObservationTokensPerTurn: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  outputTokensPerTurn: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  reasoningTokensPerTurn: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  historyWindowTurns: { min: 0, max: MAX_TURNS_PER_SESSION },
+  prefixCacheHitPercent: { min: 0, max: 100 },
+  cacheWriteSharePercent: { min: 0, max: 100 },
+  retriesPercent: { min: 0, max: 100 },
+  embeddingTokensPerSession: { min: 0, max: MAX_TOKENS_PER_FIELD },
+  embeddingCostPer1MTokens: { min: 0, max: MAX_EMBEDDING_RATE_PER_1M },
+};
+
 export default function AgentRagCalculatorClient({ models }: Props) {
   const [activePresetId, setActivePresetId] = useState<string>(AGENT_RAG_PRESETS[0].id);
   const [inputs, setInputs] = useState<AgentRagInputs>(AGENT_RAG_PRESETS[0].inputs);
-  const [selectedModelId, setSelectedModelId] = useState<string>(() => models[0]?.id ?? '');
+  const [selectedModelId, setSelectedModelId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [providerFilter, setProviderFilter] = useState('all');
   const [onlyFitting, setOnlyFitting] = useState(false);
 
+  const rankedEvaluations = useMemo(() => rankAgentRagModels(models, inputs), [models, inputs]);
+  const excludedUnpricedCount = Math.max(0, models.length - rankedEvaluations.length);
+
   const providers = useMemo(() => {
     const set = new Set<string>();
-    for (const m of models) {
-      if (m.provider) set.add(m.provider);
+    for (const row of rankedEvaluations) {
+      if (row.model.provider) set.add(row.model.provider);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [models]);
-
-  const rankedEvaluations = useMemo(() => rankAgentRagModels(models, inputs), [models, inputs]);
-
-  const selectedModel = useMemo(() => {
-    return (
-      models.find((m) => m.id === selectedModelId) ??
-      rankedEvaluations[0]?.model ??
-      models[0] ??
-      null
-    );
-  }, [models, selectedModelId, rankedEvaluations]);
+  }, [rankedEvaluations]);
 
   const selectedEval = useMemo(() => {
-    if (!selectedModel) return null;
-    return evaluateAgentRagModel(selectedModel, inputs);
-  }, [selectedModel, inputs]);
+    if (rankedEvaluations.length === 0) return null;
+    if (selectedModelId) {
+      const match = rankedEvaluations.find((row) => row.model.id === selectedModelId);
+      if (match) return match;
+    }
+    const evalById = new Map(rankedEvaluations.map((row) => [row.model.id, row]));
+    for (const model of models) {
+      const candidate = evalById.get(model.id);
+      if (
+        candidate &&
+        typeof model.inputPer1M === 'number' &&
+        model.inputPer1M > 0 &&
+        typeof model.outputPer1M === 'number' &&
+        model.outputPer1M > 0
+      ) {
+        return candidate;
+      }
+    }
+    return rankedEvaluations[0];
+  }, [models, rankedEvaluations, selectedModelId]);
 
   const filteredRankings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return rankedEvaluations.filter((row) => {
       if (providerFilter !== 'all' && row.model.provider !== providerFilter) return false;
-      if (onlyFitting && row.exceedsContextWindow === true) return false;
+      // Only include verified-fitting models when "Fits context only" is enabled
+      if (onlyFitting && row.exceedsContextWindow !== false) return false;
       if (q) {
         const hay = `${row.model.name} ${row.model.provider}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -101,10 +139,12 @@ export default function AgentRagCalculatorClient({ models }: Props) {
   };
 
   const updateNum = (field: keyof AgentRagInputs, raw: string) => {
-    const parsed = raw === '' ? 0 : Number(raw);
+    const bounds = FIELD_BOUNDS[field];
+    const parsed = raw === '' ? (bounds?.min ?? 0) : Number(raw);
     if (!Number.isFinite(parsed)) return;
+    const clamped = bounds ? Math.min(bounds.max, Math.max(bounds.min, parsed)) : Math.max(0, parsed);
     setActivePresetId('custom');
-    setInputs((prev) => ({ ...prev, [field]: Math.max(0, parsed) }));
+    setInputs((prev) => ({ ...prev, [field]: clamped }));
   };
 
   const presetIcons: Record<string, React.ReactNode> = {
@@ -126,7 +166,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
             Model multi-turn conversation growth, retrieved RAG chunks, tool-call observations,
-            prefix cache hits, and peak context-window fit across verified API rates.
+            prefix cache hits &amp; writes, and peak context-window fit across verified API rates.
           </p>
 
           {/* Preset pills */}
@@ -178,6 +218,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_SESSIONS_PER_DAY}
                   step={50}
                   value={inputs.sessionsPerDay}
                   onChange={(e) => updateNum('sessionsPerDay', e.target.value)}
@@ -205,6 +246,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={100}
                   value={inputs.systemPromptTokens}
                   onChange={(e) => updateNum('systemPromptTokens', e.target.value)}
@@ -217,6 +259,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={50}
                   value={inputs.userPromptTokensPerTurn}
                   onChange={(e) => updateNum('userPromptTokensPerTurn', e.target.value)}
@@ -229,6 +272,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_RAG_CHUNKS}
                   step={1}
                   value={inputs.ragChunksPerTurn}
                   onChange={(e) => updateNum('ragChunksPerTurn', e.target.value)}
@@ -241,6 +285,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={50}
                   value={inputs.tokensPerChunk}
                   onChange={(e) => updateNum('tokensPerChunk', e.target.value)}
@@ -261,16 +306,19 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   }}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-teal-600 focus:outline-none"
                 >
-                  <option value="every_turn">Fresh retrieval every turn</option>
-                  <option value="first_turn_only">Turn 1 only (kept in history)</option>
+                  <option value="every_turn">Fresh retrieval every turn (ephemeral)</option>
+                  <option value="first_turn_only">Turn 1 only (retained in history)</option>
                 </select>
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-slate-800">Tool observation per step (tokens)</span>
+                <span className="font-medium text-slate-800">
+                  Tool observation per prior step (tokens)
+                </span>
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={100}
                   value={inputs.toolObservationTokensPerTurn}
                   onChange={(e) => updateNum('toolObservationTokensPerTurn', e.target.value)}
@@ -283,6 +331,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={50}
                   value={inputs.outputTokensPerTurn}
                   onChange={(e) => updateNum('outputTokensPerTurn', e.target.value)}
@@ -295,6 +344,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_FIELD}
                   step={100}
                   value={inputs.reasoningTokensPerTurn}
                   onChange={(e) => updateNum('reasoningTokensPerTurn', e.target.value)}
@@ -349,6 +399,21 @@ export default function AgentRagCalculatorClient({ models }: Props) {
               </label>
 
               <label className="block text-sm">
+                <span className="font-medium text-slate-800">
+                  Cache write share (% of uncached input)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={inputs.cacheWriteSharePercent ?? 0}
+                  onChange={(e) => updateNum('cacheWriteSharePercent', e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-950 focus:border-teal-600 focus:outline-none"
+                />
+              </label>
+
+              <label className="block text-sm">
                 <span className="font-medium text-slate-800">API / tool retry overhead (%)</span>
                 <input
                   type="number"
@@ -373,6 +438,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   <input
                     type="number"
                     min={0}
+                    max={MAX_TOKENS_PER_FIELD}
                     step={100}
                     value={inputs.embeddingTokensPerSession}
                     onChange={(e) => updateNum('embeddingTokensPerSession', e.target.value)}
@@ -384,6 +450,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   <input
                     type="number"
                     min={0}
+                    max={MAX_EMBEDDING_RATE_PER_1M}
                     step={0.01}
                     value={inputs.embeddingCostPer1MTokens}
                     onChange={(e) => updateNum('embeddingCostPer1MTokens', e.target.value)}
@@ -400,7 +467,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                 Focused model
                 <select
-                  value={selectedModel?.id ?? ''}
+                  value={selectedEval?.model.id ?? ''}
                   onChange={(e) => setSelectedModelId(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-950 focus:border-teal-600 focus:outline-none"
                 >
@@ -422,7 +489,10 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                       {formatUsd(selectedEval.monthlyTotalCost)}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600">
-                      {formatInt(selectedEval.monthlyLlmCalls)} LLM calls / mo
+                      {formatInt(selectedEval.effectiveMonthlyLlmCalls)} billed calls / mo
+                      {inputs.retriesPercent > 0
+                        ? ` (incl. ${inputs.retriesPercent}% retries)`
+                        : ''}
                     </p>
                   </div>
 
@@ -437,12 +507,28 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   </div>
 
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <p className="text-xs font-medium text-slate-600">Prefix cache savings</p>
-                    <p className="mt-1 text-lg font-bold text-teal-800">
-                      {formatUsd(selectedEval.monthlyCacheSavings)}
+                    <p className="text-xs font-medium text-slate-600">
+                      {selectedEval.monthlyCacheSavings !== null &&
+                      selectedEval.monthlyCacheSavings < 0
+                        ? 'Net cache delta'
+                        : 'Prefix cache savings'}
+                    </p>
+                    <p
+                      className={`mt-1 text-lg font-bold ${
+                        selectedEval.monthlyCacheSavings !== null &&
+                        selectedEval.monthlyCacheSavings < 0
+                          ? 'text-rose-700'
+                          : 'text-teal-800'
+                      }`}
+                    >
+                      {selectedEval.hasCacheReadRate || selectedEval.hasCacheWriteRate
+                        ? formatUsd(selectedEval.monthlyCacheSavings)
+                        : '—'}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600">
-                      vs {formatUsd(selectedEval.monthlyLlmCostNoCache)} uncached
+                      {!selectedEval.hasCacheReadRate && !selectedEval.hasCacheWriteRate
+                        ? 'No verified cache rate'
+                        : `vs ${formatUsd(selectedEval.monthlyLlmCostNoCache)} uncached`}
                     </p>
                   </div>
 
@@ -471,17 +557,23 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                       <CheckCircle2 className="size-3.5" aria-hidden="true" />
                       Fits within context window
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                      <HelpCircle className="size-3.5" aria-hidden="true" />
+                      Context window unknown
+                    </span>
+                  )}
 
                   {selectedEval.triggersLongContext && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                       <Sparkles className="size-3.5" aria-hidden="true" />
-                      Long-context tier triggered
+                      Long-context tier ({selectedEval.longContextTurnsCount}/
+                      {selectedEval.turnsPerSession} turns)
                     </span>
                   )}
                 </div>
 
-                {/* Session token totals */}
+                {/* Session token & overhead totals */}
                 <div className="rounded-xl border border-slate-200 p-3.5 text-xs text-slate-700 space-y-1.5">
                   <div className="flex justify-between">
                     <span>Total input tokens / session ({selectedEval.turnsPerSession} turns)</span>
@@ -503,6 +595,15 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                       </span>
                     </div>
                   )}
+                  {selectedEval.monthlyRetryOverheadCost !== null &&
+                    selectedEval.monthlyRetryOverheadCost > 0 && (
+                      <div className="flex justify-between">
+                        <span>Monthly retry overhead ({inputs.retriesPercent}%)</span>
+                        <span className="font-semibold text-slate-950">
+                          {formatUsd(selectedEval.monthlyRetryOverheadCost)}
+                        </span>
+                      </div>
+                    )}
                   {selectedEval.monthlyEmbeddingCost > 0 && (
                     <div className="flex justify-between">
                       <span>Monthly embedding pass-through</span>
@@ -518,6 +619,12 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   <summary className="cursor-pointer text-xs font-bold text-slate-800">
                     Inspect per-turn token growth ({selectedEval.turnProfiles.length} turns)
                   </summary>
+                  {!selectedEval.hasCacheReadRate && (
+                    <p className="mt-2 text-xs text-amber-800">
+                      This model has no verified prompt cache read rate in the catalog, so effective
+                      cache discount is 0.0% on every turn.
+                    </p>
+                  )}
                   <div className="mt-3 max-h-52 overflow-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-slate-200 text-slate-600">
@@ -536,7 +643,11 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                             <td className="py-1 pr-2">{formatInt(tp.historyTokens)}</td>
                             <td className="py-1 pr-2">{formatInt(tp.ragTokens)}</td>
                             <td className="py-1 pr-2 font-semibold">{formatInt(tp.inputTokens)}</td>
-                            <td className="py-1">{tp.effectiveCacheHitPercent.toFixed(1)}%</td>
+                            <td className="py-1">
+                              {selectedEval.hasCacheReadRate
+                                ? `${tp.effectiveCacheHitPercent.toFixed(1)}%`
+                                : '0.0% (n/a)'}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -556,7 +667,11 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 Ranked models for this workflow ({filteredRankings.length})
               </h2>
               <p className="text-xs text-slate-600">
-                Models that fit the peak turn context window are ranked first by 30-day total cost.
+                Verified-fitting models rank first by 30-day total cost, followed by unknown-context
+                models and overflowing models.
+                {excludedUnpricedCount > 0
+                  ? ` (${excludedUnpricedCount} catalog models without verified token rates excluded.)`
+                  : ''}
               </p>
             </div>
 
@@ -597,7 +712,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   onChange={(e) => setOnlyFitting(e.target.checked)}
                   className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                 />
-                Fits context only
+                Verified fits only
               </label>
             </div>
           </div>
@@ -609,14 +724,14 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                   <th className="py-2.5 pr-3">Model</th>
                   <th className="py-2.5 pr-3">30-Day Total</th>
                   <th className="py-2.5 pr-3">Per Session</th>
-                  <th className="py-2.5 pr-3">Cache Savings</th>
+                  <th className="py-2.5 pr-3">Cache Delta</th>
                   <th className="py-2.5 pr-3">Peak Context</th>
                   <th className="py-2.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredRankings.slice(0, 40).map((row) => {
-                  const isSelected = row.model.id === selectedModel?.id;
+                  const isSelected = row.model.id === selectedEval?.model.id;
                   return (
                     <tr
                       key={row.model.id}
@@ -648,31 +763,46 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                       <td className="py-2.5 pr-3 text-slate-700">
                         {formatUsd(row.costPerSession)}
                       </td>
-                      <td className="py-2.5 pr-3 text-teal-800">
-                        {formatUsd(row.monthlyCacheSavings)}
+                      <td
+                        className={`py-2.5 pr-3 ${
+                          row.monthlyCacheSavings !== null && row.monthlyCacheSavings < 0
+                            ? 'text-rose-700'
+                            : 'text-teal-800'
+                        }`}
+                      >
+                        {row.hasCacheReadRate || row.hasCacheWriteRate
+                          ? formatUsd(row.monthlyCacheSavings)
+                          : '—'}
                       </td>
                       <td className="py-2.5 pr-3 text-slate-700">
                         {row.peakContextUtilizationPercent !== null
                           ? `${row.peakContextUtilizationPercent}%`
                           : '—'}
                         <span className="ml-1 text-xs text-slate-500">
-                          ({row.model.contextWindow ?? 'n/a'})
+                          ({row.model.contextWindow ?? 'unknown'})
                         </span>
                       </td>
                       <td className="py-2.5">
-                        {row.exceedsContextWindow === true ? (
-                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">
-                            Overflow
-                          </span>
-                        ) : row.triggersLongContext ? (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                            Long-ctx tier
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
-                            Fits
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1">
+                          {row.exceedsContextWindow === true ? (
+                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">
+                              Overflow
+                            </span>
+                          ) : row.exceedsContextWindow === null ? (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                              Unknown ctx
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                              Fits
+                            </span>
+                          )}
+                          {row.triggersLongContext && (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                              Long-ctx ({row.longContextTurnsCount}/{row.turnsPerSession})
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -686,26 +816,40 @@ export default function AgentRagCalculatorClient({ models }: Props) {
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs leading-relaxed text-slate-700 space-y-2">
           <div className="flex items-center gap-2 font-bold text-slate-900">
             <Layers className="size-4 text-teal-800" aria-hidden="true" />
-            <span>Formula transparency &amp; scope disclosures</span>
+            <span>Formula transparency &amp; provider vs. estimation disclosures</span>
           </div>
           <p>
-            <strong>Per-turn pricing:</strong> Each turn <code>t</code> (1..N) is evaluated through
-            PromptBill&apos;s shared <code>pricingEngine</code> using official USD per 1M token
-            rates, including prompt cache read rates, long-context tier multipliers, reasoning
-            tokens (billed at output rates), and retry overhead.
+            <strong>Per-turn pricing &amp; long-context thresholds:</strong> Turns are evaluated
+            through PromptBill&apos;s shared <code>pricingEngine</code> using official USD per 1M
+            token rates. Long-context tier multipliers apply only to individual turns whose input
+            tokens strictly exceed a model&apos;s verified <code>longContextThresholdTokens</code>.
+            Reasoning tokens are billed at output rates and counted alongside input and output
+            tokens in peak context-window fit checks.
           </p>
           <p>
-            <strong>Prefix cache eligibility:</strong> On turn 1, only the static system prompt is
-            eligible for prefix caching; on turns 2..N, the system prompt plus retained conversation
-            history (and turn-1 RAG context when using &ldquo;Turn 1 only&rdquo;) are eligible.
-            Actual cache hit rates depend on provider TTLs, minimum cacheable prefix thresholds, and
-            prompt stability.
+            <strong>History, RAG &amp; tool-observation assumptions:</strong> Prior turns accumulate
+            user + assistant output + tool observation tokens; tool observations generated in step{' '}
+            <code>t-1</code> enter input context on step <code>t</code> (a 1-turn session includes 0
+            prior observations). &ldquo;Fresh retrieval every turn&rdquo; models ephemeral chunks
+            appended at the end of each turn (not accumulated into history), whereas &ldquo;Turn 1
+            only&rdquo; retains initial chunks until evicted by a sliding window.
           </p>
           <p>
-            <strong>Unsupported / excluded factors:</strong> Vector database hosting, reranker APIs,
-            tool execution compute, message framing overhead, and provider-specific tokenizer
-            differences are not auto-assumed. Embedding costs are included only when you explicitly
-            enter an embedding token volume and rate.
+            <strong>Prefix cache eligibility vs. provider behavior:</strong> On Turn 1 (or any turn
+            where a sliding window evicts earlier history), only the static system prompt is
+            eligible for prefix caching. On Turns 2..N without eviction, only the stable prefix
+            already sent on Turn <code>t-1</code> is eligible—brand-new assistant outputs, tool
+            observations, user messages, and fresh RAG chunks are never credited as cache hits on
+            their first turn. Optional cache-write surcharges apply only when a model has a verified{' '}
+            <code>cacheWritePer1M</code> rate and you enter a non-zero Cache Write Share. Provider
+            minimum cacheable prefix thresholds (e.g., 1K–4K tokens) and cache TTL expirations are
+            not automatically enforced.
+          </p>
+          <p>
+            <strong>Retries &amp; excluded factors:</strong> Retry overhead scales LLM API calls per{' '}
+            <code>pricingEngine</code> and does not scale optional embedding pass-through costs.
+            Vector database hosting, reranker APIs, tool execution compute, per-message framing
+            tokens, max-output-token caps, and provider-specific tokenizer differences are excluded.
           </p>
         </section>
       </div>
