@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { recordPlaygroundSession } from '@/lib/workspaceActivity';
 import {
   ArrowUp,
   Check,
@@ -722,6 +723,25 @@ export function LLMPlayground({
             },
           }));
         }
+      }
+
+      if (results.size > 0) {
+        const succeededModels = models.filter((model) => results.has(model.slug)).map((model) => model.name);
+        let totalTokens = 0;
+        let totalCostUsd = 0;
+        let hasCost = false;
+        for (const item of results.values()) {
+          totalTokens += item.totalTokens;
+          if (typeof item.costUsd === 'number' && Number.isFinite(item.costUsd)) {
+            totalCostUsd += item.costUsd;
+            hasCost = true;
+          }
+        }
+        recordPlaygroundSession(window.localStorage, {
+          models: succeededModels,
+          totalTokens,
+          estimatedUsd: hasCost ? totalCostUsd : null,
+        });
       }
 
       setRuns((prev) => {

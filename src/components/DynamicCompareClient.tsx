@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { recordRecentComparison } from '@/lib/workspaceActivity';
 import { formatTokenPrice as fmtPrice } from '@/lib/formatPrice';
 import { reportLink } from '@/lib/comparisonLinks';
 import Link from 'next/link';
@@ -419,6 +420,21 @@ export function DynamicCompareClient({
 
   const [extraSlugs, setExtraSlugs] = useState<string[]>(() => initialSlugs.slice(2, 6));
   const [showAddRow, setShowAddRow] = useState<boolean>(initialSlugs.length > 2);
+
+  useEffect(() => {
+    const slugs = Array.from(new Set([modelASlug, modelBSlug, ...extraSlugs].filter(Boolean)));
+    if (slugs.length < 2) return;
+    const labels = slugs.map(slug => {
+      const match = trackedModels.find(m => String(m.slug) === slug);
+      return match?.name ? String(match.name) : slug;
+    });
+    const params = new URLSearchParams({ models: slugs.join(',') });
+    recordRecentComparison(window.localStorage, {
+      slugs,
+      labels,
+      href: `/compare?${params.toString()}`,
+    });
+  }, [modelASlug, modelBSlug, extraSlugs, trackedModels]);
   const [pickerSlug, setPickerSlug] = useState<string>(() => {
     const unused = sortedCatalog.find(
       (m) => String(m.slug) !== modelASlug && String(m.slug) !== modelBSlug && !extraSlugs.includes(m.slug)

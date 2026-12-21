@@ -4,22 +4,27 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
+import type { SavedWorkload } from '@/lib/savedWorkloads';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
+import { DashboardSummary } from './DashboardSummary';
 import { WorkspaceBackup } from './WorkspaceBackup';
 import { UpdatesTimeline } from './UpdatesTimeline';
 import { WorkspaceNav } from './WorkspaceNav';
 import type { TimelineEvent } from '@/lib/updateTimeline';
+import type { ObservedAlternativeChange } from '@/lib/workspaceAlerts';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
 
-export function PersonalWorkspace({ models, view, events }: { models: ToolModelData[] } & (
-  { view: 'dashboard' | 'watchlist'; events?: never } | { view: 'updates'; events: TimelineEvent[] }
+export function PersonalWorkspace({ models, view, events, releases, alternativeChanges }: { models: ToolModelData[] } & (
+  { view: 'dashboard'; events?: never; releases?: TimelineEvent[]; alternativeChanges?: ObservedAlternativeChange[] }
+  | { view: 'watchlist'; events?: never; releases?: never; alternativeChanges?: never }
+  | { view: 'updates'; events: TimelineEvent[]; releases?: never; alternativeChanges?: never }
 )) {
   const [watches, setWatches] = useState<Watch[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
-  const [workloads, setWorkloads] = useState<number | null>(null);
+  const [workloads, setWorkloads] = useState<SavedWorkload[] | null>(null);
 
   useEffect(() => subscribeToWorkspace(() => {
     try {
@@ -34,7 +39,7 @@ export function PersonalWorkspace({ models, view, events }: { models: ToolModelD
 
     if (view === 'dashboard') {
       try {
-        setWorkloads(readWorkspace(localStorage, 'workloads').length);
+        setWorkloads(readWorkspace(localStorage, 'workloads'));
       } catch {
         setWorkloads(null);
       }
@@ -92,10 +97,17 @@ export function PersonalWorkspace({ models, view, events }: { models: ToolModelD
     {view === 'dashboard' && ready && <>
       {workloads === null && <p role="alert" className="text-rose-700">Unable to count saved workloads. Saved data has been preserved.</p>}
       <div className="grid grid-cols-3 gap-3 border-y border-slate-200 py-6">
-        <Link href="/workloads"><strong className="block text-3xl">{workloads ?? 'N/A'}</strong><span className="text-sm">Saved workloads</span></Link>
+        <Link href="/workloads"><strong className="block text-3xl">{workloads === null ? 'N/A' : workloads.length}</strong><span className="text-sm">Saved workloads</span></Link>
         <Link href="/watchlist"><strong className="block text-3xl">{watches.length}</strong><span className="text-sm">Watched models</span></Link>
         <Link href="/updates#saved-snapshot"><strong className="block text-3xl">{changes.length}</strong><span className="text-sm">Watchlist changes</span></Link>
       </div>
+      <DashboardSummary
+        models={models}
+        watches={watches}
+        workloads={workloads}
+        releases={releases ?? []}
+        alternativeChanges={alternativeChanges ?? []}
+      />
     </>}
     {view !== 'updates' && <section className="space-y-3">
       <h2 className="text-xl font-semibold">Follow a model</h2>
