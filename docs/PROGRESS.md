@@ -3,7 +3,9 @@
 ## Current status
 - MEM-01 — COMPLETED. Repository memory setup and consistency/fresh-session walkthrough passed.
 - MEM-02 — COMPLETED. Memory published on docs/repository-memory in PR #18.
-- MEM-03 — IN PROGRESS. Record standing Git authorization, reconcile external main merge, verify documentation and required checks, merge PR #18 when safe, verify remote/deployment evidence.
+- MEM-03 — COMPLETED. Standing Git authorization documented and validated; publication uses documentation PR #18. Verify current PR/main state on recovery.
+- Validation — AGENTS is 55 lines; all 12 phases/43 task IDs and links pass. Reviewed PR diff is Markdown only, with no credential-like content or whitespace errors. Application tests were not rerun for this documentation-only task.
+- Deployment evidence at checkpoint — Cloudflare build for external merge d17fdd0 was in progress; warm-cache and IndexNow checks succeeded. Production availability of the partial personal workspace is not verified.
 - Application phase — P04 Retention, task [P04-02](phases/P04-retention.md) — PARTIAL.
 - Latest completed application task — P04-01 comparison handoff, commit 1b70d4b.
 - Exact next development task — recover and validate P04-02 personal workspace, then update its status. Do not start another phase first.
@@ -13,7 +15,7 @@
 ## Checkout and persistence
 - Latest observed remote main is d17fdd0, the externally performed merge of recovery PR #19. This was discovered while starting MEM-03; it was not performed by this agent operation.
 - Published earlier commits include 5e42a31, 1080c28, 5983116 (accuracy); fac27c0 (tokenizers); 3dfdaa5 (usage provenance); c33f988 (workloads); 1b70d4b (comparison handoff).
-- Memory is reviewed in PR #18 from docs/repository-memory. MEM-03 will merge this documentation task after verification; verify PR/remote state when resuming.
+- Memory and permanent Git rules are published through PR #18 from docs/repository-memory. Merge is authorized after documentation verification; confirm remote main contains the PR before relying on a fresh main checkout.
 - Unfinished application work is committed and pushed on recovery/p04-personal-workspace at 4f3dfec225cf824424d8591a1a2e35967be3a0b3. All six original files were verified byte-for-byte against saved hashes. No code was discarded or altered during persistence.
 - Recovery code is now also present on remote main through externally merged PR #19. It remains PARTIAL and insufficiently tested regardless of its Git location. Do not cherry-pick it again if already in the checkout.
 - No application changes were implemented, merged into main or deployed by MEM-02. Recovery commits are backups, not completion evidence.
