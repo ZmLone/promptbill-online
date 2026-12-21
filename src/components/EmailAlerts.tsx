@@ -2,17 +2,32 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { budgetAlertInputs, type SavedWorkload } from '@/lib/savedWorkloads';
 import type { Watch } from '@/lib/workspaceStorage';
 
 const field = 'min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal';
 
-export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | null; eligibleSlugs: string[] }) {
+type AlertCategory = 'deprecation' | 'price' | 'budget';
+
+export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
+  watches: Watch[] | null;
+  workloads: SavedWorkload[] | null;
+  eligibleSlugs: string[];
+}) {
   const [available, setAvailable] = useState<boolean | null>(null);
-  const [category, setCategory] = useState<'deprecation' | 'price'>('deprecation');
-  const [consent, setConsent] = useState(false);
+  const [category, setCategory] = useState<AlertCategory>('deprecation');
+  const [workloadId, setWorkloadId] = useState('');
+  const [consent, setConsent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const options = watches?.filter(watch => eligibleSlugs.includes(watch.slug)) ?? [];
+  const budgets = (workloads ?? []).flatMap(workload => {
+    const inputs = budgetAlertInputs(workload);
+    return inputs && eligibleSlugs.includes(workload.slug) ? [{ workload, inputs }] : [];
+  });
+  const budget = budgets.find(({ workload }) => workload.id === workloadId);
+  const consentKey = category === 'budget' ? JSON.stringify([workloadId, budget?.workload.slug, budget?.inputs]) : category;
+  const canEnroll = category === 'budget' ? Boolean(budget) : options.length > 0;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -24,7 +39,7 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
 
   async function enroll(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !canEnroll || consent !== consentKey) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setBusy(true);
@@ -34,10 +49,11 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: data.get('email'), slug: data.get('slug'), category, consent: data.has('consent'),
-          ...(category === 'price'
-            ? { priceThresholdPercent: Number(data.get('priceThresholdPercent')) }
-            : { frequency: data.get('frequency') }),
+          email: data.get('email'), slug: category === 'budget' ? budget?.workload.slug : data.get('slug'),
+          category, consent: true,
+          ...(category === 'price' ? { priceThresholdPercent: Number(data.get('priceThresholdPercent')) } : {}),
+          ...(category === 'budget' ? { budgetInputs: budget?.inputs } : {}),
+          ...(category === 'deprecation' ? { frequency: data.get('frequency') } : {}),
         }),
       });
       if (!response.ok) {
@@ -46,7 +62,8 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
       }
       form.reset();
       setCategory('deprecation');
-      setConsent(false);
+      setWorkloadId('');
+      setConsent(null);
       setMessage('If the address is eligible, we will send a confirmation link. Check your inbox to finish subscribing.');
     } catch {
       setMessage('Could not submit your request. Try again.');
@@ -61,44 +78,66 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
     {available === false && <p>Email alerts are currently unavailable.</p>}
     {available && <>
       <p className="max-w-2xl text-slate-600">
-        Get future deprecation or reviewed price-change alerts for one watched model per email address.
-        Use the link in any alert or confirmation email to manage your subscription.
+        Choose one alert type per email address. Use the link in any alert or confirmation email to manage it.
       </p>
-      {!options.length && <p>
-        Follow a currently tracked model on your <Link href="/watchlist" className="underline">watchlist</Link> to subscribe.
-      </p>}
-      {!!options.length && <form onSubmit={enroll} className="max-w-md space-y-3">
-        <label className="grid gap-1 text-sm font-semibold">Model
-          <select className={field} name="slug" defaultValue="" onChange={() => setConsent(false)} required>
-            <option value="" disabled>Choose a model</option>
-            {options.map(({ slug }) => <option key={slug} value={slug}>{slug}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">Email address
-          <input className={field} name="email" type="email" autoComplete="email" maxLength={254} required />
-        </label>
+      <form onSubmit={enroll} className="max-w-md space-y-3">
         <label className="grid gap-1 text-sm font-semibold">Alert type
           <select className={field} name="category" value={category}
             onChange={event => {
-              setCategory(event.target.value === 'price' ? 'price' : 'deprecation');
-              setConsent(false);
+              setCategory(event.target.value as AlertCategory);
+              setWorkloadId('');
+              setConsent(null);
             }}>
             <option value="deprecation">Documented deprecations</option>
             <option value="price">Reviewed price changes</option>
+            <option value="budget">Workload budget crossings</option>
           </select>
+        </label>
+        {category === 'budget' ? (
+          budgets.length > 0 ? <>
+            <label className="grid gap-1 text-sm font-semibold">Saved workload
+              <select className={field} value={workloadId} required
+                onChange={event => { setWorkloadId(event.target.value); setConsent(null); }}>
+                <option value="" disabled>Choose a workload</option>
+                {budgets.map(({ workload }) => <option key={workload.id} value={workload.id}>
+                  {workload.name} ({workload.slug})
+                </option>)}
+              </select>
+            </label>
+            <p className="text-sm text-slate-600">
+              We store a snapshot of the selected model, per-request token counts, daily requests, retry rate, monthly
+              budget and currency conversion. Your workload name stays in this browser. To update the snapshot,
+              unsubscribe and sign up again.
+            </p>
+          </> : <p className="text-sm text-slate-600">
+            Save a <Link href="/workloads" className="underline">workload</Link> with a monthly budget, a tracked model
+            and standard rates. Workloads using cached input or batch pricing are ineligible.
+          </p>
+        ) : (
+          options.length > 0 ? <label className="grid gap-1 text-sm font-semibold">Model
+            <select className={field} name="slug" defaultValue="" onChange={() => setConsent(null)} required>
+              <option value="" disabled>Choose a model</option>
+              {options.map(({ slug }) => <option key={slug} value={slug}>{slug}</option>)}
+            </select>
+          </label> : <p className="text-sm text-slate-600">
+            Follow a currently tracked model on your <Link href="/watchlist" className="underline">watchlist</Link> to subscribe.
+          </p>
+        )}
+        <label className="grid gap-1 text-sm font-semibold">Email address
+          <input className={field} name="email" type="email" autoComplete="email" maxLength={254} required />
         </label>
         {category === 'price' ? <>
           <label className="grid gap-1 text-sm font-semibold">Minimum rate change (%)
             <input className={field} name="priceThresholdPercent" type="number" min="0" step="any"
-              aria-describedby="price-email-threshold" onChange={() => setConsent(false)} required />
+              aria-describedby="price-email-threshold" onChange={() => setConsent(null)} required />
           </label>
           <p id="price-email-threshold" className="text-sm text-slate-600">
             Get an email when either the standard input or output rate rises or falls by at least this percentage.
             Enter 0 to include any reviewed change.
           </p>
-        </> : <>
+        </> : category === 'deprecation' && <>
           <label className="grid gap-1 text-sm font-semibold">Email delivery
-            <select className={field} name="frequency" defaultValue="as-published" onChange={() => setConsent(false)}>
+            <select className={field} name="frequency" defaultValue="as-published" onChange={() => setConsent(null)}>
               <option value="as-published">As published in the catalog</option>
               <option value="weekly">Weekly digest</option>
             </select>
@@ -106,16 +145,19 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
           <p className="text-sm text-slate-600">We send a weekly digest only if the previous week had a documented deprecation for your model.</p>
         </>}
         <label className="flex items-start gap-2 text-sm">
-          <input className="mt-1" name="consent" type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} required />
-          <span>{category === 'price'
-            ? 'I agree to receive reviewed price-change alerts for this model at the threshold I entered.'
-            : 'I agree to receive deprecation alerts for this model on the schedule I selected.'} I can unsubscribe at any time.</span>
+          <input className="mt-1" name="consent" type="checkbox" checked={consent === consentKey} disabled={!canEnroll}
+            onChange={event => setConsent(event.target.checked ? consentKey : null)} required />
+          <span>{category === 'budget'
+            ? 'I agree to share these figures and get an email when reviewed rates move the estimated cost above or back within the budget.'
+            : category === 'price'
+              ? 'I agree to receive reviewed price-change alerts for this model at the threshold I entered.'
+              : 'I agree to receive deprecation alerts for this model on the schedule I selected.'} I can unsubscribe at any time.</span>
         </label>
         <p className="text-sm"><Link className="underline" href="/privacy-policy#email-alert-privacy">Email alert privacy</Link></p>
-        <button disabled={busy} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60">
+        <button disabled={busy || !canEnroll} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60">
           Send confirmation email
         </button>
-      </form>}
+      </form>
       {message && <p role="status" className="text-sm">{message}</p>}
     </>}
   </section>;

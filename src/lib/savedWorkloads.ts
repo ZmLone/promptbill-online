@@ -41,6 +41,28 @@ export function nonnegative(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
+export type BudgetAlertInputs = Pick<WorkloadUsage, 'input' | 'output' | 'calls' | 'retriesPercent'> &
+  Pick<WorkloadMoney, 'unitsPerUsd'> & { monthlyBudget: number };
+
+export function parseBudgetAlertInputs(value: unknown): BudgetAlertInputs | null {
+  if (!record(value) || Object.keys(value).length !== 6) return null;
+  const { input, output, calls, retriesPercent, monthlyBudget, unitsPerUsd } = value;
+  if (!nonnegative(input) || !nonnegative(output) || !nonnegative(calls) ||
+      !nonnegative(retriesPercent) || retriesPercent > 100 || !nonnegative(monthlyBudget) ||
+      !nonnegative(unitsPerUsd) || unitsPerUsd === 0) return null;
+  return { input, output, calls, retriesPercent, monthlyBudget, unitsPerUsd };
+}
+
+export function usesStandardWorkloadRates({ cacheHitPercent, input, batchPercent }: WorkloadUsage) {
+  return (cacheHitPercent === 0 || input === 0) && batchPercent === 0;
+}
+
+export function budgetAlertInputs(workload: SavedWorkload): BudgetAlertInputs | null {
+  if (!usesStandardWorkloadRates(workload)) return null;
+  const { input, output, calls, retriesPercent, monthlyBudget, unitsPerUsd } = workload;
+  return parseBudgetAlertInputs({ input, output, calls, retriesPercent, monthlyBudget, unitsPerUsd });
+}
+
 export function dated(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value));
 }
@@ -80,7 +102,7 @@ export function parseSavedWorkloads(value: unknown): SavedWorkload[] {
   return items;
 }
 
-export function workloadCostInputs(usage: WorkloadUsage): CostInputs {
+export function workloadCostInputs(usage: Omit<WorkloadUsage, 'slug'>): CostInputs {
   return {
     inputTokensPerCall: usage.input,
     outputTokensPerCall: usage.output,

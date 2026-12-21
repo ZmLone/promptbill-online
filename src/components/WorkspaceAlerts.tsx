@@ -204,6 +204,6 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         </li>)}
       </ul>}
     </section>}
-    <EmailAlerts watches={watches} eligibleSlugs={emailSlugs} />
+    <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} />
   </div>;
 }

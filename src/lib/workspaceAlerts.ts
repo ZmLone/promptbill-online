@@ -1,5 +1,5 @@
 import { calculateModelCost, parseContextTokens } from './pricingEngine.ts';
-import { nonnegative, record, workloadCostInputs, type SavedWorkload } from './savedWorkloads.ts';
+import { nonnegative, record, usesStandardWorkloadRates, workloadCostInputs, type BudgetAlertInputs, type SavedWorkload } from './savedWorkloads.ts';
 import { filterTimeline, isCalendarDate, localDateKey, type TimelineEvent } from './updateTimeline.ts';
 
 export const workspaceAlertsKey = 'promptbill-alerts-v1';
@@ -145,10 +145,10 @@ export function largestRateChangePercent({ before, after }: ObservedPriceChange)
   return Math.max(input, output);
 }
 
-function workloadImpact(change: ObservedPriceChange, workload: SavedWorkload) {
+export function standardWorkloadImpact(change: ObservedPriceChange,
+  workload: Omit<BudgetAlertInputs, 'monthlyBudget'> & { monthlyBudget: number | null }) {
   const contextLimit = parseContextTokens(change.contextWindow);
-  if ((workload.cacheHitPercent > 0 && workload.input > 0) || workload.batchPercent > 0 ||
-    (contextLimit !== null && workload.input + workload.output > contextLimit) ||
+  if ((contextLimit !== null && workload.input + workload.output > contextLimit) ||
     (change.longContextThresholdTokens && workload.input > change.longContextThresholdTokens)) {
     return null;
   }
@@ -156,7 +156,7 @@ function workloadImpact(change: ObservedPriceChange, workload: SavedWorkload) {
   const estimate = ({ inputPer1M, outputPer1M }: DatedRates) => calculateModelCost({
     id: change.slug, name: change.modelName, provider: change.host, inputPer1M, outputPer1M,
     cachedInputPer1M: null, cacheWritePer1M: null, batchDiscount: null,
-  }, workloadCostInputs(workload)).monthlyTotalCost;
+  }, workloadCostInputs({ ...workload, cacheHitPercent: 0, batchPercent: 0 })).monthlyTotalCost;
   const before = estimate(change.before);
   const after = estimate(change.after);
   if (!nonnegative(before) || !nonnegative(after) ||
@@ -195,7 +195,9 @@ export function priceAlerts(
     const percent = largestRateChangePercent(change);
     const meetsThreshold = percent !== null && (percent >= settings.priceThresholdPercent ||
       settings.priceThresholdPercent - percent < priceThresholdTolerance);
-    const impacts = related.map(workload => ({ workload, estimate: workloadImpact(change, workload) }));
+    const impacts = related.map(workload => ({
+      workload, estimate: usesStandardWorkloadRates(workload) ? standardWorkloadImpact(change, workload) : null,
+    }));
     if (!meetsThreshold && !impacts.some(({ estimate }) => estimate?.crossing)) return [];
     return [{ change, impacts }];
   });

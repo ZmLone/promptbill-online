@@ -1,4 +1,4 @@
--- Apply only to the dedicated alert email database, followed by db/alert-email-price-threshold.sql once.
+-- Apply only to the dedicated alert email database, followed by the email migrations in HYBRID.md.
 CREATE TABLE IF NOT EXISTS alert_email_preferences (
   id TEXT PRIMARY KEY,
   email_key TEXT NOT NULL UNIQUE,

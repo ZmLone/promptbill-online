@@ -32,21 +32,25 @@ const bindings = {
   ALERT_EMAIL_SIGNING_KEY: 'f4'.repeat(32),
 };
 
-async function installSchema(db: D1Database, beforeMigration?: (db: D1Database) => Promise<void>) {
+type MigrationSeed = (db: D1Database) => Promise<void>;
+
+async function installSchema(db: D1Database, beforeMigration?: MigrationSeed, beforeBudgetMigration?: MigrationSeed) {
   const sql = await readFile('db/alert-email.sql', 'utf8');
   await db.batch(sql.split(';').filter(part => part.trim()).map(part => db.prepare(part)));
   await beforeMigration?.(db);
   await db.prepare(await readFile('db/alert-email-price-threshold.sql', 'utf8')).run();
+  await beforeBudgetMigration?.(db);
+  await db.prepare(await readFile('db/alert-email-budget.sql', 'utf8')).run();
 }
 
-async function fixture(t: TestContext, beforeMigration?: (db: D1Database) => Promise<void>) {
+async function fixture(t: TestContext, beforeMigration?: MigrationSeed, beforeBudgetMigration?: MigrationSeed) {
   const local = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: 'export default { fetch() { return new Response() } }',
     d1Databases: ['ALERT_EMAIL_DB'],
   }));
   t.after(() => local.dispose());
   const db = await local.getD1Database('ALERT_EMAIL_DB') as unknown as D1Database;
-  await installSchema(db, beforeMigration);
+  await installSchema(db, beforeMigration, beforeBudgetMigration);
   const env: AlertEmailEnv = { ...bindings, ALERT_EMAIL_DB: db };
   const mail: { to: string; text: string; subject: string; key: string }[] = [];
   const send: NonNullable<Parameters<typeof emailAlertRequest>[3]> = async (message, key) => {
@@ -321,6 +325,110 @@ test('price delivery skips stale, future, unreviewed and irrelevant evidence and
   await runPrices([{ ...newer, id: 'after-unsubscribe', after: { ...newer.after, date: '2026-12-05' } }],
     new Date('2026-12-05T00:00:00Z'));
   assert.equal(mail.length, 1);
+});
+
+const budgetInputs = { input: 1000, output: 0, calls: 1000, retriesPercent: 0, monthlyBudget: 30, unitsPerUsd: 1 };
+const budgetRequest = { email: address, slug: validSlug, category: 'budget', consent: true, budgetInputs };
+
+test('budget enrollment requires separate consent and accepts only comparable numeric inputs', async t => {
+  const { db, post, mail, token, runPrices } = await fixture(t);
+  const malformed = [
+    { ...budgetInputs, name: 'Private workload' },
+    { ...budgetInputs, cacheHitPercent: 10 },
+    { ...budgetInputs, batchPercent: 20 },
+    { ...budgetInputs, monthlyBudget: null },
+    { ...budgetInputs, input: '1000' },
+    { ...budgetInputs, unitsPerUsd: 0 },
+    { ...budgetInputs, retriesPercent: 101 },
+  ];
+  for (const body of [
+    { ...budgetRequest, consent: false },
+    { ...budgetRequest, budgetInputs: undefined },
+    { ...budgetRequest, priceThresholdPercent: 0 },
+    { ...budgetRequest, frequency: 'weekly' },
+    { ...budgetRequest, category: 'deprecation' },
+    ...malformed.map(budgetInputs => ({ ...budgetRequest, budgetInputs })),
+  ]) assert.equal((await post(body)).status, 400);
+  assert.equal(mail.length, 0);
+  assert.equal((await post(budgetRequest)).status, 202);
+  const row = await db.prepare('SELECT consent_version, budget_inputs, price_threshold_percent FROM alert_email_preferences')
+    .first<{ consent_version: string; budget_inputs: string; price_threshold_percent: number | null }>();
+  assert.equal(row?.consent_version, 'budget-crossings-v1');
+  assert.deepEqual(JSON.parse(row!.budget_inputs), budgetInputs);
+  assert.equal(row?.price_threshold_percent, null);
+  assert.match(mail[0].text, /Confirm budget-crossing alerts/);
+  assert.doesNotMatch(mail[0].text, /1000|Private workload/);
+  await runPrices([priceEvidence], new Date('2026-12-02T00:00:00Z'));
+  assert.equal(mail.length, 1);
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 400);
+});
+
+test('budget email shares the in-app boundary, ignores incomparable or stale quotes, and deduplicates delivery', async t => {
+  const { db, post, mail, token, runPrices } = await fixture(t);
+  const scaled = { ...budgetInputs, retriesPercent: 50, monthlyBudget: 90, unitsPerUsd: 2 };
+  await post({ ...budgetRequest, budgetInputs: scaled });
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  const manage = (action: string, clock = starts) => post({ token: token('manage'), action }, '/manage', clock);
+  const change = (alterations: Partial<ObservedPriceChange>) => [{ ...priceEvidence, ...alterations }];
+  await runPrices(change({ contextWindow: '999' }));
+  await runPrices(change({ longContextThresholdTokens: 999 }));
+  await runPrices(change({ slug: 'unrelated-model' }));
+  await runPrices(change({ after: { ...priceEvidence.after, sourceUrl: 'https://unreviewed.invalid' } }));
+  await runPrices(change({ after: { ...priceEvidence.after, date: '2026-12-01' } }));
+  await runPrices(change({ after: { ...priceEvidence.after, date: '2026-12-04' } }));
+  await runPrices([priceEvidence], new Date('2027-01-01T00:00:00Z'));
+  assert.equal(mail.length, 1);
+  // This estimate moves from exactly the budget to above it.
+  await Promise.all([runPrices(), runPrices(), runPrices()]);
+  assert.equal(mail.length, 2);
+  assert.match(mail[1].text, /moved above the subscribed budget/);
+  assert.match(mail[1].text, /Before: \$45\.00 USD\/month\. After: \$49\.50 USD\/month/);
+  assert.ok(mail[1].text.includes(priceEvidence.before.sourceUrl));
+  assert.ok(mail[1].text.includes(priceEvidence.after.sourceUrl));
+  assert.match(mail[1].key, /^alert-budget-[a-f0-9]{64}$/);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_attempts WHERE event_id = ?')
+    .bind(priceEvidence.id).first('count(*)'), 1);
+
+  const backWithin = { ...priceEvidence, id: 'budget-decrease', before: priceEvidence.after,
+    after: { ...priceEvidence.before, date: '2026-12-04' } };
+  const nextDay = new Date('2026-12-04T00:00:00Z');
+  assert.equal((await manage('pause', later)).status, 200);
+  await runPrices([backWithin], nextDay);
+  assert.equal(mail.length, 2);
+  assert.equal((await manage('resume', later)).status, 200);
+  await runPrices([backWithin], nextDay);
+  assert.equal(mail.length, 3);
+  assert.match(mail[2].text, /moved back within the subscribed budget/);
+  assert.equal((await manage('unsubscribe', nextDay)).status, 200);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_preferences WHERE budget_inputs IS NOT NULL').first('count(*)'), 0);
+});
+
+test('budget delivery pages past non-crossing subscriptions and keeps price consent separate', async t => {
+  const { db, mail, runPrices } = await fixture(t, undefined, async db => {
+    const id = 'b'.repeat(32);
+    await db.prepare(`INSERT INTO alert_email_preferences
+      (id, email_key, email, model_slug, consent_version, requested_at, expires_at, verified_at, eligible_after,
+        price_threshold_percent)
+      VALUES (?, ?, 'existing-price@example.invalid', ?, 'price-changes-v1', 0, 86400, 0, '2026-12-01', 10)`)
+      .bind(id, id, validSlug).run();
+  });
+  await db.prepare(`WITH RECURSIVE candidates(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM candidates WHERE i<100)
+    INSERT INTO alert_email_preferences
+      (id, email_key, email, model_slug, consent_version, requested_at, expires_at, verified_at, eligible_after, budget_inputs)
+    SELECT printf('%032x',i), printf('key%d',i), 'non-crossing@example.invalid', ?, 'budget-crossings-v1',
+      0, 86400, 0, '2026-12-01', ? FROM candidates`)
+    .bind(validSlug, JSON.stringify({ ...budgetInputs, monthlyBudget: 100 })).run();
+  const id = 'a'.repeat(32);
+  await db.prepare(`INSERT INTO alert_email_preferences
+    (id, email_key, email, model_slug, consent_version, requested_at, expires_at, verified_at, eligible_after, budget_inputs)
+    VALUES (?, ?, 'crossing@example.invalid', ?, 'budget-crossings-v1', 0, 86400, 0, '2026-12-01', ?)`)
+    .bind(id, id, validSlug, JSON.stringify(budgetInputs)).run();
+  await runPrices();
+  assert.deepEqual(mail.map(({ to, subject }) => [to, subject]), [
+    ['existing-price@example.invalid', 'PromptBill model price-change alert'],
+    ['crossing@example.invalid', 'PromptBill workload budget alert'],
+  ]);
 });
 
 test('the Worker mail adapter sends one fixed verification request and refuses provider redirects', async t => {
