@@ -31,7 +31,7 @@ Work has interleaved foundational fixes and retention features at the user's req
 - Avoid fake scores/popularity, broad news aggregation, redundant tools, unsolicited notifications and unsupported savings.
 - Keep subscription plans separate from metered API prices. Preserve unknowns and licensing restrictions.
 - No budget, launch deadline, auth provider, email vendor or account schema has been approved.
-- Remote main is the authoritative integration and memory branch and the production target for promptbill.online. [AGENTS](../AGENTS.md) requires integration after every verified production-safe increment and remote checkpoints for unique unfinished work.
+- Remote main is the authoritative baseline and production target for promptbill.online. Per [AGENTS](../AGENTS.md), do work on branches, push checkpoints for unfinished handoffs, and merge or deploy only with explicit approval.
 
 ## Navigation direction
 Pricing (text/image/video/audio/embeddings/history), Models (directory/finder/providers/alternatives/releases), Compare (models/providers/saved), Intelligence (rankings/benchmarks/trends/updates), Tools, Playground (chat/arena/evaluations), Workspace (dashboard/watchlist/workloads/spend/alerts), Developers (API/MCP/docs/exports). This is a product direction, not a mandate to add all header links at once.
