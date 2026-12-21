@@ -144,7 +144,7 @@ test('handles boundary cases: $0 model, $0 seat price, NaN/negative inputs, and 
   assert.equal(sanitized.seatPriceMonthlyUsd, 0);
   assert.equal(sanitized.cacheHitPercent, 85);
   assert.equal(sanitized.cacheWriteSharePercent, 15);
-  assert.equal(sanitized.targetGrossMarginPercent, 99);
+  assert.equal(sanitized.targetGrossMarginPercent, 100);
 
   const freeEval = evaluateBudgetMargin(MOCK_MODEL_FREE, {
     ...DEFAULT_BUDGET_MARGIN_INPUTS,
@@ -158,6 +158,67 @@ test('handles boundary cases: $0 model, $0 seat price, NaN/negative inputs, and 
   assert.equal(freeEval.breakEven.breakEvenCallsPerMonth, null);
   assert.equal(freeEval.saas.grossMarginPercent, null);
   assert.equal(freeEval.contextFit.exceedsContextWindow, true);
+});
+
+test('handles 0% and 100% target margin boundaries and IEEE-754 floor precision', () => {
+  // $0.10 per call ($0.10/1M input, 1M input tokens)
+  const tenthModel: ToolModelData = {
+    id: 'tenth',
+    slug: 'tenth',
+    name: 'Tenth',
+    provider: 'Test',
+    contextWindow: '2M',
+    inputPer1M: 0.1,
+    outputPer1M: 0,
+    cachedInputPer1M: null,
+  };
+
+  // IEEE-754: 0.3 / 0.1 === 2.9999999999999996; must still afford 3 full calls
+  const floorCheck = evaluateBudgetMargin(tenthModel, {
+    ...DEFAULT_BUDGET_MARGIN_INPUTS,
+    monthlyBudgetUsd: 0.3,
+    activeUsers: 1,
+    callsPerUserPerDay: 1,
+    inputTokensPerCall: 1_000_000,
+    outputTokensPerCall: 0,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: 0,
+    otherCogsPerUserUsd: 0,
+    targetGrossMarginPercent: 0,
+  });
+  assert.equal(floorCheck.budget.maxCallsPerMonth, 3);
+  // 0% target margin -> recommended seat price equals total COGS ($3.00/mo)
+  assert.ok(Math.abs((floorCheck.saas.recommendedSeatPriceUsd ?? 0) - 3) < 1e-9);
+
+  // 100% target margin with positive COGS -> impossible (null seat price, 0 max calls/day)
+  const hundredPctPositiveCogs = evaluateBudgetMargin(tenthModel, {
+    ...DEFAULT_BUDGET_MARGIN_INPUTS,
+    seatPriceMonthlyUsd: 50,
+    activeUsers: 1,
+    callsPerUserPerDay: 1,
+    inputTokensPerCall: 1_000_000,
+    outputTokensPerCall: 0,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: 0,
+    otherCogsPerUserUsd: 0,
+    targetGrossMarginPercent: 100,
+  });
+  assert.equal(hundredPctPositiveCogs.saas.recommendedSeatPriceUsd, null);
+  assert.equal(hundredPctPositiveCogs.saas.maxCallsPerUserPerDayForTargetMargin, 0);
+
+  // 100% target margin with $0 COGS -> $0 recommended seat price, unlimited calls (null)
+  const hundredPctZeroCogs = evaluateBudgetMargin(MOCK_MODEL_FREE, {
+    ...DEFAULT_BUDGET_MARGIN_INPUTS,
+    seatPriceMonthlyUsd: 50,
+    otherCogsPerUserUsd: 0,
+    targetGrossMarginPercent: 100,
+  });
+  assert.equal(hundredPctZeroCogs.saas.recommendedSeatPriceUsd, 0);
+  assert.equal(hundredPctZeroCogs.saas.maxCallsPerUserPerDayForTargetMargin, null);
 });
 
 test('rankModelsForBudgetMargin sorts by margin, spend, and capacity and applies filters', () => {

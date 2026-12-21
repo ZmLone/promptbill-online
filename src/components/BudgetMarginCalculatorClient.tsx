@@ -107,18 +107,23 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
   }
 
   function applyWorkload(workload: SavedWorkload) {
-    setInputs((prev) => ({
-      ...prev,
-      inputTokensPerCall: workload.input ?? prev.inputTokensPerCall,
-      outputTokensPerCall: workload.output ?? prev.outputTokensPerCall,
-      callsPerUserPerDay:
-        prev.activeUsers > 0 && workload.calls > 0
-          ? Number((workload.calls / prev.activeUsers).toFixed(2))
-          : prev.callsPerUserPerDay,
-      cacheHitPercent: workload.cacheHitPercent ?? prev.cacheHitPercent,
-      batchPercent: workload.batchPercent ?? prev.batchPercent,
-      retriesPercent: workload.retriesPercent ?? prev.retriesPercent,
-    }));
+    setInputs((prev) => {
+      const users = prev.activeUsers > 0 ? prev.activeUsers : 1;
+      return {
+        ...prev,
+        activeUsers: users,
+        inputTokensPerCall: workload.input ?? prev.inputTokensPerCall,
+        outputTokensPerCall: workload.output ?? prev.outputTokensPerCall,
+        callsPerUserPerDay:
+          workload.calls > 0
+            ? Number((workload.calls / users).toFixed(2))
+            : prev.callsPerUserPerDay,
+        cacheHitPercent: workload.cacheHitPercent ?? 0,
+        cacheWriteSharePercent: 0,
+        batchPercent: workload.batchPercent ?? 0,
+        retriesPercent: workload.retriesPercent ?? 0,
+      };
+    });
     if (workload.slug && models.some((m) => m.slug === workload.slug)) {
       setSelectedSlug(workload.slug);
     }
@@ -162,6 +167,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
               </p>
               <Link
                 href="/workloads"
+                prefetch={false}
                 className="text-xs font-semibold text-teal-700 hover:underline"
               >
                 Manage workloads →
@@ -700,20 +706,20 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
               <code>pricingEngine.ts</code> (including cache read/write rates, Batch API discounts, retries overhead, and long-context pricing tiers where verified).
             </li>
             <li>
-              <strong>Subscription Benchmark:</strong> Metered API pricing is kept strictly separate from fixed subscription plans. The break-even calculation compares your per-seat metered API cost against the fixed monthly benchmark you enter and does not model subscription rate limits, fair-use caps, or seat bundling.
+              <strong>Gross Margin Scope:</strong> Gross margin is calculated as <code>(Seat Price − (AI Token COGS + Other COGS/user)) / Seat Price</code> (not markup on cost). It includes only metered AI token costs plus the optional Other COGS/user you enter—not full business operating expenses (engineering, support, sales/marketing, non-token tool fees, taxes, or payment processing unless included in Other COGS).
             </li>
             <li>
-              <strong>Unsupported Factors:</strong> Non-token tool fees (web search, code execution, file storage), taxes, payment gateway fees (unless included in Other COGS), and custom enterprise volume discounts are excluded.
+              <strong>Subscription Benchmark:</strong> Metered API pricing is kept strictly separate from fixed subscription plans. Comparing metered API cost against a fixed monthly seat benchmark does not imply equivalent API access, features, privacy terms, rate limits, fair-use caps, or seat bundling.
             </li>
           </ul>
           <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-teal-800">
-            <Link href="/tools/cache-batch-calculator" className="hover:underline">
+            <Link href="/tools/cache-batch-calculator" prefetch={false} className="hover:underline">
               Cache &amp; Batch Calculator →
             </Link>
-            <Link href="/pricing/ai-subscriptions" className="hover:underline">
+            <Link href="/pricing/ai-subscriptions" prefetch={false} className="hover:underline">
               Compare AI Subscriptions →
             </Link>
-            <Link href="/tools" className="hover:underline">
+            <Link href="/tools" prefetch={false} className="hover:underline">
               All Tools →
             </Link>
           </div>

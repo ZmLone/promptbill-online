@@ -190,7 +190,7 @@ export function sanitizeBudgetMarginInputs(inputs: BudgetMarginInputs): BudgetMa
     activeUsers: Math.round(nonNegative(inputs.activeUsers)),
     callsPerUserPerDay: nonNegative(inputs.callsPerUserPerDay),
     otherCogsPerUserUsd: nonNegative(inputs.otherCogsPerUserUsd),
-    targetGrossMarginPercent: clamp(inputs.targetGrossMarginPercent, 0, 99),
+    targetGrossMarginPercent: clamp(inputs.targetGrossMarginPercent, 0, 100),
     inputTokensPerCall: Math.round(nonNegative(inputs.inputTokensPerCall)),
     outputTokensPerCall: Math.round(nonNegative(inputs.outputTokensPerCall)),
     cacheHitPercent,
@@ -241,16 +241,16 @@ export function evaluateBudgetMargin(
         : costPerCallUsd * inputs.callsPerUserPerDay * DAYS_PER_MONTH
       : null;
 
-  // Budget capacity
+  // Budget capacity (tiny 1e-12 epsilon avoids IEEE-754 under-flooring e.g. 0.3 / 0.1 = 2.9999999999999996)
   const maxCallsPerMonth =
     costPerCallUsd !== null && costPerCallUsd > 0
-      ? Math.floor(inputs.monthlyBudgetUsd / costPerCallUsd)
+      ? Math.floor(inputs.monthlyBudgetUsd / costPerCallUsd + 1e-12)
       : null;
   const maxCallsPerDay =
     maxCallsPerMonth !== null ? maxCallsPerMonth / DAYS_PER_MONTH : null;
   const maxUsersWithinBudget =
     aiCogsPerUserUsd !== null && aiCogsPerUserUsd > 0
-      ? Math.floor(inputs.monthlyBudgetUsd / aiCogsPerUserUsd)
+      ? Math.floor(inputs.monthlyBudgetUsd / aiCogsPerUserUsd + 1e-12)
       : null;
   const budgetUtilizationPercent =
     monthlyAiSpendUsd !== null && inputs.monthlyBudgetUsd > 0
@@ -294,14 +294,16 @@ export function evaluateBudgetMargin(
     totalCogsPerUserUsd !== null
       ? targetCostRatio > 0
         ? totalCogsPerUserUsd / targetCostRatio
-        : totalCogsPerUserUsd
+        : totalCogsPerUserUsd === 0
+          ? 0
+          : null
       : null;
 
   const allowedAiCogsPerUser =
     inputs.seatPriceMonthlyUsd * targetCostRatio - inputs.otherCogsPerUserUsd;
   let maxCallsPerUserPerDayForTargetMargin: number | null = null;
   if (hasPricingData) {
-    if (allowedAiCogsPerUser <= 0) {
+    if (allowedAiCogsPerUser < 0 || (allowedAiCogsPerUser === 0 && (costPerCallUsd ?? 0) > 0)) {
       maxCallsPerUserPerDayForTargetMargin = 0;
     } else if (costPerCallUsd !== null && costPerCallUsd > 0) {
       maxCallsPerUserPerDayForTargetMargin =
