@@ -31,7 +31,9 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
       const response = await fetch('/api/alert-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.get('email'), slug: data.get('slug'), consent: data.has('consent') }),
+        body: JSON.stringify({
+          email: data.get('email'), slug: data.get('slug'), frequency: data.get('frequency'), consent: data.has('consent'),
+        }),
       });
       if (!response.ok) {
         setMessage('Could not submit your request. Check the details and try again.');
@@ -68,9 +70,16 @@ export function EmailAlerts({ watches, eligibleSlugs }: { watches: Watch[] | nul
         <label className="grid gap-1 text-sm font-semibold">Email address
           <input className={field} name="email" type="email" autoComplete="email" maxLength={254} required />
         </label>
+        <label className="grid gap-1 text-sm font-semibold">Email delivery
+          <select className={field} name="frequency" defaultValue="as-published">
+            <option value="as-published">As published in the catalog</option>
+            <option value="weekly">Weekly digest</option>
+          </select>
+        </label>
+        <p className="text-sm text-slate-600">We send a weekly digest only if the previous week had a documented deprecation for your model.</p>
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" name="consent" type="checkbox" required />
-          <span>I agree to receive deprecation alerts for this model by email. I can unsubscribe at any time.</span>
+          <span>I agree to receive deprecation alerts for this model on the schedule I selected. I can unsubscribe at any time.</span>
         </label>
         <p className="text-sm"><Link className="underline" href="/privacy-policy#email-alert-privacy">Email alert privacy</Link></p>
         <button disabled={busy} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60">

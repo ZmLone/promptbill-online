@@ -18,7 +18,11 @@ type Email = {
 };
 
 type SendEmail = (mail: Email, idempotencyKey: string) => Promise<void>;
-const consentVersion = 'deprecations-v1';
+const emailConsent = {
+  'as-published': 'deprecations-v1',
+  weekly: 'deprecations-weekly-v1',
+} as const;
+type EmailFrequency = keyof typeof emailConsent;
 const day = 86400;
 const tokenPattern = /^[a-f0-9]{32}\.[a-f0-9]{64}$/;
 const encoder = new TextEncoder();
@@ -106,7 +110,7 @@ async function mailWithResend(env: AlertEmailEnv, mail: Email, idempotencyKey: s
 }
 
 async function enroll(db: D1Database, key: CryptoKey, origin: string, address: string, slug: string,
-  network: string, now: number, send: SendEmail) {
+  frequency: EmailFrequency, network: string, now: number, send: SendEmail) {
   const id = crypto.randomUUID().replaceAll('-', '');
   const emailKey = await digest(key, 'recipient', address.toLowerCase());
   const networkKey = await digest(key, 'network', network);
@@ -121,14 +125,16 @@ async function enroll(db: D1Database, key: CryptoKey, origin: string, address: s
       .bind(id, emailKey, networkKey, now, emailKey, now - day, emailKey, now - day, networkKey, now - 3600),
     db.prepare(`INSERT INTO alert_email_preferences (id, email_key, email, model_slug, consent_version, requested_at, expires_at)
       SELECT id, email_key, ?, ?, ?, requested_at, ? FROM alert_email_requests WHERE id = ?`)
-      .bind(address, slug, consentVersion, now + day, id),
+      .bind(address, slug, emailConsent[frequency], now + day, id),
   ]);
   if (!attempt.meta.changes) return;
   try {
     await send({
       to: address,
       subject: 'Confirm your PromptBill email alerts',
-      text: `Confirm deprecation alerts for ${slug} within 24 hours:\n${await actionUrl(origin, key, 'confirm', id)}\n\n`
+      text: `Confirm deprecation alerts for ${slug} within 24 hours.\n`
+        + `Delivery: ${frequency === 'weekly' ? 'Weekly digest' : 'When a deprecation is published in the catalog'}\n`
+        + `${await actionUrl(origin, key, 'confirm', id)}\n\n`
         + `To cancel this request, open ${await actionUrl(origin, key, 'manage', id)}\n\n`
         + 'If you did not request this email, you can ignore it.',
     }, `alert-confirm-${id}`);
@@ -145,7 +151,7 @@ function actionPage(purpose: 'confirm' | 'manage') {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | PromptBill</title>
 <main><h1>${title}</h1><p>${confirm
-    ? 'Confirm that you want PromptBill to email you when your selected model has a documented deprecation.'
+    ? 'Confirm that you want PromptBill to email you about documented deprecations for your selected model on the schedule in your confirmation email.'
     : 'Pause, resume or cancel email alerts for your selected model.'}</p>
 <form hidden>
 ${confirm ? '<button value="confirm">Confirm email alerts</button>' : '<button value="pause">Pause email alerts</button> <button value="resume">Resume email alerts</button> <button value="unsubscribe">Unsubscribe</button>'}
@@ -227,10 +233,12 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
     if (path === 'alert-email') {
       const email = canonicalEmail(body.email);
       const slug = body.slug;
+      const frequency = Object.hasOwn(body, 'frequency') ? body.frequency : 'as-published';
       const network = request.headers.get('CF-Connecting-IP');
       if (!email || typeof slug !== 'string' || slug.length > 160 || !eligibleModel(slug) ||
+        (frequency !== 'as-published' && frequency !== 'weekly') ||
         body.consent !== true || !network || network.length > 45) return json({}, 400);
-      const attempt = enroll(db, key, origin!, email, slug, network, now, send).catch(() => {
+      const attempt = enroll(db, key, origin!, email, slug, frequency, network, now, send).catch(() => {
         console.warn('Alert email enrollment failed');
       });
       if (defer) defer(attempt);
@@ -246,8 +254,8 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
     if (path === 'confirm' && action === 'confirm') {
       const result = await db.prepare(`UPDATE alert_email_preferences
         SET verified_at = ?, eligible_after = ?
-        WHERE id = ? AND verified_at IS NULL AND expires_at > ? AND consent_version = ?`)
-        .bind(now, today, id, now, consentVersion).run();
+        WHERE id = ? AND verified_at IS NULL AND expires_at > ? AND consent_version IN (?, ?)`)
+        .bind(now, today, id, now, emailConsent['as-published'], emailConsent.weekly).run();
       return json({}, result.meta.changes ? 200 : 400);
     }
     if (path === 'manage' && action === 'unsubscribe') {
@@ -284,42 +292,55 @@ export async function scheduledAlertEmail(env: AlertEmailEnv, events: TimelineEv
   if (!origin) return;
   const key = await signingKey(env);
   let remaining = 25;
-  // The Worker clock and consent floor use UTC. Older and future-dated evidence is suppressed.
-  const eligible = deprecationAlerts(events, deprecatedSlugs, deprecatedSlugs, {
-    status: 'active', dismissed: [], priceThresholdPercent: defaultPriceThresholdPercent,
-  }, clock);
-  for (const event of eligible) {
-    const { results } = await db.prepare(`SELECT p.id FROM alert_email_preferences p
-      WHERE p.model_slug = ? AND p.verified_at IS NOT NULL AND p.paused = 0
-        AND p.consent_version = ? AND p.eligible_after < ?
-        AND NOT EXISTS (SELECT 1 FROM alert_email_attempts a WHERE a.email_key = p.email_key AND a.event_id = ?)
-      ORDER BY p.id LIMIT ?`).bind(event.modelSlug, consentVersion, event.date, event.id, remaining).all<{ id: string }>();
-    for (const { id } of results) {
-      const manageUrl = await actionUrl(origin, key, 'manage', id);
-      const deliveryKey = await digest(key, 'delivery', JSON.stringify([id, event.id]));
-      const claim = await db.prepare(`INSERT INTO alert_email_attempts (email_key, event_id, event_day)
-        SELECT email_key, ?, ? FROM alert_email_preferences
-        WHERE id = ? AND model_slug = ? AND verified_at IS NOT NULL AND paused = 0
-          AND consent_version = ? AND eligible_after < ?
-        ON CONFLICT (email_key, event_id) DO NOTHING`)
-        .bind(event.id, event.date, id, event.modelSlug, consentVersion, event.date).run();
-      if (!claim.meta.changes) continue;
-      remaining--;
-      const preference = await db.prepare(`SELECT email FROM alert_email_preferences
-        WHERE id = ? AND paused = 0 AND eligible_after < ?`).bind(id, event.date).first<{ email: string }>();
-      if (preference) {
-        try {
-          await send({
-            to: preference.email,
-            subject: 'PromptBill model deprecation alert',
-            text: `${event.title}\n${event.detail}\nCatalog publication date: ${event.date}\n${event.sourceUrl}\n\n`
-              + `Manage or unsubscribe from email alerts: ${manageUrl}`,
-          }, `alert-deprecation-${deliveryKey}`);
-        } catch {
-          console.warn('Alert email delivery attempt failed');
+  // Digest windows and the consent floor use UTC, independent of the run time.
+  const monday = new Date(clock);
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  const weekEnd = monday.toISOString().slice(0, 10);
+  monday.setUTCDate(monday.getUTCDate() - 7);
+  const weekStart = monday.toISOString().slice(0, 10);
+
+  for (const frequency of ['weekly', 'as-published'] as const) {
+    const weekly = frequency === 'weekly';
+    const consent = emailConsent[frequency];
+    const evidence = weekly ? events.filter(event => event.date >= weekStart && event.date < weekEnd) : events;
+    const eligible = deprecationAlerts(evidence, deprecatedSlugs, deprecatedSlugs, {
+      status: 'active', dismissed: [], priceThresholdPercent: defaultPriceThresholdPercent,
+    }, clock);
+    for (const event of eligible) {
+      const claimId = weekly ? `weekly-deprecations:${weekStart}` : event.id;
+      const { results } = await db.prepare(`SELECT p.id FROM alert_email_preferences p
+        WHERE p.model_slug = ? AND p.verified_at IS NOT NULL AND p.paused = 0
+          AND p.consent_version = ? AND p.eligible_after < ?
+          AND NOT EXISTS (SELECT 1 FROM alert_email_attempts a WHERE a.email_key = p.email_key AND a.event_id = ?)
+        ORDER BY p.id LIMIT ?`).bind(event.modelSlug, consent, event.date, claimId, remaining).all<{ id: string }>();
+      for (const { id } of results) {
+        const manageUrl = await actionUrl(origin, key, 'manage', id);
+        const deliveryKey = await digest(key, 'delivery', JSON.stringify([id, claimId]));
+        const claim = await db.prepare(`INSERT INTO alert_email_attempts (email_key, event_id, event_day)
+          SELECT email_key, ?, ? FROM alert_email_preferences
+          WHERE id = ? AND model_slug = ? AND verified_at IS NOT NULL AND paused = 0
+            AND consent_version = ? AND eligible_after < ?
+          ON CONFLICT (email_key, event_id) DO NOTHING`)
+          .bind(claimId, event.date, id, event.modelSlug, consent, event.date).run();
+        if (!claim.meta.changes) continue;
+        remaining--;
+        const preference = await db.prepare(`SELECT email FROM alert_email_preferences
+          WHERE id = ? AND paused = 0 AND eligible_after < ?`).bind(id, event.date).first<{ email: string }>();
+        if (preference) {
+          try {
+            await send({
+              to: preference.email,
+              subject: weekly ? 'PromptBill weekly deprecation digest' : 'PromptBill model deprecation alert',
+              text: (weekly ? `Week of ${weekStart} (UTC)\n\n` : '')
+                + `${event.title}\n${event.detail}\nCatalog publication date: ${event.date}\n${event.sourceUrl}\n\n`
+                + `Manage or unsubscribe from email alerts: ${manageUrl}`,
+            }, `alert-${weekly ? 'weekly' : 'deprecation'}-${deliveryKey}`);
+          } catch {
+            console.warn('Alert email delivery attempt failed');
+          }
         }
+        if (remaining === 0) return;
       }
-      if (remaining === 0) return;
     }
   }
 }

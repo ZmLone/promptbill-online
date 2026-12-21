@@ -161,7 +161,7 @@ export default function PrivacyPolicyPage() {
             <h3 className="text-base sm:text-lg font-bold text-slate-900">Email alerts</h3>
             <p className="text-slate-600">
               Email alerts require your consent and an email confirmation. PromptBill stores your email address,
-              selected model and consent record for that subscription. Resend processes your address and the
+              selected model, delivery schedule and consent record for that subscription. Resend processes your address and the
               message to deliver the confirmation and alerts. Your saved workloads and watchlist stay in your browser.
             </p>
             <p className="text-slate-600">

@@ -67,11 +67,79 @@ test('email stays disabled without approval and enrollment requires same-origin 
   env.ALERT_EMAIL_ENABLED = 'true';
   assert.deepEqual(await (await get()).json(), { available: true });
   assert.equal((await post({ email: address, slug: validSlug })).status, 400);
+  assert.equal((await post({ email: address, slug: validSlug, consent: true, frequency: 'daily' })).status, 400);
+  assert.equal((await post({ email: address, slug: validSlug, frequency: 'weekly' })).status, 400);
   assert.equal((await post({ email: address, slug: 'unknown', consent: true })).status, 400);
   assert.equal((await post({ email: address, slug: validSlug, consent: true }, '', starts, 'https://elsewhere.invalid')).status, 403);
   assert.equal((await post({ email: address + '\r\nCc: second@example.invalid', slug: validSlug, consent: true })).status, 400);
   assert.equal((await post({ email: address, slug: validSlug, consent: true, extra: 'x'.repeat(2048) })).status, 400);
   assert.equal(mail.length, 0);
+});
+
+test('weekly opt-in waits for the completed UTC week and uses one claim per recipient and week', async t => {
+  const { db, post, subscribe, mail, token, run } = await fixture(t);
+  const weeklyAddress = 'weekly@example.invalid';
+  const closes = new Date('2026-12-07T00:00:00Z');
+  await subscribe();
+  await post({ email: weeklyAddress, slug: validSlug, consent: true, frequency: 'weekly' });
+  assert.match(mail[0].text, /Delivery: When a deprecation is published in the catalog/);
+  assert.match(mail[1].text, /Delivery: Weekly digest/);
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  assert.equal((await post({ token: token('confirm', 1), action: 'confirm' }, '/confirm')).status, 200);
+  await run();
+  assert.equal(mail[2].to, address);
+  assert.equal(mail.length, 3);
+
+  const sunday = { ...evidence, id: 'sunday', date: '2026-12-06', title: 'Sunday catalog revision' };
+  const monday = { ...evidence, id: 'monday', date: '2026-12-07', title: 'New week catalog revision' };
+  await run([sunday], new Date('2026-12-06T23:59:59Z'));
+  assert.equal(mail.filter(message => message.to === weeklyAddress).length, 1);
+  const runWeek = () => run([evidence, sunday, monday], closes);
+  await Promise.all([runWeek(), runWeek(), runWeek()]);
+  await run([evidence], new Date('2026-12-08T00:00:00Z'));
+  const digests = mail.filter(message => message.subject === 'PromptBill weekly deprecation digest');
+  assert.equal(digests.length, 1);
+  assert.equal(digests[0].to, weeklyAddress);
+  assert.match(digests[0].text, /Week of 2026-11-30 \(UTC\)/);
+  assert.match(digests[0].text, /Sunday catalog revision/);
+  assert.ok(digests[0].text.includes(evidence.sourceUrl!));
+  assert.match(digests[0].text, /manage#/);
+  assert.match(digests[0].key, /^alert-weekly-[a-f0-9]{64}$/);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_attempts WHERE event_id = ?')
+    .bind('weekly-deprecations:2026-11-30').first('count(*)'), 1);
+  await run([evidence, sunday, monday], new Date('2026-12-14T00:00:00Z'));
+  assert.equal(mail.filter(message => message.subject === 'PromptBill weekly deprecation digest').length, 2);
+  await run([evidence, sunday, monday], new Date('2026-12-21T00:00:00Z'));
+  assert.equal(mail.filter(message => message.subject === 'PromptBill weekly deprecation digest').length, 2);
+});
+
+test('weekly delivery suppresses ineligible events, honors pause and unsubscribe, and does not resend failed claims', async t => {
+  const { post, mail, token, run } = await fixture(t);
+  await post({ email: address, slug: validSlug, consent: true, frequency: 'weekly' });
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm')).status, 200);
+  const manage = (action: string, clock = starts) => post({ token: token('manage'), action }, '/manage', clock);
+  const closes = new Date('2026-12-07T00:00:00Z');
+  await run([{ ...evidence, date: '2026-12-01' }], closes);
+  await run([{ ...evidence, sourceUrl: 'https://unreviewed.invalid/' }], closes);
+  await run([evidence], closes, undefined, new Set());
+  assert.equal((await manage('pause')).status, 200);
+  await run([evidence], closes);
+  assert.equal((await manage('resume', closes)).status, 200);
+  await run([evidence], closes);
+  assert.equal(mail.length, 1);
+
+  const newer = { ...evidence, date: '2026-12-08', id: 'next-deprecation' };
+  const nextClose = new Date('2026-12-14T00:00:00Z');
+  let attempts = 0;
+  await run([newer], nextClose, async () => {
+    attempts++;
+    throw new Error('Fake transport timed out');
+  });
+  await run([newer], nextClose);
+  assert.equal(attempts, 1);
+  assert.equal((await manage('unsubscribe', nextClose)).status, 200);
+  await run([{ ...evidence, date: '2026-12-19', id: 'after-unsubscribe' }], new Date('2026-12-21T00:00:00Z'));
+  assert.equal(mail.length, 1);
 });
 
 test('confirmation uses an isolated click, concurrent enrollment is capped and no stale alert is sent', async t => {

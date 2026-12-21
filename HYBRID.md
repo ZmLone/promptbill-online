@@ -57,14 +57,18 @@ fake-mail checks.
   database for this. Allow already in-flight provider requests to finish.
 - Only confirmed subscriptions receive future reviewed deprecations dated
   after the confirmation or resume day (UTC), within the last 30 calendar days.
+  At enrollment, subscribers choose individual alerts or a weekly digest for
+  one watched model. A digest covers the previous completed Monday-through-Sunday
+  UTC week and is sent only when there is an eligible deprecation. No separate
+  weekly trigger or schema migration is needed.
   One verification attempt per address, three per connection address per
   day, and twenty globally per hour bound enrollment abuse. A scheduled run
   claims at most 25 deliveries. Unsubscribe deletes the address and preference.
   Maintenance prunes pending addresses and abuse identifiers after 24 hours and
   delivery identifiers when their events leave the 30-day window. Review
   provider and hosting backup retention before enabling.
-- The Worker claims each recipient/event before transport and uses a provider
-  idempotency key. Failed or ambiguous attempts are never retried automatically
+- The Worker claims each recipient/event or recipient/week before transport and
+  uses a provider idempotency key. Failed or ambiguous attempts are never retried automatically
   to prevent duplicate mail. A crash after claim or provider outage can drop
   that alert. An unsubscribe stops future claims and eligibility is checked
   again before dispatch. An in-flight delivery may still arrive.
