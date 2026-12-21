@@ -21,7 +21,7 @@ No entire phase is complete. Task counts are not completion percentages because 
 
 ## Delivery sequence
 The earlier release plan groups these phases as R1 Accuracy (P00/P01/P02), R2 Discovery (P03), R3 Retention (P04), R4 Tools (P05/P06), R5 Intelligence (P07/P08), R6 Ecosystem (P09). P10/P11 run throughout.
-Work has interleaved foundational fixes and retention features at the user's request. Starting P04 does not mean P00–P03 are complete. P04-02 through P04-04 are verified on the recovery branch. The next task is P04-05. See PROGRESS for merge status.
+Work has interleaved foundational fixes and retention features at the user's request. Starting P04 does not mean P00–P03 are complete. P04-02 through P04-04 are complete. P04-05 remains in progress after the verified in-app and deprecation email increments. See [PROGRESS](PROGRESS.md) for the exact next action and integration status.
 
 ## Product constraints and decisions
 - Prioritize trustworthy calculations and useful repeat workflows. Daily usage is plausible for spend operators; research users may return weekly.
@@ -31,7 +31,7 @@ Work has interleaved foundational fixes and retention features at the user's req
 - Avoid fake scores/popularity, broad news aggregation, redundant tools, unsolicited notifications and unsupported savings.
 - Keep subscription plans separate from metered API prices. Preserve unknowns and licensing restrictions.
 - No budget, launch deadline, auth provider, email vendor or account schema has been approved.
-- Existing domain is promptbill.online. main is the production target. Standing authorization in AGENTS permits automatic verified phase/task merges and development checkpoints, subject to protection and quality gates.
+- Remote main is the authoritative integration and memory branch and the production target for promptbill.online. [AGENTS](../AGENTS.md) requires integration after every verified production-safe increment and remote checkpoints for unique unfinished work.
 
 ## Navigation direction
 Pricing (text/image/video/audio/embeddings/history), Models (directory/finder/providers/alternatives/releases), Compare (models/providers/saved), Intelligence (rankings/benchmarks/trends/updates), Tools, Playground (chat/arena/evaluations), Workspace (dashboard/watchlist/workloads/spend/alerts), Developers (API/MCP/docs/exports). This is a product direction, not a mandate to add all header links at once.
