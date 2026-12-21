@@ -3,7 +3,7 @@
 ## Current status
 - **P04-02 — COMPLETED on recovery/p04-02-validation.** Browser-local dashboard, watchlist and updates passed the P04-02 acceptance criteria. P04 remains IN PROGRESS.
 - Prior completed application task — P04-01 saved workloads and comparison handoff (c33f988, 1b70d4b).
-- **P04-03 — IN PROGRESS** on recovery/p04-02-validation from ee4186d. Implement shared workspace reads and serialized writes with legacy fallback, validated local backup and restore, cross-tab updates, workload assumptions and immutable comparison baselines. Check storage failure, recovery, privacy, calculation and the preserved P04-02 browser flows. See [P04](phases/P04-retention.md).
+- **P04-03 — IN PROGRESS** on recovery/p04-02-validation from ee4186d. Shared workspace storage, validated backup and restore, cross-tab updates, workload assumptions and immutable baselines are implemented. Three checks passed so far: type-check, targeted lint and five workspace storage tests. Next run the full export and mobile/desktop browser verification for storage failure, recovery, concurrency, privacy, calculation and preserved P04-02 behavior. See [P04](phases/P04-retention.md).
 - MEM-01 through MEM-03 are complete. Memory and standing Git authorization are on main through PR #18. See AGENTS for the verification and merge rules.
 
 ## Checkout and persistence

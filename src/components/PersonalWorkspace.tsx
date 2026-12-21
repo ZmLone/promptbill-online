@@ -4,11 +4,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
-import { readSavedWorkloads } from '@/lib/savedWorkloads';
+import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
+import { WorkspaceBackup } from './WorkspaceBackup';
 
-type Watch = { slug: string; input: number | null; output: number | null; seen: string };
-
-const storageKey = 'promptbill-watchlist-v1';
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
 
 export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; view: 'dashboard' | 'watchlist' | 'updates' }) {
@@ -18,44 +16,46 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
   const [query, setQuery] = useState('');
   const [workloads, setWorkloads] = useState<number | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-        if (!Array.isArray(value) || !value.every(watch =>
-          watch && typeof watch.slug === 'string' && watch.slug.trim()
-          && typeof watch.seen === 'string' && Number.isFinite(Date.parse(watch.seen))
-          && [watch.input, watch.output].every(rate => rate === null || (Number.isFinite(rate) && rate >= 0))
-        )) {
-          throw new Error('Invalid watchlist');
-        }
-        setWatches(value);
-        setReady(true);
-      } catch {
-        setError('Unable to read the watchlist. Saved data has been preserved.');
-      }
-
-      if (view === 'dashboard') {
-        try {
-          setWorkloads(readSavedWorkloads(localStorage).length);
-        } catch {
-          setWorkloads(null);
-        }
-      }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [view]);
-
-  function save(next: Watch[]) {
+  useEffect(() => subscribeToWorkspace(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      setWatches(next);
+      setWatches(readWorkspace(localStorage, 'watches'));
+      setReady(true);
       setError('');
-      return true;
     } catch {
-      setError('Browser storage is unavailable or full. Changes have not been saved.');
+      setWatches([]);
+      setReady(false);
+      setError('Unable to read the watchlist. Saved data has been preserved.');
+    }
+
+    if (view === 'dashboard') {
+      try {
+        setWorkloads(readWorkspace(localStorage, 'workloads').length);
+      } catch {
+        setWorkloads(null);
+      }
+    }
+  }), [view]);
+
+  async function save(change: (current: Watch[]) => Watch[]) {
+    try {
+      await saveWorkspace(storage => updateWorkspace(storage, 'watches', change));
+      return true;
+    } catch (error) {
+      setError(error instanceof WorkspaceConflict
+        ? 'This model changed in another tab. Review the latest snapshot and try again.'
+        : 'Browser storage is unavailable or full. Changes have not been saved.');
       return false;
     }
+  }
+
+  function changeWatch(saved: Watch, replacement?: Watch) {
+    return save(current => {
+      const latest = current.find(watch => watch.slug === saved.slug);
+      if (JSON.stringify(latest) !== JSON.stringify(saved)) throw new WorkspaceConflict();
+      return replacement
+        ? current.map(watch => watch.slug === saved.slug ? replacement : watch)
+        : current.filter(watch => watch.slug !== saved.slug);
+    });
   }
 
   const watched = watches.map(saved => {
@@ -83,6 +83,7 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
     <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>
     {error && <p role="alert" className="text-rose-700">{error}</p>}
     {!ready && !error && <p>Loading your workspace…</p>}
+    {view === 'dashboard' && <WorkspaceBackup />}
     {view === 'dashboard' && ready && <>
       {workloads === null && <p role="alert" className="text-rose-700">Unable to count saved workloads. Saved data has been preserved.</p>}
       <div className="grid grid-cols-3 gap-3 border-y border-slate-200 py-6">
@@ -101,10 +102,10 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
       {search && <ul className="divide-y divide-slate-200">
         {matches.map(model => <li key={model.slug} className="flex flex-wrap items-center justify-between gap-3 py-3">
           <span>{model.name}</span>
-          <button disabled={!ready} className={button} onClick={() => {
+          <button disabled={!ready} className={button} onClick={async () => {
             if (!model.slug) return;
-            const next = [...watches, { slug: model.slug, input: model.inputPer1M, output: model.outputPer1M, seen: new Date().toISOString() }];
-            if (save(next)) setQuery('');
+            const watch = { slug: model.slug, input: model.inputPer1M, output: model.outputPer1M, seen: new Date().toISOString() };
+            if (await save(current => current.some(item => item.slug === watch.slug) ? current : [...current, watch])) setQuery('');
           }}>Follow {model.name}</button>
         </li>)}
       </ul>}
@@ -122,10 +123,10 @@ export function PersonalWorkspace({ models, view }: { models: ToolModelData[]; v
           {!current && <p className="text-sm text-amber-800">Model is absent from the active text catalog.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {current && changed && <button className={button} onClick={() => save(watches.map(watch =>
-            watch.slug === saved.slug ? { ...watch, input: current.inputPer1M, output: current.outputPer1M, seen: new Date().toISOString() } : watch
-          ))}>Mark reviewed</button>}
-          <button className={button} onClick={() => save(watches.filter(watch => watch.slug !== saved.slug))}>Unfollow {current?.name ?? saved.slug}</button>
+          {current && changed && <button className={button} onClick={() => changeWatch(saved, {
+            ...saved, input: current.inputPer1M, output: current.outputPer1M, seen: new Date().toISOString(),
+          })}>Mark reviewed</button>}
+          <button className={button} onClick={() => changeWatch(saved)}>Unfollow {current?.name ?? saved.slug}</button>
         </div>
       </article>)}
     </section>

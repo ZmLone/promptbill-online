@@ -8,7 +8,7 @@ Status IN PROGRESS. Dependencies — P01 foundation; trustworthy P02 data before
 
 - **P04-02 · COMPLETED on recovery/p04-02-validation** — /dashboard, /watchlist and /updates support follow/unfollow, local snapshots, quote and catalog availability changes, explicit review and saved workload counts. The original workspace reached main through PR #19. The recovery branch adds independent workload count validation and clearer save status. Full export and both browser widths passed, including failed writes and blocked or malformed storage. See [PROGRESS](../PROGRESS.md) for local, remote and production evidence.
 
-- **P04-03 · PENDING** — Complete durable workspace storage helpers and recovery behavior, export/import, cross-tab synchronization, optional account sync, reusable cache/batch/retry/budget/currency inputs and dated immutable baselines. Never put application names, prompts or keys in share URLs.
+- **P04-03 · IN PROGRESS** — Complete durable workspace storage helpers and recovery behavior, export/import, cross-tab synchronization, optional account sync, reusable cache/batch/retry/budget/currency inputs and dated immutable baselines. Never put application names, prompts or keys in share URLs.
 
 - **P04-04 · PENDING** — Expand /updates into dated launches, price moves, benchmark/specification changes, new endpoints and deprecations. Filters include today/yesterday/week/month/since last visit and watched relevance. Existing local view only compares snapshots.
 
@@ -20,4 +20,4 @@ Status IN PROGRESS. Dependencies — P01 foundation; trustworthy P02 data before
 P04-02 must pass follow → reload → detect changed seeded snapshot → review → unfollow at mobile/desktop. Include empty/missing model, malformed/blocked storage, failed writes and honest temporary/local status. Baselines must not silently reset on visit. P04-05 requires reliable source dates, delivery tests and consent controls.
 
 ## Decisions and unresolved issues
-Personal features begin local with no registration. P04-02 has no background polling, email delivery, historical timeline or actual spend. Exact next task and publication permissions are in PROGRESS.
+Personal features begin local with no registration. Optional account sync is deferred until an account backend is available. Local files support manual backup and transfer between browsers. P04-02 has no background polling, email delivery, historical timeline or actual spend. Exact next task and publication permissions are in PROGRESS.
