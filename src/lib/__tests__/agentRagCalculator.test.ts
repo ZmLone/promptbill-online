@@ -351,3 +351,201 @@ test('low-volume 50-turn sessions avoid per-turn rounding collapse and extreme i
   assert.equal(zeroEval.costPerSession, null);
   assert.equal(zeroEval.costPer1KSessions, null);
 });
+
+test('two-bucket aggregation is mathematically equivalent to per-turn pricingEngine reference across representative model profiles', () => {
+  const representativeModels: LLMModel[] = [
+    sampleModel, // cache read + 1.25x cache write
+    longCtxModel, // dual-tier long context + cache read + cache write
+    smallCtxModel, // no cache read or write rates
+    {
+      id: 'cache-read-only',
+      name: 'Cache Read Only',
+      provider: 'OpenAI',
+      inputPer1M: 1.5,
+      cachedInputPer1M: 0.375,
+      cacheWritePer1M: null,
+      outputPer1M: 6.0,
+      contextWindow: '200K',
+    },
+    {
+      id: 'cache-write-only',
+      name: 'Cache Write Only',
+      provider: 'TestCo',
+      inputPer1M: 2.0,
+      cachedInputPer1M: null,
+      cacheWritePer1M: 2.5,
+      outputPer1M: 8.0,
+      contextWindow: '128K',
+    },
+    {
+      id: 'anomalous-cache-rate',
+      name: 'Anomalous Cache > Input',
+      provider: 'Moonshot AI',
+      inputPer1M: 0.192,
+      cachedInputPer1M: 0.3,
+      cacheWritePer1M: 3.0,
+      outputPer1M: 0.8,
+      contextWindow: '128K',
+    },
+    {
+      id: 'exact-200k-long-ctx',
+      name: '200K Threshold Model',
+      provider: 'Anthropic',
+      inputPer1M: 3.0,
+      cachedInputPer1M: 0.3,
+      cacheWritePer1M: 3.75,
+      outputPer1M: 15.0,
+      longContextThresholdTokens: 200_000,
+      longContextMultiplierInput: 2.0,
+      longContextMultiplierOutput: 1.5,
+      contextWindow: '1M',
+    },
+    {
+      id: 'free-model',
+      name: 'Free Model',
+      provider: 'Router',
+      inputPer1M: 0,
+      cachedInputPer1M: 0,
+      outputPer1M: 0,
+      contextWindow: '128K',
+    },
+    unpricedModel,
+    {
+      id: 'missing-output-rate',
+      name: 'Missing Output Rate',
+      provider: 'TestCo',
+      inputPer1M: 1.0,
+      cachedInputPer1M: 0.25,
+      outputPer1M: null,
+      contextWindow: '128K',
+    },
+  ];
+
+  const scenarios: AgentRagInputs[] = [
+    // Exact long-context boundary crossing (turn 1 = 200,000 <= threshold; turns 2..4 > 200,000)
+    {
+      ...AGENT_RAG_PRESETS[2].inputs,
+      sessionsPerDay: 120,
+      turnsPerSession: 4,
+      systemPromptTokens: 199_000,
+      ragChunksPerTurn: 0,
+      tokensPerChunk: 0,
+      userPromptTokensPerTurn: 1000,
+      toolObservationTokensPerTurn: 0,
+      outputTokensPerTurn: 1,
+      reasoningTokensPerTurn: 500,
+      historyRetentionMode: 'full',
+      prefixCacheHitPercent: 75,
+      cacheWriteSharePercent: 20,
+      retriesPercent: 6,
+    },
+    // Sliding-window eviction + ephemeral every_turn RAG + cache reads/writes + reasoning + retries
+    {
+      ...AGENT_RAG_PRESETS[1].inputs,
+      sessionsPerDay: 450,
+      turnsPerSession: 12,
+      systemPromptTokens: 3000,
+      ragChunksPerTurn: 5,
+      tokensPerChunk: 600,
+      ragInjectionMode: 'every_turn',
+      userPromptTokensPerTurn: 250,
+      toolObservationTokensPerTurn: 1400,
+      outputTokensPerTurn: 400,
+      reasoningTokensPerTurn: 700,
+      historyRetentionMode: 'sliding_window',
+      historyWindowTurns: 3,
+      prefixCacheHitPercent: 80,
+      cacheWriteSharePercent: 15,
+      retriesPercent: 9,
+    },
+    // Zero-input edge case (output + reasoning only; verifies no 0/0 NaN in bucket cache share)
+    {
+      ...AGENT_RAG_PRESETS[0].inputs,
+      sessionsPerDay: 100,
+      turnsPerSession: 3,
+      systemPromptTokens: 0,
+      ragChunksPerTurn: 0,
+      tokensPerChunk: 0,
+      userPromptTokensPerTurn: 0,
+      toolObservationTokensPerTurn: 0,
+      outputTokensPerTurn: 200,
+      reasoningTokensPerTurn: 100,
+      prefixCacheHitPercent: 50,
+      cacheWriteSharePercent: 10,
+      retriesPercent: 5,
+    },
+  ];
+
+  for (const model of representativeModels) {
+    for (const rawInputs of scenarios) {
+      const inputs = sanitizeAgentRagInputs(rawInputs);
+      const profiles = buildTurnTokenProfiles(inputs);
+      const actual = evaluateAgentRagModel(model, rawInputs);
+
+      let refHasPricing = true;
+      let refWithRoundedSum = 0;
+      let refNoCacheRoundedSum = 0;
+      let refRetryRoundedSum = 0;
+      let refLongTurns = 0;
+
+      for (const tp of profiles) {
+        const ptWith = calculateModelCost(model, {
+          inputTokensPerCall: tp.inputTokens,
+          outputTokensPerCall: tp.outputTokens,
+          reasoningTokensPerCall: tp.reasoningTokens,
+          callsPerDay: inputs.sessionsPerDay,
+          cacheHitPercent: tp.effectiveCacheHitPercent,
+          cacheWriteSharePercent: inputs.cacheWriteSharePercent,
+          batchPercent: 0,
+          retriesPercent: inputs.retriesPercent,
+        });
+        const ptNo = calculateModelCost(model, {
+          inputTokensPerCall: tp.inputTokens,
+          outputTokensPerCall: tp.outputTokens,
+          reasoningTokensPerCall: tp.reasoningTokens,
+          callsPerDay: inputs.sessionsPerDay,
+          cacheHitPercent: 0,
+          cacheWriteSharePercent: 0,
+          batchPercent: 0,
+          retriesPercent: inputs.retriesPercent,
+        });
+
+        if (!ptWith.hasPricingData || ptWith.monthlyTotalCost === null || ptNo.monthlyTotalCost === null) {
+          refHasPricing = false;
+          break;
+        }
+        refWithRoundedSum += ptWith.monthlyTotalCost;
+        refNoCacheRoundedSum += ptNo.monthlyTotalCost;
+        refRetryRoundedSum += ptWith.monthlyRetryOverheadCost ?? 0;
+        if (ptWith.triggersLongContextMultiplier) refLongTurns += 1;
+      }
+
+      assert.equal(actual.hasPricingData, refHasPricing, `hasPricingData mismatch for ${model.id}`);
+      if (!refHasPricing) {
+        assert.equal(actual.monthlyLlmCost, null);
+        assert.equal(actual.monthlyTotalCost, null);
+        assert.equal(actual.monthlyCacheSavings, null);
+        continue;
+      }
+
+      assert.equal(actual.longContextTurnsCount, refLongTurns, `longContextTurnsCount mismatch for ${model.id}`);
+      assert.equal(actual.triggersLongContext, refLongTurns > 0, `triggersLongContext mismatch for ${model.id}`);
+
+      // Max possible rounding difference between N per-turn roundMoney(1e-4) calls and <=2 bucket roundMoney(1e-4) calls
+      const maxRoundingBound = 0.00005 * (profiles.length + 2) + 1e-9;
+      assert.ok(
+        Math.abs((actual.monthlyLlmCost ?? 0) - refWithRoundedSum) <= maxRoundingBound,
+        `monthlyLlmCost divergence for ${model.id}`
+      );
+      assert.ok(
+        Math.abs((actual.monthlyLlmCostNoCache ?? 0) - refNoCacheRoundedSum) <= maxRoundingBound,
+        `monthlyLlmCostNoCache divergence for ${model.id}`
+      );
+      assert.ok(
+        Math.abs((actual.monthlyRetryOverheadCost ?? 0) - refRetryRoundedSum) <= maxRoundingBound,
+        `monthlyRetryOverheadCost divergence for ${model.id}`
+      );
+    }
+  }
+});
+
