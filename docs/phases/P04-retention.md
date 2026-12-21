@@ -1,0 +1,23 @@
+# P04 — Create useful repeat visits through personal workloads and meaningful changes.
+
+Status IN PROGRESS. Dependencies — P01 foundation; trustworthy P02 data before automated advice.
+
+## Tasks
+
+- **P04-01 · COMPLETED** — Browser-local /workloads supports create/edit/delete, a named model, token mix, daily requests, 30-day estimate and saved cost baseline. c33f988. Comparison link preserves monthly totals and reload behavior. 1b70d4b.
+
+- **P04-02 · PARTIAL** — Recover /dashboard, /watchlist and /updates plus PersonalWorkspace.tsx. Follow/unfollow models, show saved price snapshots and changed quotes, mark reviewed, count saved workloads. Build passed; browser/storage/error tests still pending. Preserved on recovery/p04-personal-workspace at 4f3dfec; recover using PROGRESS before testing.
+
+- **P04-03 · PENDING** — Complete durable workspace storage helpers and recovery behavior, export/import, cross-tab synchronization, optional account sync, reusable cache/batch/retry/budget/currency inputs and dated immutable baselines. Never put application names, prompts or keys in share URLs.
+
+- **P04-04 · PENDING** — Expand /updates into dated launches, price moves, benchmark/specification changes, new endpoints and deprecations. Filters include today/yesterday/week/month/since last visit and watched relevance. Existing local view only compares snapshots.
+
+- **P04-05 · PENDING** — /alerts with opt-in in-app/email, weekly digest and optional webhooks. Include user-selected thresholds, monthly impact, budget/deprecation/compatible-alternative changes. Deduplicate, suppress stale/unverified events, support pause/unsubscribe and send nothing without meaningful changes.
+
+- **P04-06 · PENDING** — Dashboard adds recent comparisons, Playground sessions, actual/estimated spend distinction, budget warnings, relevant releases and alternatives as supporting features become available.
+
+## Acceptance and verification
+P04-02 must pass follow → reload → detect changed seeded snapshot → review → unfollow at mobile/desktop. Include empty/missing model, malformed/blocked storage, failed writes and honest temporary/local status. Baselines must not silently reset on visit. P04-05 requires reliable source dates, delivery tests and consent controls.
+
+## Decisions and unresolved issues
+Personal features begin local with no registration. P04-02 has no background polling, email delivery, historical timeline or actual spend. Exact next task and publication permissions are in PROGRESS.
