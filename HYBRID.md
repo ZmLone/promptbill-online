@@ -72,7 +72,11 @@ fake-mail checks.
   monthly budget and conversion rate. The message lists the direction and
   before-and-after estimates in USD. Workload IDs, names and history stay local.
   Edits to a local workload require a new verified subscription to update the
-  snapshot.
+  snapshot. Successor subscriptions cover future reviewed changes to the direct
+  successor of one watched text model. Eligibility follows the catalog: users can
+  subscribe while a model is actively tracked or after it leaves the active list
+  if its direct successor is active. Each notice includes the verified route,
+  documented limits and catalog revision. It shares the existing D1 schema.
   One verification attempt per address, three per connection address per
   day, and twenty globally per hour bound enrollment abuse. A scheduled run
   claims at most 25 deliveries. Unsubscribe deletes the address and preference.

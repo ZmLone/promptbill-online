@@ -7,12 +7,19 @@ import type { Watch } from '@/lib/workspaceStorage';
 
 const field = 'min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal';
 
-type AlertCategory = 'deprecation' | 'price' | 'budget';
+type AlertCategory = 'deprecation' | 'price' | 'budget' | 'successor';
+const consents: Record<AlertCategory, string> = {
+  deprecation: 'I agree to receive deprecation alerts for this model on the schedule I selected.',
+  price: 'I agree to receive reviewed price-change alerts for this model at the threshold I entered.',
+  budget: 'I agree to share these figures and get an email when reviewed rates move the estimated cost above or back within the budget.',
+  successor: 'I agree to receive email when a reviewed catalog update changes the qualifying successor for this model.',
+};
 
-export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
+export function EmailAlerts({ watches, workloads, eligibleSlugs, successorAlertSlugs }: {
   watches: Watch[] | null;
   workloads: SavedWorkload[] | null;
   eligibleSlugs: string[];
+  successorAlertSlugs: string[];
 }) {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [category, setCategory] = useState<AlertCategory>('deprecation');
@@ -20,7 +27,8 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
   const [consent, setConsent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const options = watches?.filter(watch => eligibleSlugs.includes(watch.slug)) ?? [];
+  const modelSlugs = category === 'successor' ? successorAlertSlugs : eligibleSlugs;
+  const options = watches?.filter(watch => modelSlugs.includes(watch.slug)) ?? [];
   const budgets = (workloads ?? []).flatMap(workload => {
     const inputs = budgetAlertInputs(workload);
     return inputs && eligibleSlugs.includes(workload.slug) ? [{ workload, inputs }] : [];
@@ -91,6 +99,7 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
             <option value="deprecation">Documented deprecations</option>
             <option value="price">Reviewed price changes</option>
             <option value="budget">Workload budget crossings</option>
+            <option value="successor">Reviewed successor changes</option>
           </select>
         </label>
         {category === 'budget' ? (
@@ -115,12 +124,13 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
           </p>
         ) : (
           options.length > 0 ? <label className="grid gap-1 text-sm font-semibold">Model
-            <select className={field} name="slug" defaultValue="" onChange={() => setConsent(null)} required>
+            <select className={field} name="slug" key={category === 'successor' ? 'successor' : 'active'} defaultValue="" onChange={() => setConsent(null)} required>
               <option value="" disabled>Choose a model</option>
               {options.map(({ slug }) => <option key={slug} value={slug}>{slug}</option>)}
             </select>
           </label> : <p className="text-sm text-slate-600">
-            Follow a currently tracked model on your <Link href="/watchlist" className="underline">watchlist</Link> to subscribe.
+            {category === 'successor' ? 'Follow a text model eligible for successor alerts on your ' : 'Follow a currently tracked model on your '}
+            <Link href="/watchlist" className="underline">watchlist</Link> to subscribe.
           </p>
         )}
         <label className="grid gap-1 text-sm font-semibold">Email address
@@ -147,11 +157,7 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs }: {
         <label className="flex items-start gap-2 text-sm">
           <input className="mt-1" name="consent" type="checkbox" checked={consent === consentKey} disabled={!canEnroll}
             onChange={event => setConsent(event.target.checked ? consentKey : null)} required />
-          <span>{category === 'budget'
-            ? 'I agree to share these figures and get an email when reviewed rates move the estimated cost above or back within the budget.'
-            : category === 'price'
-              ? 'I agree to receive reviewed price-change alerts for this model at the threshold I entered.'
-              : 'I agree to receive deprecation alerts for this model on the schedule I selected.'} I can unsubscribe at any time.</span>
+          <span>{consents[category]} I can unsubscribe at any time.</span>
         </label>
         <p className="text-sm"><Link className="underline" href="/privacy-policy#email-alert-privacy">Email alert privacy</Link></p>
         <button disabled={busy || !canEnroll} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60">

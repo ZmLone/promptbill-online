@@ -21,7 +21,7 @@ No entire phase is complete. Task counts are not completion percentages because 
 
 ## Delivery sequence
 The earlier release plan groups these phases as R1 Accuracy (P00/P01/P02), R2 Discovery (P03), R3 Retention (P04), R4 Tools (P05/P06), R5 Intelligence (P07/P08), R6 Ecosystem (P09). P10/P11 run throughout.
-Work has interleaved foundational fixes and retention features at the user's request. Starting P04 does not mean P00–P03 are complete. P04-02 through P04-04 are complete. P04-05 remains in progress after the in-app, deprecation, reviewed price and budget-crossing email increments. See [PROGRESS](PROGRESS.md) for the exact next action and integration status.
+Work has interleaved foundational fixes and retention features at the user's request. Starting P04 does not mean P00–P03 are complete. P04-02 through P04-04 are complete. P04-05 remains in progress after the in-app, deprecation, reviewed price, budget-crossing and successor email increments. See [PROGRESS](PROGRESS.md) for the exact next action and integration status.
 
 ## Product constraints and decisions
 - Prioritize trustworthy calculations and useful repeat workflows. Daily usage is plausible for spend operators; research users may return weekly.

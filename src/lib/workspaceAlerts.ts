@@ -69,6 +69,17 @@ function recentAlertWindow(now: Date) {
   return { start: localDateKey(earliest), today: localDateKey(now) };
 }
 
+export function recentAlternativeChanges(changes: ObservedAlternativeChange[], { start, today }: { start: string; today: string }) {
+  const seen = new Set<string>();
+  return [...changes].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+    .filter(change => {
+      if (!isCalendarDate(change.date) || change.date < start || change.date > today ||
+          !catalogRevisionUrl.test(change.sourceUrl) || seen.has(change.slug)) return false;
+      seen.add(change.slug);
+      return true;
+    });
+}
+
 export function alternativeAlerts(
   changes: ObservedAlternativeChange[],
   watchedSlugs: ReadonlySet<string>,
@@ -77,21 +88,12 @@ export function alternativeAlerts(
   now: Date,
 ) {
   if (settings.status !== 'active') return [];
-  const { start, today } = recentAlertWindow(now);
   const dismissed = new Set(settings.dismissed);
-  const seen = new Set<string>();
-
-  return [...changes].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
-    .filter(change => {
-      if (!isCalendarDate(change.date) || change.date < start || change.date > today ||
-          !catalogRevisionUrl.test(change.sourceUrl) || seen.has(change.slug)) return false;
-      seen.add(change.slug);
-      if (dismissed.has(change.id)) return false;
-      return watchedSlugs.has(change.slug) || workloads.some(workload =>
-        workload.slug === change.slug && change.maxOutput !== null && workload.output <= change.maxOutput &&
-        workload.input + workload.output <= change.context &&
-        workload.cacheHitPercent === 0 && workload.batchPercent === 0);
-    });
+  return recentAlternativeChanges(changes, recentAlertWindow(now)).filter(change =>
+    !dismissed.has(change.id) && (watchedSlugs.has(change.slug) || workloads.some(workload =>
+      workload.slug === change.slug && change.maxOutput !== null && workload.output <= change.maxOutput &&
+      workload.input + workload.output <= change.context &&
+      workload.cacheHitPercent === 0 && workload.batchPercent === 0)));
 }
 
 type DatedRates = {

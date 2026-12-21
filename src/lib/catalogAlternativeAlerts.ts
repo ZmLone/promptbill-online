@@ -28,13 +28,25 @@ function tokenLimit(value: string | null | undefined) {
   return parseContextTokens(text.replaceAll(',', ''));
 }
 
+function isActiveSuccessor(model: AlternativeAlertModel) {
+  return isActivelyTrackedModel(model) && getModelLifecycleKey(model) === 'active';
+}
+
+export function getSuccessorAlertSlugs(models: AlternativeAlertModel[]) {
+  const activeSuccessors = new Set(models.filter(isActiveSuccessor).map(model => model.slug));
+  return models.filter(model => model.modality === 'text' && model.pricingUnit === 'per_1m_tokens' &&
+    !model.isNonGenerative && (isActivelyTrackedModel(model) ||
+      (model.successorSlug && model.successorSlug !== model.slug && activeSuccessors.has(model.successorSlug))))
+    .map(model => model.slug);
+}
+
 export function buildCatalogAlternativeChanges(models: AlternativeAlertModel[]): ObservedAlternativeChange[] {
   return reviewedChanges.flatMap(({ slug, previousSuccessorSlug, successorSlug, date, revision }) => {
     const original = models.find(model => model.slug === slug);
     const successor = models.find(model => model.slug === successorSlug);
     if (!original || !successor || previousSuccessorSlug === successorSlug ||
         original.successorSlug !== successorSlug || isActivelyTrackedModel(original) ||
-        !isActivelyTrackedModel(successor) || getModelLifecycleKey(successor) !== 'active' ||
+        !isActiveSuccessor(successor) ||
         original.providerSlug !== successor.providerSlug ||
         original.modality !== 'text' || successor.modality !== original.modality ||
         original.pricingUnit !== 'per_1m_tokens' || successor.pricingUnit !== original.pricingUnit ||

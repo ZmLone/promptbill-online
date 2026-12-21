@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildCatalogAlternativeChanges } from '../catalogAlternativeAlerts.ts';
+import { buildCatalogAlternativeChanges, getSuccessorAlertSlugs } from '../catalogAlternativeAlerts.ts';
 import { alternativeAlerts, deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedPriceChange } from '../workspaceAlerts.ts';
 import type { SavedWorkload } from '../savedWorkloads.ts';
 import type { TimelineEvent } from '../updateTimeline.ts';
@@ -131,6 +131,13 @@ const successor: AlternativeModel = {
   ...original, slug: 'qwen3-7-plus', name: 'Qwen3.7 Plus',
   lifecycleStatus: 'Active', successorSlug: null,
 };
+
+test('successor subscriptions can start on an active text model or a watched original with an active successor', () => {
+  assert.deepEqual(getSuccessorAlertSlugs([original, successor]), [original.slug, successor.slug]);
+  assert.deepEqual(getSuccessorAlertSlugs([{ ...original, successorSlug: null }, successor]), [successor.slug]);
+  assert.deepEqual(getSuccessorAlertSlugs([original, { ...successor, lifecycleStatus: 'Retired' }]), []);
+  assert.deepEqual(getSuccessorAlertSlugs([{ ...original, isNonGenerative: true }, successor]), [successor.slug]);
+});
 
 test('reviewed successor changes require the current listing, known capabilities, limits and shared verified route', () => {
   const [change] = buildCatalogAlternativeChanges([original, successor]);

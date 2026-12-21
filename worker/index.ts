@@ -4,10 +4,11 @@ import alertEvidence from '../public/data/worker-alerts.json';
 import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from './alertEmail';
 import { getActivelyTrackedCatalogModels } from './catalog';
 import type { TimelineEvent } from '../src/lib/updateTimeline';
-import type { ObservedPriceChange } from '../src/lib/workspaceAlerts';
+import type { ObservedAlternativeChange, ObservedPriceChange } from '../src/lib/workspaceAlerts';
 
 type Env = AlertEmailEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
 const emailModels = new Set(getActivelyTrackedCatalogModels().map(model => model.slug));
+const successorEmailModels = new Set(alertEvidence.successorAlertSlugs);
 const emailPaths = new Set(['/api/alert-email', '/api/alert-email/confirm', '/api/alert-email/manage']);
 
 type Handler = (request: NextRequest) => Response | Promise<Response>;
@@ -35,12 +36,14 @@ const worker = {
       events: alertEvidence.events as TimelineEvent[],
       deprecatedSlugs: new Set(alertEvidence.deprecatedSlugs),
       priceChanges: alertEvidence.priceChanges as ObservedPriceChange[],
+      successorChanges: alertEvidence.successorChanges as ObservedAlternativeChange[],
     }, new Date());
   },
   async fetch(request: Request, env: Env, context: ExecutionContext) {
     const path = new URL(request.url).pathname.replace(/\/$/, '');
     if (emailPaths.has(path)) {
-      return emailAlertRequest(request, env, slug => emailModels.has(slug), undefined, undefined,
+      return emailAlertRequest(request, env,
+        (slug, category) => (category === 'successor' ? successorEmailModels : emailModels).has(slug), undefined, undefined,
         task => context.waitUntil(task));
     }
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);

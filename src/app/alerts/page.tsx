@@ -1,7 +1,7 @@
 import { SiteShell } from '@/components/SiteShell';
 import { WorkspaceAlerts } from '@/components/WorkspaceAlerts';
 import { getIncludedCatalogModels, getModelLifecycleKey, isActivelyTrackedModel } from '@/lib/catalog';
-import { buildCatalogAlternativeChanges } from '@/lib/catalogAlternativeAlerts';
+import { buildCatalogAlternativeChanges, getSuccessorAlertSlugs } from '@/lib/catalogAlternativeAlerts';
 import { buildCatalogTimeline } from '@/lib/catalogUpdates';
 import { buildCatalogPriceChanges } from '@/lib/catalogPriceAlerts';
 import { pageMetadata } from '@/lib/seo';
@@ -22,7 +22,7 @@ export default function Page() {
 
   return <SiteShell title="Model alerts" currentPath="/alerts" subtitle="YOUR WORKSPACE">
     <WorkspaceAlerts events={events} deprecatedSlugs={deprecatedSlugs}
-      emailSlugs={models.filter(isActivelyTrackedModel).map(model => model.slug)}
+      emailSlugs={models.filter(isActivelyTrackedModel).map(model => model.slug)} successorAlertSlugs={getSuccessorAlertSlugs(models)}
       priceChanges={buildCatalogPriceChanges(models)} alternativeChanges={buildCatalogAlternativeChanges(models)} />
   </SiteShell>;
 }

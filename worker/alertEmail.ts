@@ -2,7 +2,8 @@ import type { D1Database } from '@cloudflare/workers-types';
 import type { TimelineEvent } from '../src/lib/updateTimeline';
 import {
   deprecationAlerts, defaultPriceThresholdPercent, hasReviewedPriceSources, largestRateChangePercent,
-  priceThresholdTolerance, recentPriceChanges, standardWorkloadImpact, type ObservedPriceChange,
+  priceThresholdTolerance, recentAlternativeChanges, recentPriceChanges, standardWorkloadImpact,
+  type ObservedAlternativeChange, type ObservedPriceChange,
 } from '../src/lib/workspaceAlerts';
 import { nonnegative, parseBudgetAlertInputs, type BudgetAlertInputs } from '../src/lib/savedWorkloads';
 import { formatCurrency } from '../src/lib/pricingEngine';
@@ -28,8 +29,10 @@ const emailConsent = {
   weekly: 'deprecations-weekly-v1',
   price: 'price-changes-v1',
   budget: 'budget-crossings-v1',
+  successor: 'successor-changes-v1',
 } as const;
 type EmailConsent = typeof emailConsent[keyof typeof emailConsent];
+type EmailCategory = 'deprecation' | 'price' | 'budget' | 'successor';
 const day = 86400;
 const tokenPattern = /^[a-f0-9]{32}\.[a-f0-9]{64}$/;
 const encoder = new TextEncoder();
@@ -138,14 +141,15 @@ async function enroll(db: D1Database, key: CryptoKey, origin: string, address: s
       .bind(address, slug, consent, threshold, budget ? JSON.stringify(budget) : null, now + day, id),
   ]);
   if (!attempt.meta.changes) return;
-  const summary = consent === emailConsent.price
-    ? `Confirm reviewed price-change alerts for ${slug} within 24 hours.\n`
-      + `Delivery: When either the standard input or output rate changes by at least ${threshold}%.\n`
-    : consent === emailConsent.budget
-      ? `Confirm budget-crossing alerts for ${slug} within 24 hours.\n`
-        + 'Delivery: When a reviewed rate change moves the selected workload estimate above or within its subscribed monthly budget.\n'
-      : `Confirm deprecation alerts for ${slug} within 24 hours.\n`
-      + `Delivery: ${consent === emailConsent.weekly ? 'Weekly digest' : 'When a deprecation is published in the catalog'}\n`;
+  const descriptions = {
+    [emailConsent.price]: ['reviewed price-change', `When either standard input or output rate changes by at least ${threshold}%.`],
+    [emailConsent.budget]: ['budget-crossing', 'When a reviewed rate change moves the workload estimate above or within its monthly budget.'],
+    [emailConsent.successor]: ['reviewed successor-change', 'When a reviewed catalog update changes the qualifying successor.'],
+    [emailConsent.weekly]: ['deprecation', 'Weekly digest'],
+    [emailConsent['as-published']]: ['deprecation', 'When a deprecation is published in the catalog'],
+  };
+  const [alert, delivery] = descriptions[consent];
+  const summary = `Confirm ${alert} alerts for ${slug} within 24 hours.\nDelivery: ${delivery}\n`;
   try {
     await send({
       to: address,
@@ -224,7 +228,7 @@ if (/^[a-f0-9]{32}\\.[a-f0-9]{64}$/.test(token)) {
   });
 }
 
-export async function emailAlertRequest(request: Request, env: AlertEmailEnv, eligibleModel: (slug: string) => boolean,
+export async function emailAlertRequest(request: Request, env: AlertEmailEnv, eligibleModel: (slug: string, category: EmailCategory) => boolean,
   send: SendEmail = (mail, key) => mailWithResend(env, mail, key), clock = new Date(), defer?: (task: Promise<void>) => void): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, '').split('/').pop();
@@ -254,14 +258,17 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
       const category = Object.hasOwn(body, 'category') ? body.category : 'deprecation';
       const threshold = body.priceThresholdPercent;
       const network = request.headers.get('CF-Connecting-IP');
-      if (!email || typeof slug !== 'string' || slug.length > 160 || !eligibleModel(slug) ||
+      if (category !== 'price' && category !== 'deprecation' && category !== 'budget' && category !== 'successor') {
+        return json({}, 400);
+      }
+      if (!email || typeof slug !== 'string' || slug.length > 160 || !eligibleModel(slug, category) ||
         (frequency !== 'as-published' && frequency !== 'weekly') ||
         body.consent !== true || !network || network.length > 45) return json({}, 400);
-      if (category !== 'price' && category !== 'deprecation' && category !== 'budget') return json({}, 400);
-      if (category === 'price' && (frequency !== 'as-published' || !nonnegative(threshold))) return json({}, 400);
+      if (category !== 'deprecation' && frequency !== 'as-published') return json({}, 400);
+      if (category === 'price' && !nonnegative(threshold)) return json({}, 400);
       if (category !== 'price' && Object.hasOwn(body, 'priceThresholdPercent')) return json({}, 400);
       const budget = category === 'budget' ? parseBudgetAlertInputs(body.budgetInputs) : null;
-      if (category === 'budget' ? !budget || frequency !== 'as-published' : Object.hasOwn(body, 'budgetInputs')) {
+      if (category === 'budget' ? !budget : Object.hasOwn(body, 'budgetInputs')) {
         return json({}, 400);
       }
       const consent = category === 'deprecation' ? emailConsent[frequency] : emailConsent[category];
@@ -283,9 +290,10 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
       const result = await db.prepare(`UPDATE alert_email_preferences
         SET verified_at = ?, eligible_after = ?
         WHERE id = ? AND verified_at IS NULL AND expires_at > ?
-          AND (consent_version IN (?, ?) OR (consent_version = ? AND price_threshold_percent IS NOT NULL)
+          AND (consent_version IN (?, ?, ?) OR (consent_version = ? AND price_threshold_percent IS NOT NULL)
             OR (consent_version = ? AND budget_inputs IS NOT NULL))`)
-        .bind(now, today, id, now, emailConsent['as-published'], emailConsent.weekly, emailConsent.price, emailConsent.budget).run();
+        .bind(now, today, id, now, emailConsent['as-published'], emailConsent.weekly, emailConsent.successor,
+          emailConsent.price, emailConsent.budget).run();
       return json({}, result.meta.changes ? 200 : 400);
     }
     if (path === 'manage' && action === 'unsubscribe') {
@@ -310,6 +318,7 @@ type AlertEvidence = {
   events: TimelineEvent[];
   deprecatedSlugs: ReadonlySet<string>;
   priceChanges: ObservedPriceChange[];
+  successorChanges: ObservedAlternativeChange[];
 };
 
 export async function scheduledAlertEmail(env: AlertEmailEnv, evidence: AlertEvidence, clock: Date,
@@ -327,7 +336,7 @@ export async function scheduledAlertEmail(env: AlertEmailEnv, evidence: AlertEvi
   if (!origin) return;
   const key = await signingKey(env);
   let remaining = 25;
-  for (const delivery of eligibleDeliveries(evidence, clock, oldest)) {
+  for (const delivery of eligibleDeliveries(evidence, clock, oldest, origin)) {
     const { slug, date, claimId, consent, percent } = delivery;
     const eligible = `p.model_slug = ? AND p.verified_at IS NOT NULL AND p.paused = 0
       AND p.consent_version = ? AND p.eligible_after < ?`;
@@ -393,7 +402,8 @@ function budgetImpact(change: ObservedPriceChange, stored: string | null) {
   }
 }
 
-function* eligibleDeliveries({ events, deprecatedSlugs, priceChanges }: AlertEvidence, clock: Date, oldest: string) {
+function* eligibleDeliveries({ events, deprecatedSlugs, priceChanges, successorChanges }: AlertEvidence,
+  clock: Date, oldest: string, origin: string) {
   // Digest windows and the consent floor use UTC, independent of the run time.
   const monday = new Date(clock);
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
@@ -453,6 +463,26 @@ function* eligibleDeliveries({ events, deprecatedSlugs, priceChanges }: AlertEvi
       change,
       kind: 'budget',
       subject: 'PromptBill workload budget alert',
+    };
+  }
+
+  for (const change of recentAlternativeChanges(successorChanges, { start: oldest, today })) {
+    const output = change.maxOutput === null ? 'Maximum output is unconfirmed.'
+      : `Maximum output: ${change.maxOutput.toLocaleString('en-US')} tokens.`;
+    yield {
+      slug: change.slug,
+      date: change.date,
+      claimId: change.id,
+      consent: emailConsent.successor,
+      percent: null,
+      change: null,
+      kind: 'successor',
+      subject: 'PromptBill model successor alert',
+      text: `The reviewed catalog successor for ${change.modelName} changed to ${change.successorName}.\n`
+        + `Verified route: ${change.host}. Context window: ${change.context.toLocaleString('en-US')} tokens. ${output}\n`
+        + 'Check endpoint access and request requirements before switching.\n\n'
+        + `Successor listing: ${origin}/models/${encodeURIComponent(change.successorSlug)}\n`
+        + `Catalog revision (${change.date}): ${change.sourceUrl}`,
     };
   }
 }

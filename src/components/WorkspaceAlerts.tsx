@@ -12,10 +12,11 @@ import { EmailAlerts } from './EmailAlerts';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60';
 
-export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges, emailSlugs }: {
+export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges, emailSlugs, successorAlertSlugs }: {
   events: TimelineEvent[];
   deprecatedSlugs: string[];
   emailSlugs: string[];
+  successorAlertSlugs: string[];
   priceChanges: ObservedPriceChange[];
   alternativeChanges: ObservedAlternativeChange[];
 }) {
@@ -204,6 +205,6 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         </li>)}
       </ul>}
     </section>}
-    <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} />
+    <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} successorAlertSlugs={successorAlertSlugs} />
   </div>;
 }

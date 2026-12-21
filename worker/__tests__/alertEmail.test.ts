@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from '../alertEmail.ts';
 import type { TimelineEvent } from '../../src/lib/updateTimeline';
+import { buildCatalogAlternativeChanges, getSuccessorAlertSlugs } from '../../src/lib/catalogAlternativeAlerts';
 import type { ObservedPriceChange } from '../../src/lib/workspaceAlerts';
 
 const origin = 'https://alerts.example.invalid';
@@ -25,6 +26,25 @@ const priceEvidence: ObservedPriceChange = {
   after: { date: '2026-12-02', inputPer1M: 1.1, outputPer1M: 0.95,
     sourceUrl: evidence.sourceUrl!.replace(/a{40}$/, 'b'.repeat(40)) },
 };
+
+type AlternativeModel = Parameters<typeof buildCatalogAlternativeChanges>[0][number];
+const original: AlternativeModel = {
+  slug: 'qwen3-5-plus-20260420', name: 'Qwen3.5 Plus', providerSlug: 'alibaba',
+  lifecycleStatus: 'Superseded', successorSlug: 'qwen3-7-plus',
+  modality: 'text', modalities: ['text'], pricingUnit: 'per_1m_tokens', isNonGenerative: false,
+  capabilities: { reasoning: false, toolCall: true, structuredOutput: true, vision: false, openWeight: false },
+  license: 'Closed', contextWindow: '1M', maxOutputTokens: '16K',
+  hostingEndpoints: [{
+    host: 'OpenRouter', providerType: 'Router', evidenceStatus: 'Verified',
+    sourceUrl: 'https://openrouter.ai/api/v1/models', inputPer1M: 1, outputPer1M: 1,
+    cachedInputPer1M: null, cacheWritePer1M: null, batchDiscount: null,
+  }],
+};
+const successor = {
+  ...original, slug: 'qwen3-7-plus', name: 'Qwen3.7 Plus', lifecycleStatus: 'Active', successorSlug: null,
+};
+const successorChanges = buildCatalogAlternativeChanges([original, successor]);
+const successorSlugs = new Set(getSuccessorAlertSlugs([original, successor]));
 
 const bindings = {
   ALERT_EMAIL_ENABLED: 'true', ALERT_EMAIL_ORIGIN: origin,
@@ -63,16 +83,18 @@ async function fixture(t: TestContext, beforeMigration?: MigrationSeed, beforeBu
       method: 'POST',
       headers: { Origin: from, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
       body: JSON.stringify(body),
-    }), env, slug => slug === validSlug, send, clock);
+    }), env, (slug, category) => slug === validSlug || (category === 'successor' && successorSlugs.has(slug)), send, clock);
   const subscribe = (email = address, clock = starts, ip = '192.0.2.1') =>
     post({ email, slug: validSlug, consent: true }, '', clock, origin, ip);
   const token = (purpose: 'confirm' | 'manage', index = 0) =>
     mail[index].text.match(new RegExp(purpose + '#([a-f0-9.]+)'))![1];
   const run = (events = [evidence], clock = later, transport = send, deprecated = new Set([validSlug])) =>
-    scheduledAlertEmail(env, { events, deprecatedSlugs: deprecated, priceChanges: [] }, clock, transport);
+    scheduledAlertEmail(env, { events, deprecatedSlugs: deprecated, priceChanges: [], successorChanges: [] }, clock, transport);
   const runPrices = (priceChanges = [priceEvidence], clock = later, transport = send) =>
-    scheduledAlertEmail(env, { events: [evidence], deprecatedSlugs: new Set([validSlug]), priceChanges }, clock, transport);
-  return { db, env, get, post, mail, send, subscribe, token, run, runPrices };
+    scheduledAlertEmail(env, { events: [evidence], deprecatedSlugs: new Set([validSlug]), priceChanges, successorChanges: [] }, clock, transport);
+  const runSuccessors = (changes = successorChanges, clock = new Date('2026-12-21T00:00:00Z'), transport = send) =>
+    scheduledAlertEmail(env, { events: [], deprecatedSlugs: new Set(), priceChanges: [], successorChanges: changes }, clock, transport);
+  return { db, env, get, post, mail, send, subscribe, token, run, runPrices, runSuccessors };
 }
 
 test('email stays disabled without approval and enrollment requires same-origin explicit consent', async t => {
@@ -429,6 +451,71 @@ test('budget delivery pages past non-crossing subscriptions and keeps price cons
     ['existing-price@example.invalid', 'PromptBill model price-change alert'],
     ['crossing@example.invalid', 'PromptBill workload budget alert'],
   ]);
+});
+
+test('successor email requires its own consent and a verified address', async t => {
+  const { db, post, mail, token, runSuccessors } = await fixture(t);
+  const request = { email: address, slug: original.slug, category: 'successor', consent: true };
+  for (const body of [
+    { ...request, consent: false }, { ...request, consent: undefined }, { ...request, frequency: 'weekly' },
+    { ...request, category: 'deprecation' }, { ...request, category: 'budget' }, { ...request, category: 'price', priceThresholdPercent: 0 },
+    { ...request, priceThresholdPercent: 0 }, { ...request, budgetInputs }, { ...request, slug: 'unknown' },
+  ]) assert.equal((await post(body)).status, 400);
+  assert.equal(mail.length, 0);
+
+  const [change] = successorChanges;
+  await post(request, '', new Date('2026-12-19T18:00:00Z'));
+  assert.match(mail[0].text, /Confirm reviewed successor-change alerts/);
+  assert.deepEqual(await db.prepare('SELECT consent_version, budget_inputs, price_threshold_percent FROM alert_email_preferences').first(),
+    { consent_version: 'successor-changes-v1', budget_inputs: null, price_threshold_percent: null });
+  await runSuccessors([change], new Date('2026-12-20T00:00:00Z'));
+  assert.equal(mail.length, 1);
+  assert.equal((await post({ token: token('confirm'), action: 'confirm' }, '/confirm', new Date('2026-12-20T00:01:00Z'))).status, 200);
+  await runSuccessors();
+  assert.equal(mail.length, 1);
+});
+
+test('successor dispatch suppresses ineligible evidence and deduplicates concurrent claims', async t => {
+  const { db, post, mail, token, runSuccessors } = await fixture(t);
+  const [change] = successorChanges;
+  await post({ email: address, slug: original.slug, category: 'successor', consent: true });
+  await post({ email: 'other-model@example.invalid', slug: successor.slug, category: 'successor', consent: true });
+  await post({ email: 'prices@example.invalid', slug: validSlug, category: 'price', consent: true, priceThresholdPercent: 0 });
+  for (const index of [0, 1, 2]) {
+    assert.equal((await post({ token: token('confirm', index), action: 'confirm' }, '/confirm')).status, 200);
+  }
+  await runSuccessors([{ ...change, date: '2026-12-22' }]);
+  await runSuccessors([{ ...change, date: '2026-12-02' }], new Date('2027-01-01T00:00:00Z'));
+  await runSuccessors([{ ...change, sourceUrl: 'https://unreviewed.invalid' }]);
+  await runSuccessors(buildCatalogAlternativeChanges([original, { ...successor, contextWindow: '512K' }]));
+  await runSuccessors(buildCatalogAlternativeChanges([original, { ...successor, lifecycleStatus: 'Retired' }]));
+  assert.equal(mail.length, 3);
+
+  await Promise.all([runSuccessors(), runSuccessors(), runSuccessors()]);
+  assert.equal(mail.length, 4);
+  assert.equal(mail[3].to, address);
+  assert.equal(mail[3].subject, 'PromptBill model successor alert');
+  assert.ok(mail[3].text.includes(change.sourceUrl));
+  assert.ok(mail[3].text.includes(`${origin}/models/${successor.slug}`));
+  assert.match(mail[3].text, /Verified route: OpenRouter.*Context window: 1,000,000.*Maximum output: 16,000/);
+  assert.match(mail[3].key, /^alert-successor-[a-f0-9]{64}$/);
+  assert.equal(await db.prepare('SELECT count(*) FROM alert_email_attempts WHERE event_id = ?')
+    .bind(change.id).first('count(*)'), 1);
+
+  const manage = (action: string, clock: Date) => post({ token: token('manage'), action }, '/manage', clock);
+  const laterDay = new Date('2026-12-22T00:00:00Z');
+  const next = { ...change, id: 'another-reviewed-successor', date: '2026-12-22', maxOutput: null };
+  assert.equal((await manage('pause', laterDay)).status, 200);
+  await runSuccessors([next], laterDay);
+  assert.equal((await manage('resume', laterDay)).status, 200);
+  await runSuccessors([next], laterDay);
+  assert.equal(mail.length, 4);
+  const nextRun = new Date('2026-12-23T00:00:00Z');
+  await runSuccessors([{ ...next, date: '2026-12-23' }], nextRun);
+  assert.match(mail[4].text, /Maximum output is unconfirmed/);
+  assert.equal((await manage('unsubscribe', nextRun)).status, 200);
+  await runSuccessors([{ ...next, id: 'after-unsubscribe', date: '2026-12-24' }], new Date('2026-12-24T00:00:00Z'));
+  assert.equal(mail.length, 5);
 });
 
 test('the Worker mail adapter sends one fixed verification request and refuses provider redirects', async t => {

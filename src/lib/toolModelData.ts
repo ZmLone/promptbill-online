@@ -1,3 +1,4 @@
+import { getSuccessorAlertSlugs } from './catalogAlternativeAlerts';
 import type { CatalogModel } from './catalog';
 import { isActivelyTrackedModel } from './catalogClient';
 import type { LLMModel } from './pricingEngine';
@@ -22,7 +23,17 @@ export type ToolModelData = Pick<
 >;
 
 export function buildToolModelData(models: CatalogModel[]): ToolModelData[] {
-  return models.filter(isActivelyTrackedModel).map((model) => ({
+  return models.filter(isActivelyTrackedModel).map(toToolModelData);
+}
+
+export function buildWorkspaceModelData(models: CatalogModel[]): ToolModelData[] {
+  const watchedOriginals = new Set(getSuccessorAlertSlugs(models));
+  return models.filter(model => model.modality === 'text' && model.pricingUnit === 'per_1m_tokens' &&
+    (isActivelyTrackedModel(model) || watchedOriginals.has(model.slug))).map(toToolModelData);
+}
+
+function toToolModelData(model: CatalogModel): ToolModelData {
+  return {
     id: model.id,
     slug: model.slug,
     name: model.name,
@@ -38,5 +49,5 @@ export function buildToolModelData(models: CatalogModel[]): ToolModelData[] {
     contextWindow: model.contextWindow,
     qualityScore: model.qualityScore,
     score: model.score,
-  }));
+  };
 }

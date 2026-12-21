@@ -7,6 +7,7 @@ buildSync({
   stdin: {
     contents: `
       export { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey } from './src/lib/catalog';
+      export { buildCatalogAlternativeChanges, getSuccessorAlertSlugs } from './src/lib/catalogAlternativeAlerts';
       export { buildCatalogPriceChanges } from './src/lib/catalogPriceAlerts';
       export { buildCatalogTimeline } from './src/lib/catalogUpdates';
     `,
@@ -17,7 +18,8 @@ buildSync({
   packages: 'external',
   outfile: output,
 });
-const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, buildCatalogTimeline, buildCatalogPriceChanges } =
+const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, buildCatalogTimeline,
+  buildCatalogPriceChanges, buildCatalogAlternativeChanges, getSuccessorAlertSlugs } =
   (await import(pathToFileURL(output).href)).default;
 const models = getIncludedCatalogModels().map((model) => {
   const { id, slug, name, provider, inputPer1M, outputPer1M } = model;
@@ -39,4 +41,6 @@ fs.writeFileSync('public/data/worker-alerts.json', JSON.stringify({
   deprecatedSlugs: catalog.filter(model => ['deprecated', 'retired'].includes(getModelLifecycleKey(model))).map(model => model.slug),
   events: buildCatalogTimeline(catalog).filter(event => event.category === 'deprecation'),
   priceChanges: buildCatalogPriceChanges(catalog),
+  successorChanges: buildCatalogAlternativeChanges(catalog),
+  successorAlertSlugs: getSuccessorAlertSlugs(catalog),
 }));

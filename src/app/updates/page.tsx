@@ -2,7 +2,7 @@ import { SiteShell } from '@/components/SiteShell';
 import { PersonalWorkspace } from '@/components/PersonalWorkspace';
 import { getIncludedCatalogModels } from '@/lib/catalog';
 import { buildCatalogTimeline } from '@/lib/catalogUpdates';
-import { buildToolModelData } from '@/lib/toolModelData';
+import { buildWorkspaceModelData } from '@/lib/toolModelData';
 import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Catalog updates',
@@ -12,8 +12,7 @@ export const metadata = pageMetadata({
 
 export default function Page() {
   const models = getIncludedCatalogModels();
-  const watchable = models.filter(model => model.modality === 'text' && model.pricingUnit === 'per_1m_tokens');
   return <SiteShell title="Catalog updates" subtitle="YOUR WORKSPACE" currentPath="/updates">
-    <PersonalWorkspace models={buildToolModelData(watchable)} view="updates" events={buildCatalogTimeline(models)} />
+    <PersonalWorkspace models={buildWorkspaceModelData(models)} view="updates" events={buildCatalogTimeline(models)} />
   </SiteShell>;
 }

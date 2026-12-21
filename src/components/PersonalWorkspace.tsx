@@ -126,7 +126,7 @@ export function PersonalWorkspace({ models, view, events }: { models: ToolModelD
           <h3 className="break-words font-semibold">{current ? <Link href={'/models/' + saved.slug}>{current.name}</Link> : saved.slug}</h3>
           <p className="text-sm text-slate-600">Snapshot saved {saved.seen.slice(0, 10)} · USD per 1M tokens</p>
           <p className="text-sm">Input {formatCurrency(saved.input)} → {formatCurrency(current?.inputPer1M)} · Output {formatCurrency(saved.output)} → {formatCurrency(current?.outputPer1M)}</p>
-          {!current && <p className="text-sm text-amber-800">Model is absent from the active text catalog.</p>}
+          {!current && <p className="text-sm text-amber-800">This model is unavailable for tracking in the catalog.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {current && changed && <button className={button} onClick={() => changeWatch(saved, {
