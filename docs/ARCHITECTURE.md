@@ -30,6 +30,7 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 | Community voting | components/HomeCommunityPlayground.tsx, lib/communityPlayground.ts, votesClient.ts, votesServer.ts, app/_api/votes/route.ts |
 | Saved workloads | app/workloads/page.tsx, components/Workloads.tsx |
 | Personal workspace | components/PersonalWorkspace.tsx, app/dashboard, app/watchlist, app/updates |
+| In-app deprecation alerts | app/alerts, components/WorkspaceAlerts.tsx, lib/workspaceAlerts.ts |
 | Catalog timeline | lib/catalogUpdates.ts, lib/updateTimeline.ts, components/UpdatesTimeline.tsx, data/catalog-updates.json |
 | Search metadata | lib/seo.ts, seoSchemas.ts, structured-data.ts, app/sitemap.ts, robots.ts, llms.txt and llms-full.txt |
 | Registry/admin | app/admin, app/_api/admin, worker/registry.ts, lib/adminAuth.ts, liveRegistryBridge.ts |
@@ -39,6 +40,8 @@ Paths in the table are relative to src except worker paths. See PROGRESS for bra
 ## Personal data contracts
 Workloads.tsx uses promptbill-workloads-v1 in localStorage. lib/savedWorkloads.ts validates records for both that page and the dashboard count. Saved items contain ID/name/model slug, input/output tokens per request, daily calls, saved monthly baseline and save time. Costs assume 30 days with no cache/batch. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
 Workspace storage lives in src/lib/workspaceStorage.ts. The browser-local promptbill-workspace-v2 record falls back to promptbill-watchlist-v1 and promptbill-workloads-v1 independently until each collection is written. Writes read current storage under a Web Lock where supported. Browser storage events refresh other tabs. A validated backup restore replaces both collections in one write. The Dashboard downloads, previews and restores local JSON backups. No account backend exists for these features.
+
+/alerts uses the dated catalog revisions and the current catalog lifecycle to build its deprecation inbox. src/lib/workspaceAlerts.ts matches watched slugs and suppresses unsupported, stale and dismissed entries. Consent and dismissal use the separate browser-local promptbill-alerts-v1 key. The inbox reads the watchlist and alert settings across tabs. Workspace backups contain workloads and watches.
 
 PersonalWorkspace compares saved watch snapshots with the text catalog on visit. A snapshot changes only after explicit review succeeds. An unreadable workload collection leaves the watchlist usable and makes the dashboard workload count unavailable. The dashboard links directly to snapshot review on /updates. Workloads use savedWorkloads.ts and the shared pricing engine for cache hits, batch share and retries. A workload keeps its first USD estimate, date and usage assumptions. Monthly budgets and manual currency conversion are display settings. Comparison links send the model and monthly token totals.
 

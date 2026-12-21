@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/pricingEngine';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
 import { WorkspaceBackup } from './WorkspaceBackup';
 import { UpdatesTimeline } from './UpdatesTimeline';
+import { WorkspaceNav } from './WorkspaceNav';
 import type { TimelineEvent } from '@/lib/updateTimeline';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
@@ -76,14 +77,7 @@ export function PersonalWorkspace({ models, view, events }: { models: ToolModelD
   ).slice(0, 8) : [];
 
   return <div className="space-y-7">
-    <nav aria-label="Personal workspace" className="flex flex-wrap gap-3">
-      {(['dashboard', 'watchlist', 'updates', 'workloads'] as const).map(path =>
-        <Link key={path} aria-current={path === view ? 'page' : undefined}
-          className={button + ' aria-[current=page]:bg-emerald-900 aria-[current=page]:text-white'} href={'/' + path}>
-          {path[0].toUpperCase() + path.slice(1)}
-        </Link>
-      )}
-    </nav>
+    <WorkspaceNav current={view} />
     {view === 'updates'
       ? <>
         <Link href="#saved-snapshot" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline">

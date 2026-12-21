@@ -2,18 +2,25 @@
 
 ## Current status
 
+- **P04-05 — IN PROGRESS on recovery/p04-02-validation.** The browser-local /alerts inbox is implemented and verified for recent, sourced deprecations affecting watched models. It supports opt-in, pause, unsubscribe and dismissal.
+- Exact next task — extend the [P04-05](phases/P04-retention.md) inbox with structured before-and-after rates from comparable, dated sources. Verify price evidence before applying user thresholds, monthly workload impact and budget-crossing rules. Compatible-alternative alerts and email, digests and optional webhooks remain pending. The contact form has operator-only delivery. Personal external delivery needs recipient consent and scheduled delivery infrastructure.
 - **P04-04 — COMPLETED on recovery/p04-02-validation.** /updates has a dated public timeline with date, category and watched-model filters. Snapshot review stays available from /updates and through the dashboard. P04 remains IN PROGRESS.
-- Exact next task — start [P04-05](phases/P04-retention.md) on the recovery branch. Check which dated sources qualify for alerts and what delivery and consent facilities exist before implementing opt-in delivery, thresholds and deduplication. Catalog publication dates and observed price dates need source-specific handling.
 - **P04-03 — COMPLETED on recovery/p04-02-validation.** Local workspace storage, backup and restore, cross-tab updates, and reusable workload settings passed verification. Optional account sync is deferred pending an account backend. P04 remains IN PROGRESS.
 - **P04-02 — COMPLETED on the same branch.** Dashboard, watchlist and updates were verified in ee4186d. P04-03 rechecked the affected flows.
 - P04-01 saved workloads and comparison handoff are complete (c33f988, 1b70d4b). MEM-01 through MEM-03 and standing Git authorization are on main through PR #18.
 
 ## Checkout and persistence
 
+- P04-05 started at the published 84aca59 checkpoint. The recovery branch increment adds /alerts, WorkspaceAlerts.tsx, shared WorkspaceNav.tsx, workspaceAlerts.ts and its tests. Workspace storage subscriptions track alert changes across tabs. Alert preferences and dismissals are browser-local. The phase remains subject to the whole-phase merge gate.
 - P04-04 started at 147255f and is recorded on the recovery branch pending the whole-phase merge gate. Changes are in /updates, PersonalWorkspace.tsx, UpdatesTimeline.tsx, catalogUpdates.ts, updateTimeline.ts, catalog.ts, dated release/revision data and timeline tests. The release and price changelog retain their recorded dates. Price observations compare the same model, host and source. Six reviewed catalog revisions document benchmark, specification, endpoint and lifecycle changes with publication dates and revision links.
 - P04-03 started from ee4186d, with the initial checkpoint in 87a106d and the implementation in ada8770. The recovery branch carries the P04-02 fix from 6df222f.
 - P04-03 changes PersonalWorkspace.tsx, Workloads.tsx, WorkspaceBackup.tsx, savedWorkloads.ts and workspaceStorage.ts. The new storage key reads legacy collections independently, writes both collections atomically on restore and synchronizes through storage events. Stale workload edits are rejected. Edits preserve the original USD estimate, date and assumptions. Comparison URLs carry the model and monthly token totals.
 - Main was checked at 0e721a1. The original workspace is on main through PR #19 (d17fdd0). The P04-02 recovery fix and P04-03 remain on the recovery branch pending the whole-phase merge gate.
+
+## P04-05 verification
+
+- Full static export passed with existing lint warnings in other files. Type-check, targeted lint and all 23 bundled library tests passed. The DeepSeek deprecation was checked against the source revision, its parent and current catalog status.
+- Chromium against the production export at 390 and 1440 px passed opt-in, empty inbox, watchlist relevance across tabs, source links, pause/resume, unsubscribe, dismissal after reload and re-enrollment, failed dismissal and retry, corrupt watchlist and preference isolation, blocked storage, layout and uncaught error checks. This increment was verified locally.
 
 ## P04-04 verification
 
@@ -29,6 +36,6 @@
 
 ## Open context
 
-- P04-05 and P04-06 and their acceptance criteria remain. The current workspace uses browser-local storage and visit-time snapshot checks. Alert delivery and actual spend are later tasks.
+- The remaining P04-05 criteria and P04-06 are open. The current workspace uses browser-local storage and visit-time checks. Actual spend requires provider billing reconciliation.
 - Wider unresolved work includes endpoint quote workload alignment, output-only value variants, unknown license/access and benchmark normalization, the full route audit, field performance and retention baselines, and provider billing reconciliation. See the relevant phase files.
 - Earlier published fixes include 5e42a31, 1080c28, 5983116 (accuracy), fac27c0 (tokenizers) and 3dfdaa5 (Playground usage provenance). The design/editorial branch remains separate.

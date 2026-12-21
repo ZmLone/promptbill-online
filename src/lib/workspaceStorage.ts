@@ -85,9 +85,9 @@ export async function saveWorkspace<T>(write: (storage: Storage) => T): Promise<
   return result;
 }
 
-export function subscribeToWorkspace(refresh: () => void) {
+export function subscribeToWorkspace(refresh: () => void, additionalKeys: string[] = []) {
   function onStorage(event: StorageEvent) {
-    if (event.key === null || [workspaceKey, savedWorkloadsKey, watchlistKey].includes(event.key)) refresh();
+    if (event.key === null || [workspaceKey, savedWorkloadsKey, watchlistKey, ...additionalKeys].includes(event.key)) refresh();
   }
 
   window.addEventListener('storage', onStorage);
