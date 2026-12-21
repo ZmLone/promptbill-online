@@ -1,6 +1,6 @@
 import { calculateModelCost, parseContextTokens } from './pricingEngine.ts';
 import { nonnegative, record, usesStandardWorkloadRates, workloadCostInputs, type BudgetAlertInputs, type SavedWorkload } from './savedWorkloads.ts';
-import { filterTimeline, isCalendarDate, localDateKey, type TimelineEvent } from './updateTimeline.ts';
+import { isCalendarDate, localDateKey, type TimelineEvent } from './updateTimeline.ts';
 
 export const workspaceAlertsKey = 'promptbill-alerts-v1';
 export const defaultPriceThresholdPercent = 10;
@@ -36,18 +36,24 @@ export function deprecationAlerts(
   now: Date,
 ): TimelineEvent[] {
   if (settings.status !== 'active') return [];
-  const eligible = events.filter(event => event.modelSlug && deprecatedSlugs.has(event.modelSlug) &&
-    isCalendarDate(event.date) && event.dateLabel === 'Catalog revision' &&
-    catalogRevisionUrl.test(event.sourceUrl ?? ''));
-  const recent = filterTimeline(eligible, { now, previousDate: null, period: 'month', category: 'deprecation', watchedSlugs })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const dismissed = new Set(settings.dismissed);
+  return recentDeprecations(events, deprecatedSlugs, recentAlertWindow(now))
+    .filter(event => watchedSlugs.has(event.modelSlug) && !dismissed.has(event.id));
+}
+
+export function recentDeprecations(events: TimelineEvent[], deprecatedSlugs: ReadonlySet<string>,
+  { start, today }: { start: string; today: string }) {
+  const eligible = events.filter((event): event is TimelineEvent & { modelSlug: string; sourceUrl: string } =>
+    event.category === 'deprecation' && !!event.modelSlug && deprecatedSlugs.has(event.modelSlug) &&
+    event.date >= start && event.date <= today && isCalendarDate(event.date) &&
+    event.dateLabel === 'Catalog revision' && catalogRevisionUrl.test(event.sourceUrl ?? ''));
   const seen = new Set<string>();
-  return recent.filter(event => {
-    if (!event.modelSlug || seen.has(event.modelSlug)) return false;
-    seen.add(event.modelSlug);
-    return !dismissed.has(event.id);
-  });
+  return eligible.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+    .filter(event => {
+      if (seen.has(event.modelSlug)) return false;
+      seen.add(event.modelSlug);
+      return true;
+    });
 }
 
 export type ObservedAlternativeChange = {
@@ -114,6 +120,13 @@ export type ObservedPriceChange = {
   longContextThresholdTokens?: number | null;
 };
 
+export type AlertEvidence = {
+  events: TimelineEvent[];
+  deprecatedSlugs: ReadonlySet<string>;
+  priceChanges: ObservedPriceChange[];
+  successorChanges: ObservedAlternativeChange[];
+};
+
 export function hasReviewedPriceSources(change: ObservedPriceChange) {
   return change.before.sourceUrl !== change.after.sourceUrl &&
     catalogRevisionUrl.test(change.before.sourceUrl) && catalogRevisionUrl.test(change.after.sourceUrl);
@@ -134,7 +147,9 @@ export function recentPriceChanges(changes: ObservedPriceChange[], { start, toda
     });
 }
 
-export function largestRateChangePercent({ before, after }: ObservedPriceChange) {
+type StandardRates = Pick<DatedRates, 'inputPer1M' | 'outputPer1M'>;
+
+export function largestRateChangePercent({ before, after }: { before: StandardRates; after: StandardRates }) {
   const percent = (oldRate: number, newRate: number) => {
     if (oldRate === newRate) return null;
     if (oldRate === 0) return Infinity;

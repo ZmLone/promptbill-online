@@ -88,3 +88,51 @@ fake-mail checks.
   to prevent duplicate mail. A crash after claim or provider outage can drop
   that alert. An unsubscribe stops future claims and eligibility is checked
   again before dispatch. An in-flight delivery may still arrive.
+
+## Managed webhook alerts
+
+Webhooks ship disabled. Run `npm run test:alert-webhook` for local D1 and fake
+receiver checks. Live delivery requires explicit approval for the receiver,
+dedicated D1 database and Worker Cron Trigger. Keep the tracked Worker
+configuration free of the enable flag, binding, schedule and receiver secret.
+
+- Apply `db/alert-webhook.sql` to the dedicated `ALERT_WEBHOOK_DB`. Use a
+  separate database and secrets for each environment. Only enable delivery with
+  `ALERT_WEBHOOK_ENABLED=true` after approval.
+- Configure `ALERT_WEBHOOK_RECEIVERS` as a private Worker secret containing a
+  JSON array of up to five entries. Each entry contains `id`, `url`, `key`,
+  `modelSlug`, `category` and `consentDay` (YYYY-MM-DD UTC). Categories are
+  `deprecation`, `price` and `successor`. Price receivers must include a
+  finite, nonnegative `thresholdPercent`. Use a unique lowercase identifier
+  and a unique random 32-byte key encoded as 64 lowercase hex digits per receiver.
+- The operator records the receiver owner's explicit consent for the selected
+  model and category and provisions the exact HTTPS URL. Use a dedicated
+  publicly routed HTTPS endpoint whose DNS and routing are controlled by the
+  operator or an approved delivery service. Verify that the host resolves to
+  public addresses and keep its routing under that control. The Worker accepts
+  neither public enrollment requests nor URLs from catalog events. It refuses
+  IP literals, custom ports, redirects, URL credentials, queries and fragments.
+- Before sending, the Worker makes a GET to the configured URL with
+  `PromptBill-Webhook-Receiver` (the receiver ID) and
+  `PromptBill-Webhook-Challenge` (a fresh nonce). The receiver returns HTTP 200
+  with `PromptBill-Webhook-Proof` containing the lowercase hex HMAC-SHA-256 over
+  the UTF-8 string `promptbill-webhook-v1:verify:<id>:<nonce>`. Decode the key
+  from hex before using it. Send `Cache-Control: no-store` on the proof response.
+- An event POST carries the same receiver ID header and
+  `PromptBill-Webhook-Signature`, the lowercase hex HMAC-SHA-256 over
+  `promptbill-webhook-v1:event:<id>:<raw JSON body>`. Verify the signature before
+  processing. The JSON body includes `version`, `id`, `type`, `modelSlug`,
+  `date` and `sourceUrl`. A price event also includes `price` with the host
+  and both standard USD-per-million-token quotes. A successor event includes
+  `successorSlug`. Treat the event ID as an idempotency key per receiver.
+  These payloads contain public catalog evidence. Keep endpoint secrets and
+  request metadata out of logs.
+- Receivers can opt out with HTTP 410 on either method. The opt-out persists in
+  D1. Operators can pause by removing the entry and can resume after recording
+  a fresh consent date. Use a new ID and key only for a genuinely new opt-in
+  after HTTP 410. Let already in-flight requests finish.
+- The Worker only considers reviewed events strictly after the UTC consent day
+  and within the most recent 30 UTC calendar days. It claims deliveries before
+  POST and attempts at most four events per receiver per run. Failed or
+  ambiguous POSTs stay claimed until the event ages out. Ownership check
+  failures leave events eligible for a later scheduled run.

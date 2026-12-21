@@ -2,11 +2,18 @@ import { NextRequest } from 'next/dist/server/web/spec-extension/request';
 import type { ExecutionContext } from '@cloudflare/workers-types';
 import alertEvidence from '../public/data/worker-alerts.json';
 import { emailAlertRequest, scheduledAlertEmail, type AlertEmailEnv } from './alertEmail';
+import { scheduledAlertWebhook, type AlertWebhookEnv } from './alertWebhook';
 import { getActivelyTrackedCatalogModels } from './catalog';
 import type { TimelineEvent } from '../src/lib/updateTimeline';
-import type { ObservedAlternativeChange, ObservedPriceChange } from '../src/lib/workspaceAlerts';
+import type { AlertEvidence, ObservedAlternativeChange, ObservedPriceChange } from '../src/lib/workspaceAlerts';
 
-type Env = AlertEmailEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
+type Env = AlertEmailEnv & AlertWebhookEnv & { ASSETS: { fetch(request: Request): Promise<Response> } };
+const reviewedAlertEvidence: AlertEvidence = {
+  events: alertEvidence.events as TimelineEvent[],
+  deprecatedSlugs: new Set(alertEvidence.deprecatedSlugs),
+  priceChanges: alertEvidence.priceChanges as ObservedPriceChange[],
+  successorChanges: alertEvidence.successorChanges as ObservedAlternativeChange[],
+};
 const emailModels = new Set(getActivelyTrackedCatalogModels().map(model => model.slug));
 const successorEmailModels = new Set(alertEvidence.successorAlertSlugs);
 const emailPaths = new Set(['/api/alert-email', '/api/alert-email/confirm', '/api/alert-email/manage']);
@@ -32,12 +39,12 @@ const routes: Record<string, () => Promise<{ GET?: Handler; POST?: Handler }>> =
 
 const worker = {
   async scheduled(_event: unknown, env: Env) {
-    await scheduledAlertEmail(env, {
-      events: alertEvidence.events as TimelineEvent[],
-      deprecatedSlugs: new Set(alertEvidence.deprecatedSlugs),
-      priceChanges: alertEvidence.priceChanges as ObservedPriceChange[],
-      successorChanges: alertEvidence.successorChanges as ObservedAlternativeChange[],
-    }, new Date());
+    const now = new Date();
+    const results = await Promise.allSettled([
+      scheduledAlertEmail(env, reviewedAlertEvidence, now),
+      scheduledAlertWebhook(env, reviewedAlertEvidence, now),
+    ]);
+    if (results.some(result => result.status === 'rejected')) throw new Error('Scheduled alert processing failed');
   },
   async fetch(request: Request, env: Env, context: ExecutionContext) {
     const path = new URL(request.url).pathname.replace(/\/$/, '');

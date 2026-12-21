@@ -1,9 +1,8 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import type { TimelineEvent } from '../src/lib/updateTimeline';
 import {
   deprecationAlerts, defaultPriceThresholdPercent, hasReviewedPriceSources, largestRateChangePercent,
   priceThresholdTolerance, recentAlternativeChanges, recentPriceChanges, standardWorkloadImpact,
-  type ObservedAlternativeChange, type ObservedPriceChange,
+  type AlertEvidence, type ObservedPriceChange,
 } from '../src/lib/workspaceAlerts';
 import { nonnegative, parseBudgetAlertInputs, type BudgetAlertInputs } from '../src/lib/savedWorkloads';
 import { formatCurrency } from '../src/lib/pricingEngine';
@@ -313,13 +312,6 @@ export async function emailAlertRequest(request: Request, env: AlertEmailEnv, el
     return json({}, 503);
   }
 }
-
-type AlertEvidence = {
-  events: TimelineEvent[];
-  deprecatedSlugs: ReadonlySet<string>;
-  priceChanges: ObservedPriceChange[];
-  successorChanges: ObservedAlternativeChange[];
-};
 
 export async function scheduledAlertEmail(env: AlertEmailEnv, evidence: AlertEvidence, clock: Date,
   send: SendEmail = (mail, key) => mailWithResend(env, mail, key)) {
