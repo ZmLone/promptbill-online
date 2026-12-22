@@ -1,5 +1,9 @@
 import { weightAccess } from './weightAccess.mjs';
 import { classifyCanonicalLicense, type CanonicalLicenseInfo } from './modelLicense';
+import {
+  buildCanonicalModelArchitecture,
+  type CanonicalModelArchitecture,
+} from './canonicalIdentity';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -169,6 +173,8 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   speedProvenance: FieldProvenance;
   priceHistory: PriceHistoryEntry[];
   hostingEndpoints: CatalogHostingEndpoint[];
+  /** Canonical P02-01 identity, version, serving-endpoint and relationship structure. */
+  canonical: CanonicalModelArchitecture;
 }
 
 export type ModelEntry = CatalogModel;
@@ -720,7 +726,7 @@ function normalizeRecord(
     null;
 
   const access = weightAccess(nonEmptyStringOrNull(rec.license) ?? '', asObject(rec.capabilities)?.openWeight ?? rec.openWeight);
-  const baseModel: CatalogModel = {
+  const baseModel: Omit<CatalogModel, 'canonical'> = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
     rank: finiteNonNegOrNull(rec.rank),
@@ -821,19 +827,22 @@ function normalizeRecord(
 
   const merged = applyLiveRegistryPricing(baseModel);
   const reCanon = normalizeProvider(merged.provider);
-  if (merged.isNonGenerative) {
-    return {
-      ...merged,
-      provider: reCanon.name,
-      providerSlug: reCanon.slug,
-      tokPerSec: null,
-      speedTokensPerSec: null,
-    };
-  }
+  const finalBase: Omit<CatalogModel, 'canonical'> = merged.isNonGenerative
+    ? {
+        ...merged,
+        provider: reCanon.name,
+        providerSlug: reCanon.slug,
+        tokPerSec: null,
+        speedTokensPerSec: null,
+      }
+    : {
+        ...merged,
+        provider: reCanon.name,
+        providerSlug: reCanon.slug,
+      };
   return {
-    ...merged,
-    provider: reCanon.name,
-    providerSlug: reCanon.slug,
+    ...finalBase,
+    canonical: buildCanonicalModelArchitecture(finalBase),
   };
 }
 
@@ -948,7 +957,18 @@ export function attachCanonicalAliases(models: CatalogModel[]): CatalogModel[] {
       (model as unknown as Record<string, unknown>).aliases,
     );
     const aliases = precomputed && precomputed.length > 0 ? precomputed : computed.get(model.slug) ?? [];
-    return aliases.length > 0 ? { ...model, aliases } : model;
+    if (aliases.length === 0) return model;
+    return {
+      ...model,
+      aliases,
+      canonical: {
+        ...model.canonical,
+        relationships: {
+          ...model.canonical.relationships,
+          aliasCount: aliases.length,
+        },
+      },
+    };
   });
 }
 
