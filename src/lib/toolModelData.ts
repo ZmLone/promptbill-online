@@ -78,7 +78,8 @@ export function buildRateLimitToolModelData(models: CatalogModel[]): RateLimitTo
 }
 
 export interface SelfHostingToolModelData extends ToolModelData {
-  license: string | null;
+  license: 'Open' | 'Closed' | null;
+  licenseLabel: string | null;
   tokPerSec: number | null;
   lastVerified: string | null;
 }
@@ -87,6 +88,7 @@ export function buildSelfHostingToolModelData(models: CatalogModel[]): SelfHosti
   return models.filter(isActivelyTrackedModel).map((model) => ({
     ...toToolModelData(model),
     license: model.license ?? null,
+    licenseLabel: model.licenseLabel ?? null,
     tokPerSec: model.tokPerSec ?? null,
     lastVerified: model.lastVerified ?? null,
   }));

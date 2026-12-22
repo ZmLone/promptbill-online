@@ -64,10 +64,21 @@ function formatCompactTokens(tokens: number | null | undefined): string {
   return `${Math.round(tokens)}`;
 }
 
+function formatBreakEvenReqPerDay(val: number | null | undefined): string {
+  if (val == null || !Number.isFinite(val)) return 'N/A';
+  if (val === 0) return '0 req / day';
+  return `${formatNumber(Math.ceil(val))} req / day`;
+}
+
 function pickDefaultModel(models: SelfHostingToolModelData[]): SelfHostingToolModelData | undefined {
   return (
-    models.find((m) => classifySelfHostingLicense(m.license).category === 'permissive' && (m.inputPer1M ?? 0) > 0) ??
-    models.find((m) => (m.inputPer1M ?? 0) > 0) ??
+    models.find(
+      (m) =>
+        classifySelfHostingLicense(m.licenseLabel, m.license).category === 'open_permissive' &&
+        (m.inputPer1M ?? 0) > 0 &&
+        (m.outputPer1M ?? 0) > 0
+    ) ??
+    models.find((m) => (m.inputPer1M ?? 0) > 0 && (m.outputPer1M ?? 0) > 0) ??
     models[0]
   );
 }
@@ -80,20 +91,26 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
   const [inputs, setInputs] = useState<SelfHostingInputs>(DEFAULT_SELF_HOSTING_INPUTS);
   const [savedWorkloads, setSavedWorkloads] = useState<SavedWorkload[]>([]);
   const [activeWorkloadId, setActiveWorkloadId] = useState<string>('');
+  const [workloadNotice, setWorkloadNotice] = useState<string | null>(null);
   const [urlNotice, setUrlNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const loadWorkloads = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        const list = readWorkspace(window.localStorage, 'workloads');
+        if (!cancelled && Array.isArray(list)) {
+          setSavedWorkloads(list);
+        }
+      } catch {
+        if (!cancelled) setSavedWorkloads([]);
+      }
+    };
+
     queueMicrotask(() => {
       if (cancelled) return;
-      if (typeof window !== 'undefined') {
-        try {
-          const workloads = readWorkspace(window.localStorage, 'workloads');
-          setSavedWorkloads(workloads);
-        } catch {
-          setSavedWorkloads([]);
-        }
-      }
+      loadWorkloads();
 
       if (typeof window === 'undefined' || !window.location.search) return;
       const parsed = parseCalculatorParams(
@@ -102,34 +119,49 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
         DEFAULT_SELF_HOSTING_INPUTS
       );
       const notices: string[] = [];
-      if (parsed.modelParamInvalid) {
-        notices.push('Ignored invalid model parameter in URL.');
-      } else if (parsed.modelSlug) {
-        const matched = models.find((m) => m.slug === parsed.modelSlug);
-        if (matched?.slug) {
-          setSelectedSlug(matched.slug);
-        } else {
-          notices.push(`Model "${parsed.modelSlug}" was not found in the active catalog; using default model.`);
+      if (parsed.queryTooLong) {
+        notices.push('Shared URL query exceeded maximum length and was ignored.');
+      } else {
+        if (parsed.modelParamInvalid) {
+          notices.push('Ignored invalid model parameter in URL.');
+        } else if (parsed.modelSlug) {
+          const matched = models.find((m) => m.slug === parsed.modelSlug);
+          if (matched?.slug) {
+            setSelectedSlug(matched.slug);
+          } else {
+            notices.push(
+              `Model "${parsed.modelSlug}" was not found in the active catalog; using default model.`
+            );
+          }
         }
-      }
-      if (parsed.hasInputParams) {
-        setInputs(parsed.inputs);
-      }
-      if (parsed.ignoredInvalidParams.length > 0) {
-        notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
+        if (parsed.hasInputParams) {
+          setInputs(parsed.inputs);
+        }
+        if (parsed.ignoredInvalidParams.length > 0) {
+          notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
+        }
       }
       if (notices.length > 0) {
         setUrlNotice(notices.join(' '));
       }
     });
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', loadWorkloads);
+    }
     return () => {
       cancelled = true;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('storage', loadWorkloads);
+      }
     };
   }, [models]);
 
   const filteredModels = useMemo(() => {
     if (!openWeightOnly) return models;
-    return models.filter((m) => classifySelfHostingLicense(m.license).category !== 'proprietary');
+    return models.filter(
+      (m) => classifySelfHostingLicense(m.licenseLabel, m.license).isOpenWeightFilterEligible
+    );
   }, [models, openWeightOnly]);
 
   const selectedModel = useMemo(() => {
@@ -141,54 +173,106 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
     return calculateSelfHostingComparison(selectedModel, inputs);
   }, [selectedModel, inputs]);
 
-  const updateInput = <K extends keyof SelfHostingInputs>(key: K, value: SelfHostingInputs[K]) => {
+  const updateNumericInput = <K extends keyof SelfHostingInputs>(key: K, rawValue: string) => {
     setActiveWorkloadId('');
-    setInputs((prev) => ({ ...prev, [key]: value }));
+    setWorkloadNotice(null);
+    const parsed = rawValue.trim() === '' ? 0 : Number(rawValue);
+    if (!Number.isFinite(parsed)) return;
+    setInputs((prev) => ({ ...prev, [key]: parsed }));
   };
 
   const applyPreset = (presetInputs: SelfHostingInputs) => {
     setActiveWorkloadId('');
+    setWorkloadNotice(null);
     setInputs(presetInputs);
   };
 
   const handleLoadWorkload = (workloadId: string) => {
     setActiveWorkloadId(workloadId);
+    setWorkloadNotice(null);
     const wl = savedWorkloads.find((w) => w.id === workloadId);
     if (!wl) return;
-    if (wl.slug && models.some((m) => m.slug === wl.slug)) {
-      setSelectedSlug(wl.slug);
+
+    const notices: string[] = [];
+    if (wl.slug) {
+      const matched = models.find((m) => m.slug === wl.slug);
+      if (matched?.slug) {
+        setSelectedSlug(matched.slug);
+        if (
+          openWeightOnly &&
+          !classifySelfHostingLicense(matched.licenseLabel, matched.license).isOpenWeightFilterEligible
+        ) {
+          setOpenWeightOnly(false);
+          notices.push(
+            `Turned off "Open-weight only" because saved workload "${wl.name}" uses ${matched.name}.`
+          );
+        }
+      } else {
+        notices.push(
+          `Saved workload model "${wl.slug}" is not in the active catalog; kept current model.`
+        );
+      }
     }
+
+    const safeCalls = Number.isFinite(wl.calls)
+      ? Math.min(MAX_REQUESTS_PER_DAY, Math.max(0, Math.round(wl.calls)))
+      : DEFAULT_SELF_HOSTING_INPUTS.requestsPerDay;
+    const safeIn = Number.isFinite(wl.input)
+      ? Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, Math.round(wl.input)))
+      : DEFAULT_SELF_HOSTING_INPUTS.inputTokensPerRequest;
+    const safeOut = Number.isFinite(wl.output)
+      ? Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, Math.round(wl.output)))
+      : DEFAULT_SELF_HOSTING_INPUTS.outputTokensPerRequest;
+    const safeCache = Number.isFinite(wl.cacheHitPercent)
+      ? Math.min(100, Math.max(0, wl.cacheHitPercent))
+      : 0;
+    const safeBatch = Number.isFinite(wl.batchPercent)
+      ? Math.min(100, Math.max(0, wl.batchPercent))
+      : 0;
+    const safeRetries = Number.isFinite(wl.retriesPercent)
+      ? Math.min(100, Math.max(0, wl.retriesPercent))
+      : 0;
+
     setInputs((prev) => ({
       ...prev,
-      requestsPerDay: Math.max(0, Math.round(wl.calls)),
-      inputTokensPerRequest: Math.max(0, Math.round(wl.input)),
-      outputTokensPerRequest: Math.max(0, Math.round(wl.output)),
-      cacheHitPercent: Math.min(100, Math.max(0, wl.cacheHitPercent)),
-      useBatchApi: wl.batchPercent > 0,
+      requestsPerDay: safeCalls,
+      inputTokensPerRequest: safeIn,
+      outputTokensPerRequest: safeOut,
+      cacheHitPercent: safeCache,
+      batchPercent: safeBatch,
+      retriesPercent: safeRetries,
     }));
+
+    if (notices.length > 0) {
+      setWorkloadNotice(notices.join(' '));
+    }
   };
 
+  const sanitizedInputs = result?.inputs ?? inputs;
+
   const getShareUrl = useCallback(() => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
     return buildCalculatorShareUrl(
       origin,
       '/tools/self-hosting-calculator',
       selectedModel?.slug ?? null,
-      inputs,
+      sanitizedInputs,
       SELF_HOSTING_PARAM_SCHEMA
     );
-  }, [selectedModel, inputs]);
+  }, [selectedModel, sanitizedInputs]);
 
   const getExportPayload = useCallback((): CalculatorExportPayload => {
     const shareUrl = getShareUrl();
     const res = result;
+    const safe = res?.inputs ?? sanitizedInputs;
     return {
       toolId: 'self-hosting',
       toolTitle: 'Self-Hosting vs. API Cost & Break-Even Calculator',
       exportedAt: new Date().toISOString(),
       shareUrl,
       sourceNote:
-        'API spend uses PromptBill catalog rates via pricingEngine.ts (30-day month). Self-hosted GPU hourly rate, ops overhead, and cluster throughput are user-supplied assumptions, not live cloud quotes.',
+        'API spend uses PromptBill catalog rates via pricingEngine.ts (30-day month). Self-hosted GPU rate, billed uptime, ops overhead, and per-replica throughput are user-supplied assumptions, not live cloud quotes or verified VRAM-fit guarantees.',
       model: selectedModel
         ? {
             name: selectedModel.name,
@@ -202,49 +286,72 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
           }
         : null,
       assumptions: [
-        { label: 'Requests per Day', value: inputs.requestsPerDay, unit: 'req/day' },
-        { label: 'Input Tokens per Request', value: inputs.inputTokensPerRequest, unit: 'tokens' },
-        { label: 'Output Tokens per Request', value: inputs.outputTokensPerRequest, unit: 'tokens' },
-        { label: 'Prompt Cache Hit Rate', value: inputs.cacheHitPercent, unit: '%' },
-        { label: 'Use Batch API', value: inputs.useBatchApi, unit: 'boolean' },
-        { label: 'GPU Count (1× Cluster)', value: inputs.gpuCount, unit: 'GPUs' },
-        { label: 'GPU Hourly Rate', value: inputs.gpuHourlyRateUsd, unit: 'USD/GPU-hr' },
-        { label: 'Active Hours per Day', value: inputs.hoursPerDay, unit: 'hrs/day' },
-        { label: 'Monthly Ops Overhead', value: inputs.monthlyOpsOverheadUsd, unit: 'USD/month' },
-        { label: 'Self-Hosted Cluster Throughput', value: inputs.selfHostedTokPerSec, unit: 'tok/s' },
-        { label: 'Peak-to-Average Burst Multiplier', value: inputs.peakToAverageMultiplier, unit: 'x' },
+        { label: 'Logical Requests per Day', value: safe.requestsPerDay, unit: 'req/day' },
+        { label: 'Input Tokens per Request', value: safe.inputTokensPerRequest, unit: 'tokens' },
+        { label: 'Output Tokens per Request', value: safe.outputTokensPerRequest, unit: 'tokens' },
+        { label: 'Prompt Cache Hit Rate', value: safe.cacheHitPercent, unit: '%' },
+        { label: 'Batch API Share', value: safe.batchPercent, unit: '%' },
+        { label: 'Retry Overhead', value: safe.retriesPercent, unit: '%' },
+        { label: 'GPUs per Replica', value: safe.gpusPerReplica, unit: 'GPUs/replica' },
+        { label: 'GPU Hourly Rate', value: safe.gpuHourlyRateUsd, unit: 'USD/GPU-hr' },
+        { label: 'GPU Billed Uptime', value: safe.gpuBilledHoursPerDay, unit: 'hrs/day' },
+        { label: 'Traffic Active Window', value: safe.trafficActiveHoursPerDay, unit: 'hrs/day' },
+        { label: 'Monthly Ops Overhead (Fixed)', value: safe.monthlyOpsOverheadUsd, unit: 'USD/month' },
+        { label: 'Throughput per Replica', value: safe.replicaTokPerSec, unit: 'tok/s/replica' },
+        { label: 'Peak-to-Average Burst Multiplier', value: safe.peakToAverageMultiplier, unit: 'x' },
       ],
       results: res
         ? [
-            { label: 'Catalog License', value: res.license.label, unit: '' },
-            { label: 'Monthly Requests (30d)', value: res.monthlyRequests, unit: 'req/month' },
-            { label: 'Total Monthly Tokens (30d)', value: res.totalMonthlyTokens, unit: 'tokens/month' },
-            { label: 'API Monthly Cost', value: Number(res.apiMonthlyCostUsd.toFixed(4)), unit: 'USD/month' },
+            { label: 'Catalog License Assessment', value: res.license.label, unit: '' },
+            { label: 'Logical Monthly Requests (30d)', value: res.monthlyRequests, unit: 'req/month' },
+            {
+              label: 'Effective Monthly Requests (with retries)',
+              value: Number(res.effectiveMonthlyRequests.toFixed(2)),
+              unit: 'req/month',
+            },
+            {
+              label: 'Total Effective Monthly Tokens (30d)',
+              value: Math.round(res.totalMonthlyTokens),
+              unit: 'tokens/month',
+            },
+            {
+              label: 'API Monthly Cost (30d)',
+              value: res.apiMonthlyCostUsd != null ? Number(res.apiMonthlyCostUsd.toFixed(4)) : null,
+              unit: 'USD/month',
+              note: res.hasApiPricing ? res.activeContextTierLabel : 'Missing catalog API pricing',
+            },
             {
               label: 'API Blended Cost per 1M Tokens',
-              value: res.apiCostPer1MBlendedTokens != null ? Number(res.apiCostPer1MBlendedTokens.toFixed(4)) : null,
-              unit: 'USD/1M tokens',
-            },
-            { label: 'Self-Hosted Compute Cost (1× Cluster)', value: Number(res.monthlyComputeCostUsd.toFixed(4)), unit: 'USD/month' },
-            { label: 'Self-Hosted Total Monthly Cost (1× Cluster)', value: Number(res.selfHostedMonthlyCostUsd.toFixed(4)), unit: 'USD/month' },
-            {
-              label: 'Self-Hosted Blended Cost per 1M Tokens',
               value:
-                res.selfHostedCostPer1MBlendedTokens != null
-                  ? Number(res.selfHostedCostPer1MBlendedTokens.toFixed(4))
+                res.apiCostPer1MBlendedTokens != null
+                  ? Number(res.apiCostPer1MBlendedTokens.toFixed(4))
                   : null,
               unit: 'USD/1M tokens',
             },
             {
-              label: 'Monthly Savings with Self-Hosting (1× Cluster)',
-              value: Number(res.monthlySavingsWithSelfHostingUsd.toFixed(4)),
-              unit: 'USD/month',
-              note: res.cheaperOption === 'self-hosted' ? 'Self-hosting cheaper' : res.cheaperOption === 'api' ? 'API cheaper' : 'Tie',
+              label: 'Derived Throughput per GPU',
+              value: Number(res.impliedTokPerSecPerGpu.toFixed(2)),
+              unit: 'tok/s/GPU',
             },
             {
-              label: 'Break-Even Volume',
-              value: res.breakEvenRequestsPerDay != null ? Math.ceil(res.breakEvenRequestsPerDay) : null,
-              unit: 'req/day',
+              label: 'Required Replicas for Peak (100% cap)',
+              value: res.requiredReplicas,
+              unit: 'replicas',
+            },
+            {
+              label: 'Recommended Replicas (80% headroom target)',
+              value: res.recommendedReplicasWithHeadroom,
+              unit: 'replicas',
+            },
+            {
+              label: 'Total GPUs Required',
+              value: res.totalGpusRequired,
+              unit: 'GPUs',
+            },
+            {
+              label: 'Total Cluster Throughput',
+              value: Number(res.totalClusterTokPerSec.toFixed(2)),
+              unit: 'tok/s',
             },
             {
               label: 'Peak Demand Required',
@@ -252,24 +359,98 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
               unit: 'tok/s',
             },
             {
-              label: 'Peak Cluster Utilization',
-              value: Number(res.peakUtilizationPercent.toFixed(1)),
+              label: '1× Replica Peak Utilization',
+              value: Number(res.singleReplicaPeakUtilizationPercent.toFixed(1)),
               unit: '%',
             },
             {
-              label: 'Estimated Replicas Needed for Peak',
-              value: res.estimatedReplicasNeeded,
-              unit: 'clusters',
+              label: 'Scaled Cluster Peak Utilization',
+              value: Number(res.clusterPeakUtilizationPercent.toFixed(1)),
+              unit: '%',
             },
             {
-              label: 'Scaled Self-Hosted Monthly Cost',
+              label: 'Scaled Cluster Peak Headroom',
+              value: Number(res.clusterPeakHeadroomPercent.toFixed(1)),
+              unit: '%',
+            },
+            {
+              label: 'GPU Rental Uptime',
+              value: Number(res.gpuRentalUptimePercent.toFixed(1)),
+              unit: '% of 24h day',
+            },
+            {
+              label: 'Avg Inference Utilization (over billed hours)',
+              value: Number(res.averageInferenceUtilizationOverBilledHoursPercent.toFixed(1)),
+              unit: '%',
+            },
+            {
+              label: '1× Replica Monthly Cost (Compute + Ops)',
+              value: Number(res.singleReplicaMonthlyTotalCostUsd.toFixed(4)),
+              unit: 'USD/month',
+            },
+            {
+              label: 'Scaled Self-Hosted Compute Cost',
+              value: Number(res.scaledMonthlyComputeCostUsd.toFixed(4)),
+              unit: 'USD/month',
+            },
+            {
+              label: 'Scaled Self-Hosted Total Monthly Cost',
               value: Number(res.scaledSelfHostedMonthlyCostUsd.toFixed(4)),
               unit: 'USD/month',
+            },
+            {
+              label: 'Scaled Self-Hosted Blended Cost per 1M Tokens',
+              value:
+                res.scaledCostPer1MBlendedTokens != null
+                  ? Number(res.scaledCostPer1MBlendedTokens.toFixed(4))
+                  : null,
+              unit: 'USD/1M tokens',
+            },
+            {
+              label: 'Capacity-Adjusted Monthly Savings with Self-Hosting',
+              value:
+                res.scaledMonthlySavingsWithSelfHostingUsd != null
+                  ? Number(res.scaledMonthlySavingsWithSelfHostingUsd.toFixed(4))
+                  : null,
+              unit: 'USD/month',
+              note:
+                res.scaledCheaperOption === 'self-hosted'
+                  ? 'Self-hosting cheaper'
+                  : res.scaledCheaperOption === 'api'
+                  ? 'API cheaper'
+                  : res.scaledCheaperOption === 'tie'
+                  ? 'Tie'
+                  : 'API pricing unavailable',
+            },
+            {
+              label: 'Fixed-Capacity (1× Replica) Theoretical Break-Even',
+              value:
+                res.fixedBreakEvenRequestsPerDay != null
+                  ? Math.ceil(res.fixedBreakEvenRequestsPerDay)
+                  : null,
+              unit: 'req/day',
+              note:
+                res.fixedBreakEvenFitsSingleReplica === false
+                  ? 'Exceeds 1× replica peak capacity'
+                  : res.fixedBreakEvenStatus,
+            },
+            {
+              label: 'Capacity-Adjusted (Replica-Scaled) Break-Even',
+              value:
+                res.capacityAdjustedBreakEvenRequestsPerDay != null
+                  ? Math.ceil(res.capacityAdjustedBreakEvenRequestsPerDay)
+                  : null,
+              unit: 'req/day',
+              note:
+                res.capacityAdjustedBreakEvenStatus === 'feasible' &&
+                res.capacityAdjustedBreakEvenReplicas != null
+                  ? `At ${res.capacityAdjustedBreakEvenReplicas}× replica(s)`
+                  : res.capacityAdjustedBreakEvenReason ?? res.capacityAdjustedBreakEvenStatus,
             },
           ]
         : [],
     };
-  }, [getShareUrl, result, selectedModel, inputs]);
+  }, [getShareUrl, result, selectedModel, sanitizedInputs]);
 
   if (!selectedModel || !result) {
     return (
@@ -282,9 +463,9 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
   }
 
   const licenseBadgeClasses =
-    result.license.category === 'permissive'
+    result.license.category === 'open_permissive'
       ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-      : result.license.category === 'restricted'
+      : result.license.category === 'open_restricted'
       ? 'border-amber-200 bg-amber-50 text-amber-900'
       : 'border-slate-200 bg-slate-100 text-slate-800';
 
@@ -294,6 +475,13 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
       : result.capacityStatus === 'tight'
       ? 'border-amber-200 bg-amber-50 text-amber-900'
       : 'border-rose-200 bg-rose-50 text-rose-900';
+
+  const verdictBannerClasses =
+    result.scaledCheaperOption === 'self-hosted'
+      ? 'border-emerald-200 bg-emerald-50/70'
+      : result.scaledCheaperOption === 'api'
+      ? 'border-sky-200 bg-sky-50/70'
+      : 'border-slate-200 bg-slate-50';
 
   return (
     <SiteShell currentPath="/tools/self-hosting-calculator" hidePageHeader>
@@ -306,7 +494,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
             Self-Hosting vs. API Cost &amp; Break-Even Calculator
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700 sm:text-base">
-            Compare verified 30-day API spend against your GPU cluster and ops budget, find the exact break-even request volume, and check peak throughput headroom and model licensing restrictions.
+            Compare verified 30-day API spend against capacity-adjusted GPU replica and ops costs, distinguish fixed 1-replica vs. replica-scaled break-even volume, and review conservative license classifications.
           </p>
         </header>
 
@@ -326,7 +514,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-bold text-slate-950">
                   <Cpu className="size-4 text-teal-700" aria-hidden="true" />
-                  API Baseline Model
+                  API Baseline &amp; Workload
                 </h2>
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
                   <input
@@ -338,10 +526,13 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                       if (
                         checked &&
                         selectedModel &&
-                        classifySelfHostingLicense(selectedModel.license).category === 'proprietary'
+                        !classifySelfHostingLicense(selectedModel.licenseLabel, selectedModel.license)
+                          .isOpenWeightFilterEligible
                       ) {
                         const firstOpen = models.find(
-                          (m) => classifySelfHostingLicense(m.license).category !== 'proprietary'
+                          (m) =>
+                            classifySelfHostingLicense(m.licenseLabel, m.license)
+                              .isOpenWeightFilterEligible
                         );
                         if (firstOpen?.slug) setSelectedSlug(firstOpen.slug);
                       }
@@ -359,12 +550,19 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                 <select
                   id="sh-model-select"
                   value={selectedModel.slug}
-                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  onChange={(e) => {
+                    setActiveWorkloadId('');
+                    setWorkloadNotice(null);
+                    setSelectedSlug(e.target.value);
+                  }}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
                 >
                   {filteredModels.map((m) => (
                     <option key={m.slug} value={m.slug}>
-                      {m.name} ({m.provider}) — ${m.inputPer1M ?? 0}/${m.outputPer1M ?? 0} per 1M
+                      {m.name} ({m.provider}) —{' '}
+                      {m.inputPer1M != null && m.outputPer1M != null
+                        ? `$${m.inputPer1M}/$${m.outputPer1M} per 1M`
+                        : 'Pricing N/A'}
                     </option>
                   ))}
                 </select>
@@ -377,7 +575,10 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
 
               {savedWorkloads.length > 0 && (
                 <div>
-                  <label htmlFor="sh-workload-select" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <label
+                    htmlFor="sh-workload-select"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+                  >
                     <BookmarkCheck className="size-3.5 text-teal-700" aria-hidden="true" />
                     Load Saved Workload
                   </label>
@@ -394,6 +595,11 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                       </option>
                     ))}
                   </select>
+                  {workloadNotice && (
+                    <p className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+                      {workloadNotice}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -409,7 +615,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_REQUESTS_PER_DAY}
                     step={100}
                     value={inputs.requestsPerDay}
-                    onChange={(e) => updateInput('requestsPerDay', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('requestsPerDay', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
@@ -424,7 +630,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={100}
                     step={5}
                     value={inputs.cacheHitPercent}
-                    onChange={(e) => updateInput('cacheHitPercent', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('cacheHitPercent', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
@@ -439,7 +645,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_TOKENS_PER_REQUEST}
                     step={100}
                     value={inputs.inputTokensPerRequest}
-                    onChange={(e) => updateInput('inputTokensPerRequest', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('inputTokensPerRequest', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
@@ -454,21 +660,41 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_TOKENS_PER_REQUEST}
                     step={50}
                     value={inputs.outputTokensPerRequest}
-                    onChange={(e) => updateInput('outputTokensPerRequest', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('outputTokensPerRequest', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sh-batch" className="block text-xs font-semibold text-slate-700">
+                    Batch API share (%)
+                  </label>
+                  <input
+                    id="sh-batch"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={10}
+                    value={inputs.batchPercent}
+                    onChange={(e) => updateNumericInput('batchPercent', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sh-retries" className="block text-xs font-semibold text-slate-700">
+                    Retries overhead (%)
+                  </label>
+                  <input
+                    id="sh-retries"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={inputs.retriesPercent}
+                    onChange={(e) => updateNumericInput('retriesPercent', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
               </div>
-
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={inputs.useBatchApi}
-                  onChange={(e) => updateInput('useBatchApi', e.target.checked)}
-                  className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
-                />
-                Apply Batch API discount (if supported by catalog model)
-              </label>
             </section>
 
             {/* Infrastructure Card */}
@@ -476,11 +702,16 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
               <div>
                 <h2 className="flex items-center gap-2 text-base font-bold text-slate-950">
                   <Server className="size-4 text-teal-700" aria-hidden="true" />
-                  Self-Hosted Infrastructure
+                  Self-Hosted Infrastructure (1× Replica Baseline)
                 </h2>
                 <p className="mt-1 text-xs text-slate-600">
-                  Enter your own GPU rental or amortized hardware rates. Presets below are illustrative starting points, not live cloud quotes.
+                  Enter your own GPU rental or amortized hardware rates and measured per-replica throughput. Presets are illustrative starting points—not live cloud quotes or verified VRAM-fit checks.
                 </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                <strong>Hardware compatibility note:</strong> Selecting a GPU count does not verify that{' '}
+                {selectedModel.name} fits in your GPU VRAM. Actual throughput depends on GPU model, quantization (FP16/FP8/INT4), continuous batching, concurrency, context length, and KV-cache memory.
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -500,7 +731,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="sh-gpus" className="block text-xs font-semibold text-slate-700">
-                    GPU count (1× cluster)
+                    GPUs per replica
                   </label>
                   <input
                     id="sh-gpus"
@@ -508,14 +739,14 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     min={1}
                     max={MAX_GPU_COUNT}
                     step={1}
-                    value={inputs.gpuCount}
-                    onChange={(e) => updateInput('gpuCount', Number(e.target.value))}
+                    value={inputs.gpusPerReplica}
+                    onChange={(e) => updateNumericInput('gpusPerReplica', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
                   <label htmlFor="sh-gpu-rate" className="block text-xs font-semibold text-slate-700">
-                    GPU rate (USD / hr)
+                    GPU rate (USD / GPU-hr)
                   </label>
                   <input
                     id="sh-gpu-rate"
@@ -524,28 +755,46 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_GPU_HOURLY_RATE_USD}
                     step={0.1}
                     value={inputs.gpuHourlyRateUsd}
-                    onChange={(e) => updateInput('gpuHourlyRateUsd', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('gpuHourlyRateUsd', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sh-hours" className="block text-xs font-semibold text-slate-700">
-                    Active hours / day
+                  <label htmlFor="sh-gpu-hours" className="block text-xs font-semibold text-slate-700">
+                    GPU billed uptime (hrs/day)
                   </label>
                   <input
-                    id="sh-hours"
+                    id="sh-gpu-hours"
                     type="number"
                     min={MIN_HOURS_PER_DAY}
                     max={MAX_HOURS_PER_DAY}
                     step={1}
-                    value={inputs.hoursPerDay}
-                    onChange={(e) => updateInput('hoursPerDay', Number(e.target.value))}
+                    value={inputs.gpuBilledHoursPerDay}
+                    onChange={(e) => updateNumericInput('gpuBilledHoursPerDay', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="sh-traffic-hours"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    Traffic active window (hrs/day)
+                  </label>
+                  <input
+                    id="sh-traffic-hours"
+                    type="number"
+                    min={MIN_HOURS_PER_DAY}
+                    max={MAX_HOURS_PER_DAY}
+                    step={1}
+                    value={inputs.trafficActiveHoursPerDay}
+                    onChange={(e) => updateNumericInput('trafficActiveHoursPerDay', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
                   <label htmlFor="sh-ops" className="block text-xs font-semibold text-slate-700">
-                    Ops overhead (USD / mo)
+                    Fixed ops overhead (USD / mo)
                   </label>
                   <input
                     id="sh-ops"
@@ -554,28 +803,31 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_OPS_OVERHEAD_USD}
                     step={50}
                     value={inputs.monthlyOpsOverheadUsd}
-                    onChange={(e) => updateInput('monthlyOpsOverheadUsd', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('monthlyOpsOverheadUsd', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
                   <label htmlFor="sh-tps" className="block text-xs font-semibold text-slate-700">
-                    Cluster throughput (tok/s)
+                    Throughput / replica (tok/s)
                   </label>
                   <input
                     id="sh-tps"
                     type="number"
                     min={1}
                     max={MAX_SELF_HOSTED_TOK_PER_SEC}
-                    step={10}
-                    value={inputs.selfHostedTokPerSec}
-                    onChange={(e) => updateInput('selfHostedTokPerSec', Number(e.target.value))}
+                    step={20}
+                    value={inputs.replicaTokPerSec}
+                    onChange={(e) => updateNumericInput('replicaTokPerSec', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Derived per-GPU: {formatNumber(result.impliedTokPerSecPerGpu, 1)} tok/s/GPU
+                  </p>
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label htmlFor="sh-burst" className="block text-xs font-semibold text-slate-700">
-                    Peak-to-avg burst (×)
+                    Peak-to-average traffic burst multiplier (×)
                   </label>
                   <input
                     id="sh-burst"
@@ -584,7 +836,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     max={MAX_PEAK_MULTIPLIER}
                     step={0.5}
                     value={inputs.peakToAverageMultiplier}
-                    onChange={(e) => updateInput('peakToAverageMultiplier', Number(e.target.value))}
+                    onChange={(e) => updateNumericInput('peakToAverageMultiplier', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
@@ -594,40 +846,34 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
 
           {/* Right column: Results */}
           <div className="space-y-5 lg:col-span-7">
-            {/* Verdict Banner */}
-            <section
-              className={`rounded-2xl border p-5 shadow-xs ${
-                result.cheaperOption === 'self-hosted'
-                  ? 'border-emerald-200 bg-emerald-50/70'
-                  : result.cheaperOption === 'api'
-                  ? 'border-sky-200 bg-sky-50/70'
-                  : 'border-slate-200 bg-slate-50'
-              }`}
-            >
+            {/* Capacity-Adjusted Verdict Banner */}
+            <section className={`rounded-2xl border p-5 shadow-xs ${verdictBannerClasses}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                   <Scale className="size-4 text-teal-700" aria-hidden="true" />
-                  30-Day Cost Verdict (1× Cluster)
+                  30-Day Capacity-Adjusted Verdict ({result.requiredReplicas}×{' '}
+                  {result.requiredReplicas === 1 ? 'Replica' : 'Replicas'} · {result.totalGpusRequired}{' '}
+                  {result.totalGpusRequired === 1 ? 'GPU' : 'GPUs'})
                 </span>
                 <span className="text-xs font-medium text-slate-600">
-                  {formatNumber(result.monthlyRequests)} req/mo · {formatCompactTokens(result.totalMonthlyTokens)} tokens/mo
+                  {formatNumber(result.monthlyRequests)} req/mo ·{' '}
+                  {formatCompactTokens(result.totalMonthlyTokens)} eff. tokens/mo
                 </span>
               </div>
               <div className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
-                {result.cheaperOption === 'self-hosted'
-                  ? `Self-hosting saves ${formatCurrency(result.monthlySavingsWithSelfHostingUsd)}/mo`
-                  : result.cheaperOption === 'api'
-                  ? `API is cheaper by ${formatCurrency(Math.abs(result.monthlySavingsWithSelfHostingUsd))}/mo`
+                {result.scaledCheaperOption === 'unavailable'
+                  ? 'API pricing unavailable in catalog'
+                  : result.scaledCheaperOption === 'self-hosted'
+                  ? `Self-hosting saves ${formatCurrency(result.scaledMonthlySavingsWithSelfHostingUsd)}/mo`
+                  : result.scaledCheaperOption === 'api'
+                  ? `API is cheaper by ${formatCurrency(Math.abs(result.scaledMonthlySavingsWithSelfHostingUsd ?? 0))}/mo`
                   : 'API and self-hosting are tied'}
               </div>
-              {result.estimatedReplicasNeeded > 1 && (
-                <p className="mt-2 text-xs font-medium text-rose-800">
-                  Note: Peak traffic requires ~{result.estimatedReplicasNeeded}× clusters (scaled cost{' '}
-                  {formatCurrency(result.scaledSelfHostedMonthlyCostUsd)}/mo, net vs. API:{' '}
-                  {result.scaledMonthlySavingsWithSelfHostingUsd >= 0
-                    ? `saves ${formatCurrency(result.scaledMonthlySavingsWithSelfHostingUsd)}/mo`
-                    : `API cheaper by ${formatCurrency(Math.abs(result.scaledMonthlySavingsWithSelfHostingUsd))}/mo`}
-                  ).
+              {result.requiredReplicas > 1 && (
+                <p className="mt-2 text-xs font-medium text-slate-700">
+                  Peak traffic requires {result.requiredReplicas}× replicas ({result.totalGpusRequired} total
+                  GPUs). A single 1× replica ({formatCurrency(result.singleReplicaMonthlyTotalCostUsd)}/mo)
+                  would saturate at {formatNumber(result.singleReplicaPeakUtilizationPercent, 1)}% peak load.
                 </p>
               )}
             </section>
@@ -639,26 +885,34 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                   API Spend ({selectedModel.name})
                 </div>
                 <div className="mt-2 text-2xl font-extrabold text-slate-950">
-                  {formatCurrency(result.apiMonthlyCostUsd)}
-                  <span className="text-sm font-medium text-slate-500"> / mo</span>
+                  {result.hasApiPricing ? formatCurrency(result.apiMonthlyCostUsd) : 'N/A'}
+                  {result.hasApiPricing && (
+                    <span className="text-sm font-medium text-slate-500"> / mo</span>
+                  )}
                 </div>
                 <dl className="mt-4 space-y-2 text-xs text-slate-600">
                   <div className="flex justify-between">
-                    <dt>Blended $/1M tokens</dt>
+                    <dt>Blended $/1M eff. tokens</dt>
                     <dd className="font-semibold text-slate-900">
-                      {result.apiCostPer1MBlendedTokens != null ? formatCurrency(result.apiCostPer1MBlendedTokens) : 'N/A'}
+                      {result.apiCostPer1MBlendedTokens != null
+                        ? formatCurrency(result.apiCostPer1MBlendedTokens)
+                        : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt>Cost per request</dt>
+                    <dt>Cost / logical request</dt>
                     <dd className="font-semibold text-slate-900">
-                      {result.apiCostPerRequestUsd != null ? `$${result.apiCostPerRequestUsd.toFixed(6)}` : 'N/A'}
+                      {result.unitApiCostPerLogicalRequestUsd != null
+                        ? `$${result.unitApiCostPerLogicalRequestUsd.toFixed(6)}`
+                        : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
                     <dt>Catalog rates (in / out)</dt>
                     <dd className="font-semibold text-slate-900">
-                      ${selectedModel.inputPer1M ?? 0} / ${selectedModel.outputPer1M ?? 0}
+                      {selectedModel.inputPer1M != null && selectedModel.outputPer1M != null
+                        ? `$${selectedModel.inputPer1M} / $${selectedModel.outputPer1M}`
+                        : 'N/A'}
                     </dd>
                   </div>
                 </dl>
@@ -666,28 +920,34 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Self-Hosted (1× Cluster)
+                  Self-Hosted ({result.requiredReplicas}×{' '}
+                  {result.requiredReplicas === 1 ? 'Replica' : 'Replicas'} · {result.totalGpusRequired}{' '}
+                  GPUs)
                 </div>
                 <div className="mt-2 text-2xl font-extrabold text-slate-950">
-                  {formatCurrency(result.selfHostedMonthlyCostUsd)}
+                  {formatCurrency(result.scaledSelfHostedMonthlyCostUsd)}
                   <span className="text-sm font-medium text-slate-500"> / mo</span>
                 </div>
                 <dl className="mt-4 space-y-2 text-xs text-slate-600">
                   <div className="flex justify-between">
-                    <dt>Blended $/1M tokens</dt>
+                    <dt>Blended $/1M eff. tokens</dt>
                     <dd className="font-semibold text-slate-900">
-                      {result.selfHostedCostPer1MBlendedTokens != null
-                        ? formatCurrency(result.selfHostedCostPer1MBlendedTokens)
+                      {result.scaledCostPer1MBlendedTokens != null
+                        ? formatCurrency(result.scaledCostPer1MBlendedTokens)
                         : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt>GPU compute (30d)</dt>
-                    <dd className="font-semibold text-slate-900">{formatCurrency(result.monthlyComputeCostUsd)}</dd>
+                    <dt>GPU compute ({result.totalGpusRequired} GPUs × {result.inputs.gpuBilledHoursPerDay}h/d)</dt>
+                    <dd className="font-semibold text-slate-900">
+                      {formatCurrency(result.scaledMonthlyComputeCostUsd)}
+                    </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt>Ops overhead (30d)</dt>
-                    <dd className="font-semibold text-slate-900">{formatCurrency(result.monthlyOpsOverheadUsd)}</dd>
+                    <dt>Fixed ops overhead (30d)</dt>
+                    <dd className="font-semibold text-slate-900">
+                      {formatCurrency(result.monthlyOpsOverheadUsd)}
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -695,38 +955,68 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
 
             {/* Break-Even & Peak Capacity */}
             <div className="grid gap-4 sm:grid-cols-2">
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                   <Sparkles className="size-4 text-teal-700" aria-hidden="true" />
                   Break-Even Volume
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  Minimum daily volume where 1× self-hosted cluster equals API cost at your current token mix.
-                </p>
-                <div className="mt-3 text-xl font-extrabold text-slate-950">
-                  {result.breakEvenRequestsPerDay != null
-                    ? `${formatNumber(Math.ceil(result.breakEvenRequestsPerDay))} req / day`
-                    : 'N/A'}
+
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-teal-800">
+                    Capacity-Adjusted (Replica-Scaled)
+                  </div>
+                  <div className="mt-1 text-xl font-extrabold text-slate-950">
+                    {result.capacityAdjustedBreakEvenStatus === 'feasible' ||
+                    result.capacityAdjustedBreakEvenStatus === 'immediate'
+                      ? formatBreakEvenReqPerDay(result.capacityAdjustedBreakEvenRequestsPerDay)
+                      : result.capacityAdjustedBreakEvenStatus === 'no_feasible_breakeven'
+                      ? 'No feasible break-even'
+                      : 'Unavailable'}
+                  </div>
+                  {result.capacityAdjustedBreakEvenStatus === 'feasible' &&
+                    result.capacityAdjustedBreakEvenReplicas != null && (
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Reached at {result.capacityAdjustedBreakEvenReplicas}×{' '}
+                        {result.capacityAdjustedBreakEvenReplicas === 1 ? 'replica' : 'replicas'} (
+                        {formatCompactTokens(result.capacityAdjustedBreakEvenMonthlyTokens)} eff. tokens/mo).
+                      </p>
+                    )}
+                  {result.capacityAdjustedBreakEvenReason && (
+                    <p className="mt-1 text-xs text-amber-800 leading-relaxed">
+                      {result.capacityAdjustedBreakEvenReason}
+                    </p>
+                  )}
                 </div>
-                <dl className="mt-3 space-y-1.5 text-xs text-slate-600">
-                  <div className="flex justify-between">
-                    <dt>Monthly break-even requests</dt>
-                    <dd className="font-semibold text-slate-900">
-                      {result.breakEvenMonthlyRequests != null
-                        ? formatNumber(Math.ceil(result.breakEvenMonthlyRequests))
+
+                <dl className="border-t border-slate-100 pt-2.5 space-y-1.5 text-xs text-slate-600">
+                  <div className="flex justify-between gap-2">
+                    <dt>Fixed 1× replica theoretical</dt>
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {result.fixedBreakEvenStatus === 'feasible' ||
+                      result.fixedBreakEvenStatus === 'immediate'
+                        ? formatBreakEvenReqPerDay(result.fixedBreakEvenRequestsPerDay)
+                        : result.fixedBreakEvenStatus === 'no_feasible_breakeven'
+                        ? 'None'
                         : 'N/A'}
                     </dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt>Monthly break-even tokens</dt>
-                    <dd className="font-semibold text-slate-900">
-                      {formatCompactTokens(result.breakEvenMonthlyTokens)}
+                  <div className="flex justify-between gap-2">
+                    <dt>Max 1× replica peak capacity</dt>
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {result.maxLogicalRequestsPerDayPerReplica != null
+                        ? `${formatNumber(Math.floor(result.maxLogicalRequestsPerDayPerReplica))} req / day`
+                        : 'Unbounded (0 tok/req)'}
                     </dd>
                   </div>
+                  {result.fixedBreakEvenFitsSingleReplica === false && (
+                    <div className="text-[11px] font-medium text-amber-800">
+                      1× replica saturates before theoretical break-even; replica scaling is required.
+                    </div>
+                  )}
                 </dl>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-slate-950">
                     {result.capacityStatus === 'ok' ? (
@@ -734,29 +1024,52 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
                     ) : (
                       <AlertTriangle className="size-4 text-amber-700" aria-hidden="true" />
                     )}
-                    Peak Cluster Headroom
+                    Cluster Throughput &amp; Utilization
                   </h3>
-                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase ${capacityBadgeClasses}`}>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase ${capacityBadgeClasses}`}
+                  >
                     {result.capacityStatus === 'ok'
-                      ? 'Healthy'
+                      ? '1× Healthy'
                       : result.capacityStatus === 'tight'
-                      ? 'Tight'
-                      : 'Exceeded'}
+                      ? '1× Tight'
+                      : 'Needs Scaling'}
                   </span>
                 </div>
-                <div className="mt-3 text-xl font-extrabold text-slate-950">
-                  {formatNumber(result.peakUtilizationPercent, 1)}% peak utilization
+                <div className="text-xl font-extrabold text-slate-950">
+                  {formatNumber(result.clusterPeakUtilizationPercent, 1)}% peak load
+                  <span className="ml-1.5 text-xs font-semibold text-slate-500">
+                    ({formatNumber(result.clusterPeakHeadroomPercent, 1)}% headroom)
+                  </span>
                 </div>
-                <dl className="mt-3 space-y-1.5 text-xs text-slate-600">
-                  <div className="flex justify-between">
+                <dl className="space-y-1.5 text-xs text-slate-600">
+                  <div className="flex justify-between gap-2">
                     <dt>Avg / Peak demand</dt>
-                    <dd className="font-semibold text-slate-900">
-                      {formatNumber(result.avgTokensPerSecRequired, 1)} / {formatNumber(result.peakTokensPerSecRequired, 1)} tok/s
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {formatNumber(result.avgTokensPerSecRequired, 1)} /{' '}
+                      {formatNumber(result.peakTokensPerSecRequired, 1)} tok/s
                     </dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt>Est. clusters for peak</dt>
-                    <dd className="font-semibold text-slate-900">{result.estimatedReplicasNeeded}×</dd>
+                  <div className="flex justify-between gap-2">
+                    <dt>Per-GPU / Replica / Cluster</dt>
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {formatNumber(result.impliedTokPerSecPerGpu, 0)} /{' '}
+                      {formatNumber(result.replicaTokPerSec, 0)} /{' '}
+                      {formatNumber(result.totalClusterTokPerSec, 0)} tok/s
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>GPU billed uptime vs. avg load</dt>
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {formatNumber(result.gpuRentalUptimePercent, 0)}% billed ·{' '}
+                      {formatNumber(result.averageInferenceUtilizationOverBilledHoursPercent, 1)}% avg load
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Replicas (100% cap / 80% target)</dt>
+                    <dd className="font-semibold text-slate-900 text-right">
+                      {result.requiredReplicas}× / {result.recommendedReplicasWithHeadroom}×
+                    </dd>
                   </div>
                 </dl>
               </section>
@@ -785,20 +1098,35 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
               </h3>
               <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
                 <li>
-                  <strong>API 30-Day Spend:</strong> Computed with PromptBill’s shared{' '}
-                  <code>pricingEngine.ts</code> using verified catalog rates
-                  {selectedModel.lastVerified ? ` (verified ${selectedModel.lastVerified})` : ''}, prompt cache hit rate, and Batch API discount where supported.
+                  <strong>API 30-Day Spend:</strong> Computed via shared{' '}
+                  <code>pricingEngine.ts</code> (<code>calculateModelCost</code>) using verified
+                  catalog rates
+                  {selectedModel.lastVerified ? ` (verified ${selectedModel.lastVerified})` : ''},
+                  prompt cache hit %, Batch API share %, retries %, and long-context multipliers.
                 </li>
                 <li>
                   <strong>Self-Hosted 30-Day Cost:</strong>{' '}
-                  <code>(GPU Count × GPU Hourly Rate × Active Hours/Day × 30) + Monthly Ops Overhead</code>.
+                  <code>
+                    (Required Replicas × GPUs/Replica × GPU Hourly Rate × GPU Billed Hours/Day × 30) +
+                    Fixed Monthly Ops Overhead
+                  </code>
+                  . GPU rental uptime is modeled separately from active traffic hours and average
+                  inference load.
                 </li>
                 <li>
-                  <strong>Break-Even Volume:</strong>{' '}
-                  <code>Self-Hosted Monthly Cost ÷ API Cost per Request ÷ 30</code> (assumes fixed token mix per request).
+                  <strong>Break-Even (Fixed vs. Capacity-Adjusted):</strong> Fixed theoretical
+                  break-even divides 1-replica monthly cost by API cost per logical request. When
+                  that exceeds 1-replica peak capacity, capacity-adjusted break-even solves the
+                  minimum integer replica count <code>k</code> where{' '}
+                  <code>k × (max API value/replica − GPU compute/replica) ≥ fixed ops</code>; if
+                  each replica’s GPU compute equals or exceeds its max displaced API value, no
+                  feasible break-even exists.
                 </li>
                 <li>
-                  <strong>Not modeled automatically:</strong> KV-cache memory/VRAM sizing, quantization quality deltas, cold-start autoscaling lag, multi-region failover, data egress fees, and engineering salaries beyond your ops overhead input.
+                  <strong>Not verified or modeled automatically:</strong> VRAM/weight fit on your
+                  chosen GPU count, quantization accuracy deltas (FP16/FP8/INT4), continuous batching
+                  curves, concurrency/TTFT queuing latency, cold-start autoscaling lag, multi-region
+                  failover, data egress fees, or per-replica ops scaling.
                 </li>
               </ul>
               <div className="pt-2">

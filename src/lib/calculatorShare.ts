@@ -268,12 +268,14 @@ export const SELF_HOSTING_PARAM_SCHEMA: ParamSchema<SelfHostingInputs> = {
   inputTokensPerRequest: { type: 'number', param: 'inTok', min: 0, max: MAX_SELF_HOSTING_TOKENS_PER_REQUEST, integer: true },
   outputTokensPerRequest: { type: 'number', param: 'outTok', min: 0, max: MAX_SELF_HOSTING_TOKENS_PER_REQUEST, integer: true },
   cacheHitPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
-  useBatchApi: { type: 'boolean', param: 'batch' },
-  gpuCount: { type: 'number', param: 'gpus', min: 1, max: MAX_GPU_COUNT, integer: true },
+  batchPercent: { type: 'number', param: 'batch', min: 0, max: 100 },
+  retriesPercent: { type: 'number', param: 'retries', min: 0, max: 100 },
+  gpusPerReplica: { type: 'number', param: 'gpus', min: 1, max: MAX_GPU_COUNT, integer: true },
   gpuHourlyRateUsd: { type: 'number', param: 'gpuRate', min: 0, max: MAX_GPU_HOURLY_RATE_USD },
-  hoursPerDay: { type: 'number', param: 'hours', min: MIN_HOURS_PER_DAY, max: MAX_HOURS_PER_DAY },
+  gpuBilledHoursPerDay: { type: 'number', param: 'gpuHours', min: MIN_HOURS_PER_DAY, max: MAX_HOURS_PER_DAY },
+  trafficActiveHoursPerDay: { type: 'number', param: 'trafficHours', min: MIN_HOURS_PER_DAY, max: MAX_HOURS_PER_DAY },
   monthlyOpsOverheadUsd: { type: 'number', param: 'ops', min: 0, max: MAX_OPS_OVERHEAD_USD },
-  selfHostedTokPerSec: { type: 'number', param: 'tps', min: 1, max: MAX_SELF_HOSTED_TOK_PER_SEC },
+  replicaTokPerSec: { type: 'number', param: 'tps', min: 1, max: MAX_SELF_HOSTED_TOK_PER_SEC },
   peakToAverageMultiplier: { type: 'number', param: 'burst', min: 1, max: MAX_PEAK_MULTIPLIER },
 };
 
