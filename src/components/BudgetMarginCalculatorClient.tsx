@@ -20,6 +20,29 @@ import {
 import { formatCurrency } from '../lib/pricingEngine';
 import { readWorkspace } from '../lib/workspaceStorage';
 import type { SavedWorkload } from '../lib/savedWorkloads';
+import CalculatorActionBar from './CalculatorActionBar';
+import {
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+  type ParamSchema,
+} from '../lib/calculatorShare';
+
+const BUDGET_MARGIN_PARAM_SCHEMA: ParamSchema<BudgetMarginInputs> = {
+  monthlyBudgetUsd: { type: 'number', param: 'budget', min: 0, max: MAX_USD_INPUT },
+  subscriptionMonthlyUsd: { type: 'number', param: 'sub', min: 0, max: MAX_USD_INPUT },
+  seatPriceMonthlyUsd: { type: 'number', param: 'seat', min: 0, max: MAX_USD_INPUT },
+  activeUsers: { type: 'number', param: 'users', min: 0, max: MAX_ACTIVE_USERS, integer: true },
+  callsPerUserPerDay: { type: 'number', param: 'calls', min: 0, max: MAX_CALLS_PER_USER_PER_DAY },
+  otherCogsPerUserUsd: { type: 'number', param: 'cogs', min: 0, max: MAX_USD_INPUT },
+  targetGrossMarginPercent: { type: 'number', param: 'margin', min: 0, max: 100 },
+  inputTokensPerCall: { type: 'number', param: 'in', min: 0, max: MAX_TOKENS_PER_CALL, integer: true },
+  outputTokensPerCall: { type: 'number', param: 'out', min: 0, max: MAX_TOKENS_PER_CALL, integer: true },
+  cacheHitPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  cacheWriteSharePercent: { type: 'number', param: 'cwrite', min: 0, max: 100 },
+  batchPercent: { type: 'number', param: 'batch', min: 0, max: 100 },
+  retriesPercent: { type: 'number', param: 'retry', min: 0, max: 100 },
+};
 
 const FIELD_MAX: Record<keyof BudgetMarginInputs, number> = {
   monthlyBudgetUsd: MAX_USD_INPUT,
@@ -172,6 +195,83 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
     }
   }
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        BUDGET_MARGIN_PARAM_SCHEMA,
+        DEFAULT_BUDGET_MARGIN_INPUTS
+      );
+      if (parsed.modelSlug && pricedModels.some((m) => m.slug === parsed.modelSlug)) {
+        setSelectedSlug(parsed.modelSlug);
+      }
+      if (parsed.hasInputParams) {
+        setInputs(parsed.inputs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [pricedModels]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/budget-margin-calculator',
+      selectedModel?.slug ?? null,
+      inputs,
+      BUDGET_MARGIN_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'budget-margin',
+    toolTitle: 'AI Budget, Break-Even & SaaS Margin Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Uses PromptBill shared 30-day pricing engine (per 1M tokens) for API budget capacity, subscription break-even, and SaaS unit economics.',
+    model: selectedModel
+      ? {
+          name: selectedModel.name,
+          slug: selectedModel.slug,
+          provider: selectedModel.provider,
+          inputPer1M: selectedModel.inputPer1M,
+          outputPer1M: selectedModel.outputPer1M,
+          contextWindow: selectedModel.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Monthly API budget', value: inputs.monthlyBudgetUsd, unit: 'USD / 30 days' },
+      { label: 'Subscription seat price (comparison)', value: inputs.subscriptionMonthlyUsd, unit: 'USD / month' },
+      { label: 'SaaS seat price', value: inputs.seatPriceMonthlyUsd, unit: 'USD / user / month' },
+      { label: 'Active users', value: inputs.activeUsers, unit: 'users' },
+      { label: 'Calls / user / day', value: inputs.callsPerUserPerDay, unit: 'calls/user/day' },
+      { label: 'Other COGS / user / month', value: inputs.otherCogsPerUserUsd, unit: 'USD / user / month' },
+      { label: 'Target gross margin', value: inputs.targetGrossMarginPercent, unit: '%' },
+      { label: 'Input tokens / call', value: inputs.inputTokensPerCall, unit: 'tokens' },
+      { label: 'Output tokens / call', value: inputs.outputTokensPerCall, unit: 'tokens' },
+      { label: 'Cache hit rate', value: inputs.cacheHitPercent, unit: '%' },
+      { label: 'Batch API share', value: inputs.batchPercent, unit: '%' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Total 30-day API spend', value: selectedEval.budget.monthlyAiSpendUsd, unit: 'USD / 30 days' },
+          { label: 'API cost per user / month', value: selectedEval.saas.aiCogsPerUserUsd, unit: 'USD / user / 30 days' },
+          { label: 'Gross margin', value: selectedEval.saas.grossMarginPercent, unit: '%' },
+          { label: 'Monthly gross profit', value: selectedEval.saas.totalMonthlyGrossProfitUsd, unit: 'USD / 30 days' },
+          { label: 'Budget capacity (calls / month)', value: selectedEval.budget.maxCallsPerMonth, unit: 'calls / 30 days' },
+          { label: 'Subscription break-even (calls / day)', value: selectedEval.breakEven.breakEvenCallsPerDay, unit: 'calls / day' },
+          { label: 'Minimum seat price for target margin', value: selectedEval.saas.recommendedSeatPriceUsd, unit: 'USD / user / month' },
+        ]
+      : [],
+  });
+
   return (
     <SiteShell currentPath="/tools/budget-margin-calculator" hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-6 py-4">
@@ -203,6 +303,13 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
             ))}
           </div>
         </header>
+
+        <CalculatorActionBar
+          currentToolId="budget-margin"
+          modelSlug={selectedModel?.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+        />
 
         {/* Saved Workloads Loader */}
         {savedWorkloads.length > 0 && (

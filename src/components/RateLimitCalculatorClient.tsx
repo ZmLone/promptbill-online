@@ -18,10 +18,17 @@ import {
   Zap,
 } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
+import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { RateLimitToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { readWorkspace } from '@/lib/workspaceStorage';
 import type { SavedWorkload } from '@/lib/savedWorkloads';
+import {
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+  type ParamSchema,
+} from '@/lib/calculatorShare';
 import {
   evaluateRateLimitModel,
   hasVerifiedCatalogRateLimit,
@@ -456,9 +463,110 @@ export default function RateLimitCalculatorClient({ models }: Props) {
     setSelectedSlug(slug);
   };
 
+  const rateLimitParamSchema: ParamSchema<RateLimitInputs> = useMemo(
+    () => ({
+      requestsPerDay: { type: 'number', param: 'rpd', min: 0, max: MAX_REQUESTS_PER_DAY, integer: true },
+      peakBurstMultiplier: { type: 'number', param: 'burst', min: 1, max: MAX_PEAK_BURST },
+      inputTokensPerRequest: { type: 'number', param: 'in', min: 0, max: MAX_TOKENS_PER_REQUEST, integer: true },
+      outputTokensPerRequest: { type: 'number', param: 'out', min: 0, max: MAX_TOKENS_PER_REQUEST, integer: true },
+      retriesPercent: { type: 'number', param: 'retry', min: 0, max: 100 },
+      ttftSeconds: { type: 'number', param: 'ttft', min: 0, max: MAX_TTFT_SECONDS },
+      targetLatencySeconds: { type: 'number', param: 'sla', min: 0.1, max: 3600, nullable: true },
+      fallbackTokPerSec: { type: 'number', param: 'tps', min: 1, max: MAX_TOK_PER_SEC },
+      customRpmLimit: { type: 'number', param: 'crpm', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
+      customTpmLimit: { type: 'number', param: 'ctpm', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
+      customRpdLimit: { type: 'number', param: 'crpd', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
+      customTpdLimit: { type: 'number', param: 'ctpd', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
+    }),
+    []
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        rateLimitParamSchema,
+        RATE_LIMIT_PRESETS[0].inputs
+      );
+      if (parsed.modelSlug && models.some((m) => m.slug === parsed.modelSlug)) {
+        setSelectedSlug(parsed.modelSlug);
+      }
+      if (parsed.hasInputParams) {
+        setActivePresetId('custom');
+        setInputs(parsed.inputs);
+        setTargetLatencyDraft(
+          parsed.inputs.targetLatencySeconds !== null ? String(parsed.inputs.targetLatencySeconds) : ''
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [models, rateLimitParamSchema]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/rate-limit-calculator',
+      selectedEval?.model.slug ?? null,
+      inputs,
+      rateLimitParamSchema
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'rate-limit',
+    toolTitle: 'LLM Rate-Limit, Throughput & Concurrency Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Models peak RPM/TPM, separate daily RPD/TPD quotas, Little’s Law concurrency, and synchronous vs. async Batch API 30-day spend via PromptBill pricingEngine.',
+    model: selectedEval
+      ? {
+          name: selectedEval.model.name,
+          slug: selectedEval.model.slug,
+          provider: selectedEval.model.provider,
+          inputPer1M: selectedEval.model.inputPer1M,
+          outputPer1M: selectedEval.model.outputPer1M,
+          contextWindow: selectedEval.model.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Requests / day', value: inputs.requestsPerDay, unit: 'requests/day' },
+      { label: 'Peak burst multiplier', value: inputs.peakBurstMultiplier, unit: 'x' },
+      { label: 'Input tokens / request', value: inputs.inputTokensPerRequest, unit: 'tokens' },
+      { label: 'Output tokens / request', value: inputs.outputTokensPerRequest, unit: 'tokens' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+      { label: 'Assumed TTFT', value: inputs.ttftSeconds, unit: 'seconds' },
+      { label: 'Target end-to-end SLA', value: inputs.targetLatencySeconds, unit: 'seconds' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Capacity status', value: selectedEval.status, unit: '' },
+          { label: 'Peak RPM required', value: selectedEval.traffic.peakRpm, unit: 'req/min' },
+          { label: 'Peak TPM required', value: selectedEval.traffic.peakTpm, unit: 'tokens/min' },
+          { label: 'End-to-end latency', value: selectedEval.estimatedLatencySeconds, unit: 'seconds' },
+          { label: 'Peak in-flight concurrency (Little’s Law)', value: selectedEval.peakConcurrency, unit: 'requests' },
+          { label: 'Recommended worker pool', value: selectedEval.recommendedWorkerSlots, unit: 'workers' },
+          { label: 'Synchronous 30-day spend', value: selectedEval.monthlyCost, unit: 'USD / 30 days' },
+          { label: 'Async Batch API 30-day spend', value: selectedEval.monthlyBatchCost, unit: 'USD / 30 days' },
+        ]
+      : [],
+  });
+
   return (
     <SiteShell currentPath="/tools/rate-limit-calculator" hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-8 py-4">
+        <CalculatorActionBar
+          currentToolId="rate-limit"
+          modelSlug={selectedEval?.model.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+        />
         {/* Hero */}
         <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">

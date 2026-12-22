@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
+import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { ToolModelData } from '@/lib/toolModelData';
 import {
   AGENT_RAG_PRESETS,
@@ -27,6 +28,33 @@ import {
   type HistoryRetentionMode,
   type RagInjectionMode,
 } from '@/lib/agentRagCalculator';
+import {
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+  type ParamSchema,
+} from '@/lib/calculatorShare';
+
+const AGENT_RAG_PARAM_SCHEMA: ParamSchema<AgentRagInputs> = {
+  workflowMode: { type: 'enum', param: 'mode', allowed: ['rag', 'chatbot', 'agent'] },
+  sessionsPerDay: { type: 'number', param: 'sessions', min: 0, max: MAX_SESSIONS_PER_DAY, integer: true },
+  turnsPerSession: { type: 'number', param: 'turns', min: 1, max: MAX_TURNS_PER_SESSION, integer: true },
+  systemPromptTokens: { type: 'number', param: 'sys', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  ragChunksPerTurn: { type: 'number', param: 'rchunks', min: 0, max: MAX_RAG_CHUNKS, integer: true },
+  tokensPerChunk: { type: 'number', param: 'rtok', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  ragInjectionMode: { type: 'enum', param: 'rmode', allowed: ['first-turn', 'every-turn'] },
+  userPromptTokensPerTurn: { type: 'number', param: 'user', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  toolObservationTokensPerTurn: { type: 'number', param: 'tool', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  outputTokensPerTurn: { type: 'number', param: 'out', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  reasoningTokensPerTurn: { type: 'number', param: 'reason', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  historyRetentionMode: { type: 'enum', param: 'hmode', allowed: ['full', 'sliding-window'] },
+  historyWindowTurns: { type: 'number', param: 'swin', min: 1, max: MAX_TURNS_PER_SESSION, integer: true },
+  prefixCacheHitPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  cacheWriteSharePercent: { type: 'number', param: 'cwrite', min: 0, max: 100 },
+  retriesPercent: { type: 'number', param: 'retry', min: 0, max: 100 },
+  embeddingTokensPerSession: { type: 'number', param: 'embtok', min: 0, max: MAX_TOKENS_PER_FIELD, integer: true },
+  embeddingCostPer1MTokens: { type: 'number', param: 'embrate', min: 0, max: MAX_EMBEDDING_RATE_PER_1M },
+};
 
 interface Props {
   models: ToolModelData[];
@@ -147,6 +175,84 @@ export default function AgentRagCalculatorClient({ models }: Props) {
     setInputs((prev) => ({ ...prev, [field]: clamped }));
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        AGENT_RAG_PARAM_SCHEMA,
+        AGENT_RAG_PRESETS[0].inputs
+      );
+      if (parsed.modelSlug) {
+        const match = models.find((m) => m.slug === parsed.modelSlug);
+        if (match) setSelectedModelId(match.id);
+      }
+      if (parsed.hasInputParams) {
+        setActivePresetId('custom');
+        setInputs(parsed.inputs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [models]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/agent-rag-calculator',
+      selectedEval?.model.slug ?? null,
+      inputs,
+      AGENT_RAG_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'agent-rag',
+    toolTitle: 'Agent, Chatbot & RAG Workflow Cost Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Uses PromptBill shared 30-day pricing engine with multi-turn history growth, RAG chunk injection, tool observations, and prefix caching.',
+    model: selectedEval
+      ? {
+          name: selectedEval.model.name,
+          slug: selectedEval.model.slug,
+          provider: selectedEval.model.provider,
+          inputPer1M: selectedEval.model.inputPer1M,
+          outputPer1M: selectedEval.model.outputPer1M,
+          contextWindow: selectedEval.model.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Workflow mode', value: inputs.workflowMode, unit: '' },
+      { label: 'Sessions / day', value: inputs.sessionsPerDay, unit: 'sessions/day' },
+      { label: 'Turns / session', value: inputs.turnsPerSession, unit: 'turns' },
+      { label: 'System prompt tokens', value: inputs.systemPromptTokens, unit: 'tokens' },
+      { label: 'User message tokens / turn', value: inputs.userPromptTokensPerTurn, unit: 'tokens' },
+      { label: 'Assistant output tokens / turn', value: inputs.outputTokensPerTurn, unit: 'tokens' },
+      { label: 'Tool observation tokens / turn', value: inputs.toolObservationTokensPerTurn, unit: 'tokens' },
+      { label: 'RAG chunks / turn', value: inputs.ragChunksPerTurn, unit: 'chunks' },
+      { label: 'Tokens / RAG chunk', value: inputs.tokensPerChunk, unit: 'tokens' },
+      { label: 'RAG injection mode', value: inputs.ragInjectionMode, unit: '' },
+      { label: 'History retention mode', value: inputs.historyRetentionMode, unit: '' },
+      { label: 'Prefix cache hit rate', value: inputs.prefixCacheHitPercent, unit: '%' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Total 30-day workflow cost', value: selectedEval.monthlyTotalCost, unit: 'USD / 30 days' },
+          { label: 'LLM 30-day cost', value: selectedEval.monthlyLlmCost, unit: 'USD / 30 days' },
+          { label: 'Embedding 30-day cost', value: selectedEval.monthlyEmbeddingCost, unit: 'USD / 30 days' },
+          { label: 'Peak turn total tokens', value: selectedEval.peakTurnTotalTokens, unit: 'tokens' },
+          { label: 'Fits context window', value: selectedEval.exceedsContextWindow === null ? 'Unknown' : !selectedEval.exceedsContextWindow, unit: '' },
+        ]
+      : [],
+  });
+
   const presetIcons: Record<string, React.ReactNode> = {
     'rag-qa': <Database className="size-4 shrink-0" aria-hidden="true" />,
     'support-chatbot': <MessageSquare className="size-4 shrink-0" aria-hidden="true" />,
@@ -200,6 +306,13 @@ export default function AgentRagCalculatorClient({ models }: Props) {
             })}
           </div>
         </header>
+
+        <CalculatorActionBar
+          currentToolId="agent-rag"
+          modelSlug={selectedEval?.model.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+        />
 
         {/* Controls + Selected Model Summary */}
         <div className="grid gap-6 lg:grid-cols-12">
