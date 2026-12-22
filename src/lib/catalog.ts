@@ -8,6 +8,16 @@ import {
   classifyCanonicalUseCases,
   type CanonicalUseCaseProfile,
 } from './modelUseCases';
+import {
+  normalizeCanonicalCapabilities,
+  type CanonicalCapabilityProfile,
+  type CapabilityNormalizationInput,
+} from './modelCapabilities';
+import {
+  buildStructuredPricingSchedule,
+  type StructuredPriceRate,
+  type StructuredPricingSchedule,
+} from './structuredPricing';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -181,6 +191,10 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   canonical: CanonicalModelArchitecture;
   /** Independent P02-02 normalized use-case classification (independent of modality/lifecycle/license). */
   useCaseProfile: CanonicalUseCaseProfile;
+  /** Tri-state P02-03 canonical modalities and capabilities (supported / unsupported / unknown). */
+  capabilityProfile: CanonicalCapabilityProfile;
+  /** Structured P02-03 multi-modality and fine-tuning pricing schedule for future P05-02 calculators. */
+  structuredPricing: StructuredPricingSchedule;
 }
 
 export type ModelEntry = CatalogModel;
@@ -743,7 +757,7 @@ function normalizeRecord(
       : null,
     isNonGenerative: nonGen,
   });
-  const baseModel: Omit<CatalogModel, 'canonical'> = {
+  const baseModel: Omit<CatalogModel, 'canonical' | 'capabilityProfile' | 'structuredPricing'> = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
     rank: finiteNonNegOrNull(rec.rank),
@@ -845,22 +859,66 @@ function normalizeRecord(
 
   const merged = applyLiveRegistryPricing(baseModel);
   const reCanon = normalizeProvider(merged.provider);
-  const finalBase: Omit<CatalogModel, 'canonical'> = merged.isNonGenerative
-    ? {
-        ...merged,
-        provider: reCanon.name,
-        providerSlug: reCanon.slug,
-        tokPerSec: null,
-        speedTokensPerSec: null,
-      }
-    : {
-        ...merged,
-        provider: reCanon.name,
-        providerSlug: reCanon.slug,
-      };
+  const finalBase: Omit<CatalogModel, 'canonical' | 'capabilityProfile' | 'structuredPricing'> =
+    merged.isNonGenerative
+      ? {
+          ...merged,
+          provider: reCanon.name,
+          providerSlug: reCanon.slug,
+          tokPerSec: null,
+          speedTokensPerSec: null,
+        }
+      : {
+          ...merged,
+          provider: reCanon.name,
+          providerSlug: reCanon.slug,
+        };
+  const explicitModalityStates = asObject(rawRec.modalityStates) as
+    | CapabilityNormalizationInput['modalityStates']
+    | null;
+  const explicitCapabilityStates = asObject(rawRec.capabilityStates) as
+    | CapabilityNormalizationInput['capabilityStates']
+    | null;
+  const explicitStructuredRates = Array.isArray(rawRec.structuredRates)
+    ? (rawRec.structuredRates as StructuredPriceRate[])
+    : null;
+
   return {
     ...finalBase,
     canonical: buildCanonicalModelArchitecture(finalBase),
+    capabilityProfile: normalizeCanonicalCapabilities({
+      modality: finalBase.modality,
+      modalities: finalBase.modalities,
+      isNonGenerative: finalBase.isNonGenerative,
+      legacyCapabilities: finalBase.capabilities,
+      modalityStates: explicitModalityStates,
+      capabilityStates: explicitCapabilityStates,
+      cachedInputPer1M: finalBase.cachedInputPer1M,
+      cacheWritePer1M: finalBase.cacheWritePer1M,
+      batchDiscount: finalBase.batchDiscount,
+      hostingEndpoints: finalBase.hostingEndpoints,
+      bestFor: finalBase.bestFor,
+    }),
+    structuredPricing: buildStructuredPricingSchedule({
+      slug: finalBase.slug,
+      modality: finalBase.modality,
+      modalities: finalBase.modalities,
+      pricingUnit: finalBase.pricingUnit,
+      provider: finalBase.provider,
+      evidence: finalBase.evidence,
+      inputPer1M: finalBase.inputPer1M,
+      outputPer1M: finalBase.outputPer1M,
+      cachedInputPer1M: finalBase.cachedInputPer1M,
+      cacheWritePer1M: finalBase.cacheWritePer1M,
+      batchDiscount: finalBase.batchDiscount,
+      longContextThresholdTokens: finalBase.longContextThresholdTokens,
+      longContextMultiplierInput: finalBase.longContextMultiplierInput,
+      longContextMultiplierOutput: finalBase.longContextMultiplierOutput,
+      bestFor: finalBase.bestFor,
+      notes: finalBase.notes,
+      structuredRates: explicitStructuredRates,
+      hostingEndpoints: finalBase.hostingEndpoints,
+    }),
   };
 }
 
