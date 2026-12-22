@@ -28,6 +28,8 @@ import { normalizeProvider } from '../lib/taxonomy';
 import { normalizeModelModality, pricingUnitLabel } from '../lib/modelTypes';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
+import { buildComparisonExportCsv } from '@/lib/comparisonExport';
+import { triggerBrowserDownload } from '@/lib/browserDownload';
 
 function fmtScore(v: unknown): string {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) : 'N/A';
@@ -372,6 +374,7 @@ export function DynamicCompareClient({
   workload,
   initialA,
   initialB,
+  catalogVerifiedDate,
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   models: any[];
@@ -382,6 +385,7 @@ export function DynamicCompareClient({
   initialMode?: EndpointSelectionMode;
   initialA?: string;
   initialB?: string;
+  catalogVerifiedDate?: string;
 }) {
 
 
@@ -444,6 +448,7 @@ export function DynamicCompareClient({
 
   const [volume, setVolume] = useState(initialVolume ?? 1);
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>(initialMode ?? 'cheapest');
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // Prop-driven selection is already applied by the useState initializers
   // above (first paint is correct); no post-mount effect needed. (Removed:
@@ -567,6 +572,31 @@ export function DynamicCompareClient({
     return (m.inputPer1M * workload.input + m.outputPer1M * workload.output) / 1e6;
   }
   const maxCost = Math.max(0, ...comparedModels.map(m => estimatedCost(m) ?? 0));
+
+  function handleExportCsv() {
+    setExportError(null);
+    const csv = buildComparisonExportCsv({
+      exportedAt: new Date().toISOString(),
+      catalogVerifiedDate,
+      endpointMode,
+      workloadKind: workload ? 'saved-monthly' : 'token-volume',
+      inputTokens: workload?.input ?? volume * 750_000,
+      outputTokens: workload?.output ?? volume * 250_000,
+      models: comparedModels.map(m => ({
+        slug: m.slug, name: m.name, provider: m.providerName, modality: m.modality,
+        endpoint: m._activeHost, rateUnit: pricingUnitLabel(m.pricingUnit).replace(/^\$\//, ''),
+        inputRate: m.inputPer1M, outputRate: m.outputPer1M,
+        cachedRate: m.cachedInputPer1M, blendedRate: m.blendedPer1M,
+        estimatedCost: estimatedCost(m), score: m.score,
+        tokensPerSecond: m.tokPerSec,
+        latencyMs: typeof m._activeLatencyMs === 'number' && m._activeLatencyMs > 0 ? m._activeLatencyMs : null,
+        context: m.contextWindow ?? null, batchDiscount: m.batchDiscount,
+      })),
+    });
+    if (!triggerBrowserDownload(csv, 'promptbill-comparison.csv', 'text/csv;charset=utf-8')) {
+      setExportError('Unable to download CSV in this browser. Please try again.');
+    }
+  }
 
   return (
     <section
@@ -718,8 +748,14 @@ export function DynamicCompareClient({
       </section>
       <div className="bench-title">
         <h2>Model specifications</h2>
+        <button type="button" onClick={handleExportCsv} disabled={comparedModels.length === 0}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50">
+          <ArrowDownToLine size={16} aria-hidden="true" /> Export CSV
+        </button>
         {dedicatedCanonicalHref && <Link prefetch={false} className="report-link" href={dedicatedCanonicalHref}>View A vs B report <ArrowRight size={16}/></Link>}
       </div>
+      <p className="mb-3 text-xs text-slate-600">CSV includes the selected models, endpoint policy, token totals and catalog estimates. Endpoint choices use a reference workload; cache, batch and tiered pricing are excluded from estimates.</p>
+      {exportError && <p role="alert" className="mb-3 text-sm text-rose-700">{exportError}</p>}
       <div className="mobile-matrix sm:hidden">
         {comparedModels.length > 2 && <p className="mb-2 text-xs text-slate-600">Swipe across to see all {comparedModels.length} models.</p>}
         <div className="table-scroll-x rounded-2xl border border-slate-200 bg-white">
