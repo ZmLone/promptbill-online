@@ -185,3 +185,59 @@ test('zero-token and zero-call edge cases return finite zero costs and zero savi
   assert.equal(zeroCalls.combinedSavings.monthlyDeltaUsd, 0);
   assert.equal(zeroCalls.combinedSavings.savingsPercent, 0);
 });
+
+test('preserves fractional callsPerDay, bounds extreme inputs, and exposes write-only cache surcharge', () => {
+  // Fractional callsPerDay matches pricingEngine.ts / savedWorkloads.ts without rounding to 0
+  const fractional = evaluateCacheBatchScenario(fullFeatureModel, {
+    ...baseInputs,
+    callsPerDay: 0.4,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: 0,
+  });
+  const directFractional = calculateModelCost(fullFeatureModel, {
+    inputTokensPerCall: baseInputs.inputTokensPerCall,
+    outputTokensPerCall: baseInputs.outputTokensPerCall,
+    callsPerDay: 0.4,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: 0,
+  });
+  assert.equal(fractional.baseline.monthlyTotalCost, directFractional.monthlyTotalCost);
+  assert.ok((fractional.baseline.monthlyTotalCost ?? 0) > 0);
+
+  // Extreme inputs stay finite with finite savings deltas (no Infinity - Infinity NaN)
+  const extreme = evaluateCacheBatchScenario(fullFeatureModel, {
+    inputTokensPerCall: 1e308,
+    outputTokensPerCall: 1e308,
+    callsPerDay: 1e308,
+    cacheHitPercent: 150,
+    cacheWriteSharePercent: 150,
+    batchPercent: 150,
+    retriesPercent: 250,
+  });
+  assert.equal(Number.isFinite(extreme.combined.monthlyTotalCost), true);
+  assert.equal(Number.isFinite(extreme.combinedSavings.monthlyDeltaUsd), true);
+  assert.equal(Number.isFinite(extreme.combinedSavings.savingsPercent), true);
+
+  // Write-only cache model (no cache-read rate, cacheWritePer1M > inputPer1M) reports negative savings
+  const writeOnlyModel: ToolModelData = {
+    ...standardOnlyModel,
+    id: 'model-write-only',
+    slug: 'model-write-only',
+    name: 'Model Write Only',
+    cachedInputPer1M: null,
+    cacheWritePer1M: 1.25,
+  };
+  const writeOnly = evaluateCacheBatchScenario(writeOnlyModel, {
+    ...baseInputs,
+    cacheHitPercent: 50,
+    cacheWriteSharePercent: 100,
+    batchPercent: 0,
+  });
+  assert.equal(writeOnly.capabilities.hasCacheRead, false);
+  assert.equal(writeOnly.capabilities.hasCacheWrite, true);
+  assert.ok((writeOnly.cacheSavings.monthlyDeltaUsd ?? 0) < 0);
+});

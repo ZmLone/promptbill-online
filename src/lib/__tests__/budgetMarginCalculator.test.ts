@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_BUDGET_MARGIN_INPUTS,
+  MAX_ACTIVE_USERS,
+  MAX_TOKENS_PER_CALL,
+  MAX_USD_INPUT,
   evaluateBudgetMargin,
   rankModelsForBudgetMargin,
   sanitizeBudgetMarginInputs,
@@ -19,7 +22,7 @@ const MOCK_MODEL_MID: ToolModelData = {
   outputPer1M: 8.0,
   cachedInputPer1M: 0.5,
   cacheWritePer1M: 2.5,
-  batchDiscount: 50,
+  batchDiscount: 0.5,
 };
 
 const MOCK_MODEL_CHEAP: ToolModelData = {
@@ -31,7 +34,7 @@ const MOCK_MODEL_CHEAP: ToolModelData = {
   inputPer1M: 0.2,
   outputPer1M: 0.8,
   cachedInputPer1M: 0.05,
-  batchDiscount: 50,
+  batchDiscount: 0.5,
 };
 
 const MOCK_MODEL_FREE: ToolModelData = {
@@ -69,10 +72,13 @@ test('evaluateBudgetMargin agrees with pricingEngine.ts on monthly spend and per
     retriesPercent: inputs.retriesPercent,
   });
 
+  assert.equal(result.breakdown.batchSupported, true);
   assert.notEqual(result.budget.monthlyAiSpendUsd, null);
   assert.notEqual(direct.monthlyTotalCost, null);
   assert.ok(Math.abs((result.budget.monthlyAiSpendUsd ?? 0) - (direct.monthlyTotalCost ?? 0)) < 1e-9);
-  assert.ok(Math.abs((result.budget.costPerCallUsd ?? 0) - (direct.costPerRequest ?? 0)) < 1e-9);
+  assert.ok(
+    Math.abs((result.budget.costPerCallUsd ?? 0) - (direct.monthlyTotalCost ?? 0) / direct.monthlyCalls) < 1e-7
+  );
   assert.ok(Math.abs((result.saas.aiCogsPerUserUsd ?? 0) - (direct.monthlyTotalCost ?? 0) / 100) < 1e-9);
 });
 
@@ -130,20 +136,28 @@ test('budget capacity, subscription break-even, and SaaS margin formulas are exa
   assert.equal(result.saas.maxCallsPerUserPerDayForTargetMargin, 0.25);
 });
 
-test('handles boundary cases: $0 model, $0 seat price, NaN/negative inputs, and context overflow', () => {
+test('handles boundary cases: $0 model, $0 seat price, NaN/negative/extreme inputs, and context overflow', () => {
   const sanitized = sanitizeBudgetMarginInputs({
     ...DEFAULT_BUDGET_MARGIN_INPUTS,
     monthlyBudgetUsd: -100,
     seatPriceMonthlyUsd: Number.NaN,
+    activeUsers: 1e308,
+    inputTokensPerCall: 1e308,
+    subscriptionMonthlyUsd: 1e308,
     cacheHitPercent: 85,
-    cacheWriteSharePercent: 40, // clamped to 15
-    targetGrossMarginPercent: 120, // clamped to 99
+    cacheWriteSharePercent: 40, // % of uncached input -> preserved at 40 (NOT clamped to 15)
+    retriesPercent: 180, // clamped to 100 to match pricingEngine.ts
+    targetGrossMarginPercent: 120, // clamped to 100
   });
 
   assert.equal(sanitized.monthlyBudgetUsd, 0);
   assert.equal(sanitized.seatPriceMonthlyUsd, 0);
+  assert.equal(sanitized.activeUsers, MAX_ACTIVE_USERS);
+  assert.equal(sanitized.inputTokensPerCall, MAX_TOKENS_PER_CALL);
+  assert.equal(sanitized.subscriptionMonthlyUsd, MAX_USD_INPUT);
   assert.equal(sanitized.cacheHitPercent, 85);
-  assert.equal(sanitized.cacheWriteSharePercent, 15);
+  assert.equal(sanitized.cacheWriteSharePercent, 40);
+  assert.equal(sanitized.retriesPercent, 100);
   assert.equal(sanitized.targetGrossMarginPercent, 100);
 
   const freeEval = evaluateBudgetMargin(MOCK_MODEL_FREE, {
@@ -157,6 +171,7 @@ test('handles boundary cases: $0 model, $0 seat price, NaN/negative inputs, and 
   assert.equal(freeEval.budget.maxCallsPerMonth, null);
   assert.equal(freeEval.breakEven.breakEvenCallsPerMonth, null);
   assert.equal(freeEval.saas.grossMarginPercent, null);
+  assert.equal(freeEval.saas.maxCallsPerUserPerDayForTargetMargin, null);
   assert.equal(freeEval.contextFit.exceedsContextWindow, true);
 });
 
@@ -221,7 +236,70 @@ test('handles 0% and 100% target margin boundaries and IEEE-754 floor precision'
   assert.equal(hundredPctZeroCogs.saas.maxCallsPerUserPerDayForTargetMargin, null);
 });
 
-test('rankModelsForBudgetMargin sorts by margin, spend, and capacity and applies filters', () => {
+test('cacheWriteSharePercent matches pricingEngine.ts without double-clamping and low-cost paid models preserve precision', () => {
+  // 85% cache hit + 100% cache write of uncached misses -> 85% cached read + 15% cache write
+  const cacheInputs = {
+    ...DEFAULT_BUDGET_MARGIN_INPUTS,
+    activeUsers: 10,
+    callsPerUserPerDay: 100,
+    inputTokensPerCall: 10_000,
+    outputTokensPerCall: 0,
+    cacheHitPercent: 85,
+    cacheWriteSharePercent: 100,
+    batchPercent: 0,
+    retriesPercent: 0,
+  };
+  const cacheEval = evaluateBudgetMargin(MOCK_MODEL_MID, cacheInputs);
+  const directCache = calculateModelCost(MOCK_MODEL_MID, {
+    inputTokensPerCall: 10_000,
+    outputTokensPerCall: 0,
+    callsPerDay: 1000,
+    cacheHitPercent: 85,
+    cacheWriteSharePercent: 100,
+    batchPercent: 0,
+    retriesPercent: 0,
+  });
+  assert.equal(cacheEval.budget.monthlyAiSpendUsd, directCache.monthlyTotalCost);
+
+  // Ultra-low-cost paid model ($0.01/1M in, $0.04/1M out, 500 in / 100 out -> $0.000009/call)
+  // Previously single-call costPerRequest rounded to $0.0000 and falsely reported Unlimited capacity!
+  const ultraCheapModel: ToolModelData = {
+    id: 'ultra-cheap',
+    slug: 'ultra-cheap',
+    name: 'Ultra Cheap Paid',
+    provider: 'Test',
+    contextWindow: '128K',
+    inputPer1M: 0.01,
+    outputPer1M: 0.04,
+    cachedInputPer1M: null,
+  };
+  const cheapEval = evaluateBudgetMargin(ultraCheapModel, {
+    ...DEFAULT_BUDGET_MARGIN_INPUTS,
+    monthlyBudgetUsd: 9, // $9 / $0.000009 = exactly 1,000,000 calls/month
+    subscriptionMonthlyUsd: 18, // $18 / $0.000009 = exactly 2,000,000 calls/month
+    activeUsers: 100,
+    callsPerUserPerDay: 100,
+    inputTokensPerCall: 500,
+    outputTokensPerCall: 100,
+    cacheHitPercent: 0,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: 0,
+  });
+  assert.ok((cheapEval.budget.costPerCallUsd ?? 0) > 0);
+  assert.ok(Math.abs((cheapEval.budget.costPerCallUsd ?? 0) - 0.000009) < 1e-10);
+  assert.equal(cheapEval.budget.maxCallsPerMonth, 1_000_000);
+  assert.equal(cheapEval.breakEven.breakEvenCallsPerMonth, 2_000_000);
+});
+
+test('rankModelsForBudgetMargin sorts by margin, spend, and capacity and excludes unknown context when onlyFitContext is true', () => {
+  const unknownCtxModel: ToolModelData = {
+    ...MOCK_MODEL_CHEAP,
+    id: 'unknown-ctx',
+    slug: 'unknown-ctx',
+    name: 'Unknown Context Model',
+    contextWindow: null,
+  };
   const models = [MOCK_MODEL_MID, MOCK_MODEL_CHEAP];
   const byMargin = rankModelsForBudgetMargin(models, DEFAULT_BUDGET_MARGIN_INPUTS, { sortBy: 'margin' });
   assert.equal(byMargin[0].model.id, 'cheap-model');
@@ -233,10 +311,28 @@ test('rankModelsForBudgetMargin sorts by margin, spend, and capacity and applies
   assert.equal(byCapacity[0].model.id, 'cheap-model');
 
   const contextFiltered = rankModelsForBudgetMargin(
-    models,
+    [MOCK_MODEL_MID, MOCK_MODEL_CHEAP, unknownCtxModel],
     { ...DEFAULT_BUDGET_MARGIN_INPUTS, inputTokensPerCall: 100_000, outputTokensPerCall: 2_000 },
     { onlyFitContext: true }
   );
   assert.equal(contextFiltered.length, 1);
   assert.equal(contextFiltered[0].model.id, 'mid-model');
+
+  // Even on small prompts, onlyFitContext excludes unknown-context models (parity with Cache/Batch & Agent/RAG)
+  const smallPromptFiltered = rankModelsForBudgetMargin(
+    [MOCK_MODEL_CHEAP, unknownCtxModel],
+    DEFAULT_BUDGET_MARGIN_INPUTS,
+    { onlyFitContext: true }
+  );
+  assert.equal(smallPromptFiltered.length, 1);
+  assert.equal(smallPromptFiltered[0].model.id, 'cheap-model');
+
+  // Deterministic tie-breaking with multiple $0 models (no Infinity - Infinity NaN issues)
+  const freeB: ToolModelData = { ...MOCK_MODEL_FREE, id: 'free-b', slug: 'free-b', name: 'B Free' };
+  const freeA: ToolModelData = { ...MOCK_MODEL_FREE, id: 'free-a', slug: 'free-a', name: 'A Free' };
+  const capTie = rankModelsForBudgetMargin([freeB, freeA], DEFAULT_BUDGET_MARGIN_INPUTS, { sortBy: 'capacity' });
+  assert.deepEqual(
+    capTie.map((r) => r.model.id),
+    ['free-a', 'free-b']
+  );
 });

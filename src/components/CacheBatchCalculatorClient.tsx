@@ -7,6 +7,8 @@ import { SiteShell } from './SiteShell';
 import {
   CACHE_BATCH_PRESETS,
   DEFAULT_CACHE_BATCH_INPUTS,
+  MAX_CALLS_PER_DAY,
+  MAX_TOKENS_PER_CALL,
   evaluateCacheBatchScenario,
   rankCacheBatchModels,
   type CacheBatchInputs,
@@ -16,7 +18,7 @@ import { readWorkspace } from '../lib/workspaceStorage';
 import type { SavedWorkload } from '../lib/savedWorkloads';
 
 function fmtRate(val: number | null | undefined): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
+  return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
 }
 
 function fmtUsd(val: number | null): string {
@@ -47,6 +49,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
   const [onlyFittingContext, setOnlyFittingContext] = useState(true);
   const [onlyWithSavingsSupport, setOnlyWithSavingsSupport] = useState(false);
   const [savedWorkloads, setSavedWorkloads] = useState<SavedWorkload[]>([]);
+  const [workloadNotice, setWorkloadNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const load = () => {
@@ -109,6 +112,13 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
     if (!w) return;
     if (w.slug && sortedModels.some((m) => m.slug === w.slug)) {
       setSelectedSlug(w.slug);
+      setWorkloadNotice(null);
+    } else if (w.slug) {
+      setWorkloadNotice(
+        `Loaded traffic from "${w.name}", but its saved model (${w.slug}) is not in the active priced catalog. Keeping the currently selected model.`
+      );
+    } else {
+      setWorkloadNotice(null);
     }
     setInputs({
       inputTokensPerCall: w.input,
@@ -125,6 +135,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
     <SiteShell
       title="Prompt Cache, Batch API & Context-Fit Calculator"
       subtitle="COST TOOLS · SHARED PRICING ENGINE"
+      currentPath="/tools/cache-batch-calculator"
     >
       <div className="space-y-6">
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
@@ -143,7 +154,10 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => setInputs(preset.inputs)}
+                onClick={() => {
+                  setWorkloadNotice(null);
+                  setInputs(preset.inputs);
+                }}
                 title={preset.description}
                 className="min-h-[36px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-teal-500 hover:bg-teal-50"
               >
@@ -157,7 +171,10 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <span>Inspect model</span>
               <select
                 value={activeModel?.slug ?? ''}
-                onChange={(e) => setSelectedSlug(e.target.value)}
+                onChange={(e) => {
+                  setWorkloadNotice(null);
+                  setSelectedSlug(e.target.value);
+                }}
                 className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
               >
                 {sortedModels.map((m) => (
@@ -172,7 +189,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <label className="grid gap-1.5 text-sm font-medium text-slate-800">
                 <span>Load from Saved Workloads</span>
                 <select
-                  defaultValue=""
+                  value=""
                   onChange={(e) => {
                     if (e.target.value) applySavedWorkload(e.target.value);
                   }}
@@ -190,7 +207,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <div className="flex items-end">
                 <p className="text-xs text-slate-600">
                   Have recurring traffic?{' '}
-                  <Link href="/workloads" className="font-semibold text-teal-800 underline">
+                  <Link href="/workloads" prefetch={false} className="font-semibold text-teal-800 underline">
                     Save a workload
                   </Link>{' '}
                   to load its settings here.
@@ -199,15 +216,22 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
             )}
           </div>
 
+          {workloadNotice && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              {workloadNotice}
+            </p>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="grid gap-1 text-xs font-semibold text-slate-700">
               <span>Input tokens / call</span>
               <input
                 type="number"
                 min={0}
+                max={MAX_TOKENS_PER_CALL}
                 step={500}
                 value={inputs.inputTokensPerCall}
-                onChange={(e) => updateNumber('inputTokensPerCall', e.target.value)}
+                onChange={(e) => updateNumber('inputTokensPerCall', e.target.value, MAX_TOKENS_PER_CALL)}
                 className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-normal text-slate-900"
               />
             </label>
@@ -216,9 +240,10 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <input
                 type="number"
                 min={0}
+                max={MAX_TOKENS_PER_CALL}
                 step={100}
                 value={inputs.outputTokensPerCall}
-                onChange={(e) => updateNumber('outputTokensPerCall', e.target.value)}
+                onChange={(e) => updateNumber('outputTokensPerCall', e.target.value, MAX_TOKENS_PER_CALL)}
                 className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-normal text-slate-900"
               />
             </label>
@@ -227,9 +252,10 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
               <input
                 type="number"
                 min={0}
+                max={MAX_CALLS_PER_DAY}
                 step={100}
                 value={inputs.callsPerDay}
-                onChange={(e) => updateNumber('callsPerDay', e.target.value)}
+                onChange={(e) => updateNumber('callsPerDay', e.target.value, MAX_CALLS_PER_DAY)}
                 className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-normal text-slate-900"
               />
             </label>
@@ -298,7 +324,10 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                   {fmtUsd(evaluation.baseline.monthlyTotalCost)}
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  / 30 days · {evaluation.baseline.monthlyCalls.toLocaleString('en-US')} calls
+                  / 30 days ·{' '}
+                  {Math.round(evaluation.baseline.effectiveCallsWithRetries).toLocaleString('en-US')}{' '}
+                  billed calls
+                  {inputs.retriesPercent > 0 ? ` (incl. ${inputs.retriesPercent}% retries)` : ''}
                 </p>
               </div>
 
@@ -311,17 +340,17 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                 </p>
                 <p
                   className={`mt-1 text-xs ${
-                    !evaluation.capabilities.hasCacheRead
-                      ? 'text-slate-600'
-                      : (evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
+                    (evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
                       ? 'text-amber-800'
+                      : !evaluation.capabilities.hasCacheRead
+                      ? 'text-slate-600'
                       : 'text-emerald-800'
                   }`}
                 >
-                  {!evaluation.capabilities.hasCacheRead
+                  {(evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
+                    ? `Adds ${fmtUsd(Math.abs(evaluation.cacheSavings.monthlyDeltaUsd ?? 0))} (+${Math.abs(evaluation.cacheSavings.savingsPercent ?? 0)}%)${!evaluation.capabilities.hasCacheRead ? ' · no cache-read rate' : ''}`
+                    : !evaluation.capabilities.hasCacheRead
                     ? 'No documented cache-read rate'
-                    : (evaluation.cacheSavings.monthlyDeltaUsd ?? 0) < 0
-                    ? `Adds ${fmtUsd(Math.abs(evaluation.cacheSavings.monthlyDeltaUsd ?? 0))} (+${Math.abs(evaluation.cacheSavings.savingsPercent ?? 0)}%)`
                     : `Saves ${fmtUsd(evaluation.cacheSavings.monthlyDeltaUsd)} (${evaluation.cacheSavings.savingsPercent ?? 0}%)`}
                 </p>
               </div>
@@ -333,7 +362,11 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                 <p className="mt-2 text-2xl font-extrabold text-slate-950">
                   {fmtUsd(evaluation.batchOnly.monthlyTotalCost)}
                 </p>
-                <p className="mt-1 text-xs text-emerald-800">
+                <p
+                  className={`mt-1 text-xs ${
+                    evaluation.capabilities.hasBatch ? 'text-emerald-800' : 'text-slate-600'
+                  }`}
+                >
                   {evaluation.capabilities.hasBatch
                     ? `Saves ${fmtUsd(evaluation.batchSavings.monthlyDeltaUsd)} (${evaluation.batchSavings.savingsPercent ?? 0}%)`
                     : 'No documented batch discount'}
@@ -370,6 +403,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                   {evaluation.model.slug && (
                     <Link
                       href={`/cost/${evaluation.model.slug}`}
+                      prefetch={false}
                       className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-800 hover:border-teal-500"
                     >
                       Model cost page
@@ -378,6 +412,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                   {evaluation.model.slug && (
                     <Link
                       href={`/compare?models=${encodeURIComponent(evaluation.model.slug)}`}
+                      prefetch={false}
                       className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-800 hover:border-teal-500"
                     >
                       Compare model
@@ -513,6 +548,16 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
                     </td>
                     <td className="py-2.5 px-3 text-slate-700">
                       {item.model.contextWindow ?? 'N/A'}
+                      {item.contextFit.exceedsContextWindow === true && (
+                        <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
+                          Overflow
+                        </span>
+                      )}
+                      {item.contextFit.exceedsContextWindow === null && (
+                        <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                          Unknown ctx
+                        </span>
+                      )}
                       {item.contextFit.triggersLongContextMultiplier && (
                         <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
                           Long-ctx
