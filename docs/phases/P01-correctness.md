@@ -10,9 +10,9 @@ Status PARTIAL. Dependencies — P00 findings.
 
 - **P01-03 · COMPLETED** — Directory combines capabilities/access; task rankings use task metrics, missing metrics sort last, highlights respect filters, comparison ties/missing metrics have no winner. Fake trend lines and fallback race speeds removed. Shipped 5983116.
 
-- **P01-04 · PARTIAL** — Audit remaining calculator and comparison variants for shared engine consistency, duplicate output-only value logic, stale claims, null-rate fallbacks and pricing provenance. Shared engine supports reasoning tokens, cache reads/writes, batch, context tiers, calls and retries; confirm every relevant surface uses it correctly.
+- **P01-04 · COMPLETED** — Remaining calculator, comparison, homepage, provider, model, and Playground API surfaces audited. Replaced remaining output-only `score / outputPer1M` value logic in `src/app/page.tsx`, `src/lib/modelRegistry.ts`, `src/app/providers/[provider]/page.tsx`, and `src/app/models/[slug]/page.tsx` with shared `workloadValue` (`src/lib/ranking.ts`), and fixed null-rate `$0` fallback in `src/app/_api/playground/route.ts` (`costFor`).
 
-- **P01-05 · PARTIAL** — Tokenizer encodings and Playground usage provenance shipped fac27c0/3dfdaa5. Verify pending browser/production behavior and billing limitations in P05/P06.
+- **P01-05 · PARTIAL** — Tokenizer encodings (Token Counter verified in PR #32 `387b7e6`, preserved untouched) and Playground usage provenance (`provider` / `mixed` / `estimated` + null-rate guard) verified locally. Production-only verification (live Gemini/OpenRouter upstream responses, Turnstile tokens, and live Upstash Redis rate limiting) remains pending production approval.
 
 ## Acceptance and verification
 Identical endpoint/workload produces identical estimates across relevant tools. Test zero usage, missing rates, equal models, negative savings, unknown metrics, cache/batch eligibility, long-context thresholds and stale selections. Preserve honest unknowns.
