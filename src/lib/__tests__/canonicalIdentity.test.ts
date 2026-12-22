@@ -186,37 +186,29 @@ test('P02-01 keeps Command R and Command R+ distinct and does not misclassify $0
   assert.equal(audioPlaceholder.entityKind, 'version_snapshot');
 });
 
-test('P02-01 full catalog sweep across all 294 models in src/data/models.json verifies identity invariants', () => {
+test('P02-01 full catalog sweep across src/data/models.json enforces zero identity defects after Batch 3 remediation', () => {
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'src', 'data', 'models.json'), 'utf8')
   ) as CanonicalIdentityInput[];
-  assert.equal(raw.length, 294);
+  assert.ok(raw.length >= 323, `expected >=323 catalog models, got ${raw.length}`);
 
   const report = validateCanonicalIdentityGraph(raw);
-  assert.equal(report.totalModels, 294);
-  assert.equal(
-    report.issues.filter((i) => i.code === 'duplicate_slug').length,
-    0,
-    'catalog must have zero duplicate slugs'
-  );
-  assert.equal(
-    report.issues.filter((i) => i.code === 'duplicate_id').length,
-    0,
-    'catalog must have zero duplicate ids'
-  );
-  assert.equal(
-    report.issues.filter((i) => i.code === 'successor_cycle').length,
-    0,
-    'catalog must have zero successor cycles'
-  );
-  assert.equal(
-    report.issues.filter((i) => i.code === 'unlinked_version_collision').length,
-    0,
-    'catalog must have zero unlinked version key collisions'
-  );
-  // Known upstream anomaly in models.json: nano-gpt-inclusionai-ling-3-2-air lists two OpenRouter rows
-  const dupEndpoints = report.issues.filter((i) => i.code === 'duplicate_endpoint_key');
-  assert.ok(dupEndpoints.length <= 1, `unexpected duplicate endpoint collisions: ${JSON.stringify(dupEndpoints)}`);
+  assert.equal(report.totalModels, raw.length);
+  assert.equal(report.errorCount, 0, `unexpected identity errors: ${JSON.stringify(report.issues)}`);
+  assert.equal(report.warningCount, 0, `unexpected identity warnings: ${JSON.stringify(report.issues)}`);
+  assert.equal(report.issues.filter((i) => i.code === 'duplicate_slug').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'duplicate_id').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'duplicate_endpoint_key').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'broken_successor_slug').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'router_mislabeled_official').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'successor_cycle').length, 0);
+  assert.equal(report.issues.filter((i) => i.code === 'unlinked_version_collision').length, 0);
+
+  const bySlug = new Map(raw.map((m) => [m.slug, m]));
+  assert.ok(bySlug.has('gpt-audio-1-5'), 'gpt-audio successor target must exist');
+  assert.ok(bySlug.has('gpt-image-2-6-sunburst'), 'gpt-5-image successor target must exist');
+  assert.equal(bySlug.get('mistral-medium-3-5')?.successorSlug, 'mistral-large-4-0');
+  assert.equal(bySlug.get('qwen3-14b')?.successorSlug, 'qwen3-30b-a3b-instruct-2507');
   assert.ok(report.uniqueCanonicalModels > 100);
   assert.ok(report.uniqueCanonicalVersions >= report.uniqueCanonicalModels);
 });

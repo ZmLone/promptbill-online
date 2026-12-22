@@ -93,15 +93,22 @@ test('P02-02 validates unknown IDs, verified/unsupported conflicts, and non-gene
   assert.ok(codes.has('non_generative_generative_use_case'));
 });
 
-test('P02-02 full catalog sweep across all 294 models in src/data/models.json preserves unknowns and has zero hard errors', () => {
+test('P02-02 full catalog sweep across src/data/models.json preserves unknowns and has zero hard errors or warnings', () => {
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'src', 'data', 'models.json'), 'utf8')
-  ) as Array<{ slug: string; bestFor?: string | null; isNonGenerative?: boolean | null }>;
-  assert.equal(raw.length, 294);
+  ) as Array<{
+    slug: string;
+    bestFor?: string | null;
+    useCases?: string[] | null;
+    unsupportedUseCases?: string[] | null;
+    isNonGenerative?: boolean | null;
+  }>;
+  assert.ok(raw.length >= 323, `expected >=323 catalog models, got ${raw.length}`);
 
   let classifiedCount = 0;
   let unknownCount = 0;
   let errorCount = 0;
+  let warningCount = 0;
   const countsByUseCase = Object.fromEntries(CANONICAL_USE_CASE_IDS.map((id) => [id, 0])) as Record<
     CanonicalUseCaseId,
     number
@@ -110,6 +117,8 @@ test('P02-02 full catalog sweep across all 294 models in src/data/models.json pr
   for (const model of raw) {
     const profile = classifyCanonicalUseCases({
       bestFor: model.bestFor,
+      useCases: model.useCases ?? null,
+      unsupportedUseCases: model.unsupportedUseCases ?? null,
       isNonGenerative: model.isNonGenerative,
     });
     const issues = validateUseCaseClassification(
@@ -117,6 +126,7 @@ test('P02-02 full catalog sweep across all 294 models in src/data/models.json pr
       profile
     );
     errorCount += issues.filter((i) => i.severity === 'error').length;
+    warningCount += issues.filter((i) => i.severity === 'warning').length;
     if (profile.classificationStatus === 'classified') {
       classifiedCount += 1;
       for (const id of profile.verifiedUseCases) countsByUseCase[id] += 1;
@@ -126,12 +136,14 @@ test('P02-02 full catalog sweep across all 294 models in src/data/models.json pr
   }
 
   assert.equal(errorCount, 0);
-  assert.equal(classifiedCount + unknownCount, 294);
+  assert.equal(warningCount, 0);
+  assert.equal(classifiedCount + unknownCount, raw.length);
   assert.ok(classifiedCount > 200, `expected >200 classified models from curated bestFor, got ${classifiedCount}`);
   assert.ok(unknownCount > 0, 'models without curated use-case evidence must remain unknown');
   assert.ok(countsByUseCase.coding > 0);
   assert.ok(countsByUseCase.agents > 0);
   assert.ok(countsByUseCase.reasoning > 0);
+  assert.ok(countsByUseCase.rag >= 8);
   assert.ok(countsByUseCase.computer_use > 0);
   assert.ok(countsByUseCase.multimodal_understanding > 0);
 });

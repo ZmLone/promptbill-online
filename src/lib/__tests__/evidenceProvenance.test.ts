@@ -298,13 +298,98 @@ test('P02-05 source-change fingerprint never suppresses long-context, capability
   assert.equal(epDiff.candidates[0].changeType, 'endpoint_updated');
 });
 
-test('P02-05 full catalog sweep across all 294 models has zero hard evidence errors and preserves all 4 ambiguous unitless tpdLimit entries', () => {
+test('P02-05 distinguishes primary vs secondary sourceTier, supports structured-rate-only verified pricing, and validates scheduled rate dates', () => {
+  const primaryMedia = buildCanonicalEvidenceProfile({
+    slug: 'lyria-4',
+    evidence: 'Verified',
+    lastVerified: '2026-12-22T18:15:00.000Z',
+    inputPer1M: null,
+    outputPer1M: null,
+    rpmLimit: '150',
+    rpdLimit: '500',
+    structuredRates: [
+      { amountUsd: 0.1, status: 'verified', sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4' },
+    ],
+    pricingProvenance: {
+      status: 'Verified',
+      sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4',
+      lastVerified: '2026-12-22T18:15:00.000Z',
+    },
+    rateLimitProvenance: {
+      status: 'Verified',
+      sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4',
+      lastVerified: '2026-12-22T18:15:00.000Z',
+    },
+    license: 'Proprietary',
+    licenseProvenance: {
+      status: 'Verified',
+      sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4',
+      lastVerified: '2026-12-22T18:15:00.000Z',
+    },
+  });
+  assert.equal(primaryMedia.fields.pricing.sourceTier, 'primary');
+  assert.equal(primaryMedia.fields.rateLimits.verificationStatus, 'verified');
+  assert.equal(primaryMedia.fields.rateLimits.sourceTier, 'primary');
+  assert.equal(primaryMedia.fields.license.verificationStatus, 'verified');
+  assert.equal(
+    validateModelEvidence(
+      {
+        slug: 'lyria-4',
+        inputPer1M: null,
+        outputPer1M: null,
+        structuredRates: [
+          { amountUsd: 0.1, status: 'verified', effectiveDate: '2027-01-01', sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4' },
+        ],
+        pricingProvenance: {
+          status: 'Verified',
+          sourceUrl: 'https://aistudio.google.com/docs/models/lyria-4',
+          lastVerified: '2026-12-22T18:15:00.000Z',
+        },
+      },
+      primaryMedia
+    ).filter((i) => i.severity === 'error').length,
+    0,
+    'verified structured-only media pricing and scheduled future effectiveDate must pass cleanly'
+  );
+
+  // Secondary router source must be classified as secondary, never primary
+  const secondaryRouter = buildCanonicalEvidenceProfile({
+    slug: 'qwen-3-7-flash',
+    evidence: 'Verified',
+    lastVerified: '2026-12-22T18:20:00.000Z',
+    inputPer1M: 0.03,
+    outputPer1M: 0.13,
+    pricingProvenance: {
+      status: 'Verified',
+      sourceUrl: 'https://openrouter.ai/qwen/qwen3.7-flash',
+      lastVerified: '2026-12-22T18:20:00.000Z',
+    },
+  });
+  assert.equal(secondaryRouter.fields.pricing.sourceKind, 'router_feed');
+  assert.equal(secondaryRouter.fields.pricing.sourceTier, 'secondary');
+
+  // Invalid date or non-HTTPS URL inside structuredRates must produce hard errors
+  const badRateIssues = validateModelEvidence({
+    slug: 'bad-structured-rate',
+    structuredRates: [
+      { amountUsd: 1, effectiveDate: '2026-02-31', sourceUrl: 'http://insecure.example.com' },
+    ],
+  });
+  const badCodes = new Set(badRateIssues.map((i) => i.code));
+  assert.ok(badCodes.has('invalid_date_format'));
+  assert.ok(badCodes.has('invalid_source_url'));
+});
+
+test('P02-05 full catalog sweep across src/data/models.json has zero hard evidence errors, zero missing pricing URLs, and preserves the 3 unverified Gemma tpdLimit entries', () => {
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'src', 'data', 'models.json'), 'utf8')
   ) as Array<EvidenceNormalizationInput & { capabilities?: { openWeight?: boolean } }>;
-  assert.equal(raw.length, 294);
+  assert.ok(raw.length >= 323, `expected >=323 catalog models, got ${raw.length}`);
 
   let errorCount = 0;
+  let missingPricingUrls = 0;
+  let primaryPricingCount = 0;
+  let lowConfidenceCount = 0;
   const ambiguousTpdSlugs: string[] = [];
 
   for (const model of raw) {
@@ -313,25 +398,37 @@ test('P02-05 full catalog sweep across all 294 models has zero hard evidence err
       openWeight: model.capabilities?.openWeight ?? null,
     };
     const profile = buildCanonicalEvidenceProfile(input);
+    if (profile.fields.pricing.sourceTier === 'primary') primaryPricingCount += 1;
+    if (profile.overallConfidence === 'low') lowConfidenceCount += 1;
     const issues = validateModelEvidence(input, profile);
     const hardErrors = issues.filter((i) => i.severity === 'error');
-    if (hardErrors.length > 0) {
-      errorCount += hardErrors.length;
-    }
+    errorCount += hardErrors.length;
+    missingPricingUrls += issues.filter(
+      (i) => i.code === 'missing_verified_source_url' && i.field === 'pricing'
+    ).length;
     if (profile.ambiguousDailyLimitRaw !== null) {
       ambiguousTpdSlugs.push(model.slug);
     }
   }
 
   assert.equal(errorCount, 0, 'catalog must have zero hard evidence/date/URL/contradiction errors');
+  assert.equal(missingPricingUrls, 0, 'all verified pricing records must carry a citation URL');
+  assert.equal(lowConfidenceCount, 0, 'backfilling pricing URLs must clear all low-confidence models');
+  assert.ok(primaryPricingCount >= 50, `expected >=50 primary pricing citations, got ${primaryPricingCount}`);
+
+  // Verify `free` now carries verified rpdLimit="50" and is no longer ambiguous
+  const freeModel = raw.find((m) => m.slug === 'free')!;
+  assert.equal(freeModel.rpdLimit, '50');
+  assert.equal(freeModel.tpdLimit, null);
+  assert.equal(buildCanonicalEvidenceProfile(freeModel).fields.rateLimits.verificationStatus, 'verified');
+
   assert.deepEqual(
     ambiguousTpdSlugs.sort(),
     [
-      'free',
       'gemma-3-27b-it',
       'gemma-4-26b-a4b-it',
       'nano-gpt-tee-gemma4-31b-heretic',
     ],
-    'all 4 unitless tpdLimit entries must preserve ambiguity until authoritative provider docs verify their units'
+    'the 3 Gemma unitless tpdLimit entries without authoritative live provider tables must remain honestly preserved as ambiguous'
   );
 });

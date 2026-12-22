@@ -311,13 +311,176 @@ test('P02-03 flags legacy $0/$0 per-clip/per-song audio placeholder without inve
   assert.ok(issues.some((i) => i.code === 'legacy_unit_modality_mismatch'));
 });
 
-test('P02-03 full catalog sweep across all 294 models has zero hard capability or structured-pricing errors', () => {
+test('P02-03 Batch 3 structured multimodal units, STT/TTS token pairs, effectiveDate tiers, and partial fine-tuning guards', () => {
+  // 1. STT token-billed pair (audio input + text output) -> audio_voice ready
+  const sttTokenModel = buildStructuredPricingSchedule({
+    slug: 'gemini-transcribe-1',
+    modality: 'audio',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    structuredRates: [
+      {
+        category: 'audio_voice',
+        metric: 'Audio input tokens',
+        unit: 'per_1m_audio_input_tokens',
+        amountUsd: 1.25,
+        currency: 'USD',
+        providerHost: 'Google Gemini Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Paid Tier',
+        sourceUrl: 'https://aistudio.google.com/docs/models/gemini-transcribe-1',
+        conditions: [{ kind: 'provider_note', label: '25 audio tokens/sec' }],
+      },
+      {
+        category: 'audio_voice',
+        metric: 'Transcript text output tokens',
+        unit: 'per_1m_output_tokens',
+        amountUsd: 7.5,
+        currency: 'USD',
+        providerHost: 'Google Gemini Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Paid Tier',
+        sourceUrl: 'https://aistudio.google.com/docs/models/gemini-transcribe-1',
+        conditions: [],
+      },
+    ],
+  });
+  assert.equal(sttTokenModel.readiness.audio_voice.status, 'ready');
+  assert.equal(validateStructuredPricingSchedule({ slug: 'gemini-transcribe-1' }, sttTokenModel).length, 0);
+
+  // 2. TTS token-billed pair with scheduled future effectiveDate transition -> audio_voice ready & preserved
+  const ttsScheduled = buildStructuredPricingSchedule({
+    slug: 'gemini-3-8-flash-tts',
+    modality: 'audio',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    structuredRates: [
+      {
+        category: 'audio_voice',
+        metric: 'Text input tokens (through 2026-12-31)',
+        unit: 'per_1m_input_tokens',
+        amountUsd: 0.5,
+        currency: 'USD',
+        providerHost: 'Google Gemini Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Introductory',
+        sourceUrl: 'https://aistudio.google.com/docs/models/gemini-3.8-flash-tts',
+        conditions: [],
+      },
+      {
+        category: 'audio_voice',
+        metric: 'Audio output tokens (through 2026-12-31)',
+        unit: 'per_1m_audio_output_tokens',
+        amountUsd: 9,
+        currency: 'USD',
+        providerHost: 'Google Gemini Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Introductory',
+        sourceUrl: 'https://aistudio.google.com/docs/models/gemini-3.8-flash-tts',
+        conditions: [],
+      },
+      {
+        category: 'audio_voice',
+        metric: 'Audio output tokens (scheduled 2027-01-01)',
+        unit: 'per_1m_audio_output_tokens',
+        amountUsd: 18,
+        currency: 'USD',
+        providerHost: 'Google Gemini Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Standard',
+        effectiveDate: '2027-01-01',
+        sourceUrl: 'https://aistudio.google.com/docs/models/gemini-3.8-flash-tts',
+        conditions: [{ kind: 'provider_note', label: 'Scheduled post-introductory rate effective 2027-01-01' }],
+      },
+    ],
+  });
+  assert.equal(ttsScheduled.readiness.audio_voice.status, 'ready');
+  assert.equal(ttsScheduled.rates.find((r) => r.effectiveDate === '2027-01-01')?.amountUsd, 18);
+
+  // 3. Single-sided audio input token rate without output rate MUST stay missing_rates
+  const incompleteStt = buildStructuredPricingSchedule({
+    slug: 'incomplete-stt',
+    structuredRates: [
+      {
+        category: 'audio_voice',
+        metric: 'Audio input tokens only',
+        unit: 'per_1m_audio_input_tokens',
+        amountUsd: 3,
+        currency: 'USD',
+        providerHost: 'Test API',
+        providerType: 'Official API',
+        status: 'verified',
+        conditions: [],
+      },
+    ],
+  });
+  assert.equal(incompleteStt.readiness.audio_voice.status, 'missing_rates');
+
+  // 4. Per-megapixel image model -> ready for image, missing_rates for text_tokens
+  const megapixelImage = buildStructuredPricingSchedule({
+    slug: 'flux-2-pro',
+    modality: 'image',
+    pricingUnit: 'per_image',
+    inputPer1M: null,
+    outputPer1M: null,
+    structuredRates: [
+      {
+        category: 'image',
+        metric: 'Text-to-image output',
+        unit: 'per_megapixel',
+        amountUsd: 0.03,
+        currency: 'USD',
+        providerHost: 'Black Forest Labs Official API',
+        providerType: 'Official API',
+        status: 'verified',
+        pricingTier: 'Text-to-Image',
+        conditions: [{ kind: 'provider_note', label: 'Rounds up to next whole megapixel' }],
+      },
+    ],
+  });
+  assert.equal(megapixelImage.readiness.image.status, 'ready');
+  assert.equal(megapixelImage.readiness.text_tokens.status, 'missing_rates');
+
+  // 5. Training-only fine-tuning without verified hosting or inference rates -> missing_rates
+  const trainingOnlyFt = buildStructuredPricingSchedule({
+    slug: 'training-only-ft',
+    modality: 'text',
+    pricingUnit: 'per_1m_tokens',
+    inputPer1M: 0.15,
+    outputPer1M: 0.6,
+    evidence: 'Verified',
+    structuredRates: [
+      {
+        category: 'fine_tuning',
+        metric: 'Serverless LoRA training tokens',
+        unit: 'training_per_1m_tokens',
+        amountUsd: 4.98,
+        currency: 'USD',
+        providerHost: 'Fireworks AI',
+        providerType: 'Inference Cloud',
+        status: 'verified',
+        conditions: [],
+      },
+    ],
+  });
+  assert.equal(trainingOnlyFt.readiness.text_tokens.status, 'ready');
+  assert.equal(trainingOnlyFt.readiness.fine_tuning.status, 'missing_rates');
+});
+
+test('P02-03 full catalog sweep across src/data/models.json verifies zero errors, zero legacy pricing warnings, and readiness across all 6 categories', () => {
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'src', 'data', 'models.json'), 'utf8')
   ) as Array<
     StructuredPricingInput & {
       slug: string;
       isNonGenerative?: boolean | null;
+      modalityStates?: Record<string, 'supported' | 'unsupported' | 'unknown'> | null;
+      capabilityStates?: Record<string, 'supported' | 'unsupported' | 'unknown'> | null;
       capabilities?: {
         reasoning?: boolean;
         toolCall?: boolean;
@@ -327,12 +490,21 @@ test('P02-03 full catalog sweep across all 294 models has zero hard capability o
       };
     }
   >;
-  assert.equal(raw.length, 294);
+  assert.ok(raw.length >= 323, `expected >=323 catalog models, got ${raw.length}`);
 
   let capErrors = 0;
   let pricingErrors = 0;
+  let pricingWarnings = 0;
   let imageInputOnlyNotGen = 0;
   let videoInputOnlyNotGen = 0;
+  const readyCounts = {
+    text_tokens: 0,
+    embeddings: 0,
+    image: 0,
+    video: 0,
+    audio_voice: 0,
+    fine_tuning: 0,
+  };
 
   for (const model of raw) {
     const profile = normalizeCanonicalCapabilities({
@@ -340,6 +512,8 @@ test('P02-03 full catalog sweep across all 294 models has zero hard capability o
       modalities: model.modalities,
       isNonGenerative: model.isNonGenerative,
       legacyCapabilities: model.capabilities,
+      modalityStates: model.modalityStates ?? null,
+      capabilityStates: model.capabilityStates ?? null,
       cachedInputPer1M: model.cachedInputPer1M,
       cacheWritePer1M: model.cacheWritePer1M,
       batchDiscount: model.batchDiscount,
@@ -363,13 +537,37 @@ test('P02-03 full catalog sweep across all 294 models has zero hard capability o
     }).filter((i) => i.severity === 'error').length;
 
     const schedule = buildStructuredPricingSchedule(model);
-    pricingErrors += validateStructuredPricingSchedule(model, schedule).filter(
-      (i) => i.severity === 'error'
-    ).length;
+    for (const key of Object.keys(readyCounts) as Array<keyof typeof readyCounts>) {
+      if (schedule.readiness[key].status === 'ready') readyCounts[key] += 1;
+    }
+    const schedIssues = validateStructuredPricingSchedule(model, schedule);
+    pricingErrors += schedIssues.filter((i) => i.severity === 'error').length;
+    pricingWarnings += schedIssues.filter((i) => i.severity === 'warning').length;
   }
 
   assert.equal(capErrors, 0);
   assert.equal(pricingErrors, 0);
+  assert.equal(pricingWarnings, 0, 'all 6 legacy media-unit mismatches must remain remediated');
+  assert.ok(readyCounts.text_tokens >= 280, `text_tokens ready: ${readyCounts.text_tokens}`);
+  assert.ok(readyCounts.embeddings >= 8, `embeddings ready: ${readyCounts.embeddings}`);
+  assert.ok(readyCounts.image >= 10, `image ready: ${readyCounts.image}`);
+  assert.ok(readyCounts.video >= 5, `video ready: ${readyCounts.video}`);
+  assert.ok(readyCounts.audio_voice >= 15, `audio_voice ready: ${readyCounts.audio_voice}`);
+  assert.ok(readyCounts.fine_tuning >= 5, `fine_tuning ready: ${readyCounts.fine_tuning}`);
   assert.ok(imageInputOnlyNotGen > 50, 'vision-input text models must never infer imageGeneration');
   assert.ok(videoInputOnlyNotGen > 20, 'video-input text models must never infer videoGeneration');
+
+  // Verify partial fine-tuning training-only models stay honestly non-ready
+  const partialFt = raw.find((m) => m.slug === 'deepseek-v4-1-flash-1017')!;
+  assert.equal(buildStructuredPricingSchedule(partialFt).readiness.fine_tuning.status, 'missing_rates');
+
+  // Verify Lyria models never carry $0/$0 legacy token placeholders
+  for (const slug of ['lyria-3-clip-preview', 'lyria-3-pro-preview', 'lyria-4']) {
+    const m = raw.find((x) => x.slug === slug)!;
+    assert.equal(m.inputPer1M, null, `${slug} must not carry $0 legacy inputPer1M`);
+    assert.equal(m.outputPer1M, null, `${slug} must not carry $0 legacy outputPer1M`);
+    const sched = buildStructuredPricingSchedule(m);
+    assert.equal(sched.readiness.audio_voice.status, 'ready');
+    assert.equal(sched.readiness.text_tokens.status, 'missing_rates');
+  }
 });

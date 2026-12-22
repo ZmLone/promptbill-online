@@ -123,6 +123,7 @@ export interface LiveModelRecord {
   subBenchmarks?: Record<string, number | null> | null;
   rpmLimit?: string | null;
   tpmLimit?: string | null;
+  rpdLimit?: string | null;
   tpdLimit?: string | null;
   batchDiscount?: number | null;
   tier?: string | null;

@@ -21,6 +21,7 @@ import {
 import {
   buildCanonicalEvidenceProfile,
   type CanonicalEvidenceProfile,
+  type FieldProvenanceInput,
 } from './evidenceProvenance';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -180,6 +181,7 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   subBenchmarks: Record<string, number | null> | null;
   rpmLimit: string | null;
   tpmLimit: string | null;
+  rpdLimit: string | null;
   tpdLimit: string | null;
   batchDiscount: number | null;
   tier: string | null;
@@ -826,6 +828,7 @@ function normalizeRecord(
         : null,
     rpmLimit: nonEmptyStringOrNull(rec.rpmLimit),
     tpmLimit: nonEmptyStringOrNull(rec.tpmLimit),
+    rpdLimit: nonEmptyStringOrNull(rec.rpdLimit),
     tpdLimit: nonEmptyStringOrNull(rec.tpdLimit),
     batchDiscount,
     tier: nonEmptyStringOrNull(rec.tier),
@@ -881,13 +884,29 @@ function normalizeRecord(
   const explicitStructuredRates = Array.isArray(rawRec.structuredRates)
     ? (rawRec.structuredRates as StructuredPriceRate[])
     : null;
+  const explicitCapabilityProvenance = asObject(rawRec.capabilityProvenance) as
+    | FieldProvenanceInput
+    | null;
+  const explicitRateLimitProvenance = asObject(rawRec.rateLimitProvenance) as
+    | FieldProvenanceInput
+    | null;
+  const explicitLifecycleProvenance = asObject(rawRec.lifecycleProvenance) as
+    | FieldProvenanceInput
+    | null;
+  const explicitLicenseProvenance = asObject(rawRec.licenseProvenance) as
+    | FieldProvenanceInput
+    | null;
 
   if (
     explicitUseCases ||
     explicitUnsupportedUseCases ||
     explicitModalityStates ||
     explicitCapabilityStates ||
-    explicitStructuredRates
+    explicitStructuredRates ||
+    explicitCapabilityProvenance ||
+    explicitRateLimitProvenance ||
+    explicitLifecycleProvenance ||
+    explicitLicenseProvenance
   ) {
     rawCanonicalExtrasBySlug.set(finalModel.slug, {
       useCases: explicitUseCases,
@@ -895,6 +914,10 @@ function normalizeRecord(
       modalityStates: explicitModalityStates,
       capabilityStates: explicitCapabilityStates,
       structuredRates: explicitStructuredRates,
+      capabilityProvenance: explicitCapabilityProvenance,
+      rateLimitProvenance: explicitRateLimitProvenance,
+      lifecycleProvenance: explicitLifecycleProvenance,
+      licenseProvenance: explicitLicenseProvenance,
     });
   }
 
@@ -907,6 +930,10 @@ interface RawCanonicalExtras {
   modalityStates: CapabilityNormalizationInput['modalityStates'] | null;
   capabilityStates: CapabilityNormalizationInput['capabilityStates'] | null;
   structuredRates: StructuredPriceRate[] | null;
+  capabilityProvenance: FieldProvenanceInput | null;
+  rateLimitProvenance: FieldProvenanceInput | null;
+  lifecycleProvenance: FieldProvenanceInput | null;
+  licenseProvenance: FieldProvenanceInput | null;
 }
 
 const rawCanonicalExtrasBySlug = new Map<string, RawCanonicalExtras>();
@@ -996,6 +1023,7 @@ export function getModelStructuredPricing(model: CatalogModel): StructuredPricin
 export function getModelEvidenceProfile(model: CatalogModel): CanonicalEvidenceProfile {
   const cached = evidenceProfileCache.get(model);
   if (cached) return cached;
+  const extras = rawCanonicalExtrasBySlug.get(model.slug);
   const computed = buildCanonicalEvidenceProfile({
     slug: model.slug,
     evidence: model.evidence,
@@ -1004,11 +1032,13 @@ export function getModelEvidenceProfile(model: CatalogModel): CanonicalEvidenceP
     inputPer1M: model.inputPer1M,
     outputPer1M: model.outputPer1M,
     pricingUnit: model.pricingUnit,
+    structuredRates: extras?.structuredRates ?? null,
     score: model.score,
     tokPerSec: model.tokPerSec,
     isNonGenerative: model.isNonGenerative,
     rpmLimit: model.rpmLimit,
     tpmLimit: model.tpmLimit,
+    rpdLimit: model.rpdLimit,
     tpdLimit: model.tpdLimit,
     license: model.license,
     licenseLabel: model.licenseLabel,
@@ -1018,6 +1048,10 @@ export function getModelEvidenceProfile(model: CatalogModel): CanonicalEvidenceP
     pricingProvenance: model.pricingProvenance,
     benchmarkProvenance: model.benchmarkProvenance,
     speedProvenance: model.speedProvenance,
+    capabilityProvenance: extras?.capabilityProvenance ?? null,
+    rateLimitProvenance: extras?.rateLimitProvenance ?? null,
+    lifecycleProvenance: extras?.lifecycleProvenance ?? null,
+    licenseProvenance: extras?.licenseProvenance ?? null,
     priceHistory: model.priceHistory,
     hostingEndpoints: model.hostingEndpoints,
   });

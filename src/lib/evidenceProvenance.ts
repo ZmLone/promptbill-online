@@ -66,10 +66,22 @@ export interface CanonicalFieldRevision {
   host: string | null;
 }
 
+export type EvidenceSourceTier = 'primary' | 'secondary' | 'unknown';
+
+export interface FieldProvenanceInput {
+  status?: string | null;
+  sourceUrl?: string | null;
+  lastVerified?: string | null;
+  effectiveDate?: string | null;
+  notes?: string | null;
+}
+
 export interface CanonicalFieldEvidence {
   field: EvidenceFieldKey;
   sourceUrl: string | null;
   sourceKind: EvidenceSourceKind;
+  /** Distinguishes authoritative primary provider sources from secondary router/benchmark/import evidence. */
+  sourceTier: EvidenceSourceTier;
   /** Provider effective date (YYYY-MM-DD), strictly null when not explicitly documented. */
   effectiveDate: string | null;
   /** ISO date or timestamp when PromptBill verified the field, or null. */
@@ -96,6 +108,12 @@ export interface EvidenceNormalizationInput {
   inputPer1M?: number | null;
   outputPer1M?: number | null;
   pricingUnit?: string | null;
+  structuredRates?: ReadonlyArray<{
+    amountUsd?: number | null;
+    status?: string | null;
+    effectiveDate?: string | null;
+    sourceUrl?: string | null;
+  }> | null;
   score?: number | null;
   tokPerSec?: number | null;
   isNonGenerative?: boolean | null;
@@ -108,27 +126,13 @@ export interface EvidenceNormalizationInput {
   openWeight?: boolean | null;
   lifecycleStatus?: string | null;
   archived?: boolean | null;
-  pricingProvenance?: {
-    status?: string | null;
-    sourceUrl?: string | null;
-    lastVerified?: string | null;
-    effectiveDate?: string | null;
-    notes?: string | null;
-  } | null;
-  benchmarkProvenance?: {
-    status?: string | null;
-    sourceUrl?: string | null;
-    lastVerified?: string | null;
-    effectiveDate?: string | null;
-    notes?: string | null;
-  } | null;
-  speedProvenance?: {
-    status?: string | null;
-    sourceUrl?: string | null;
-    lastVerified?: string | null;
-    effectiveDate?: string | null;
-    notes?: string | null;
-  } | null;
+  pricingProvenance?: FieldProvenanceInput | null;
+  benchmarkProvenance?: FieldProvenanceInput | null;
+  speedProvenance?: FieldProvenanceInput | null;
+  capabilityProvenance?: FieldProvenanceInput | null;
+  rateLimitProvenance?: FieldProvenanceInput | null;
+  lifecycleProvenance?: FieldProvenanceInput | null;
+  licenseProvenance?: FieldProvenanceInput | null;
   priceHistory?: ReadonlyArray<{
     date?: string | null;
     effectiveDate?: string | null;
@@ -240,6 +244,19 @@ export function classifySourceKind(
   }
   if (/admin bulk importer|added manually|promptbill admin/i.test(noteText)) {
     return 'manual_import';
+  }
+  return 'unknown';
+}
+
+export function classifySourceTier(sourceKind: EvidenceSourceKind): EvidenceSourceTier {
+  if (sourceKind === 'official_docs' || sourceKind === 'official_api') return 'primary';
+  if (
+    sourceKind === 'router_feed' ||
+    sourceKind === 'benchmark_suite' ||
+    sourceKind === 'catalog_commit' ||
+    sourceKind === 'manual_import'
+  ) {
+    return 'secondary';
   }
   return 'unknown';
 }
@@ -374,13 +391,7 @@ function buildPriceRevisions(
 
 function buildFieldEvidence(
   field: EvidenceFieldKey,
-  raw: {
-    status?: string | null;
-    sourceUrl?: string | null;
-    lastVerified?: string | null;
-    effectiveDate?: string | null;
-    notes?: string | null;
-  } | null | undefined,
+  raw: FieldProvenanceInput | null | undefined,
   revisions: CanonicalFieldRevision[] = []
 ): CanonicalFieldEvidence {
   const rawUrl = nonEmpty(raw?.sourceUrl);
@@ -392,6 +403,7 @@ function buildFieldEvidence(
   const status = mapVerificationStatus(raw?.status);
   const notes = nonEmpty(raw?.notes);
   const sourceKind = classifySourceKind(validUrl, notes);
+  const sourceTier = classifySourceTier(sourceKind);
   const confidence = computeEvidenceConfidence(
     status,
     sourceKind,
@@ -402,6 +414,7 @@ function buildFieldEvidence(
     field,
     sourceUrl: validUrl,
     sourceKind,
+    sourceTier,
     effectiveDate: validEffDate,
     verificationDate: validVerDate,
     verificationStatus: status,
@@ -471,52 +484,63 @@ export function buildCanonicalEvidenceProfile(
       nonEmpty(input.rpdLimit) ||
       nonEmpty(input.tpdLimit)
   );
+  const rateLimitProv = input.rateLimitProvenance ?? null;
   const rateLimits = buildFieldEvidence('rateLimits', {
     status: dailyLimits.ambiguousCatalogDailyLimitRaw
       ? 'Estimated'
-      : hasAnyLimit
-        ? 'Estimated'
-        : 'Unavailable',
-    sourceUrl: null,
-    lastVerified: hasAnyLimit ? input.lastVerified ?? null : null,
-    effectiveDate: null,
+      : rateLimitProv?.status ?? (hasAnyLimit ? 'Estimated' : 'Unavailable'),
+    sourceUrl: rateLimitProv?.sourceUrl ?? null,
+    lastVerified: rateLimitProv?.lastVerified ?? (hasAnyLimit ? input.lastVerified ?? null : null),
+    effectiveDate: rateLimitProv?.effectiveDate ?? null,
     notes: dailyLimits.ambiguousCatalogDailyLimitRaw
-      ? `Unitless tpdLimit="${dailyLimits.ambiguousCatalogDailyLimitRaw}" is ambiguous (RPD vs TPD) without an authoritative provider rate-limit source URL; excluded from daily quota calculations.`
-      : hasAnyLimit
-        ? 'Rate limits recorded without dedicated provider rate-limit citation URL.'
-        : 'No provider rate limits recorded.',
+      ? nonEmpty(rateLimitProv?.notes) ??
+        `Unitless tpdLimit="${dailyLimits.ambiguousCatalogDailyLimitRaw}" is ambiguous (RPD vs TPD) without an authoritative provider rate-limit source URL; excluded from daily quota calculations.`
+      : nonEmpty(rateLimitProv?.notes) ??
+        (hasAnyLimit
+          ? 'Rate limits recorded without dedicated provider rate-limit citation URL.'
+          : 'No provider rate limits recorded.'),
   });
 
+  const capabilityProv = input.capabilityProvenance ?? null;
   const capabilities = buildFieldEvidence('capabilities', {
-    status: input.lastVerified ? 'Estimated' : 'Unverified',
-    sourceUrl: null,
-    lastVerified: input.lastVerified ?? null,
-    effectiveDate: null,
-    notes: 'Capabilities normalized conservatively; missing legacy booleans remain unknown.',
+    status: capabilityProv?.status ?? (input.lastVerified ? 'Estimated' : 'Unverified'),
+    sourceUrl: capabilityProv?.sourceUrl ?? null,
+    lastVerified: capabilityProv?.lastVerified ?? input.lastVerified ?? null,
+    effectiveDate: capabilityProv?.effectiveDate ?? null,
+    notes:
+      nonEmpty(capabilityProv?.notes) ??
+      'Capabilities normalized conservatively; missing legacy booleans remain unknown.',
   });
 
   // Never mark lifecycle as Verified without a citation URL; keep as Estimated/Unverified.
+  const lifecycleProv = input.lifecycleProvenance ?? null;
   const lifecycle = buildFieldEvidence('lifecycle', {
-    status: nonEmpty(input.lifecycleStatus)
-      ? input.lastVerified
-        ? 'Estimated'
-        : 'Unverified'
-      : 'Unavailable',
-    sourceUrl: null,
-    lastVerified: nonEmpty(input.lifecycleStatus) ? input.lastVerified ?? null : null,
-    effectiveDate: null,
-    notes: nonEmpty(input.lifecycleStatus)
-      ? `Recorded lifecycle status (${input.lifecycleStatus}) without dedicated lifecycle announcement citation URL.`
-      : 'No lifecycle status recorded.',
+    status:
+      lifecycleProv?.status ??
+      (nonEmpty(input.lifecycleStatus)
+        ? input.lastVerified
+          ? 'Estimated'
+          : 'Unverified'
+        : 'Unavailable'),
+    sourceUrl: lifecycleProv?.sourceUrl ?? null,
+    lastVerified:
+      lifecycleProv?.lastVerified ?? (nonEmpty(input.lifecycleStatus) ? input.lastVerified ?? null : null),
+    effectiveDate: lifecycleProv?.effectiveDate ?? null,
+    notes:
+      nonEmpty(lifecycleProv?.notes) ??
+      (nonEmpty(input.lifecycleStatus)
+        ? `Recorded lifecycle status (${input.lifecycleStatus}) without dedicated lifecycle announcement citation URL.`
+        : 'No lifecycle status recorded.'),
   });
 
   const licenseInfo = classifyCanonicalLicense(input.licenseLabel ?? input.license);
+  const licenseProv = input.licenseProvenance ?? null;
   const license = buildFieldEvidence('license', {
-    status: licenseInfo.category === 'unknown' ? 'Unavailable' : 'Estimated',
-    sourceUrl: null,
-    lastVerified: licenseInfo.rawLicense ? input.lastVerified ?? null : null,
-    effectiveDate: null,
-    notes: licenseInfo.note,
+    status: licenseProv?.status ?? (licenseInfo.category === 'unknown' ? 'Unavailable' : 'Estimated'),
+    sourceUrl: licenseProv?.sourceUrl ?? null,
+    lastVerified: licenseProv?.lastVerified ?? (licenseInfo.rawLicense ? input.lastVerified ?? null : null),
+    effectiveDate: licenseProv?.effectiveDate ?? null,
+    notes: nonEmpty(licenseProv?.notes) ?? licenseInfo.note,
   });
 
   const overallStatus = mapVerificationStatus(input.evidence ?? pricing.verificationStatus);
@@ -550,12 +574,20 @@ const KNOWN_ENDPOINT_UNITS = new Set([
   'per_1m_tokens',
   'per image',
   'per_image',
+  'per megapixel',
+  'per_megapixel',
   'per second',
   'per_second',
   'per minute',
   'per_minute',
+  'per clip',
+  'per_clip',
+  'per song',
+  'per_song',
   'per 1m chars',
   'per_1m_chars',
+  'per 1k chars',
+  'per_1k_chars',
 ]);
 
 /**
@@ -570,11 +602,15 @@ export function validateModelEvidence(
   const slug = input.slug;
   const resolved = profile ?? buildCanonicalEvidenceProfile(input);
 
-  // 1. Validate raw source URLs and dates on provenance records
-  const provenanceEntries: Array<[EvidenceFieldKey, { status?: string | null; sourceUrl?: string | null; lastVerified?: string | null; effectiveDate?: string | null } | null | undefined]> = [
+  // 1. Validate raw source URLs and dates on all provenance records
+  const provenanceEntries: Array<[EvidenceFieldKey, FieldProvenanceInput | null | undefined]> = [
     ['pricing', input.pricingProvenance],
     ['benchmarks', input.benchmarkProvenance],
     ['speed', input.speedProvenance],
+    ['capabilities', input.capabilityProvenance],
+    ['rateLimits', input.rateLimitProvenance],
+    ['lifecycle', input.lifecycleProvenance],
+    ['license', input.licenseProvenance],
   ];
 
   for (const [field, prov] of provenanceEntries) {
@@ -631,6 +667,31 @@ export function validateModelEvidence(
     }
   }
 
+  // Validate structuredRates dates and URLs (scheduled future effectiveDate is allowed on rate tiers)
+  for (const rate of input.structuredRates ?? []) {
+    if (!rate) continue;
+    const rEff = nonEmpty(rate.effectiveDate);
+    if (rEff && !isValidIsoDateOrTimestamp(rEff)) {
+      issues.push({
+        code: 'invalid_date_format',
+        severity: 'error',
+        slug,
+        field: 'pricing',
+        message: `Invalid structuredRates effectiveDate "${rEff}".`,
+      });
+    }
+    const rUrl = nonEmpty(rate.sourceUrl);
+    if (rUrl && !isValidHttpsUrl(rUrl)) {
+      issues.push({
+        code: 'invalid_source_url',
+        severity: 'error',
+        slug,
+        field: 'pricing',
+        message: `Invalid non-HTTPS structuredRates sourceUrl "${rUrl}".`,
+      });
+    }
+  }
+
   // Validate top-level releaseDate and priceHistory dates/URLs
   const rawRelease = nonEmpty(input.releaseDate);
   if (rawRelease && !isValidIsoDateOrTimestamp(rawRelease)) {
@@ -677,17 +738,22 @@ export function validateModelEvidence(
   }
 
   // 2. Contradictory pricing evidence
+  const hasExplicitStructuredAmount = (input.structuredRates ?? []).some(
+    (r) => r && typeof r.amountUsd === 'number' && Number.isFinite(r.amountUsd) && r.amountUsd >= 0
+  );
   if (
     mapVerificationStatus(input.pricingProvenance?.status) === 'verified' &&
     input.inputPer1M == null &&
-    input.outputPer1M == null
+    input.outputPer1M == null &&
+    !hasExplicitStructuredAmount
   ) {
     issues.push({
       code: 'contradictory_pricing_evidence',
       severity: 'error',
       slug,
       field: 'pricing',
-      message: 'pricingProvenance is Verified but both inputPer1M and outputPer1M are null.',
+      message:
+        'pricingProvenance is Verified but inputPer1M, outputPer1M, and structuredRates amounts are all null.',
     });
   }
 
