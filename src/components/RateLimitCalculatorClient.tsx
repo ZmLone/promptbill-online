@@ -24,12 +24,14 @@ import { readWorkspace } from '@/lib/workspaceStorage';
 import type { SavedWorkload } from '@/lib/savedWorkloads';
 import {
   evaluateRateLimitModel,
+  hasVerifiedCatalogRateLimit,
   MAX_LIMIT_VALUE,
   MAX_PEAK_BURST,
   MAX_REQUESTS_PER_DAY,
   MAX_TOK_PER_SEC,
   MAX_TOKENS_PER_REQUEST,
   MAX_TTFT_SECONDS,
+  parseRateLimitNumber,
   rankRateLimitEvaluations,
   RATE_LIMIT_PRESETS,
   type BottleneckKind,
@@ -47,9 +49,11 @@ interface Props {
 
 function formatCompact(value: number | null, decimals = 1): string {
   if (value === null || !Number.isFinite(value)) return '—';
-  if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(decimals)}B`;
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(decimals)}M`;
-  if (value >= 10_000) return `${(value / 1_000).toFixed(decimals)}K`;
+  if (value >= 1e15) return '>999T';
+  if (value >= 1e12) return `${(value / 1e12).toFixed(decimals)}T`;
+  if (value >= 1e9) return `${(value / 1e9).toFixed(decimals)}B`;
+  if (value >= 1e6) return `${(value / 1e6).toFixed(decimals)}M`;
+  if (value >= 10_000) return `${(value / 1e3).toFixed(decimals)}K`;
   if (value >= 100) return Math.round(value).toLocaleString('en-US');
   if (value >= 10) return value.toFixed(1);
   if (value === 0) return '0';
@@ -59,12 +63,18 @@ function formatCompact(value: number | null, decimals = 1): string {
 
 function formatSeconds(value: number): string {
   if (!Number.isFinite(value)) return '—';
+  if (value === 0) return '0s';
   if (value < 0.01) return '<0.01s';
   if (value < 10) return `${value.toFixed(2)}s`;
   if (value < 60) return `${value.toFixed(1)}s`;
-  const mins = Math.floor(value / 60);
-  const rem = value % 60;
-  return `${mins}m ${rem.toFixed(0)}s`;
+  if (value < 3_600) {
+    const mins = Math.floor(value / 60);
+    const rem = Math.round(value % 60);
+    return rem === 60 ? `${mins + 1}m 0s` : `${mins}m ${rem}s`;
+  }
+  const hrs = Math.floor(value / 3_600);
+  const mins = Math.round((value % 3_600) / 60);
+  return mins === 60 ? `${hrs + 1}h 0m` : `${hrs}h ${mins}m`;
 }
 
 function formatUtilization(pct: number | null): string {
@@ -72,7 +82,15 @@ function formatUtilization(pct: number | null): string {
   if (pct > 999) return '>999%';
   if (pct >= 100) return `${Math.round(pct)}%`;
   if (pct >= 10) return `${pct.toFixed(1)}%`;
+  if (pct > 0 && pct < 0.01) return '<0.01%';
   return `${pct.toFixed(2)}%`;
+}
+
+function formatHeadroom(multiplier: number | null): string {
+  if (multiplier === null || !Number.isFinite(multiplier)) return '—';
+  if (multiplier > 999) return '>999×';
+  if (multiplier > 0 && multiplier < 0.01) return '<0.01×';
+  return `${multiplier.toFixed(2)}×`;
 }
 
 function formatUsd(value: number | null): string {
@@ -100,7 +118,7 @@ const STATUS_META: Record<
     icon: <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />,
   },
   unverified_limits: {
-    label: 'Limits unset',
+    label: 'Limits incomplete',
     badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
     icon: <HelpCircle className="size-3.5 shrink-0" aria-hidden="true" />,
   },
@@ -112,6 +130,7 @@ const BOTTLENECK_LABELS: Record<BottleneckKind, string> = {
   rpm: 'Requests / min (RPM)',
   tpm: 'Tokens / min (TPM)',
   rpd: 'Daily requests (RPD)',
+  tpd: 'Daily tokens (TPD)',
   latency_sla: 'End-to-end latency SLA',
   none: 'No configured bottleneck',
 };
@@ -124,11 +143,13 @@ const SOURCE_LABELS: Record<LimitCheck['source'], string> = {
 
 function UtilizationBar({
   label,
+  demandLabel = 'Peak demand',
   unit,
   check,
   note,
 }: {
   label: string;
+  demandLabel?: string;
   unit: string;
   check: LimitCheck;
   note?: string;
@@ -183,7 +204,8 @@ function UtilizationBar({
 
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
         <span>
-          Peak demand: <strong className="text-slate-900">{formatCompact(check.required)}</strong> {unit}
+          {demandLabel}: <strong className="text-slate-900">{formatCompact(check.required)}</strong>{' '}
+          {unit}
         </span>
         <span>
           Cap:{' '}
@@ -200,6 +222,11 @@ function UtilizationBar({
 export default function RateLimitCalculatorClient({ models }: Props) {
   const [activePresetId, setActivePresetId] = useState<string>(RATE_LIMIT_PRESETS[0].id);
   const [inputs, setInputs] = useState<RateLimitInputs>(RATE_LIMIT_PRESETS[0].inputs);
+  const [targetLatencyDraft, setTargetLatencyDraft] = useState<string>(
+    RATE_LIMIT_PRESETS[0].inputs.targetLatencySeconds !== null
+      ? String(RATE_LIMIT_PRESETS[0].inputs.targetLatencySeconds)
+      : '',
+  );
   const [selectedSlug, setSelectedSlug] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [providerFilter, setProviderFilter] = useState('all');
@@ -248,10 +275,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
   }, [models]);
 
   const documentedLimitsCount = useMemo(
-    () =>
-      models.filter(
-        (m) => m.rpmLimit !== null || m.tpmLimit !== null || m.tpdLimit !== null,
-      ).length,
+    () => models.filter((m) => hasVerifiedCatalogRateLimit(m)).length,
     [models],
   );
 
@@ -261,17 +285,17 @@ export default function RateLimitCalculatorClient({ models }: Props) {
       const match = allEvaluations.find((ev) => ev.model.slug === selectedSlug);
       if (match) return match;
     }
-    // Prefer a well-documented model with both speed and catalog RPM/TPM limits as default
     const documentedBoth = allEvaluations.find(
       (ev) =>
         ev.documentedTokPerSec !== null &&
-        ev.model.rpmLimit !== null &&
-        ev.model.tpmLimit !== null &&
+        parseRateLimitNumber(ev.model.rpmLimit, 'RPM') !== null &&
+        parseRateLimitNumber(ev.model.tpmLimit, 'TPM') !== null &&
         ev.hasPricingData,
     );
     if (documentedBoth) return documentedBoth;
     const documentedRpm = allEvaluations.find(
-      (ev) => ev.documentedTokPerSec !== null && ev.model.rpmLimit !== null,
+      (ev) =>
+        ev.documentedTokPerSec !== null && parseRateLimitNumber(ev.model.rpmLimit, 'RPM') !== null,
     );
     return documentedRpm ?? allEvaluations[0];
   }, [allEvaluations, selectedSlug]);
@@ -280,15 +304,15 @@ export default function RateLimitCalculatorClient({ models }: Props) {
     const q = searchQuery.trim().toLowerCase();
     return rankedEvaluations.filter((ev) => {
       if (providerFilter !== 'all' && ev.model.provider !== providerFilter) return false;
-      if (
-        onlyDocumentedLimits &&
-        ev.model.rpmLimit === null &&
-        ev.model.tpmLimit === null &&
-        ev.model.tpdLimit === null
-      ) {
+      if (onlyDocumentedLimits && !ev.hasDocumentedCatalogLimit) {
         return false;
       }
-      if (onlyFitsWorkload && (ev.status === 'blocked' || ev.status === 'unverified_limits')) {
+      if (
+        onlyFitsWorkload &&
+        (ev.status === 'blocked' ||
+          ev.status === 'unverified_limits' ||
+          ev.exceedsContextWindow !== false)
+      ) {
         return false;
       }
       if (q) {
@@ -306,28 +330,62 @@ export default function RateLimitCalculatorClient({ models }: Props) {
     if (!preset) return;
     setActivePresetId(preset.id);
     setInputs(preset.inputs);
+    setTargetLatencyDraft(
+      preset.inputs.targetLatencySeconds !== null ? String(preset.inputs.targetLatencySeconds) : '',
+    );
     setWorkloadNotice(null);
   };
 
   const applySavedWorkload = (workload: SavedWorkload) => {
     setActivePresetId('custom');
+    const safeCalls =
+      typeof workload.calls === 'number' && Number.isFinite(workload.calls)
+        ? Math.min(MAX_REQUESTS_PER_DAY, Math.max(0, workload.calls))
+        : null;
+    const safeInput =
+      typeof workload.input === 'number' && Number.isFinite(workload.input)
+        ? Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, workload.input))
+        : null;
+    const safeOutput =
+      typeof workload.output === 'number' && Number.isFinite(workload.output)
+        ? Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, workload.output))
+        : null;
+    const safeCache =
+      typeof workload.cacheHitPercent === 'number' && Number.isFinite(workload.cacheHitPercent)
+        ? Math.min(100, Math.max(0, workload.cacheHitPercent))
+        : 0;
+    const safeRetries =
+      typeof workload.retriesPercent === 'number' && Number.isFinite(workload.retriesPercent)
+        ? Math.min(100, Math.max(0, workload.retriesPercent))
+        : 0;
+
     setInputs((prev) => ({
       ...prev,
-      requestsPerDay: Math.min(MAX_REQUESTS_PER_DAY, Math.max(0, workload.calls)),
-      inputTokensPerRequest: Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, workload.input)),
-      outputTokensPerRequest: Math.min(MAX_TOKENS_PER_REQUEST, Math.max(0, workload.output)),
-      cacheHitPercent: Math.min(100, Math.max(0, workload.cacheHitPercent)),
-      retriesPercent: Math.min(100, Math.max(0, workload.retriesPercent)),
+      requestsPerDay: safeCalls ?? prev.requestsPerDay,
+      inputTokensPerRequest: safeInput ?? prev.inputTokensPerRequest,
+      outputTokensPerRequest: safeOutput ?? prev.outputTokensPerRequest,
+      cacheHitPercent: safeCache,
+      retriesPercent: safeRetries,
     }));
-    const modelExists = models.some((m) => m.slug === workload.slug);
-    if (modelExists) {
+
+    const notes: string[] = [];
+    if (workload.slug && models.some((m) => m.slug === workload.slug)) {
       setSelectedSlug(workload.slug);
-      setWorkloadNotice(`Loaded "${workload.name}" traffic, tokens, and model.`);
+      notes.push(`Loaded "${workload.name}" traffic, tokens, and model.`);
+    } else if (workload.slug) {
+      notes.push(
+        `Loaded "${workload.name}" traffic & tokens, but its saved model (${workload.slug}) is not in the active text catalog. Keeping the currently selected model.`,
+      );
     } else {
-      setWorkloadNotice(
-        `Loaded "${workload.name}" traffic & tokens. Its saved model (${workload.slug}) is not in the active text catalog, so the current model selection was kept.`,
+      notes.push(`Loaded "${workload.name}" traffic & tokens.`);
+    }
+
+    if (typeof workload.batchPercent === 'number' && workload.batchPercent > 0) {
+      notes.push(
+        `Note: ${workload.batchPercent}% Batch API share was saved on this workload; synchronous RPM/TPM/latency checks below evaluate all ${(safeCalls ?? 0).toLocaleString('en-US')} calls/day against synchronous quotas (Batch API cost is shown separately as async).`,
       );
     }
+    setWorkloadNotice(notes.join(' '));
   };
 
   const updateNumber = (
@@ -353,7 +411,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
   };
 
   const updateOptionalPositive = (
-    field: 'customRpmLimit' | 'customTpmLimit' | 'customRpdLimit' | 'targetLatencySeconds',
+    field: 'customRpmLimit' | 'customTpmLimit' | 'customRpdLimit' | 'customTpdLimit',
     raw: string,
     max: number,
   ) => {
@@ -370,11 +428,32 @@ export default function RateLimitCalculatorClient({ models }: Props) {
     setInputs((prev) => ({ ...prev, [field]: Math.min(max, parsed) }));
   };
 
+  const updateTargetLatency = (raw: string) => {
+    setTargetLatencyDraft(raw);
+    setActivePresetId('custom');
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      setInputs((prev) => ({ ...prev, targetLatencySeconds: null }));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setInputs((prev) => ({ ...prev, targetLatencySeconds: null }));
+      return;
+    }
+    setInputs((prev) => ({ ...prev, targetLatencySeconds: Math.min(3_600, parsed) }));
+  };
+
   const presetIcons: Record<string, React.ReactNode> = {
     'realtime-saas': <Zap className="size-4 shrink-0" aria-hidden="true" />,
     'high-concurrency-agent': <Activity className="size-4 shrink-0" aria-hidden="true" />,
     'free-tier-prototype': <Gauge className="size-4 shrink-0" aria-hidden="true" />,
     'batch-extraction': <Layers className="size-4 shrink-0" aria-hidden="true" />,
+  };
+
+  const selectModelSlug = (slug: string) => {
+    setWorkloadNotice(null);
+    setSelectedSlug(slug);
   };
 
   return (
@@ -389,9 +468,9 @@ export default function RateLimitCalculatorClient({ models }: Props) {
             LLM Rate-Limit, Throughput &amp; Concurrency Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
-            Check peak RPM, TPM, and daily RPD headroom, estimate end-to-end latency from measured
-            token speed, size concurrent worker pools with Little&apos;s Law, and compare 30-day API
-            spend across {models.length} active text models.
+            Check peak RPM, TPM, daily RPD, and daily TPD headroom, estimate synchronous end-to-end
+            latency from measured token speed, size concurrent worker pools with Little&apos;s Law,
+            and compare 30-day API spend across {models.length} active text models.
           </p>
 
           {/* Preset pills */}
@@ -422,29 +501,54 @@ export default function RateLimitCalculatorClient({ models }: Props) {
           </div>
 
           {/* Saved Workloads import bar */}
-          {savedWorkloads.length > 0 ? (
-            <div className="mt-4 rounded-2xl border border-teal-200/80 bg-white/90 p-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-900">
-                  <Bookmark className="size-3.5" aria-hidden="true" />
-                  Load Saved Workload:
-                </span>
-                {savedWorkloads.slice(0, 6).map((w) => (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => applySavedWorkload(w)}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 transition-colors hover:border-teal-500 hover:bg-teal-50"
+          <div className="mt-4 rounded-2xl border border-teal-200/80 bg-white/90 p-3.5">
+            {savedWorkloads.length > 0 ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-900">
+                    <Bookmark className="size-3.5" aria-hidden="true" />
+                    Load from Saved Workloads
+                  </span>
+                  <Link
+                    href="/workloads"
+                    prefetch={false}
+                    className="text-xs font-semibold text-teal-700 hover:underline"
                   >
-                    {w.name}
-                  </button>
-                ))}
-              </div>
-              {workloadNotice ? (
-                <p className="mt-2 text-xs text-teal-800">{workloadNotice}</p>
-              ) : null}
-            </div>
-          ) : null}
+                    Manage workloads →
+                  </Link>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {savedWorkloads.map((w) => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => applySavedWorkload(w)}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 transition-colors hover:border-teal-500 hover:bg-teal-50"
+                    >
+                      {w.name}
+                    </button>
+                  ))}
+                </div>
+                {workloadNotice ? (
+                  <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                    {workloadNotice}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p className="text-xs text-slate-600">
+                Have recurring traffic?{' '}
+                <Link
+                  href="/workloads"
+                  prefetch={false}
+                  className="font-semibold text-teal-800 underline"
+                >
+                  Save a workload
+                </Link>{' '}
+                to reuse its daily volume, token profile, and model here.
+              </p>
+            )}
+          </div>
         </header>
 
         {/* Main 2-column layout */}
@@ -605,12 +709,10 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     type="number"
                     min={0.1}
                     max={3600}
-                    step={0.5}
+                    step={0.1}
                     placeholder="Optional"
-                    value={inputs.targetLatencySeconds ?? ''}
-                    onChange={(e) =>
-                      updateOptionalPositive('targetLatencySeconds', e.target.value, 3600)
-                    }
+                    value={targetLatencyDraft}
+                    onChange={(e) => updateTargetLatency(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-950 tabular-nums focus:border-teal-600 focus:outline-none"
                   />
                 </label>
@@ -642,8 +744,8 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                   className="mt-0.5 size-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                 />
                 <span>
-                  Count both input and output tokens toward TPM (standard combined TPM; uncheck to
-                  evaluate input-only ITPM).
+                  Count both input and output tokens toward TPM/TPD (standard combined tokens;
+                  uncheck for input-only ITPM/ITPD).
                 </span>
               </label>
             </div>
@@ -652,11 +754,11 @@ export default function RateLimitCalculatorClient({ models }: Props) {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-950">
                 <Server className="size-4 text-teal-700" aria-hidden="true" />
-                API tier limits (RPM / TPM / RPD)
+                API tier limits (RPM / TPM / RPD / TPD)
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                {documentedLimitsCount} active models include documented catalog limits. Supply your
-                own API tier caps below as a fallback or override.
+                {documentedLimitsCount} active models include verified catalog limits. Both RPM and
+                TPM must be set to verify headroom—unset limits are never treated as unlimited.
               </p>
 
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -684,9 +786,11 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                 ))}
               </div>
 
-              <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700">Custom RPM</span>
+                  <span className="text-xs font-semibold text-slate-700">
+                    Custom RPM (req/min)
+                  </span>
                   <input
                     type="number"
                     min={1}
@@ -701,7 +805,9 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700">Custom TPM</span>
+                  <span className="text-xs font-semibold text-slate-700">
+                    Custom TPM (tok/min)
+                  </span>
                   <input
                     type="number"
                     min={1}
@@ -716,7 +822,9 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                 </label>
 
                 <label className="block">
-                  <span className="text-xs font-semibold text-slate-700">Custom RPD</span>
+                  <span className="text-xs font-semibold text-slate-700">
+                    Custom RPD (req/day)
+                  </span>
                   <input
                     type="number"
                     min={1}
@@ -725,6 +833,23 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     value={inputs.customRpdLimit ?? ''}
                     onChange={(e) =>
                       updateOptionalPositive('customRpdLimit', e.target.value, MAX_LIMIT_VALUE)
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-950 tabular-nums focus:border-teal-600 focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Custom TPD (tok/day)
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={MAX_LIMIT_VALUE}
+                    placeholder="Unset"
+                    value={inputs.customTpdLimit ?? ''}
+                    onChange={(e) =>
+                      updateOptionalPositive('customTpdLimit', e.target.value, MAX_LIMIT_VALUE)
                     }
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-950 tabular-nums focus:border-teal-600 focus:outline-none"
                   />
@@ -750,12 +875,18 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                       <select
                         id="rate-limit-model-select"
                         value={selectedEval.model.slug}
-                        onChange={(e) => setSelectedSlug(e.target.value)}
+                        onChange={(e) => selectModelSlug(e.target.value)}
                         className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 focus:border-teal-600 focus:outline-none"
                       >
                         {models.map((m) => {
-                          const speedTag = m.tokPerSec ? `${Math.round(m.tokPerSec)} tok/s` : 'est. speed';
-                          const limitTag = m.rpmLimit ? `${m.rpmLimit} RPM` : 'custom tier';
+                          const speedTag = m.tokPerSec
+                            ? `${Math.round(m.tokPerSec)} tok/s`
+                            : 'est. speed';
+                          const parsedRpm = parseRateLimitNumber(m.rpmLimit, 'RPM');
+                          const limitTag =
+                            parsedRpm !== null
+                              ? `${formatCompact(parsedRpm)} RPM`
+                              : 'no catalog RPM';
                           return (
                             <option key={m.slug} value={m.slug}>
                               {m.name} ({m.provider}) · {speedTag} · {limitTag}
@@ -779,18 +910,22 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                   {/* 4 KPI cards */}
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                      <p className="text-xs font-semibold text-slate-600">Peak demand (with retries)</p>
+                      <p className="text-xs font-semibold text-slate-600">
+                        Peak sync demand (with retries)
+                      </p>
                       <p className="mt-1 text-xl font-extrabold text-slate-950 tabular-nums">
                         {formatCompact(selectedEval.traffic.peakRpm)} RPM
                       </p>
                       <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
-                        {formatCompact(selectedEval.traffic.peakTpm)} TPM · Avg{' '}
+                        {formatCompact(selectedEval.traffic.peakTpm)} TPM · Avg (active hrs){' '}
                         {formatCompact(selectedEval.traffic.averageRpm)} RPM
                       </p>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                      <p className="text-xs font-semibold text-slate-600">Est. end-to-end latency</p>
+                      <p className="text-xs font-semibold text-slate-600">
+                        Est. sync end-to-end latency
+                      </p>
                       <p className="mt-1 text-xl font-extrabold text-slate-950 tabular-nums">
                         {formatSeconds(selectedEval.estimatedLatencySeconds)}
                       </p>
@@ -804,7 +939,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
                       <p className="text-xs font-semibold text-slate-600">
-                        Peak in-flight concurrency
+                        Peak sync in-flight concurrency
                       </p>
                       <p className="mt-1 text-xl font-extrabold text-slate-950 tabular-nums">
                         {formatCompact(selectedEval.peakConcurrency)} reqs
@@ -819,13 +954,15 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                      <p className="text-xs font-semibold text-slate-600">Est. 30-day API spend</p>
+                      <p className="text-xs font-semibold text-slate-600">
+                        Est. 30-day sync API spend
+                      </p>
                       <p className="mt-1 text-xl font-extrabold text-slate-950 tabular-nums">
                         {formatUsd(selectedEval.monthlyCost)}
                       </p>
                       <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
                         {selectedEval.supportsBatch && selectedEval.monthlyBatchCost !== null
-                          ? `Batch API offload: ${formatUsd(selectedEval.monthlyBatchCost)}/mo`
+                          ? `Async Batch API (separate quotas, non-realtime): ${formatUsd(selectedEval.monthlyBatchCost)}/mo`
                           : `${formatCompact(selectedEval.traffic.effectiveMonthlyRequests)} billed reqs/mo`}
                       </p>
                     </div>
@@ -835,7 +972,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                   <div className="mt-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-bold text-slate-950">
-                        Quota utilization &amp; headroom
+                        Synchronous quota utilization &amp; headroom
                       </h3>
                       <span className="text-xs font-medium text-slate-600">
                         Primary constraint:{' '}
@@ -845,7 +982,11 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                       </span>
                     </div>
 
-                    <UtilizationBar label="Requests per minute (RPM)" unit="RPM" check={selectedEval.rpmCheck} />
+                    <UtilizationBar
+                      label="Requests per minute (RPM)"
+                      unit="RPM"
+                      check={selectedEval.rpmCheck}
+                    />
                     <UtilizationBar
                       label="Tokens per minute (TPM)"
                       unit="TPM"
@@ -858,10 +999,40 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     />
                     <UtilizationBar
                       label="Daily requests (RPD)"
+                      demandLabel="Daily demand"
                       unit="req/day"
                       check={selectedEval.rpdCheck}
-                      note="Uses catalog daily request cap (tpdLimit) when documented, e.g. free-tier RPD quotas."
+                      note="Request-based daily cap (requests/day). Never conflated with daily token caps (TPD)."
                     />
+                    <UtilizationBar
+                      label="Daily tokens (TPD)"
+                      demandLabel="Daily demand"
+                      unit="tok/day"
+                      check={selectedEval.tpdCheck}
+                      note="Token-based daily cap (tokens/day) using your TPM token scope."
+                    />
+
+                    {selectedEval.ambiguousCatalogDailyLimitRaw ? (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs leading-relaxed text-amber-950">
+                        <strong>Ambiguous catalog daily cap omitted:</strong> The source catalog
+                        records a unitless daily value (
+                        <code>tpdLimit: {selectedEval.ambiguousCatalogDailyLimitRaw}</code>) whose
+                        unit (requests/day vs. tokens/day) is not explicitly specified. To avoid
+                        conflating RPD and TPD, it is not applied automatically—enter your
+                        provider&apos;s verified <strong>Custom RPD</strong> or{' '}
+                        <strong>Custom TPD</strong> limit to enforce a daily cap.
+                      </div>
+                    ) : null}
+
+                    {!selectedEval.hasCompleteCoreLimits ? (
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+                        <strong>Incomplete core limits:</strong>{' '}
+                        {selectedEval.missingCoreLimits.map((k) => k.toUpperCase()).join(' and ')}{' '}
+                        {selectedEval.missingCoreLimits.length === 1 ? 'is' : 'are'} unset. Unknown
+                        quotas are not treated as unlimited, so overall headroom remains unverified
+                        until both RPM and TPM limits are configured.
+                      </div>
+                    ) : null}
                   </div>
 
                   {/* Context / Max Output / Headroom chips */}
@@ -906,7 +1077,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                               : 'border-teal-200 bg-teal-50 text-teal-800'
                         }`}
                       >
-                        Burst headroom: {selectedEval.headroomMultiplier.toFixed(2)}× peak
+                        Quota headroom: {formatHeadroom(selectedEval.headroomMultiplier)}
                       </span>
                     ) : null}
 
@@ -924,18 +1095,27 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     ) : null}
                   </div>
 
-                  {/* Actionable guidance banner when blocked or tight */}
+                  {/* Actionable guidance banner when blocked */}
                   {selectedEval.status === 'blocked' ? (
                     <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs leading-relaxed text-rose-900">
                       <p className="font-bold">
-                        Throttling or limit breach detected ({BOTTLENECK_LABELS[selectedEval.primaryBottleneck]}).
+                        Limit breach detected:{' '}
+                        {selectedEval.activeBreaches.map((b) => BOTTLENECK_LABELS[b]).join(' · ')}.
                       </p>
                       <p className="mt-1">
-                        {selectedEval.headroomMultiplier !== null && selectedEval.headroomMultiplier < 1
-                          ? `Peak demand exceeds sustainable RPM/TPM capacity by ${(1 / selectedEval.headroomMultiplier).toFixed(2)}×. Consider upgrading API tier, spreading load across multiple regions/endpoints, or queuing async jobs.`
-                          : 'Reduce per-request tokens, lower peak burst concurrency, or choose a model with larger limits.'}
-                        {selectedEval.supportsBatch && selectedEval.monthlyBatchCost !== null
-                          ? ` Non-realtime traffic can also use Batch API (${formatUsd(selectedEval.monthlyBatchCost)}/mo).`
+                        {selectedEval.exceedsContextWindow === true ||
+                        selectedEval.exceedsMaxOutput === true
+                          ? 'Per-request token counts exceed this model’s context window or max output limit; reduce prompt/output tokens or pick a model with larger token limits.'
+                          : null}{' '}
+                        {selectedEval.tightestUtilizationPercent !== null &&
+                        selectedEval.tightestUtilizationPercent > 100
+                          ? `Demand exceeds the configured ${BOTTLENECK_LABELS[selectedEval.primaryBottleneck]} cap by ${(selectedEval.tightestUtilizationPercent / 100).toFixed(2)}×. Consider upgrading API tier, spreading traffic across regions/endpoints, or queuing async jobs.`
+                          : null}
+                        {selectedEval.supportsBatch &&
+                        selectedEval.monthlyBatchCost !== null &&
+                        selectedEval.exceedsContextWindow !== true &&
+                        selectedEval.exceedsMaxOutput !== true
+                          ? ` For non-realtime workloads, async Batch API (separate batch quotas and up to ~24h turnaround) estimates ${formatUsd(selectedEval.monthlyBatchCost)}/mo.`
                           : ''}
                       </p>
                     </div>
@@ -971,7 +1151,8 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                 Compare models for this traffic profile
               </h2>
               <p className="mt-1 text-xs text-slate-600">
-                Click any row to inspect its full quota utilization, worker sizing, and cost breakdown above.
+                Click any row to inspect its full quota utilization, worker sizing, and cost
+                breakdown above.
               </p>
             </div>
 
@@ -1037,7 +1218,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                 onChange={(e) => setOnlyFitsWorkload(e.target.checked)}
                 className="size-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
               />
-              Verified fit (no breaches &amp; limits set)
+              Verified fit (RPM+TPM &amp; context verified)
             </label>
             <span className="ml-auto text-slate-500 tabular-nums">
               Showing {visibleRankings.length} of {filteredRankings.length} matching models
@@ -1047,7 +1228,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
           {filteredRankings.length === 0 ? (
             <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
               No models match your current filters. Clear search, disable &ldquo;Verified fit&rdquo;,
-              or raise your custom API tier limits above.
+              or set/raise your custom RPM &amp; TPM tier limits above.
             </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
@@ -1061,7 +1242,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                     <th className="px-2.5 py-2.5 text-right">Workers</th>
                     <th className="px-2.5 py-2.5 text-right">Tightest quota</th>
                     <th className="px-2.5 py-2.5 text-right">Headroom</th>
-                    <th className="py-2.5 pl-2.5 text-right">30-day cost</th>
+                    <th className="py-2.5 pl-2.5 text-right">30-day sync cost</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1071,7 +1252,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                       <tr
                         key={row.model.slug ?? row.model.id}
                         onClick={() => {
-                          if (row.model.slug) setSelectedSlug(row.model.slug);
+                          if (row.model.slug) selectModelSlug(row.model.slug);
                         }}
                         className={`cursor-pointer transition-colors hover:bg-teal-50/50 ${
                           isSelected ? 'bg-teal-50/80' : ''
@@ -1082,7 +1263,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (row.model.slug) setSelectedSlug(row.model.slug);
+                              if (row.model.slug) selectModelSlug(row.model.slug);
                             }}
                             className="text-left focus:outline-none focus-visible:underline"
                           >
@@ -1124,9 +1305,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
                             : '—'}
                         </td>
                         <td className="px-2.5 py-2.5 text-right tabular-nums text-slate-800">
-                          {row.headroomMultiplier !== null
-                            ? `${row.headroomMultiplier.toFixed(2)}×`
-                            : '—'}
+                          {formatHeadroom(row.headroomMultiplier)}
                         </td>
                         <td className="py-2.5 pl-2.5 text-right font-semibold tabular-nums text-slate-950">
                           {formatUsd(row.monthlyCost)}
@@ -1156,8 +1335,9 @@ export default function RateLimitCalculatorClient({ models }: Props) {
             <li>
               <strong>Peak traffic &amp; retries:</strong>{' '}
               <code>effectiveDailyReqs = requestsPerDay × (1 + retries% / 100)</code>,{' '}
-              <code>avgRPM = effectiveDailyReqs / (activeHours × 60)</code>, and{' '}
-              <code>peakRPM = avgRPM × peakBurstMultiplier</code>.
+              <code>avgRPM (active hrs) = effectiveDailyReqs / (activeHours × 60)</code>, and{' '}
+              <code>peakRPM = avgRPM × peakBurstMultiplier</code>. Daily token demand is{' '}
+              <code>effectiveDailyReqs × tokensPerReq</code>.
             </li>
             <li>
               <strong>Latency &amp; Little&apos;s Law concurrency:</strong>{' '}
@@ -1168,16 +1348,24 @@ export default function RateLimitCalculatorClient({ models }: Props) {
               fallback speed.
             </li>
             <li>
-              <strong>Quota sources &amp; unsupported factors:</strong> Catalog RPM, TPM, and daily
-              RPD limits reflect published baseline tiers and vary by account spend tier, region, and
-              provisioned throughput. Real-world TTFT scales with prompt prefill length, queue depth,
-              and reasoning/thinking tokens (not modeled separately here). Prompt caching reduces
-              30-day API spend via PromptBill&apos;s shared pricing engine, while TPM utilization
-              conservatively counts full input tokens because not all providers exempt cached reads
-              from TPM quotas.
+              <strong>RPD vs. TPD &amp; unknown limits:</strong> Request caps (RPM, RPD) and token
+              caps (TPM, TPD) are evaluated separately and never conflated. Unitless legacy catalog{' '}
+              <code>tpdLimit</code> entries are surfaced as a warning rather than guessed. Both RPM
+              and TPM must be configured to mark headroom verified—unset limits are never assumed
+              unlimited.
             </li>
             <li>
-              <strong>Privacy:</strong> All traffic, tier, and saved-workload calculations run
+              <strong>Synchronous vs. Batch API:</strong> All RPM/TPM/RPD/TPD utilization, latency,
+              and worker-slot estimates apply strictly to the <strong>synchronous API</strong>.
+              Optional Batch API cost references represent asynchronous batch jobs (typically up to
+              24-hour turnaround) with separate provider batch queues/limits; check your provider
+              before assuming prompt caching stacks with Batch API discounts.
+            </li>
+            <li>
+              <strong>Unsupported factors &amp; privacy:</strong> Real-world TTFT scales with prompt
+              prefill length, queue depth, and hidden reasoning/thinking tokens (not modeled
+              separately here). Prompt caching lowers 30-day spend via PromptBill&apos;s shared
+              pricing engine while TPM conservatively counts full input tokens. All calculations run
               locally in your browser; no usage numbers are sent to PromptBill servers.
             </li>
           </ul>

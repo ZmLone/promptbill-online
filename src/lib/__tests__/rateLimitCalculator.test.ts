@@ -4,9 +4,12 @@ import { calculateModelCost } from '../pricingEngine.ts';
 import {
   computeTrafficSummary,
   evaluateRateLimitModel,
+  hasVerifiedCatalogRateLimit,
   parseRateLimitNumber,
+  parseTokenLimit,
   rankRateLimitEvaluations,
   RATE_LIMIT_PRESETS,
+  resolveCatalogDailyLimits,
   sanitizeRateLimitInputs,
   type RateLimitInputs,
   type RateLimitModel,
@@ -45,16 +48,30 @@ const baseInputs: RateLimitInputs = {
   customRpmLimit: 1_000,
   customTpmLimit: 1_000_000,
   customRpdLimit: null,
+  customTpdLimit: null,
   targetLatencySeconds: 10,
 };
 
-test('parseRateLimitNumber parses integers, commas, K/M/B suffixes and rejects invalid values', () => {
-  assert.equal(parseRateLimitNumber(500), 500);
-  assert.equal(parseRateLimitNumber('30000'), 30_000);
-  assert.equal(parseRateLimitNumber('30,000 RPM'), 30_000);
-  assert.equal(parseRateLimitNumber('500K'), 500_000);
-  assert.equal(parseRateLimitNumber('1.5M TPM'), 1_500_000);
+test('parseRateLimitNumber enforces unit matching and rejects mismatched or invalid values', () => {
+  assert.equal(parseRateLimitNumber(500, 'RPM'), 500);
+  assert.equal(parseRateLimitNumber('30000', 'RPM'), 30_000);
+  assert.equal(parseRateLimitNumber('30,000 RPM', 'RPM'), 30_000);
+  assert.equal(parseRateLimitNumber('500K TPM', 'TPM'), 500_000);
+  assert.equal(parseRateLimitNumber('1.5M TPD', 'TPD'), 1_500_000);
+  assert.equal(parseRateLimitNumber('14,400 RPD', 'RPD'), 14_400);
   assert.equal(parseRateLimitNumber('2B'), 2_000_000_000);
+
+  // Strict non-conflation: reject mismatched explicit units
+  assert.equal(parseRateLimitNumber('500K TPD', 'RPD'), null);
+  assert.equal(parseRateLimitNumber('50 RPD', 'TPD'), null);
+  assert.equal(parseRateLimitNumber('500 TPM', 'RPM'), null);
+  assert.equal(parseRateLimitNumber('500 RPM', 'TPM'), null);
+
+  // Explicit-unit requirement rejects unitless strings
+  assert.equal(parseRateLimitNumber('14400', 'RPD', true), null);
+  assert.equal(parseRateLimitNumber('14400', 'TPD', true), null);
+
+  // Invalid / non-positive values
   assert.equal(parseRateLimitNumber(0), null);
   assert.equal(parseRateLimitNumber(-10), null);
   assert.equal(parseRateLimitNumber(''), null);
@@ -62,7 +79,88 @@ test('parseRateLimitNumber parses integers, commas, K/M/B suffixes and rejects i
   assert.equal(parseRateLimitNumber(null), null);
 });
 
-test('computeTrafficSummary calculates RPM, TPM, retries and input-only TPM accurately', () => {
+test('unitless catalog tpdLimit is flagged as ambiguous and never conflated with RPD or TPD', () => {
+  const gemmaLike: RateLimitModel = {
+    ...baseModel,
+    slug: 'gemma-like',
+    rpmLimit: '30',
+    tpmLimit: '15000',
+    tpdLimit: '14400',
+  };
+  const daily = resolveCatalogDailyLimits(gemmaLike);
+  assert.equal(daily.catalogRpd, null);
+  assert.equal(daily.catalogTpd, null);
+  assert.equal(daily.ambiguousCatalogDailyLimitRaw, '14400');
+
+  const evalRes = evaluateRateLimitModel(gemmaLike, {
+    ...baseInputs,
+    requestsPerDay: 1_000,
+    customRpmLimit: null,
+    customTpmLimit: null,
+    customRpdLimit: null,
+    customTpdLimit: null,
+  });
+  assert.equal(evalRes.rpdCheck.limit, null);
+  assert.equal(evalRes.rpdCheck.source, 'none');
+  assert.equal(evalRes.tpdCheck.limit, null);
+  assert.equal(evalRes.tpdCheck.source, 'none');
+  assert.equal(evalRes.ambiguousCatalogDailyLimitRaw, '14400');
+
+  // Explicit unit suffixes and dedicated rpdLimit ARE parsed into their respective checks
+  const explicitRpdModel: RateLimitModel = { ...baseModel, tpdLimit: '50 RPD' };
+  const explicitTpdModel: RateLimitModel = { ...baseModel, tpdLimit: '10M TPD' };
+  const dedicatedRpdModel: RateLimitModel = { ...baseModel, rpdLimit: '100', tpdLimit: '5M TPD' };
+
+  assert.deepEqual(resolveCatalogDailyLimits(explicitRpdModel), {
+    catalogRpd: 50,
+    catalogTpd: null,
+    ambiguousCatalogDailyLimitRaw: null,
+  });
+  assert.deepEqual(resolveCatalogDailyLimits(explicitTpdModel), {
+    catalogRpd: null,
+    catalogTpd: 10_000_000,
+    ambiguousCatalogDailyLimitRaw: null,
+  });
+  assert.deepEqual(resolveCatalogDailyLimits(dedicatedRpdModel), {
+    catalogRpd: 100,
+    catalogTpd: 5_000_000,
+    ambiguousCatalogDailyLimitRaw: null,
+  });
+
+  // Model with ONLY unitless tpdLimit is not counted as having a verified catalog rate limit
+  const ambiguousOnly: RateLimitModel = {
+    ...baseModel,
+    rpmLimit: null,
+    tpmLimit: null,
+    tpdLimit: '14400',
+  };
+  assert.equal(hasVerifiedCatalogRateLimit(ambiguousOnly), false);
+});
+
+test('RPD (requests/day) and TPD (tokens/day) are evaluated independently without conflation', () => {
+  const evalRes = evaluateRateLimitModel(baseModel, {
+    ...baseInputs,
+    requestsPerDay: 1_000, // 1,000 req/day
+    activeHoursPerDay: 10,
+    peakBurstMultiplier: 1,
+    inputTokensPerRequest: 2_000,
+    outputTokensPerRequest: 500, // 2,500 tok/req -> 2,500,000 tok/day
+    customRpdLimit: 2_000, // 50% RPD utilization (healthy)
+    customTpdLimit: 1_250_000, // 200% TPD utilization (blocked!)
+  });
+
+  assert.equal(evalRes.traffic.effectiveRequestsPerDay, 1_000);
+  assert.equal(evalRes.traffic.effectiveTokensPerDay, 2_500_000);
+  assert.equal(evalRes.rpdCheck.exceeds, false);
+  assert.ok(Math.abs((evalRes.rpdCheck.utilizationPercent ?? 0) - 50) < 1e-9);
+  assert.equal(evalRes.tpdCheck.exceeds, true);
+  assert.ok(Math.abs((evalRes.tpdCheck.utilizationPercent ?? 0) - 200) < 1e-9);
+  assert.equal(evalRes.primaryBottleneck, 'tpd');
+  assert.equal(evalRes.status, 'blocked');
+  assert.ok(Math.abs((evalRes.headroomMultiplier ?? 0) - 0.5) < 1e-9);
+});
+
+test('computeTrafficSummary calculates RPM, TPM, TPD, retries and input-only token mode accurately', () => {
   const summary = computeTrafficSummary({
     ...baseInputs,
     requestsPerDay: 36_000, // 36,000 / (12*60) = 50 avg RPM
@@ -76,6 +174,7 @@ test('computeTrafficSummary calculates RPM, TPM, retries and input-only TPM accu
   assert.ok(Math.abs(summary.peakRpm - 165) < 1e-9);
   assert.equal(summary.tokensPerRequestForTpm, 2_500);
   assert.ok(Math.abs(summary.peakTpm - 412_500) < 1e-9);
+  assert.ok(Math.abs(summary.effectiveTokensPerDay - 39_600 * 2_500) < 1e-9);
 
   const inputOnly = computeTrafficSummary({
     ...baseInputs,
@@ -83,6 +182,7 @@ test('computeTrafficSummary calculates RPM, TPM, retries and input-only TPM accu
   });
   assert.equal(inputOnly.tokensPerRequestForTpm, 2_000);
   assert.ok(Math.abs(inputOnly.peakTpm - 300_000) < 1e-9);
+  assert.ok(Math.abs(inputOnly.effectiveTokensPerDay - 36_000 * 2_000) < 1e-9);
 });
 
 test('evaluateRateLimitModel applies Little Law concurrency, headroom, and pricingEngine parity', () => {
@@ -131,84 +231,140 @@ test('evaluateRateLimitModel applies Little Law concurrency, headroom, and prici
   assert.ok(Math.abs((evalResult.monthlyBatchCost ?? 0) - direct.monthlyTotalCost * 0.5) < 1e-9);
 });
 
-test('custom_only overrides catalog limits and undocumented models report unverified_limits when custom is null', () => {
-  const customOnly = evaluateRateLimitModel(baseModel, {
+test('partial limits (e.g. RPM set, TPM unset) are NEVER interpreted as unlimited capacity', () => {
+  const rpmOnlyModel: RateLimitModel = {
+    ...baseModel,
+    slug: 'rpm-only',
+    rpmLimit: '10000',
+    tpmLimit: null,
+    tpdLimit: null,
+  };
+  const partialEval = evaluateRateLimitModel(rpmOnlyModel, {
     ...baseInputs,
-    limitSourceMode: 'custom_only',
-    customRpmLimit: 2_000,
-    customTpmLimit: 2_000_000,
+    customRpmLimit: null,
+    customTpmLimit: null,
+    customRpdLimit: null,
+    customTpdLimit: null,
   });
+
+  assert.equal(partialEval.hasCompleteCoreLimits, false);
+  assert.deepEqual(partialEval.missingCoreLimits, ['tpm']);
+  assert.equal(partialEval.status, 'unverified_limits');
+  assert.equal(partialEval.maxSustainablePeakRpm, null);
+  assert.equal(partialEval.headroomMultiplier, null);
+
+  // Even with TPM unset, an actual RPM breach STILL blocks
+  const rpmBreach = evaluateRateLimitModel(
+    { ...rpmOnlyModel, rpmLimit: '50' },
+    { ...baseInputs, customRpmLimit: null, customTpmLimit: null },
+  );
+  assert.equal(rpmBreach.status, 'blocked');
+  assert.equal(rpmBreach.primaryBottleneck, 'rpm');
+  assert.equal(rpmBreach.headroomMultiplier, null);
+});
+
+test('custom_only overrides catalog limits and suppresses catalog ambiguous daily cap warnings', () => {
+  const customOnly = evaluateRateLimitModel(
+    { ...baseModel, tpdLimit: '14400' },
+    {
+      ...baseInputs,
+      limitSourceMode: 'custom_only',
+      customRpmLimit: 2_000,
+      customTpmLimit: 2_000_000,
+    },
+  );
   assert.equal(customOnly.rpmCheck.source, 'custom');
   assert.equal(customOnly.rpmCheck.limit, 2_000);
   assert.equal(customOnly.tpmCheck.source, 'custom');
   assert.equal(customOnly.tpmCheck.limit, 2_000_000);
+  assert.equal(customOnly.ambiguousCatalogDailyLimitRaw, null);
   assert.equal(customOnly.status, 'ok');
-
-  const undocumentedModel: RateLimitModel = {
-    ...baseModel,
-    slug: 'undoc',
-    tokPerSec: null,
-    rpmLimit: null,
-    tpmLimit: null,
-    tpdLimit: null,
-  };
-  const unverified = evaluateRateLimitModel(undocumentedModel, {
-    ...baseInputs,
-    customRpmLimit: null,
-    customTpmLimit: null,
-    customRpdLimit: null,
-  });
-  assert.equal(unverified.usesEstimatedSpeed, true);
-  assert.equal(unverified.effectiveTokPerSec, baseInputs.fallbackTokPerSec);
-  assert.equal(unverified.status, 'unverified_limits');
-  assert.equal(unverified.maxSustainablePeakRpm, null);
-  assert.equal(unverified.headroomMultiplier, null);
 });
 
-test('blocks on context window, max output, and daily RPD cap (catalog tpdLimit)', () => {
-  const rpdCappedModel: RateLimitModel = {
-    ...baseModel,
-    slug: 'free-router',
-    rpmLimit: '20',
-    tpmLimit: null,
-    tpdLimit: '50',
-  };
-  const rpdEval = evaluateRateLimitModel(rpdCappedModel, {
+test('IEEE-754 floating-point boundaries do not cause false breaches or +1 worker slot jumps', () => {
+  // Exact SLA boundary: 0.1s TTFT + 20 / 100 tok/s (0.2s) = 0.30000000000000004s vs 0.3s SLA
+  // Exact worker boundary: 480 peak RPM (8 req/s) * 0.3s * 1.25 = 3.0000000000000004 -> should be 3 workers, not 4!
+  const boundaryEval = evaluateRateLimitModel(baseModel, {
     ...baseInputs,
-    requestsPerDay: 100,
+    requestsPerDay: 480 * 60, // 480 avg RPM over 1h
+    activeHoursPerDay: 1,
+    peakBurstMultiplier: 1,
+    retriesPercent: 0,
+    outputTokensPerRequest: 20,
+    ttftSeconds: 0.1,
+    targetLatencySeconds: 0.3,
+    customRpmLimit: 1_000,
+    customTpmLimit: 10_000_000,
+  });
+  assert.equal(boundaryEval.exceedsLatencySla, false);
+  assert.equal(boundaryEval.recommendedWorkerSlots, 3);
+
+  // Exact retry boundary: 1000 * (1 + 14 / 100) = 1140.0000000000002 vs 1140 RPD cap
+  const retryBoundary = evaluateRateLimitModel(baseModel, {
+    ...baseInputs,
+    requestsPerDay: 1_000,
+    retriesPercent: 14,
+    customRpdLimit: 1_140,
+  });
+  assert.equal(retryBoundary.rpdCheck.exceeds, false);
+
+  // Tiny positive concurrency still rounds up to 1 worker slot (not 0)
+  const tinyTraffic = evaluateRateLimitModel(baseModel, {
+    ...baseInputs,
+    requestsPerDay: 1,
     activeHoursPerDay: 24,
     peakBurstMultiplier: 1,
-    customRpmLimit: null,
-    customTpmLimit: null,
-    customRpdLimit: null,
+    outputTokensPerRequest: 1,
+    ttftSeconds: 0,
   });
-  assert.equal(rpdEval.rpdCheck.source, 'catalog');
-  assert.equal(rpdEval.rpdCheck.limit, 50);
-  assert.equal(rpdEval.rpdCheck.exceeds, true);
-  assert.equal(rpdEval.primaryBottleneck, 'rpd');
-  assert.equal(rpdEval.status, 'blocked');
-  assert.ok(Math.abs((rpdEval.headroomMultiplier ?? 0) - 0.5) < 1e-9);
-
-  const ctxOverflow = evaluateRateLimitModel(baseModel, {
-    ...baseInputs,
-    inputTokensPerRequest: 120_000,
-    outputTokensPerRequest: 12_000, // 132K > 128K context
-  });
-  assert.equal(ctxOverflow.exceedsContextWindow, true);
-  assert.equal(ctxOverflow.primaryBottleneck, 'context_window');
-  assert.equal(ctxOverflow.status, 'blocked');
-
-  const outOverflow = evaluateRateLimitModel(baseModel, {
-    ...baseInputs,
-    inputTokensPerRequest: 2_000,
-    outputTokensPerRequest: 20_000, // > 16K max output
-  });
-  assert.equal(outOverflow.exceedsMaxOutput, true);
-  assert.equal(outOverflow.primaryBottleneck, 'max_output');
-  assert.equal(outOverflow.status, 'blocked');
+  assert.ok(tinyTraffic.peakConcurrency > 0);
+  assert.equal(tinyTraffic.recommendedWorkerSlots, 1);
 });
 
-test('sanitizes non-finite and out-of-range inputs and handles zero traffic cleanly', () => {
+test('verifies context window and max output independently including numeric/comma formats and simultaneous breaches', () => {
+  assert.equal(parseTokenLimit(16384), 16384);
+  assert.equal(parseTokenLimit('32,768'), 32768);
+  assert.equal(parseTokenLimit('128K'), 128_000);
+  assert.equal(parseTokenLimit('1.05M'), 1_050_000);
+
+  const numericMaxOutModel: RateLimitModel = {
+    ...baseModel,
+    contextWindow: '128,000',
+    maxOutputTokens: 16384,
+  };
+
+  // Output fits maxOutput (12K <= 16,384) but total overflows context (120K + 12K = 132K > 128K)
+  const ctxOnly = evaluateRateLimitModel(numericMaxOutModel, {
+    ...baseInputs,
+    inputTokensPerRequest: 120_000,
+    outputTokensPerRequest: 12_000,
+  });
+  assert.equal(ctxOnly.exceedsContextWindow, true);
+  assert.equal(ctxOnly.exceedsMaxOutput, false);
+  assert.equal(ctxOnly.primaryBottleneck, 'context_window');
+
+  // Total fits context (2K + 20K = 22K <= 128K) but output overflows maxOutput (20K > 16,384)
+  const outOnly = evaluateRateLimitModel(numericMaxOutModel, {
+    ...baseInputs,
+    inputTokensPerRequest: 2_000,
+    outputTokensPerRequest: 20_000,
+  });
+  assert.equal(outOnly.exceedsContextWindow, false);
+  assert.equal(outOnly.exceedsMaxOutput, true);
+  assert.equal(outOnly.primaryBottleneck, 'max_output');
+
+  // Simultaneous context + maxOutput + TPM breaches are all reported in activeBreaches
+  const multiBreach = evaluateRateLimitModel(numericMaxOutModel, {
+    ...baseInputs,
+    inputTokensPerRequest: 120_000,
+    outputTokensPerRequest: 20_000,
+  });
+  assert.ok(multiBreach.activeBreaches.includes('context_window'));
+  assert.ok(multiBreach.activeBreaches.includes('max_output'));
+  assert.ok(multiBreach.activeBreaches.includes('tpm'));
+});
+
+test('sanitizes zero, missing, negative, and extreme inputs without NaN or Infinity', () => {
   const sanitized = sanitizeRateLimitInputs({
     ...baseInputs,
     requestsPerDay: Number.NaN,
@@ -217,6 +373,7 @@ test('sanitizes non-finite and out-of-range inputs and handles zero traffic clea
     retriesPercent: 500,
     fallbackTokPerSec: -5,
     customRpmLimit: -10,
+    customTpdLimit: 0,
   });
   assert.equal(sanitized.requestsPerDay, 25_000);
   assert.equal(sanitized.activeHoursPerDay, 1);
@@ -224,6 +381,7 @@ test('sanitizes non-finite and out-of-range inputs and handles zero traffic clea
   assert.equal(sanitized.retriesPercent, 100);
   assert.equal(sanitized.fallbackTokPerSec, 1);
   assert.equal(sanitized.customRpmLimit, null);
+  assert.equal(sanitized.customTpdLimit, null);
 
   const zeroTraffic = evaluateRateLimitModel(baseModel, {
     ...baseInputs,
@@ -233,6 +391,31 @@ test('sanitizes non-finite and out-of-range inputs and handles zero traffic clea
   assert.equal(zeroTraffic.recommendedWorkerSlots, 0);
   assert.equal(zeroTraffic.headroomMultiplier, null);
   assert.equal(zeroTraffic.monthlyCost, 0);
+
+  const zeroTokens = evaluateRateLimitModel(baseModel, {
+    ...baseInputs,
+    inputTokensPerRequest: 0,
+    outputTokensPerRequest: 0,
+  });
+  assert.equal(zeroTokens.maxSustainablePeakRpm, 500);
+  assert.ok(Number.isFinite(zeroTokens.headroomMultiplier ?? Number.NaN));
+
+  const extreme = evaluateRateLimitModel(baseModel, {
+    ...baseInputs,
+    requestsPerDay: 1_000_000_000,
+    activeHoursPerDay: 1,
+    peakBurstMultiplier: 50,
+    retriesPercent: 100,
+    inputTokensPerRequest: 10_000_000,
+    outputTokensPerRequest: 10_000_000,
+    ttftSeconds: 120,
+    fallbackTokPerSec: 1,
+  });
+  assert.ok(Number.isFinite(extreme.traffic.peakTpm));
+  assert.ok(Number.isFinite(extreme.traffic.effectiveTokensPerDay));
+  assert.ok(Number.isFinite(extreme.peakConcurrency));
+  assert.ok(Number.isFinite(extreme.recommendedWorkerSlots));
+  assert.equal(extreme.status, 'blocked');
 });
 
 test('rankRateLimitEvaluations sorts deterministically across modes and presets remain valid', () => {

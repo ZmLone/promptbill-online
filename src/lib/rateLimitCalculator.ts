@@ -6,6 +6,7 @@ import {
 
 export type LimitSourceMode = 'catalog_or_custom' | 'custom_only';
 export type LimitSource = 'catalog' | 'custom' | 'none';
+export type RateLimitUnit = 'RPM' | 'TPM' | 'RPD' | 'TPD';
 export type RateLimitStatus = 'ok' | 'tight' | 'blocked' | 'unverified_limits';
 export type BottleneckKind =
   | 'context_window'
@@ -13,13 +14,15 @@ export type BottleneckKind =
   | 'rpm'
   | 'tpm'
   | 'rpd'
+  | 'tpd'
   | 'latency_sla'
   | 'none';
 
 export interface RateLimitModel extends LLMModel {
-  maxOutputTokens?: string | null;
+  maxOutputTokens?: string | number | null;
   rpmLimit?: string | number | null;
   tpmLimit?: string | number | null;
+  rpdLimit?: string | number | null;
   tpdLimit?: string | number | null;
   speedProvenanceStatus?: string | null;
   lastVerified?: string | null;
@@ -40,6 +43,7 @@ export interface RateLimitInputs {
   customRpmLimit: number | null;
   customTpmLimit: number | null;
   customRpdLimit: number | null;
+  customTpdLimit?: number | null;
   targetLatencySeconds: number | null;
 }
 
@@ -53,6 +57,7 @@ export interface RateLimitPreset {
 export interface TrafficSummary {
   requestsPerDay: number;
   effectiveRequestsPerDay: number;
+  effectiveTokensPerDay: number;
   monthlyRequests: number;
   effectiveMonthlyRequests: number;
   activeHoursPerDay: number;
@@ -92,9 +97,16 @@ export interface RateLimitModelEvaluation {
   rpmCheck: LimitCheck;
   tpmCheck: LimitCheck;
   rpdCheck: LimitCheck;
+  tpdCheck: LimitCheck;
+  /** Raw catalog `tpdLimit` string when unitless (RPD vs. TPD ambiguous in schema) and ignored by quota checks. */
+  ambiguousCatalogDailyLimitRaw: string | null;
+  hasDocumentedCatalogLimit: boolean;
+  hasCompleteCoreLimits: boolean;
+  missingCoreLimits: Array<'rpm' | 'tpm'>;
   maxSustainablePeakRpm: number | null;
   headroomMultiplier: number | null;
   tightestUtilizationPercent: number | null;
+  activeBreaches: BottleneckKind[];
   primaryBottleneck: BottleneckKind;
   status: RateLimitStatus;
   hasPricingData: boolean;
@@ -112,6 +124,8 @@ export const MAX_TOK_PER_SEC = 10_000;
 export const MAX_LIMIT_VALUE = 1_000_000_000_000;
 export const WORKER_HEADROOM_FACTOR = 1.25;
 export const TIGHT_UTILIZATION_THRESHOLD = 75;
+
+const RELATIVE_EPSILON = 1e-12;
 
 export const RATE_LIMIT_PRESETS: RateLimitPreset[] = [
   {
@@ -133,6 +147,7 @@ export const RATE_LIMIT_PRESETS: RateLimitPreset[] = [
       customRpmLimit: 500,
       customTpmLimit: 400_000,
       customRpdLimit: null,
+      customTpdLimit: null,
       targetLatencySeconds: 10,
     },
   },
@@ -155,6 +170,7 @@ export const RATE_LIMIT_PRESETS: RateLimitPreset[] = [
       customRpmLimit: 2_000,
       customTpmLimit: 2_000_000,
       customRpdLimit: null,
+      customTpdLimit: null,
       targetLatencySeconds: 12,
     },
   },
@@ -177,13 +193,14 @@ export const RATE_LIMIT_PRESETS: RateLimitPreset[] = [
       customRpmLimit: 30,
       customTpmLimit: 40_000,
       customRpdLimit: 2_000,
+      customTpdLimit: null,
       targetLatencySeconds: 15,
     },
   },
   {
     id: 'batch-extraction',
     label: 'Bulk document pipeline',
-    description: '500K long-context extraction calls/day over 8-hour ETL windows; checks sync limits vs. Batch API offload.',
+    description: '500K long-context calls/day over 8h sync windows; compares sync quotas/workers vs. async Batch API cost.',
     inputs: {
       requestsPerDay: 500_000,
       activeHoursPerDay: 8,
@@ -199,6 +216,7 @@ export const RATE_LIMIT_PRESETS: RateLimitPreset[] = [
       customRpmLimit: 5_000,
       customTpmLimit: 5_000_000,
       customRpdLimit: null,
+      customTpdLimit: null,
       targetLatencySeconds: null,
     },
   },
@@ -216,24 +234,105 @@ function clampOptionalPositive(value: number | null | undefined, max: number): n
   return Math.min(max, value);
 }
 
+export interface ParsedRateLimit {
+  value: number;
+  explicitUnit: RateLimitUnit | null;
+}
+
 /**
- * Parse a positive rate-limit value from catalog strings/numbers (e.g. "30000", "30,000", "500K", "5M").
+ * Parse a positive rate-limit value and optional explicit unit suffix (RPM, TPM, RPD, TPD).
+ * Rejects malformed strings and non-positive numbers.
  */
-export function parseRateLimitNumber(raw: string | number | null | undefined): number | null {
+export function parseRateLimitValue(raw: string | number | null | undefined): ParsedRateLimit | null {
   if (raw === null || raw === undefined) return null;
   if (typeof raw === 'number') {
-    return Number.isFinite(raw) && raw > 0 ? raw : null;
+    return Number.isFinite(raw) && raw > 0 ? { value: raw, explicitUnit: null } : null;
   }
   const cleaned = String(raw).trim().replace(/,/g, '').toUpperCase();
   if (!cleaned) return null;
-  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*([KMB])?(?:\s*(?:RPM|TPM|RPD|TPD))?$/);
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*([KMB])?(?:\s*(RPM|TPM|RPD|TPD))?$/);
   if (!match) return null;
   const base = Number(match[1]);
   if (!Number.isFinite(base) || base <= 0) return null;
   const suffix = match[2];
   const multiplier = suffix === 'B' ? 1e9 : suffix === 'M' ? 1e6 : suffix === 'K' ? 1e3 : 1;
   const total = base * multiplier;
-  return Number.isFinite(total) && total > 0 ? total : null;
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const explicitUnit = (match[3] as RateLimitUnit | undefined) ?? null;
+  return { value: total, explicitUnit };
+}
+
+/**
+ * Parse a positive rate-limit number with strict unit validation.
+ * - If `expectedUnit` is provided and the string carries a different explicit unit (e.g. "500K TPD" when expecting "RPD"), returns `null`.
+ * - If `requireExplicitUnit` is true, unitless values return `null` (used to avoid conflating ambiguous `tpdLimit` fields).
+ */
+export function parseRateLimitNumber(
+  raw: string | number | null | undefined,
+  expectedUnit?: RateLimitUnit,
+  requireExplicitUnit = false,
+): number | null {
+  const parsed = parseRateLimitValue(raw);
+  if (!parsed) return null;
+  if (requireExplicitUnit && parsed.explicitUnit === null) {
+    return null;
+  }
+  if (expectedUnit && parsed.explicitUnit !== null && parsed.explicitUnit !== expectedUnit) {
+    return null;
+  }
+  return parsed.value;
+}
+
+/**
+ * Safely parse context window or max-output token limits from strings (including comma-formatted) or numbers.
+ */
+export function parseTokenLimit(raw: string | number | null | undefined): number | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? raw : null;
+  }
+  const normalized = String(raw).trim().replace(/,/g, '');
+  if (!normalized) return null;
+  return parseContextTokens(normalized);
+}
+
+/**
+ * Resolve catalog daily limits without ever conflating requests-per-day (RPD) and tokens-per-day (TPD):
+ * - Explicit `model.rpdLimit` (unitless or `RPD` suffix) -> RPD
+ * - `model.tpdLimit` with explicit `RPD` suffix -> RPD
+ * - `model.tpdLimit` with explicit `TPD` suffix -> TPD
+ * - Unitless `model.tpdLimit` (e.g. legacy catalog rows storing 14400 or 50 in `tpdLimit`) -> flagged as ambiguous, never silently applied to either RPD or TPD.
+ */
+export function resolveCatalogDailyLimits(model: RateLimitModel): {
+  catalogRpd: number | null;
+  catalogTpd: number | null;
+  ambiguousCatalogDailyLimitRaw: string | null;
+} {
+  let catalogRpd = parseRateLimitNumber(model.rpdLimit, 'RPD', false);
+  let catalogTpd: number | null = null;
+  let ambiguousCatalogDailyLimitRaw: string | null = null;
+
+  const parsedTpdField = parseRateLimitValue(model.tpdLimit);
+  if (parsedTpdField) {
+    if (parsedTpdField.explicitUnit === 'TPD') {
+      catalogTpd = parsedTpdField.value;
+    } else if (parsedTpdField.explicitUnit === 'RPD') {
+      if (catalogRpd === null) {
+        catalogRpd = parsedTpdField.value;
+      }
+    } else if (parsedTpdField.explicitUnit === null) {
+      ambiguousCatalogDailyLimitRaw = String(model.tpdLimit).trim();
+    }
+  }
+
+  return { catalogRpd, catalogTpd, ambiguousCatalogDailyLimitRaw };
+}
+
+export function hasVerifiedCatalogRateLimit(model: RateLimitModel): boolean {
+  if (parseRateLimitNumber(model.rpmLimit, 'RPM') !== null) return true;
+  if (parseRateLimitNumber(model.tpmLimit, 'TPM') !== null) return true;
+  const daily = resolveCatalogDailyLimits(model);
+  return daily.catalogRpd !== null || daily.catalogTpd !== null;
 }
 
 export function sanitizeRateLimitInputs(inputs: RateLimitInputs): RateLimitInputs {
@@ -252,6 +351,7 @@ export function sanitizeRateLimitInputs(inputs: RateLimitInputs): RateLimitInput
     customRpmLimit: clampOptionalPositive(inputs.customRpmLimit, MAX_LIMIT_VALUE),
     customTpmLimit: clampOptionalPositive(inputs.customTpmLimit, MAX_LIMIT_VALUE),
     customRpdLimit: clampOptionalPositive(inputs.customRpdLimit, MAX_LIMIT_VALUE),
+    customTpdLimit: clampOptionalPositive(inputs.customTpdLimit, MAX_LIMIT_VALUE),
     targetLatencySeconds: clampOptionalPositive(inputs.targetLatencySeconds, 3_600),
   };
 }
@@ -269,11 +369,13 @@ export function computeTrafficSummary(rawInputs: RateLimitInputs): TrafficSummar
     : inputs.inputTokensPerRequest;
   const averageTpm = averageRpm * tokensPerRequestForTpm;
   const peakTpm = peakRpm * tokensPerRequestForTpm;
+  const effectiveTokensPerDay = effectiveRequestsPerDay * tokensPerRequestForTpm;
   const totalTokensPerRequest = inputs.inputTokensPerRequest + inputs.outputTokensPerRequest;
 
   return {
     requestsPerDay: inputs.requestsPerDay,
     effectiveRequestsPerDay,
+    effectiveTokensPerDay,
     monthlyRequests,
     effectiveMonthlyRequests,
     activeHoursPerDay: inputs.activeHoursPerDay,
@@ -287,8 +389,12 @@ export function computeTrafficSummary(rawInputs: RateLimitInputs): TrafficSummar
   };
 }
 
+function exceedsWithTolerance(actual: number, limit: number): boolean {
+  return actual > limit * (1 + RELATIVE_EPSILON);
+}
+
 function resolveLimit(
-  catalogRaw: string | number | null | undefined,
+  catalogVal: number | null,
   customLimit: number | null,
   mode: LimitSourceMode,
 ): { limit: number | null; source: LimitSource } {
@@ -297,7 +403,6 @@ function resolveLimit(
       ? { limit: customLimit, source: 'custom' }
       : { limit: null, source: 'none' };
   }
-  const catalogVal = parseRateLimitNumber(catalogRaw);
   if (catalogVal !== null) {
     return { limit: catalogVal, source: 'catalog' };
   }
@@ -309,11 +414,11 @@ function resolveLimit(
 
 function buildLimitCheck(
   required: number,
-  catalogRaw: string | number | null | undefined,
+  catalogVal: number | null,
   customLimit: number | null,
   mode: LimitSourceMode,
 ): LimitCheck {
-  const { limit, source } = resolveLimit(catalogRaw, customLimit, mode);
+  const { limit, source } = resolveLimit(catalogVal, customLimit, mode);
   if (limit === null) {
     return {
       required,
@@ -329,7 +434,7 @@ function buildLimitCheck(
     limit,
     source,
     utilizationPercent,
-    exceeds: required > limit,
+    exceeds: exceedsWithTolerance(required, limit),
   };
 }
 
@@ -353,71 +458,96 @@ export function evaluateRateLimitModel(
   const estimatedLatencySeconds = inputs.ttftSeconds + generationSeconds;
   const exceedsLatencySla =
     inputs.targetLatencySeconds !== null
-      ? estimatedLatencySeconds > inputs.targetLatencySeconds
+      ? exceedsWithTolerance(estimatedLatencySeconds, inputs.targetLatencySeconds)
       : null;
 
-  // Little's Law: L = lambda * W
+  // Little's Law: L = lambda * W (peakRpm / 60 converts req/min -> req/sec)
   const averageConcurrency = (traffic.averageRpm / 60) * estimatedLatencySeconds;
   const peakConcurrency = (traffic.peakRpm / 60) * estimatedLatencySeconds;
+  const rawWorkerSlots = peakConcurrency * WORKER_HEADROOM_FACTOR;
   const recommendedWorkerSlots =
-    peakConcurrency > 0 ? Math.ceil(peakConcurrency * WORKER_HEADROOM_FACTOR) : 0;
+    rawWorkerSlots > 0 ? Math.max(1, Math.ceil(rawWorkerSlots - RELATIVE_EPSILON)) : 0;
 
-  const contextWindowTokens = parseContextTokens(model.contextWindow);
-  const maxOutputTokens = parseContextTokens(model.maxOutputTokens);
+  // Context window and max output limits evaluated independently
+  const contextWindowTokens = parseTokenLimit(model.contextWindow);
+  const maxOutputTokens = parseTokenLimit(model.maxOutputTokens);
   const exceedsContextWindow =
     contextWindowTokens !== null ? traffic.totalTokensPerRequest > contextWindowTokens : null;
   const exceedsMaxOutput =
     maxOutputTokens !== null ? inputs.outputTokensPerRequest > maxOutputTokens : null;
 
+  const catalogRpm = parseRateLimitNumber(model.rpmLimit, 'RPM');
+  const catalogTpm = parseRateLimitNumber(model.tpmLimit, 'TPM');
+  const { catalogRpd, catalogTpd, ambiguousCatalogDailyLimitRaw } =
+    resolveCatalogDailyLimits(model);
+  const hasDocumentedCatalogLimit =
+    catalogRpm !== null || catalogTpm !== null || catalogRpd !== null || catalogTpd !== null;
+
   const rpmCheck = buildLimitCheck(
     traffic.peakRpm,
-    model.rpmLimit,
+    catalogRpm,
     inputs.customRpmLimit,
     inputs.limitSourceMode,
   );
   const tpmCheck = buildLimitCheck(
     traffic.peakTpm,
-    model.tpmLimit,
+    catalogTpm,
     inputs.customTpmLimit,
     inputs.limitSourceMode,
   );
-  // Note: Catalog `tpdLimit` stores daily request caps (RPD), e.g. 14,400 RPD on Google AI Studio or 50 RPD on OpenRouter Free.
   const rpdCheck = buildLimitCheck(
     traffic.effectiveRequestsPerDay,
-    model.tpdLimit,
+    catalogRpd,
     inputs.customRpdLimit,
     inputs.limitSourceMode,
   );
+  const tpdCheck = buildLimitCheck(
+    traffic.effectiveTokensPerDay,
+    catalogTpd,
+    inputs.customTpdLimit ?? null,
+    inputs.limitSourceMode,
+  );
 
-  // Max sustainable peak RPM across configured RPM & TPM caps
-  const rpmCapCandidates: number[] = [];
-  if (rpmCheck.limit !== null) {
-    rpmCapCandidates.push(rpmCheck.limit);
-  }
-  if (tpmCheck.limit !== null && traffic.tokensPerRequestForTpm > 0) {
-    rpmCapCandidates.push(tpmCheck.limit / traffic.tokensPerRequestForTpm);
-  }
-  const maxSustainablePeakRpm =
-    rpmCapCandidates.length > 0 ? Math.min(...rpmCapCandidates) : null;
+  // Unknown core minute limits (RPM or TPM) must never be treated as unlimited capacity
+  const missingCoreLimits: Array<'rpm' | 'tpm'> = [];
+  if (rpmCheck.limit === null) missingCoreLimits.push('rpm');
+  if (tpmCheck.limit === null) missingCoreLimits.push('tpm');
+  const hasCompleteCoreLimits = missingCoreLimits.length === 0;
 
-  const headroomCandidates: number[] = [];
-  if (rpmCheck.limit !== null && traffic.peakRpm > 0) {
-    headroomCandidates.push(rpmCheck.limit / traffic.peakRpm);
+  let maxSustainablePeakRpm: number | null = null;
+  if (hasCompleteCoreLimits && rpmCheck.limit !== null && tpmCheck.limit !== null) {
+    maxSustainablePeakRpm =
+      traffic.tokensPerRequestForTpm > 0
+        ? Math.min(rpmCheck.limit, tpmCheck.limit / traffic.tokensPerRequestForTpm)
+        : rpmCheck.limit;
   }
-  if (tpmCheck.limit !== null && traffic.peakTpm > 0) {
-    headroomCandidates.push(tpmCheck.limit / traffic.peakTpm);
-  }
-  if (rpdCheck.limit !== null && traffic.effectiveRequestsPerDay > 0) {
-    headroomCandidates.push(rpdCheck.limit / traffic.effectiveRequestsPerDay);
-  }
-  const headroomMultiplier =
-    headroomCandidates.length > 0 ? Math.min(...headroomCandidates) : null;
 
-  // Determine tightest utilization and primary bottleneck
-  const limitChecks: Array<{ kind: 'rpm' | 'tpm' | 'rpd'; check: LimitCheck }> = [
+  let headroomMultiplier: number | null = null;
+  if (hasCompleteCoreLimits) {
+    const headroomCandidates: number[] = [];
+    if (rpmCheck.limit !== null && traffic.peakRpm > 0) {
+      headroomCandidates.push(rpmCheck.limit / traffic.peakRpm);
+    }
+    if (tpmCheck.limit !== null && traffic.peakTpm > 0) {
+      headroomCandidates.push(tpmCheck.limit / traffic.peakTpm);
+    }
+    if (rpdCheck.limit !== null && traffic.effectiveRequestsPerDay > 0) {
+      headroomCandidates.push(rpdCheck.limit / traffic.effectiveRequestsPerDay);
+    }
+    if (tpdCheck.limit !== null && traffic.effectiveTokensPerDay > 0) {
+      headroomCandidates.push(tpdCheck.limit / traffic.effectiveTokensPerDay);
+    }
+    if (headroomCandidates.length > 0) {
+      headroomMultiplier = Math.min(...headroomCandidates);
+    }
+  }
+
+  // Determine tightest utilization and active breaches across all configured quotas
+  const limitChecks: Array<{ kind: 'rpm' | 'tpm' | 'rpd' | 'tpd'; check: LimitCheck }> = [
     { kind: 'rpm', check: rpmCheck },
     { kind: 'tpm', check: tpmCheck },
     { kind: 'rpd', check: rpdCheck },
+    { kind: 'tpd', check: tpdCheck },
   ];
   const configuredLimits = limitChecks.filter((entry) => entry.check.utilizationPercent !== null);
   configuredLimits.sort(
@@ -426,18 +556,22 @@ export function evaluateRateLimitModel(
   const tightestLimit = configuredLimits[0] ?? null;
   const tightestUtilizationPercent = tightestLimit?.check.utilizationPercent ?? null;
 
-  const anyRateLimitExceeded = configuredLimits.some((entry) => entry.check.exceeds === true);
+  const activeBreaches: BottleneckKind[] = [];
+  if (exceedsContextWindow === true) activeBreaches.push('context_window');
+  if (exceedsMaxOutput === true) activeBreaches.push('max_output');
+  for (const entry of configuredLimits) {
+    if (entry.check.exceeds === true) {
+      activeBreaches.push(entry.kind);
+    }
+  }
+
   const anyRateLimitTight = configuredLimits.some(
     (entry) => (entry.check.utilizationPercent ?? 0) >= TIGHT_UTILIZATION_THRESHOLD,
   );
 
   let primaryBottleneck: BottleneckKind = 'none';
-  if (exceedsContextWindow === true) {
-    primaryBottleneck = 'context_window';
-  } else if (exceedsMaxOutput === true) {
-    primaryBottleneck = 'max_output';
-  } else if (anyRateLimitExceeded && tightestLimit) {
-    primaryBottleneck = tightestLimit.kind;
+  if (activeBreaches.length > 0) {
+    primaryBottleneck = activeBreaches[0];
   } else if (exceedsLatencySla === true) {
     primaryBottleneck = 'latency_sla';
   } else if (tightestLimit && (tightestLimit.check.utilizationPercent ?? 0) > 0) {
@@ -445,54 +579,45 @@ export function evaluateRateLimitModel(
   }
 
   let status: RateLimitStatus;
-  if (exceedsContextWindow === true || exceedsMaxOutput === true || anyRateLimitExceeded) {
+  if (activeBreaches.length > 0) {
     status = 'blocked';
   } else if (anyRateLimitTight || exceedsLatencySla === true) {
     status = 'tight';
-  } else if (configuredLimits.length === 0) {
+  } else if (!hasCompleteCoreLimits) {
     status = 'unverified_limits';
   } else {
     status = 'ok';
   }
 
-  // Monthly API cost via shared pricingEngine
-  const hasPricingData =
-    model.inputPer1M !== null &&
-    model.inputPer1M !== undefined &&
-    model.outputPer1M !== null &&
-    model.outputPer1M !== undefined;
+  // Monthly synchronous API cost + separate async Batch API reference via shared pricingEngine
+  const syncEst = calculateModelCost(model, {
+    inputTokensPerCall: inputs.inputTokensPerRequest,
+    outputTokensPerCall: inputs.outputTokensPerRequest,
+    reasoningTokensPerCall: 0,
+    callsPerDay: inputs.requestsPerDay,
+    cacheHitPercent: inputs.cacheHitPercent,
+    cacheWriteSharePercent: 0,
+    batchPercent: 0,
+    retriesPercent: inputs.retriesPercent,
+  });
 
-  let monthlyCost: number | null = null;
+  const hasPricingData = syncEst.hasPricingData;
+  const monthlyCost = hasPricingData ? syncEst.monthlyTotalCost : null;
+  const supportsBatch = hasPricingData && syncEst.batchSupported;
   let monthlyBatchCost: number | null = null;
-  let supportsBatch = false;
 
-  if (hasPricingData) {
-    const syncEst = calculateModelCost(model, {
+  if (supportsBatch) {
+    const batchEst = calculateModelCost(model, {
       inputTokensPerCall: inputs.inputTokensPerRequest,
       outputTokensPerCall: inputs.outputTokensPerRequest,
       reasoningTokensPerCall: 0,
       callsPerDay: inputs.requestsPerDay,
       cacheHitPercent: inputs.cacheHitPercent,
       cacheWriteSharePercent: 0,
-      batchPercent: 0,
+      batchPercent: 100,
       retriesPercent: inputs.retriesPercent,
     });
-    monthlyCost = syncEst.monthlyTotalCost;
-    supportsBatch = syncEst.batchSupported;
-
-    if (supportsBatch) {
-      const batchEst = calculateModelCost(model, {
-        inputTokensPerCall: inputs.inputTokensPerRequest,
-        outputTokensPerCall: inputs.outputTokensPerRequest,
-        reasoningTokensPerCall: 0,
-        callsPerDay: inputs.requestsPerDay,
-        cacheHitPercent: inputs.cacheHitPercent,
-        cacheWriteSharePercent: 0,
-        batchPercent: 100,
-        retriesPercent: inputs.retriesPercent,
-      });
-      monthlyBatchCost = batchEst.monthlyTotalCost;
-    }
+    monthlyBatchCost = batchEst.monthlyTotalCost;
   }
 
   return {
@@ -514,9 +639,16 @@ export function evaluateRateLimitModel(
     rpmCheck,
     tpmCheck,
     rpdCheck,
+    tpdCheck,
+    ambiguousCatalogDailyLimitRaw:
+      inputs.limitSourceMode === 'custom_only' ? null : ambiguousCatalogDailyLimitRaw,
+    hasDocumentedCatalogLimit,
+    hasCompleteCoreLimits,
+    missingCoreLimits,
     maxSustainablePeakRpm,
     headroomMultiplier,
     tightestUtilizationPercent,
+    activeBreaches,
     primaryBottleneck,
     status,
     hasPricingData,
@@ -564,7 +696,7 @@ export function rankRateLimitEvaluations(
       if (aCost !== bCost) return aCost - bCost;
       return STATUS_RANK[a.status] - STATUS_RANK[b.status];
     }
-    // Default 'status': fits/healthy first, then lower latency, then lower cost
+    // Default 'status': fits/healthy first, then lower cost, then lower latency
     const rankDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
     if (rankDiff !== 0) return rankDiff;
     const aCost = a.monthlyCost ?? Number.POSITIVE_INFINITY;
