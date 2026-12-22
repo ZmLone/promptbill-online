@@ -473,22 +473,25 @@ export function formatCurrency(amount: number | null | undefined): string {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'N/A';
   if (amount === 0) return '$0.00';
 
+  const sign = amount < 0 ? '-' : '';
   const abs = Math.abs(amount);
   const rounded4 = Math.round(abs * 10000) / 10000;
 
+  if (rounded4 === 0) return '$0.00';
+
   if (rounded4 < 0.01) {
-    return `$${amount.toFixed(4)}`;
+    return `${sign}$${abs.toFixed(4)}`;
   }
 
   if (rounded4 < 10 && Math.abs(rounded4 * 100 - Math.round(rounded4 * 100)) > 1e-6) {
-    const fixed4 = amount.toFixed(4);
+    const fixed4 = abs.toFixed(4);
     const trimmed = fixed4.replace(/0+$/, '');
     const decimals = trimmed.split('.')[1]?.length ?? 0;
-    return decimals <= 2 ? `$${amount.toFixed(2)}` : `$${trimmed}`;
+    return decimals <= 2 ? `${sign}$${abs.toFixed(2)}` : `${sign}$${trimmed}`;
   }
 
-  if (abs < 100) return `$${amount.toFixed(2)}`;
-  return `$${amount.toLocaleString('en-US', {
+  if (abs < 100) return `${sign}$${abs.toFixed(2)}`;
+  return `${sign}$${abs.toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

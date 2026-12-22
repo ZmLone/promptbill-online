@@ -8,6 +8,10 @@ import {
   BUDGET_MARGIN_PRESETS,
   DAYS_PER_MONTH,
   DEFAULT_BUDGET_MARGIN_INPUTS,
+  MAX_ACTIVE_USERS,
+  MAX_CALLS_PER_USER_PER_DAY,
+  MAX_TOKENS_PER_CALL,
+  MAX_USD_INPUT,
   evaluateBudgetMargin,
   rankModelsForBudgetMargin,
   type BudgetMarginInputs,
@@ -16,6 +20,22 @@ import {
 import { formatCurrency } from '../lib/pricingEngine';
 import { readWorkspace } from '../lib/workspaceStorage';
 import type { SavedWorkload } from '../lib/savedWorkloads';
+
+const FIELD_MAX: Record<keyof BudgetMarginInputs, number> = {
+  monthlyBudgetUsd: MAX_USD_INPUT,
+  subscriptionMonthlyUsd: MAX_USD_INPUT,
+  seatPriceMonthlyUsd: MAX_USD_INPUT,
+  activeUsers: MAX_ACTIVE_USERS,
+  callsPerUserPerDay: MAX_CALLS_PER_USER_PER_DAY,
+  otherCogsPerUserUsd: MAX_USD_INPUT,
+  targetGrossMarginPercent: 100,
+  inputTokensPerCall: MAX_TOKENS_PER_CALL,
+  outputTokensPerCall: MAX_TOKENS_PER_CALL,
+  cacheHitPercent: 100,
+  cacheWriteSharePercent: 100,
+  batchPercent: 100,
+  retriesPercent: 100,
+};
 
 function fmtUsd(val: number | null): string {
   return val === null || !Number.isFinite(val) ? 'N/A' : formatCurrency(val);
@@ -40,12 +60,20 @@ function fmtPct(val: number | null): string {
 }
 
 export default function BudgetMarginCalculatorClient({ models }: { models: ToolModelData[] }) {
+  const pricedModels = useMemo(
+    () =>
+      [...models]
+        .filter((m) => m.inputPer1M != null && m.outputPer1M != null)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [models]
+  );
+
   const defaultModelSlug = useMemo(() => {
     const priced = models.find(
       (m) => m.inputPer1M != null && m.inputPer1M > 0 && m.outputPer1M != null && m.outputPer1M > 0
     );
-    return priced?.slug ?? models[0]?.slug ?? '';
-  }, [models]);
+    return priced?.slug ?? pricedModels[0]?.slug ?? '';
+  }, [models, pricedModels]);
 
   const [selectedSlug, setSelectedSlug] = useState<string>(defaultModelSlug);
   const [inputs, setInputs] = useState<BudgetMarginInputs>(DEFAULT_BUDGET_MARGIN_INPUTS);
@@ -55,6 +83,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
   const [onlyFitContext, setOnlyFitContext] = useState(true);
   const [hideFree, setHideFree] = useState(true);
   const [savedWorkloads, setSavedWorkloads] = useState<SavedWorkload[]>([]);
+  const [workloadNotice, setWorkloadNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const load = () => {
@@ -77,8 +106,8 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
   }, []);
 
   const selectedModel = useMemo(
-    () => models.find((m) => m.slug === selectedSlug) ?? models[0],
-    [models, selectedSlug]
+    () => pricedModels.find((m) => m.slug === selectedSlug) ?? pricedModels[0] ?? null,
+    [pricedModels, selectedSlug]
   );
 
   const selectedEval = useMemo(
@@ -88,35 +117,42 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
 
   const rankedModels = useMemo(() => {
     const pool = hideFree
-      ? models.filter((m) => (m.inputPer1M ?? 0) > 0 || (m.outputPer1M ?? 0) > 0)
-      : models;
+      ? pricedModels.filter((m) => (m.inputPer1M ?? 0) > 0 || (m.outputPer1M ?? 0) > 0)
+      : pricedModels;
     return rankModelsForBudgetMargin(pool, inputs, {
       onlyFitBudget,
       onlyMeetTargetMargin,
       onlyFitContext,
       sortBy,
     }).slice(0, 30);
-  }, [models, inputs, hideFree, onlyFitBudget, onlyMeetTargetMargin, onlyFitContext, sortBy]);
+  }, [pricedModels, inputs, hideFree, onlyFitBudget, onlyMeetTargetMargin, onlyFitContext, sortBy]);
 
   function updateField<K extends keyof BudgetMarginInputs>(key: K, raw: string) {
     const num = Number(raw);
+    const max = FIELD_MAX[key];
+    const clamped = Number.isFinite(num) ? Math.min(max, Math.max(0, num)) : 0;
     setInputs((prev) => ({
       ...prev,
-      [key]: Number.isFinite(num) ? Math.max(0, num) : 0,
+      [key]: clamped,
     }));
   }
 
   function applyWorkload(workload: SavedWorkload) {
     setInputs((prev) => {
       const users = prev.activeUsers > 0 ? prev.activeUsers : 1;
+      const budgetUsd =
+        workload.monthlyBudget !== null && workload.unitsPerUsd > 0
+          ? Math.min(MAX_USD_INPUT, Math.round((workload.monthlyBudget / workload.unitsPerUsd) * 100) / 100)
+          : prev.monthlyBudgetUsd;
       return {
         ...prev,
         activeUsers: users,
+        monthlyBudgetUsd: budgetUsd,
         inputTokensPerCall: workload.input ?? prev.inputTokensPerCall,
         outputTokensPerCall: workload.output ?? prev.outputTokensPerCall,
         callsPerUserPerDay:
-          workload.calls > 0
-            ? Number((workload.calls / users).toFixed(2))
+          workload.calls >= 0
+            ? Number((workload.calls / users).toPrecision(12))
             : prev.callsPerUserPerDay,
         cacheHitPercent: workload.cacheHitPercent ?? 0,
         cacheWriteSharePercent: 0,
@@ -124,8 +160,15 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
         retriesPercent: workload.retriesPercent ?? 0,
       };
     });
-    if (workload.slug && models.some((m) => m.slug === workload.slug)) {
+    if (workload.slug && pricedModels.some((m) => m.slug === workload.slug)) {
       setSelectedSlug(workload.slug);
+      setWorkloadNotice(null);
+    } else if (workload.slug) {
+      setWorkloadNotice(
+        `Loaded traffic from "${workload.name}", but its saved model (${workload.slug}) is not in the active priced catalog. Keeping the currently selected model.`
+      );
+    } else {
+      setWorkloadNotice(null);
     }
   }
 
@@ -148,7 +191,10 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => setInputs(preset.inputs)}
+                onClick={() => {
+                  setWorkloadNotice(null);
+                  setInputs(preset.inputs);
+                }}
                 className="rounded-full border border-teal-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-teal-900 shadow-xs transition-colors hover:border-teal-500 hover:bg-teal-50"
                 title={preset.description}
               >
@@ -185,6 +231,11 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 </button>
               ))}
             </div>
+            {workloadNotice && (
+              <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {workloadNotice}
+              </p>
+            )}
           </section>
         )}
 
@@ -197,12 +248,15 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
               <label className="block sm:col-span-2">
                 <span className="text-xs font-semibold text-slate-700">Selected Model</span>
                 <select
-                  value={selectedSlug}
-                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  value={selectedModel?.slug ?? ''}
+                  onChange={(e) => {
+                    setWorkloadNotice(null);
+                    setSelectedSlug(e.target.value);
+                  }}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
                 >
-                  {models.map((m) => (
-                    <option key={m.slug} value={m.slug}>
+                  {pricedModels.map((m) => (
+                    <option key={m.slug ?? m.id} value={m.slug ?? m.id}>
                       {m.name} ({m.provider})
                     </option>
                   ))}
@@ -287,8 +341,8 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 </span>
                 <input
                   type="range"
-                  min={10}
-                  max={95}
+                  min={0}
+                  max={99}
                   step={1}
                   value={inputs.targetGrossMarginPercent}
                   onChange={(e) => updateField('targetGrossMarginPercent', e.target.value)}
@@ -307,6 +361,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_CALL}
                   step={100}
                   value={inputs.inputTokensPerCall}
                   onChange={(e) => updateField('inputTokensPerCall', e.target.value)}
@@ -319,6 +374,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 <input
                   type="number"
                   min={0}
+                  max={MAX_TOKENS_PER_CALL}
                   step={100}
                   value={inputs.outputTokensPerCall}
                   onChange={(e) => updateField('outputTokensPerCall', e.target.value)}
@@ -340,7 +396,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
               </label>
 
               <label className="block">
-                <span className="text-xs font-semibold text-slate-700">Cache Write Share (%)</span>
+                <span className="text-xs font-semibold text-slate-700">Cache Write Share (% of uncached)</span>
                 <input
                   type="number"
                   min={0}
@@ -370,7 +426,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 <input
                   type="number"
                   min={0}
-                  max={200}
+                  max={100}
                   step={1}
                   value={inputs.retriesPercent}
                   onChange={(e) => updateField('retriesPercent', e.target.value)}
@@ -380,16 +436,30 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
             </div>
             <p className="mt-3 text-xs text-slate-500">
               Total workload: <strong>{fmtInt(inputs.activeUsers * inputs.callsPerUserPerDay)}</strong> calls/day (
-              <strong>{fmtInt(inputs.activeUsers * inputs.callsPerUserPerDay * DAYS_PER_MONTH)}</strong> calls / 30-day month).
+              <strong>{fmtInt(inputs.activeUsers * inputs.callsPerUserPerDay * DAYS_PER_MONTH)}</strong> calls / 30-day month
+              {inputs.retriesPercent > 0 && selectedEval
+                ? `; ${fmtInt(selectedEval.breakdown.effectiveCallsWithRetries)} billed incl. ${inputs.retriesPercent}% retries`
+                : ''}
+              ).
             </p>
           </div>
         </section>
 
-        {/* Context Warning */}
-        {selectedEval?.contextFit.exceedsContextWindow && (
+        {/* Context & Long-Context Notices */}
+        {selectedEval?.contextFit.exceedsContextWindow === true && (
           <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
             <strong>Context window exceeded:</strong> {fmtInt(selectedEval.contextFit.requestTokens)} tokens/call exceeds{' '}
             {selectedEval.model.name}&apos;s {selectedEval.model.contextWindow ?? 'unknown'} context window.
+          </div>
+        )}
+        {selectedEval?.contextFit.exceedsContextWindow === null && (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+            <strong>Context window unknown:</strong> {selectedEval.model.name} does not have a verified context window in the catalog; confirm request fit ({fmtInt(selectedEval.contextFit.requestTokens)} tokens/call) with the provider.
+          </div>
+        )}
+        {selectedEval?.breakdown.triggersLongContextMultiplier && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
+            <strong>Long-context tier active:</strong> {selectedEval.breakdown.activeContextTierLabel}.
           </div>
         )}
 
@@ -444,7 +514,9 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 <div className="flex justify-between">
                   <dt className="text-slate-600">Max users in budget</dt>
                   <dd className="font-semibold text-slate-900">
-                    {selectedEval.budget.maxUsersWithinBudget !== null
+                    {selectedEval.budget.costPerCallUsd === 0
+                      ? 'Unlimited ($0 rate)'
+                      : selectedEval.budget.maxUsersWithinBudget !== null
                       ? fmtInt(selectedEval.budget.maxUsersWithinBudget)
                       : 'N/A'}
                   </dd>
@@ -458,15 +530,21 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
                   API vs. Subscription
                 </h2>
-                {selectedEval.breakEven.apiCheaperPerSeat !== null && (
+                {selectedEval.breakEven.seatSavingsVsSubscriptionUsd !== null && (
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      selectedEval.breakEven.apiCheaperPerSeat
+                      selectedEval.breakEven.seatSavingsVsSubscriptionUsd > 0
                         ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-900'
+                        : selectedEval.breakEven.seatSavingsVsSubscriptionUsd < 0
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-slate-100 text-slate-700'
                     }`}
                   >
-                    {selectedEval.breakEven.apiCheaperPerSeat ? 'API Cheaper' : 'Sub Cheaper'}
+                    {selectedEval.breakEven.seatSavingsVsSubscriptionUsd > 0
+                      ? 'API Cheaper'
+                      : selectedEval.breakEven.seatSavingsVsSubscriptionUsd < 0
+                      ? 'Sub Cheaper'
+                      : 'Break-Even'}
                   </span>
                 )}
               </div>
@@ -494,13 +572,15 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-600">Difference / seat</dt>
+                  <dt className="text-slate-600">API vs. sub / seat</dt>
                   <dd className="font-semibold text-slate-900">
-                    {selectedEval.breakEven.seatSavingsVsSubscriptionUsd !== null
-                      ? `${selectedEval.breakEven.seatSavingsVsSubscriptionUsd >= 0 ? '+' : ''}${fmtUsd(
-                          selectedEval.breakEven.seatSavingsVsSubscriptionUsd
-                        )}`
-                      : 'N/A'}
+                    {selectedEval.breakEven.seatSavingsVsSubscriptionUsd === null
+                      ? 'N/A'
+                      : selectedEval.breakEven.seatSavingsVsSubscriptionUsd > 0
+                      ? `Saves ${fmtUsd(selectedEval.breakEven.seatSavingsVsSubscriptionUsd)}`
+                      : selectedEval.breakEven.seatSavingsVsSubscriptionUsd < 0
+                      ? `Costs ${fmtUsd(Math.abs(selectedEval.breakEven.seatSavingsVsSubscriptionUsd))} more`
+                      : '$0.00 (even)'}
                   </dd>
                 </div>
               </dl>
@@ -552,7 +632,11 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                   <dd className="font-semibold text-slate-900">
                     {selectedEval.saas.maxCallsPerUserPerDayForTargetMargin !== null
                       ? fmtDecimal(selectedEval.saas.maxCallsPerUserPerDayForTargetMargin, 1)
-                      : 'Unlimited'}
+                      : selectedEval.budget.hasPricingData &&
+                        inputs.seatPriceMonthlyUsd > 0 &&
+                        selectedEval.budget.costPerCallUsd === 0
+                      ? 'Unlimited ($0 rate)'
+                      : 'N/A'}
                   </dd>
                 </div>
               </dl>
@@ -604,7 +688,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                   checked={onlyFitContext}
                   onChange={(e) => setOnlyFitContext(e.target.checked)}
                 />
-                Fits context
+                Verified fits context
               </label>
               <label className="flex items-center gap-1.5 text-slate-700">
                 <input
@@ -643,8 +727,25 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                     >
                       <td className="py-2.5 pr-3">
                         <div className="font-semibold text-slate-950">{item.model.name}</div>
-                        <div className="text-xs text-slate-500">
-                          {item.model.provider} · {item.model.contextWindow ?? 'N/A'}
+                        <div className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+                          <span>
+                            {item.model.provider} · {item.model.contextWindow ?? 'Unknown'}
+                          </span>
+                          {item.contextFit.exceedsContextWindow === true && (
+                            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800">
+                              Overflow
+                            </span>
+                          )}
+                          {item.contextFit.exceedsContextWindow === null && (
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                              Unknown ctx
+                            </span>
+                          )}
+                          {item.breakdown.triggersLongContextMultiplier && (
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                              Long-ctx
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-3 py-2.5 text-right font-medium text-slate-900">
@@ -656,7 +757,9 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
                       <td className="px-3 py-2.5 text-right font-semibold">
                         <span
                           className={
-                            item.saas.meetsTargetMargin
+                            item.saas.meetsTargetMargin === null
+                              ? 'text-slate-500'
+                              : item.saas.meetsTargetMargin
                               ? 'text-emerald-700'
                               : 'text-rose-700'
                           }
@@ -702,14 +805,14 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
           <h2 className="text-sm font-bold text-slate-900">Formulas, Units &amp; Disclosures</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
-              <strong>Units &amp; Engine:</strong> All estimates use USD per 30-day month via PromptBill&apos;s shared{' '}
-              <code>pricingEngine.ts</code> (including cache read/write rates, Batch API discounts, retries overhead, and long-context pricing tiers where verified).
+              <strong>Units, Rates &amp; Stacking:</strong> All estimates use USD per 30-day month via PromptBill&apos;s shared{' '}
+              <code>pricingEngine.ts</code> (including cache read/write rates, Batch API discounts, retries overhead, and long-context pricing tiers where verified). Models without documented cache or batch rates receive $0 assumed discounts. When both cache and batch shares are non-zero, both factors multiply per the shared engine—verify your provider&apos;s stacking rules.
             </li>
             <li>
               <strong>Gross Margin Scope:</strong> Gross margin is calculated as <code>(Seat Price − (AI Token COGS + Other COGS/user)) / Seat Price</code> (not markup on cost). It includes only metered AI token costs plus the optional Other COGS/user you enter—not full business operating expenses (engineering, support, sales/marketing, non-token tool fees, taxes, or payment processing unless included in Other COGS).
             </li>
             <li>
-              <strong>Subscription Benchmark:</strong> Metered API pricing is kept strictly separate from fixed subscription plans. Comparing metered API cost against a fixed monthly seat benchmark does not imply equivalent API access, features, privacy terms, rate limits, fair-use caps, or seat bundling.
+              <strong>Subscription Benchmark &amp; Privacy:</strong> Metered API pricing is kept strictly separate from fixed subscription plans. Comparing metered API cost against a fixed monthly seat benchmark does not imply equivalent API access, features, privacy terms, rate limits, fair-use caps, or seat bundling. All calculator inputs stay local in your browser.
             </li>
           </ul>
           <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-teal-800">

@@ -20,7 +20,7 @@ export interface BudgetMarginInputs {
   callsPerUserPerDay: number;
   /** Non-AI COGS per user/month (hosting, DB, payment fees) in USD */
   otherCogsPerUserUsd: number;
-  /** Target gross margin percentage (0–99) */
+  /** Target gross margin percentage (0–100) */
   targetGrossMarginPercent: number;
   /** Token & optimization assumptions shared with pricingEngine */
   inputTokensPerCall: number;
@@ -30,6 +30,12 @@ export interface BudgetMarginInputs {
   batchPercent: number;
   retriesPercent: number;
 }
+
+export const MAX_USD_INPUT = 1_000_000_000;
+export const MAX_ACTIVE_USERS = 100_000_000;
+export const MAX_CALLS_PER_USER_PER_DAY = 1_000_000;
+export const MAX_TOKENS_PER_CALL = 10_000_000;
+const COST_PROBE_CALLS_PER_DAY = 10_000; // 300,000 monthly calls -> ~1.6e-10 USD/call precision
 
 export interface BudgetMarginPreset {
   id: string;
@@ -182,21 +188,23 @@ function nonNegative(value: number): number {
 
 export function sanitizeBudgetMarginInputs(inputs: BudgetMarginInputs): BudgetMarginInputs {
   const cacheHitPercent = clamp(inputs.cacheHitPercent, 0, 100);
-  const cacheWriteSharePercent = clamp(inputs.cacheWriteSharePercent, 0, Math.max(0, 100 - cacheHitPercent));
+  // Matches pricingEngine.ts: cacheWriteSharePercent is the % of uncached input (0–100).
+  const cacheWriteSharePercent = clamp(inputs.cacheWriteSharePercent, 0, 100);
   return {
-    monthlyBudgetUsd: nonNegative(inputs.monthlyBudgetUsd),
-    subscriptionMonthlyUsd: nonNegative(inputs.subscriptionMonthlyUsd),
-    seatPriceMonthlyUsd: nonNegative(inputs.seatPriceMonthlyUsd),
-    activeUsers: Math.round(nonNegative(inputs.activeUsers)),
-    callsPerUserPerDay: nonNegative(inputs.callsPerUserPerDay),
-    otherCogsPerUserUsd: nonNegative(inputs.otherCogsPerUserUsd),
+    monthlyBudgetUsd: clamp(nonNegative(inputs.monthlyBudgetUsd), 0, MAX_USD_INPUT),
+    subscriptionMonthlyUsd: clamp(nonNegative(inputs.subscriptionMonthlyUsd), 0, MAX_USD_INPUT),
+    seatPriceMonthlyUsd: clamp(nonNegative(inputs.seatPriceMonthlyUsd), 0, MAX_USD_INPUT),
+    activeUsers: clamp(Math.round(nonNegative(inputs.activeUsers)), 0, MAX_ACTIVE_USERS),
+    callsPerUserPerDay: clamp(nonNegative(inputs.callsPerUserPerDay), 0, MAX_CALLS_PER_USER_PER_DAY),
+    otherCogsPerUserUsd: clamp(nonNegative(inputs.otherCogsPerUserUsd), 0, MAX_USD_INPUT),
     targetGrossMarginPercent: clamp(inputs.targetGrossMarginPercent, 0, 100),
-    inputTokensPerCall: Math.round(nonNegative(inputs.inputTokensPerCall)),
-    outputTokensPerCall: Math.round(nonNegative(inputs.outputTokensPerCall)),
+    inputTokensPerCall: clamp(Math.round(nonNegative(inputs.inputTokensPerCall)), 0, MAX_TOKENS_PER_CALL),
+    outputTokensPerCall: clamp(Math.round(nonNegative(inputs.outputTokensPerCall)), 0, MAX_TOKENS_PER_CALL),
     cacheHitPercent,
     cacheWriteSharePercent,
     batchPercent: clamp(inputs.batchPercent, 0, 100),
-    retriesPercent: clamp(inputs.retriesPercent, 0, 200),
+    // Matches pricingEngine.ts maximum retries cap (0–100%).
+    retriesPercent: clamp(inputs.retriesPercent, 0, 100),
   };
 }
 
@@ -207,10 +215,12 @@ export function evaluateBudgetMargin(
   const inputs = sanitizeBudgetMarginInputs(rawInputs);
   const totalCallsPerDay = inputs.activeUsers * inputs.callsPerUserPerDay;
 
-  const singleCallBreakdown = calculateModelCost(model, {
+  // Scaled probe preserves full pricingEngine.ts parity while avoiding 4-decimal rounding collapse
+  // on low-cost models (where a single call can be < $0.00005 and round to $0.0000).
+  const costProbeBreakdown = calculateModelCost(model, {
     inputTokensPerCall: inputs.inputTokensPerCall,
     outputTokensPerCall: inputs.outputTokensPerCall,
-    callsPerDay: 1,
+    callsPerDay: COST_PROBE_CALLS_PER_DAY,
     cacheHitPercent: inputs.cacheHitPercent,
     cacheWriteSharePercent: inputs.cacheWriteSharePercent,
     batchPercent: inputs.batchPercent,
@@ -229,10 +239,15 @@ export function evaluateBudgetMargin(
 
   const hasPricingData =
     breakdown.hasPricingData &&
-    singleCallBreakdown.costPerRequest !== null &&
+    costProbeBreakdown.hasPricingData &&
+    costProbeBreakdown.monthlyTotalCost !== null &&
     breakdown.monthlyTotalCost !== null;
 
-  const costPerCallUsd = hasPricingData ? singleCallBreakdown.costPerRequest : null;
+  const probeMonthlyCalls = COST_PROBE_CALLS_PER_DAY * DAYS_PER_MONTH;
+  const costPerCallUsd =
+    hasPricingData && costProbeBreakdown.monthlyTotalCost !== null
+      ? costProbeBreakdown.monthlyTotalCost / probeMonthlyCalls
+      : null;
   const monthlyAiSpendUsd = hasPricingData ? breakdown.monthlyTotalCost : null;
   const aiCogsPerUserUsd =
     hasPricingData && costPerCallUsd !== null && monthlyAiSpendUsd !== null
@@ -302,7 +317,7 @@ export function evaluateBudgetMargin(
   const allowedAiCogsPerUser =
     inputs.seatPriceMonthlyUsd * targetCostRatio - inputs.otherCogsPerUserUsd;
   let maxCallsPerUserPerDayForTargetMargin: number | null = null;
-  if (hasPricingData) {
+  if (hasPricingData && inputs.seatPriceMonthlyUsd > 0) {
     if (allowedAiCogsPerUser < 0 || (allowedAiCogsPerUser === 0 && (costPerCallUsd ?? 0) > 0)) {
       maxCallsPerUserPerDayForTargetMargin = 0;
     } else if (costPerCallUsd !== null && costPerCallUsd > 0) {
@@ -383,23 +398,28 @@ export function rankModelsForBudgetMargin(
     evaluations = evaluations.filter((item) => item.saas.meetsTargetMargin === true);
   }
   if (options?.onlyFitContext) {
-    evaluations = evaluations.filter((item) => item.contextFit.exceedsContextWindow !== true);
+    // Only admit models whose context window is documented and verified to fit.
+    evaluations = evaluations.filter((item) => item.contextFit.exceedsContextWindow === false);
   }
 
   return evaluations.sort((a, b) => {
     const aSpend = a.budget.monthlyAiSpendUsd ?? Number.POSITIVE_INFINITY;
     const bSpend = b.budget.monthlyAiSpendUsd ?? Number.POSITIVE_INFINITY;
     if (sortBy === 'spend') {
-      return aSpend - bSpend || a.model.name.localeCompare(b.model.name);
+      if (aSpend !== bSpend) return aSpend - bSpend;
+      return a.model.name.localeCompare(b.model.name);
     }
     if (sortBy === 'capacity') {
       const aCap = a.budget.maxCallsPerMonth ?? Number.POSITIVE_INFINITY;
       const bCap = b.budget.maxCallsPerMonth ?? Number.POSITIVE_INFINITY;
-      return bCap - aCap || a.model.name.localeCompare(b.model.name);
+      if (bCap !== aCap) return bCap - aCap;
+      return a.model.name.localeCompare(b.model.name);
     }
     // default: highest gross margin first
     const aMargin = a.saas.grossMarginPercent ?? Number.NEGATIVE_INFINITY;
     const bMargin = b.saas.grossMarginPercent ?? Number.NEGATIVE_INFINITY;
-    return bMargin - aMargin || aSpend - bSpend;
+    if (bMargin !== aMargin) return bMargin - aMargin;
+    if (aSpend !== bSpend) return aSpend - bSpend;
+    return a.model.name.localeCompare(b.model.name);
   });
 }

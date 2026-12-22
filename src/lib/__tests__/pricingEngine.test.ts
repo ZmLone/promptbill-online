@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { estimateRouting, calculateModelCost, type LLMModel } from '../pricingEngine.ts';
+import { estimateRouting, calculateModelCost, formatCurrency, type LLMModel } from '../pricingEngine.ts';
 
 const sampleModel: LLMModel = {
   id: 'test-model',
@@ -142,3 +142,12 @@ assert.equal(estimateRouting(sampleModel, primary, 5000, 65, false).savings, -15
 assert.equal(estimateRouting(primary, sampleModel, 5000, 100, false).routedCost, 2400);
 assert.equal(estimateRouting(primary, { ...sampleModel, outputPer1M: null }, 5000, 0, false).routedCost, 12000);
 assert.equal(estimateRouting(primary, primary, 0, 65, false).savingsPct, null);
+
+// 7. formatCurrency negative sign placement and sub-cent rate precision
+assert.equal(formatCurrency(-5.5), '-$5.50');
+assert.equal(formatCurrency(-1234.56), '-$1,234.56');
+assert.equal(formatCurrency(-0.0025), '-$0.0025');
+assert.equal(formatCurrency(-0.0445), '-$0.0445');
+assert.equal(formatCurrency(-0.00001), '$0.00');
+assert.equal(formatCurrency(0.0445), '$0.0445');
+assert.equal(formatCurrency(0.0025), '$0.0025');

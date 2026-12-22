@@ -510,7 +510,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                     <p className="text-xs font-medium text-slate-600">
                       {selectedEval.monthlyCacheSavings !== null &&
                       selectedEval.monthlyCacheSavings < 0
-                        ? 'Net cache delta'
+                        ? 'Net cache overhead'
                         : 'Prefix cache savings'}
                     </p>
                     <p
@@ -521,9 +521,12 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                           : 'text-teal-800'
                       }`}
                     >
-                      {selectedEval.hasCacheReadRate || selectedEval.hasCacheWriteRate
-                        ? formatUsd(selectedEval.monthlyCacheSavings)
-                        : '—'}
+                      {!selectedEval.hasCacheReadRate && !selectedEval.hasCacheWriteRate
+                        ? '—'
+                        : selectedEval.monthlyCacheSavings !== null &&
+                            selectedEval.monthlyCacheSavings < 0
+                          ? `+${formatUsd(Math.abs(selectedEval.monthlyCacheSavings))}`
+                          : formatUsd(selectedEval.monthlyCacheSavings)}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600">
                       {!selectedEval.hasCacheReadRate && !selectedEval.hasCacheWriteRate
@@ -667,6 +670,9 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                 Ranked models for this workflow ({filteredRankings.length})
               </h2>
               <p className="text-xs text-slate-600">
+                {filteredRankings.length > 40
+                  ? `Showing top 40 of ${filteredRankings.length} models. `
+                  : ''}
                 Verified-fitting models rank first by 30-day total cost, followed by unknown-context
                 models and overflowing models.
                 {excludedUnpricedCount > 0
@@ -765,14 +771,22 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                       </td>
                       <td
                         className={`py-2.5 pr-3 ${
-                          row.monthlyCacheSavings !== null && row.monthlyCacheSavings < 0
-                            ? 'text-rose-700'
-                            : 'text-teal-800'
+                          !row.hasCacheReadRate && !row.hasCacheWriteRate
+                            ? 'text-slate-500'
+                            : row.monthlyCacheSavings !== null && row.monthlyCacheSavings < 0
+                              ? 'text-rose-700'
+                              : row.monthlyCacheSavings !== null && row.monthlyCacheSavings > 0
+                                ? 'text-teal-800'
+                                : 'text-slate-600'
                         }`}
                       >
-                        {row.hasCacheReadRate || row.hasCacheWriteRate
-                          ? formatUsd(row.monthlyCacheSavings)
-                          : '—'}
+                        {!row.hasCacheReadRate && !row.hasCacheWriteRate
+                          ? '—'
+                          : row.monthlyCacheSavings !== null && row.monthlyCacheSavings > 0
+                            ? `-${formatUsd(row.monthlyCacheSavings)}`
+                            : row.monthlyCacheSavings !== null && row.monthlyCacheSavings < 0
+                              ? `+${formatUsd(Math.abs(row.monthlyCacheSavings))}`
+                              : '$0.00'}
                       </td>
                       <td className="py-2.5 pr-3 text-slate-700">
                         {row.peakContextUtilizationPercent !== null
@@ -807,6 +821,13 @@ export default function AgentRagCalculatorClient({ models }: Props) {
                     </tr>
                   );
                 })}
+                {filteredRankings.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-sm text-slate-500">
+                      No models match the active search or context-fit filters.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -846,10 +867,11 @@ export default function AgentRagCalculatorClient({ models }: Props) {
             not automatically enforced.
           </p>
           <p>
-            <strong>Retries &amp; excluded factors:</strong> Retry overhead scales LLM API calls per{' '}
-            <code>pricingEngine</code> and does not scale optional embedding pass-through costs.
-            Vector database hosting, reranker APIs, tool execution compute, per-message framing
-            tokens, max-output-token caps, and provider-specific tokenizer differences are excluded.
+            <strong>Retries, excluded factors &amp; privacy:</strong> Retry overhead scales LLM API
+            calls per <code>pricingEngine</code> and does not scale optional embedding pass-through
+            costs. Vector database hosting, reranker APIs, tool execution compute, per-message
+            framing tokens, max-output-token caps, and provider-specific tokenizer differences are
+            excluded. All calculator inputs stay local in your browser.
           </p>
         </section>
       </div>

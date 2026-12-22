@@ -125,19 +125,31 @@ export interface CacheBatchEvaluation {
   };
 }
 
+export const MAX_TOKENS_PER_CALL = 10_000_000;
+export const MAX_CALLS_PER_DAY = 100_000_000;
+
 function sanitizeNonNeg(value: number): number {
   return Number.isFinite(value) && value >= 0 ? value : 0;
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
 function clampPercent(value: number): number {
-  return Math.min(100, sanitizeNonNeg(value));
+  return clamp(sanitizeNonNeg(value), 0, 100);
 }
 
 function computeSavings(
   baselineTotal: number | null,
   scenarioTotal: number | null
 ): ScenarioSavings {
-  if (baselineTotal === null || scenarioTotal === null) {
+  if (
+    baselineTotal === null ||
+    scenarioTotal === null ||
+    !Number.isFinite(baselineTotal) ||
+    !Number.isFinite(scenarioTotal)
+  ) {
     return { monthlyDeltaUsd: null, savingsPercent: null };
   }
   const delta = Math.round((baselineTotal - scenarioTotal) * 10000) / 10000;
@@ -151,9 +163,9 @@ function computeSavings(
 
 export function normalizeCacheBatchInputs(inputs: CacheBatchInputs): CacheBatchInputs {
   return {
-    inputTokensPerCall: Math.round(sanitizeNonNeg(inputs.inputTokensPerCall)),
-    outputTokensPerCall: Math.round(sanitizeNonNeg(inputs.outputTokensPerCall)),
-    callsPerDay: Math.round(sanitizeNonNeg(inputs.callsPerDay)),
+    inputTokensPerCall: clamp(Math.round(sanitizeNonNeg(inputs.inputTokensPerCall)), 0, MAX_TOKENS_PER_CALL),
+    outputTokensPerCall: clamp(Math.round(sanitizeNonNeg(inputs.outputTokensPerCall)), 0, MAX_TOKENS_PER_CALL),
+    callsPerDay: clamp(sanitizeNonNeg(inputs.callsPerDay), 0, MAX_CALLS_PER_DAY),
     cacheHitPercent: clampPercent(inputs.cacheHitPercent),
     cacheWriteSharePercent: clampPercent(inputs.cacheWriteSharePercent),
     batchPercent: clampPercent(inputs.batchPercent),
