@@ -356,6 +356,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
                   type="button"
                   title={preset.description}
                   onClick={() => {
+                    if (preset.text === text) return;
                     setExact(null);
                     setError('');
                     setText(preset.text);
@@ -382,8 +383,8 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
 
           <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-sm">
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <span>
-                Characters: <strong>{chars.toLocaleString('en-US')}</strong>
+              <span title="UTF-16 code units (JS string length); surrogate-pair emoji count as 2 and grapheme clusters may span multiple code points">
+                UTF-16 chars: <strong>{chars.toLocaleString('en-US')}</strong>
               </span>
               <span>
                 UTF-8 bytes: <strong>{utf8Bytes.toLocaleString('en-US')}</strong>
@@ -392,20 +393,37 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
                 Words: <strong>{words.toLocaleString('en-US')}</strong>
               </span>
               <span className="text-emerald-800">
-                {tokenCountLabel}: <strong>{encoding === 'estimate' ? '~' : ''}{estTokens?.toLocaleString('en-US') ?? 'Counting…'}</strong>
+                {tokenCountLabel}:{' '}
+                <strong>
+                  {estTokens !== null
+                    ? `${encoding === 'estimate' ? '~' : ''}${estTokens.toLocaleString('en-US')}`
+                    : error
+                      ? 'Unavailable'
+                      : 'Counting…'}
+                </strong>
               </span>
             </div>
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => { setExact(null); setError(''); setText(''); }}
+                onClick={() => {
+                  if (text === '') return;
+                  setExact(null);
+                  setError('');
+                  setText('');
+                }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Clear
               </button>
               <button
                 type="button"
-                onClick={() => { setExact(null); setError(''); setText(DEFAULT_SAMPLE_PROMPT); }}
+                onClick={() => {
+                  if (text === DEFAULT_SAMPLE_PROMPT) return;
+                  setExact(null);
+                  setError('');
+                  setText(DEFAULT_SAMPLE_PROMPT);
+                }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Reset sample
