@@ -19,7 +19,8 @@
     "test:dedupe-verdict": "node --experimental-strip-types src/lib/__tests__/dedupeVerdict.test.ts",
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",
     "audit:search": "node scripts/audit-search.mjs",
-    "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs"
+    "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
+    "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

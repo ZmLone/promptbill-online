@@ -18,6 +18,10 @@ import {
   type StructuredPriceRate,
   type StructuredPricingSchedule,
 } from './structuredPricing';
+import {
+  buildCanonicalEvidenceProfile,
+  type CanonicalEvidenceProfile,
+} from './evidenceProvenance';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -195,6 +199,8 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   capabilityProfile: CanonicalCapabilityProfile;
   /** Structured P02-03 multi-modality and fine-tuning pricing schedule for future P05-02 calculators. */
   structuredPricing: StructuredPricingSchedule;
+  /** Structured P02-05 field-level provenance, confidence, and revision evidence profile. */
+  evidenceProfile: CanonicalEvidenceProfile;
 }
 
 export type ModelEntry = CatalogModel;
@@ -757,7 +763,10 @@ function normalizeRecord(
       : null,
     isNonGenerative: nonGen,
   });
-  const baseModel: Omit<CatalogModel, 'canonical' | 'capabilityProfile' | 'structuredPricing'> = {
+  const baseModel: Omit<
+    CatalogModel,
+    'canonical' | 'capabilityProfile' | 'structuredPricing' | 'evidenceProfile'
+  > = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
     rank: finiteNonNegOrNull(rec.rank),
@@ -859,7 +868,10 @@ function normalizeRecord(
 
   const merged = applyLiveRegistryPricing(baseModel);
   const reCanon = normalizeProvider(merged.provider);
-  const finalBase: Omit<CatalogModel, 'canonical' | 'capabilityProfile' | 'structuredPricing'> =
+  const finalBase: Omit<
+    CatalogModel,
+    'canonical' | 'capabilityProfile' | 'structuredPricing' | 'evidenceProfile'
+  > =
     merged.isNonGenerative
       ? {
           ...merged,
@@ -917,6 +929,31 @@ function normalizeRecord(
       bestFor: finalBase.bestFor,
       notes: finalBase.notes,
       structuredRates: explicitStructuredRates,
+      hostingEndpoints: finalBase.hostingEndpoints,
+    }),
+    evidenceProfile: buildCanonicalEvidenceProfile({
+      slug: finalBase.slug,
+      evidence: finalBase.evidence,
+      lastVerified: finalBase.lastVerified,
+      releaseDate: finalBase.releaseDate,
+      inputPer1M: finalBase.inputPer1M,
+      outputPer1M: finalBase.outputPer1M,
+      pricingUnit: finalBase.pricingUnit,
+      score: finalBase.score,
+      tokPerSec: finalBase.tokPerSec,
+      isNonGenerative: finalBase.isNonGenerative,
+      rpmLimit: finalBase.rpmLimit,
+      tpmLimit: finalBase.tpmLimit,
+      tpdLimit: finalBase.tpdLimit,
+      license: finalBase.license,
+      licenseLabel: finalBase.licenseLabel,
+      openWeight: finalBase.capabilities?.openWeight ?? null,
+      lifecycleStatus: finalBase.lifecycleStatus,
+      archived: finalBase.archived,
+      pricingProvenance: finalBase.pricingProvenance,
+      benchmarkProvenance: finalBase.benchmarkProvenance,
+      speedProvenance: finalBase.speedProvenance,
+      priceHistory: finalBase.priceHistory,
       hostingEndpoints: finalBase.hostingEndpoints,
     }),
   };
