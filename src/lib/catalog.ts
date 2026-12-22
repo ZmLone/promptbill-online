@@ -4,6 +4,10 @@ import {
   buildCanonicalModelArchitecture,
   type CanonicalModelArchitecture,
 } from './canonicalIdentity';
+import {
+  classifyCanonicalUseCases,
+  type CanonicalUseCaseProfile,
+} from './modelUseCases';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -175,6 +179,8 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   hostingEndpoints: CatalogHostingEndpoint[];
   /** Canonical P02-01 identity, version, serving-endpoint and relationship structure. */
   canonical: CanonicalModelArchitecture;
+  /** Independent P02-02 normalized use-case classification (independent of modality/lifecycle/license). */
+  useCaseProfile: CanonicalUseCaseProfile;
 }
 
 export type ModelEntry = CatalogModel;
@@ -726,6 +732,17 @@ function normalizeRecord(
     null;
 
   const access = weightAccess(nonEmptyStringOrNull(rec.license) ?? '', asObject(rec.capabilities)?.openWeight ?? rec.openWeight);
+  const rawRec = rec as unknown as Record<string, unknown>;
+  const useCaseProfile = classifyCanonicalUseCases({
+    bestFor: cleanBestFor,
+    useCases: Array.isArray(rawRec.useCases)
+      ? rawRec.useCases.filter((item): item is string => typeof item === 'string')
+      : null,
+    unsupportedUseCases: Array.isArray(rawRec.unsupportedUseCases)
+      ? rawRec.unsupportedUseCases.filter((item): item is string => typeof item === 'string')
+      : null,
+    isNonGenerative: nonGen,
+  });
   const baseModel: Omit<CatalogModel, 'canonical'> = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
@@ -823,6 +840,7 @@ function normalizeRecord(
           }))
       : [],
     hostingEndpoints: sanitizedEndpoints,
+    useCaseProfile,
   };
 
   const merged = applyLiveRegistryPricing(baseModel);
