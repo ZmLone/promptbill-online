@@ -28,7 +28,7 @@ import {
   type RateLimitInputs,
 } from './rateLimitCalculator.ts';
 
-export type CalculatorId = 'cache-batch' | 'budget-margin' | 'agent-rag' | 'rate-limit';
+export type CalculatorId = 'cache-batch' | 'budget-margin' | 'agent-rag' | 'rate-limit' | 'routing-simulator';
 
 export interface CalculatorRouteInfo {
   id: CalculatorId;
@@ -62,6 +62,12 @@ export const CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = [
     shortLabel: 'Rate Limits',
     title: 'LLM Rate-Limit, Throughput & Concurrency Calculator',
   },
+  {
+    id: 'routing-simulator',
+    path: '/tools/routing-simulator',
+    shortLabel: 'Routing Simulator',
+    title: 'Hybrid LLM Routing Simulator',
+  },
 ] as const;
 
 export const MAX_QUERY_LENGTH = 4096;
@@ -88,12 +94,17 @@ export type EnumParamRule<V extends string = string> = {
   allowed: readonly V[];
 };
 
+export type SlugParamRule = {
+  type: 'slug';
+  param: string;
+};
+
 type RuleForValue<V> = NonNullable<V> extends number
   ? NumericParamRule
   : NonNullable<V> extends boolean
     ? BooleanParamRule
     : NonNullable<V> extends string
-      ? EnumParamRule<NonNullable<V>>
+      ? EnumParamRule<NonNullable<V>> | SlugParamRule
       : never;
 
 export type ParamSchema<T extends object> = {
@@ -164,6 +175,20 @@ export const RATE_LIMIT_PARAM_SCHEMA: ParamSchema<RateLimitInputs> = {
   customRpdLimit: { type: 'number', param: 'crpd', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
   customTpdLimit: { type: 'number', param: 'ctpd', min: 1, max: MAX_LIMIT_VALUE, nullable: true },
   targetLatencySeconds: { type: 'number', param: 'sla', min: 0.1, max: 3600, nullable: true },
+};
+
+export interface RoutingSimulatorShareInputs {
+  secondarySlug: string;
+  simpleSharePct: number;
+  callsPerDay: number;
+  batchEnabled: boolean;
+}
+
+export const ROUTING_SIMULATOR_PARAM_SCHEMA: ParamSchema<RoutingSimulatorShareInputs> = {
+  secondarySlug: { type: 'slug', param: 'secondary' },
+  simpleSharePct: { type: 'number', param: 'share', min: 0, max: 100 },
+  callsPerDay: { type: 'number', param: 'calls', min: 0, max: MAX_CALLS_PER_DAY },
+  batchEnabled: { type: 'boolean', param: 'batch' },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
@@ -248,6 +273,13 @@ export function buildCalculatorShareUrl<T extends object>(
     } else if (rule.type === 'enum') {
       if (typeof value === 'string' && (rule.allowed as readonly string[]).includes(value)) {
         params.set(rule.param, value);
+      }
+    } else if (rule.type === 'slug') {
+      if (typeof value === 'string') {
+        const safeRuleSlug = sanitizeModelSlug(value);
+        if (safeRuleSlug) {
+          params.set(rule.param, safeRuleSlug);
+        }
       }
     }
   }
@@ -382,6 +414,14 @@ export function parseCalculatorParams<T extends object>(
     } else if (rule.type === 'enum') {
       if ((rule.allowed as readonly string[]).includes(raw)) {
         (result as Record<string, unknown>)[key as string] = raw;
+        hasInputParams = true;
+      } else {
+        ignoredInvalidParams.push(rule.param);
+      }
+    } else if (rule.type === 'slug') {
+      const safeRuleSlug = sanitizeModelSlug(raw);
+      if (safeRuleSlug) {
+        (result as Record<string, unknown>)[key as string] = safeRuleSlug;
         hasInputParams = true;
       } else {
         ignoredInvalidParams.push(rule.param);

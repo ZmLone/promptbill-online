@@ -4,9 +4,11 @@ import {
   AGENT_RAG_PARAM_SCHEMA,
   BUDGET_MARGIN_PARAM_SCHEMA,
   CACHE_BATCH_PARAM_SCHEMA,
+  CALCULATOR_ROUTES,
   MAX_PARAM_VALUE_LENGTH,
   MAX_QUERY_LENGTH,
   RATE_LIMIT_PARAM_SCHEMA,
+  ROUTING_SIMULATOR_PARAM_SCHEMA,
   buildCalculatorExportCsv,
   buildCalculatorExportJson,
   buildCalculatorShareUrl,
@@ -17,6 +19,7 @@ import {
   sanitizeModelSlug,
   type CalculatorExportPayload,
   type ParamSchema,
+  type RoutingSimulatorShareInputs,
 } from '../calculatorShare.ts';
 import {
   DEFAULT_CACHE_BATCH_INPUTS,
@@ -430,4 +433,61 @@ test('buildExportFilename sanitizes slugs safely', () => {
     buildExportFilename('agent-rag', null, 'csv'),
     'promptbill-agent-rag-scenario.csv',
   );
+  assert.equal(
+    buildExportFilename('routing-simulator', 'gpt-4o', 'json'),
+    'promptbill-routing-simulator-gpt-4o.json',
+  );
 });
+
+test('ROUTING_SIMULATOR_PARAM_SCHEMA round-trips valid slugs/inputs and rejects invalid or duplicate secondary slugs', () => {
+  assert.ok(CALCULATOR_ROUTES.some((r) => r.id === 'routing-simulator' && r.path === '/tools/routing-simulator'));
+  assert.equal(
+    buildCrossToolUrl('/tools/routing-simulator', 'claude-sonnet-4'),
+    '/tools/routing-simulator?model=claude-sonnet-4',
+  );
+
+  const defaults: RoutingSimulatorShareInputs = {
+    secondarySlug: 'gpt-4o-mini',
+    simpleSharePct: 65,
+    callsPerDay: 5000,
+    batchEnabled: false,
+  };
+  const custom: RoutingSimulatorShareInputs = {
+    secondarySlug: 'openai/gpt-4o-mini',
+    simpleSharePct: 80,
+    callsPerDay: 25000,
+    batchEnabled: true,
+  };
+
+  const url = buildCalculatorShareUrl(
+    'https://promptbill.online',
+    '/tools/routing-simulator',
+    'claude-sonnet-4',
+    custom,
+    ROUTING_SIMULATOR_PARAM_SCHEMA,
+  );
+  const parsed = parseCalculatorParams(new URL(url).search, ROUTING_SIMULATOR_PARAM_SCHEMA, defaults);
+  assert.equal(parsed.modelSlug, 'claude-sonnet-4');
+  assert.deepEqual(parsed.inputs, custom);
+  assert.deepEqual(parsed.ignoredInvalidParams, []);
+
+  // Reject path traversal and duplicate secondary slug parameters
+  const traversal = parseCalculatorParams(
+    '?model=claude-sonnet-4&secondary=../../etc/passwd&share=50',
+    ROUTING_SIMULATOR_PARAM_SCHEMA,
+    defaults,
+  );
+  assert.equal(traversal.inputs.secondarySlug, defaults.secondarySlug);
+  assert.equal(traversal.inputs.simpleSharePct, 50);
+  assert.ok(traversal.ignoredInvalidParams.includes('secondary'));
+
+  const duplicate = parseCalculatorParams(
+    '?secondary=gpt-4o-mini&secondary=gemini-2.5-flash&calls=1000',
+    ROUTING_SIMULATOR_PARAM_SCHEMA,
+    defaults,
+  );
+  assert.equal(duplicate.inputs.secondarySlug, defaults.secondarySlug);
+  assert.equal(duplicate.inputs.callsPerDay, 1000);
+  assert.ok(duplicate.ignoredInvalidParams.includes('secondary'));
+});
+
