@@ -19,7 +19,10 @@ import {
 import type { CatalogIndexEntry } from '../lib/catalogClient';
 import { isActivelyTrackedModel, loadCatalogIndex } from '../lib/catalogClient';
 import {
+  aggregateSessionCostUsd,
   blendedPer1M,
+  findUniqueFastestSlug,
+  findUniqueLowestCostSlug,
   parseMarkdown,
   resolveQuickModels,
   SAMPLE_PROMPTS,
@@ -728,19 +731,15 @@ export function LLMPlayground({
       if (results.size > 0) {
         const succeededModels = models.filter((model) => results.has(model.slug)).map((model) => model.name);
         let totalTokens = 0;
-        let totalCostUsd = 0;
-        let hasCost = false;
+        const costs: Array<number | null> = [];
         for (const item of results.values()) {
           totalTokens += item.totalTokens;
-          if (typeof item.costUsd === 'number' && Number.isFinite(item.costUsd)) {
-            totalCostUsd += item.costUsd;
-            hasCost = true;
-          }
+          costs.push(item.costUsd);
         }
         recordPlaygroundSession(window.localStorage, {
           models: succeededModels,
           totalTokens,
-          estimatedUsd: hasCost ? totalCostUsd : null,
+          estimatedUsd: aggregateSessionCostUsd(costs),
         });
       }
 
@@ -1247,18 +1246,12 @@ function ResponseArena(props: {
   const finished = selectedModels
     .map((m) => ({ slug: m.slug, result: runs[m.slug]?.result ?? null }))
     .filter((x) => x.result !== null);
-  const fastestSlug =
-    finished.length > 1
-      ? finished.reduce((best, cur) =>
-          (cur.result?.latencyMs ?? Infinity) < (best.result?.latencyMs ?? Infinity) ? cur : best,
-        ).slug
-      : null;
-  const cheapestSlug =
-    finished.length > 1
-      ? finished.reduce((best, cur) =>
-          (cur.result?.costUsd ?? Infinity) < (best.result?.costUsd ?? Infinity) ? cur : best,
-        ).slug
-      : null;
+  const fastestSlug = findUniqueFastestSlug(
+    finished.map((x) => ({ slug: x.slug, latencyMs: x.result?.latencyMs ?? null })),
+  );
+  const cheapestSlug = findUniqueLowestCostSlug(
+    finished.map((x) => ({ slug: x.slug, costUsd: x.result?.costUsd ?? null })),
+  );
 
   return (
     <div className="response-grid space-y-3">

@@ -11,6 +11,7 @@ import {
 } from '../lib/catalog';
 import { getRegistryFreshnessSummary } from '../lib/freshness';
 import { formatCurrency } from '../lib/pricingEngine';
+import { workloadValue } from '../lib/ranking';
 import { getEffectiveModelRates } from '../lib/endpointPricing';
 import { clampMetaDescription } from '../lib/seo';
 import type { CatalogIndexEntry } from '../lib/catalogClient';
@@ -249,13 +250,13 @@ export default async function HomePage() {
     .slice(0, 3);
 
   const topValueLeaders = [...activeModels]
-    .filter(
-      (m) =>
-        typeof m.score === 'number' &&
-        typeof m.outputPer1M === 'number' &&
-        m.outputPer1M > 0
-    )
-    .sort((a, b) => (b.score ?? 0) / (b.outputPer1M ?? 1) - (a.score ?? 0) / (a.outputPer1M ?? 1))
+    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
+    .map((m) => ({
+      model: m,
+      value: workloadValue(m.score, m.inputPer1M, m.outputPer1M),
+    }))
+    .filter((item): item is { model: CatalogModel; value: number } => item.value !== null)
+    .sort((a, b) => b.value - a.value)
     .slice(0, 3);
 
   const topSpeedLeaders = [...activeModels]
@@ -443,12 +444,12 @@ export default async function HomePage() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                   <Layers className="h-3.5 w-3.5 text-emerald-800" />
-                  Best Score / Output $
+                  Best Workload Value
                 </span>
-                <span className="text-[11px] font-mono text-slate-600">Efficiency</span>
+                <span className="text-[11px] font-mono text-slate-600">Score/$</span>
               </div>
               <ul className="divide-y divide-slate-200">
-                {topValueLeaders.map((m, i) => (
+                {topValueLeaders.map(({ model: m, value }, i) => (
                   <li key={m.id} className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <ProviderLogo
@@ -467,12 +468,12 @@ export default async function HomePage() {
                           {i + 1}. {m.name}
                         </Link>
                         <span className="text-[11px] text-slate-700">
-                          Score {m.score?.toFixed(1)} · Out {fmtRate(m.outputPer1M)}/1M
+                          Score {m.score?.toFixed(1)} · {fmtRate(m.inputPer1M)}/{fmtRate(m.outputPer1M)}
                         </span>
                       </div>
                     </div>
                     <span className="font-mono text-xs font-bold text-emerald-900 bg-emerald-500/12 rounded-md px-2 py-0.5 shrink-0">
-                      {Math.round((m.score ?? 0) / (m.outputPer1M ?? 1))} pts/$
+                      {value.toFixed(1)} pts/$
                     </span>
                   </li>
                 ))}

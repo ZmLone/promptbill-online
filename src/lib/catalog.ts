@@ -1,4 +1,5 @@
 import { weightAccess } from './weightAccess.mjs';
+import { classifyCanonicalLicense, type CanonicalLicenseInfo } from './modelLicense';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -126,6 +127,7 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   openrouterId?: string | null;
   license: 'Open' | 'Closed' | null;
   licenseLabel: string | null;
+  licenseInfo: CanonicalLicenseInfo;
   lifecycleStatus: string | null;
   evidence: 'Verified' | 'Estimated' | 'Unavailable';
   score: number | null;
@@ -744,6 +746,10 @@ function normalizeRecord(
     openrouterId: deriveOpenrouterId(rec),
     license: access === null ? null : access ? 'Open' : 'Closed',
     licenseLabel: nonEmptyStringOrNull(rec.license),
+    licenseInfo: classifyCanonicalLicense(
+      nonEmptyStringOrNull(rec.license),
+      access === null ? null : access ? 'Open' : 'Closed'
+    ),
     lifecycleStatus:
       [rec.lifecycleStatus, rec.lifecycle, rec.status, rec.modelStatus, rec.availability]
         .find((value) => typeof value === 'string' && value.trim().length > 0)

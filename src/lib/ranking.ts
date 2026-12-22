@@ -1,7 +1,19 @@
 export const referenceRequest = { inputTokensPerCall: 3500, outputTokensPerCall: 500 };
 
 export function workloadValue(score: number | null, input: number | null, output: number | null) {
-  if (score == null || input == null || output == null || input < 0 || output < 0) return null;
+  if (
+    score == null ||
+    input == null ||
+    output == null ||
+    !Number.isFinite(score) ||
+    !Number.isFinite(input) ||
+    !Number.isFinite(output) ||
+    score < 0 ||
+    input < 0 ||
+    output < 0
+  ) {
+    return null;
+  }
   const cost = (referenceRequest.inputTokensPerCall * input + referenceRequest.outputTokensPerCall * output) / 1000;
   return cost > 0 && Number.isFinite(cost) ? score / cost : null;
 }

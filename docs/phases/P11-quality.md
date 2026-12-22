@@ -6,7 +6,7 @@ Status PARTIAL. Dependencies — All releases.
 
 - **P11-01 · PARTIAL** — Lazy-load large data/JS, prevent duplicate preload/render work, cache appropriately and optimize large tables. Responsive touch controls and mobile navigation are ongoing.
 
-- **P11-02 · PARTIAL** — Calculation/identity/ranking tests exist; extend changed API/workflow tests for missing, invalid, empty, failed and interrupted state. Do not describe disposable browser scripts as a permanent suite.
+- **P11-02 · PARTIAL** — Calculation/identity/ranking tests exist; extended with permanent targeted regression coverage for canonical license/lifecycle handling (`src/lib/__tests__/modelLicense.test.ts`) and shared `workloadValue` consistency (`src/lib/__tests__/batchRegression.test.ts`). Ongoing per release; do not describe disposable browser scripts as a permanent suite.
 
 - **P11-03 · PENDING** — Establish field p75 targets LCP <2.5s, INP <200ms, CLS <0.1, Lighthouse accessibility/SEO 95+, zero broken internal links and all critical calculation tests passing. Measure affected workflows on mobile and desktop before release.
 

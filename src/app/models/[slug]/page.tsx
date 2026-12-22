@@ -23,6 +23,7 @@ import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
+import { workloadValue } from '@/lib/ranking';
 import { CALCULATOR_ROUTES, buildCrossToolUrl } from '@/lib/calculatorShare';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
@@ -368,14 +369,11 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ? model.tokPerSec
       : null;
 
-  const scorePerDollar =
-    model.modality === 'text' &&
-    model.pricingUnit === 'per_1m_tokens' &&
-    model.score !== null &&
-    model.outputPer1M !== null &&
-    model.outputPer1M > 0
-      ? (model.score / model.outputPer1M).toFixed(1)
-      : 'N/A';
+  const rawScorePerDollar =
+    model.modality === 'text' && model.pricingUnit === 'per_1m_tokens'
+      ? workloadValue(model.score, model.inputPer1M, model.outputPer1M)
+      : null;
+  const scorePerDollar = rawScorePerDollar !== null ? rawScorePerDollar.toFixed(1) : 'N/A';
 
   const blended3to1 =
     model.inputPer1M !== null && model.outputPer1M !== null

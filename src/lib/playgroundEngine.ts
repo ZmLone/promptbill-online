@@ -153,8 +153,111 @@ export const SCALE_OPTIONS: Array<{ value: ScaleFactor; label: string }> = [
 
 /** Scale a per-request USD cost to the selected request volume. */
 export function scaledCostUsd(costUsd: number | null, scale: number): number | null {
-  if (costUsd === null || !Number.isFinite(costUsd)) return null;
+  if (costUsd === null || !Number.isFinite(costUsd) || costUsd < 0) return null;
+  if (!Number.isFinite(scale) || scale < 0) return null;
   return costUsd * scale;
+}
+
+export interface PlaygroundCostModelRates {
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+  pricingUnit?: string | null;
+}
+
+/**
+ * Compute single-request Playground cost from verified per-1M token rates.
+ * Returns null when rates are missing/non-finite/negative, token counts are
+ * invalid, pricingUnit is non-token, or a non-zero token direction lacks a rate.
+ * Genuinely free ($0/$0) models and zero-token requests on priced models return 0.
+ */
+export function calculatePlaygroundCost(
+  model: PlaygroundCostModelRates,
+  inputTokens: number,
+  outputTokens: number,
+): number | null {
+  if (model.pricingUnit != null && model.pricingUnit !== 'per_1m_tokens') return null;
+  if (
+    !Number.isFinite(inputTokens) ||
+    !Number.isFinite(outputTokens) ||
+    inputTokens < 0 ||
+    outputTokens < 0
+  ) {
+    return null;
+  }
+  const inRate = model.inputPer1M;
+  const outRate = model.outputPer1M;
+  if (inRate !== null && (!Number.isFinite(inRate) || inRate < 0)) return null;
+  if (outRate !== null && (!Number.isFinite(outRate) || outRate < 0)) return null;
+  if (inRate === null && outRate === null) return null;
+  if (inputTokens > 0 && inRate === null) return null;
+  if (outputTokens > 0 && outRate === null) return null;
+  return ((inRate ?? 0) * inputTokens + (outRate ?? 0) * outputTokens) / 1_000_000;
+}
+
+/**
+ * Aggregate session cost across succeeded runs. Returns null if any succeeded
+ * run has an unknown/non-finite cost so missing rates are never coerced to $0.
+ */
+export function aggregateSessionCostUsd(costs: readonly (number | null)[]): number | null {
+  if (costs.length === 0) return null;
+  let total = 0;
+  for (const cost of costs) {
+    if (cost === null || !Number.isFinite(cost) || cost < 0) return null;
+    total += cost;
+  }
+  return total;
+}
+
+/**
+ * Return the unique lowest-cost slug only when >= 2 models finished, EVERY
+ * finished model has a finite non-negative cost, and there is no tie.
+ */
+export function findUniqueLowestCostSlug(
+  entries: readonly { slug: string; costUsd: number | null }[],
+): string | null {
+  if (entries.length < 2) return null;
+  let bestSlug: string | null = null;
+  let bestCost = Infinity;
+  let tied = false;
+  for (const entry of entries) {
+    if (entry.costUsd === null || !Number.isFinite(entry.costUsd) || entry.costUsd < 0) {
+      return null;
+    }
+    if (entry.costUsd < bestCost) {
+      bestCost = entry.costUsd;
+      bestSlug = entry.slug;
+      tied = false;
+    } else if (entry.costUsd === bestCost) {
+      tied = true;
+    }
+  }
+  return tied ? null : bestSlug;
+}
+
+/**
+ * Return the unique fastest slug only when >= 2 models finished with finite
+ * non-negative latencies and there is no tie.
+ */
+export function findUniqueFastestSlug(
+  entries: readonly { slug: string; latencyMs: number | null }[],
+): string | null {
+  if (entries.length < 2) return null;
+  let bestSlug: string | null = null;
+  let bestLatency = Infinity;
+  let tied = false;
+  for (const entry of entries) {
+    if (entry.latencyMs === null || !Number.isFinite(entry.latencyMs) || entry.latencyMs < 0) {
+      return null;
+    }
+    if (entry.latencyMs < bestLatency) {
+      bestLatency = entry.latencyMs;
+      bestSlug = entry.slug;
+      tied = false;
+    } else if (entry.latencyMs === bestLatency) {
+      tied = true;
+    }
+  }
+  return tied ? null : bestSlug;
 }
 
 export function blendedPer1M(model: PlaygroundModelView): number | null {

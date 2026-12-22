@@ -1,4 +1,5 @@
 import { calculateModelCost, type LLMModel } from './pricingEngine.ts';
+import { classifyCanonicalLicense } from './modelLicense.ts';
 import type { SelfHostingToolModelData } from './toolModelData.ts';
 
 export const DAYS_PER_MONTH = 30;
@@ -319,95 +320,18 @@ export function sanitizeSelfHostingInputs(raw: Partial<SelfHostingInputs>): Self
   };
 }
 
-const STRICT_PERMISSIVE_LICENSE_PATTERN =
-  /^(?:open[- ]?weights\s*\(\s*)?(?:apache[- ]?2(?:\.0)?|mit(?:\s+license)?|bsd[- ]?[23][- ]?clause|isc)(?:\s*\))?$/i;
-
-const NON_COMMERCIAL_OR_RESEARCH_PATTERN =
-  /(non[- ]?commercial|cc[- ]?by[- ]?nc|research|non[- ]?production)/i;
-
-const CLOSED_LICENSE_PATTERN =
-  /^(?:proprietary|closed|closed[- ]?source|commercial|api[- ]?only)$/i;
-
-const UNKNOWN_LICENSE_PATTERN = /^(?:unknown|unspecified|n\/a|none|tbd)$/i;
-
-const KNOWN_OPEN_CUSTOM_PATTERN =
-  /(?:modified\s+mit|community\s+license|gemma\s+terms\s+of\s+use|open[- ]?weights|openmdw|qwen\s+license\s+agreement|deepseek\s+model\s+license)/i;
-
 export function classifySelfHostingLicense(
   licenseLabel: string | null | undefined,
   weightAccessFlag?: 'Open' | 'Closed' | null
 ): LicenseAssessment {
-  const trimmed = typeof licenseLabel === 'string' ? licenseLabel.trim() : '';
-
-  // 1. Missing or explicitly unknown license label -> conservative unknown
-  if (!trimmed || UNKNOWN_LICENSE_PATTERN.test(trimmed)) {
-    return {
-      category: 'unknown',
-      rawLicense: trimmed || null,
-      isOpenWeightFilterEligible: false,
-      nonCommercialOrResearch: false,
-      label: 'License unknown (Unverified)',
-      note: 'Catalog does not list a verified license for this model. Treated conservatively: do not assume weights are downloadable or commercially self-hostable.',
-    };
-  }
-
-  // 2. Explicit closed / proprietary / API-only labels
-  if (CLOSED_LICENSE_PATTERN.test(trimmed)) {
-    return {
-      category: 'closed',
-      rawLicense: trimmed,
-      isOpenWeightFilterEligible: false,
-      nonCommercialOrResearch: false,
-      label: `${trimmed} (API-only)`,
-      note: 'Proprietary or closed-weight models cannot be self-hosted. Use this view only to compare this model’s API spend against your own open-weight infrastructure budget.',
-    };
-  }
-
-  // 3. Explicit non-commercial / research / non-production restrictions (check before permissive)
-  if (NON_COMMERCIAL_OR_RESEARCH_PATTERN.test(trimmed)) {
-    return {
-      category: 'open_restricted',
-      rawLicense: trimmed,
-      isOpenWeightFilterEligible: true,
-      nonCommercialOrResearch: true,
-      label: `${trimmed} (Restricted — Non-Commercial / Research)`,
-      note: `Catalog license (${trimmed}) indicates non-commercial, research, or non-production restrictions. Confirm commercial rights before self-hosting in production.`,
-    };
-  }
-
-  // 4. Unmodified OSI permissive open-weight licenses (Apache-2.0, MIT, BSD, ISC)
-  // Guard: if catalog explicitly flags weightAccess as Closed, do not claim open weights.
-  if (STRICT_PERMISSIVE_LICENSE_PATTERN.test(trimmed) && weightAccessFlag !== 'Closed') {
-    return {
-      category: 'open_permissive',
-      rawLicense: trimmed,
-      isOpenWeightFilterEligible: true,
-      nonCommercialOrResearch: false,
-      label: `${trimmed} (Open weights — Permissive)`,
-      note: `Catalog lists ${trimmed}. Permissive open weights still require verifying upstream notice/attribution terms and actual hardware/VRAM compatibility before deployment.`,
-    };
-  }
-
-  // 5. Known custom / community / modified open-weight licenses (e.g., Modified MIT, Llama Community, Gemma Terms, generic Open Weights)
-  if (KNOWN_OPEN_CUSTOM_PATTERN.test(trimmed) || weightAccessFlag === 'Open') {
-    return {
-      category: 'open_restricted',
-      rawLicense: trimmed,
-      isOpenWeightFilterEligible: true,
-      nonCommercialOrResearch: false,
-      label: `${trimmed} (Open weights — Custom / Restricted Terms)`,
-      note: `Catalog lists ${trimmed}, which carries custom, community, attribution, acceptable-use, or unspecified terms rather than a standard permissive OSI license. Verify commercial self-hosting rights and hardware compatibility before deploying.`,
-    };
-  }
-
-  // 6. Fallback for unrecognized custom license strings without open-weight verification -> conservative unknown
+  const canonical = classifyCanonicalLicense(licenseLabel, weightAccessFlag);
   return {
-    category: 'unknown',
-    rawLicense: trimmed,
-    isOpenWeightFilterEligible: false,
-    nonCommercialOrResearch: false,
-    label: `${trimmed} (Unverified for self-hosting)`,
-    note: `Catalog lists "${trimmed}" without verified open-weight access. Treated conservatively: verify whether weights are publicly downloadable and licensed for commercial self-hosting.`,
+    category: canonical.category,
+    rawLicense: canonical.rawLicense,
+    isOpenWeightFilterEligible: canonical.isOpenWeightFilterEligible,
+    nonCommercialOrResearch: canonical.nonCommercialOrResearch,
+    label: canonical.label,
+    note: canonical.note,
   };
 }
 

@@ -10,7 +10,7 @@ Status PARTIAL. Dependencies — P01 shared correctness.
 
 - **P02-03 · PARTIAL** — Modalities include text, image input/generation, video input/generation, speech recognition/generation, embeddings and reranking. Capabilities include function/parallel tools, JSON schema, reasoning, search, code execution, caching, fine-tuning, batch and streaming. Do not infer generation ability from input modality.
 
-- **P02-04 · PARTIAL** — Store original license, weight access, commercial restrictions, self-hostability and unknown status. Existing Open/Closed normalization is incomplete for restricted/custom licenses. Lifecycle includes preview/active/legacy/deprecated/retired.
+- **P02-04 · COMPLETED** — Added `src/lib/modelLicense.ts` (`classifyCanonicalLicense`, `normalizeCanonicalLifecycle`) reusing the verified conservative Self-Hosting Calculator classification (`selfHostingCalculator.ts` now delegates to it) and wired `CatalogModel.licenseInfo` in `src/lib/catalog.ts`. Preserves original license labels, separates weight access, commercial use restrictions, self-hostability, and unknown states without inferring rights without evidence, and normalizes `preview`/`active`/`legacy`/`deprecated`/`retired`/`superseded`/`archived`/`unknown` lifecycle states.
 
 - **P02-05 · PENDING** — Source, effective date, verification date/status, history and confidence per applicable field. Detect source changes automatically, validate suspicious updates before publication, and distinguish corrections from real price events.
 
