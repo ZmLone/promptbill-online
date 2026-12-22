@@ -91,4 +91,4 @@ Use Node 22/24 with TypeScript type stripping. `package.json` is the command aut
   - `npm run test:pricing`, `npm run test:dedupe`, `npm run test:dedupe-verdict`, `npm run test:name-cleanup`
   - `npm run test:alert-email`, `npm run test:alert-webhook` (esbuild + local D1/fake-transport Worker tests)
   - `env -u KV_REST_API_URL node --test src/lib/__tests__/*.test.ts` (isolated `src/lib` tests without live KV)
-- **Broader audits & UI checks (when warranted):** `npm run audit:search` (after export), `npm run audit:duplicates` (for identity changes), and browser checks at 390 px and 1440 px for changed user workflows. Existing `/tmp` scripts are disposable and not a durable test suite.
+- **Broader audits & UI checks (when warranted):** `npm run audit:catalog` (P02 identity, use-cases, tri-state modalities/capabilities, structured pricing, license/lifecycle, evidence & offline self-diff integrity), `npm run audit:search` (after export), `npm run audit:duplicates` (for identity changes), and browser checks at 390 px and 1440 px for changed user workflows. Existing `/tmp` scripts are disposable and not a durable test suite.

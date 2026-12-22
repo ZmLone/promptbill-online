@@ -1,5 +1,27 @@
 import { weightAccess } from './weightAccess.mjs';
 import { classifyCanonicalLicense, type CanonicalLicenseInfo } from './modelLicense';
+import {
+  buildCanonicalModelArchitecture,
+  type CanonicalModelArchitecture,
+} from './canonicalIdentity';
+import {
+  classifyCanonicalUseCases,
+  type CanonicalUseCaseProfile,
+} from './modelUseCases';
+import {
+  normalizeCanonicalCapabilities,
+  type CanonicalCapabilityProfile,
+  type CapabilityNormalizationInput,
+} from './modelCapabilities';
+import {
+  buildStructuredPricingSchedule,
+  type StructuredPriceRate,
+  type StructuredPricingSchedule,
+} from './structuredPricing';
+import {
+  buildCanonicalEvidenceProfile,
+  type CanonicalEvidenceProfile,
+} from './evidenceProvenance';
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
@@ -169,6 +191,14 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   speedProvenance: FieldProvenance;
   priceHistory: PriceHistoryEntry[];
   hostingEndpoints: CatalogHostingEndpoint[];
+}
+
+export interface CanonicalModelProfiles {
+  canonical: CanonicalModelArchitecture;
+  useCaseProfile: CanonicalUseCaseProfile;
+  capabilityProfile: CanonicalCapabilityProfile;
+  structuredPricing: StructuredPricingSchedule;
+  evidenceProfile: CanonicalEvidenceProfile;
 }
 
 export type ModelEntry = CatalogModel;
@@ -720,6 +750,7 @@ function normalizeRecord(
     null;
 
   const access = weightAccess(nonEmptyStringOrNull(rec.license) ?? '', asObject(rec.capabilities)?.openWeight ?? rec.openWeight);
+  const rawRec = rec as unknown as Record<string, unknown>;
   const baseModel: CatalogModel = {
     id: nonEmptyStringOrNull(rec.id) || slug || `model-${index + 1}`,
     slug,
@@ -821,19 +852,187 @@ function normalizeRecord(
 
   const merged = applyLiveRegistryPricing(baseModel);
   const reCanon = normalizeProvider(merged.provider);
-  if (merged.isNonGenerative) {
-    return {
-      ...merged,
-      provider: reCanon.name,
-      providerSlug: reCanon.slug,
-      tokPerSec: null,
-      speedTokensPerSec: null,
-    };
+  const finalModel: CatalogModel = merged.isNonGenerative
+    ? {
+        ...merged,
+        provider: reCanon.name,
+        providerSlug: reCanon.slug,
+        tokPerSec: null,
+        speedTokensPerSec: null,
+      }
+    : {
+        ...merged,
+        provider: reCanon.name,
+        providerSlug: reCanon.slug,
+      };
+
+  const explicitUseCases = Array.isArray(rawRec.useCases)
+    ? rawRec.useCases.filter((item): item is string => typeof item === 'string')
+    : null;
+  const explicitUnsupportedUseCases = Array.isArray(rawRec.unsupportedUseCases)
+    ? rawRec.unsupportedUseCases.filter((item): item is string => typeof item === 'string')
+    : null;
+  const explicitModalityStates = asObject(rawRec.modalityStates) as
+    | CapabilityNormalizationInput['modalityStates']
+    | null;
+  const explicitCapabilityStates = asObject(rawRec.capabilityStates) as
+    | CapabilityNormalizationInput['capabilityStates']
+    | null;
+  const explicitStructuredRates = Array.isArray(rawRec.structuredRates)
+    ? (rawRec.structuredRates as StructuredPriceRate[])
+    : null;
+
+  if (
+    explicitUseCases ||
+    explicitUnsupportedUseCases ||
+    explicitModalityStates ||
+    explicitCapabilityStates ||
+    explicitStructuredRates
+  ) {
+    rawCanonicalExtrasBySlug.set(finalModel.slug, {
+      useCases: explicitUseCases,
+      unsupportedUseCases: explicitUnsupportedUseCases,
+      modalityStates: explicitModalityStates,
+      capabilityStates: explicitCapabilityStates,
+      structuredRates: explicitStructuredRates,
+    });
   }
+
+  return finalModel;
+}
+
+interface RawCanonicalExtras {
+  useCases: string[] | null;
+  unsupportedUseCases: string[] | null;
+  modalityStates: CapabilityNormalizationInput['modalityStates'] | null;
+  capabilityStates: CapabilityNormalizationInput['capabilityStates'] | null;
+  structuredRates: StructuredPriceRate[] | null;
+}
+
+const rawCanonicalExtrasBySlug = new Map<string, RawCanonicalExtras>();
+const canonicalArchCache = new WeakMap<CatalogModel, CanonicalModelArchitecture>();
+const useCaseProfileCache = new WeakMap<CatalogModel, CanonicalUseCaseProfile>();
+const capabilityProfileCache = new WeakMap<CatalogModel, CanonicalCapabilityProfile>();
+const structuredPricingCache = new WeakMap<CatalogModel, StructuredPricingSchedule>();
+const evidenceProfileCache = new WeakMap<CatalogModel, CanonicalEvidenceProfile>();
+
+/** Lazy, WeakMap-memoized P02-01 canonical identity/version/endpoint architecture (zero RSC payload cost). */
+export function getModelCanonicalArchitecture(model: CatalogModel): CanonicalModelArchitecture {
+  const cached = canonicalArchCache.get(model);
+  if (cached) return cached;
+  const computed = buildCanonicalModelArchitecture(model);
+  canonicalArchCache.set(model, computed);
+  return computed;
+}
+
+/** Lazy, WeakMap-memoized P02-02 independent use-case classification (zero RSC payload cost). */
+export function getModelUseCaseProfile(model: CatalogModel): CanonicalUseCaseProfile {
+  const cached = useCaseProfileCache.get(model);
+  if (cached) return cached;
+  const extras = rawCanonicalExtrasBySlug.get(model.slug);
+  const computed = classifyCanonicalUseCases({
+    bestFor: model.bestFor,
+    useCases: extras?.useCases ?? null,
+    unsupportedUseCases: extras?.unsupportedUseCases ?? null,
+    isNonGenerative: model.isNonGenerative,
+  });
+  useCaseProfileCache.set(model, computed);
+  return computed;
+}
+
+/** Lazy, WeakMap-memoized P02-03 tri-state modality & capability profile (zero RSC payload cost). */
+export function getModelCapabilityProfile(model: CatalogModel): CanonicalCapabilityProfile {
+  const cached = capabilityProfileCache.get(model);
+  if (cached) return cached;
+  const extras = rawCanonicalExtrasBySlug.get(model.slug);
+  const computed = normalizeCanonicalCapabilities({
+    modality: model.modality,
+    modalities: model.modalities,
+    isNonGenerative: model.isNonGenerative,
+    legacyCapabilities: model.capabilities,
+    modalityStates: extras?.modalityStates ?? null,
+    capabilityStates: extras?.capabilityStates ?? null,
+    cachedInputPer1M: model.cachedInputPer1M,
+    cacheWritePer1M: model.cacheWritePer1M,
+    batchDiscount: model.batchDiscount,
+    hostingEndpoints: model.hostingEndpoints,
+    bestFor: model.bestFor,
+  });
+  capabilityProfileCache.set(model, computed);
+  return computed;
+}
+
+/** Lazy, WeakMap-memoized P02-03 structured multi-modality & fine-tuning pricing schedule (zero RSC payload cost). */
+export function getModelStructuredPricing(model: CatalogModel): StructuredPricingSchedule {
+  const cached = structuredPricingCache.get(model);
+  if (cached) return cached;
+  const extras = rawCanonicalExtrasBySlug.get(model.slug);
+  const computed = buildStructuredPricingSchedule({
+    slug: model.slug,
+    modality: model.modality,
+    modalities: model.modalities,
+    isNonGenerative: model.isNonGenerative,
+    pricingUnit: model.pricingUnit,
+    provider: model.provider,
+    evidence: model.evidence,
+    inputPer1M: model.inputPer1M,
+    outputPer1M: model.outputPer1M,
+    cachedInputPer1M: model.cachedInputPer1M,
+    cacheWritePer1M: model.cacheWritePer1M,
+    batchDiscount: model.batchDiscount,
+    longContextThresholdTokens: model.longContextThresholdTokens,
+    longContextMultiplierInput: model.longContextMultiplierInput,
+    longContextMultiplierOutput: model.longContextMultiplierOutput,
+    bestFor: model.bestFor,
+    notes: model.notes,
+    structuredRates: extras?.structuredRates ?? null,
+    hostingEndpoints: model.hostingEndpoints,
+  });
+  structuredPricingCache.set(model, computed);
+  return computed;
+}
+
+/** Lazy, WeakMap-memoized P02-05 field-level provenance & confidence profile (zero RSC payload cost). */
+export function getModelEvidenceProfile(model: CatalogModel): CanonicalEvidenceProfile {
+  const cached = evidenceProfileCache.get(model);
+  if (cached) return cached;
+  const computed = buildCanonicalEvidenceProfile({
+    slug: model.slug,
+    evidence: model.evidence,
+    lastVerified: model.lastVerified,
+    releaseDate: model.releaseDate,
+    inputPer1M: model.inputPer1M,
+    outputPer1M: model.outputPer1M,
+    pricingUnit: model.pricingUnit,
+    score: model.score,
+    tokPerSec: model.tokPerSec,
+    isNonGenerative: model.isNonGenerative,
+    rpmLimit: model.rpmLimit,
+    tpmLimit: model.tpmLimit,
+    tpdLimit: model.tpdLimit,
+    license: model.license,
+    licenseLabel: model.licenseLabel,
+    openWeight: model.capabilities?.openWeight ?? null,
+    lifecycleStatus: model.lifecycleStatus,
+    archived: model.archived,
+    pricingProvenance: model.pricingProvenance,
+    benchmarkProvenance: model.benchmarkProvenance,
+    speedProvenance: model.speedProvenance,
+    priceHistory: model.priceHistory,
+    hostingEndpoints: model.hostingEndpoints,
+  });
+  evidenceProfileCache.set(model, computed);
+  return computed;
+}
+
+/** Returns all P02 canonical profiles on demand without attaching heavy nested objects to serialized CatalogModel props. */
+export function getModelCanonicalProfiles(model: CatalogModel): CanonicalModelProfiles {
   return {
-    ...merged,
-    provider: reCanon.name,
-    providerSlug: reCanon.slug,
+    canonical: getModelCanonicalArchitecture(model),
+    useCaseProfile: getModelUseCaseProfile(model),
+    capabilityProfile: getModelCapabilityProfile(model),
+    structuredPricing: getModelStructuredPricing(model),
+    evidenceProfile: getModelEvidenceProfile(model),
   };
 }
 
