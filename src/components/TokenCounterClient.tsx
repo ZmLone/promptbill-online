@@ -1,27 +1,99 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
 import { SiteShell } from './SiteShell';
+import CalculatorActionBar from './CalculatorActionBar';
 import { estimatePromptTokensFromText, formatCurrency } from '../lib/pricingEngine';
+import {
+  TOKEN_COUNTER_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  buildCrossToolUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+  type TokenCounterShareInputs,
+} from '../lib/calculatorShare';
 
 const SAMPLE_PROMPT =
   'Summarize the payload, extract key fields, and return a concise structured response.';
+
+const DEFAULT_TOKEN_COUNTER_SHARE_INPUTS: TokenCounterShareInputs = {
+  encoding: 'estimate',
+  providerStyle: 'standard',
+  callsVolume: 100_000,
+  hideFree: true,
+};
 
 function fmtRate(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
-export default function TokenCounterClient({ models }: { models: ToolModelData[] }) {
-  const [hideFree, setHideFree] = useState(true);
-  const [text, setText] = useState<string>(SAMPLE_PROMPT);
-  const [providerStyle, setProviderStyle] = useState<'standard' | 'anthropic' | 'gemini'>('standard');
-  const [callsVolume, setCallsVolume] = useState<number>(100_000);
+const subscribeOnce = () => () => {};
 
-  const [encoding, setEncoding] = useState('estimate');
+export default function TokenCounterClient({ models }: { models: ToolModelData[] }) {
+  const hydrated = React.useSyncExternalStore(subscribeOnce, () => true, () => false);
+  const [search] = useState(() => (typeof window === 'undefined' ? '' : window.location.search));
+  const query = hydrated ? search : '';
+  return <TokenCounterForm key={query} models={models} query={query} />;
+}
+
+function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: string }) {
+  const parsedQuery = useMemo(
+    () =>
+      query
+        ? parseCalculatorParams<TokenCounterShareInputs>(
+            query,
+            TOKEN_COUNTER_PARAM_SCHEMA,
+            DEFAULT_TOKEN_COUNTER_SHARE_INPUTS
+          )
+        : null,
+    [query]
+  );
+
+  const initialPinnedModelSlug = useMemo(() => {
+    if (!parsedQuery?.modelSlug) return null;
+    return models.find((m) => m.slug === parsedQuery.modelSlug)?.slug ?? null;
+  }, [models, parsedQuery]);
+
+  const urlNotice = useMemo(() => {
+    if (!parsedQuery) return null;
+    const notices: string[] = [];
+    if (parsedQuery.ignoredInvalidParams.includes('__query__')) {
+      notices.push('Shared URL parameters were too long or malformed; using defaults.');
+    } else {
+      if (parsedQuery.modelSlug && !initialPinnedModelSlug) {
+        notices.push(
+          `Model "${parsedQuery.modelSlug}" from the shared link was not found in the active catalog.`
+        );
+      }
+      if (parsedQuery.ignoredInvalidParams.length > 0) {
+        notices.push(
+          `Ignored invalid or duplicate URL parameter(s): ${parsedQuery.ignoredInvalidParams.join(', ')}.`
+        );
+      }
+    }
+    return notices.length > 0 ? notices.join(' ') : null;
+  }, [parsedQuery, initialPinnedModelSlug]);
+
+  const [hideFree, setHideFree] = useState(
+    () => parsedQuery?.inputs.hideFree ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.hideFree
+  );
+  const [text, setText] = useState<string>(SAMPLE_PROMPT);
+  const [providerStyle, setProviderStyle] = useState<'standard' | 'anthropic' | 'gemini'>(
+    () => parsedQuery?.inputs.providerStyle ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.providerStyle
+  );
+  const [callsVolume, setCallsVolume] = useState<number>(
+    () => parsedQuery?.inputs.callsVolume ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.callsVolume
+  );
+  const [pinnedModelSlug] = useState<string | null>(() => initialPinnedModelSlug);
+
+  const [encoding, setEncoding] = useState<'estimate' | 'o200k_base' | 'cl100k_base'>(
+    () => parsedQuery?.inputs.encoding ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.encoding
+  );
   const [exact, setExact] = useState<number | null>(null);
   const [error, setError] = useState('');
+
   useEffect(() => {
     let cancelled = false;
     if (encoding === 'estimate') return;
@@ -51,8 +123,13 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
 
   const modelEstimates = useMemo(() => {
     if (estTokens === null) return [];
-    return models
-      .filter(m => !hideFree || (m.inputPer1M != null && m.inputPer1M > 0 && !/\bcontributor\b/i.test(m.name)))
+    const ranked = models
+      .filter(
+        (m) =>
+          m.slug === pinnedModelSlug ||
+          !hideFree ||
+          (m.inputPer1M != null && m.inputPer1M > 0 && !/\bcontributor\b/i.test(m.name))
+      )
       .map((m) => {
         const hasIn = typeof m.inputPer1M === 'number' && Number.isFinite(m.inputPer1M);
         const hasCached =
@@ -76,13 +153,86 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
         };
       })
       .sort((a, b) => {
+        if (a.model.slug === pinnedModelSlug && b.model.slug !== pinnedModelSlug) return -1;
+        if (b.model.slug === pinnedModelSlug && a.model.slug !== pinnedModelSlug) return 1;
         if (a.volumeCost === null && b.volumeCost === null) return 0;
         if (a.volumeCost === null) return 1;
         if (b.volumeCost === null) return -1;
         return a.volumeCost - b.volumeCost;
-      })
-      .slice(0, 8);
-  }, [models, estTokens, callsVolume, hideFree]);
+      });
+    return ranked.slice(0, 8);
+  }, [models, estTokens, callsVolume, hideFree, pinnedModelSlug]);
+
+  const activeModelSlug = pinnedModelSlug ?? modelEstimates[0]?.model.slug ?? null;
+
+  const getShareUrl = useCallback(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/token-counter',
+      pinnedModelSlug,
+      {
+        encoding,
+        providerStyle,
+        callsVolume,
+        hideFree,
+      },
+      TOKEN_COUNTER_PARAM_SCHEMA
+    );
+  }, [pinnedModelSlug, encoding, providerStyle, callsVolume, hideFree]);
+
+  const getExportPayload = useCallback((): CalculatorExportPayload => {
+    const activeModel = models.find((m) => m.slug === activeModelSlug) ?? null;
+    return {
+      toolId: 'token-counter',
+      toolTitle: 'Estimated LLM Token Counter & Input Cost Estimator',
+      exportedAt: new Date().toISOString(),
+      shareUrl: getShareUrl(),
+      sourceNote:
+        'Raw prompt text is processed locally in your browser and is never included in share links or exported files. Counts cover entered text only; chat wrappers, tools, and media add tokens.',
+      model: activeModel
+        ? {
+            name: activeModel.name,
+            slug: activeModel.slug,
+            provider: activeModel.provider,
+            inputPer1M: activeModel.inputPer1M,
+            outputPer1M: activeModel.outputPer1M,
+            cachedInputPer1M: activeModel.cachedInputPer1M,
+            contextWindow: activeModel.contextWindow ?? null,
+          }
+        : null,
+      assumptions: [
+        { label: 'Counting method', value: encoding, unit: 'mode' },
+        { label: 'Heuristic style', value: providerStyle, unit: 'mode' },
+        { label: 'Calls volume', value: callsVolume, unit: 'calls' },
+        { label: 'Hide free/contributor models', value: hideFree, unit: 'boolean' },
+        { label: 'Character count', value: chars, unit: 'chars' },
+        { label: 'Word count', value: words, unit: 'words' },
+        { label: 'Estimated token count', value: estTokens, unit: 'tokens' },
+      ],
+      results: modelEstimates.map(({ model: m, volumeCost, cachedVolumeCost }) => ({
+        label: `${m.name} (${m.provider}) est. cost (${callsVolume.toLocaleString('en-US')} calls)`,
+        value: volumeCost !== null ? Number(volumeCost.toFixed(6)) : null,
+        unit: 'USD',
+        note:
+          cachedVolumeCost !== null
+            ? `Cached read at volume: ${formatCurrency(cachedVolumeCost)}`
+            : undefined,
+      })),
+    };
+  }, [
+    models,
+    activeModelSlug,
+    encoding,
+    providerStyle,
+    callsVolume,
+    hideFree,
+    chars,
+    words,
+    estTokens,
+    modelEstimates,
+    getShareUrl,
+  ]);
 
   return (
     <SiteShell
@@ -90,18 +240,34 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
       subtitle="COST TOOLS · HEURISTIC TOKEN ESTIMATES"
     >
       <div className="space-y-6">
+        <CalculatorActionBar
+          currentToolId="token-counter"
+          modelSlug={activeModelSlug}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
+
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
             <p>
               <strong>Estimated token count:</strong> Counts are character-length approximations, not exact model tokenizer outputs; actual token counts vary across code, JSON, languages, and special characters.
             </p>
             <p className="text-xs text-slate-700">
-              Text is processed locally in your browser and is not sent to a server by this tool.
+              Text is processed locally in your browser and is not sent to a server, included in share links, or exported by this tool.
             </p>
           </div>
 
           <label className="grid gap-2 text-sm font-medium">Counting method
-            <select value={encoding} onChange={e => { setExact(null); setError(''); setEncoding(e.target.value); }} className="min-h-11 rounded-lg border border-slate-300 px-3">
+            <select
+              value={encoding}
+              onChange={e => {
+                setExact(null);
+                setError('');
+                setEncoding(e.target.value as 'estimate' | 'o200k_base' | 'cl100k_base');
+              }}
+              className="min-h-11 rounded-lg border border-slate-300 px-3"
+            >
               <option value="estimate">Character estimate</option>
               <option value="o200k_base">o200k_base encoding</option>
               <option value="cl100k_base">cl100k_base encoding</option>
@@ -217,21 +383,40 @@ export default function TokenCounterClient({ models }: { models: ToolModelData[]
                   ({ model: m, cachedVolumeCost, volumeCost }, idx) => (
                     <tr
                       key={m.id}
-                      className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}
+                      className={
+                        m.slug === pinnedModelSlug
+                          ? 'bg-emerald-50/50'
+                          : idx % 2 === 0
+                            ? 'bg-white'
+                            : 'bg-slate-50/60'
+                      }
                     >
                       <th
                         scope="row"
                         className="py-2.5 px-3 font-sans font-semibold text-slate-900 text-left"
                       >
-                        <Link
-                          href={`/models/${m.slug}`}
-                          className="hover:text-emerald-800 underline-offset-2 hover:underline"
-                        >
-                          {m.name}
-                        </Link>
-                        <span className="ml-2 text-[11px] font-normal text-slate-700">
-                          {m.provider}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <Link
+                            href={`/models/${m.slug}`}
+                            className="hover:text-emerald-800 underline-offset-2 hover:underline"
+                          >
+                            {m.name}
+                          </Link>
+                          <span className="text-[11px] font-normal text-slate-700">
+                            {m.provider}
+                          </span>
+                          {m.slug === pinnedModelSlug && (
+                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900">
+                              Pinned
+                            </span>
+                          )}
+                          <Link
+                            href={buildCrossToolUrl('/tools/cache-batch-calculator', m.slug)}
+                            className="text-[11px] font-medium text-emerald-800 hover:underline"
+                          >
+                            Cache &amp; Batch -&gt;
+                          </Link>
+                        </div>
                       </th>
                       <td className="py-2.5 px-3 text-slate-800">
                         {fmtRate(m.inputPer1M)}

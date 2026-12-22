@@ -5,10 +5,12 @@ import {
   BUDGET_MARGIN_PARAM_SCHEMA,
   CACHE_BATCH_PARAM_SCHEMA,
   CALCULATOR_ROUTES,
+  LLM_SELECTOR_PARAM_SCHEMA,
   MAX_PARAM_VALUE_LENGTH,
   MAX_QUERY_LENGTH,
   RATE_LIMIT_PARAM_SCHEMA,
   ROUTING_SIMULATOR_PARAM_SCHEMA,
+  TOKEN_COUNTER_PARAM_SCHEMA,
   buildCalculatorExportCsv,
   buildCalculatorExportJson,
   buildCalculatorShareUrl,
@@ -18,8 +20,10 @@ import {
   parseCalculatorParams,
   sanitizeModelSlug,
   type CalculatorExportPayload,
+  type LlmSelectorShareInputs,
   type ParamSchema,
   type RoutingSimulatorShareInputs,
+  type TokenCounterShareInputs,
 } from '../calculatorShare.ts';
 import {
   DEFAULT_CACHE_BATCH_INPUTS,
@@ -489,5 +493,106 @@ test('ROUTING_SIMULATOR_PARAM_SCHEMA round-trips valid slugs/inputs and rejects 
   assert.equal(duplicate.inputs.secondarySlug, defaults.secondarySlug);
   assert.equal(duplicate.inputs.callsPerDay, 1000);
   assert.ok(duplicate.ignoredInvalidParams.includes('secondary'));
+});
+
+test('TOKEN_COUNTER_PARAM_SCHEMA round-trips settings, pins model, and never includes prompt text', () => {
+  assert.ok(CALCULATOR_ROUTES.some((r) => r.id === 'token-counter' && r.path === '/tools/token-counter'));
+  assert.equal(
+    buildExportFilename('token-counter', 'gpt-4o', 'csv'),
+    'promptbill-token-counter-gpt-4o.csv',
+  );
+
+  const defaults: TokenCounterShareInputs = {
+    encoding: 'estimate',
+    providerStyle: 'standard',
+    callsVolume: 100_000,
+    hideFree: true,
+  };
+  const custom: TokenCounterShareInputs = {
+    encoding: 'o200k_base',
+    providerStyle: 'anthropic',
+    callsVolume: 250_000,
+    hideFree: false,
+  };
+
+  const url = buildCalculatorShareUrl(
+    'https://promptbill.online',
+    '/tools/token-counter',
+    'claude-sonnet-4',
+    custom,
+    TOKEN_COUNTER_PARAM_SCHEMA,
+  );
+  assert.ok(!url.includes('text='), 'Share URL must never serialize raw prompt text');
+  assert.ok(!url.includes('prompt='), 'Share URL must never serialize raw prompt text');
+
+  const parsed = parseCalculatorParams(new URL(url).search, TOKEN_COUNTER_PARAM_SCHEMA, defaults);
+  assert.equal(parsed.modelSlug, 'claude-sonnet-4');
+  assert.deepEqual(parsed.inputs, custom);
+  assert.deepEqual(parsed.ignoredInvalidParams, []);
+
+  // Invalid encoding and duplicate calls are rejected cleanly
+  const bad = parseCalculatorParams(
+    '?enc=unknown&calls=100&calls=200&hideFree=false',
+    TOKEN_COUNTER_PARAM_SCHEMA,
+    defaults,
+  );
+  assert.equal(bad.inputs.encoding, defaults.encoding);
+  assert.equal(bad.inputs.callsVolume, defaults.callsVolume);
+  assert.equal(bad.inputs.hideFree, false);
+  assert.ok(bad.ignoredInvalidParams.includes('enc'));
+  assert.ok(bad.ignoredInvalidParams.includes('calls'));
+});
+
+test('LLM_SELECTOR_PARAM_SCHEMA round-trips filter settings and rejects invalid/duplicate params', () => {
+  assert.ok(CALCULATOR_ROUTES.some((r) => r.id === 'llm-selector' && r.path === '/tools/llm-selector'));
+  assert.equal(
+    buildExportFilename('llm-selector', 'gpt-4o', 'json'),
+    'promptbill-llm-selector-gpt-4o.json',
+  );
+
+  const defaults: LlmSelectorShareInputs = {
+    goal: 'all',
+    maxOutputPrice: 40,
+    minScore: 68,
+    openWeightOnly: false,
+    sortMode: 'best',
+    monthlyCallsPreset: 50_000,
+    mix: 'standard',
+  };
+  const custom: LlmSelectorShareInputs = {
+    goal: 'coding',
+    maxOutputPrice: 12.5,
+    minScore: 80,
+    openWeightOnly: true,
+    sortMode: 'value',
+    monthlyCallsPreset: 250_000,
+    mix: 'long',
+  };
+
+  const url = buildCalculatorShareUrl(
+    'https://promptbill.online',
+    '/tools/llm-selector',
+    null,
+    custom,
+    LLM_SELECTOR_PARAM_SCHEMA,
+  );
+  const parsed = parseCalculatorParams(new URL(url).search, LLM_SELECTOR_PARAM_SCHEMA, defaults);
+  assert.equal(parsed.modelSlug, null);
+  assert.deepEqual(parsed.inputs, custom);
+  assert.deepEqual(parsed.ignoredInvalidParams, []);
+
+  const bad = parseCalculatorParams(
+    '?task=invalid&maxPrice=999&minScore=abc&sort=value&sort=price&mix=short',
+    LLM_SELECTOR_PARAM_SCHEMA,
+    defaults,
+  );
+  assert.equal(bad.inputs.goal, defaults.goal);
+  assert.equal(bad.inputs.maxOutputPrice, 40);
+  assert.equal(bad.inputs.minScore, defaults.minScore);
+  assert.equal(bad.inputs.sortMode, defaults.sortMode);
+  assert.equal(bad.inputs.mix, 'short');
+  assert.ok(bad.ignoredInvalidParams.includes('task'));
+  assert.ok(bad.ignoredInvalidParams.includes('minScore'));
+  assert.ok(bad.ignoredInvalidParams.includes('sort'));
 });
 

@@ -28,7 +28,14 @@ import {
   type RateLimitInputs,
 } from './rateLimitCalculator.ts';
 
-export type CalculatorId = 'cache-batch' | 'budget-margin' | 'agent-rag' | 'rate-limit' | 'routing-simulator';
+export type CalculatorId =
+  | 'cache-batch'
+  | 'budget-margin'
+  | 'agent-rag'
+  | 'rate-limit'
+  | 'routing-simulator'
+  | 'token-counter'
+  | 'llm-selector';
 
 export interface CalculatorRouteInfo {
   id: CalculatorId;
@@ -67,6 +74,18 @@ export const CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = [
     path: '/tools/routing-simulator',
     shortLabel: 'Routing Simulator',
     title: 'Hybrid LLM Routing Simulator',
+  },
+  {
+    id: 'token-counter',
+    path: '/tools/token-counter',
+    shortLabel: 'Token Counter',
+    title: 'Estimated LLM Token Counter & Input Cost Estimator',
+  },
+  {
+    id: 'llm-selector',
+    path: '/tools/llm-selector',
+    shortLabel: 'LLM Selector',
+    title: 'Interactive LLM Selector',
   },
 ] as const;
 
@@ -189,6 +208,40 @@ export const ROUTING_SIMULATOR_PARAM_SCHEMA: ParamSchema<RoutingSimulatorShareIn
   simpleSharePct: { type: 'number', param: 'share', min: 0, max: 100 },
   callsPerDay: { type: 'number', param: 'calls', min: 0, max: MAX_CALLS_PER_DAY },
   batchEnabled: { type: 'boolean', param: 'batch' },
+};
+
+export interface TokenCounterShareInputs {
+  encoding: 'estimate' | 'o200k_base' | 'cl100k_base';
+  providerStyle: 'standard' | 'anthropic' | 'gemini';
+  callsVolume: number;
+  hideFree: boolean;
+}
+
+export const TOKEN_COUNTER_PARAM_SCHEMA: ParamSchema<TokenCounterShareInputs> = {
+  encoding: { type: 'enum', param: 'enc', allowed: ['estimate', 'o200k_base', 'cl100k_base'] },
+  providerStyle: { type: 'enum', param: 'style', allowed: ['standard', 'anthropic', 'gemini'] },
+  callsVolume: { type: 'number', param: 'calls', min: 0, max: 1_000_000_000, integer: true },
+  hideFree: { type: 'boolean', param: 'hideFree' },
+};
+
+export interface LlmSelectorShareInputs {
+  goal: 'all' | 'coding' | 'reasoning' | 'classification' | 'fast';
+  maxOutputPrice: number;
+  minScore: number;
+  openWeightOnly: boolean;
+  sortMode: 'best' | 'value' | 'price' | 'speed';
+  monthlyCallsPreset: number;
+  mix: 'standard' | 'short' | 'long' | 'generation';
+}
+
+export const LLM_SELECTOR_PARAM_SCHEMA: ParamSchema<LlmSelectorShareInputs> = {
+  goal: { type: 'enum', param: 'task', allowed: ['all', 'coding', 'reasoning', 'classification', 'fast'] },
+  maxOutputPrice: { type: 'number', param: 'maxPrice', min: 1, max: 40 },
+  minScore: { type: 'number', param: 'minScore', min: 0, max: 100 },
+  openWeightOnly: { type: 'boolean', param: 'openWeight' },
+  sortMode: { type: 'enum', param: 'sort', allowed: ['best', 'value', 'price', 'speed'] },
+  monthlyCallsPreset: { type: 'number', param: 'budget', min: 0, max: 250_000, integer: true },
+  mix: { type: 'enum', param: 'mix', allowed: ['standard', 'short', 'long', 'generation'] },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
