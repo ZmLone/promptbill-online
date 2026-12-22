@@ -64,7 +64,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
     } else {
       if (parsedQuery.modelSlug && !initialPinnedModelSlug) {
         notices.push(
-          `Model "${parsedQuery.modelSlug}" from the shared link was not found in the active catalog.`
+          `Model "${parsedQuery.modelSlug}" from the shared link is unavailable or deprecated in the active catalog.`
         );
       }
       if (parsedQuery.ignoredInvalidParams.length > 0) {
@@ -189,7 +189,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
       exportedAt: new Date().toISOString(),
       shareUrl: getShareUrl(),
       sourceNote:
-        'Raw prompt text is processed locally in your browser and is never included in share links or exported files. Counts cover entered text only; chat wrappers, tools, and media add tokens.',
+        'Raw prompt text is processed locally in your browser and is never included in share links or exported files. Opening a shared link restores settings only and does not reproduce the original prompt or its calculated results. Counts cover entered text only; chat wrappers, tools, and media add tokens.',
       model: activeModel
         ? {
             name: activeModel.name,
@@ -254,7 +254,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
               <strong>Estimated token count:</strong> Counts are character-length approximations, not exact model tokenizer outputs; actual token counts vary across code, JSON, languages, and special characters.
             </p>
             <p className="text-xs text-slate-700">
-              Text is processed locally in your browser and is not sent to a server, included in share links, or exported by this tool.
+              Text is processed locally in your browser and is not sent to a server, included in share links, or exported. Sharing a Token Counter link shares settings only and does not reproduce your prompt text or its calculated token/cost results.
             </p>
           </div>
 
