@@ -120,6 +120,8 @@ export interface CanonicalIdentityInput {
   name?: string | null;
   provider?: string | null;
   providerSlug?: string | null;
+  modality?: string | null;
+  pricingUnit?: string | null;
   family?: string | null;
   tier?: string | null;
   lifecycleStatus?: string | null;
@@ -464,9 +466,14 @@ export function buildCanonicalModelArchitecture(
       };
     });
 
+  const normalizedModality = nonEmpty(input.modality)?.toLowerCase() ?? 'text';
+  const normalizedUnit = nonEmpty(input.pricingUnit)?.toLowerCase() ?? 'per_1m_tokens';
   const isFreeOfferModel =
     qualifiers.includes('free') ||
-    (input.inputPer1M === 0 && input.outputPer1M === 0 && !/\blyria\b/i.test(slug));
+    (input.inputPer1M === 0 &&
+      input.outputPer1M === 0 &&
+      normalizedModality === 'text' &&
+      normalizedUnit === 'per_1m_tokens');
 
   const entityKind: CanonicalEntityKind = isRouterMeta
     ? 'router_meta'

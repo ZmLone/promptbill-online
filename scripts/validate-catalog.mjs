@@ -155,6 +155,7 @@ const summary = {
     errorCount: identityReport.errorCount,
     warningCount: identityReport.warningCount,
     issuesByCode: countByCode(identityReport.issues),
+    issues: identityReport.issues,
   },
   p02_02_useCases: {
     classified: useCaseClassified,
@@ -171,6 +172,7 @@ const summary = {
     pricingErrors: pricingIssues.filter((i) => i.severity === 'error').length,
     pricingWarnings: pricingIssues.filter((i) => i.severity === 'warning').length,
     pricingIssuesByCode: countByCode(pricingIssues),
+    pricingIssues,
   },
   p02_04_licenseLifecycle: {
     licenseCounts,

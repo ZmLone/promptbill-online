@@ -98,6 +98,7 @@ export interface StructuredPricingInput {
   slug?: string;
   modality?: string | null;
   modalities?: ReadonlyArray<string> | null;
+  isNonGenerative?: boolean | null;
   pricingUnit?: string | null;
   provider?: string | null;
   evidence?: string | null;
@@ -225,11 +226,26 @@ function hasUnstructuredImageOutputTokenNote(input: StructuredPricingInput): boo
   return /\$\d+(?:\.\d+)?\/M\s+image\s+output\s+tokens/i.test(prose);
 }
 
+function hasUsableRate(
+  rates: readonly StructuredPriceRate[],
+  units: readonly StructuredBillingUnit[],
+  metricPrefix?: string
+): boolean {
+  return rates.some(
+    (r) =>
+      r.amountUsd !== null &&
+      r.status !== 'unavailable' &&
+      units.includes(r.unit) &&
+      (!metricPrefix || r.metric.startsWith(metricPrefix))
+  );
+}
+
 /**
  * Builds a structured multi-modality & fine-tuning pricing schedule (P02-03).
  *
  * Strictly preserves recorded rates and units without inventing missing media
- * or fine-tuning prices, and computes honest per-category calculator readiness.
+ * or fine-tuning prices, and requires complete category-specific billing rates
+ * before marking any calculator category `ready`.
  */
 export function buildStructuredPricingSchedule(
   input: StructuredPricingInput
@@ -369,61 +385,81 @@ export function buildStructuredPricingSchedule(
         });
       }
     } else if (modality === 'image') {
-      // Image models currently carry legacy per_1m_tokens text/token rates; map conservatively as text-token rates
-      // without fabricating per_image or per_1m_image_output_tokens values.
+      // Legacy per_1m_tokens on image models represents generic token rates, NOT verified per-image
+      // or image-output-token billing. Record conservatively without granting image calculator readiness.
       if (isFiniteNonNeg(input.inputPer1M)) {
         rates.push({
           category: 'image',
-          metric: 'input_tokens',
+          metric: 'legacy_input_tokens',
           unit: 'per_1m_input_tokens',
           amountUsd: input.inputPer1M,
           currency: 'USD',
           providerHost: host,
           providerType: hostType,
           status,
-          conditions: hasUnstructuredImageOutputTokenNote(input)
-            ? [{ kind: 'provider_note', label: 'Separate image output token rate not yet structured.' }]
-            : [],
+          conditions: [
+            {
+              kind: 'provider_note',
+              label: 'Legacy per_1m_tokens input rate; image-specific output billing rate not yet structured.',
+            },
+          ],
         });
       }
       if (isFiniteNonNeg(input.outputPer1M) && !hasUnstructuredImageOutputTokenNote(input)) {
         rates.push({
           category: 'image',
-          metric: 'output_tokens',
+          metric: 'legacy_output_tokens',
           unit: 'per_1m_tokens',
           amountUsd: input.outputPer1M,
           currency: 'USD',
           providerHost: host,
           providerType: hostType,
           status,
-          conditions: [],
+          conditions: [
+            {
+              kind: 'provider_note',
+              label: 'Legacy per_1m_tokens output rate; verify per-image or image-output token pricing before image calculation.',
+            },
+          ],
         });
       }
     } else if (modality === 'audio') {
+      // Never silently relabel legacy per_1m_tokens on audio models as dedicated audio-token rates;
+      // retain under generic per_1m_tokens with explicit disclosure until verified audio rates are populated.
       if (isFiniteNonNeg(input.inputPer1M)) {
         rates.push({
           category: 'audio_voice',
-          metric: 'audio_input_tokens',
-          unit: 'per_1m_audio_input_tokens',
+          metric: 'legacy_input_tokens',
+          unit: 'per_1m_tokens',
           amountUsd: input.inputPer1M,
           currency: 'USD',
           providerHost: host,
           providerType: hostType,
           status,
-          conditions: [],
+          conditions: [
+            {
+              kind: 'provider_note',
+              label: 'Legacy per_1m_tokens input rate; separate audio-token, per-minute, or per-character voice rate not yet structured.',
+            },
+          ],
         });
       }
       if (isFiniteNonNeg(input.outputPer1M)) {
         rates.push({
           category: 'audio_voice',
-          metric: 'audio_output_tokens',
-          unit: 'per_1m_audio_output_tokens',
+          metric: 'legacy_output_tokens',
+          unit: 'per_1m_tokens',
           amountUsd: input.outputPer1M,
           currency: 'USD',
           providerHost: host,
           providerType: hostType,
           status,
-          conditions: [],
+          conditions: [
+            {
+              kind: 'provider_note',
+              label: 'Legacy per_1m_tokens output rate; separate audio-token, per-minute, or per-character voice rate not yet structured.',
+            },
+          ],
         });
       }
     }
@@ -470,7 +506,7 @@ export function buildStructuredPricingSchedule(
     });
   }
 
-  // 3. Build honest per-category calculator readiness map
+  // 3. Build strict per-category calculator readiness map (requiring complete category-specific rates)
   const readiness = {} as Record<StructuredPricingCategory, CalculatorCategoryReadiness>;
   for (const category of STRUCTURED_PRICING_CATEGORIES) {
     const matching = rates.filter((r) => r.category === category && r.amountUsd !== null);
@@ -486,7 +522,10 @@ export function buildStructuredPricingSchedule(
         estimatedRateCount: estimatedCount,
         reason: `Contains rate(s) with billing unit incompatible with ${category}.`,
       };
-    } else if (category === 'audio_voice' && zeroMediaPlaceholder) {
+      continue;
+    }
+
+    if (category === 'audio_voice' && zeroMediaPlaceholder) {
       readiness[category] = {
         category,
         status: 'incompatible_unit',
@@ -494,29 +533,86 @@ export function buildStructuredPricingSchedule(
         estimatedRateCount: 0,
         reason: 'Legacy per_1m_tokens $0/$0 placeholder does not represent per-clip/per-song audio pricing.',
       };
-    } else if (category === 'image' && hasUnstructuredImageOutputTokenNote(input) && !rates.some((r) => r.category === 'image' && (r.unit === 'per_image' || r.unit === 'per_1m_image_output_tokens'))) {
-      readiness[category] = {
-        category,
-        status: 'missing_rates',
-        verifiedRateCount: verifiedCount,
-        estimatedRateCount: estimatedCount,
-        reason: 'Separate image output token rate is noted in prose but not yet stored as a verified structured rate.',
-      };
-    } else if (verifiedCount > 0 || estimatedCount > 0) {
+      continue;
+    }
+
+    let isComplete = false;
+    let missingReason = `No verified ${category} rates recorded in catalog.`;
+
+    if (category === 'text_tokens') {
+      const hasInput = hasUsableRate(matching, ['per_1m_input_tokens', 'per_1m_tokens']);
+      const hasOutput = hasUsableRate(matching, ['per_1m_output_tokens', 'per_1m_tokens']);
+      isComplete = input.isNonGenerative === true ? hasInput : hasInput && hasOutput;
+      if (!isComplete && matching.length > 0) {
+        missingReason = hasInput
+          ? 'Missing text output token rate required for text token calculation.'
+          : 'Missing text input token rate required for text token calculation.';
+      }
+    } else if (category === 'embeddings') {
+      isComplete = hasUsableRate(matching, ['per_1m_input_tokens', 'per_1m_tokens']);
+    } else if (category === 'image') {
+      // Image calculator requires explicit image output billing (per_image, per_megapixel, or per_1m_image_output_tokens)
+      isComplete = hasUsableRate(matching, [
+        'per_image',
+        'per_megapixel',
+        'per_1m_image_output_tokens',
+      ]);
+      if (!isComplete && matching.length > 0) {
+        missingReason =
+          'Only legacy per_1m_tokens rates are present; explicit per_image, per_megapixel, or per_1m_image_output_tokens rate is required for image calculator readiness.';
+      }
+    } else if (category === 'video') {
+      // Video calculator requires explicit duration or per-video billing
+      isComplete = hasUsableRate(matching, ['per_second', 'per_minute', 'per_video']);
+      if (!isComplete && matching.length > 0) {
+        missingReason =
+          'Explicit per_second, per_minute, or per_video rate is required for video calculator readiness.';
+      }
+    } else if (category === 'audio_voice') {
+      const hasDirectMediaUnit = hasUsableRate(matching, [
+        'per_second',
+        'per_minute',
+        'per_clip',
+        'per_song',
+        'per_1m_chars',
+      ]);
+      const hasExplicitAudioTokens =
+        hasUsableRate(matching, ['per_1m_audio_input_tokens']) &&
+        hasUsableRate(matching, ['per_1m_audio_output_tokens']);
+      isComplete = hasDirectMediaUnit || hasExplicitAudioTokens;
+      if (!isComplete && matching.length > 0) {
+        missingReason =
+          'Only generic legacy per_1m_tokens or incomplete audio-token rates are present; explicit audio/voice unit rates are required for voice calculator readiness.';
+      }
+    } else if (category === 'fine_tuning') {
+      const hasTraining = hasUsableRate(matching, ['training_per_1m_tokens', 'training_per_hour']);
+      const hasHosting = hasUsableRate(matching, ['hosting_per_hour']);
+      const hasBothInference =
+        hasUsableRate(matching, ['inference_input_per_1m_tokens']) &&
+        hasUsableRate(matching, ['inference_output_per_1m_tokens']);
+      isComplete = hasTraining && (hasHosting || hasBothInference);
+      if (!isComplete && matching.length > 0) {
+        missingReason = hasTraining
+          ? 'Fine-tuning training rate recorded without hosting or complete fine-tuned inference input/output rates.'
+          : 'Missing fine-tuning training rate (training_per_1m_tokens or training_per_hour).';
+      }
+    }
+
+    if (isComplete) {
       readiness[category] = {
         category,
         status: 'ready',
         verifiedRateCount: verifiedCount,
         estimatedRateCount: estimatedCount,
-        reason: `${verifiedCount} verified and ${estimatedCount} estimated structured rate(s) available.`,
+        reason: `${verifiedCount} verified and ${estimatedCount} estimated structured rate(s) satisfy ${category} calculator requirements.`,
       };
     } else {
       readiness[category] = {
         category,
         status: 'missing_rates',
-        verifiedRateCount: 0,
-        estimatedRateCount: 0,
-        reason: `No verified ${category} rates recorded in catalog.`,
+        verifiedRateCount: verifiedCount,
+        estimatedRateCount: estimatedCount,
+        reason: missingReason,
       };
     }
   }

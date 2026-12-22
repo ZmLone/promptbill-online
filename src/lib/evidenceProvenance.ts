@@ -260,20 +260,20 @@ export function computeEvidenceConfidence(
   hasValidVerificationDate: boolean
 ): EvidenceConfidence {
   if (status === 'unavailable' || status === 'contradicted') return 'unknown';
+  // Missing citation URL can NEVER imply high or medium authoritative confidence.
+  if (!hasValidSourceUrl) return 'low';
   if (status === 'verified') {
     if (
-      hasValidSourceUrl &&
       hasValidVerificationDate &&
       sourceKind !== 'manual_import' &&
       sourceKind !== 'unknown'
     ) {
       return 'high';
     }
-    if (hasValidVerificationDate) return 'medium';
-    return 'low';
+    return 'medium';
   }
   if (status === 'estimated') {
-    return hasValidSourceUrl ? 'medium' : 'low';
+    return hasValidVerificationDate ? 'medium' : 'low';
   }
   return 'low';
 }
@@ -335,6 +335,7 @@ function buildPriceRevisions(
     const source = nonEmpty(point.observation?.source) ?? nonEmpty(point.source);
     const hostKey = `${(host ?? '').toLowerCase()}::${(source ?? '').toLowerCase()}`;
     const prior = host ? lastByHost.get(hostKey) : undefined;
+    const priorHostDiffers = Boolean(!prior && host && lastByHost.size > 0);
     const currIn = typeof point.inputPer1M === 'number' && Number.isFinite(point.inputPer1M) ? point.inputPer1M : null;
     const currOut = typeof point.outputPer1M === 'number' && Number.isFinite(point.outputPer1M) ? point.outputPer1M : null;
 
@@ -345,6 +346,7 @@ function buildPriceRevisions(
       note: nonEmpty(point.note),
       hasPriorSameHostObservation: Boolean(prior),
       ratesChangedFromPriorSameHost: ratesChanged,
+      priorHostDiffers,
     });
 
     if (host) {
@@ -411,7 +413,8 @@ function buildFieldEvidence(
 
 /**
  * Builds a structured per-field provenance and confidence profile (P02-05).
- * Preserves unknowns explicitly and never fabricates effective dates or URLs.
+ * Preserves unknowns explicitly, caps confidence at `low` whenever a citation
+ * URL is missing, and never fabricates effective dates or URLs.
  */
 export function buildCanonicalEvidenceProfile(
   input: EvidenceNormalizationInput
@@ -492,13 +495,18 @@ export function buildCanonicalEvidenceProfile(
     notes: 'Capabilities normalized conservatively; missing legacy booleans remain unknown.',
   });
 
+  // Never mark lifecycle as Verified without a citation URL; keep as Estimated/Unverified.
   const lifecycle = buildFieldEvidence('lifecycle', {
-    status: nonEmpty(input.lifecycleStatus) ? 'Verified' : 'Unavailable',
+    status: nonEmpty(input.lifecycleStatus)
+      ? input.lastVerified
+        ? 'Estimated'
+        : 'Unverified'
+      : 'Unavailable',
     sourceUrl: null,
-    lastVerified: input.lastVerified ?? null,
+    lastVerified: nonEmpty(input.lifecycleStatus) ? input.lastVerified ?? null : null,
     effectiveDate: null,
     notes: nonEmpty(input.lifecycleStatus)
-      ? `Recorded lifecycle status: ${input.lifecycleStatus}`
+      ? `Recorded lifecycle status (${input.lifecycleStatus}) without dedicated lifecycle announcement citation URL.`
       : 'No lifecycle status recorded.',
   });
 
@@ -512,8 +520,10 @@ export function buildCanonicalEvidenceProfile(
   });
 
   const overallStatus = mapVerificationStatus(input.evidence ?? pricing.verificationStatus);
+  // Overall confidence cannot exceed pricing confidence (missing pricing sourceUrl caps at 'low').
   const overallConfidence: EvidenceConfidence =
-    pricing.confidence === 'high' && (benchmarks.confidence === 'high' || benchmarks.verificationStatus === 'unavailable')
+    pricing.confidence === 'high' &&
+    (benchmarks.confidence === 'high' || benchmarks.verificationStatus === 'unavailable')
       ? 'high'
       : pricing.confidence === 'high' || pricing.confidence === 'medium'
         ? 'medium'
@@ -617,6 +627,51 @@ export function validateModelEvidence(
         slug,
         field,
         message: `${field} provenance is marked Verified without a citation sourceUrl.`,
+      });
+    }
+  }
+
+  // Validate top-level releaseDate and priceHistory dates/URLs
+  const rawRelease = nonEmpty(input.releaseDate);
+  if (rawRelease && !isValidIsoDateOrTimestamp(rawRelease)) {
+    issues.push({
+      code: 'invalid_date_format',
+      severity: 'error',
+      slug,
+      field: 'lifecycle',
+      message: `Invalid releaseDate "${rawRelease}".`,
+    });
+  }
+  for (const h of input.priceHistory ?? []) {
+    if (!h) continue;
+    const hDate = nonEmpty(h.date);
+    if (hDate && !isValidIsoDateOrTimestamp(hDate)) {
+      issues.push({
+        code: 'invalid_date_format',
+        severity: 'error',
+        slug,
+        field: 'pricing',
+        message: `Invalid priceHistory date "${hDate}".`,
+      });
+    }
+    const hEff = nonEmpty(h.effectiveDate);
+    if (hEff && !isValidIsoDateOrTimestamp(hEff)) {
+      issues.push({
+        code: 'invalid_date_format',
+        severity: 'error',
+        slug,
+        field: 'pricing',
+        message: `Invalid priceHistory effectiveDate "${hEff}".`,
+      });
+    }
+    const hUrl = nonEmpty(h.sourceUrl);
+    if (hUrl && !isValidHttpsUrl(hUrl)) {
+      issues.push({
+        code: 'invalid_source_url',
+        severity: 'error',
+        slug,
+        field: 'pricing',
+        message: `Invalid non-HTTPS priceHistory sourceUrl "${hUrl}".`,
       });
     }
   }

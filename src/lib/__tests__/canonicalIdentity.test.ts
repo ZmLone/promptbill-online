@@ -156,7 +156,7 @@ test('P02-01 validateCanonicalIdentityGraph catches duplicate slugs, endpoint co
   assert.ok(report.errorCount >= 3);
 });
 
-test('P02-01 keeps Command R and Command R+ distinct rather than stripping +', () => {
+test('P02-01 keeps Command R and Command R+ distinct and does not misclassify $0/$0 non-text media models as free_offer', () => {
   const commandR = buildCanonicalModelArchitecture({
     id: 'command-r-08-2024',
     slug: 'command-r-08-2024',
@@ -171,6 +171,19 @@ test('P02-01 keeps Command R and Command R+ distinct rather than stripping +', (
   });
   assert.notEqual(commandR.canonicalModelKey, commandRPlus.canonicalModelKey);
   assert.notEqual(commandR.canonicalVersionKey, commandRPlus.canonicalVersionKey);
+
+  const audioPlaceholder = buildCanonicalModelArchitecture({
+    id: 'music-gen-preview',
+    slug: 'music-gen-preview',
+    name: 'Music Gen Preview',
+    provider: 'Google',
+    modality: 'audio',
+    pricingUnit: 'per_1m_tokens',
+    inputPer1M: 0,
+    outputPer1M: 0,
+  });
+  assert.equal(audioPlaceholder.pricingTier.isFreeOffer, false);
+  assert.equal(audioPlaceholder.entityKind, 'version_snapshot');
 });
 
 test('P02-01 full catalog sweep across all 294 models in src/data/models.json verifies identity invariants', () => {

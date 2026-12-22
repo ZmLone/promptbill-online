@@ -19,14 +19,22 @@ export interface SnapshotModelRecord {
   name?: string | null;
   provider?: string | null;
   modality?: string | null;
+  modalities?: ReadonlyArray<string> | null;
   pricingUnit?: string | null;
   lifecycleStatus?: string | null;
+  successorSlug?: string | null;
   archived?: boolean | null;
+  isNonGenerative?: boolean | null;
+  license?: string | null;
+  openWeight?: boolean | null;
   inputPer1M?: number | null;
   outputPer1M?: number | null;
   cachedInputPer1M?: number | null;
   cacheWritePer1M?: number | null;
   batchDiscount?: number | null;
+  longContextThresholdTokens?: number | null;
+  longContextMultiplierInput?: number | null;
+  longContextMultiplierOutput?: number | null;
   contextWindow?: string | null;
   maxOutputTokens?: string | number | null;
   rpmLimit?: string | null;
@@ -35,6 +43,17 @@ export interface SnapshotModelRecord {
   tpdLimit?: string | null;
   score?: number | null;
   lastVerified?: string | null;
+  capabilities?: Record<string, unknown> | null;
+  modalityStates?: Record<string, unknown> | null;
+  capabilityStates?: Record<string, unknown> | null;
+  structuredRates?: ReadonlyArray<{
+    category?: string | null;
+    metric?: string | null;
+    unit?: string | null;
+    amountUsd?: number | null;
+    currency?: string | null;
+    providerHost?: string | null;
+  }> | null;
   pricingProvenance?: {
     status?: string | null;
     sourceUrl?: string | null;
@@ -43,9 +62,13 @@ export interface SnapshotModelRecord {
   } | null;
   hostingEndpoints?: ReadonlyArray<{
     host?: string | null;
+    modelId?: string | null;
     providerType?: string | null;
     inputPer1M?: number | null;
     outputPer1M?: number | null;
+    cachedInputPer1M?: number | null;
+    cacheWritePer1M?: number | null;
+    batchDiscount?: number | null;
     pricingUnit?: string | null;
   }> | null;
 }
@@ -69,7 +92,9 @@ export interface CatalogChangeCandidate {
     | 'removed'
     | 'price_updated'
     | 'lifecycle_updated'
+    | 'capability_updated'
     | 'limits_updated'
+    | 'endpoint_updated'
     | 'spec_updated';
   eventKind: RevisionEventKind;
   severity: ChangeSeverity;
@@ -116,22 +141,79 @@ export function computeDeterministicDigest(payload: unknown): string {
   return hash.toString(16).padStart(16, '0');
 }
 
+function sortedRecord(obj: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(obj).sort()) {
+    out[key] = obj[key] ?? null;
+  }
+  return out;
+}
+
+function normalizedEndpointsForDigest(endpoints: SnapshotModelRecord['hostingEndpoints']) {
+  return (endpoints ?? [])
+    .map((ep) => ({
+      host: ep.host ?? null,
+      modelId: ep.modelId ?? null,
+      providerType: ep.providerType ?? null,
+      inputPer1M: ep.inputPer1M ?? null,
+      outputPer1M: ep.outputPer1M ?? null,
+      cachedInputPer1M: ep.cachedInputPer1M ?? null,
+      cacheWritePer1M: ep.cacheWritePer1M ?? null,
+      batchDiscount: ep.batchDiscount ?? null,
+      pricingUnit: ep.pricingUnit ?? null,
+    }))
+    .sort((a, b) =>
+      `${a.host ?? ''}::${a.providerType ?? ''}::${a.modelId ?? ''}`.localeCompare(
+        `${b.host ?? ''}::${b.providerType ?? ''}::${b.modelId ?? ''}`
+      )
+    );
+}
+
+function normalizedStructuredRatesForDigest(rates: SnapshotModelRecord['structuredRates']) {
+  return (rates ?? [])
+    .map((r) => ({
+      category: r.category ?? null,
+      metric: r.metric ?? null,
+      unit: r.unit ?? null,
+      amountUsd: r.amountUsd ?? null,
+      currency: r.currency ?? 'USD',
+      providerHost: r.providerHost ?? null,
+    }))
+    .sort((a, b) =>
+      `${a.category ?? ''}::${a.metric ?? ''}::${a.unit ?? ''}::${a.providerHost ?? ''}`.localeCompare(
+        `${b.category ?? ''}::${b.metric ?? ''}::${b.unit ?? ''}::${b.providerHost ?? ''}`
+      )
+    );
+}
+
 /**
- * Produces a canonical fingerprint over a model's tracked pricing, limits,
+ * Produces a canonical fingerprint over a model's tracked pricing, long-context
+ * multipliers, structured rates, capabilities, modalities, license, limits,
  * lifecycle, and endpoint schedule for safe source-change detection.
  */
 export function computeModelSourceFingerprint(model: SnapshotModelRecord): string {
   const canonicalProjection = {
     slug: model.slug,
     modality: model.modality ?? 'text',
+    modalities: Array.isArray(model.modalities)
+      ? Array.from(new Set(model.modalities.map(String))).sort()
+      : null,
     pricingUnit: model.pricingUnit ?? 'per_1m_tokens',
     lifecycleStatus: model.lifecycleStatus ?? null,
+    successorSlug: model.successorSlug ?? null,
     archived: model.archived === true,
+    isNonGenerative: model.isNonGenerative === true,
+    license: model.license ?? null,
+    openWeight: model.openWeight ?? null,
     inputPer1M: model.inputPer1M ?? null,
     outputPer1M: model.outputPer1M ?? null,
     cachedInputPer1M: model.cachedInputPer1M ?? null,
     cacheWritePer1M: model.cacheWritePer1M ?? null,
     batchDiscount: model.batchDiscount ?? null,
+    longContextThresholdTokens: model.longContextThresholdTokens ?? null,
+    longContextMultiplierInput: model.longContextMultiplierInput ?? null,
+    longContextMultiplierOutput: model.longContextMultiplierOutput ?? null,
     contextWindow: model.contextWindow ?? null,
     maxOutputTokens: model.maxOutputTokens ?? null,
     rpmLimit: model.rpmLimit ?? null,
@@ -139,15 +221,11 @@ export function computeModelSourceFingerprint(model: SnapshotModelRecord): strin
     rpdLimit: model.rpdLimit ?? null,
     tpdLimit: model.tpdLimit ?? null,
     score: model.score ?? null,
-    endpoints: (model.hostingEndpoints ?? [])
-      .map((ep) => ({
-        host: ep.host ?? null,
-        providerType: ep.providerType ?? null,
-        inputPer1M: ep.inputPer1M ?? null,
-        outputPer1M: ep.outputPer1M ?? null,
-        pricingUnit: ep.pricingUnit ?? null,
-      }))
-      .sort((a, b) => String(a.host ?? '').localeCompare(String(b.host ?? ''))),
+    capabilities: sortedRecord(model.capabilities),
+    modalityStates: sortedRecord(model.modalityStates),
+    capabilityStates: sortedRecord(model.capabilityStates),
+    structuredRates: normalizedStructuredRatesForDigest(model.structuredRates),
+    endpoints: normalizedEndpointsForDigest(model.hostingEndpoints),
   };
   return computeDeterministicDigest(canonicalProjection);
 }
@@ -184,8 +262,8 @@ function inspectRateDelta(
 
 /**
  * Diffs a baseline catalog snapshot against an incoming candidate snapshot,
- * screening suspicious price deltas, unit shifts, missing provenance, and
- * ambiguous unitless tpdLimit fields before publication.
+ * screening suspicious price deltas, unit shifts, capability/endpoint updates,
+ * missing provenance, and ambiguous unitless tpdLimit fields before publication.
  */
 export function detectCatalogSourceChanges(
   baselineModels: ReadonlyArray<SnapshotModelRecord>,
@@ -264,20 +342,41 @@ export function detectCatalogSourceChanges(
       continue;
     }
 
+    const beforeStructured = JSON.stringify(normalizedStructuredRatesForDigest(before.structuredRates));
+    const afterStructured = JSON.stringify(normalizedStructuredRatesForDigest(incoming.structuredRates));
     const priceChanged =
       before.inputPer1M !== incoming.inputPer1M ||
       before.outputPer1M !== incoming.outputPer1M ||
       before.cachedInputPer1M !== incoming.cachedInputPer1M ||
       before.cacheWritePer1M !== incoming.cacheWritePer1M ||
-      before.pricingUnit !== incoming.pricingUnit;
+      before.batchDiscount !== incoming.batchDiscount ||
+      before.longContextThresholdTokens !== incoming.longContextThresholdTokens ||
+      before.longContextMultiplierInput !== incoming.longContextMultiplierInput ||
+      before.longContextMultiplierOutput !== incoming.longContextMultiplierOutput ||
+      before.pricingUnit !== incoming.pricingUnit ||
+      beforeStructured !== afterStructured;
     const lifecycleChanged =
       before.lifecycleStatus !== incoming.lifecycleStatus ||
+      before.successorSlug !== incoming.successorSlug ||
       Boolean(before.archived) !== Boolean(incoming.archived);
+    const capabilityChanged =
+      before.modality !== incoming.modality ||
+      JSON.stringify(Array.isArray(before.modalities) ? [...before.modalities].sort() : null) !==
+        JSON.stringify(Array.isArray(incoming.modalities) ? [...incoming.modalities].sort() : null) ||
+      JSON.stringify(sortedRecord(before.capabilities)) !==
+        JSON.stringify(sortedRecord(incoming.capabilities)) ||
+      JSON.stringify(sortedRecord(before.modalityStates)) !==
+        JSON.stringify(sortedRecord(incoming.modalityStates)) ||
+      JSON.stringify(sortedRecord(before.capabilityStates)) !==
+        JSON.stringify(sortedRecord(incoming.capabilityStates));
     const limitsChanged =
       before.rpmLimit !== incoming.rpmLimit ||
       before.tpmLimit !== incoming.tpmLimit ||
       before.rpdLimit !== incoming.rpdLimit ||
       before.tpdLimit !== incoming.tpdLimit;
+    const endpointsChanged =
+      JSON.stringify(normalizedEndpointsForDigest(before.hostingEndpoints)) !==
+      JSON.stringify(normalizedEndpointsForDigest(incoming.hostingEndpoints));
 
     const codes = new Set<SuspiciousUpdateCode>();
     if (priceChanged) {
@@ -320,9 +419,13 @@ export function detectCatalogSourceChanges(
       ? 'price_updated'
       : lifecycleChanged
         ? 'lifecycle_updated'
-        : limitsChanged
-          ? 'limits_updated'
-          : 'spec_updated';
+        : capabilityChanged
+          ? 'capability_updated'
+          : limitsChanged
+            ? 'limits_updated'
+            : endpointsChanged
+              ? 'endpoint_updated'
+              : 'spec_updated';
 
     const eventKind: RevisionEventKind = isCorrection
       ? 'catalog_correction'
@@ -356,9 +459,13 @@ export function detectCatalogSourceChanges(
         ? `${isCorrection ? 'Catalog price correction' : 'Price change'} on "${slug}": input ${before.inputPer1M ?? 'n/a'} -> ${incoming.inputPer1M ?? 'n/a'}, output ${before.outputPer1M ?? 'n/a'} -> ${incoming.outputPer1M ?? 'n/a'}.`
         : lifecycleChanged
           ? `Lifecycle change on "${slug}": ${before.lifecycleStatus ?? 'unknown'} -> ${incoming.lifecycleStatus ?? 'unknown'}.`
-          : limitsChanged
-            ? `Rate limits updated on "${slug}".`
-            : `Specification or endpoint metadata updated on "${slug}".`,
+          : capabilityChanged
+            ? `Modality or capability profile updated on "${slug}".`
+            : limitsChanged
+              ? `Rate limits updated on "${slug}".`
+              : endpointsChanged
+                ? `Hosting endpoint schedule updated on "${slug}".`
+                : `Specification or license metadata updated on "${slug}".`,
       beforeDigest,
       afterDigest,
       details: {

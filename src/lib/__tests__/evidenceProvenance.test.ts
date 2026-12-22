@@ -209,6 +209,95 @@ test('P02-05 sourceChangeDetection flags suspicious price jumps, rate zeroing, u
   assert.equal(correctionReport.candidates[0].severity, 'info');
 });
 
+test('P02-05 caps confidence at low whenever sourceUrl is missing and never treats cross-host history switches as provider price changes', () => {
+  const uncorroborated = buildCanonicalEvidenceProfile({
+    slug: 'bulk-imported',
+    evidence: 'Verified',
+    lastVerified: '2026-12-19T00:00:00Z',
+    lifecycleStatus: 'Active',
+    inputPer1M: 1,
+    outputPer1M: 4,
+    pricingProvenance: {
+      status: 'Verified',
+      sourceUrl: null,
+      lastVerified: '2026-12-19T00:00:00Z',
+      notes: 'Pricing imported via PromptBill Admin Bulk Importer',
+    },
+    priceHistory: [
+      { date: '2026-12-01', inputPer1M: 3, outputPer1M: 15, host: 'Official API', source: 'catalog' },
+      { date: '2026-12-05', inputPer1M: 0.2, outputPer1M: 15.9, host: 'OpenRouter', source: 'openrouter-live' },
+    ],
+  });
+
+  assert.equal(uncorroborated.fields.pricing.confidence, 'low');
+  assert.equal(uncorroborated.overallConfidence, 'low');
+  assert.notEqual(uncorroborated.fields.lifecycle.verificationStatus, 'verified');
+  assert.equal(uncorroborated.fields.lifecycle.confidence, 'low');
+  assert.equal(uncorroborated.fields.pricing.revisions[0].eventKind, 'launch_snapshot');
+  assert.equal(
+    uncorroborated.fields.pricing.revisions[1].eventKind,
+    'verification_audit',
+    'switching hosts must not be misclassified as a same-host provider_price_change'
+  );
+});
+
+test('P02-05 source-change fingerprint never suppresses long-context, capability, modality, license, or endpoint pricing changes', () => {
+  const base: SnapshotModelRecord = {
+    slug: 'delta-1',
+    modality: 'text',
+    modalities: ['text', 'image'],
+    pricingUnit: 'per_1m_tokens',
+    license: 'Apache-2.0',
+    inputPer1M: 1,
+    outputPer1M: 4,
+    longContextThresholdTokens: 128000,
+    longContextMultiplierInput: 2,
+    longContextMultiplierOutput: 1.5,
+    capabilities: { reasoning: true, toolCall: true },
+    capabilityStates: { parallelTools: 'supported', search: 'unknown' },
+    hostingEndpoints: [
+      { host: 'OpenRouter', providerType: 'Router', inputPer1M: 1, outputPer1M: 4, cachedInputPer1M: 0.2 },
+    ],
+  };
+
+  // Key order normalization stays deterministic
+  const reordered: SnapshotModelRecord = {
+    ...base,
+    modalities: ['image', 'text'],
+    capabilities: { toolCall: true, reasoning: true },
+    capabilityStates: { search: 'unknown', parallelTools: 'supported' },
+  };
+  assert.equal(computeModelSourceFingerprint(base), computeModelSourceFingerprint(reordered));
+
+  // Long-context multiplier change -> detected as price_updated
+  const lcDiff = detectCatalogSourceChanges([base], [{ ...base, longContextMultiplierInput: 2.5 }]);
+  assert.equal(lcDiff.candidates.length, 1);
+  assert.equal(lcDiff.candidates[0].changeType, 'price_updated');
+
+  // Capability tri-state change -> detected as capability_updated
+  const capDiff = detectCatalogSourceChanges(
+    [base],
+    [{ ...base, capabilityStates: { parallelTools: 'supported', search: 'supported' } }]
+  );
+  assert.equal(capDiff.candidates.length, 1);
+  assert.equal(capDiff.candidates[0].changeType, 'capability_updated');
+
+  // Endpoint cached price change -> detected as endpoint_updated
+  const epDiff = detectCatalogSourceChanges(
+    [base],
+    [
+      {
+        ...base,
+        hostingEndpoints: [
+          { host: 'OpenRouter', providerType: 'Router', inputPer1M: 1, outputPer1M: 4, cachedInputPer1M: 0.1 },
+        ],
+      },
+    ]
+  );
+  assert.equal(epDiff.candidates.length, 1);
+  assert.equal(epDiff.candidates[0].changeType, 'endpoint_updated');
+});
+
 test('P02-05 full catalog sweep across all 294 models has zero hard evidence errors and preserves all 4 ambiguous unitless tpdLimit entries', () => {
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), 'src', 'data', 'models.json'), 'utf8')

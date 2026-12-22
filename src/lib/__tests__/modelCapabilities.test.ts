@@ -99,8 +99,8 @@ test('P02-03 preserves explicit supported, unsupported, and unknown states and c
   assert.ok(codes.has('modality_capability_mismatch'));
 });
 
-test('P02-03 supports structured pricing for embeddings, image, video, audio/voice, and fine-tuning without inventing missing rates', () => {
-  // Explicit multi-unit structured rates (future P05-02 calculator readiness)
+test('P02-03 supports structured pricing for embeddings, image, video, audio/voice, and fine-tuning and blocks incomplete readiness', () => {
+  // Complete fine-tuning schedule (training + both inference rates) -> ready
   const fineTuneSchedule = buildStructuredPricingSchedule({
     slug: 'ft-example',
     modality: 'text',
@@ -131,6 +131,17 @@ test('P02-03 supports structured pricing for embeddings, image, video, audio/voi
         status: 'verified',
         conditions: [],
       },
+      {
+        category: 'fine_tuning',
+        metric: 'fine_tuning_inference_output',
+        unit: 'inference_output_per_1m_tokens',
+        amountUsd: 15,
+        currency: 'USD',
+        providerHost: 'OpenAI API',
+        providerType: 'Official API',
+        status: 'verified',
+        conditions: [],
+      },
     ],
   });
   assert.equal(fineTuneSchedule.readiness.text_tokens.status, 'ready');
@@ -140,6 +151,109 @@ test('P02-03 supports structured pricing for embeddings, image, video, audio/voi
   assert.equal(fineTuneSchedule.readiness.audio_voice.status, 'missing_rates');
   assert.equal(fineTuneSchedule.readiness.embeddings.status, 'missing_rates');
   assert.equal(validateStructuredPricingSchedule({ slug: 'ft-example' }, fineTuneSchedule).length, 0);
+
+  // Incomplete fine-tuning (training + only input inference, missing output inference & hosting) -> NOT ready
+  const incompleteFt = buildStructuredPricingSchedule({
+    slug: 'ft-incomplete',
+    structuredRates: [
+      {
+        category: 'fine_tuning',
+        metric: 'fine_tuning_training',
+        unit: 'training_per_1m_tokens',
+        amountUsd: 25,
+        currency: 'USD',
+        providerHost: 'OpenAI API',
+        providerType: 'Official API',
+        status: 'verified',
+        conditions: [],
+      },
+      {
+        category: 'fine_tuning',
+        metric: 'fine_tuning_inference_input',
+        unit: 'inference_input_per_1m_tokens',
+        amountUsd: 3.75,
+        currency: 'USD',
+        providerHost: 'OpenAI API',
+        providerType: 'Official API',
+        status: 'verified',
+        conditions: [],
+      },
+    ],
+  });
+  assert.equal(incompleteFt.readiness.fine_tuning.status, 'missing_rates');
+
+  // Incomplete text model (input only, output null) -> NOT ready; non-generative with input only -> ready
+  const incompleteText = buildStructuredPricingSchedule({
+    slug: 'text-missing-output',
+    modality: 'text',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    inputPer1M: 1,
+    outputPer1M: null,
+  });
+  assert.equal(incompleteText.readiness.text_tokens.status, 'missing_rates');
+
+  const nonGenText = buildStructuredPricingSchedule({
+    slug: 'classifier-input-only',
+    modality: 'text',
+    isNonGenerative: true,
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    inputPer1M: 0.2,
+    outputPer1M: null,
+  });
+  assert.equal(nonGenText.readiness.text_tokens.status, 'ready');
+
+  // Genuinely free text model ($0/$0) -> ready (distinct from null missing and media placeholder)
+  const genuinelyFree = buildStructuredPricingSchedule({
+    slug: 'free-text',
+    modality: 'text',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    inputPer1M: 0,
+    outputPer1M: 0,
+  });
+  assert.equal(genuinelyFree.readiness.text_tokens.status, 'ready');
+
+  // Legacy per_1m_tokens on image or audio model MUST NOT grant image/audio_voice calculator readiness
+  const legacyImage = buildStructuredPricingSchedule({
+    slug: 'gpt-5-image',
+    modality: 'image',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    inputPer1M: 10,
+    outputPer1M: 10,
+  });
+  assert.equal(legacyImage.readiness.image.status, 'missing_rates');
+
+  const legacyAudio = buildStructuredPricingSchedule({
+    slug: 'gpt-audio',
+    modality: 'audio',
+    pricingUnit: 'per_1m_tokens',
+    evidence: 'Verified',
+    inputPer1M: 2.5,
+    outputPer1M: 10,
+  });
+  assert.equal(legacyAudio.readiness.audio_voice.status, 'missing_rates');
+
+  // Explicit per_image and per_minute rates DO grant calculator readiness
+  const explicitImage = buildStructuredPricingSchedule({
+    slug: 'flux-pro',
+    modality: 'image',
+    pricingUnit: 'per_image',
+    evidence: 'Verified',
+    outputPer1M: 0.04,
+  });
+  assert.equal(explicitImage.readiness.image.status, 'ready');
+
+  const explicitVoice = buildStructuredPricingSchedule({
+    slug: 'whisper-large',
+    modality: 'audio',
+    pricingUnit: 'per_minute',
+    evidence: 'Verified',
+    outputPer1M: 0.006,
+  });
+  assert.equal(explicitVoice.readiness.audio_voice.status, 'ready');
 
   // Unit compatibility checks
   assert.equal(isUnitCompatibleWithCategory('per_image', 'image'), true);
