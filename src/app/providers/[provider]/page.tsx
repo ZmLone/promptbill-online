@@ -6,6 +6,7 @@ import { ProviderHubClient, type HubModelItem } from '../../../components/Provid
 import { getIncludedCatalogModels, isActivelyTrackedModel } from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
+import { workloadValue } from '../../../lib/ranking';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
 // dynamicParams must stay true: with `false`, any slug not returned by
@@ -179,17 +180,13 @@ export default async function ProviderHubPage({
 
   const topValueModel =
     [...activeMatchingModels]
-      .filter(
-        (m) =>
-          isFiniteNum(m.score) &&
-          isFiniteNum(m.outputPer1M) &&
-          (m.outputPer1M as number) > 0
-      )
-      .sort(
-        (a, b) =>
-          (b.score as number) / (b.outputPer1M as number) -
-          (a.score as number) / (a.outputPer1M as number)
-      )[0] ?? null;
+      .filter((m) => m.modality === 'text')
+      .map((m) => ({
+        model: m,
+        value: workloadValue(m.score ?? null, m.inputPer1M ?? null, m.outputPer1M ?? null),
+      }))
+      .filter((entry): entry is { model: (typeof activeMatchingModels)[number]; value: number } => entry.value !== null)
+      .sort((a, b) => b.value - a.value)[0]?.model ?? null;
 
   const inputs = activeMatchingModels.map((m) => m.inputPer1M).filter(isFiniteNum);
   const outputs = activeMatchingModels.map((m) => m.outputPer1M).filter(isFiniteNum);
