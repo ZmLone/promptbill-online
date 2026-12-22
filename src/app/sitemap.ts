@@ -68,6 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/tools/cache-batch-calculator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/tools/budget-margin-calculator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/tools/agent-rag-calculator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/tools/rate-limit-calculator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/tools/routing-simulator`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/best-llms-for-coding`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.82 },
     { url: `${SITE_URL}/best-open-weight-llms`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.82 },

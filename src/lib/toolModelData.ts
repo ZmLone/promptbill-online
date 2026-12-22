@@ -51,3 +51,28 @@ function toToolModelData(model: CatalogModel): ToolModelData {
     score: model.score,
   };
 }
+
+export interface RateLimitToolModelData extends ToolModelData {
+  tokPerSec: number | null;
+  speedTokensPerSec: number | null;
+  maxOutputTokens: string | null;
+  rpmLimit: string | null;
+  tpmLimit: string | null;
+  tpdLimit: string | null;
+  speedProvenanceStatus: string | null;
+  lastVerified: string | null;
+}
+
+export function buildRateLimitToolModelData(models: CatalogModel[]): RateLimitToolModelData[] {
+  return models.filter(isActivelyTrackedModel).map((model) => ({
+    ...toToolModelData(model),
+    tokPerSec: model.tokPerSec,
+    speedTokensPerSec: model.speedTokensPerSec,
+    maxOutputTokens: model.maxOutputTokens,
+    rpmLimit: model.rpmLimit,
+    tpmLimit: model.tpmLimit,
+    tpdLimit: model.tpdLimit,
+    speedProvenanceStatus: model.speedProvenance?.status ?? null,
+    lastVerified: model.lastVerified ?? null,
+  }));
+}
