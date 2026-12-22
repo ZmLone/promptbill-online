@@ -76,3 +76,19 @@ export function buildRateLimitToolModelData(models: CatalogModel[]): RateLimitTo
     lastVerified: model.lastVerified ?? null,
   }));
 }
+
+export interface SelfHostingToolModelData extends ToolModelData {
+  license: string | null;
+  tokPerSec: number | null;
+  lastVerified: string | null;
+}
+
+export function buildSelfHostingToolModelData(models: CatalogModel[]): SelfHostingToolModelData[] {
+  return models.filter(isActivelyTrackedModel).map((model) => ({
+    ...toToolModelData(model),
+    license: model.license ?? null,
+    tokPerSec: model.tokPerSec ?? null,
+    lastVerified: model.lastVerified ?? null,
+  }));
+}
+

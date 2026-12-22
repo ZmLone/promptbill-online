@@ -27,12 +27,25 @@ import {
   MAX_TTFT_SECONDS,
   type RateLimitInputs,
 } from './rateLimitCalculator.ts';
+import {
+  MAX_GPU_COUNT,
+  MAX_GPU_HOURLY_RATE_USD,
+  MAX_HOURS_PER_DAY,
+  MAX_OPS_OVERHEAD_USD,
+  MAX_PEAK_MULTIPLIER,
+  MAX_REQUESTS_PER_DAY as MAX_SELF_HOSTING_REQUESTS_PER_DAY,
+  MAX_SELF_HOSTED_TOK_PER_SEC,
+  MAX_TOKENS_PER_REQUEST as MAX_SELF_HOSTING_TOKENS_PER_REQUEST,
+  MIN_HOURS_PER_DAY,
+  type SelfHostingInputs,
+} from './selfHostingCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
   | 'budget-margin'
   | 'agent-rag'
   | 'rate-limit'
+  | 'self-hosting'
   | 'routing-simulator'
   | 'token-counter'
   | 'llm-selector';
@@ -68,6 +81,12 @@ export const CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = [
     path: '/tools/rate-limit-calculator',
     shortLabel: 'Rate Limits',
     title: 'LLM Rate-Limit, Throughput & Concurrency Calculator',
+  },
+  {
+    id: 'self-hosting',
+    path: '/tools/self-hosting-calculator',
+    shortLabel: 'Self-Hosting',
+    title: 'Self-Hosting vs. API Cost & Break-Even Calculator',
   },
   {
     id: 'routing-simulator',
@@ -242,6 +261,20 @@ export const LLM_SELECTOR_PARAM_SCHEMA: ParamSchema<LlmSelectorShareInputs> = {
   sortMode: { type: 'enum', param: 'sort', allowed: ['best', 'value', 'price', 'speed'] },
   monthlyCallsPreset: { type: 'number', param: 'budget', min: 0, max: 250_000, integer: true },
   mix: { type: 'enum', param: 'mix', allowed: ['standard', 'short', 'long', 'generation'] },
+};
+
+export const SELF_HOSTING_PARAM_SCHEMA: ParamSchema<SelfHostingInputs> = {
+  requestsPerDay: { type: 'number', param: 'rpd', min: 0, max: MAX_SELF_HOSTING_REQUESTS_PER_DAY, integer: true },
+  inputTokensPerRequest: { type: 'number', param: 'inTok', min: 0, max: MAX_SELF_HOSTING_TOKENS_PER_REQUEST, integer: true },
+  outputTokensPerRequest: { type: 'number', param: 'outTok', min: 0, max: MAX_SELF_HOSTING_TOKENS_PER_REQUEST, integer: true },
+  cacheHitPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  useBatchApi: { type: 'boolean', param: 'batch' },
+  gpuCount: { type: 'number', param: 'gpus', min: 1, max: MAX_GPU_COUNT, integer: true },
+  gpuHourlyRateUsd: { type: 'number', param: 'gpuRate', min: 0, max: MAX_GPU_HOURLY_RATE_USD },
+  hoursPerDay: { type: 'number', param: 'hours', min: MIN_HOURS_PER_DAY, max: MAX_HOURS_PER_DAY },
+  monthlyOpsOverheadUsd: { type: 'number', param: 'ops', min: 0, max: MAX_OPS_OVERHEAD_USD },
+  selfHostedTokPerSec: { type: 'number', param: 'tps', min: 1, max: MAX_SELF_HOSTED_TOK_PER_SEC },
+  peakToAverageMultiplier: { type: 'number', param: 'burst', min: 1, max: MAX_PEAK_MULTIPLIER },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
