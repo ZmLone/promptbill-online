@@ -15,8 +15,14 @@ import {
   type TokenCounterShareInputs,
 } from '../lib/calculatorShare';
 
-const SAMPLE_PROMPT =
-  'Summarize the payload, extract key fields, and return a concise structured response.';
+import {
+  DEFAULT_SAMPLE_PROMPT,
+  TOKEN_SAMPLE_PRESETS,
+  getTokenCountLabel,
+  measureTextStats,
+  type TokenCounterEncoding,
+  type TokenCounterProviderStyle,
+} from '../lib/tokenCounter';
 
 const DEFAULT_TOKEN_COUNTER_SHARE_INPUTS: TokenCounterShareInputs = {
   encoding: 'estimate',
@@ -79,8 +85,8 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
   const [hideFree, setHideFree] = useState(
     () => parsedQuery?.inputs.hideFree ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.hideFree
   );
-  const [text, setText] = useState<string>(SAMPLE_PROMPT);
-  const [providerStyle, setProviderStyle] = useState<'standard' | 'anthropic' | 'gemini'>(
+  const [text, setText] = useState<string>(DEFAULT_SAMPLE_PROMPT);
+  const [providerStyle, setProviderStyle] = useState<TokenCounterProviderStyle>(
     () => parsedQuery?.inputs.providerStyle ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.providerStyle
   );
   const [callsVolume, setCallsVolume] = useState<number>(
@@ -88,7 +94,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
   );
   const [pinnedModelSlug] = useState<string | null>(() => initialPinnedModelSlug);
 
-  const [encoding, setEncoding] = useState<'estimate' | 'o200k_base' | 'cl100k_base'>(
+  const [encoding, setEncoding] = useState<TokenCounterEncoding>(
     () => parsedQuery?.inputs.encoding ?? DEFAULT_TOKEN_COUNTER_SHARE_INPUTS.encoding
   );
   const [exact, setExact] = useState<number | null>(null);
@@ -96,7 +102,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
 
   useEffect(() => {
     let cancelled = false;
-    if (encoding === 'estimate') return;
+    if (encoding === 'estimate' || text.length === 0) return;
     const timer = setTimeout(async () => {
       try {
         const tokenizer = encoding === 'o200k_base'
@@ -110,16 +116,22 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
     }, 180);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [text, encoding]);
-  const chars = text.length;
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+
+  const textStats = useMemo(() => measureTextStats(text), [text]);
+  const { utf16Length: chars, utf8Bytes, words } = textStats;
   const providerHint =
     providerStyle === 'anthropic'
       ? 'Anthropic'
       : providerStyle === 'gemini'
       ? 'Google Gemini'
       : 'Standard';
-  const estTokens = encoding === 'estimate'
-    ? (chars > 0 ? estimatePromptTokensFromText(text, providerHint) : 0) : exact;
+  const estTokens =
+    chars === 0
+      ? 0
+      : encoding === 'estimate'
+        ? estimatePromptTokensFromText(text, providerHint)
+        : exact;
+  const tokenCountLabel = getTokenCountLabel(encoding);
 
   const modelEstimates = useMemo(() => {
     if (estTokens === null) return [];
@@ -206,9 +218,10 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
         { label: 'Heuristic style', value: providerStyle, unit: 'mode' },
         { label: 'Calls volume', value: callsVolume, unit: 'calls' },
         { label: 'Hide free/contributor models', value: hideFree, unit: 'boolean' },
-        { label: 'Character count', value: chars, unit: 'chars' },
+        { label: 'Character count (UTF-16)', value: chars, unit: 'chars' },
+        { label: 'UTF-8 byte length', value: utf8Bytes, unit: 'bytes' },
         { label: 'Word count', value: words, unit: 'words' },
-        { label: 'Estimated token count', value: estTokens, unit: 'tokens' },
+        { label: tokenCountLabel, value: estTokens, unit: 'tokens' },
       ],
       results: modelEstimates.map(({ model: m, volumeCost, cachedVolumeCost }) => ({
         label: `${m.name} (${m.provider}) est. cost (${callsVolume.toLocaleString('en-US')} calls)`,
@@ -228,7 +241,9 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
     callsVolume,
     hideFree,
     chars,
+    utf8Bytes,
     words,
+    tokenCountLabel,
     estTokens,
     modelEstimates,
     getShareUrl,
@@ -237,7 +252,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
   return (
     <SiteShell
       title="Estimated LLM Token Counter & Input Cost Estimator"
-      subtitle="COST TOOLS · HEURISTIC TOKEN ESTIMATES"
+      subtitle="COST TOOLS · LOCAL TOKENIZATION & HEURISTIC ESTIMATES"
     >
       <div className="space-y-6">
         <CalculatorActionBar
@@ -250,9 +265,15 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
-            <p>
-              <strong>Estimated token count:</strong> Counts are character-length approximations, not exact model tokenizer outputs; actual token counts vary across code, JSON, languages, and special characters.
-            </p>
+            {encoding === 'estimate' ? (
+              <p>
+                <strong>Estimated token count:</strong> Counts are character-length approximations, not exact model tokenizer outputs; actual token counts vary across code, JSON, emoji, non-English scripts, and special characters.
+              </p>
+            ) : (
+              <p>
+                <strong>{encoding} local BPE encoding:</strong> Counts entered text locally in your browser using the selected OpenAI BPE vocabulary. Other provider encodings (Anthropic, Google Gemini, Llama, etc.), chat message wrappers, tool definitions, and media add or change tokens.
+              </p>
+            )}
             <p className="text-xs text-slate-700">
               Text is processed locally in your browser and is not sent to a server, included in share links, or exported. Sharing a Token Counter link shares settings only and does not reproduce your prompt text or its calculated token/cost results.
             </p>
@@ -264,20 +285,22 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
               onChange={e => {
                 setExact(null);
                 setError('');
-                setEncoding(e.target.value as 'estimate' | 'o200k_base' | 'cl100k_base');
+                setEncoding(e.target.value as TokenCounterEncoding);
               }}
               className="min-h-11 rounded-lg border border-slate-300 px-3"
             >
               <option value="estimate">Character estimate</option>
-              <option value="o200k_base">o200k_base encoding</option>
-              <option value="cl100k_base">cl100k_base encoding</option>
+              <option value="o200k_base">o200k_base encoding (loads locally on demand)</option>
+              <option value="cl100k_base">cl100k_base encoding (loads locally on demand)</option>
             </select>
           </label>
           <p className="text-xs text-slate-600">Encoding counts cover entered text only. Choose the encoding documented for your model. Chat wrappers, tools and media add tokens. Prices apply this count across models as an estimate.</p>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert" className="text-xs font-medium text-rose-700">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-slate-800">Heuristic:</span>
+              <span className="font-semibold text-slate-800">
+                Heuristic{encoding !== 'estimate' ? ' (Character estimate only)' : ''}:
+              </span>
               {[
                 { id: 'standard', label: 'Standard (~4.0 chars/tok)' },
                 { id: 'anthropic', label: 'Anthropic heuristic (~3.7 chars/tok)' },
@@ -286,13 +309,16 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
                 <button
                   key={opt.id}
                   type="button"
+                  disabled={encoding !== 'estimate'}
                   onClick={() =>
-                    setProviderStyle(opt.id as 'standard' | 'anthropic' | 'gemini')
+                    setProviderStyle(opt.id as TokenCounterProviderStyle)
                   }
-                  className={`min-h-[36px] rounded-lg px-3 py-1.5 font-medium ${
-                    providerStyle === opt.id
-                      ? 'bg-emerald-800 text-white'
-                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+                  className={`min-h-[36px] rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                    encoding !== 'estimate'
+                      ? 'cursor-not-allowed bg-slate-100 text-slate-400'
+                      : providerStyle === opt.id
+                        ? 'bg-emerald-800 text-white'
+                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                   }`}
                 >
                   {opt.label}
@@ -320,6 +346,32 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
             </label>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-slate-800">Local validation samples:</span>
+            {TOKEN_SAMPLE_PRESETS.map((preset) => {
+              const isActive = text === preset.text;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  title={preset.description}
+                  onClick={() => {
+                    setExact(null);
+                    setError('');
+                    setText(preset.text);
+                  }}
+                  className={`min-h-[34px] rounded-lg border px-2.5 py-1 font-medium transition-colors ${
+                    isActive
+                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
           <textarea
             rows={6}
             aria-label="Prompt text for estimated token count"
@@ -329,28 +381,31 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
           />
 
           <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-sm">
-            <div className="flex flex-wrap gap-6">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
               <span>
                 Characters: <strong>{chars.toLocaleString('en-US')}</strong>
+              </span>
+              <span>
+                UTF-8 bytes: <strong>{utf8Bytes.toLocaleString('en-US')}</strong>
               </span>
               <span>
                 Words: <strong>{words.toLocaleString('en-US')}</strong>
               </span>
               <span className="text-emerald-800">
-                Estimated token count: <strong>{encoding === 'estimate' ? '~' : ''}{estTokens?.toLocaleString('en-US') ?? 'Counting…'}</strong>
+                {tokenCountLabel}: <strong>{encoding === 'estimate' ? '~' : ''}{estTokens?.toLocaleString('en-US') ?? 'Counting…'}</strong>
               </span>
             </div>
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                onClick={() => { setExact(null); setText(''); }}
+                onClick={() => { setExact(null); setError(''); setText(''); }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Clear
               </button>
               <button
                 type="button"
-                onClick={() => { setExact(null); setText(SAMPLE_PROMPT); }}
+                onClick={() => { setExact(null); setError(''); setText(DEFAULT_SAMPLE_PROMPT); }}
                 className="min-h-[34px] font-sans text-xs font-semibold text-slate-700 underline hover:text-slate-950"
               >
                 Reset sample
