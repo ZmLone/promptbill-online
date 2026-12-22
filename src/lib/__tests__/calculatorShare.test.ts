@@ -10,6 +10,7 @@ import {
   MAX_QUERY_LENGTH,
   RATE_LIMIT_PARAM_SCHEMA,
   ROUTING_SIMULATOR_PARAM_SCHEMA,
+  SELF_HOSTING_PARAM_SCHEMA,
   TOKEN_COUNTER_PARAM_SCHEMA,
   buildCalculatorExportCsv,
   buildCalculatorExportJson,
@@ -25,6 +26,11 @@ import {
   type RoutingSimulatorShareInputs,
   type TokenCounterShareInputs,
 } from '../calculatorShare.ts';
+import {
+  DEFAULT_SELF_HOSTING_INPUTS,
+  calculateSelfHostingComparison,
+  type SelfHostingInputs,
+} from '../selfHostingCalculator.ts';
 import {
   DEFAULT_CACHE_BATCH_INPUTS,
   evaluateCacheBatchScenario,
@@ -595,4 +601,91 @@ test('LLM_SELECTOR_PARAM_SCHEMA round-trips filter settings and rejects invalid/
   assert.ok(bad.ignoredInvalidParams.includes('minScore'));
   assert.ok(bad.ignoredInvalidParams.includes('sort'));
 });
+
+test('SELF_HOSTING_PARAM_SCHEMA round-trips all 13 inputs with exact calculation parity and rejects invalid/duplicate params', () => {
+  assert.ok(
+    CALCULATOR_ROUTES.some((r) => r.id === 'self-hosting' && r.path === '/tools/self-hosting-calculator'),
+  );
+  assert.equal(
+    buildExportFilename('self-hosting', 'qwen3-6-35b-a3b', 'csv'),
+    'promptbill-self-hosting-qwen3-6-35b-a3b.csv',
+  );
+
+  const custom: SelfHostingInputs = {
+    requestsPerDay: 24_500,
+    inputTokensPerRequest: 2_250,
+    outputTokensPerRequest: 750,
+    cacheHitPercent: 35,
+    batchPercent: 40,
+    retriesPercent: 8,
+    gpusPerReplica: 4,
+    gpuHourlyRateUsd: 3.25,
+    gpuBilledHoursPerDay: 24,
+    trafficActiveHoursPerDay: 10,
+    monthlyOpsOverheadUsd: 850,
+    replicaTokPerSec: 640,
+    peakToAverageMultiplier: 2.8,
+  };
+
+  const url = buildCalculatorShareUrl(
+    'https://promptbill.online',
+    '/tools/self-hosting-calculator',
+    'qwen3-6-35b-a3b',
+    custom,
+    SELF_HOSTING_PARAM_SCHEMA,
+  );
+  const parsed = parseCalculatorParams(
+    new URL(url).search,
+    SELF_HOSTING_PARAM_SCHEMA,
+    DEFAULT_SELF_HOSTING_INPUTS,
+  );
+  assert.equal(parsed.modelSlug, 'qwen3-6-35b-a3b');
+  assert.deepEqual(parsed.inputs, custom);
+  assert.deepEqual(parsed.ignoredInvalidParams, []);
+
+  // Verify round-tripped inputs produce bit-identical calculation results
+  const sampleModel = {
+    id: 'qwen3-6-35b-a3b',
+    slug: 'qwen3-6-35b-a3b',
+    name: 'Qwen 3.6 35B',
+    provider: 'Alibaba',
+    inputPer1M: 0.4,
+    cachedInputPer1M: 0.2,
+    cacheWritePer1M: null,
+    outputPer1M: 1.2,
+    batchDiscount: 0.5,
+    longContextMultiplierInput: null,
+    longContextMultiplierOutput: null,
+    longContextThresholdTokens: null,
+    contextWindow: '128k',
+    qualityScore: 72,
+    score: 72,
+    license: 'Open' as const,
+    licenseLabel: 'Apache-2.0',
+    tokPerSec: 150,
+    lastVerified: '2026-03-01',
+  };
+  const before = calculateSelfHostingComparison(sampleModel, custom);
+  const after = calculateSelfHostingComparison(sampleModel, parsed.inputs);
+  assert.deepEqual(after, before);
+
+  // Reject malformed/duplicate params and clamp extreme numeric params
+  const bad = parseCalculatorParams(
+    '?model=../evil&rpd=-10&gpus=0&gpuHours=99&trafficHours=abc&batch=150&retries=5&retries=10&tps=500',
+    SELF_HOSTING_PARAM_SCHEMA,
+    DEFAULT_SELF_HOSTING_INPUTS,
+  );
+  assert.equal(bad.modelParamInvalid, true);
+  assert.equal(bad.modelSlug, null);
+  assert.equal(bad.inputs.requestsPerDay, 0);
+  assert.equal(bad.inputs.gpusPerReplica, 1);
+  assert.equal(bad.inputs.gpuBilledHoursPerDay, 24);
+  assert.equal(bad.inputs.trafficActiveHoursPerDay, DEFAULT_SELF_HOSTING_INPUTS.trafficActiveHoursPerDay);
+  assert.equal(bad.inputs.batchPercent, 100);
+  assert.equal(bad.inputs.retriesPercent, DEFAULT_SELF_HOSTING_INPUTS.retriesPercent);
+  assert.equal(bad.inputs.replicaTokPerSec, 500);
+  assert.ok(bad.ignoredInvalidParams.includes('trafficHours'));
+  assert.ok(bad.ignoredInvalidParams.includes('retries'));
+});
+
 
