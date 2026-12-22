@@ -2,53 +2,31 @@
 
 ## Current task
 
-- **Phase P04 Retention · IN PROGRESS (live delivery gated).** P04-01 through P04-04 and P04-06 (PR #22, `5ee5ad0`) are complete within their approved scope.
-- **P04-05 · IN PROGRESS (gated on explicit approval):** managed webhooks (`1a549f7`) and opt-in emails (`5f9d86a`) are implemented and locally verified, but live production delivery verification (dedicated D1 databases, approved email sender, managed HTTPS receiver, Cron Triggers) remains disabled and blocked pending explicit user approval. See [HYBRID](../HYBRID.md).
-- **Phase P05 Tools · IN PROGRESS (branch `feat/p05-01-token-counter-validation`):**
-  - **P05-02 Increment 1 (`ce9abd5`, PR #23, merged):** Prompt Cache, Batch API & Context-Fit Calculator (`/tools/cache-batch-calculator`).
-  - **P05-02 Increment 2 (`8e026e9`, PR #24, merged):** AI Budget, Break-Even & SaaS Margin Calculator (`/tools/budget-margin-calculator`).
-  - **P05-02 Increment 3 (`ebde267`, PR #25, merged):** Agent, Chatbot & RAG Workflow Cost Calculator (`/tools/agent-rag-calculator`).
-  - **P05-02 Consolidated Audit (`4fbe7bb`, PR #26, merged):** Audited all three P05-02 calculators and fixed confirmed defects across `pricingEngine.ts`, `budgetMarginCalculator.ts`/UI, `cacheBatchCalculator.ts`/UI, and `AgentRagCalculatorClient.tsx`.
-  - **P05-02 Increment 4 (`61d5c8f`, PR #27, merged):** Added LLM Rate-Limit, Throughput & Concurrency Calculator (`/tools/rate-limit-calculator`, `rateLimitCalculator.ts`, `RateLimitCalculatorClient.tsx`, `buildRateLimitToolModelData`, 11 unit tests, `/tools` hub card, `sitemap.ts`).
-  - **P05-03 Increment 1 (`b24f772`, PR #28, merged):** Added shared URL state sharing, deterministic JSON/CSV export, and cross-tool model preservation (`?model=<slug>`) across all four P05-02 calculators (`src/lib/calculatorShare.ts`, `src/lib/__tests__/calculatorShare.test.ts`, `src/components/CalculatorActionBar.tsx`).
-  - **P05-03 Increment 2 (`fc5d8e4`, PR #29, merged):** Extended `calculatorShare.ts` (`SlugParamRule`, `ROUTING_SIMULATOR_PARAM_SCHEMA`, `routing-simulator` in `CALCULATOR_ROUTES`) and integrated `CalculatorActionBar` into `RoutingSimulatorClient.tsx`; added model-preserving `?model=<slug>` calculator links to `/models/[slug]` and `/cost/[slug]` (plus `/compare?a=<slug>` on `/cost/[slug]`).
-  - **P05-03 Increment 3 (`f37457b`, PR #30, merged):** Extended `calculatorShare.ts` (`TOKEN_COUNTER_PARAM_SCHEMA`, `LLM_SELECTOR_PARAM_SCHEMA`, `token-counter` and `llm-selector` in `CALCULATOR_ROUTES`) and integrated `CalculatorActionBar` into `TokenCounterClient.tsx` and `LlmSelectorClient.tsx`, with model-preserving calculator links on Token Counter rows and LLM Selector cards.
-  - **P05-02 Increment 5 (`9070ffb`, PR #31, merged):** Added and audited Self-Hosting vs. API Cost & Break-Even Calculator (`/tools/self-hosting-calculator`, `selfHostingCalculator.ts`, `SelfHostingCalculatorClient.tsx`, `buildSelfHostingToolModelData`, `SELF_HOSTING_PARAM_SCHEMA`, 12 unit tests, `/tools` hub card, `sitemap.ts`).
-  - **P05-01 (`feat/p05-01-token-counter-validation`):** Completed Token Counter code/JSON/emoji/non-English validation (`src/lib/tokenCounter.ts`, `src/components/TokenCounterClient.tsx`, `src/lib/__tests__/tokenCounter.test.ts`): added 5 local validation presets (`Prose`, `Code`, `JSON`, `Emoji`, `Non-English`), UTF-8 byte length readout, encoding-aware BPE vs. heuristic disclosures (disabling heuristic buttons when `o200k_base`/`cl100k_base` is active), empty-text fast path, and 4 unit tests covering on-demand `o200k_base`/`cl100k_base` tokenization and special-token safety.
-- **Exact next unfinished action:**
-  1. Review and approve the `feat/p05-01-token-counter-validation` PR targeting `main` (do not merge or deploy without explicit approval).
-  2. Continue remaining unblocked roadmap phases (P00–P03, P06–P11; note that embedding, image, video, voice, and fine-tuning calculators in P05-02 lack structured non-text catalog rates in `models.json`).
-  3. Future data-maintenance task (P02/P05): resolve ambiguous unitless catalog `tpdLimit` entries (RPD vs. TPD schema ambiguity) only with verified provider sources—do not reinterpret ambiguous values without source verification.
-  4. For P04-05, keep live email and webhook sends disabled until explicit approval to provision production D1/sender/receiver and run one controlled live cycle.
+- **Baseline reconciled:** PR #32 is merged (GitHub `merged=true`, merge commit `387b7e6d63a10204f8234e713a0d341e31276bcb`). `origin/main` at `387b7e6` includes PRs #29–#32. P05-01 and P05-03 are complete within their documented scope; their former open handoffs are closed.
+- **P03-02 comparison CSV export · IN PROGRESS:** branch `feat/p03-02-comparison-csv`, based on `387b7e6`. Adds local CSV export of the current comparison's model order, selected endpoint policy/hosts, prices, metrics, token totals and existing cost estimates. Reuses CSV escaping and the extracted browser download helper. Catalog verification date is distinct from rate effective dates. Reference-workload endpoint selection and standard-rate estimate limitations are explicit. No pricing or endpoint-selection math changes.
+- **P05-02 · IN PROGRESS:** five calculator increments are merged through PR #31 (`9070ffb`); embedding/image/video/voice/fine-tuning increments lack structured non-text catalog rates. See [P05](phases/P05-tools.md) for completed increment evidence and boundaries.
+- **P04 Retention · IN PROGRESS:** P04-01–04 and P04-06 are complete within approved scope. **P04-05 live email/webhook delivery remains disabled and approval-gated.** Implementations (`1a549f7`, `5f9d86a`) are locally verified; dedicated production D1, approved sender/receiver, Cron Triggers and a controlled live delivery cycle require explicit approval. See [HYBRID](../HYBRID.md) and [P04](phases/P04-retention.md).
 
-## Pending tasks and known issues
+## Exact next unfinished action
 
-- **Pending:** `feat/p05-01-token-counter-validation` PR review/merge approval; future data-maintenance task to disambiguate unitless catalog `tpdLimit` (RPD vs. TPD) values using verified provider sources; P04-05 production delivery verification (gated on explicit approval); remaining partial/pending phases in [ROADMAP](ROADMAP.md) (P00–P03, P06–P11); optional workspace account sync (deferred pending an account backend).
-- **Known issues / constraints:**
-  - `npm run lint` and `next build` report pre-existing ESLint warnings (0 errors; 9 warnings reported in `next build` output, 13 in `npm run lint` confirmed in PR #20).
-  - Live checks against `promptbill.online` returned HTTP 403 on proxy CONNECT in prior remote sessions; production deployment and live behavior remain unverified from this environment.
-  - Legacy root docs/artifacts (`README.md`, `SETUP_README.md`, `CLEANUP_GUIDE.md`, `SEO_GEO_CLEANUP_NOTES.md`, `vercel.json`, old `*error*.txt`) are historical; use `AGENTS.md`, `docs/ARCHITECTURE.md` and `HYBRID.md`.
-  - Two older local stashes from prior P04 work remain unavailable; no unique unfinished code remains on remote branches.
+1. Finish local verification and open the P03-02 CSV export PR targeting `main`; record its link and final checks here. Do not merge or deploy without explicit approval.
+2. After integration, continue P03-02's saved comparisons, differences-only/hide-identical or metric priorities, or another unblocked roadmap increment. CSV export does not complete P03-02 or fix reference-workload endpoint selection (P03-04).
+3. Resolve catalog unitless `tpdLimit` ambiguity (RPD vs. TPD) only with verified provider sources. Do not reinterpret values heuristically.
+4. Keep P04-05 live delivery disabled until explicitly approved.
 
-## Integration and handoff baseline
+## Verification and handoff
 
-- **Verified `main` baseline:** `9070ffb` (PR #31 P05-02 Increment 5) on top of `f37457b` (PR #30 P05-03 Increment 3), `fc5d8e4` (PR #29 P05-03 Increment 2), `b24f772` (PR #28 P05-03 Increment 1), `61d5c8f` (PR #27 P05-02 Increment 4), `4fbe7bb` (PR #26 P05-02 Consolidated Audit), `ebde267` (PR #25 P05-02 Increment 3), `8e026e9` (PR #24 P05-02 Increment 2), `ce9abd5` (PR #23 P05-02 Increment 1), `5ee5ad0` (PR #22 P04-06 dashboard expansion), `a5019f8` (PR #21 shared agent memory), `b42b049` (PR #20 `.agents/environment.json`), `1a549f7` (managed webhooks) and `5f9d86a` (opt-in successor email).
-- **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
-- **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
-- **Active handoff branch:** `feat/p05-01-token-counter-validation` (pushed to `origin`, PR open targeting `main`).
+- **P03-02 current branch:** 4 comparison-export regression tests plus 13 existing calculator sharing/export tests passed. Focused correctness/security self-review covered current-state fidelity, zero/missing/non-finite values, mixed billing units/modalities, spreadsheet formula escaping, and exclusion of prompts/keys/workspace names. Corrected context suffix and rate-unit labels during review. Final build, lint, type-check and browser checks pending.
+- **P05-01 / PR #32 (`387b7e6`, merged):** prior verified checkpoint: 4 token-counter tests, 13 sharing tests, pricing tests, targeted lint, type-check, full export (983 pages), and 390/1440 px browser verification. Fixed no-op BPE preset counting and tokenizer error display. These checks are historical evidence, not repeated this session.
+- **Earlier verified increments:** see [P05](phases/P05-tools.md), [P04](phases/P04-retention.md), and Git/PR descriptions. Do not repeat completed calculator audits or mathematical equivalence sweeps.
+- **Environment:** `.agents/environment.json` was validated in PR #20; existing dependencies reused. Shared memory is `AGENTS.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` and `docs/phases/*` for both Codex and Antigravity.
+- **Feature enablement:** tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery enabled.
+- **Production:** no merge, deployment, live provider calls, paid service purchase or infrastructure changes performed. Production behavior is unverified.
 
-## Verification
+## Known issues and constraints
 
-- **P05-01 Token Counter validation + Final Review (`feat/p05-01-token-counter-validation`, PR #32):** Verified `tokenCounter.test.ts` (4/4: 5 presets, UTF-16/code-point/UTF-8 stats, on-demand `o200k_base` & `cl100k_base` tokenization across prose/code/JSON/emoji/non-English + special-token literals, and encoding labels), `calculatorShare.test.ts` (13/13), `npm run test:pricing`, targeted `eslint` on all 3 changed code files (0 errors, 0 warnings), `npm run type-check` (0 errors), `npm run build:next` (983/983 static pages exported, 0 errors, 0 new warnings), and static browser verification on `/tools/token-counter.html` at `1440x900` and `390x844` (0 console errors, 0px horizontal overflow). Final review fixed 2 confirmed defects in `TokenCounterClient.tsx` (no-op preset/`Reset sample`/`Clear` clicks sticking on `"Counting…"` in BPE mode; tokenizer load error showing `"Counting…"` instead of `"Unavailable"`) and clarified `UTF-16 chars` label/tooltip. **Unverified:** production deployment.
-- **P05-02 Increment 5 (`9070ffb`, PR #31):** Merged to `main` after 12/12 `selfHostingCalculator.test.ts`, 13/13 `calculatorShare.test.ts`, targeted lint, type-check, full static export (983 pages), and 390/1440 px browser verification.
-- **P05-03 Increment 3 (`f37457b`, PR #30):** Merged to `main` after 12/12 `calculatorShare.test.ts`, `npm run test:pricing`, targeted lint, type-check, full static export (982 pages), and 390/1440 px browser verification.
-- **P05-03 Increment 2 (`fc5d8e4`, PR #29):** Merged to `main` after 10/10 `calculatorShare.test.ts`, `npm run test:pricing`, targeted lint, type-check, full static export (982 pages), and 390/1440 px browser verification.
-- **P05-03 Increment 1 (`b24f772`, PR #28):** Merged to `main` after 42/42 calculator unit tests, `npm run test:pricing`, targeted lint, type-check, full static export (982 pages), and 390/1440 px browser verification.
-- **P05-02 Increment 4 (`61d5c8f`, PR #27):** Merged to `main` after 11/11 unit tests, targeted lint, type-check, full static export (982 pages), and 390/1440 px browser verification.
-- **P05-02 Consolidated Audit (`4fbe7bb`, PR #26):** Merged to `main` after `npm run test:pricing`, 22/22 calculator unit tests, targeted lint, full static export (981 pages), and 390/1440 px browser checks.
-- **P05-02 Increment 3 (`ebde267`, PR #25):** Merged to `main` after 8/8 unit tests (including 1,764-pair full catalog two-bucket equivalence sweep), full static export (981 pages), and 390/1440 px browser verification.
-- **P05-02 Increment 2 (`8e026e9`, PR #24):** Merged to `main` after full static export (980 pages) and 390/1440 px browser verification.
-- **P05-02 Increment 1 (`ce9abd5`, PR #23):** Merged to `main` after full static export (979 pages) and 390/1440 px browser verification.
-- **P04-06 (`5ee5ad0`, PR #22):** Merged to `main` after full static export (978 pages) and 390/1440 px browser verification.
-- **PR #20 (`b42b049`):** Verified `.agents/environment.json` idempotency, `npm run build:next` (978 static pages), `npm run type-check`, `npm run lint` (0 errors, 13 pre-existing warnings), and unit test scripts (`test:pricing`, `test:dedupe`, `test:dedupe-verdict`, `test:name-cleanup`, `test:alert-email`, `test:alert-webhook`).
-- **P04-05 (`1a549f7`):** Full export, type-check, targeted lint, Wrangler dry run, 12 webhook/D1 tests, 15 email/D1 tests, 17 workspace/timeline/alert tests, pricing tests, and Chromium checks at 390 and 1440 px against the local Worker passed. See [P04 phase evidence](phases/P04-retention.md#increment-history-and-evidence) for prior increments.
+- Existing lint/build warnings are documented in prior checkpoints (0 errors; 13 lint warnings / 9 build warnings in earlier sessions); report this session's actual totals after verification.
+- Prior `promptbill.online` checks returned proxy CONNECT HTTP 403. A push is not deployment evidence.
+- Optional account sync remains deferred pending an account backend. See [ROADMAP](ROADMAP.md) for other partial/pending phases.
+- Legacy root setup/cleanup docs and artifacts are historical; use the shared memory map and `HYBRID.md`.
+- Two older local P04 stashes were unavailable in prior environments; this checkout started clean with no stashes or unique local work.

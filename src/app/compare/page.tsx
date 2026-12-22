@@ -86,7 +86,7 @@ export default function ComparePage() {
           <a href="#reports">Browse reports <ArrowDown size={15} /></a>
         </header>
         <Suspense fallback={<div className="bench-loading" role="status">Loading model controls…</div>}>
-          <QuerySelection reportSlugs={reports.map(r => r.slug)} models={models.map(comparisonModel)} />
+          <QuerySelection catalogVerifiedDate={date} reportSlugs={reports.map(r => r.slug)} models={models.map(comparisonModel)} />
         </Suspense>
         <p className="bench-source">
           {date && <>Latest catalog verification <time dateTime={date}>{date}</time> · </>}
