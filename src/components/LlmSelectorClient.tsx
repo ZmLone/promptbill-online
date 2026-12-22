@@ -1,11 +1,20 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { calculateModelCost, parseContextTokens, formatCurrency } from '../lib/pricingEngine';
 import { modelSupportsModality, normalizeModelPricingUnit } from '../lib/modelTypes';
 import type { LlmSelectorModel } from '../lib/llmSelectorData';
+import CalculatorActionBar from './CalculatorActionBar';
+import {
+  LLM_SELECTOR_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  buildCrossToolUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+  type LlmSelectorShareInputs,
+} from '../lib/calculatorShare';
 import {
   Award,
   TrendingUp,
@@ -86,38 +95,55 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
     [models]
   );
 
-  const initialParams = useMemo(() => new URLSearchParams(query), [query]);
-  const [goal, setGoal] = useState<TaskGoal>(() => {
-    const t = initialParams?.get('task');
-    return t && ['all', 'coding', 'reasoning', 'classification', 'fast'].includes(t)
-      ? (t as TaskGoal)
-      : 'all';
-  });
-  const [maxOutputPrice, setMaxOutputPrice] = useState<number>(() => {
-    const v = initialParams?.get('maxPrice');
-    return v && !Number.isNaN(Number(v)) ? Math.min(40, Math.max(1, Number(v))) : 40;
-  });
-  const [minScore, setMinScore] = useState<number>(() => {
-    const v = initialParams?.get('minScore');
-    return v && !Number.isNaN(Number(v)) ? Math.min(100, Math.max(0, Number(v))) : 68;
-  });
-  const [openWeightOnly, setOpenWeightOnly] = useState<boolean>(
-    () => initialParams?.get('openWeight') === 'true',
+  const parsedQuery = useMemo(() => {
+    const defaults: LlmSelectorShareInputs = {
+      goal: 'all',
+      maxOutputPrice: 40,
+      minScore: 68,
+      openWeightOnly: false,
+      sortMode: 'best',
+      monthlyCallsPreset: 50_000,
+      mix: 'standard',
+    };
+    return query
+      ? parseCalculatorParams<LlmSelectorShareInputs>(query, LLM_SELECTOR_PARAM_SCHEMA, defaults)
+      : null;
+  }, [query]);
+
+  const urlNotice = useMemo(() => {
+    if (!parsedQuery) return null;
+    if (parsedQuery.ignoredInvalidParams.includes('__query__')) {
+      return 'Shared URL parameters were too long or malformed; using default filters.';
+    }
+    const invalid = [...parsedQuery.ignoredInvalidParams];
+    const parsedBudget = parsedQuery.inputs.monthlyCallsPreset;
+    if (![0, 10000, 50000, 250000].includes(parsedBudget)) {
+      invalid.push('budget');
+    }
+    if (invalid.length > 0) {
+      return `Ignored invalid or duplicate URL parameter(s): ${invalid.join(', ')}.`;
+    }
+    return null;
+  }, [parsedQuery]);
+
+  const [goal, setGoal] = useState<TaskGoal>(() => parsedQuery?.inputs.goal ?? 'all');
+  const [maxOutputPrice, setMaxOutputPrice] = useState<number>(
+    () => parsedQuery?.inputs.maxOutputPrice ?? 40
   );
-  const [sortMode, setSortMode] = useState<SortMode>(() => {
-    const s = initialParams?.get('sort');
-    return s && ['best', 'value', 'price', 'speed'].includes(s) ? (s as SortMode) : 'best';
-  });
+  const [minScore, setMinScore] = useState<number>(() => parsedQuery?.inputs.minScore ?? 68);
+  const [openWeightOnly, setOpenWeightOnly] = useState<boolean>(
+    () => parsedQuery?.inputs.openWeightOnly ?? false
+  );
+  const [sortMode, setSortMode] = useState<SortMode>(() => parsedQuery?.inputs.sortMode ?? 'best');
   const [monthlyCallsPreset, setMonthlyCallsPreset] = useState<BudgetPreset>(() => {
-    const b = initialParams?.get('budget');
-    return b && [0, 10000, 50000, 250000].includes(Number(b))
-      ? (Number(b) as BudgetPreset)
+    const b = parsedQuery?.inputs.monthlyCallsPreset;
+    return b !== undefined && [0, 10000, 50000, 250000].includes(b)
+      ? (b as BudgetPreset)
       : 50_000;
   });
-  const [mix, setMix] = useState(() => {
-    const value = initialParams?.get('mix');
-    return value === 'short' || value === 'long' || value === 'generation' ? value : 'standard';
-  });
+  const [mix, setMix] = useState<'standard' | 'short' | 'long' | 'generation'>(
+    () => parsedQuery?.inputs.mix ?? 'standard'
+  );
   const [input, output] = mix === 'short' ? [500, 100] : mix === 'long' ? [32000, 500]
     : mix === 'generation' ? [500, 3000] : [3500, 500];
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
@@ -264,6 +290,85 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
     router.push(`/compare/${canonicalSlug}`);
   };
 
+  const activeModelSlug = selectedForCompare[0] ?? sortedResults[0]?.model.slug ?? null;
+
+  const getShareUrl = useCallback(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/llm-selector',
+      null,
+      {
+        goal,
+        maxOutputPrice,
+        minScore,
+        openWeightOnly,
+        sortMode,
+        monthlyCallsPreset,
+        mix,
+      },
+      LLM_SELECTOR_PARAM_SCHEMA
+    );
+  }, [goal, maxOutputPrice, minScore, openWeightOnly, sortMode, monthlyCallsPreset, mix]);
+
+  const getExportPayload = useCallback((): CalculatorExportPayload => {
+    const topModel = sortedResults[0]?.model ?? null;
+    return {
+      toolId: 'llm-selector',
+      toolTitle: 'Interactive LLM Selector',
+      exportedAt: new Date().toISOString(),
+      shareUrl: getShareUrl(),
+      sourceNote:
+        'Value score divides the published model score by the estimated cost of 1,000 requests at the selected token mix. Estimated monthly spend uses catalog per-1M token rates.',
+      model: topModel
+        ? {
+            name: topModel.name,
+            slug: topModel.slug,
+            provider: topModel.provider,
+            inputPer1M: topModel.inputPer1M,
+            outputPer1M: topModel.outputPer1M,
+            cachedInputPer1M: null,
+            contextWindow: topModel.contextWindow ?? null,
+          }
+        : null,
+      assumptions: [
+        { label: 'Task goal', value: goal, unit: 'mode' },
+        { label: 'Token mix', value: mix, unit: 'preset' },
+        { label: 'Max output price', value: maxOutputPrice, unit: 'USD/1M' },
+        { label: 'Min benchmark score', value: minScore, unit: 'score' },
+        { label: 'Open-weight only', value: openWeightOnly, unit: 'boolean' },
+        { label: 'Sort order', value: sortMode, unit: 'mode' },
+        { label: 'Monthly calls preset', value: monthlyCallsPreset, unit: 'calls/mo' },
+      ],
+      results: sortedResults.slice(0, 12).map(({ model: m, scorePerDollar, estMonthlyCost }) => ({
+        label: `${m.name} (${m.provider})`,
+        value:
+          monthlyCallsPreset > 0 && estMonthlyCost !== null
+            ? Number(estMonthlyCost.toFixed(4))
+            : scorePerDollar !== null
+              ? Number(scorePerDollar.toFixed(2))
+              : m.score,
+        unit:
+          monthlyCallsPreset > 0 && estMonthlyCost !== null
+            ? 'USD/mo'
+            : scorePerDollar !== null
+              ? 'Score/$'
+              : 'score',
+        note: `In ${fmtPrice(m.inputPer1M)} / Out ${fmtPrice(m.outputPer1M)} per 1M · Score ${fmtNum(m.score, 1)}`,
+      })),
+    };
+  }, [
+    sortedResults,
+    goal,
+    mix,
+    maxOutputPrice,
+    minScore,
+    openWeightOnly,
+    sortMode,
+    monthlyCallsPreset,
+    getShareUrl,
+  ]);
+
   const WORKLOAD_TABS: { id: TaskGoal; label: string }[] = [
     { id: 'all', label: 'All Models' },
     { id: 'coding', label: 'Coding' },
@@ -273,13 +378,22 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
   ];
 
   return (
-    <section
-      className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
-    >
+    <div className="space-y-4">
+      <CalculatorActionBar
+        currentToolId="llm-selector"
+        modelSlug={activeModelSlug}
+        getShareUrl={getShareUrl}
+        getExportPayload={getExportPayload}
+        urlNotice={urlNotice}
+      />
+
+      <section
+        className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5"
+      >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-slate-200 pb-4">
         <label className="grid gap-1 text-xs font-semibold text-slate-800">
           Tokens per request
-          <select value={mix} onChange={e => { hasUserInteracted.current = true; setMix(e.target.value); }}
+          <select value={mix} onChange={e => { hasUserInteracted.current = true; setMix(e.target.value as 'standard' | 'short' | 'long' | 'generation'); }}
             className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm">
             <option value="short">Chat · 500 in / 100 out</option>
             <option value="standard">Standard · 3,500 in / 500 out</option>
@@ -636,12 +750,14 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
                     )}
                   </div>
 
-                  <Link
-                    href={`/models/${m.slug}`}
-                    className="inline-flex min-h-[38px] items-center font-semibold text-emerald-800 hover:underline shrink-0"
-                  >
-                    Calculator -&gt;
-                  </Link>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      href={buildCrossToolUrl('/tools/cache-batch-calculator', m.slug)}
+                      className="inline-flex min-h-[38px] items-center font-semibold text-emerald-800 hover:underline"
+                    >
+                      Calculator -&gt;
+                    </Link>
+                  </div>
                 </div>
               </article>
             );
@@ -649,5 +765,6 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
         </div>
       )}
     </section>
+    </div>
   );
 };
