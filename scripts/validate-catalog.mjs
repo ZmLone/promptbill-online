@@ -228,7 +228,7 @@ const summary = {
 console.log(JSON.stringify(summary, null, 2));
 
 const hardFailures =
-  identityReport.issues.filter((i) => i.severity === 'error' && i.code !== 'duplicate_endpoint_key').length +
+  identityReport.issues.filter((i) => i.severity === 'error').length +
   summary.p02_02_useCases.errorCount +
   summary.p02_03_modalitiesCapabilitiesPricing.capabilityErrors +
   summary.p02_03_modalitiesCapabilitiesPricing.pricingErrors +
