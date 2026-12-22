@@ -23,6 +23,7 @@ import { ModelFaqSection } from '@/components/models/ModelFaqSection';
 import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
+import { CALCULATOR_ROUTES, buildCrossToolUrl } from '@/lib/calculatorShare';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
@@ -733,6 +734,25 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <summary>About {model.name}</summary>
                 <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{overviewDescription}</p>
               </details>
+
+              {isActivelyTrackedModel(model) &&
+                model.modality === 'text' &&
+                model.inputPer1M !== null &&
+                model.outputPer1M !== null && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-semibold text-slate-600">Open in calculators:</span>
+                    {CALCULATOR_ROUTES.map((route) => (
+                      <Link
+                        key={route.id}
+                        href={buildCrossToolUrl(route.path, model.slug)}
+                        prefetch={false}
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
+                      >
+                        {route.shortLabel}
+                      </Link>
+                    ))}
+                  </div>
+                )}
 
               {statusBadge || successor ? (
                 <div className="mt-4 max-w-4xl rounded-2xl border border-stone-300 bg-stone-50 p-4 text-sm leading-6 text-stone-700">

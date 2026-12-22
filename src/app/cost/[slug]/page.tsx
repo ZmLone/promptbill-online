@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import {
   getModelBySlug,
   getSuccessorModel,
+  isActivelyTrackedModel,
 } from '@/lib/catalog';
 import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { formatTokenPrice } from '@/lib/formatPrice';
@@ -13,6 +14,7 @@ import { normalizeProvider } from '@/lib/taxonomy';
 import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
+import { CALCULATOR_ROUTES, buildCrossToolUrl } from '@/lib/calculatorShare';
 
 export const dynamicParams = false;
 
@@ -271,6 +273,29 @@ export default async function SingleModelCostPage({
             })}
           </div>
 
+          {isActivelyTrackedModel(model) &&
+            model.modality === 'text' &&
+            inRate !== null &&
+            outRate !== null && (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Open {model.name} in interactive calculators
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {CALCULATOR_ROUTES.map((route) => (
+                    <Link
+                      key={route.id}
+                      href={buildCrossToolUrl(route.path, model.slug)}
+                      prefetch={false}
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
+                    >
+                      {route.shortLabel} →
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
           <div className="flex flex-wrap gap-2 pt-2 text-xs">
             <Link
               href={`/models/${model.slug}`}
@@ -285,7 +310,7 @@ export default async function SingleModelCostPage({
               Interactive Token Counter
             </Link>
             <Link
-              href="/compare"
+              href={`/compare?a=${model.slug}`}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               Compare Models Side by Side
