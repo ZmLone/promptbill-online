@@ -7,6 +7,7 @@ import {
   type CatalogModel,
 } from '../../../../worker/catalog';
 import { estimatePromptTokens } from '@/lib/communityPlayground';
+import { calculatePlaygroundCost } from '@/lib/playgroundEngine';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -114,17 +115,7 @@ function validSlugs(): Set<string> {
 }
 
 function costFor(model: CatalogModel, inputTokens: number, outputTokens: number): number | null {
-  if (inputTokens > 0 && (model.inputPer1M === null || !Number.isFinite(model.inputPer1M))) {
-    return null;
-  }
-  if (outputTokens > 0 && (model.outputPer1M === null || !Number.isFinite(model.outputPer1M))) {
-    return null;
-  }
-  if (model.inputPer1M === null && model.outputPer1M === null) return null;
-  return (
-    ((model.inputPer1M ?? 0) * inputTokens + (model.outputPer1M ?? 0) * outputTokens) /
-    1_000_000
-  );
+  return calculatePlaygroundCost(model, inputTokens, outputTokens);
 }
 
 // ---------------------------------------------------------------------------

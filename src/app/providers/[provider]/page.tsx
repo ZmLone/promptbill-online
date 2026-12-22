@@ -180,7 +180,11 @@ export default async function ProviderHubPage({
 
   const topValueModel =
     [...activeMatchingModels]
-      .filter((m) => m.modality === 'text')
+      .filter(
+        (m) =>
+          m.modality === 'text' &&
+          (m as { pricingUnit?: string | null }).pricingUnit === 'per_1m_tokens'
+      )
       .map((m) => ({
         model: m,
         value: workloadValue(m.score ?? null, m.inputPer1M ?? null, m.outputPer1M ?? null),

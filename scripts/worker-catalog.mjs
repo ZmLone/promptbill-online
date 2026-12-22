@@ -22,8 +22,8 @@ const { getIncludedCatalogModels, isActivelyTrackedModel, getModelLifecycleKey, 
   buildCatalogPriceChanges, buildCatalogAlternativeChanges, getSuccessorAlertSlugs } =
   (await import(pathToFileURL(output).href)).default;
 const models = getIncludedCatalogModels().map((model) => {
-  const { id, slug, name, provider, inputPer1M, outputPer1M } = model;
-  return { id, slug, name, provider, inputPer1M, outputPer1M, active: isActivelyTrackedModel(model) };
+  const { id, slug, name, provider, pricingUnit, inputPer1M, outputPer1M } = model;
+  return { id, slug, name, provider, pricingUnit, inputPer1M, outputPer1M, active: isActivelyTrackedModel(model) };
 });
 fs.writeFileSync('public/data/worker-models.json', JSON.stringify(models));
 
