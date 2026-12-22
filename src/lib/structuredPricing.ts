@@ -70,6 +70,12 @@ export interface StructuredPriceRate {
   providerHost: string | null;
   providerType: 'Official API' | 'Router' | 'Inference Cloud' | null;
   status: 'verified' | 'estimated' | 'unavailable';
+  /** Optional provider pricing tier (e.g. Standard, Batch, Flex, Priority, Draft, Full Render). */
+  pricingTier?: string | null;
+  /** Optional documented provider effective date (YYYY-MM-DD); null/omitted when undocumented. */
+  effectiveDate?: string | null;
+  /** Optional HTTPS primary or secondary source URL for this specific rate. */
+  sourceUrl?: string | null;
   conditions: PricingCondition[];
 }
 
@@ -158,9 +164,18 @@ const COMPATIBLE_UNITS_BY_CATEGORY: Record<
     'per_megapixel',
     'per_1m_tokens',
     'per_1m_input_tokens',
+    'per_1m_output_tokens',
+    'per_1m_cached_input_tokens',
     'per_1m_image_output_tokens',
   ]),
-  video: new Set(['per_second', 'per_minute', 'per_video', 'per_1m_tokens']),
+  video: new Set([
+    'per_second',
+    'per_minute',
+    'per_video',
+    'per_1m_tokens',
+    'per_1m_input_tokens',
+    'per_1m_output_tokens',
+  ]),
   audio_voice: new Set([
     'per_second',
     'per_minute',
@@ -168,6 +183,8 @@ const COMPATIBLE_UNITS_BY_CATEGORY: Record<
     'per_song',
     'per_1m_chars',
     'per_1m_tokens',
+    'per_1m_input_tokens',
+    'per_1m_output_tokens',
     'per_1m_audio_input_tokens',
     'per_1m_audio_output_tokens',
   ]),
@@ -177,6 +194,7 @@ const COMPATIBLE_UNITS_BY_CATEGORY: Record<
     'hosting_per_hour',
     'inference_input_per_1m_tokens',
     'inference_output_per_1m_tokens',
+    'per_1m_cached_input_tokens',
   ]),
 };
 
@@ -209,7 +227,34 @@ function normalizeEndpointType(
   return null;
 }
 
+function hasExplicitStructuredCategoryRate(
+  input: StructuredPricingInput,
+  category: StructuredPricingCategory,
+  units?: readonly StructuredBillingUnit[]
+): boolean {
+  if (!Array.isArray(input.structuredRates)) return false;
+  return input.structuredRates.some(
+    (r) =>
+      r &&
+      r.category === category &&
+      r.amountUsd !== null &&
+      r.status !== 'unavailable' &&
+      (!units || units.includes(r.unit))
+  );
+}
+
 function hasZeroPlaceholderForPerMediaProse(input: StructuredPricingInput): boolean {
+  if (
+    hasExplicitStructuredCategoryRate(input, 'audio_voice', [
+      'per_clip',
+      'per_song',
+      'per_second',
+      'per_minute',
+      'per_1m_chars',
+    ])
+  ) {
+    return false;
+  }
   const prose = `${input.bestFor ?? ''} ${input.notes ?? ''}`;
   return (
     input.inputPer1M === 0 &&
@@ -222,6 +267,15 @@ function hasZeroPlaceholderForPerMediaProse(input: StructuredPricingInput): bool
 
 function hasUnstructuredImageOutputTokenNote(input: StructuredPricingInput): boolean {
   if ((input.modality ?? '').toLowerCase() !== 'image') return false;
+  if (
+    hasExplicitStructuredCategoryRate(input, 'image', [
+      'per_1m_image_output_tokens',
+      'per_image',
+      'per_megapixel',
+    ])
+  ) {
+    return false;
+  }
   const prose = `${input.bestFor ?? ''} ${input.notes ?? ''}`;
   return /\$\d+(?:\.\d+)?\/M\s+image\s+output\s+tokens/i.test(prose);
 }
@@ -316,8 +370,11 @@ export function buildStructuredPricingSchedule(
   }
 
   // 2. Map legacy verified token rates cleanly without inventing missing media/fine-tuning rates
+  const explicitCategories = new Set<StructuredPricingCategory>(
+    rates.filter((r) => r.amountUsd !== null && r.status !== 'unavailable').map((r) => r.category)
+  );
   if (legacyUnit === 'per_1m_tokens' && !zeroMediaPlaceholder) {
-    if (modality === 'embedding') {
+    if (modality === 'embedding' && !explicitCategories.has('embeddings')) {
       if (isFiniteNonNeg(input.inputPer1M)) {
         rates.push({
           category: 'embeddings',
@@ -331,7 +388,7 @@ export function buildStructuredPricingSchedule(
           conditions: [],
         });
       }
-    } else if (modality === 'text') {
+    } else if (modality === 'text' && !explicitCategories.has('text_tokens')) {
       if (isFiniteNonNeg(input.inputPer1M)) {
         rates.push({
           category: 'text_tokens',
@@ -384,7 +441,7 @@ export function buildStructuredPricingSchedule(
           conditions: [],
         });
       }
-    } else if (modality === 'image') {
+    } else if (modality === 'image' && !explicitCategories.has('image')) {
       // Legacy per_1m_tokens on image models represents generic token rates, NOT verified per-image
       // or image-output-token billing. Record conservatively without granting image calculator readiness.
       if (isFiniteNonNeg(input.inputPer1M)) {
@@ -423,7 +480,7 @@ export function buildStructuredPricingSchedule(
           ],
         });
       }
-    } else if (modality === 'audio') {
+    } else if (modality === 'audio' && !explicitCategories.has('audio_voice')) {
       // Never silently relabel legacy per_1m_tokens on audio models as dedicated audio-token rates;
       // retain under generic per_1m_tokens with explicit disclosure until verified audio rates are populated.
       if (isFiniteNonNeg(input.inputPer1M)) {
@@ -463,7 +520,11 @@ export function buildStructuredPricingSchedule(
         });
       }
     }
-  } else if (legacyUnit === 'per_image' && isFiniteNonNeg(input.outputPer1M ?? input.inputPer1M)) {
+  } else if (
+    legacyUnit === 'per_image' &&
+    !explicitCategories.has('image') &&
+    isFiniteNonNeg(input.outputPer1M ?? input.inputPer1M)
+  ) {
     rates.push({
       category: 'image',
       metric: 'image_generation',
@@ -481,18 +542,24 @@ export function buildStructuredPricingSchedule(
   ) {
     const targetCategory: StructuredPricingCategory =
       modality === 'video' ? 'video' : 'audio_voice';
-    rates.push({
-      category: targetCategory,
-      metric: modality === 'video' ? 'video_generation' : 'audio_duration',
-      unit: legacyUnit,
-      amountUsd: input.outputPer1M ?? input.inputPer1M ?? null,
-      currency: 'USD',
-      providerHost: host,
-      providerType: hostType,
-      status,
-      conditions: [],
-    });
-  } else if (legacyUnit === 'per_1m_chars' && isFiniteNonNeg(input.inputPer1M ?? input.outputPer1M)) {
+    if (!explicitCategories.has(targetCategory)) {
+      rates.push({
+        category: targetCategory,
+        metric: modality === 'video' ? 'video_generation' : 'audio_duration',
+        unit: legacyUnit,
+        amountUsd: input.outputPer1M ?? input.inputPer1M ?? null,
+        currency: 'USD',
+        providerHost: host,
+        providerType: hostType,
+        status,
+        conditions: [],
+      });
+    }
+  } else if (
+    legacyUnit === 'per_1m_chars' &&
+    !explicitCategories.has('audio_voice') &&
+    isFiniteNonNeg(input.inputPer1M ?? input.outputPer1M)
+  ) {
     rates.push({
       category: 'audio_voice',
       metric: 'speech_characters',
@@ -576,10 +643,17 @@ export function buildStructuredPricingSchedule(
         'per_song',
         'per_1m_chars',
       ]);
-      const hasExplicitAudioTokens =
+      const hasDuplexAudioTokens =
         hasUsableRate(matching, ['per_1m_audio_input_tokens']) &&
         hasUsableRate(matching, ['per_1m_audio_output_tokens']);
-      isComplete = hasDirectMediaUnit || hasExplicitAudioTokens;
+      const hasSttTokenPair =
+        hasUsableRate(matching, ['per_1m_audio_input_tokens']) &&
+        hasUsableRate(matching, ['per_1m_output_tokens']);
+      const hasTtsTokenPair =
+        hasUsableRate(matching, ['per_1m_input_tokens']) &&
+        hasUsableRate(matching, ['per_1m_audio_output_tokens']);
+      isComplete =
+        hasDirectMediaUnit || hasDuplexAudioTokens || hasSttTokenPair || hasTtsTokenPair;
       if (!isComplete && matching.length > 0) {
         missingReason =
           'Only generic legacy per_1m_tokens or incomplete audio-token rates are present; explicit audio/voice unit rates are required for voice calculator readiness.';

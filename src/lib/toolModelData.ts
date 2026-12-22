@@ -58,6 +58,7 @@ export interface RateLimitToolModelData extends ToolModelData {
   maxOutputTokens: string | null;
   rpmLimit: string | null;
   tpmLimit: string | null;
+  rpdLimit?: string | null;
   tpdLimit: string | null;
   speedProvenanceStatus: string | null;
   lastVerified: string | null;
@@ -71,6 +72,7 @@ export function buildRateLimitToolModelData(models: CatalogModel[]): RateLimitTo
     maxOutputTokens: model.maxOutputTokens,
     rpmLimit: model.rpmLimit,
     tpmLimit: model.tpmLimit,
+    rpdLimit: model.rpdLimit ?? null,
     tpdLimit: model.tpdLimit,
     speedProvenanceStatus: model.speedProvenance?.status ?? null,
     lastVerified: model.lastVerified ?? null,

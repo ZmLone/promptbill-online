@@ -70,6 +70,25 @@ const lifecycleCounts = {};
 
 // 5. P02-05 Evidence, Provenance & tpdLimit
 const confidenceCounts = { high: 0, medium: 0, low: 0, unknown: 0 };
+const pricingSourceTierCounts = { primary: 0, secondary: 0, unknown: 0 };
+const missingSourceUrlByField = {
+  pricing: 0,
+  benchmarks: 0,
+  speed: 0,
+  capabilities: 0,
+  rateLimits: 0,
+  lifecycle: 0,
+  license: 0,
+};
+const verifiedWithSourceUrlByField = {
+  pricing: 0,
+  benchmarks: 0,
+  speed: 0,
+  capabilities: 0,
+  rateLimits: 0,
+  lifecycle: 0,
+  license: 0,
+};
 const evidenceIssues = [];
 const ambiguousTpdModels = [];
 
@@ -98,6 +117,8 @@ for (const model of models) {
     modalities: model.modalities,
     isNonGenerative: model.isNonGenerative,
     legacyCapabilities: model.capabilities,
+    modalityStates: model.modalityStates ?? null,
+    capabilityStates: model.capabilityStates ?? null,
     cachedInputPer1M: model.cachedInputPer1M,
     cacheWritePer1M: model.cacheWritePer1M,
     batchDiscount: model.batchDiscount,
@@ -131,10 +152,22 @@ for (const model of models) {
   };
   const ev = buildCanonicalEvidenceProfile(evInput);
   confidenceCounts[ev.overallConfidence] += 1;
+  pricingSourceTierCounts[ev.fields.pricing.sourceTier] += 1;
+  for (const [fieldKey, fieldEv] of Object.entries(ev.fields)) {
+    if (fieldEv.verificationStatus === 'verified' && fieldEv.sourceUrl) {
+      verifiedWithSourceUrlByField[fieldKey] += 1;
+    }
+  }
   if (ev.ambiguousDailyLimitRaw !== null) {
     ambiguousTpdModels.push({ slug: model.slug, tpdLimit: ev.ambiguousDailyLimitRaw });
   }
-  evidenceIssues.push(...validateModelEvidence(evInput, ev));
+  const modelEvIssues = validateModelEvidence(evInput, ev);
+  for (const iss of modelEvIssues) {
+    if (iss.code === 'missing_verified_source_url' && iss.field && iss.field in missingSourceUrlByField) {
+      missingSourceUrlByField[iss.field] += 1;
+    }
+  }
+  evidenceIssues.push(...modelEvIssues);
 }
 
 // Offline self-diff determinism check
@@ -180,6 +213,9 @@ const summary = {
   },
   p02_05_evidenceProvenance: {
     overallConfidenceCounts: confidenceCounts,
+    pricingSourceTierCounts,
+    verifiedWithSourceUrlByField,
+    missingSourceUrlByField,
     errorCount: evidenceIssues.filter((i) => i.severity === 'error').length,
     warningCount: evidenceIssues.filter((i) => i.severity === 'warning').length,
     issuesByCode: countByCode(evidenceIssues),

@@ -53,6 +53,9 @@ export interface SnapshotModelRecord {
     amountUsd?: number | null;
     currency?: string | null;
     providerHost?: string | null;
+    pricingTier?: string | null;
+    effectiveDate?: string | null;
+    sourceUrl?: string | null;
   }> | null;
   pricingProvenance?: {
     status?: string | null;
@@ -179,10 +182,13 @@ function normalizedStructuredRatesForDigest(rates: SnapshotModelRecord['structur
       amountUsd: r.amountUsd ?? null,
       currency: r.currency ?? 'USD',
       providerHost: r.providerHost ?? null,
+      pricingTier: r.pricingTier ?? null,
+      effectiveDate: r.effectiveDate ?? null,
+      sourceUrl: r.sourceUrl ?? null,
     }))
     .sort((a, b) =>
-      `${a.category ?? ''}::${a.metric ?? ''}::${a.unit ?? ''}::${a.providerHost ?? ''}`.localeCompare(
-        `${b.category ?? ''}::${b.metric ?? ''}::${b.unit ?? ''}::${b.providerHost ?? ''}`
+      `${a.category ?? ''}::${a.metric ?? ''}::${a.unit ?? ''}::${a.providerHost ?? ''}::${a.pricingTier ?? ''}::${a.effectiveDate ?? ''}`.localeCompare(
+        `${b.category ?? ''}::${b.metric ?? ''}::${b.unit ?? ''}::${b.providerHost ?? ''}::${b.pricingTier ?? ''}::${b.effectiveDate ?? ''}`
       )
     );
 }
