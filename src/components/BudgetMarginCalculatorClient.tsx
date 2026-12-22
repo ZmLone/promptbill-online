@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
 import { SiteShell } from './SiteShell';
@@ -20,6 +20,13 @@ import {
 import { formatCurrency } from '../lib/pricingEngine';
 import { readWorkspace } from '../lib/workspaceStorage';
 import type { SavedWorkload } from '../lib/savedWorkloads';
+import CalculatorActionBar from './CalculatorActionBar';
+import {
+  BUDGET_MARGIN_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+} from '../lib/calculatorShare';
 
 const FIELD_MAX: Record<keyof BudgetMarginInputs, number> = {
   monthlyBudgetUsd: MAX_USD_INPUT,
@@ -172,6 +179,134 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
     }
   }
 
+  const [urlNotice, setUrlNotice] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (hydratedRef.current || typeof window === 'undefined' || !window.location.search) return;
+    hydratedRef.current = true;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        BUDGET_MARGIN_PARAM_SCHEMA,
+        DEFAULT_BUDGET_MARGIN_INPUTS
+      );
+      const notices: string[] = [];
+      if (parsed.queryTooLong) {
+        notices.push('Shared URL parameters exceeded the maximum length and were ignored.');
+      } else {
+        if (parsed.modelParamPresent) {
+          if (parsed.modelParamInvalid || !parsed.modelSlug) {
+            notices.push('The model parameter in the URL was invalid and was ignored.');
+          } else if (pricedModels.some((m) => m.slug === parsed.modelSlug)) {
+            setSelectedSlug(parsed.modelSlug);
+          } else {
+            notices.push(
+              `Requested model "${parsed.modelSlug}" is unavailable, unpriced, or deprecated in the active catalog. Showing the default model instead.`
+            );
+          }
+        }
+        if (parsed.hasInputParams) {
+          setInputs(parsed.inputs);
+        }
+        const nonModelInvalid = parsed.ignoredInvalidParams.filter((p) => p !== 'model');
+        if (nonModelInvalid.length > 0) {
+          notices.push('Some malformed or duplicate URL parameters were ignored.');
+        }
+      }
+      if (notices.length > 0) {
+        setUrlNotice(notices.join(' '));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [pricedModels]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/budget-margin-calculator',
+      selectedModel?.slug ?? null,
+      inputs,
+      BUDGET_MARGIN_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'budget-margin',
+    toolTitle: 'AI Budget, Break-Even & SaaS Margin Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Uses PromptBill shared 30-day pricing engine (per 1M tokens) for API budget capacity, subscription break-even, and SaaS unit economics. Null/N/A indicates unsupported or undefined ratio.',
+    model: selectedModel
+      ? {
+          name: selectedModel.name,
+          slug: selectedModel.slug,
+          provider: selectedModel.provider,
+          inputPer1M: selectedModel.inputPer1M,
+          outputPer1M: selectedModel.outputPer1M,
+          cachedInputPer1M: selectedModel.cachedInputPer1M,
+          cacheWritePer1M: selectedModel.cacheWritePer1M,
+          batchDiscount: selectedModel.batchDiscount,
+          contextWindow: selectedModel.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Monthly API budget', value: inputs.monthlyBudgetUsd, unit: 'USD / 30 days' },
+      { label: 'Subscription seat price (comparison)', value: inputs.subscriptionMonthlyUsd, unit: 'USD / month' },
+      { label: 'SaaS seat price', value: inputs.seatPriceMonthlyUsd, unit: 'USD / user / month' },
+      { label: 'Active users', value: inputs.activeUsers, unit: 'users' },
+      { label: 'Calls / user / day', value: inputs.callsPerUserPerDay, unit: 'calls/user/day' },
+      { label: 'Other COGS / user / month', value: inputs.otherCogsPerUserUsd, unit: 'USD / user / month' },
+      { label: 'Target gross margin', value: inputs.targetGrossMarginPercent, unit: '%' },
+      { label: 'Input tokens / call', value: inputs.inputTokensPerCall, unit: 'tokens' },
+      { label: 'Output tokens / call', value: inputs.outputTokensPerCall, unit: 'tokens' },
+      { label: 'Cache hit rate', value: inputs.cacheHitPercent, unit: '%' },
+      { label: 'Cache write share', value: inputs.cacheWriteSharePercent, unit: '%' },
+      { label: 'Batch API share', value: inputs.batchPercent, unit: '%' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Total 30-day API spend', value: selectedEval.budget.monthlyAiSpendUsd, unit: 'USD / 30 days' },
+          { label: 'Budget utilization', value: selectedEval.budget.budgetUtilizationPercent, unit: '%' },
+          { label: 'Fits monthly budget', value: selectedEval.budget.fitsBudget, unit: '' },
+          { label: 'Budget capacity (calls / month)', value: selectedEval.budget.maxCallsPerMonth, unit: 'calls / 30 days' },
+          { label: 'Budget capacity (calls / day)', value: selectedEval.budget.maxCallsPerDay, unit: 'calls / day' },
+          { label: 'Subscription break-even (calls / day)', value: selectedEval.breakEven.breakEvenCallsPerDay, unit: 'calls / day' },
+          {
+            label: 'Seat savings vs subscription',
+            value: selectedEval.breakEven.seatSavingsVsSubscriptionUsd,
+            unit: 'USD / seat / 30 days',
+            note: 'Positive = API cheaper than subscription; negative = subscription cheaper',
+          },
+          { label: 'API cost per user / month', value: selectedEval.saas.aiCogsPerUserUsd, unit: 'USD / user / 30 days' },
+          { label: 'Total COGS per user / month', value: selectedEval.saas.totalCogsPerUserUsd, unit: 'USD / user / 30 days' },
+          { label: 'Gross profit per user / month', value: selectedEval.saas.grossProfitPerUserUsd, unit: 'USD / user / 30 days' },
+          { label: 'Gross margin', value: selectedEval.saas.grossMarginPercent, unit: '%' },
+          { label: 'Meets target margin', value: selectedEval.saas.meetsTargetMargin, unit: '' },
+          { label: 'Monthly gross profit', value: selectedEval.saas.totalMonthlyGrossProfitUsd, unit: 'USD / 30 days' },
+          { label: 'Minimum seat price for target margin', value: selectedEval.saas.recommendedSeatPriceUsd, unit: 'USD / user / month' },
+          { label: 'Batch API supported', value: selectedEval.breakdown.batchSupported, unit: '' },
+          { label: 'Cache write rate documented', value: selectedEval.breakdown.cacheWriteSupported, unit: '' },
+          {
+            label: 'Fits context window',
+            value:
+              selectedEval.contextFit.exceedsContextWindow === null
+                ? null
+                : !selectedEval.contextFit.exceedsContextWindow,
+            unit: '',
+            note: selectedEval.contextFit.maxContextTokens === null ? 'Context window unknown' : '',
+          },
+        ]
+      : [],
+  });
+
   return (
     <SiteShell currentPath="/tools/budget-margin-calculator" hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-6 py-4">
@@ -203,6 +338,14 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
             ))}
           </div>
         </header>
+
+        <CalculatorActionBar
+          currentToolId="budget-margin"
+          modelSlug={selectedModel?.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
 
         {/* Saved Workloads Loader */}
         {savedWorkloads.length > 0 && (

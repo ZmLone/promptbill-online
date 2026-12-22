@@ -4,20 +4,22 @@
 
 - **Phase P04 Retention · IN PROGRESS (live delivery gated).** P04-01 through P04-04 and P04-06 (PR #22, `5ee5ad0`) are complete within their approved scope.
 - **P04-05 · IN PROGRESS (gated on explicit approval):** managed webhooks (`1a549f7`) and opt-in emails (`5f9d86a`) are implemented and locally verified, but live production delivery verification (dedicated D1 databases, approved email sender, managed HTTPS receiver, Cron Triggers) remains disabled and blocked pending explicit user approval. See [HYBRID](../HYBRID.md).
-- **Phase P05 Tools · IN PROGRESS (branch `feat/p05-02-rate-limit-calculator`):**
+- **Phase P05 Tools · IN PROGRESS (branch `feat/p05-03-calculator-sharing-exports`):**
   - **P05-02 Increment 1 (`ce9abd5`, PR #23, merged):** Prompt Cache, Batch API & Context-Fit Calculator (`/tools/cache-batch-calculator`).
   - **P05-02 Increment 2 (`8e026e9`, PR #24, merged):** AI Budget, Break-Even & SaaS Margin Calculator (`/tools/budget-margin-calculator`).
   - **P05-02 Increment 3 (`ebde267`, PR #25, merged):** Agent, Chatbot & RAG Workflow Cost Calculator (`/tools/agent-rag-calculator`).
   - **P05-02 Consolidated Audit (`4fbe7bb`, PR #26, merged):** Audited all three P05-02 calculators and fixed confirmed defects across `pricingEngine.ts`, `budgetMarginCalculator.ts`/UI, `cacheBatchCalculator.ts`/UI, and `AgentRagCalculatorClient.tsx`.
-  - **P05-02 Increment 4 (`feat/p05-02-rate-limit-calculator`, PR #27):** Added LLM Rate-Limit, Throughput & Concurrency Calculator (`/tools/rate-limit-calculator`, `rateLimitCalculator.ts`, `RateLimitCalculatorClient.tsx`, `buildRateLimitToolModelData`, 11 unit tests, `/tools` hub card, `sitemap.ts`) modeling peak RPM/TPM and separate daily RPD/TPD utilization, ambiguous unitless catalog `tpdLimit` non-conflation warning, incomplete-limit protection (never treating unknown RPM/TPM as unlimited), end-to-end latency from measured tok/s, Little's Law in-flight concurrency & worker pool sizing, Saved Workloads parity, and separate sync vs. async Batch API 30-day spend via `pricingEngine.ts`.
+  - **P05-02 Increment 4 (`61d5c8f`, PR #27, merged):** Added LLM Rate-Limit, Throughput & Concurrency Calculator (`/tools/rate-limit-calculator`, `rateLimitCalculator.ts`, `RateLimitCalculatorClient.tsx`, `buildRateLimitToolModelData`, 11 unit tests, `/tools` hub card, `sitemap.ts`).
+  - **P05-03 Increment 1 (`feat/p05-03-calculator-sharing-exports`):** Added shared URL state sharing, deterministic JSON/CSV export, and cross-tool model preservation (`?model=<slug>`) across all four P05-02 calculators (`src/lib/calculatorShare.ts`, `src/lib/__tests__/calculatorShare.test.ts`, `src/components/CalculatorActionBar.tsx`, and integrations in `CacheBatchCalculatorClient.tsx`, `BudgetMarginCalculatorClient.tsx`, `AgentRagCalculatorClient.tsx`, and `RateLimitCalculatorClient.tsx`).
 - **Exact next unfinished action:**
-  1. Review and approve open PR #27 (`feat/p05-02-rate-limit-calculator`) targeting `main` (do not merge or deploy without explicit approval).
-  2. Continue remaining P05-02/P05-03 work (e.g., reusable presets/sharing/export across calculators, or additional calculators when catalog rates exist) or other unblocked roadmap phases.
-  3. For P04-05, keep live email and webhook sends disabled until explicit approval to provision production D1/sender/receiver and run one controlled live cycle.
+  1. Review and approve the open P05-03 Increment 1 PR (`feat/p05-03-calculator-sharing-exports`) targeting `main` (do not merge or deploy without explicit approval).
+  2. Continue remaining P05-02/P05-03 work or other unblocked roadmap phases.
+  3. Future data-maintenance task (P02/P05): resolve ambiguous unitless catalog `tpdLimit` entries (RPD vs. TPD schema ambiguity) only with verified provider sources—do not reinterpret ambiguous values without source verification.
+  4. For P04-05, keep live email and webhook sends disabled until explicit approval to provision production D1/sender/receiver and run one controlled live cycle.
 
 ## Pending tasks and known issues
 
-- **Pending:** PR #27 (P05-02 Increment 4) review/merge approval; remaining P05-02/P05-03 tools; P04-05 production delivery verification (gated on explicit approval); remaining partial/pending phases in [ROADMAP](ROADMAP.md) (P00–P03, P05–P11); optional workspace account sync (deferred pending an account backend).
+- **Pending:** P05-03 Increment 1 PR review/merge approval; future data-maintenance task to disambiguate unitless catalog `tpdLimit` (RPD vs. TPD) values using verified provider sources; remaining P05-02/P05-03 tools; P04-05 production delivery verification (gated on explicit approval); remaining partial/pending phases in [ROADMAP](ROADMAP.md) (P00–P03, P05–P11); optional workspace account sync (deferred pending an account backend).
 - **Known issues / constraints:**
   - `npm run lint` and `next build` report pre-existing ESLint warnings (0 errors; 9 warnings reported in `next build` output, 13 in `npm run lint` confirmed in PR #20).
   - Live checks against `promptbill.online` returned HTTP 403 on proxy CONNECT in prior remote sessions; production deployment and live behavior remain unverified from this environment.
@@ -26,14 +28,15 @@
 
 ## Integration and handoff baseline
 
-- **Verified `main` baseline:** `4fbe7bb` (PR #26 P05-02 Consolidated Audit) on top of `ebde267` (PR #25 P05-02 Increment 3), `8e026e9` (PR #24 P05-02 Increment 2), `ce9abd5` (PR #23 P05-02 Increment 1), `5ee5ad0` (PR #22 P04-06 dashboard expansion), `a5019f8` (PR #21 shared agent memory), `b42b049` (PR #20 `.agents/environment.json`), `1a549f7` (managed webhooks) and `5f9d86a` (opt-in successor email).
+- **Verified `main` baseline:** `61d5c8f` (PR #27 P05-02 Increment 4) on top of `4fbe7bb` (PR #26 P05-02 Consolidated Audit), `ebde267` (PR #25 P05-02 Increment 3), `8e026e9` (PR #24 P05-02 Increment 2), `ce9abd5` (PR #23 P05-02 Increment 1), `5ee5ad0` (PR #22 P04-06 dashboard expansion), `a5019f8` (PR #21 shared agent memory), `b42b049` (PR #20 `.agents/environment.json`), `1a549f7` (managed webhooks) and `5f9d86a` (opt-in successor email).
 - **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
 - **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
-- **Active handoff branch:** `feat/p05-02-rate-limit-calculator` (pushed to `origin`, PR #27 open targeting `main`).
+- **Active handoff branch:** `feat/p05-03-calculator-sharing-exports` (pushed to `origin`, PR open targeting `main`).
 
 ## Verification
 
-- **P05-02 Increment 4 + Audit Fixes (`feat/p05-02-rate-limit-calculator`, PR #27):** Verified `node --test src/lib/__tests__/rateLimitCalculator.test.ts` (11/11 passing), targeted `eslint` on modified files (0 errors, 0 warnings), `npm run type-check` (0 errors), `npm run build:next` (982 static pages exported, 0 errors, 0 new warnings), and local static preview browser checks at `1440x900` and `390x844` on `/tools/rate-limit-calculator` and `/tools` (0 console/page errors, 0px horizontal overflow, 4 separate RPM/TPM/RPD/TPD bars & custom inputs, ambiguous unitless `tpdLimit` warning, incomplete-limit notice, decimal `0.5s` SLA typing, Saved Workloads link, and sync vs. async Batch API separation verified). **Unverified:** production deployment.
+- **P05-03 Increment 1 + Security/Privacy/Data-Integrity Audit (`feat/p05-03-calculator-sharing-exports`, PR #28):** Verified 42/42 calculator unit tests (`calculatorShare.test.ts` 9/9 covering CSV formula injection neutralization, RFC-4180/Unicode escaping, duplicate/malformed/oversized URL rejection, path-traversal slug sanitization, privacy leak checks, and 4-calculator round-trip evaluation parity + all 4 P05-02 calculator suites), `npm run test:pricing`, targeted `eslint` on all 7 changed/new files (0 errors, 0 warnings), `npm run type-check` (0 errors), `npm run build:next` (982/982 static pages exported, 0 errors, 0 new warnings), and local static preview browser verification at `1440x900` and `390x844` across all 4 calculators (0 console/page errors, 0px horizontal overflow, privacy disclosure, deprecated/invalid/duplicate URL notices without URL mutation, full Rate-Limit & Agent-RAG param hydration, and JSON/CSV downloads verified). Confirmed zero changes to verified calculator math engines. **Unverified:** production deployment.
+- **P05-02 Increment 4 (`61d5c8f`, PR #27):** Merged to `main` after 11/11 unit tests, targeted lint, type-check, full static export (982 pages), and 390/1440 px browser verification.
 - **P05-02 Consolidated Audit (`4fbe7bb`, PR #26):** Merged to `main` after `npm run test:pricing`, 22/22 calculator unit tests, targeted lint, full static export (981 pages), and 390/1440 px browser checks.
 - **P05-02 Increment 3 (`ebde267`, PR #25):** Merged to `main` after 8/8 unit tests (including 1,764-pair full catalog two-bucket equivalence sweep), full static export (981 pages), and 390/1440 px browser verification.
 - **P05-02 Increment 2 (`8e026e9`, PR #24):** Merged to `main` after full static export (980 pages) and 390/1440 px browser verification.

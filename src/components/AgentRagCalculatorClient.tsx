@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
+import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { ToolModelData } from '@/lib/toolModelData';
 import {
   AGENT_RAG_PRESETS,
@@ -27,6 +28,12 @@ import {
   type HistoryRetentionMode,
   type RagInjectionMode,
 } from '@/lib/agentRagCalculator';
+import {
+  AGENT_RAG_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+} from '@/lib/calculatorShare';
 
 interface Props {
   models: ToolModelData[];
@@ -147,6 +154,139 @@ export default function AgentRagCalculatorClient({ models }: Props) {
     setInputs((prev) => ({ ...prev, [field]: clamped }));
   };
 
+  const [urlNotice, setUrlNotice] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (hydratedRef.current || typeof window === 'undefined' || !window.location.search) return;
+    hydratedRef.current = true;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        AGENT_RAG_PARAM_SCHEMA,
+        AGENT_RAG_PRESETS[0].inputs
+      );
+      const notices: string[] = [];
+      if (parsed.queryTooLong) {
+        notices.push('Shared URL parameters exceeded the maximum length and were ignored.');
+      } else {
+        if (parsed.modelParamPresent) {
+          if (parsed.modelParamInvalid || !parsed.modelSlug) {
+            notices.push('The model parameter in the URL was invalid and was ignored.');
+          } else {
+            const match = models.find(
+              (m) => m.slug === parsed.modelSlug && m.inputPer1M != null && m.outputPer1M != null
+            );
+            if (match) {
+              setSelectedModelId(match.id);
+            } else {
+              notices.push(
+                `Requested model "${parsed.modelSlug}" is unavailable, unpriced, or deprecated in the active catalog. Showing the default model instead.`
+              );
+            }
+          }
+        }
+        if (parsed.hasInputParams) {
+          setActivePresetId('custom');
+          setInputs(parsed.inputs);
+        }
+        const nonModelInvalid = parsed.ignoredInvalidParams.filter((p) => p !== 'model');
+        if (nonModelInvalid.length > 0) {
+          notices.push('Some malformed or duplicate URL parameters were ignored.');
+        }
+      }
+      if (notices.length > 0) {
+        setUrlNotice(notices.join(' '));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [models]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/agent-rag-calculator',
+      selectedEval?.model.slug ?? null,
+      inputs,
+      AGENT_RAG_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'agent-rag',
+    toolTitle: 'Agent, Chatbot & RAG Workflow Cost Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Uses PromptBill shared 30-day pricing engine with multi-turn history growth, RAG chunk injection, tool observations, and prefix caching. Positive cache delta = savings; negative = net surcharge.',
+    model: selectedEval
+      ? {
+          name: selectedEval.model.name,
+          slug: selectedEval.model.slug,
+          provider: selectedEval.model.provider,
+          inputPer1M: selectedEval.model.inputPer1M,
+          outputPer1M: selectedEval.model.outputPer1M,
+          cachedInputPer1M: selectedEval.model.cachedInputPer1M,
+          cacheWritePer1M: selectedEval.model.cacheWritePer1M,
+          contextWindow: selectedEval.model.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Workflow mode', value: inputs.workflowMode, unit: '' },
+      { label: 'Sessions / day', value: inputs.sessionsPerDay, unit: 'sessions/day' },
+      { label: 'Turns / session', value: inputs.turnsPerSession, unit: 'turns' },
+      { label: 'System prompt tokens', value: inputs.systemPromptTokens, unit: 'tokens' },
+      { label: 'User message tokens / turn', value: inputs.userPromptTokensPerTurn, unit: 'tokens' },
+      { label: 'Assistant output tokens / turn', value: inputs.outputTokensPerTurn, unit: 'tokens' },
+      { label: 'Reasoning tokens / turn', value: inputs.reasoningTokensPerTurn, unit: 'tokens' },
+      { label: 'Tool observation tokens / turn', value: inputs.toolObservationTokensPerTurn, unit: 'tokens' },
+      { label: 'RAG chunks / turn', value: inputs.ragChunksPerTurn, unit: 'chunks' },
+      { label: 'Tokens / RAG chunk', value: inputs.tokensPerChunk, unit: 'tokens' },
+      { label: 'RAG injection mode', value: inputs.ragInjectionMode, unit: '' },
+      { label: 'History retention mode', value: inputs.historyRetentionMode, unit: '' },
+      { label: 'History window turns', value: inputs.historyWindowTurns, unit: 'turns' },
+      { label: 'Prefix cache hit rate', value: inputs.prefixCacheHitPercent, unit: '%' },
+      { label: 'Cache write share', value: inputs.cacheWriteSharePercent ?? 0, unit: '%' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+      { label: 'Embedding tokens / session', value: inputs.embeddingTokensPerSession, unit: 'tokens' },
+      { label: 'Embedding rate', value: inputs.embeddingCostPer1MTokens, unit: 'USD / 1M tokens' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Total 30-day workflow cost', value: selectedEval.monthlyTotalCost, unit: 'USD / 30 days' },
+          { label: 'LLM 30-day cost', value: selectedEval.monthlyLlmCost, unit: 'USD / 30 days' },
+          { label: 'LLM 30-day cost (no cache)', value: selectedEval.monthlyLlmCostNoCache, unit: 'USD / 30 days' },
+          {
+            label: '30-day cache delta',
+            value: selectedEval.monthlyCacheSavings,
+            unit: 'USD / 30 days',
+            note: selectedEval.hasCacheReadRate
+              ? 'Positive = savings vs uncached; negative = net surcharge'
+              : 'No documented cache read rate',
+          },
+          { label: '30-day retry overhead cost', value: selectedEval.monthlyRetryOverheadCost, unit: 'USD / 30 days' },
+          { label: 'Embedding 30-day cost', value: selectedEval.monthlyEmbeddingCost, unit: 'USD / 30 days' },
+          { label: 'Peak turn input tokens', value: selectedEval.peakTurnInputTokens, unit: 'tokens' },
+          { label: 'Peak turn total tokens', value: selectedEval.peakTurnTotalTokens, unit: 'tokens' },
+          { label: 'Peak context utilization', value: selectedEval.peakContextUtilizationPercent, unit: '%' },
+          {
+            label: 'Fits context window',
+            value: selectedEval.exceedsContextWindow === null ? null : !selectedEval.exceedsContextWindow,
+            unit: '',
+            note: selectedEval.contextWindowTokens === null ? 'Context window unknown' : '',
+          },
+          { label: 'Cache read rate documented', value: selectedEval.hasCacheReadRate, unit: '' },
+          { label: 'Cache write rate documented', value: selectedEval.hasCacheWriteRate, unit: '' },
+          { label: 'Triggers long-context pricing', value: selectedEval.triggersLongContext, unit: '' },
+        ]
+      : [],
+  });
+
   const presetIcons: Record<string, React.ReactNode> = {
     'rag-qa': <Database className="size-4 shrink-0" aria-hidden="true" />,
     'support-chatbot': <MessageSquare className="size-4 shrink-0" aria-hidden="true" />,
@@ -200,6 +340,14 @@ export default function AgentRagCalculatorClient({ models }: Props) {
             })}
           </div>
         </header>
+
+        <CalculatorActionBar
+          currentToolId="agent-rag"
+          modelSlug={selectedEval?.model.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
 
         {/* Controls + Selected Model Summary */}
         <div className="grid gap-6 lg:grid-cols-12">

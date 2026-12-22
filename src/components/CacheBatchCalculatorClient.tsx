@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
 import { SiteShell } from './SiteShell';
@@ -16,6 +16,13 @@ import {
 import { formatCurrency, formatTokenThreshold } from '../lib/pricingEngine';
 import { readWorkspace } from '../lib/workspaceStorage';
 import type { SavedWorkload } from '../lib/savedWorkloads';
+import CalculatorActionBar from './CalculatorActionBar';
+import {
+  CACHE_BATCH_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+} from '../lib/calculatorShare';
 
 function fmtRate(val: number | null | undefined): string {
   return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
@@ -131,6 +138,138 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
     });
   };
 
+  const [urlNotice, setUrlNotice] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (hydratedRef.current || typeof window === 'undefined' || !window.location.search) return;
+    hydratedRef.current = true;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        CACHE_BATCH_PARAM_SCHEMA,
+        DEFAULT_CACHE_BATCH_INPUTS
+      );
+      const notices: string[] = [];
+      if (parsed.queryTooLong) {
+        notices.push('Shared URL parameters exceeded the maximum length and were ignored.');
+      } else {
+        if (parsed.modelParamPresent) {
+          if (parsed.modelParamInvalid || !parsed.modelSlug) {
+            notices.push('The model parameter in the URL was invalid and was ignored.');
+          } else if (sortedModels.some((m) => m.slug === parsed.modelSlug)) {
+            setSelectedSlug(parsed.modelSlug);
+          } else {
+            notices.push(
+              `Requested model "${parsed.modelSlug}" is unavailable, unpriced, or deprecated in the active catalog. Showing the default model instead.`
+            );
+          }
+        }
+        if (parsed.hasInputParams) {
+          setInputs(parsed.inputs);
+        }
+        const nonModelInvalid = parsed.ignoredInvalidParams.filter((p) => p !== 'model');
+        if (nonModelInvalid.length > 0) {
+          notices.push('Some malformed or duplicate URL parameters were ignored.');
+        }
+      }
+      if (notices.length > 0) {
+        setUrlNotice(notices.join(' '));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [sortedModels]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/cache-batch-calculator',
+      activeModel?.slug ?? null,
+      inputs,
+      CACHE_BATCH_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'cache-batch',
+    toolTitle: 'Prompt Cache, Batch API & Context-Fit Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Uses PromptBill shared 30-day pricing engine (per 1M tokens). Models without documented cache or batch rates show $0 savings. Positive delta = savings; negative delta = net surcharge.',
+    model: activeModel
+      ? {
+          name: activeModel.name,
+          slug: activeModel.slug,
+          provider: activeModel.provider,
+          inputPer1M: activeModel.inputPer1M,
+          outputPer1M: activeModel.outputPer1M,
+          cachedInputPer1M: activeModel.cachedInputPer1M,
+          cacheWritePer1M: activeModel.cacheWritePer1M,
+          batchDiscount: activeModel.batchDiscount,
+          contextWindow: activeModel.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Input tokens / call', value: inputs.inputTokensPerCall, unit: 'tokens' },
+      { label: 'Output tokens / call', value: inputs.outputTokensPerCall, unit: 'tokens' },
+      { label: 'Calls / day', value: inputs.callsPerDay, unit: 'calls/day' },
+      { label: 'Cache hit rate', value: inputs.cacheHitPercent, unit: '%' },
+      { label: 'Cache write share', value: inputs.cacheWriteSharePercent, unit: '%' },
+      { label: 'Batch API share', value: inputs.batchPercent, unit: '%' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+    ],
+    results: evaluation
+      ? [
+          { label: 'Standard 30-day cost', value: evaluation.baseline.monthlyTotalCost, unit: 'USD / 30 days' },
+          { label: 'Cache-only 30-day cost', value: evaluation.cacheOnly.monthlyTotalCost, unit: 'USD / 30 days' },
+          {
+            label: 'Cache-only 30-day delta',
+            value: evaluation.cacheSavings.monthlyDeltaUsd,
+            unit: 'USD / 30 days',
+            note: evaluation.capabilities.hasCacheRead
+              ? 'Positive = savings vs standard; negative = net surcharge'
+              : 'No documented cache read rate',
+          },
+          { label: 'Cache-only delta %', value: evaluation.cacheSavings.savingsPercent, unit: '%' },
+          { label: 'Batch-only 30-day cost', value: evaluation.batchOnly.monthlyTotalCost, unit: 'USD / 30 days' },
+          {
+            label: 'Batch-only 30-day delta',
+            value: evaluation.batchSavings.monthlyDeltaUsd,
+            unit: 'USD / 30 days',
+            note: evaluation.capabilities.hasBatch ? 'Positive = savings vs standard' : 'No documented batch discount',
+          },
+          { label: 'Batch-only delta %', value: evaluation.batchSavings.savingsPercent, unit: '%' },
+          { label: 'Combined 30-day cost', value: evaluation.combined.monthlyTotalCost, unit: 'USD / 30 days' },
+          {
+            label: 'Combined 30-day delta',
+            value: evaluation.combinedSavings.monthlyDeltaUsd,
+            unit: 'USD / 30 days',
+            note: 'Positive = savings vs standard; negative = net surcharge',
+          },
+          { label: 'Combined delta %', value: evaluation.combinedSavings.savingsPercent, unit: '%' },
+          { label: 'Cache read supported', value: evaluation.capabilities.hasCacheRead, unit: '' },
+          { label: 'Cache write supported', value: evaluation.capabilities.hasCacheWrite, unit: '' },
+          { label: 'Batch API supported', value: evaluation.capabilities.hasBatch, unit: '' },
+          {
+            label: 'Fits context window',
+            value:
+              evaluation.contextFit.exceedsContextWindow === null
+                ? null
+                : !evaluation.contextFit.exceedsContextWindow,
+            unit: '',
+            note: evaluation.contextFit.maxContextTokens === null ? 'Context window unknown' : '',
+          },
+          { label: 'Context window tier', value: evaluation.contextFit.activeContextTierLabel, unit: '' },
+        ]
+      : [],
+  });
+
   return (
     <SiteShell
       title="Prompt Cache, Batch API & Context-Fit Calculator"
@@ -138,6 +277,13 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
       currentPath="/tools/cache-batch-calculator"
     >
       <div className="space-y-6">
+        <CalculatorActionBar
+          currentToolId="cache-batch"
+          modelSlug={activeModel?.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
             <p>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Activity,
@@ -18,10 +18,17 @@ import {
   Zap,
 } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
+import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { RateLimitToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { readWorkspace } from '@/lib/workspaceStorage';
 import type { SavedWorkload } from '@/lib/savedWorkloads';
+import {
+  RATE_LIMIT_PARAM_SCHEMA,
+  buildCalculatorShareUrl,
+  parseCalculatorParams,
+  type CalculatorExportPayload,
+} from '@/lib/calculatorShare';
 import {
   evaluateRateLimitModel,
   hasVerifiedCatalogRateLimit,
@@ -456,9 +463,156 @@ export default function RateLimitCalculatorClient({ models }: Props) {
     setSelectedSlug(slug);
   };
 
+  const [urlNotice, setUrlNotice] = useState<string | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (hydratedRef.current || typeof window === 'undefined' || !window.location.search) return;
+    hydratedRef.current = true;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const parsed = parseCalculatorParams(
+        window.location.search,
+        RATE_LIMIT_PARAM_SCHEMA,
+        RATE_LIMIT_PRESETS[0].inputs
+      );
+      const notices: string[] = [];
+      if (parsed.queryTooLong) {
+        notices.push('Shared URL parameters exceeded the maximum length and were ignored.');
+      } else {
+        if (parsed.modelParamPresent) {
+          if (parsed.modelParamInvalid || !parsed.modelSlug) {
+            notices.push('The model parameter in the URL was invalid and was ignored.');
+          } else if (models.some((m) => m.slug === parsed.modelSlug)) {
+            setSelectedSlug(parsed.modelSlug);
+          } else {
+            notices.push(
+              `Requested model "${parsed.modelSlug}" is unavailable or deprecated in the active catalog. Showing the default model instead.`
+            );
+          }
+        }
+        if (parsed.hasInputParams) {
+          setActivePresetId('custom');
+          setInputs(parsed.inputs);
+          setTargetLatencyDraft(
+            parsed.inputs.targetLatencySeconds !== null ? String(parsed.inputs.targetLatencySeconds) : ''
+          );
+        }
+        const nonModelInvalid = parsed.ignoredInvalidParams.filter((p) => p !== 'model');
+        if (nonModelInvalid.length > 0) {
+          notices.push('Some malformed or duplicate URL parameters were ignored.');
+        }
+      }
+      if (notices.length > 0) {
+        setUrlNotice(notices.join(' '));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [models]);
+
+  const getShareUrl = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
+    return buildCalculatorShareUrl(
+      origin,
+      '/tools/rate-limit-calculator',
+      selectedEval?.model.slug ?? null,
+      inputs,
+      RATE_LIMIT_PARAM_SCHEMA
+    );
+  };
+
+  const getExportPayload = (): CalculatorExportPayload => ({
+    toolId: 'rate-limit',
+    toolTitle: 'LLM Rate-Limit, Throughput & Concurrency Calculator',
+    exportedAt: new Date().toISOString(),
+    shareUrl: getShareUrl(),
+    sourceNote:
+      'Models peak RPM/TPM, separate daily RPD/TPD quotas, Little’s Law concurrency, and synchronous vs. async Batch API 30-day spend via PromptBill pricingEngine. Null/N/A indicates undocumented limit, rate, or SLA.',
+    model: selectedEval
+      ? {
+          name: selectedEval.model.name,
+          slug: selectedEval.model.slug,
+          provider: selectedEval.model.provider,
+          inputPer1M: selectedEval.model.inputPer1M,
+          outputPer1M: selectedEval.model.outputPer1M,
+          cachedInputPer1M: selectedEval.model.cachedInputPer1M,
+          batchDiscount: selectedEval.model.batchDiscount,
+          contextWindow: selectedEval.model.contextWindow,
+        }
+      : null,
+    assumptions: [
+      { label: 'Requests / day', value: inputs.requestsPerDay, unit: 'requests/day' },
+      { label: 'Active hours / day', value: inputs.activeHoursPerDay, unit: 'hours/day' },
+      { label: 'Peak burst multiplier', value: inputs.peakBurstMultiplier, unit: 'x' },
+      { label: 'Input tokens / request', value: inputs.inputTokensPerRequest, unit: 'tokens' },
+      { label: 'Output tokens / request', value: inputs.outputTokensPerRequest, unit: 'tokens' },
+      { label: 'Retries overhead', value: inputs.retriesPercent, unit: '%' },
+      { label: 'Assumed TTFT', value: inputs.ttftSeconds, unit: 'seconds' },
+      { label: 'Fallback throughput speed', value: inputs.fallbackTokPerSec, unit: 'tok/s' },
+      { label: 'TPM counts output tokens', value: inputs.tpmCountsOutputTokens, unit: '' },
+      { label: 'Cache hit rate', value: inputs.cacheHitPercent, unit: '%' },
+      { label: 'Limit source mode', value: inputs.limitSourceMode, unit: '' },
+      { label: 'Custom RPM limit', value: inputs.customRpmLimit, unit: 'req/min' },
+      { label: 'Custom TPM limit', value: inputs.customTpmLimit, unit: 'tokens/min' },
+      { label: 'Custom RPD limit', value: inputs.customRpdLimit, unit: 'req/day' },
+      { label: 'Custom TPD limit', value: inputs.customTpdLimit ?? null, unit: 'tokens/day' },
+      { label: 'Target end-to-end SLA', value: inputs.targetLatencySeconds, unit: 'seconds' },
+    ],
+    results: selectedEval
+      ? [
+          { label: 'Capacity status', value: selectedEval.status, unit: '' },
+          { label: 'Has complete core RPM/TPM limits', value: selectedEval.hasCompleteCoreLimits, unit: '' },
+          { label: 'Peak RPM required', value: selectedEval.traffic.peakRpm, unit: 'req/min' },
+          { label: 'RPM utilization', value: selectedEval.rpmCheck.utilizationPercent, unit: '%', note: `Source: ${selectedEval.rpmCheck.source}` },
+          { label: 'Peak TPM required', value: selectedEval.traffic.peakTpm, unit: 'tokens/min' },
+          { label: 'TPM utilization', value: selectedEval.tpmCheck.utilizationPercent, unit: '%', note: `Source: ${selectedEval.tpmCheck.source}` },
+          { label: 'Effective daily requests (RPD)', value: selectedEval.traffic.effectiveRequestsPerDay, unit: 'req/day' },
+          { label: 'RPD utilization', value: selectedEval.rpdCheck.utilizationPercent, unit: '%', note: `Source: ${selectedEval.rpdCheck.source}` },
+          { label: 'Effective daily tokens (TPD)', value: selectedEval.traffic.effectiveTokensPerDay, unit: 'tokens/day' },
+          { label: 'TPD utilization', value: selectedEval.tpdCheck.utilizationPercent, unit: '%', note: `Source: ${selectedEval.tpdCheck.source}` },
+          {
+            label: 'Ambiguous unitless catalog daily cap',
+            value: selectedEval.ambiguousCatalogDailyLimitRaw,
+            unit: '',
+            note: selectedEval.ambiguousCatalogDailyLimitRaw
+              ? 'Unitless catalog tpdLimit ignored to avoid RPD/TPD conflation'
+              : '',
+          },
+          {
+            label: 'Effective throughput speed',
+            value: selectedEval.effectiveTokPerSec,
+            unit: 'tok/s',
+            note: selectedEval.usesEstimatedSpeed ? 'Estimated fallback speed' : 'Documented catalog speed',
+          },
+          { label: 'End-to-end latency', value: selectedEval.estimatedLatencySeconds, unit: 'seconds' },
+          { label: 'Exceeds target latency SLA', value: selectedEval.exceedsLatencySla, unit: '' },
+          { label: 'Peak in-flight concurrency (Little’s Law)', value: selectedEval.peakConcurrency, unit: 'requests' },
+          { label: 'Recommended worker pool', value: selectedEval.recommendedWorkerSlots, unit: 'workers' },
+          { label: 'Synchronous 30-day spend', value: selectedEval.monthlyCost, unit: 'USD / 30 days' },
+          {
+            label: 'Async Batch API 30-day spend',
+            value: selectedEval.monthlyBatchCost,
+            unit: 'USD / 30 days',
+            note: selectedEval.supportsBatch ? 'Documented batch discount applied' : 'Batch API not documented',
+          },
+          { label: 'Batch API supported', value: selectedEval.supportsBatch, unit: '' },
+        ]
+      : [],
+  });
+
   return (
     <SiteShell currentPath="/tools/rate-limit-calculator" hidePageHeader>
       <div className="mx-auto max-w-6xl space-y-8 py-4">
+        <CalculatorActionBar
+          currentToolId="rate-limit"
+          modelSlug={selectedEval?.model.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
         {/* Hero */}
         <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
