@@ -148,9 +148,9 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
       if (!found) return;
       setInputs((prev) => ({
         ...prev,
-        inferenceRequestsPerDay: Math.min(MAX_FT_REQUESTS_PER_DAY, Math.max(0, Math.round(found.dailyCalls))),
-        avgInputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.inputTokens))),
-        avgOutputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.outputTokens))),
+        inferenceRequestsPerDay: Math.min(MAX_FT_REQUESTS_PER_DAY, Math.max(0, Math.round(found.calls))),
+        avgInputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.input))),
+        avgOutputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.output))),
         cacheHitPercent: Math.min(100, Math.max(0, found.cacheHitPercent ?? 0)),
       }));
     },
@@ -338,7 +338,7 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
                     <option value="">Choose a saved workload…</option>
                     {savedWorkloads.map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.name} ({w.dailyCalls.toLocaleString('en-US')} calls/day · {w.inputTokens}/{w.outputTokens} tok)
+                        {w.name} ({w.calls.toLocaleString('en-US')} calls/day · {w.input}/{w.output} tok)
                       </option>
                     ))}
                   </select>

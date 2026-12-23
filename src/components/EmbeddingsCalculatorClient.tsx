@@ -145,7 +145,7 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
       if (!found) return;
       setInputs((prev) => ({
         ...prev,
-        queriesPerDay: Math.min(MAX_QUERIES_PER_DAY, Math.max(0, Math.round(found.dailyCalls))),
+        queriesPerDay: Math.min(MAX_QUERIES_PER_DAY, Math.max(0, Math.round(found.calls))),
       }));
     },
     [savedWorkloads]
@@ -312,7 +312,7 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
                     <option value="">Choose a saved workload…</option>
                     {savedWorkloads.map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.name} ({w.dailyCalls.toLocaleString('en-US')} calls/day)
+                        {w.name} ({w.calls.toLocaleString('en-US')} calls/day)
                       </option>
                     ))}
                   </select>
