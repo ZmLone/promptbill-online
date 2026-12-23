@@ -47,6 +47,15 @@ import {
   MAX_TOKENS_PER_QUERY,
   type EmbeddingsInputs,
 } from './embeddingsCalculator.ts';
+import {
+  MAX_IMAGES_PER_REQUEST,
+  MAX_IMAGE_OUTPUT_TOKENS,
+  MAX_IMAGE_REQUESTS_PER_DAY,
+  MAX_MEGAPIXELS,
+  MAX_PROMPT_TOKENS_PER_REQUEST,
+  MAX_REFERENCE_IMAGES_PER_REQUEST,
+  type ImageCostInputs,
+} from './imageCostCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
@@ -366,6 +375,20 @@ export const EMBEDDINGS_PARAM_SCHEMA: ParamSchema<EmbeddingsInputs> = {
   useBatchForIndexing: { type: 'boolean', param: 'batch' },
   rateOptionId: { type: 'id', param: 'tier' },
   applyRegionalEuSurcharge: { type: 'boolean', param: 'eu' },
+};
+
+export const IMAGE_COST_PARAM_SCHEMA: ParamSchema<ImageCostInputs> = {
+  requestsPerDay: { type: 'number', param: 'rpd', min: 0, max: MAX_IMAGE_REQUESTS_PER_DAY },
+  imagesPerRequest: { type: 'number', param: 'ipr', min: 0, max: MAX_IMAGES_PER_REQUEST },
+  rateOptionId: { type: 'id', param: 'tier' },
+  megapixelsPerImage: { type: 'number', param: 'mp', min: 0, max: MAX_MEGAPIXELS },
+  imageOutputTokensPerImage: { type: 'number', param: 'iotok', min: 0, max: MAX_IMAGE_OUTPUT_TOKENS, integer: true },
+  textInputTokensPerRequest: { type: 'number', param: 'tin', min: 0, max: MAX_PROMPT_TOKENS_PER_REQUEST, integer: true },
+  textOutputTokensPerRequest: { type: 'number', param: 'tout', min: 0, max: MAX_PROMPT_TOKENS_PER_REQUEST, integer: true },
+  referenceImagesPerRequest: { type: 'number', param: 'ref', min: 0, max: MAX_REFERENCE_IMAGES_PER_REQUEST, integer: true },
+  imageInputTokensPerRequest: { type: 'number', param: 'iitok', min: 0, max: MAX_PROMPT_TOKENS_PER_REQUEST, integer: true },
+  cachedInputPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  useBatch: { type: 'boolean', param: 'batch' },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
