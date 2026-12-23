@@ -72,6 +72,15 @@ import {
   MAX_ITEMS_PER_DAY,
   type AudioVoiceInputs,
 } from './audioVoiceCalculator.ts';
+import {
+  MAX_FT_REQUESTS_PER_DAY,
+  MAX_FT_TOKENS_PER_REQUEST,
+  MAX_PROJECT_HORIZON_MONTHS,
+  MAX_TRAINING_DATASET_TOKENS,
+  MAX_TRAINING_EPOCHS,
+  MAX_TRAINING_HOURS,
+  type FineTuningInputs,
+} from './fineTuningCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
@@ -429,6 +438,18 @@ export const AUDIO_VOICE_PARAM_SCHEMA: ParamSchema<AudioVoiceInputs> = {
   rateOptionId: { type: 'id', param: 'tier' },
   inputBasis: { type: 'enum', param: 'basis', allowed: ['tokens', 'duration'] },
   applyRegionalEuSurcharge: { type: 'boolean', param: 'eu' },
+};
+
+export const FINE_TUNING_PARAM_SCHEMA: ParamSchema<FineTuningInputs> = {
+  trainingDatasetTokens: { type: 'number', param: 'dtok', min: 0, max: MAX_TRAINING_DATASET_TOKENS, integer: true },
+  trainingEpochs: { type: 'number', param: 'epochs', min: 0, max: MAX_TRAINING_EPOCHS },
+  trainingHours: { type: 'number', param: 'thrs', min: 0, max: MAX_TRAINING_HOURS },
+  hostingHoursPerDay: { type: 'number', param: 'hhrs', min: 0, max: 24 },
+  inferenceRequestsPerDay: { type: 'number', param: 'rpd', min: 0, max: MAX_FT_REQUESTS_PER_DAY },
+  avgInputTokensPerRequest: { type: 'number', param: 'in', min: 0, max: MAX_FT_TOKENS_PER_REQUEST, integer: true },
+  avgOutputTokensPerRequest: { type: 'number', param: 'out', min: 0, max: MAX_FT_TOKENS_PER_REQUEST, integer: true },
+  cacheHitPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  projectHorizonMonths: { type: 'number', param: 'months', min: 1, max: MAX_PROJECT_HORIZON_MONTHS },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
