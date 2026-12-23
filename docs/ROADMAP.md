@@ -7,7 +7,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P00](phases/P00-audit.md) | Audit, inventory and baseline | None | PARTIAL |
 | [P01](phases/P01-correctness.md) | Fix existing functionality and shared cost logic | P00 findings | PARTIAL |
 | [P02](phases/P02-data.md) | Canonical models, endpoints, capabilities and evidence | P01 core | PARTIAL |
-| [P03](phases/P03-discovery.md) | Finder, comparison, alternatives and providers | P01/P02 | PARTIAL |
+| [P03](phases/P03-discovery.md) | Finder, comparison, alternatives and providers | P01/P02 | COMPLETE (Batch 5, PR pending merge) |
 | [P04](phases/P04-retention.md) | Saved workloads, dashboard, watchlists and alerts | P01 core | IN PROGRESS |
 | [P05](phases/P05-tools.md) | Useful calculators with reusable settings | P01/P02 | COMPLETE (data-scoped) |
 | [P06](phases/P06-playground.md) | Testing, usage reporting and evaluations | P01/P02 | PARTIAL |

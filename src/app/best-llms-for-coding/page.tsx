@@ -12,21 +12,17 @@ const PAGE_DESC = clampMetaDescription('Compare currently active tracked models 
 
 export const metadata: Metadata = pageMetadata({ title: 'Best LLMs for Coding — Scores & API Pricing', description: PAGE_DESC, path: '/best-llms-for-coding' });
 
-function compareNullable(a: number | null, b: number | null): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return b - a;
-}
+import { compareNullableMetric } from '../../lib/discoveryFoundation';
 
 export default function Page() {
   const list: CatalogModel[] = getActivelyTrackedCatalogModels()
-    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
-    .sort((a, b) => {
-      const byCo = compareNullable(a.co, b.co);
-      if (byCo !== 0) return byCo;
-      return compareNullable(a.score, b.score);
-    });
+    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens' && !m.isNonGenerative)
+    .sort(
+      (a, b) =>
+        compareNullableMetric(a.co, b.co, 'desc') ||
+        compareNullableMetric(a.score, b.score, 'desc') ||
+        a.slug.localeCompare(b.slug),
+    );
 
   const jsonLd = {
     '@context': 'https://schema.org',

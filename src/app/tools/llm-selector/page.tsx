@@ -9,10 +9,8 @@ import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
 
 const models = buildLlmSelectorData(getIncludedCatalogModels());
-const PAGE_TITLE = 'Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed';
-const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
-  'Compare model costs for chat, long documents and writing. Filter by coding or reasoning benchmarks, output price, open weights and generation speed.'
+  'Match AI models to your workload using hard capability, modality, context, license, and budget constraints with transparent exclusions and trade-offs.'
 );
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM Model Selector by Task, Price & Speed', description: PAGE_DESC, path: '/tools/llm-selector' });

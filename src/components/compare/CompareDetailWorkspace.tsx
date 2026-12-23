@@ -2,12 +2,14 @@
 import { higherPair, workloadValue } from "../../lib/ranking";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { comparisonLink } from "@/lib/comparisonLinks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { CatalogModel } from "@/lib/catalog";
-import { isActivelyTrackedModel } from "@/lib/catalogClient";
-import { getEffectiveModelRates, type EndpointSelectionMode } from "@/lib/endpointPricing";
+import { isActivelyTrackedModel, loadCatalogIndex } from "@/lib/catalogClient";
+import type { EndpointSelectionMode } from "@/lib/endpointPricing";
+import {
+  evaluateModelForCompareWorkload,
+  type CompareModelProjection,
+} from "@/lib/compareEngine";
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
@@ -29,11 +31,24 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+interface SwapCandidate {
+  slug: string;
+  name: string;
+  provider: string;
+}
+
+interface RelatedMatchupItem {
+  slug: string;
+  href: string;
+  label: string;
+  meta: string;
+}
+
 interface CompareDetailWorkspaceProps {
-  modelA: CatalogModel;
-  modelB: CatalogModel;
-  allModels: CatalogModel[];
-  reportSlugs: string[];
+  modelA: CompareModelProjection;
+  modelB: CompareModelProjection;
+  relatedMatchups: RelatedMatchupItem[];
+  quickSwapCandidates: SwapCandidate[];
 }
 
 function ProviderMark({
@@ -270,10 +285,9 @@ function parseContextNum(ctx: string | null | undefined): number | null {
 export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   modelA,
   modelB,
-  allModels,
-  reportSlugs,
+  relatedMatchups,
+  quickSwapCandidates,
 }) => {
-  const reports = useMemo(() => new Set(reportSlugs), [reportSlugs]);
   const router = useRouter();
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
@@ -289,6 +303,28 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
 
   const [swapTarget, setSwapTarget] = useState<"A" | "B">("B");
   const [swapQuery, setSwapQuery] = useState<string>("");
+  const [lazySwapModels, setLazySwapModels] = useState<SwapCandidate[] | null>(null);
+  const swapLoadRequestedRef = useRef<boolean>(false);
+
+  const ensureSwapCatalogLoaded = () => {
+    if (swapLoadRequestedRef.current) return;
+    swapLoadRequestedRef.current = true;
+    void loadCatalogIndex()
+      .then((entries) => {
+        setLazySwapModels(
+          entries
+            .filter((m) => isActivelyTrackedModel(m))
+            .map((m) => ({
+              slug: m.slug,
+              name: m.name || m.slug,
+              provider: m.provider || "Other",
+            }))
+        );
+      })
+      .catch(() => {
+        // Keep quickSwapCandidates fallback if fetch fails
+      });
+  };
 
   const [scenarioId, setScenarioId] = useState<TaskScenarioId>("coding");
   const [isRacing, setIsRacing] = useState<boolean>(false);
@@ -302,27 +338,91 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
     [scenarioId]
   );
 
-  const effA = useMemo(
+  const evalA = useMemo(
     () =>
-      getEffectiveModelRates(modelA, endpointMode, {
-        callsPerDay,
-        inputTokensPerCall,
-        outputTokensPerCall: modelA.isNonGenerative ? 0 : outputTokensPerCall,
-        cacheHitPercent,
-      }),
+      evaluateModelForCompareWorkload(
+        modelA,
+        {
+          monthlyInputTokens: callsPerDay * 30 * inputTokensPerCall,
+          monthlyOutputTokens: modelA.isNonGenerative ? 0 : callsPerDay * 30 * outputTokensPerCall,
+          inputTokensPerCall,
+          outputTokensPerCall: modelA.isNonGenerative ? 0 : outputTokensPerCall,
+          cacheHitPercent,
+          batchPercent: 0,
+        },
+        endpointMode
+      ),
     [modelA, endpointMode, callsPerDay, inputTokensPerCall, outputTokensPerCall, cacheHitPercent]
   );
 
-  const effB = useMemo(
+  const evalB = useMemo(
     () =>
-      getEffectiveModelRates(modelB, endpointMode, {
-        callsPerDay,
-        inputTokensPerCall,
-        outputTokensPerCall: modelB.isNonGenerative ? 0 : outputTokensPerCall,
-        cacheHitPercent,
-      }),
+      evaluateModelForCompareWorkload(
+        modelB,
+        {
+          monthlyInputTokens: callsPerDay * 30 * inputTokensPerCall,
+          monthlyOutputTokens: modelB.isNonGenerative ? 0 : callsPerDay * 30 * outputTokensPerCall,
+          inputTokensPerCall,
+          outputTokensPerCall: modelB.isNonGenerative ? 0 : outputTokensPerCall,
+          cacheHitPercent,
+          batchPercent: 0,
+        },
+        endpointMode
+      ),
     [modelB, endpointMode, callsPerDay, inputTokensPerCall, outputTokensPerCall, cacheHitPercent]
   );
+
+  const effA = useMemo(() => {
+    const active = evalA.activeEndpoint;
+    const official = evalA.deployments.find((d) => d.providerType === "Official API") ?? evalA.deployments[0];
+    const savingsPercent =
+      active.monthlyCost !== null &&
+      official?.monthlyCost != null &&
+      official.monthlyCost > 0 &&
+      active.monthlyCost < official.monthlyCost - 0.0001
+        ? Math.max(1, Math.round(((official.monthlyCost - active.monthlyCost) / official.monthlyCost) * 100))
+        : 0;
+    return {
+      host: active.host,
+      providerType: active.providerType,
+      inputPer1M: active.inputPer1M,
+      outputPer1M: active.outputPer1M,
+      cachedInputPer1M: active.cachedInputPer1M,
+      batchDiscount: active.batchDiscount,
+      tokPerSec: active.tokPerSec,
+      latencyMs: active.latencyMs,
+      monthlyTotalCost: active.monthlyCost,
+      isCheapestThirdParty: active.providerType !== "Official API",
+      savingsPercent,
+      endpointCount: evalA.deployments.length,
+    };
+  }, [evalA]);
+
+  const effB = useMemo(() => {
+    const active = evalB.activeEndpoint;
+    const official = evalB.deployments.find((d) => d.providerType === "Official API") ?? evalB.deployments[0];
+    const savingsPercent =
+      active.monthlyCost !== null &&
+      official?.monthlyCost != null &&
+      official.monthlyCost > 0 &&
+      active.monthlyCost < official.monthlyCost - 0.0001
+        ? Math.max(1, Math.round(((official.monthlyCost - active.monthlyCost) / official.monthlyCost) * 100))
+        : 0;
+    return {
+      host: active.host,
+      providerType: active.providerType,
+      inputPer1M: active.inputPer1M,
+      outputPer1M: active.outputPer1M,
+      cachedInputPer1M: active.cachedInputPer1M,
+      batchDiscount: active.batchDiscount,
+      tokPerSec: active.tokPerSec,
+      latencyMs: active.latencyMs,
+      monthlyTotalCost: active.monthlyCost,
+      isCheapestThirdParty: active.providerType !== "Official API",
+      savingsPercent,
+      endpointCount: evalB.deployments.length,
+    };
+  }, [evalB]);
 
   const inA = effA.inputPer1M ?? modelA.inputPer1M;
   const outA = effA.outputPer1M ?? modelA.outputPer1M;
@@ -625,9 +725,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   }, [inB, outB, progressB, scenario]);
 
   const swapCandidates = useMemo(() => {
+    const pool = lazySwapModels ?? quickSwapCandidates;
     const q = swapQuery.trim().toLowerCase();
-    return allModels
-      .filter((m) => isActivelyTrackedModel(m) && m.slug !== modelA.slug && m.slug !== modelB.slug)
+    return pool
+      .filter((m) => m.slug !== modelA.slug && m.slug !== modelB.slug)
       .filter((m) => {
         if (!q) return true;
         return (
@@ -637,13 +738,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         );
       })
       .slice(0, 6);
-  }, [allModels, modelA.slug, modelB.slug, swapQuery]);
+  }, [lazySwapModels, quickSwapCandidates, modelA.slug, modelB.slug, swapQuery]);
 
   const handleSwapSelect = (targetSlug: string) => {
     const a = swapTarget === "A" ? targetSlug : modelA.slug;
     const b = swapTarget === "B" ? targetSlug : modelB.slug;
     if (a === b) return;
-    router.push(comparisonLink(reports, a, b));
+    router.push(`/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&mode=${endpointMode}`);
   };
 
   const benchmarkDims = [
@@ -720,22 +821,6 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       b: sameModality ? modelB.if : null,
     },
   ];
-
-  const relatedMatchups = useMemo(() => {
-    const list: { slug: string; label: string; meta: string }[] = [];
-    for (const m of allModels) {
-      if (!isActivelyTrackedModel(m) || m.slug === modelA.slug || m.slug === modelB.slug) continue;
-      const canon = comparisonLink(reports, modelA.slug, m.slug);
-      if (list.some((x) => x.slug === canon)) continue;
-      list.push({
-        slug: canon,
-        label: `${modelA.name} vs ${m.name}`,
-        meta: `Score ${fmtScore(modelA.score)} vs ${fmtScore(m.score)}`,
-      });
-      if (list.length >= 4) break;
-    }
-    return list;
-  }, [allModels, modelA, modelB.slug, reports]);
 
   const specRows: {
     label: string;
@@ -1070,7 +1155,11 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     <input
                       type="text"
                       value={swapQuery}
-                      onChange={(e) => setSwapQuery(e.target.value)}
+                      onFocus={ensureSwapCatalogLoaded}
+                      onChange={(e) => {
+                        ensureSwapCatalogLoaded();
+                        setSwapQuery(e.target.value);
+                      }}
                       placeholder="Filter models..."
                       aria-label="Filter models to swap"
                       className="min-h-[40px] w-full sm:w-48 rounded-xl border border-stone-300 bg-white pl-8 pr-3 text-xs text-stone-900"
@@ -1671,7 +1760,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 {relatedMatchups.map((rel) => (
                   <Link
                     key={rel.slug}
-                    href={rel.slug}
+                    href={rel.href}
                     className="rounded-2xl border border-stone-200 bg-slate-50 p-3.5 hover:border-emerald-700 transition-colors"
                   >
                     <div className="text-xs font-bold text-stone-900">{rel.label}</div>
@@ -1681,6 +1770,18 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-2 text-xs">
+                <Link
+                  href={`/alternatives/${modelA.slug}`}
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
+                >
+                  {modelA.name} Alternatives
+                </Link>
+                <Link
+                  href={`/alternatives/${modelB.slug}`}
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
+                >
+                  {modelB.name} Alternatives
+                </Link>
                 <Link
                   href={`/providers/${provA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"

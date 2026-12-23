@@ -1,8 +1,17 @@
 import { referenceRequest, workloadValue } from './ranking';
-import type { CatalogModel } from './catalog';
+import {
+  getModelCanonicalArchitecture,
+  getModelEvidenceProfile,
+  type CatalogModel,
+} from './catalog';
 import { isActivelyTrackedModel } from './catalogClient';
 import { getEffectiveModelRates } from './endpointPricing';
+import { normalizeCanonicalLifecycle, type CanonicalLicenseCategory } from './modelLicense';
+import type { CanonicalEntityKind } from './canonicalIdentity';
+import type { EvidenceConfidence } from './evidenceProvenance';
 import type { ModelModalities, ModelModality, ModelPricingUnit } from './modelTypes';
+import { isVerifiedFreeTokenOffer } from './discoveryFoundation';
+import { parseContextTokens } from './pricingEngine';
 
 export type LeaderboardEvidence = 'Verified' | 'Estimated' | 'Unavailable';
 export type LeaderboardLicense = 'Closed' | 'Open Weight' | 'Unknown';
@@ -20,6 +29,7 @@ export interface LeaderboardRates {
   isCheapestThirdParty: boolean;
   savingsPercent: number;
   scorePerDollar: number | null;
+  isVerifiedFreeOffer: boolean;
 }
 
 export interface LeaderboardModel {
@@ -29,6 +39,7 @@ export interface LeaderboardModel {
   provider: string;
   providerSlug: string;
   family: string | null;
+  entityKind: CanonicalEntityKind;
   score: number | null;
   co: number | null;
   re: number | null;
@@ -40,7 +51,9 @@ export interface LeaderboardModel {
   contextTokens: number;
   cleanSummary: string;
   evidenceNorm: LeaderboardEvidence;
+  evidenceConfidence: EvidenceConfidence;
   licenseNorm: LeaderboardLicense;
+  licenseCategory: CanonicalLicenseCategory;
   lifecycleNorm: LeaderboardLifecycle;
   rates: {
     cheapest: LeaderboardRates;
@@ -48,43 +61,39 @@ export interface LeaderboardModel {
   };
 }
 
-function normalizeLicense(raw: string | null): LeaderboardLicense {
-  return raw === 'Open' ? 'Open Weight' : raw === 'Closed' ? 'Closed' : 'Unknown';
+function mapCanonicalLicenseToLeaderboard(model: CatalogModel): LeaderboardLicense {
+  if (model.licenseInfo.isOpenWeightFilterEligible) return 'Open Weight';
+  if (model.licenseInfo.category === 'closed') return 'Closed';
+  return 'Unknown';
 }
 
-function normalizeEvidence(model: CatalogModel): LeaderboardEvidence {
-  if (model.score == null || model.inputPer1M == null || model.outputPer1M == null) return 'Unavailable';
-  return model.pricingProvenance.status === 'Verified' && model.benchmarkProvenance.status === 'Verified'
-    ? 'Verified' : 'Estimated';
-
-}
-
-function normalizeLifecycle(model: CatalogModel): LeaderboardLifecycle {
-  const value = model as CatalogModel & {
-    lifecycleStatus?: string | null;
-    lifecycle?: string | null;
-    status?: string | null;
-    modelStatus?: string | null;
-    availability?: string | null;
-    deprecated?: boolean;
-  };
-  const candidates = [
-    value.lifecycleStatus,
-    value.lifecycle,
-    value.status,
-    value.modelStatus,
-    value.availability,
-  ];
-
-  for (const candidate of candidates) {
-    if (!candidate?.trim()) continue;
-    const status = candidate.trim().toLowerCase();
-    if (['deprecated', 'deprecating', 'retired'].includes(status)) return 'Deprecated';
-    if (['legacy', 'superseded'].includes(status)) return 'Legacy';
-    if (['preview', 'beta', 'experimental'].includes(status)) return 'Preview';
-    if (['active', 'ga', 'generally available', 'live'].includes(status)) return 'Active';
+function mapCanonicalEvidenceToLeaderboard(model: CatalogModel): LeaderboardEvidence {
+  if (model.score == null || model.inputPer1M == null || model.outputPer1M == null) {
+    return 'Unavailable';
   }
-  return value.deprecated ? 'Deprecated' : 'Active';
+  const ev = getModelEvidenceProfile(model);
+  if (
+    ev.fields.pricing.verificationStatus === 'verified' &&
+    ev.fields.benchmarks.verificationStatus === 'verified'
+  ) {
+    return 'Verified';
+  }
+  return 'Estimated';
+}
+
+function mapCanonicalLifecycleToLeaderboard(model: CatalogModel): LeaderboardLifecycle {
+  const lifecycle = normalizeCanonicalLifecycle(model);
+  if (lifecycle.key === 'preview') return 'Preview';
+  if (lifecycle.key === 'legacy') return 'Legacy';
+  if (
+    lifecycle.key === 'deprecated' ||
+    lifecycle.key === 'retired' ||
+    lifecycle.key === 'superseded' ||
+    lifecycle.key === 'archived'
+  ) {
+    return 'Deprecated';
+  }
+  return 'Active';
 }
 
 function sanitizeBlurb(raw: string | null): string {
@@ -97,20 +106,19 @@ function sanitizeBlurb(raw: string | null): string {
     .trim();
 }
 
-function parseContextTokens(contextWindow: string | null): number {
-  if (!contextWindow) return 0;
-  const normalized = contextWindow.trim().toUpperCase();
-  const number = Number.parseFloat(normalized.replace(/[^0-9.]/g, ''));
-  if (!Number.isFinite(number)) return 0;
-  if (normalized.includes('M')) return number * 1_000_000;
-  if (normalized.includes('K')) return number * 1_000;
-  return number;
-}
-
-function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): LeaderboardRates {
+function getRates(
+  model: CatalogModel,
+  mode: 'cheapest' | 'first-party',
+  hasFreeOffer: boolean,
+): LeaderboardRates {
   const rates = getEffectiveModelRates(model, mode, referenceRequest);
   const inputPer1M = rates.inputPer1M ?? model.inputPer1M;
   const outputPer1M = rates.outputPer1M ?? model.outputPer1M;
+  const isFree =
+    model.pricingUnit === 'per_1m_tokens' &&
+    inputPer1M === 0 &&
+    outputPer1M === 0 &&
+    (hasFreeOffer || model.pricingProvenance.status !== 'Unavailable');
   return {
     inputPer1M,
     cachedInputPer1M: rates.cachedInputPer1M ?? model.cachedInputPer1M,
@@ -122,36 +130,55 @@ function getRates(model: CatalogModel, mode: 'cheapest' | 'first-party'): Leader
     providerType: rates.providerType,
     isCheapestThirdParty: rates.isCheapestThirdParty,
     savingsPercent: rates.savingsPercent,
-    scorePerDollar: model.pricingUnit === 'per_1m_tokens' ? workloadValue(model.score, inputPer1M, outputPer1M) : null,
+    scorePerDollar:
+      model.modality === 'text' && model.pricingUnit === 'per_1m_tokens'
+        ? workloadValue(model.score, inputPer1M, outputPer1M)
+        : null,
+    isVerifiedFreeOffer: isFree,
   };
 }
 
 export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[] {
   // The leaderboard ranks currently-active models only; other lifecycle
   // statuses keep their own pages and directory listings.
-  return models.filter(isActivelyTrackedModel).map((model) => ({
-    id: model.id,
-    slug: model.slug,
-    name: model.name,
-    provider: model.provider,
-    providerSlug: model.providerSlug,
-    family: model.family,
-    score: model.score,
-    co: model.co,
-    re: model.re,
-    modality: model.modality,
-    modalities: model.modalities,
-    pricingUnit: model.pricingUnit,
-    elo: model.elo,
-    contextWindow: model.contextWindow,
-    contextTokens: parseContextTokens(model.contextWindow),
-    cleanSummary: sanitizeBlurb(model.bestFor || model.notes),
-    evidenceNorm: normalizeEvidence(model),
-    licenseNorm: normalizeLicense(model.license),
-    lifecycleNorm: normalizeLifecycle(model),
-    rates: {
-      cheapest: getRates(model, 'cheapest'),
-      official: getRates(model, 'first-party'),
-    },
-  }));
+  return models.filter(isActivelyTrackedModel).map((model) => {
+    const arch = getModelCanonicalArchitecture(model);
+    const ev = getModelEvidenceProfile(model);
+    const hasFreeOffer = isVerifiedFreeTokenOffer({
+      pricingUnit: model.pricingUnit,
+      inputPer1M: model.inputPer1M,
+      outputPer1M: model.outputPer1M,
+      isFreeOfferTier: arch.pricingTier.isFreeOffer,
+      freeOfferEndpointCount: arch.relationships.freeOfferEndpointCount,
+      pricingStatus: ev.fields.pricing.verificationStatus,
+    });
+    return {
+      id: model.id,
+      slug: model.slug,
+      name: model.name,
+      provider: arch.developer.name,
+      providerSlug: arch.developer.slug,
+      family: arch.family.name,
+      entityKind: arch.entityKind,
+      score: model.score,
+      co: model.co,
+      re: model.re,
+      modality: model.modality,
+      modalities: model.modalities,
+      pricingUnit: model.pricingUnit,
+      elo: model.elo,
+      contextWindow: model.contextWindow,
+      contextTokens: parseContextTokens(model.contextWindow) ?? 0,
+      cleanSummary: sanitizeBlurb(model.bestFor || model.notes),
+      evidenceNorm: mapCanonicalEvidenceToLeaderboard(model),
+      evidenceConfidence: ev.overallConfidence,
+      licenseNorm: mapCanonicalLicenseToLeaderboard(model),
+      licenseCategory: model.licenseInfo.category,
+      lifecycleNorm: mapCanonicalLifecycleToLeaderboard(model),
+      rates: {
+        cheapest: getRates(model, 'cheapest', hasFreeOffer),
+        official: getRates(model, 'first-party', hasFreeOffer),
+      },
+    };
+  });
 }

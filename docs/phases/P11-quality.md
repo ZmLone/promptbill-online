@@ -15,3 +15,6 @@ Report device/test conditions, production versus local evidence and known warnin
 
 ## Decisions and unresolved issues
 No current field performance/retention baseline exists. Previous local resource-size reductions do not prove real-user speed.
+
+## Batch 5 payload findings (from P03)
+Cause of the 828 MB `out/compare`: each pair page serialized all 323 full catalog models plus 300 report slugs. Fixed with slim two-model projections, server-computed related matchups/swap candidates and lazy catalog index (`out/compare` 64 MB; total 303 MB). Remaining for P11: lazy-load per-model projections from `public/data` for `/compare`, `/models`, `/tools/llm-selector` hubs (~1.2/0.8/1.28 MB HTML) and slim `/alternatives/[slug]` (~170 KiB each, 81 MB total). Local size reductions are not field-performance evidence.

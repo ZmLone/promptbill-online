@@ -4,37 +4,15 @@ import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { JsonLd } from '../../components/JsonLd';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
+import { buildDirectoryModel } from '../../lib/discoveryProjections';
 import type { DirectoryModel } from '../../lib/modelDirectory';
-import { normalizeModelModalities } from '../../lib/modelTypes';
 import { formatCurrency } from '../../lib/pricingEngine';
 import { pageMetadata } from '@/lib/seo';
 
 // Same inclusion rule as the slim index + homepage, so /models, the
 // homepage hero, and search all report one consistent model count.
 const activeModels = getIncludedCatalogModels();
-const directoryModels: DirectoryModel[] = activeModels.map((model) => {
-  return {
-    id: model.id,
-    slug: model.slug,
-    name: model.name,
-    provider: model.provider,
-    providerSlug: model.providerSlug,
-    modalities: normalizeModelModalities(model.modalities, model.modality),
-    contextWindow: model.contextWindow,
-    maxOutputTokens: model.maxOutputTokens,
-    pricingUnit: model.pricingUnit,
-    inputPer1M: model.inputPer1M,
-    outputPer1M: model.outputPer1M,
-    hostingProviderCount: model.hostingEndpoints.length,
-    reasoning: model.capabilities?.reasoning === true,
-    toolCall: model.capabilities?.toolCall === true,
-    structuredOutput: model.capabilities?.structuredOutput === true,
-    access: model.license ?? 'Unknown',
-    lifecycleStatus: model.lifecycleStatus,
-    successorSlug: model.successorSlug ?? null,
-    aliases: model.aliases ?? [],
-  };
-});
+const directoryModels: DirectoryModel[] = activeModels.map(buildDirectoryModel);
 
 export async function generateMetadata(): Promise<Metadata> {
   const lowestOutputPrice = activeModels.reduce<number | null>((lowest, model) => {

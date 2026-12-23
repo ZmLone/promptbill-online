@@ -720,6 +720,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <div className="model-actions">
                   {isActivelyTrackedModel(model) && <Link href={`/playground?models=${model.slug}`}>Try in Playground</Link>}
                   <Link href={`/compare?a=${model.slug}`}>Compare model</Link>
+                  <Link href={`/alternatives/${model.slug}`}>Alternatives</Link>
                   <Link href={`/cost/${model.slug}`}>Cost calculator →</Link>
                 </div>
               </div>

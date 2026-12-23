@@ -62,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/playground`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.88 },
     { url: `${SITE_URL}/leaderboard`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/compare`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.86 },
+    { url: `${SITE_URL}/alternatives`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.84 },
     { url: `${SITE_URL}/tools`, changeFrequency: 'weekly', priority: 0.82 },
     { url: `${SITE_URL}/tools/llm-selector`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.82 },
     { url: `${SITE_URL}/tools/token-counter`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
@@ -186,11 +187,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
+  const alternativeRoutes: MetadataRoute.Sitemap = activeModels.map((model) => {
+    const modDate = resolveModelLastModified(model) ?? catalogLastModified;
+    return {
+      url: `${SITE_URL}/alternatives/${encodeURIComponent(model.slug!.trim())}`,
+      ...(modDate ? { lastModified: modDate } : {}),
+      changeFrequency: 'weekly',
+      priority: 0.72,
+    };
+  });
+
   const combined = [
     ...staticRoutes,
     ...providerRoutes,
     ...modelRoutes,
     ...costRoutes,
+    ...alternativeRoutes,
     ...tierRoutes,
     ...bestRoutes,
     ...providerCompareRoutes,
