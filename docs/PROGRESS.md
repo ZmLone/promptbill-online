@@ -38,7 +38,7 @@
 - **Merged `main` baseline:** `67bc6bd` (PR #39, original head `ec84cd1`), following `6c1f9c9` and `5cbae0e` (PR #38 Batch 4 multimodal & fine-tuning calculators, head `f74e3fc`) on top of `bd29b1c` (PR #37 non-text isolation `70829fa`), `3d1d68c` (PR #36 Batch 3 catalog remediation & multimodal pricing), `1bc0903` (PR #35 P02 canonical data & evidence), `571e7b0` (PR #34), `a29ebef`, `387b7e6` (PR #32), `9070ffb` (PR #31), `f37457b` (PR #30), `fc5d8e4` (PR #29), `b24f772` (PR #28), `61d5c8f` (PR #27), `4fbe7bb` (PR #26), `ebde267` (PR #25), `8e026e9` (PR #24), `ce9abd5` (PR #23), `5ee5ad0` (PR #22), `a5019f8` (PR #21), `b42b049` (PR #20), `1a549f7` and `5f9d86a`.
 - **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
 - **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
-- **Active corrective branch:** `fix/p03-post-merge-corrections`, based on merged `main` at `67bc6bd`. See P03 phase evidence for current review results.
+- **Active corrective branch:** `fix/p03-post-merge-corrections`, based on merged `main` at `67bc6bd`. Corrective PR [#40](https://github.com/ZmLone/promptbill-online/pull/40), implementation commit `fda64d9`, awaits review. See P03 phase evidence for current review results.
 
 ## Verification
 
