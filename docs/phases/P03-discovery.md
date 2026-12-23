@@ -1,6 +1,6 @@
 # P03 — Help users choose compatible models and validate alternatives.
 
-Status IMPLEMENTATION MERGED (Batch 5, PR #39 at `67bc6bd`, original head `ec84cd1`). Post-merge corrections pending review on `fix/p03-post-merge-corrections`. Dependencies — P01/P02.
+Status MERGED (Batch 5, PR #39 at `67bc6bd`, original head `ec84cd1`; corrective PR #40 at `11133f166b2d9c8a01d27924374f83ad724761c3`). Dependencies — P01/P02.
 
 ## Tasks
 
@@ -67,3 +67,7 @@ Manual acceptance still required
 3. Click Share, paste the copied URL into a new tab, and confirm the same state and costs after reload.
 
 Merge readiness remains conditional on the copied-URL restoration and full 390px interaction checks. Batch 6 remains unstarted.
+
+## Batch 6A reconciliation
+
+Fetched remote main at `11133f166b2d9c8a01d27924374f83ad724761c3`, confirming PR #40 is merged and includes PR #39. Earlier pending-review/Batch-6-blocked statements above describe historical checkpoints, not current Git state. The recorded clipboard and full 390px browser acceptance limitations remain unverified; merging does not establish those checks passed. P12 Batch 6A now establishes an isolated competitive design foundation; no production redesign or prototype is implemented.
