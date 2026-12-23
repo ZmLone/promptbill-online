@@ -13,10 +13,27 @@ import {
   isEligibleVideoModel,
 } from '../videoCostCalculator.ts';
 
-const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
-const catalogModels: any[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+type RawCatalogRecord = Parameters<typeof buildStructuredPricingSchedule>[0] &
+  Parameters<typeof buildCanonicalEvidenceProfile>[0] & {
+    id: string;
+    slug: string;
+    name: string;
+    provider: string;
+    providerSlug?: string | null;
+    modality: string;
+    status?: string | null;
+    lifecycleStatus?: string | null;
+    successorSlug?: string | null;
+    contextWindow?: string | null;
+    capabilities?: Parameters<typeof normalizeCanonicalCapabilities>[0]['legacyCapabilities'];
+    modalityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['modalityStates'];
+    capabilityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['capabilityStates'];
+  };
 
-function toVideoModel(m: any): MultimodalToolModelData {
+const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
+const catalogModels: RawCatalogRecord[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+
+function toVideoModel(m: RawCatalogRecord): MultimodalToolModelData {
   const sched = buildStructuredPricingSchedule(m);
   const cap = normalizeCanonicalCapabilities({
     modality: m.modality,

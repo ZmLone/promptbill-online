@@ -47,10 +47,27 @@ import {
 import type { MultimodalToolModelData } from '../multimodalPricingEngine.ts';
 import type { StructuredPricingCategory } from '../structuredPricing.ts';
 
-const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
-const catalogModels: any[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+type RawCatalogRecord = Parameters<typeof buildStructuredPricingSchedule>[0] &
+  Parameters<typeof buildCanonicalEvidenceProfile>[0] & {
+    id: string;
+    slug: string;
+    name: string;
+    provider: string;
+    providerSlug?: string | null;
+    modality: string;
+    status?: string | null;
+    lifecycleStatus?: string | null;
+    successorSlug?: string | null;
+    contextWindow?: string | null;
+    capabilities?: Parameters<typeof normalizeCanonicalCapabilities>[0]['legacyCapabilities'];
+    modalityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['modalityStates'];
+    capabilityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['capabilityStates'];
+  };
 
-function projectModel(m: any, category: StructuredPricingCategory): MultimodalToolModelData {
+const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
+const catalogModels: RawCatalogRecord[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+
+function projectModel(m: RawCatalogRecord, category: StructuredPricingCategory): MultimodalToolModelData {
   const sched = buildStructuredPricingSchedule(m);
   const cap = normalizeCanonicalCapabilities({
     modality: m.modality,
@@ -284,7 +301,7 @@ describe('Multimodal share schemas, versioned URLs, and export round-trip', () =
 
 describe('Catalog-wide multimodal compatibility & non-text isolation sweep (323 models)', () => {
   it('ensures every eligible model across all 5 categories computes cleanly with zero NaN/Infinity', () => {
-    let counts = { embeddings: 0, image: 0, video: 0, audio_voice: 0, fine_tuning: 0 };
+    const counts = { embeddings: 0, image: 0, video: 0, audio_voice: 0, fine_tuning: 0 };
 
     for (const raw of catalogModels) {
       const emb = projectModel(raw, 'embeddings');

@@ -20,10 +20,27 @@ import {
   isEligibleEmbeddingModel,
 } from '../embeddingsCalculator.ts';
 
-const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
-const catalogModels: any[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+type RawCatalogRecord = Parameters<typeof buildStructuredPricingSchedule>[0] &
+  Parameters<typeof buildCanonicalEvidenceProfile>[0] & {
+    id: string;
+    slug: string;
+    name: string;
+    provider: string;
+    providerSlug?: string | null;
+    modality: string;
+    status?: string | null;
+    lifecycleStatus?: string | null;
+    successorSlug?: string | null;
+    contextWindow?: string | null;
+    capabilities?: Parameters<typeof normalizeCanonicalCapabilities>[0]['legacyCapabilities'];
+    modalityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['modalityStates'];
+    capabilityStates?: Parameters<typeof normalizeCanonicalCapabilities>[0]['capabilityStates'];
+  };
 
-function toMultimodalModel(m: any, category: 'embeddings' = 'embeddings'): MultimodalToolModelData {
+const rawCatalog = JSON.parse(fs.readFileSync('src/data/models.json', 'utf8'));
+const catalogModels: RawCatalogRecord[] = Array.isArray(rawCatalog) ? rawCatalog : rawCatalog.models;
+
+function toMultimodalModel(m: RawCatalogRecord, category: 'embeddings' = 'embeddings'): MultimodalToolModelData {
   const sched = buildStructuredPricingSchedule(m);
   const cap = normalizeCanonicalCapabilities({
     modality: m.modality,
@@ -260,6 +277,7 @@ describe('Embeddings Cost Calculator', () => {
 
     // Non-embedding model must be rejected as unavailable
     const textModelRaw = catalogModels.find((m) => m.modality === 'text');
+    assert.ok(textModelRaw);
     const ineligible = toMultimodalModel(textModelRaw, 'embeddings');
     assert.equal(isEligibleEmbeddingModel(ineligible), false);
     const unavail = calculateEmbeddingsCost(ineligible, DEFAULT_EMBEDDINGS_INPUTS);
