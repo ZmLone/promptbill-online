@@ -204,4 +204,100 @@ describe('Image Generation Cost Calculator', () => {
     assert.equal(rows.length, 10);
     assert.ok(rows.every((r) => r.status === 'ok' && r.monthlyCostUsd !== null));
   });
+
+  it('does not claim batchApplied on a tier without batch pricing and flags auxiliary overflow as incomplete', () => {
+    const base = imageModels.find((m) => m.slug === 'flux-1-1-pro')!;
+    const partialBatchFixture: MultimodalToolModelData = {
+      ...base,
+      slug: 'fixture-partial-batch-img',
+      batchDiscount: null,
+      rates: [
+        {
+          category: 'image',
+          metric: '1K standard output',
+          unit: 'per_image',
+          amountUsd: 0.04,
+          currency: 'USD',
+          providerHost: 'Fixture API',
+          providerType: 'Official API',
+          status: 'verified',
+          pricingTier: 'Standard',
+          conditions: [],
+        },
+        {
+          category: 'image',
+          metric: '1K batch output',
+          unit: 'per_image',
+          amountUsd: 0.02,
+          currency: 'USD',
+          providerHost: 'Fixture API',
+          providerType: 'Official API',
+          status: 'verified',
+          pricingTier: 'Batch',
+          conditions: [{ kind: 'batch_window', label: 'Batch API' }],
+        },
+        {
+          category: 'image',
+          metric: '4K HD output',
+          unit: 'per_image',
+          amountUsd: 0.12,
+          currency: 'USD',
+          providerHost: 'Fixture API',
+          providerType: 'Official API',
+          status: 'verified',
+          pricingTier: 'HD 4K',
+          conditions: [],
+        },
+      ],
+    };
+    const caps = inspectImageModelRates(partialBatchFixture);
+    const tier4k = caps.outputOptions.find((o) => /4k/i.test(o.label))!;
+    const res4k = calculateImageCost(partialBatchFixture, {
+      ...DEFAULT_IMAGE_COST_INPUTS,
+      requestsPerDay: 10,
+      imagesPerRequest: 1,
+      rateOptionId: tier4k.id,
+      useBatch: true,
+    });
+    assert.equal(res4k.metrics.batchApplied, false);
+    assert.ok(Math.abs(res4k.monthlyCostUsd! - 36) < 1e-12);
+
+    const overflowAuxFixture: MultimodalToolModelData = {
+      ...base,
+      slug: 'fixture-overflow-aux-img',
+      rates: [
+        {
+          category: 'image',
+          metric: 'Output image',
+          unit: 'per_image',
+          amountUsd: 0.05,
+          currency: 'USD',
+          providerHost: 'Fixture API',
+          providerType: 'Official API',
+          status: 'verified',
+          conditions: [],
+        },
+        {
+          category: 'image',
+          metric: 'Reference image input',
+          unit: 'per_image',
+          amountUsd: Number.MAX_VALUE,
+          currency: 'USD',
+          providerHost: 'Fixture API',
+          providerType: 'Official API',
+          status: 'verified',
+          conditions: [],
+        },
+      ],
+    };
+    const overflowRes = calculateImageCost(overflowAuxFixture, {
+      ...DEFAULT_IMAGE_COST_INPUTS,
+      requestsPerDay: 10,
+      imagesPerRequest: 1,
+      referenceImagesPerRequest: 2,
+    });
+    assert.equal(overflowRes.status, 'incomplete');
+    assert.equal(overflowRes.monthlyCostUsd, null);
+    assert.equal(overflowRes.hasUnknownComponents, true);
+  });
 });

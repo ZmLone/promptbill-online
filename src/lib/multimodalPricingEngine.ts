@@ -421,11 +421,53 @@ export function computeRateLineItem(params: {
     };
   }
 
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity < 0) {
+    return {
+      id,
+      label,
+      category: expectedCategory,
+      metric: rate.metric,
+      unit: rate.unit,
+      quantity: null,
+      quantityUnit: BILLING_UNIT_META[rate.unit].quantityUnit,
+      rateAmountUsd: null,
+      rateStatus: 'unavailable',
+      costUsd: null,
+      pricingTier: rate.pricingTier ?? null,
+      effectiveDate: rate.effectiveDate ?? null,
+      sourceUrl: rate.sourceUrl ?? null,
+      providerHost: rate.providerHost ?? null,
+      conditions: Array.isArray(rate.conditions) ? [...rate.conditions] : [],
+      note: 'Quantity is invalid or overflows finite numeric bounds.',
+    };
+  }
+
+  if (typeof rateMultiplier !== 'number' || !Number.isFinite(rateMultiplier) || rateMultiplier < 0) {
+    return {
+      id,
+      label,
+      category: expectedCategory,
+      metric: rate.metric,
+      unit: rate.unit,
+      quantity: Object.is(quantity, -0) ? 0 : quantity,
+      quantityUnit: BILLING_UNIT_META[rate.unit].quantityUnit,
+      rateAmountUsd: null,
+      rateStatus: 'unavailable',
+      costUsd: null,
+      pricingTier: rate.pricingTier ?? null,
+      effectiveDate: rate.effectiveDate ?? null,
+      sourceUrl: rate.sourceUrl ?? null,
+      providerHost: rate.providerHost ?? null,
+      conditions: Array.isArray(rate.conditions) ? [...rate.conditions] : [],
+      note: 'Rate multiplier is invalid or non-finite.',
+    };
+  }
+
   const meta = BILLING_UNIT_META[rate.unit];
-  const safeMult = Number.isFinite(rateMultiplier) && rateMultiplier >= 0 ? rateMultiplier : 1;
-  const effectiveUnitRate = rate.amountUsd! * safeMult;
+  const effectiveUnitRate = rate.amountUsd! * rateMultiplier;
   const rawCost = quantity === 0 ? 0 : (quantity / meta.divisor) * effectiveUnitRate;
   const normalizedCost = Object.is(rawCost, -0) ? 0 : rawCost;
+  const overflowed = !Number.isFinite(effectiveUnitRate) || !Number.isFinite(normalizedCost);
 
   return {
     id,
@@ -435,15 +477,15 @@ export function computeRateLineItem(params: {
     unit: rate.unit,
     quantity: Object.is(quantity, -0) ? 0 : quantity,
     quantityUnit: meta.quantityUnit,
-    rateAmountUsd: effectiveUnitRate,
-    rateStatus: effectiveUnitRate === 0 ? 'free' : check.status,
-    costUsd: Number.isFinite(normalizedCost) ? normalizedCost : null,
+    rateAmountUsd: overflowed ? null : effectiveUnitRate,
+    rateStatus: overflowed ? 'unavailable' : effectiveUnitRate === 0 ? 'free' : check.status,
+    costUsd: overflowed ? null : normalizedCost,
     pricingTier: rate.pricingTier ?? null,
     effectiveDate: rate.effectiveDate ?? null,
     sourceUrl: rate.sourceUrl ?? null,
     providerHost: rate.providerHost ?? null,
     conditions: Array.isArray(rate.conditions) ? [...rate.conditions] : [],
-    ...(note ? { note } : {}),
+    ...(overflowed ? { note: 'Calculated cost exceeded finite numeric precision.' } : note ? { note } : {}),
   };
 }
 

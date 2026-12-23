@@ -562,21 +562,29 @@ export function calculateFineTuningCost(
     }
   }
 
-  const monthlyRecurringCostUsd =
+  const rawMonthlyRecurring =
     monthlyHostingCostUsd !== null && monthlyInferenceCostUsd !== null
       ? monthlyHostingCostUsd + monthlyInferenceCostUsd
       : null;
+  const monthlyRecurringCostUsd =
+    rawMonthlyRecurring !== null && Number.isFinite(rawMonthlyRecurring)
+      ? rawMonthlyRecurring
+      : null;
   const dailyRecurringCostUsd =
     monthlyRecurringCostUsd !== null ? monthlyRecurringCostUsd / DAYS_PER_MONTH : null;
-  const totalEstimatedProjectCostUsd =
+  const rawTotalProject =
     oneTimeTrainingCostUsd !== null && monthlyRecurringCostUsd !== null
       ? oneTimeTrainingCostUsd + monthlyRecurringCostUsd * vHorizon.value
       : null;
+  const totalEstimatedProjectCostUsd =
+    rawTotalProject !== null && Number.isFinite(rawTotalProject) ? rawTotalProject : null;
 
   const hasUnknownComponents =
     oneTimeTrainingCostUsd === null ||
     monthlyHostingCostUsd === null ||
-    monthlyInferenceCostUsd === null;
+    monthlyInferenceCostUsd === null ||
+    monthlyRecurringCostUsd === null ||
+    totalEstimatedProjectCostUsd === null;
 
   return {
     status: hasUnknownComponents ? 'incomplete' : 'ok',

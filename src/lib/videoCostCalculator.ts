@@ -368,9 +368,36 @@ export function calculateVideoCost(
   const exceedsMaxDuration =
     selectedOpt.maxDurationSeconds !== null && vDur.value > selectedOpt.maxDurationSeconds;
   if (exceedsMaxDuration) {
-    warnings.push(
-      `Requested duration (${vDur.value}s) exceeds documented maximum duration (${selectedOpt.maxDurationSeconds}s) for ${selectedOpt.label}.`
-    );
+    const errMsg = `Requested duration (${vDur.value}s) exceeds documented maximum duration (${selectedOpt.maxDurationSeconds}s) for ${selectedOpt.label}.`;
+    return {
+      status: 'invalid_input',
+      category: 'video',
+      modelSlug: model.slug,
+      modelName: model.name,
+      provider: model.provider,
+      errors: [errMsg],
+      warnings: [errMsg],
+      disclosures,
+      lineItems: [],
+      oneTimeCostUsd: null,
+      dailyCostUsd: null,
+      monthlyCostUsd: null,
+      hasUnknownComponents: true,
+      evidence: buildMultimodalEvidence(model, [selectedOpt.rate]),
+      metrics: {
+        ...emptyMetrics,
+        selectedOptionId: selectedOpt.id,
+        selectedOptionLabel: selectedOpt.label,
+        billingUnit: selectedOpt.unit,
+        videosPerDay,
+        monthlyVideos,
+        requestedDurationSeconds: vDur.value,
+        documentedMinDurationSeconds: selectedOpt.minDurationSeconds,
+        documentedMaxDurationSeconds: selectedOpt.maxDurationSeconds,
+        exceedsMaxDuration: true,
+        audioState: selectedOpt.audioState,
+      },
+    };
   }
   if (minDurationApplied) {
     warnings.push(
@@ -456,7 +483,9 @@ export function calculateVideoCost(
     if (cond.label) warnings.push(cond.label);
   }
 
-  const monthlyCostUsd = videoLine.costUsd !== null ? videoLine.costUsd + promptMonthlyCost : null;
+  const hasUnknownLineItem = lineItems.some((l) => l.costUsd === null);
+  const rawMonthly = !hasUnknownLineItem && videoLine.costUsd !== null ? videoLine.costUsd + promptMonthlyCost : null;
+  const monthlyCostUsd = rawMonthly !== null && Number.isFinite(rawMonthly) ? rawMonthly : null;
   const dailyCostUsd = monthlyCostUsd !== null ? monthlyCostUsd / DAYS_PER_MONTH : null;
   const costPerVideoUsd =
     monthlyCostUsd !== null && monthlyVideos > 0

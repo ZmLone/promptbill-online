@@ -83,12 +83,14 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
       if (parsed.queryTooLong) {
         notices.push('Shared URL query exceeded maximum length and was ignored.');
       } else {
+        let resolvedModel = defaultModel ?? null;
         if (parsed.modelParamInvalid) {
           notices.push('Ignored invalid model parameter in URL.');
         } else if (parsed.modelSlug) {
           const matched = models.find((m) => m.slug === parsed.modelSlug);
           if (matched) {
             setSelectedSlug(matched.slug);
+            resolvedModel = matched;
           } else {
             notices.push(
               `Model "${parsed.modelSlug}" is not in the verified embeddings catalog; using default model.`
@@ -96,7 +98,21 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
           }
         }
         if (parsed.hasInputParams) {
-          setInputs(parsed.inputs);
+          const nextInputs = { ...parsed.inputs };
+          if (resolvedModel) {
+            const meta = getEmbeddingRateOptions(resolvedModel);
+            if (
+              nextInputs.rateOptionId &&
+              !meta.standardOptions.some((o) => o.id === nextInputs.rateOptionId)
+            ) {
+              nextInputs.rateOptionId = '';
+              notices.push('Requested rate tier is not available on this model; using default tier.');
+            }
+            if (nextInputs.applyRegionalEuSurcharge && meta.regionalEuSurcharge === null) {
+              nextInputs.applyRegionalEuSurcharge = false;
+            }
+          }
+          setInputs(nextInputs);
         }
         if (parsed.ignoredInvalidParams.length > 0) {
           notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
@@ -114,7 +130,7 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
         window.removeEventListener('storage', loadWorkloads);
       }
     };
-  }, [models]);
+  }, [models, defaultModel]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.slug === selectedSlug) ?? defaultModel ?? null,
@@ -133,10 +149,23 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
 
   const comparisonRows = useMemo(() => compareEmbeddingModels(models, inputs), [models, inputs]);
 
-  const handleModelChange = useCallback((slug: string) => {
-    setSelectedSlug(slug);
-    setInputs((prev) => ({ ...prev, rateOptionId: '', applyRegionalEuSurcharge: false }));
-  }, []);
+  const handleModelChange = useCallback(
+    (slug: string) => {
+      setSelectedSlug(slug);
+      const nextModel = models.find((m) => m.slug === slug);
+      const nextMeta = nextModel ? getEmbeddingRateOptions(nextModel) : null;
+      const nextSupportsBatch = Boolean(
+        nextMeta?.batchRate || (nextModel?.batchDiscount && nextModel.batchDiscount > 0)
+      );
+      setInputs((prev) => ({
+        ...prev,
+        rateOptionId: '',
+        applyRegionalEuSurcharge: false,
+        useBatchForIndexing: nextSupportsBatch ? prev.useBatchForIndexing : false,
+      }));
+    },
+    [models]
+  );
 
   const handleWorkloadImport = useCallback(
     (workloadId: string) => {
@@ -157,11 +186,11 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
       origin,
       '/tools/embeddings-calculator',
       selectedModel?.slug ?? null,
-      inputs,
+      { ...inputs, rateOptionId: result?.metrics.selectedOptionId ?? '' },
       EMBEDDINGS_PARAM_SCHEMA,
       { schemaVersion: 1 }
     );
-  }, [selectedModel, inputs]);
+  }, [selectedModel, inputs, result]);
 
   const getExportPayload = useCallback((): CalculatorExportPayload => {
     const shareUrl = getShareUrl();

@@ -71,7 +71,8 @@ export default function AudioVoiceCalculatorClient({ models }: AudioVoiceCalcula
       if (parsed.queryTooLong) {
         notices.push('Shared URL query exceeded maximum length and was ignored.');
       } else {
-        let nextInputs = parsed.hasInputParams ? parsed.inputs : DEFAULT_AUDIO_VOICE_INPUTS;
+        let nextInputs = parsed.hasInputParams ? { ...parsed.inputs } : { ...DEFAULT_AUDIO_VOICE_INPUTS };
+        let resolvedModel = models.find((m) => isEligibleAudioVoiceModel(m, nextInputs.mode)) ?? models[0] ?? null;
         if (parsed.modelParamInvalid) {
           notices.push('Ignored invalid model parameter in URL.');
         } else if (parsed.modelSlug) {
@@ -79,13 +80,30 @@ export default function AudioVoiceCalculatorClient({ models }: AudioVoiceCalcula
           if (matched) {
             const info = inspectAudioVoiceModel(matched);
             setSelectedSlug(matched.slug);
+            resolvedModel = matched;
             if (info.primaryMode && !info.supportedModes.includes(nextInputs.mode)) {
-              nextInputs = { ...nextInputs, mode: info.primaryMode };
+              nextInputs = { ...nextInputs, mode: info.primaryMode, rateOptionId: '' };
+              notices.push(
+                `Switched mode to match "${matched.name}" (${info.primaryMode}) because the requested mode is unsupported by this model.`
+              );
             }
           } else {
             notices.push(
               `Model "${parsed.modelSlug}" is not in the verified audio & voice catalog; using default model.`
             );
+          }
+        }
+        if (resolvedModel) {
+          const info = inspectAudioVoiceModel(resolvedModel);
+          if (
+            nextInputs.rateOptionId &&
+            !info.tierOptions.some((o) => o.id === nextInputs.rateOptionId)
+          ) {
+            nextInputs.rateOptionId = '';
+            notices.push('Requested pricing schedule tier is not available on this model; using default schedule.');
+          }
+          if (nextInputs.applyRegionalEuSurcharge && info.regionalEuSurcharge === null) {
+            nextInputs.applyRegionalEuSurcharge = false;
           }
         }
         if (parsed.hasInputParams || parsed.modelSlug) {
@@ -154,11 +172,11 @@ export default function AudioVoiceCalculatorClient({ models }: AudioVoiceCalcula
       origin,
       '/tools/audio-voice-calculator',
       selectedModel?.slug ?? null,
-      inputs,
+      { ...inputs, rateOptionId: result?.metrics.selectedOptionId ?? '' },
       AUDIO_VOICE_PARAM_SCHEMA,
       { schemaVersion: 1 }
     );
-  }, [selectedModel, inputs]);
+  }, [selectedModel, inputs, result]);
 
   const getExportPayload = useCallback((): CalculatorExportPayload => {
     const res = result;

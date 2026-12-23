@@ -218,14 +218,21 @@ describe('Video Generation Cost Calculator', () => {
     assert.equal(incRes.metrics.billedDurationSecondsPerVideo, 10);
     assert.ok(Math.abs(incRes.monthlyCostUsd! - 24) < 1e-12);
 
-    // 90s triggers documented max 60s warning
+    // 90s exceeds documented max 60s -> must reject as invalid_input rather than produce a misleading quote
     const overMax = calculateVideoCost(fixture, {
       ...DEFAULT_VIDEO_COST_INPUTS,
       videosPerDay: 1,
       durationSeconds: 90,
       rateOptionId: caps.options[0].id,
     });
+    assert.equal(overMax.status, 'invalid_input');
     assert.equal(overMax.metrics.exceedsMaxDuration, true);
+    assert.equal(overMax.metrics.documentedMaxDurationSeconds, 60);
+    assert.equal(overMax.monthlyCostUsd, null);
+    assert.equal(overMax.dailyCostUsd, null);
+    assert.equal(overMax.metrics.costPerVideoUsd, null);
+    assert.equal(overMax.hasUnknownComponents, true);
+    assert.equal(overMax.errors.length, 1);
 
     // Flat per_video rate: 2 videos/day * 30 * $0.75 = $45/mo
     const flatRes = calculateVideoCost(fixture, {

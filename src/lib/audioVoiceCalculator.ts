@@ -241,7 +241,10 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
   let primaryMode: AudioVoiceMode | null = null;
   const supportedModes: AudioVoiceMode[] = [];
 
-  if (hasDuplexAudioTokens || (sttSupported && ttsSupported)) {
+  if (hasDuplexAudioTokens) {
+    primaryMode = 'audio_tokens';
+    supportedModes.push('audio_tokens');
+  } else if (sttSupported && ttsSupported && perMinRates.length > 0) {
     primaryMode = 'audio_tokens';
     supportedModes.push('audio_tokens');
   } else if (sttSupported) {
@@ -259,16 +262,19 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
   const tierOptions: AudioRateTierOption[] = [];
 
   if (primaryMode === 'audio_tokens') {
-    billingKind = 'duplex_audio_tokens';
-    tierOptions.push({
-      id: makeRateOptionId(audioInRates[0], 0),
-      label: audioInRates[0].pricingTier || 'Standard',
-      pricingTier: audioInRates[0].pricingTier || 'Standard',
-      effectiveDate: audioInRates[0].effectiveDate ?? null,
-      primaryRate: audioInRates[0],
-      companionTextInputRate: textInRates[0] ?? null,
-      companionTextOutputRate: textOutRates[0] ?? null,
-    });
+    const primaryDuplexRate = audioInRates[0] ?? perMinRates[0] ?? null;
+    if (primaryDuplexRate) {
+      billingKind = 'duplex_audio_tokens';
+      tierOptions.push({
+        id: makeRateOptionId(primaryDuplexRate, 0),
+        label: primaryDuplexRate.pricingTier || 'Standard',
+        pricingTier: primaryDuplexRate.pricingTier || 'Standard',
+        effectiveDate: primaryDuplexRate.effectiveDate ?? null,
+        primaryRate: primaryDuplexRate,
+        companionTextInputRate: textInRates[0] ?? null,
+        companionTextOutputRate: textOutRates[0] ?? null,
+      });
+    }
   } else if (primaryMode === 'stt') {
     if (perMinRates.length > 0) {
       billingKind = 'stt_per_minute';
@@ -300,10 +306,23 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
       billingKind = 'stt_tokens';
       audioInRates.forEach((rate, idx) => {
         const tierKey = rate.pricingTier || 'Standard';
+        const effKey = rate.effectiveDate ?? null;
         const matchingTextIn =
-          textInRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ?? textInRates[0] ?? null;
+          textInRates.find(
+            (r) => (r.pricingTier || 'Standard') === tierKey && (r.effectiveDate ?? null) === effKey
+          ) ??
+          textInRates.find((r) => (r.effectiveDate ?? null) === effKey) ??
+          textInRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ??
+          textInRates[0] ??
+          null;
         const matchingTextOut =
-          textOutRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ?? textOutRates[0] ?? null;
+          textOutRates.find(
+            (r) => (r.pricingTier || 'Standard') === tierKey && (r.effectiveDate ?? null) === effKey
+          ) ??
+          textOutRates.find((r) => (r.effectiveDate ?? null) === effKey) ??
+          textOutRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ??
+          textOutRates[0] ??
+          null;
         tierOptions.push({
           id: makeRateOptionId(rate, idx),
           label: tierKey,
@@ -333,8 +352,15 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
       billingKind = 'tts_tokens';
       audioOutRates.forEach((rate, idx) => {
         const tierKey = rate.pricingTier || 'Standard';
+        const effKey = rate.effectiveDate ?? null;
         const matchingTextIn =
-          textInRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ?? textInRates[0] ?? null;
+          textInRates.find(
+            (r) => (r.pricingTier || 'Standard') === tierKey && (r.effectiveDate ?? null) === effKey
+          ) ??
+          textInRates.find((r) => (r.effectiveDate ?? null) === effKey) ??
+          textInRates.find((r) => (r.pricingTier || 'Standard') === tierKey) ??
+          textInRates[0] ??
+          null;
         tierOptions.push({
           id: makeRateOptionId(rate, idx),
           label: rate.effectiveDate ? `${tierKey}` : tierKey,
@@ -430,7 +456,7 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
   const supportsTokenBasis =
     billingKind === 'stt_tokens' ||
     billingKind === 'tts_tokens' ||
-    billingKind === 'duplex_audio_tokens';
+    (billingKind === 'duplex_audio_tokens' && hasDuplexAudioTokens);
 
   const regionalEuSurcharge =
     usable
@@ -455,6 +481,42 @@ export function inspectAudioVoiceModel(model: MultimodalToolModelData): AudioMod
   };
 }
 
+const ISO_YMD_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Pure, deterministic schedule selector for models with dated rate transitions
+ * (e.g., introductory rates valid through `2026-12-31` and standard rates
+ * effective `2027-01-01`).
+ *
+ * Strictly compares ISO calendar dates (`YYYY-MM-DD`) lexicographically — never
+ * reads build-time clocks or local client timezones. When `asOfDateYmd` is
+ * omitted or invalid, returns `tierOptions[0]` deterministically.
+ */
+export function resolveAudioScheduleForDate(
+  tierOptions: readonly AudioRateTierOption[],
+  asOfDateYmd?: string | null
+): AudioRateTierOption | null {
+  if (tierOptions.length === 0) return null;
+  if (!asOfDateYmd || !ISO_YMD_PATTERN.test(asOfDateYmd)) {
+    return tierOptions[0];
+  }
+
+  // Pick the latest dated option whose effectiveDate <= asOfDateYmd; otherwise fall back
+  // to the introductory/undated baseline option.
+  let bestDated: AudioRateTierOption | null = null;
+  for (const opt of tierOptions) {
+    if (opt.effectiveDate && ISO_YMD_PATTERN.test(opt.effectiveDate) && opt.effectiveDate <= asOfDateYmd) {
+      if (!bestDated || (bestDated.effectiveDate ?? '') < opt.effectiveDate) {
+        bestDated = opt;
+      }
+    }
+  }
+  if (bestDated) return bestDated;
+
+  const baseline = tierOptions.find((opt) => !opt.effectiveDate);
+  return baseline ?? tierOptions[0];
+}
+
 export function isEligibleAudioVoiceModel(
   model: MultimodalToolModelData,
   mode?: AudioVoiceMode
@@ -468,7 +530,8 @@ export function isEligibleAudioVoiceModel(
 
 export function calculateAudioVoiceCost(
   model: MultimodalToolModelData,
-  inputs: AudioVoiceInputs
+  inputs: AudioVoiceInputs,
+  options?: { asOfDateYmd?: string | null }
 ): AudioVoiceCalculationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -477,6 +540,10 @@ export function calculateAudioVoiceCost(
     'Undocumented conversions between characters, tokens, and audio duration are never invented; duration-to-token conversion is offered only when the provider explicitly documents a fixed rate (for example, 25 audio tokens/sec on Gemini audio models).',
     'Monthly projections use a standard 30-day month.',
   ];
+
+  if (!AUDIO_VOICE_MODES.includes(inputs.mode)) {
+    errors.push(`Unsupported audio calculator mode "${String(inputs.mode)}".`);
+  }
 
   const vReq = validateNonNegativeNumber(inputs.requestsPerDay, 'Requests / sessions per day', MAX_AUDIO_REQUESTS_PER_DAY);
   const vInMin = validateNonNegativeNumber(
@@ -590,7 +657,9 @@ export function calculateAudioVoiceCost(
   }
 
   const selectedOpt =
-    info.tierOptions.find((o) => o.id === inputs.rateOptionId) ?? info.tierOptions[0];
+    (inputs.rateOptionId ? info.tierOptions.find((o) => o.id === inputs.rateOptionId) : null) ??
+    resolveAudioScheduleForDate(info.tierOptions, options?.asOfDateYmd) ??
+    info.tierOptions[0];
 
   const regionalEuRate = info.regionalEuSurcharge;
   const regionalEuApplied = Boolean(inputs.applyRegionalEuSurcharge && regionalEuRate !== null);
@@ -819,9 +888,9 @@ export function calculateAudioVoiceCost(
     usedRates.push(selectedOpt.primaryRate);
   } else if (kind === 'duplex_audio_tokens') {
     const useVerifiedPerMinute =
-      inputs.inputBasis === 'duration' &&
       info.perMinuteInputRate !== null &&
-      info.perMinuteOutputRate !== null;
+      info.perMinuteOutputRate !== null &&
+      (inputs.inputBasis === 'duration' || !info.supportsTokenBasis);
     effectiveBasis = useVerifiedPerMinute ? 'duration' : 'tokens';
 
     if (useVerifiedPerMinute) {
@@ -913,10 +982,12 @@ export function calculateAudioVoiceCost(
     }
   }
 
-  const hasUnknown = lineItems.length === 0 || lineItems.some((l) => l.costUsd === null);
-  const monthlyCostUsd = hasUnknown
+  const hasUnknownLine = lineItems.length === 0 || lineItems.some((l) => l.costUsd === null);
+  const rawMonthly = hasUnknownLine
     ? null
     : lineItems.reduce((sum, item) => sum + (item.costUsd ?? 0), 0);
+  const monthlyCostUsd = rawMonthly !== null && Number.isFinite(rawMonthly) ? rawMonthly : null;
+  const hasUnknown = hasUnknownLine || monthlyCostUsd === null;
   const dailyCostUsd = monthlyCostUsd !== null ? monthlyCostUsd / DAYS_PER_MONTH : null;
   const costPerRequestOrItemUsd =
     monthlyCostUsd !== null && denominatorPerMonth > 0

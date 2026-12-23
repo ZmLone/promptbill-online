@@ -457,34 +457,32 @@ export function calculateImageCost(
     model.batchDiscount > 0 &&
     model.batchDiscount <= 1;
 
+  const canUseExplicitBatchPerImage =
+    selectedOpt.billingMethod === 'per_image' &&
+    caps.explicitBatchPerImageRate !== null &&
+    selectedOpt === caps.outputOptions[0];
+  const canUseExplicitBatchToken =
+    selectedOpt.billingMethod === 'per_1m_image_output_tokens' &&
+    caps.explicitBatchImageTokenRate !== null;
+
   const canApplyBatchToSelected =
     !selectedOpt.isPriorityTier &&
-    (hasBatchDiscountFraction ||
-      (selectedOpt.billingMethod === 'per_image' && caps.explicitBatchPerImageRate !== null) ||
-      (selectedOpt.billingMethod === 'per_1m_image_output_tokens' &&
-        caps.explicitBatchImageTokenRate !== null));
+    (canUseExplicitBatchPerImage || canUseExplicitBatchToken || hasBatchDiscountFraction);
 
   const batchApplied = Boolean(inputs.useBatch && canApplyBatchToSelected);
   if (inputs.useBatch && selectedOpt.isPriorityTier) {
     warnings.push('Batch discounts do not apply to Priority tier rates; standard Priority pricing is used.');
-  } else if (inputs.useBatch && !caps.supportsBatch) {
-    warnings.push(`${model.name} has no verified Batch API discount in the catalog; standard pricing is applied.`);
+  } else if (inputs.useBatch && !canApplyBatchToSelected) {
+    warnings.push(`${model.name} has no verified Batch API discount for the selected tier; standard pricing is applied.`);
   }
 
   let effectiveOutputRate = selectedOpt.rate;
   let outputRateMultiplier = 1;
   if (batchApplied) {
-    if (
-      selectedOpt.billingMethod === 'per_image' &&
-      caps.explicitBatchPerImageRate !== null &&
-      selectedOpt === caps.outputOptions[0]
-    ) {
-      effectiveOutputRate = caps.explicitBatchPerImageRate;
-    } else if (
-      selectedOpt.billingMethod === 'per_1m_image_output_tokens' &&
-      caps.explicitBatchImageTokenRate !== null
-    ) {
-      effectiveOutputRate = caps.explicitBatchImageTokenRate;
+    if (canUseExplicitBatchPerImage) {
+      effectiveOutputRate = caps.explicitBatchPerImageRate!;
+    } else if (canUseExplicitBatchToken) {
+      effectiveOutputRate = caps.explicitBatchImageTokenRate!;
     } else if (hasBatchDiscountFraction) {
       outputRateMultiplier = 1 - model.batchDiscount!;
     }
@@ -679,12 +677,16 @@ export function calculateImageCost(
   }
 
   const outputMonthlyCostUsd = outputMonthlyLine.costUsd;
-  const monthlyCostUsd =
-    outputMonthlyCostUsd !== null ? outputMonthlyCostUsd + auxMonthlyCost : null;
+  const hasUnknownLineItem = lineItems.some((l) => l.costUsd === null);
+  const rawMonthly =
+    !hasUnknownLineItem && outputMonthlyCostUsd !== null
+      ? outputMonthlyCostUsd + auxMonthlyCost
+      : null;
+  const monthlyCostUsd = rawMonthly !== null && Number.isFinite(rawMonthly) ? rawMonthly : null;
   const dailyCostUsd = monthlyCostUsd !== null ? monthlyCostUsd / DAYS_PER_MONTH : null;
   const outputImageCostDailyUsd =
     outputMonthlyCostUsd !== null ? outputMonthlyCostUsd / DAYS_PER_MONTH : null;
-  const inputAndAuxCostDailyUsd = auxMonthlyCost / DAYS_PER_MONTH;
+  const inputAndAuxCostDailyUsd = hasUnknownLineItem ? null : auxMonthlyCost / DAYS_PER_MONTH;
 
   const costPerImageUsd =
     monthlyCostUsd !== null && monthlyImages > 0

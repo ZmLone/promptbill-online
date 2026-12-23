@@ -12,6 +12,8 @@ import {
   compareAudioVoiceModels,
   inspectAudioVoiceModel,
   isEligibleAudioVoiceModel,
+  resolveAudioScheduleForDate,
+  type AudioVoiceMode,
 } from '../audioVoiceCalculator.ts';
 
 type RawCatalogRecord = Parameters<typeof buildStructuredPricingSchedule>[0] &
@@ -275,5 +277,96 @@ describe('Audio & Voice Cost Calculator', () => {
       totalRows += rows.length;
     }
     assert.equal(totalRows, 15);
+  });
+
+  it('deterministically resolves dated introductory (through 2026-12-31) vs standard (from 2027-01-01) Gemini TTS schedules without clock or timezone dependence', () => {
+    const cases = [
+      {
+        slug: 'gemini-3-8-flash-tts',
+        // 100 req/day * 30 = 3,000 reqs; 40s * 25 tok/s = 1,000 aud out tok (3M); 200 text in tok (0.6M)
+        // Intro ($0.50/$9): 0.30 + 27.00 = $27.30
+        // 2027 Standard ($1.00/$18): 0.60 + 54.00 = $54.60
+        expectedIntroUsd: 27.3,
+        expectedStandardUsd: 54.6,
+      },
+      {
+        slug: 'gemini-3-8-flash-lite-tts',
+        // Intro ($0.50/$6): 0.30 + 18.00 = $18.30
+        // 2027 Standard ($1.00/$12): 0.60 + 36.00 = $36.60
+        expectedIntroUsd: 18.3,
+        expectedStandardUsd: 36.6,
+      },
+    ];
+
+    for (const tc of cases) {
+      const model = audioModels.find((m) => m.slug === tc.slug)!;
+      const info = inspectAudioVoiceModel(model);
+      assert.equal(info.tierOptions.length, 2, `${tc.slug} should expose 2 dated tiers`);
+
+      const onDec31 = resolveAudioScheduleForDate(info.tierOptions, '2026-12-31');
+      const onJan01 = resolveAudioScheduleForDate(info.tierOptions, '2027-01-01');
+      const noDate = resolveAudioScheduleForDate(info.tierOptions);
+      assert.ok(onDec31 && !onDec31.effectiveDate, `${tc.slug} on 2026-12-31 should pick introductory`);
+      assert.equal(onJan01?.effectiveDate, '2027-01-01', `${tc.slug} on 2027-01-01 should pick standard`);
+      assert.equal(noDate?.id, info.tierOptions[0].id, `${tc.slug} default without asOfDateYmd must be deterministic`);
+
+      const baseInputs = {
+        ...DEFAULT_AUDIO_VOICE_INPUTS,
+        mode: 'tts' as const,
+        requestsPerDay: 100,
+        audioOutputSecondsPerRequest: 40,
+        textInputTokensPerRequest: 200,
+        inputBasis: 'duration' as const,
+        rateOptionId: '',
+      };
+
+      const resDec31 = calculateAudioVoiceCost(model, baseInputs, { asOfDateYmd: '2026-12-31' });
+      assert.equal(resDec31.status, 'ok');
+      assert.equal(resDec31.metrics.selectedOptionId, onDec31!.id);
+      assert.ok(Math.abs(resDec31.monthlyCostUsd! - tc.expectedIntroUsd) < 1e-12);
+
+      const resJan01 = calculateAudioVoiceCost(model, baseInputs, { asOfDateYmd: '2027-01-01' });
+      assert.equal(resJan01.status, 'ok');
+      assert.equal(resJan01.metrics.selectedOptionId, onJan01!.id);
+      assert.ok(Math.abs(resJan01.monthlyCostUsd! - tc.expectedStandardUsd) < 1e-12);
+      assert.ok(resJan01.evidence.effectiveDates.includes('2027-01-01'));
+    }
+  });
+
+  it('rejects unrecognized audio mode and safely handles duplex per-minute schedules without audio token rates', () => {
+    const aura = audioModels.find((m) => m.slug === 'deepgram-aura-2')!;
+    const badMode = calculateAudioVoiceCost(aura, {
+      ...DEFAULT_AUDIO_VOICE_INPUTS,
+      mode: 'unknown_mode' as unknown as AudioVoiceMode,
+    });
+    assert.equal(badMode.status, 'invalid_input');
+    assert.ok(badMode.errors.some((e) => /unsupported audio calculator mode/i.test(e)));
+
+    const gemLive = audioModels.find((m) => m.slug === 'gemini-live-1')!;
+    const duplexPerMinuteOnly: MultimodalToolModelData = {
+      ...gemLive,
+      slug: 'fixture-duplex-per-minute-only',
+      rates: gemLive.rates.filter((r) => r.unit === 'per_minute'),
+    };
+    const info = inspectAudioVoiceModel(duplexPerMinuteOnly);
+    assert.equal(info.primaryMode, 'audio_tokens');
+    assert.equal(info.billingKind, 'duplex_audio_tokens');
+    assert.equal(info.supportsDurationBasis, true);
+    assert.equal(info.supportsTokenBasis, false);
+    assert.ok(info.tierOptions.length > 0);
+
+    const res = calculateAudioVoiceCost(duplexPerMinuteOnly, {
+      ...DEFAULT_AUDIO_VOICE_INPUTS,
+      mode: 'audio_tokens',
+      requestsPerDay: 10,
+      audioInputMinutesPerRequest: 1,
+      audioOutputSecondsPerRequest: 60,
+      textInputTokensPerRequest: 0,
+      textOutputTokensPerRequest: 0,
+      inputBasis: 'duration',
+    });
+    assert.equal(res.status, 'ok');
+    assert.equal(res.metrics.effectiveBasis, 'duration');
+    assert.ok(res.monthlyCostUsd !== null && res.monthlyCostUsd > 0);
   });
 });

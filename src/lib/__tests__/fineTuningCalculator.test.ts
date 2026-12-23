@@ -231,4 +231,24 @@ describe('Fine-Tuning Cost Calculator', () => {
     assert.equal(rows[1].isDeprecated, false);
     assert.equal(rows[2].isDeprecated, true);
   });
+
+  it('guards against numeric overflow rather than returning Infinity', () => {
+    const glm = eligibleFtModels.find((m) => m.slug === 'glm-5-3-flash')!;
+    const overflowFixture: MultimodalToolModelData = {
+      ...glm,
+      slug: 'fixture-overflow-ft',
+      rates: glm.rates.map((r) =>
+        r.unit === 'training_per_1m_tokens' ? { ...r, amountUsd: Number.MAX_VALUE } : r
+      ),
+    };
+    const res = calculateFineTuningCost(overflowFixture, {
+      ...DEFAULT_FINE_TUNING_INPUTS,
+      trainingDatasetTokens: 5_000_000,
+      trainingEpochs: 4,
+    });
+    assert.equal(res.status, 'incomplete');
+    assert.equal(res.metrics.oneTimeTrainingCostUsd, null);
+    assert.equal(res.metrics.totalEstimatedProjectCostUsd, null);
+    assert.equal(res.hasUnknownComponents, true);
+  });
 });

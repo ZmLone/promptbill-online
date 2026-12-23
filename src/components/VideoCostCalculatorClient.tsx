@@ -70,19 +70,37 @@ export default function VideoCostCalculatorClient({ models }: VideoCostCalculato
       if (parsed.queryTooLong) {
         notices.push('Shared URL query exceeded maximum length and was ignored.');
       } else {
+        let resolvedModel = defaultModel ?? null;
         if (parsed.modelParamInvalid) {
           notices.push('Ignored invalid model parameter in URL.');
         } else if (parsed.modelSlug) {
           const matched = models.find((m) => m.slug === parsed.modelSlug);
           if (matched) {
             setSelectedSlug(matched.slug);
+            resolvedModel = matched;
           } else {
             notices.push(
               `Model "${parsed.modelSlug}" is not in the verified video generation catalog; using default model.`
             );
           }
         }
-        if (parsed.hasInputParams) setInputs(parsed.inputs);
+        if (parsed.hasInputParams) {
+          const nextInputs = { ...parsed.inputs };
+          if (resolvedModel) {
+            const caps = inspectVideoModelRates(resolvedModel);
+            if (
+              nextInputs.rateOptionId &&
+              !caps.options.some((o) => o.id === nextInputs.rateOptionId)
+            ) {
+              nextInputs.rateOptionId = '';
+              notices.push('Requested video tier is not available on this model; using default tier.');
+            }
+            if (nextInputs.useBatch && !caps.supportsBatch) {
+              nextInputs.useBatch = false;
+            }
+          }
+          setInputs(nextInputs);
+        }
         if (parsed.ignoredInvalidParams.length > 0) {
           notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
         }
@@ -92,7 +110,7 @@ export default function VideoCostCalculatorClient({ models }: VideoCostCalculato
     return () => {
       cancelled = true;
     };
-  }, [models]);
+  }, [models, defaultModel]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.slug === selectedSlug) ?? defaultModel ?? null,
@@ -111,10 +129,20 @@ export default function VideoCostCalculatorClient({ models }: VideoCostCalculato
 
   const comparisonRows = useMemo(() => compareVideoModels(models, inputs), [models, inputs]);
 
-  const handleModelChange = useCallback((slug: string) => {
-    setSelectedSlug(slug);
-    setInputs((prev) => ({ ...prev, rateOptionId: '', promptInputTokensPerVideo: 0 }));
-  }, []);
+  const handleModelChange = useCallback(
+    (slug: string) => {
+      setSelectedSlug(slug);
+      const nextModel = models.find((m) => m.slug === slug);
+      const nextCaps = nextModel ? inspectVideoModelRates(nextModel) : null;
+      setInputs((prev) => ({
+        ...prev,
+        rateOptionId: '',
+        promptInputTokensPerVideo: 0,
+        useBatch: nextCaps?.supportsBatch ? prev.useBatch : false,
+      }));
+    },
+    [models]
+  );
 
   const getShareUrl = useCallback(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
@@ -122,11 +150,11 @@ export default function VideoCostCalculatorClient({ models }: VideoCostCalculato
       origin,
       '/tools/video-cost-calculator',
       selectedModel?.slug ?? null,
-      inputs,
+      { ...inputs, rateOptionId: result?.metrics.selectedOptionId ?? '' },
       VIDEO_COST_PARAM_SCHEMA,
       { schemaVersion: 1 }
     );
-  }, [selectedModel, inputs]);
+  }, [selectedModel, inputs, result]);
 
   const getExportPayload = useCallback((): CalculatorExportPayload => {
     const res = result;

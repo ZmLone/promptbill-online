@@ -59,19 +59,37 @@ export default function ImageCostCalculatorClient({ models }: ImageCostCalculato
       if (parsed.queryTooLong) {
         notices.push('Shared URL query exceeded maximum length and was ignored.');
       } else {
+        let resolvedModel = defaultModel ?? null;
         if (parsed.modelParamInvalid) {
           notices.push('Ignored invalid model parameter in URL.');
         } else if (parsed.modelSlug) {
           const matched = models.find((m) => m.slug === parsed.modelSlug);
           if (matched) {
             setSelectedSlug(matched.slug);
+            resolvedModel = matched;
           } else {
             notices.push(
               `Model "${parsed.modelSlug}" is not in the verified image generation catalog; using default model.`
             );
           }
         }
-        if (parsed.hasInputParams) setInputs(parsed.inputs);
+        if (parsed.hasInputParams) {
+          const nextInputs = { ...parsed.inputs };
+          if (resolvedModel) {
+            const caps = inspectImageModelRates(resolvedModel);
+            if (
+              nextInputs.rateOptionId &&
+              !caps.outputOptions.some((o) => o.id === nextInputs.rateOptionId)
+            ) {
+              nextInputs.rateOptionId = '';
+              notices.push('Requested output tier is not available on this model; using default tier.');
+            }
+            if (nextInputs.useBatch && !caps.supportsBatch) {
+              nextInputs.useBatch = false;
+            }
+          }
+          setInputs(nextInputs);
+        }
         if (parsed.ignoredInvalidParams.length > 0) {
           notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
         }
@@ -81,7 +99,7 @@ export default function ImageCostCalculatorClient({ models }: ImageCostCalculato
     return () => {
       cancelled = true;
     };
-  }, [models]);
+  }, [models, defaultModel]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.slug === selectedSlug) ?? defaultModel ?? null,
@@ -100,18 +118,24 @@ export default function ImageCostCalculatorClient({ models }: ImageCostCalculato
 
   const comparisonRows = useMemo(() => compareImageModels(models, inputs), [models, inputs]);
 
-  const handleModelChange = useCallback((slug: string) => {
-    setSelectedSlug(slug);
-    setInputs((prev) => ({
-      ...prev,
-      rateOptionId: '',
-      referenceImagesPerRequest: 0,
-      imageInputTokensPerRequest: 0,
-      textInputTokensPerRequest: 0,
-      textOutputTokensPerRequest: 0,
-      cachedInputPercent: 0,
-    }));
-  }, []);
+  const handleModelChange = useCallback(
+    (slug: string) => {
+      setSelectedSlug(slug);
+      const nextModel = models.find((m) => m.slug === slug);
+      const nextCaps = nextModel ? inspectImageModelRates(nextModel) : null;
+      setInputs((prev) => ({
+        ...prev,
+        rateOptionId: '',
+        referenceImagesPerRequest: 0,
+        imageInputTokensPerRequest: 0,
+        textInputTokensPerRequest: 0,
+        textOutputTokensPerRequest: 0,
+        cachedInputPercent: 0,
+        useBatch: nextCaps?.supportsBatch ? prev.useBatch : false,
+      }));
+    },
+    [models]
+  );
 
   const getShareUrl = useCallback(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://promptbill.online';
@@ -119,11 +143,11 @@ export default function ImageCostCalculatorClient({ models }: ImageCostCalculato
       origin,
       '/tools/image-cost-calculator',
       selectedModel?.slug ?? null,
-      inputs,
+      { ...inputs, rateOptionId: result?.metrics.selectedOptionId ?? '' },
       IMAGE_COST_PARAM_SCHEMA,
       { schemaVersion: 1 }
     );
-  }, [selectedModel, inputs]);
+  }, [selectedModel, inputs, result]);
 
   const getExportPayload = useCallback((): CalculatorExportPayload => {
     const res = result;

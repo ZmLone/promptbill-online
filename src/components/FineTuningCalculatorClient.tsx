@@ -93,19 +93,29 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
       if (parsed.queryTooLong) {
         notices.push('Shared URL query exceeded maximum length and was ignored.');
       } else {
+        let resolvedModel = defaultModel ?? null;
         if (parsed.modelParamInvalid) {
           notices.push('Ignored invalid model parameter in URL.');
         } else if (parsed.modelSlug) {
           const matched = models.find((m) => m.slug === parsed.modelSlug);
           if (matched) {
             setSelectedSlug(matched.slug);
+            resolvedModel = matched;
           } else {
             notices.push(
               `Model "${parsed.modelSlug}" does not have verified end-to-end fine-tuning pricing; using default model.`
             );
           }
         }
-        if (parsed.hasInputParams) setInputs(parsed.inputs);
+        if (parsed.hasInputParams) {
+          const nextInputs = { ...parsed.inputs };
+          if (resolvedModel) {
+            const info = inspectFineTuningSchedule(resolvedModel);
+            if (!info.cachedInferenceInputRate) nextInputs.cacheHitPercent = 0;
+            if (info.trainingUnit !== 'training_per_hour') nextInputs.trainingHours = 0;
+          }
+          setInputs(nextInputs);
+        }
         if (parsed.ignoredInvalidParams.length > 0) {
           notices.push(`Ignored invalid URL parameters: ${parsed.ignoredInvalidParams.join(', ')}.`);
         }
@@ -122,7 +132,7 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
         window.removeEventListener('storage', loadWorkloads);
       }
     };
-  }, [models]);
+  }, [models, defaultModel]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.slug === selectedSlug) ?? defaultModel ?? null,
@@ -141,6 +151,20 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
 
   const comparisonRows = useMemo(() => compareFineTuningModels(models, inputs), [models, inputs]);
 
+  const handleModelChange = useCallback(
+    (slug: string) => {
+      setSelectedSlug(slug);
+      const nextModel = models.find((m) => m.slug === slug);
+      const nextInfo = nextModel ? inspectFineTuningSchedule(nextModel) : null;
+      setInputs((prev) => ({
+        ...prev,
+        cacheHitPercent: nextInfo?.cachedInferenceInputRate ? prev.cacheHitPercent : 0,
+        trainingHours: nextInfo?.trainingUnit === 'training_per_hour' ? prev.trainingHours : 0,
+      }));
+    },
+    [models]
+  );
+
   const handleWorkloadImport = useCallback(
     (workloadId: string) => {
       setActiveWorkloadId(workloadId);
@@ -151,10 +175,12 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
         inferenceRequestsPerDay: Math.min(MAX_FT_REQUESTS_PER_DAY, Math.max(0, Math.round(found.calls))),
         avgInputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.input))),
         avgOutputTokensPerRequest: Math.min(MAX_FT_TOKENS_PER_REQUEST, Math.max(0, Math.round(found.output))),
-        cacheHitPercent: Math.min(100, Math.max(0, found.cacheHitPercent ?? 0)),
+        cacheHitPercent: scheduleInfo?.cachedInferenceInputRate
+          ? Math.min(100, Math.max(0, found.cacheHitPercent ?? 0))
+          : 0,
       }));
     },
-    [savedWorkloads]
+    [savedWorkloads, scheduleInfo]
   );
 
   const getShareUrl = useCallback(() => {
@@ -274,11 +300,16 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
             <MultimodalModelSelector
               models={models}
               selectedSlug={selectedModel.slug}
-              onSelect={setSelectedSlug}
+              onSelect={handleModelChange}
               label="Verified fine-tuning model"
               getModelBadge={(mod) => {
                 const s = inspectFineTuningSchedule(mod);
-                return s.providerHost ? `${s.providerHost} · ${s.methodLabel ?? 'FT'}` : s.methodLabel;
+                const hostMethod = s.providerHost
+                  ? `${s.providerHost} · ${s.methodLabel ?? 'FT'}`
+                  : s.methodLabel;
+                return s.isDeprecated
+                  ? `${hostMethod ? `${hostMethod} · ` : ''}Deprecated`
+                  : hostMethod;
               }}
             />
 
@@ -519,6 +550,21 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
 
           {/* Results */}
           <div className="space-y-5 lg:col-span-7">
+            {m.isDeprecated && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+              >
+                <div className="flex items-center gap-2 font-bold">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                  <span>Deprecated — closed to new self-serve fine-tuning customers</span>
+                </div>
+                <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950">
+                  Reference schedule only
+                </span>
+              </div>
+            )}
+
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -618,7 +664,7 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
                       <td className="py-2.5 pr-3">
                         <button
                           type="button"
-                          onClick={() => setSelectedSlug(row.slug)}
+                          onClick={() => handleModelChange(row.slug)}
                           className="text-left font-semibold text-emerald-950 hover:underline"
                         >
                           {row.name}

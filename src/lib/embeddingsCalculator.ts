@@ -384,16 +384,22 @@ export function calculateEmbeddingsCost(
   const monthlyQueryCostUsd = queryLine.costUsd;
   const dailyQueryCostUsd =
     monthlyQueryCostUsd !== null ? monthlyQueryCostUsd / DAYS_PER_MONTH : null;
-  const monthlyRecurringCostUsd =
+  const rawMonthlyRecurring =
     monthlyReindexCostUsd !== null && monthlyQueryCostUsd !== null
       ? monthlyReindexCostUsd + monthlyQueryCostUsd
       : null;
+  const monthlyRecurringCostUsd =
+    rawMonthlyRecurring !== null && Number.isFinite(rawMonthlyRecurring)
+      ? rawMonthlyRecurring
+      : null;
   const dailyRecurringCostUsd =
     monthlyRecurringCostUsd !== null ? monthlyRecurringCostUsd / DAYS_PER_MONTH : null;
-  const firstMonthTotalCostUsd =
+  const rawFirstMonth =
     initialIndexingCostUsd !== null && monthlyRecurringCostUsd !== null
       ? initialIndexingCostUsd + monthlyRecurringCostUsd
       : null;
+  const firstMonthTotalCostUsd =
+    rawFirstMonth !== null && Number.isFinite(rawFirstMonth) ? rawFirstMonth : null;
 
   const standardRatePer1M =
     selectedOption.rate.amountUsd !== null ? selectedOption.rate.amountUsd * euMultiplier : null;

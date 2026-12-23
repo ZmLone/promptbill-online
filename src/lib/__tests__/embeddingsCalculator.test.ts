@@ -144,6 +144,50 @@ describe('shared multimodalPricingEngine primitives', () => {
     assert.equal(missingLine.costUsd, null);
   });
 
+  it('rejects negative/non-finite quantity, invalid rateMultiplier, and numeric overflow in computeRateLineItem', () => {
+    const validRate = {
+      category: 'embeddings' as const,
+      metric: 'Embeddings',
+      unit: 'per_1m_tokens' as const,
+      amountUsd: 0.1,
+      currency: 'USD',
+      providerHost: 'Test',
+      providerType: 'Official API' as const,
+      status: 'verified' as const,
+      conditions: [],
+    };
+    const negQty = computeRateLineItem({
+      id: 'neg-qty',
+      label: 'Negative qty',
+      expectedCategory: 'embeddings',
+      rate: validRate,
+      quantity: -100,
+    });
+    assert.equal(negQty.rateStatus, 'unavailable');
+    assert.equal(negQty.costUsd, null);
+
+    const badMult = computeRateLineItem({
+      id: 'bad-mult',
+      label: 'Bad multiplier',
+      expectedCategory: 'embeddings',
+      rate: validRate,
+      quantity: 1_000_000,
+      rateMultiplier: -0.5,
+    });
+    assert.equal(badMult.rateStatus, 'unavailable');
+    assert.equal(badMult.costUsd, null);
+
+    const overflow = computeRateLineItem({
+      id: 'overflow',
+      label: 'Overflow rate',
+      expectedCategory: 'embeddings',
+      rate: { ...validRate, amountUsd: Number.MAX_VALUE },
+      quantity: 1_000_000_000,
+    });
+    assert.equal(overflow.rateStatus, 'unavailable');
+    assert.equal(overflow.costUsd, null);
+  });
+
   it('preserves sub-cent presentation formatting without losing precision', () => {
     assert.equal(formatMultimodalUsd(0), '$0.00');
     assert.equal(formatMultimodalUsd(0.0035), '$0.0035');
