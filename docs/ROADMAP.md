@@ -9,7 +9,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P02](phases/P02-data.md) | Canonical models, endpoints, capabilities and evidence | P01 core | PARTIAL |
 | [P03](phases/P03-discovery.md) | Finder, comparison, alternatives and providers | P01/P02 | PARTIAL |
 | [P04](phases/P04-retention.md) | Saved workloads, dashboard, watchlists and alerts | P01 core | IN PROGRESS |
-| [P05](phases/P05-tools.md) | Useful calculators with reusable settings | P01/P02 | PARTIAL |
+| [P05](phases/P05-tools.md) | Useful calculators with reusable settings | P01/P02 | COMPLETE (data-scoped) |
 | [P06](phases/P06-playground.md) | Testing, usage reporting and evaluations | P01/P02 | PARTIAL |
 | [P07](phases/P07-spend.md) | Usage imports, budgets and optimizations | P04, validated cost engine | PENDING |
 | [P08](phases/P08-intelligence.md) | Benchmarks and market trends | Reliable P02 evidence | PARTIAL |
@@ -17,7 +17,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P10](phases/P10-search.md) | SEO/GEO with useful, sourced pages | Ongoing per release | PARTIAL |
 | [P11](phases/P11-quality.md) | Mobile, performance and regression coverage | Ongoing per release | PARTIAL |
 
-No entire phase is complete. Task counts are not completion percentages because tasks differ greatly in scope.
+Task counts are not completion percentages because tasks differ greatly in scope. P05 tasks (P05-01..03) are complete within verified P02 catalog pricing coverage; additional fine-tuning and multimodal models flow in automatically as P02 coverage expands.
 
 ## Delivery sequence
 The earlier release plan groups these phases as R1 Accuracy (P00/P01/P02), R2 Discovery (P03), R3 Retention (P04), R4 Tools (P05/P06), R5 Intelligence (P07/P08), R6 Ecosystem (P09). P10/P11 run throughout.

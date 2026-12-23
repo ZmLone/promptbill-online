@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { ArrowRight, Bot, Calculator, ChartNoAxesCombined, Coins, Cpu, Gauge, GitBranch, History, Image, Layers, ListFilter, Play, Scale, Server, TextCursorInput, Trophy, Video } from 'lucide-react';
+import { ArrowRight, AudioLines, Bot, Calculator, ChartNoAxesCombined, Coins, Cpu, Database, Film, Gauge, GitBranch, History, Image, Layers, ListFilter, Play, Scale, Server, SlidersHorizontal, TextCursorInput, Trophy, Video } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata, canonicalUrl } from '@/lib/seo';
 
 const title = 'AI Tools & LLM Cost Calculators';
-const description = 'Count prompt tokens, estimate API spend, simulate traffic routing and compare AI models by price, speed and benchmark performance.';
+const description = 'Count prompt tokens, estimate API spend across text, embeddings, image, video, audio and fine-tuning, simulate traffic routing and compare AI models.';
 export const metadata = pageMetadata({ title, description, path: '/tools' });
 
 const groups = [
@@ -14,7 +14,14 @@ const groups = [
     ['/watchlist', 'Model Watchlist', 'Follow models and keep a pricing snapshot.', Cpu],
     ['/updates', 'Watched Changes', 'Review differences since your last saved snapshot.', History],
   ]],
-  ['Estimate costs', [
+  ['Multimodal & fine-tuning calculators', [
+    ['/tools/embeddings-calculator', 'Embeddings Cost Calculator', 'Estimate corpus indexing, re-indexing, real-time queries and Batch discounts.', Database],
+    ['/tools/image-cost-calculator', 'Image Generation Calculator', 'Model per-image tiers, per-megapixel rounding, image tokens and editing inputs.', Image],
+    ['/tools/video-cost-calculator', 'Video Generation Calculator', 'Estimate per-second video tiers, minimum duration charges and audio policies.', Film],
+    ['/tools/audio-voice-calculator', 'Audio & Voice Calculator', 'Separate Speech-to-Text, Text-to-Speech, music generation and audio-token billing.', AudioLines],
+    ['/tools/fine-tuning-calculator', 'Fine-Tuning Cost Calculator', 'Separate one-time training costs from recurring hosting and fine-tuned inference.', SlidersHorizontal],
+  ]],
+  ['Estimate text & LLM costs', [
     ['/workloads', 'Saved Workloads', 'Save application usage and revisit monthly estimates.', Calculator],
     ['/tools/cache-batch-calculator', 'Cache & Batch Calculator', 'Estimate prompt caching, Batch API discounts and context-window fit.', Layers],
     ['/tools/budget-margin-calculator', 'Budget & SaaS Margin Calculator', 'Model API budget capacity, subscription break-even and per-seat gross margins.', Coins],

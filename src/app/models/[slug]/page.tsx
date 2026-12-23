@@ -24,7 +24,12 @@ import { ModelDetailShell } from '@/components/ModelDetailShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { workloadValue } from '@/lib/ranking';
-import { CALCULATOR_ROUTES, buildCrossToolUrl } from '@/lib/calculatorShare';
+import {
+  MULTIMODAL_CALCULATOR_ROUTES,
+  TEXT_CALCULATOR_ROUTES,
+  buildCrossToolUrl,
+} from '@/lib/calculatorShare';
+import { getReadyMultimodalCategoriesForModel } from '@/lib/multimodalToolData';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
@@ -733,13 +738,23 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{overviewDescription}</p>
               </details>
 
-              {isActivelyTrackedModel(model) &&
-                model.modality === 'text' &&
-                model.inputPer1M !== null &&
-                model.outputPer1M !== null && (
+              {(() => {
+                const isReadyText =
+                  isActivelyTrackedModel(model) &&
+                  model.modality === 'text' &&
+                  model.pricingUnit === 'per_1m_tokens' &&
+                  model.inputPer1M !== null &&
+                  model.outputPer1M !== null;
+                const readyMultimodalCats = new Set(getReadyMultimodalCategoriesForModel(model));
+                const compatibleRoutes = [
+                  ...(isReadyText ? TEXT_CALCULATOR_ROUTES : []),
+                  ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
+                ];
+                if (compatibleRoutes.length === 0) return null;
+                return (
                   <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-semibold text-slate-600">Open in calculators:</span>
-                    {CALCULATOR_ROUTES.map((route) => (
+                    {compatibleRoutes.map((route) => (
                       <Link
                         key={route.id}
                         href={buildCrossToolUrl(route.path, model.slug)}
@@ -750,7 +765,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
                       </Link>
                     ))}
                   </div>
-                )}
+                );
+              })()}
 
               {statusBadge || successor ? (
                 <div className="mt-4 max-w-4xl rounded-2xl border border-stone-300 bg-stone-50 p-4 text-sm leading-6 text-stone-700">

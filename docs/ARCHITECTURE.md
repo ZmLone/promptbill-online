@@ -10,7 +10,8 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 - scripts/worker-catalog.mjs emits the worker catalog used by worker/catalog.ts. npm run data:build runs both.
 - src/lib/catalog.ts normalizes server models and endpoint capabilities. catalogClient.ts holds client identity/lifecycle helpers and lazy fetches.
 - src/lib/modelTypes.ts defines modalities and pricing units; weightAccess.mjs is shared with the data build.
-- src/lib/pricingEngine.ts calculates standard/cache/batch/long-context costs. endpointPricing.ts evaluates hosting quotes.
+- src/lib/pricingEngine.ts calculates standard/cache/batch/long-context text-token costs. endpointPricing.ts evaluates hosting quotes.
+- src/lib/multimodalPricingEngine.ts calculates verified multimodal & fine-tuning costs (embeddings, image, video, audio/voice, fine-tuning) from canonical StructuredPricingSchedule and CanonicalCapabilityProfile without hardcoded pricing tables; src/lib/multimodalToolData.ts builds slim category-scoped client projections to keep static HTML payloads compact.
 - src/lib/ranking.ts defines reference workload value and comparable metric rules. leaderboardData.ts serializes ranking data.
 - Price history lives in priceHistoryData.ts, priceHistoryArchive.ts and openrouterHistory.ts; source status and date remain important.
 
@@ -38,7 +39,7 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 | Compare hub and shared query | app/compare/QuerySelection.tsx, components/DynamicCompareClient.tsx |
 | Pair reports | app/compare/[slug]/page.tsx, components/compare/CompareDetailWorkspace.tsx |
 | Rankings | app/leaderboard/page.tsx, components/LeaderboardTableClient.tsx, lib/leaderboardData.ts |
-| Tools | app/tools/page.tsx, components/TokenCounterClient.tsx, LlmSelectorClient.tsx, RoutingSimulatorClient.tsx |
+| Tools (text & multimodal calculators) | app/tools/page.tsx, lib/multimodalPricingEngine.ts, lib/multimodalToolData.ts, lib/calculatorShare.ts, components/CalculatorActionBar.tsx, MultimodalModelSelector.tsx, MultimodalEvidencePanel.tsx, Embeddings/ImageCost/VideoCost/AudioVoice/FineTuningCalculatorClient.tsx |
 | Inference | components/LLMPlayground.tsx, lib/playgroundEngine.ts, app/_api/playground/route.ts |
 | Community voting | components/HomeCommunityPlayground.tsx, lib/communityPlayground.ts, votesClient.ts, votesServer.ts, app/_api/votes/route.ts |
 | Saved workloads | app/workloads/page.tsx, components/Workloads.tsx |
