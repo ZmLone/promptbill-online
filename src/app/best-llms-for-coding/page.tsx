@@ -20,7 +20,8 @@ function compareNullable(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...getActivelyTrackedCatalogModels()]
+  const list: CatalogModel[] = getActivelyTrackedCatalogModels()
+    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
     .sort((a, b) => {
       const byCo = compareNullable(a.co, b.co);
       if (byCo !== 0) return byCo;

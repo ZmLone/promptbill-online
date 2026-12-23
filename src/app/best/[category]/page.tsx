@@ -126,7 +126,9 @@ export default async function BestWorkloadPage({
   const cfg = BEST_CATEGORIES[category];
   if (!cfg) notFound();
 
-  const models = getActivelyTrackedCatalogModels().filter((m) => !m.isNonGenerative);
+  const models = getActivelyTrackedCatalogModels().filter(
+    (m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens' && !m.isNonGenerative
+  );
   const ranked = [...models]
     .filter((m) => (cfg.filter ? cfg.filter(m) : true))
     .filter((m) => Number.isFinite(cfg.pickMetric(m)) && cfg.pickMetric(m) >= 0)

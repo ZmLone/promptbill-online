@@ -548,7 +548,7 @@ test('P02-03 full catalog sweep across src/data/models.json verifies zero errors
   assert.equal(capErrors, 0);
   assert.equal(pricingErrors, 0);
   assert.equal(pricingWarnings, 0, 'all 6 legacy media-unit mismatches must remain remediated');
-  assert.ok(readyCounts.text_tokens >= 280, `text_tokens ready: ${readyCounts.text_tokens}`);
+  assert.equal(readyCounts.text_tokens, 279, `text_tokens ready must remain strictly text-modality models: ${readyCounts.text_tokens}`);
   assert.ok(readyCounts.embeddings >= 8, `embeddings ready: ${readyCounts.embeddings}`);
   assert.ok(readyCounts.image >= 10, `image ready: ${readyCounts.image}`);
   assert.ok(readyCounts.video >= 5, `video ready: ${readyCounts.video}`);
@@ -556,6 +556,21 @@ test('P02-03 full catalog sweep across src/data/models.json verifies zero errors
   assert.ok(readyCounts.fine_tuning >= 5, `fine_tuning ready: ${readyCounts.fine_tuning}`);
   assert.ok(imageInputOnlyNotGen > 50, 'vision-input text models must never infer imageGeneration');
   assert.ok(videoInputOnlyNotGen > 20, 'video-input text models must never infer videoGeneration');
+
+  // Verify zero non-text models leak into legacy text modalities or text_tokens readiness
+  for (const model of raw) {
+    if (model.modality && model.modality !== 'text') {
+      assert.ok(
+        !(model.modalities ?? []).includes('text'),
+        `non-text model ${model.slug} (${model.modality}) must not include "text" in legacy modalities array`
+      );
+      assert.notEqual(
+        buildStructuredPricingSchedule(model).readiness.text_tokens.status,
+        'ready',
+        `non-text model ${model.slug} (${model.modality}) must not be ready for text_tokens calculator`
+      );
+    }
+  }
 
   // Verify partial fine-tuning training-only models stay honestly non-ready
   const partialFt = raw.find((m) => m.slug === 'deepseek-v4-1-flash-1017')!;

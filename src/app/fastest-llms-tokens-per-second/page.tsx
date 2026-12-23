@@ -20,7 +20,8 @@ function compareNullableDesc(a: number | null, b: number | null): number {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...getActivelyTrackedCatalogModels()]
+  const list: CatalogModel[] = getActivelyTrackedCatalogModels()
+    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens' && !m.isNonGenerative)
     .sort((a, b) => compareNullableDesc(a.tokPerSec, b.tokPerSec));
 
   const jsonLd = {
