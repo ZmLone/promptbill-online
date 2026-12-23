@@ -4,7 +4,7 @@
 // Pure functions only (no fs/React), erasable TypeScript compatible with
 // Node --experimental-strip-types.
 
-import { calculateModelCost, parseContextTokens } from './pricingEngine.ts';
+import { calculateModelCost, monthlyWorkloadShape, parseContextTokens } from './pricingEngine.ts';
 import { workloadValue } from './ranking.ts';
 import type { EndpointSelectionMode } from './endpointPricing.ts';
 import type { CanonicalEntityKind } from './canonicalIdentity.ts';
@@ -229,13 +229,9 @@ export function evaluateModelForCompareWorkload(
   const monthlyIn = Math.max(0, workload.monthlyInputTokens);
   const monthlyOut = model.isNonGenerative ? 0 : Math.max(0, workload.monthlyOutputTokens);
   const totalMonthlyTokens = monthlyIn + monthlyOut;
-  // Derive per-call shape when not explicitly provided (reference 4,000 tokens/call)
-  const inputTokensPerCall =
-    workload.inputTokensPerCall ??
-    (totalMonthlyTokens > 0 ? Math.min(monthlyIn, 3_500) : 3_500);
-  const outputTokensPerCall =
-    workload.outputTokensPerCall ??
-    (model.isNonGenerative ? 0 : totalMonthlyTokens > 0 ? Math.min(monthlyOut, 500) : 500);
+  const shape = monthlyWorkloadShape(monthlyIn, monthlyOut);
+  const inputTokensPerCall = workload.inputTokensPerCall ?? shape.inputTokensPerCall;
+  const outputTokensPerCall = workload.outputTokensPerCall ?? shape.outputTokensPerCall;
   const effectiveMonthlyCalls =
     inputTokensPerCall + outputTokensPerCall > 0
       ? totalMonthlyTokens / (inputTokensPerCall + outputTokensPerCall)
@@ -244,8 +240,8 @@ export function evaluateModelForCompareWorkload(
   const contextTokens = parseContextTokens(model.contextWindow);
 
   const evaluateEndpoint = (ep?: CompactEndpointRate): EvaluatedDeploymentQuote => {
-    const inputPer1M = ep ? (ep.inputPer1M ?? model.inputPer1M) : model.inputPer1M;
-    const outputPer1M = ep ? (ep.outputPer1M ?? model.outputPer1M) : model.outputPer1M;
+    const inputPer1M = ep ? ep.inputPer1M : model.inputPer1M;
+    const outputPer1M = ep ? ep.outputPer1M : model.outputPer1M;
     const cachedInputPer1M = ep
       ? (ep.cachedInputPer1M !== undefined ? ep.cachedInputPer1M : model.cachedInputPer1M)
       : model.cachedInputPer1M;
@@ -356,7 +352,7 @@ export function evaluateModelForCompareWorkload(
     deployments.find((d) => d.providerType === 'Official API') ?? deployments[0];
 
   const pricedDeployments = deployments.filter(
-    (d) => d.hasPricingData && typeof d.monthlyCost === 'number' && Number.isFinite(d.monthlyCost),
+    (d) => d.fitsContext !== false && d.hasPricingData && typeof d.monthlyCost === 'number' && Number.isFinite(d.monthlyCost),
   );
   const cheapestEndpoint =
     pricedDeployments.length > 0

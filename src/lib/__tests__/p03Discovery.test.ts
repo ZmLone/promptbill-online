@@ -146,7 +146,7 @@ function projectRawToCompareAndSelector(raw: RawModelRecord): {
 } {
   const modality = normalizeModelModality(raw.modality);
   const modalities = normalizeModelModalities(raw.modalities, modality);
-  const pricingUnit = normalizeModelPricingUnit(raw.pricingUnit, modality);
+  const pricingUnit = normalizeModelPricingUnit(raw.pricingUnit);
   const isNonGen = Boolean(raw.isNonGenerative);
   const arch = buildCanonicalModelArchitecture({
     ...raw,
@@ -994,4 +994,36 @@ test('catalog-wide 323-model sweep verifies all projections, public slugs, and c
     maxCompareProjectionBytes < 25_000,
     `CompareModelProjection exceeded compact budget: ${maxCompareProjectionBytes} bytes`,
   );
+});
+
+test('monthly pricing retains token ratios, cache/batch policies, zero sides and eligible deployments', () => {
+  const base: CompareModelProjection = { ...PROJECTED_CATALOG.find(p => p.compare.slug === 'gpt-4o')!.compare,
+    inputPer1M: 2.5, outputPer1M: 10, cachedInputPer1M: 1.25, batchDiscount: 0.5,
+    endpoints: [], longContextThresholdTokens: null };
+  const workload = { monthlyInputTokens: 750000, monthlyOutputTokens: 250000, cacheHitPercent: 0, batchPercent: 0 };
+  const price = (patch = {}, model: CompareModelProjection = base) => evaluateModelForCompareWorkload(model, { ...workload, ...patch }, 'cheapest').activeEndpoint.monthlyCost;
+  assert.equal(price(), 4.375);
+  assert.equal(price({ inputTokensPerCall: 3000, outputTokensPerCall: 1000 }), 4.375);
+  assert.equal(price({ monthlyInputTokens: 0 }), 2.5);
+  assert.equal(price({ monthlyOutputTokens: 0 }), 1.875);
+  assert.equal(price({ monthlyInputTokens: 0, monthlyOutputTokens: 0 }), 0);
+  assert.equal(price({ cacheHitPercent: 100 }), 3.4375);
+  assert.equal(price({ batchPercent: 100 }), 2.1875);
+  assert.equal(price({ cacheHitPercent: 100, batchPercent: 100 }), 1.7188);
+  assert.equal(price({}, { ...base, inputPer1M: 0, outputPer1M: 0, hasVerifiedFreeOffer: true }), 0);
+  assert.equal(price({}, { ...base, inputPer1M: null }), null);
+  assert.equal(price({}, { ...base, inputPer1M: -1 }), null);
+  assert.equal(price({}, { ...base, outputPer1M: NaN }), null);
+  assert.equal(price({}, { ...base, pricingUnit: 'per_image' }), null);
+  const ep = (host: string, input: number | null, output: number, contextWindow = '128K'): CompactEndpointRate => ({
+    ...PROJECTED_CATALOG.find(p => p.compare.endpoints.length)!.compare.endpoints[0],
+    host, hostSlug: host, providerType: 'Official API' as const, inputPer1M: input, outputPer1M: output, contextWindow,
+  });
+  const model = { ...base, slug: 'alternative-fixture', endpoints: [ep('input-cheap', 0, 20), ep('output-cheap', 5, 0), ep('missing', null, 0), ep('too-small', 0, 0, '1K')] };
+  const result = evaluateModelForCompareWorkload(model, workload, 'cheapest');
+  assert.equal(result.activeEndpoint.host, 'output-cheap');
+  assert.equal(result.activeEndpoint.monthlyCost, 3.75);
+  assert.equal(result.deployments.find(d => d.host === 'missing')!.monthlyCost, null);
+  const matrix = buildComparisonMatrix([evaluateModelForCompareWorkload(base, workload, 'cheapest'), result], { priority: 'all', diffOnly: false });
+  assert.equal(matrix.leaders.costLeaderSlug, model.slug);
 });
