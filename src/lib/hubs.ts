@@ -38,7 +38,11 @@ export const TIER_HUBS: TierHubConfig[] = [
     headline: 'Budget & High-Volume LLMs (Under $1.00 / 1M Output)',
     summary:
       'Models with output token pricing below $1.00 per 1M tokens are well suited for classification, routing, high-volume chat, and cost-sensitive batch pipelines where unit economics matter most.',
-    predicate: (m) => typeof m.outputPer1M === 'number' && m.outputPer1M < 1.0,
+    predicate: (m) =>
+      m.modality === 'text' &&
+      m.pricingUnit === 'per_1m_tokens' &&
+      typeof m.outputPer1M === 'number' &&
+      m.outputPer1M < 1.0,
   },
   {
     slug: 'flagship-reasoning',

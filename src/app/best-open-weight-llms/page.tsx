@@ -21,7 +21,7 @@ function compareNullableDesc(a: number | null, b: number | null): number {
 
 export default function Page() {
   const openModels: CatalogModel[] = getActivelyTrackedCatalogModels()
-    .filter((m) => m.license === 'Open')
+    .filter((m) => m.license === 'Open' && m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
     .sort((a, b) => compareNullableDesc(a.score, b.score));
 
   const jsonLd = {

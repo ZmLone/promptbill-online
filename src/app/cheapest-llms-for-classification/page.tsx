@@ -25,7 +25,8 @@ function combinedRate(m: CatalogModel): number | null {
 }
 
 export default function Page() {
-  const list: CatalogModel[] = [...getActivelyTrackedCatalogModels()]
+  const list: CatalogModel[] = getActivelyTrackedCatalogModels()
+    .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
     .sort((a, b) => {
       const rateA = combinedRate(a);
       const rateB = combinedRate(b);

@@ -45,7 +45,14 @@ export type LlmSelectorModel = Pick<
 };
 
 export function buildLlmSelectorData(models: CatalogModel[]): LlmSelectorModel[] {
-  return models.filter(isActivelyTrackedModel).map((model) => ({
+  return models
+    .filter(
+      (model) =>
+        isActivelyTrackedModel(model) &&
+        model.modality === 'text' &&
+        model.pricingUnit === 'per_1m_tokens'
+    )
+    .map((model) => ({
     id: model.id,
     slug: model.slug,
     rank: model.rank,

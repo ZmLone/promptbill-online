@@ -22,8 +22,16 @@ export type ToolModelData = Pick<
   | 'score'
 >;
 
+export function isTextTokenCalculatorModel(model: CatalogModel): boolean {
+  return (
+    isActivelyTrackedModel(model) &&
+    model.modality === 'text' &&
+    model.pricingUnit === 'per_1m_tokens'
+  );
+}
+
 export function buildToolModelData(models: CatalogModel[]): ToolModelData[] {
-  return models.filter(isActivelyTrackedModel).map(toToolModelData);
+  return models.filter(isTextTokenCalculatorModel).map(toToolModelData);
 }
 
 export function buildWorkspaceModelData(models: CatalogModel[]): ToolModelData[] {
@@ -65,7 +73,7 @@ export interface RateLimitToolModelData extends ToolModelData {
 }
 
 export function buildRateLimitToolModelData(models: CatalogModel[]): RateLimitToolModelData[] {
-  return models.filter(isActivelyTrackedModel).map((model) => ({
+  return models.filter(isTextTokenCalculatorModel).map((model) => ({
     ...toToolModelData(model),
     tokPerSec: model.tokPerSec,
     speedTokensPerSec: model.speedTokensPerSec,
@@ -87,7 +95,7 @@ export interface SelfHostingToolModelData extends ToolModelData {
 }
 
 export function buildSelfHostingToolModelData(models: CatalogModel[]): SelfHostingToolModelData[] {
-  return models.filter(isActivelyTrackedModel).map((model) => ({
+  return models.filter(isTextTokenCalculatorModel).map((model) => ({
     ...toToolModelData(model),
     license: model.license ?? null,
     licenseLabel: model.licenseLabel ?? null,
