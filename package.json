@@ -21,7 +21,9 @@
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",
     "audit:search": "node scripts/audit-search.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
-    "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"
+    "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs",
+    "design:preview": "node dev/prototypes/serve.mjs",
+    "design:check": "node dev/prototypes/check.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
