@@ -12,17 +12,17 @@ const PAGE_DESC = clampMetaDescription('Compare models ordered by recorded token
 
 export const metadata: Metadata = pageMetadata({ title: 'Fastest LLMs by Tokens Per Second (Tok/s)', description: 'Compare models ordered by recorded tokens per second (tok/s), alongside benchmark scores, context windows, and official API pricing per 1M tokens.', path: '/fastest-llms-tokens-per-second' });
 
-function compareNullableDesc(a: number | null, b: number | null): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return b - a;
-}
+import { compareNullableMetric } from '../../lib/discoveryFoundation';
 
 export default function Page() {
   const list: CatalogModel[] = getActivelyTrackedCatalogModels()
     .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens' && !m.isNonGenerative)
-    .sort((a, b) => compareNullableDesc(a.tokPerSec, b.tokPerSec));
+    .sort(
+      (a, b) =>
+        compareNullableMetric(a.tokPerSec, b.tokPerSec, 'desc') ||
+        compareNullableMetric(a.score, b.score, 'desc') ||
+        a.slug.localeCompare(b.slug),
+    );
 
   const jsonLd = {
     '@context': 'https://schema.org',

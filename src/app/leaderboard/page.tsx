@@ -3,8 +3,10 @@ import type { Metadata } from 'next';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
-import { getIncludedCatalogModels } from '../../lib/catalog';
+import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
 import { buildLeaderboardData } from '../../lib/leaderboardData';
+import { normalizeCanonicalLifecycle } from '../../lib/modelLicense';
+import { formatLicenseCategoryLabel, formatLifecycleLabel } from '../../lib/discoveryFoundation';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
 import { getVoteCounts, voteInteractionStatistic } from '../../lib/votesServer';
@@ -28,36 +30,12 @@ function sanitizeDescription(raw: string | null | undefined): string {
     .trim();
 }
 
-function normalizeLicense(raw: string | null | undefined): string {
-  if (!raw) return 'Unknown';
-  const v = raw.trim();
-  if (!v || /^n\/?a$/i.test(v) || /^unspecified$/i.test(v)) return 'Closed';
-  if (/open/i.test(v) || /apache|mit|llama|gemma|qwen|deepseek|mistral/i.test(v)) {
-    return 'Open Weight';
-  }
-  if (/proprietary|closed/i.test(v)) return 'Closed';
-  return v;
+function canonicalLicenseText(m: CatalogModel): string {
+  return formatLicenseCategoryLabel(m.licenseInfo.category);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function resolveLifecycle(m: any): 'Active' | 'Preview' | 'Deprecated' | 'Legacy' {
-  const candidates = [
-    m?.lifecycleStatus,
-    m?.lifecycle,
-    m?.status,
-    m?.modelStatus,
-    m?.availability,
-  ];
-  for (const cand of candidates) {
-    if (typeof cand !== 'string' || !cand.trim()) continue;
-    const v = cand.trim().toLowerCase();
-    if (v === 'deprecated' || v === 'deprecating' || v === 'retired') return 'Deprecated';
-    if (v === 'legacy' || v === 'superseded') return 'Legacy';
-    if (v === 'preview' || v === 'beta' || v === 'experimental') return 'Preview';
-    if (v === 'active' || v === 'ga' || v === 'generally available' || v === 'live') return 'Active';
-  }
-  if (m?.deprecated === true) return 'Deprecated';
-  return 'Active';
+function canonicalLifecycleText(m: CatalogModel): string {
+  return formatLifecycleLabel(normalizeCanonicalLifecycle(m).key);
 }
 
 function resolveLastVerifiedDate(): string {
@@ -206,7 +184,7 @@ export default async function LeaderboardPage() {
               `https://promptbill.online/playground`,
             ),
           } as never,
-          description: `${m.provider} · ${normalizeLicense(m.license)} · Lifecycle: ${resolveLifecycle(
+          description: `${m.provider} · ${canonicalLicenseText(m)} · Lifecycle: ${canonicalLifecycleText(
             m
           )} · Score: ${m.score ?? 'N/A'} · API Price: $${m.inputPer1M ?? 'N/A'}/$${
             m.outputPer1M ?? 'N/A'

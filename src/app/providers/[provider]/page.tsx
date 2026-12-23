@@ -3,32 +3,46 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '../../../components/SiteShell';
 import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
-import { getIncludedCatalogModels, isActivelyTrackedModel } from '../../../lib/catalog';
+import {
+  getIncludedCatalogModels,
+  getModelCanonicalArchitecture,
+  getModelEvidenceProfile,
+  isActivelyTrackedModel,
+  type CatalogModel,
+} from '../../../lib/catalog';
 import { getUniqueProviders, slugifyProvider } from '../../../lib/hubs';
 import { REGISTRY_SNAPSHOT } from '../../../lib/modelRegistry';
 import { workloadValue } from '../../../lib/ranking';
+import {
+  compareNullableMetric,
+  formatLicenseCategoryLabel,
+  isVerifiedFreeTokenOffer,
+} from '../../../lib/discoveryFoundation';
+import { formatTokenPrice } from '../../../lib/formatPrice';
 import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
-// dynamicParams must stay true: with `false`, any slug not returned by
-// generateStaticParams (stale links, catalog churn between deploys, typos,
-// bots probing /providers/<random>) makes Next.js throw an unhandled
-// `Internal: NoFallbackError` instead of rendering notFound(). With `true`
-// the page still prerenders every catalog provider at build time, and
-// unknown slugs fall through to the safe notFound() handling below.
 export const dynamicParams = false;
-
-type RawCatalogModel = HubModelItem;
 
 export function generateStaticParams() {
   return getUniqueProviders(getIncludedCatalogModels())
     .map((p) => p.slug)
-    // Never emit an empty param: /providers/ would collide with the index
-    // route and is another source of NoFallbackError-style failures.
     .filter((slug): slug is string => Boolean(slug))
     .map((provider) => ({ provider }));
 }
 
 type ProviderSummary = ReturnType<typeof getUniqueProviders>[number];
+
+interface ThirdPartyHostedRow {
+  slug: string;
+  name: string;
+  developerName: string;
+  developerSlug: string;
+  providerType: string;
+  inputPer1M: number | null;
+  outputPer1M: number | null;
+  isFreeOffer: boolean;
+  lifecycleStatus: string | null;
+}
 
 function resolveProvider(providerSlug: string): ProviderSummary | null {
   if (!providerSlug) return null;
@@ -50,31 +64,78 @@ function fmtUsd(v: unknown): string {
   return isFiniteNum(v) ? `$${v.toFixed(2)}` : 'N/A';
 }
 
-function getProviderModels(providerSlug: string): HubModelItem[] {
+function toSlimHubModelItem(m: CatalogModel): HubModelItem {
+  const arch = getModelCanonicalArchitecture(m);
+  const ev = getModelEvidenceProfile(m);
+  const hasFree = isVerifiedFreeTokenOffer({
+    pricingUnit: m.pricingUnit,
+    inputPer1M: m.inputPer1M,
+    outputPer1M: m.outputPer1M,
+    isFreeOfferTier: arch.pricingTier.isFreeOffer,
+    freeOfferEndpointCount: arch.relationships.freeOfferEndpointCount,
+    pricingStatus: ev.fields.pricing.verificationStatus,
+  });
+  return {
+    slug: m.slug,
+    name: m.name,
+    provider: arch.developer.name,
+    modality: m.modality,
+    modalities: [...m.modalities],
+    pricingUnit: m.pricingUnit,
+    bestFor: m.bestFor ?? undefined,
+    notes: m.notes ?? undefined,
+    score: m.score,
+    inputPer1M: m.inputPer1M,
+    outputPer1M: m.outputPer1M,
+    tokPerSec: !m.isNonGenerative ? m.tokPerSec : null,
+    contextWindow: m.contextWindow,
+    lifecycleStatus: m.lifecycleStatus,
+    successorSlug: m.successorSlug ?? null,
+    licenseCategoryLabel: formatLicenseCategoryLabel(m.licenseInfo.category),
+    evidenceStatus: ev.overallStatus,
+    hasVerifiedFreeOffer: hasFree,
+  };
+}
+
+function getProviderCatalogModels(providerSlug: string): CatalogModel[] {
   if (!providerSlug) return [];
   try {
-    return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
+    return getIncludedCatalogModels()
       .filter((m) => m && slugifyProvider(String(m.provider || '')) === providerSlug)
-      .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
+      .sort(
+        (a, b) =>
+          compareNullableMetric(a.score, b.score, 'desc') || a.slug.localeCompare(b.slug),
+      );
   } catch {
     return [];
   }
 }
 
-function getActiveProviderModels(providerSlug: string): HubModelItem[] {
+function getThirdPartyHostedModels(providerSlug: string): ThirdPartyHostedRow[] {
   if (!providerSlug) return [];
-  try {
-    return (getIncludedCatalogModels() as unknown as RawCatalogModel[])
-      .filter(
-        (m) =>
-          m &&
-          isActivelyTrackedModel(m as never) &&
-          slugifyProvider(String(m.provider || '')) === providerSlug,
-      )
-      .sort((a, b) => (isFiniteNum(b.score) ? b.score : -1) - (isFiniteNum(a.score) ? a.score : -1));
-  } catch {
-    return [];
+  const rows: ThirdPartyHostedRow[] = [];
+  for (const m of getIncludedCatalogModels()) {
+    if (slugifyProvider(String(m.provider || '')) === providerSlug) continue;
+    const ep = m.hostingEndpoints.find((e) => slugifyProvider(e.host) === providerSlug);
+    if (!ep) continue;
+    const isFree =
+      m.pricingUnit === 'per_1m_tokens' &&
+      ep.inputPer1M === 0 &&
+      ep.outputPer1M === 0 &&
+      ep.evidenceStatus !== 'Unavailable';
+    rows.push({
+      slug: m.slug,
+      name: m.name,
+      developerName: m.provider,
+      developerSlug: m.providerSlug,
+      providerType: ep.providerType,
+      inputPer1M: ep.inputPer1M,
+      outputPer1M: ep.outputPer1M,
+      isFreeOffer: isFree,
+      lifecycleStatus: m.lifecycleStatus,
+    });
   }
+  return rows.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function generateMetadata({
@@ -91,9 +152,12 @@ export async function generateMetadata({
     };
   }
 
-  const models = getProviderModels(providerSlug);
-  const activeModels = getActiveProviderModels(providerSlug);
-  const pricedInputs = activeModels.map((m) => m.inputPer1M).filter(isFiniteNum);
+  const rawModels = getProviderCatalogModels(providerSlug);
+  const activeModels = rawModels.filter(isActivelyTrackedModel);
+  const pricedInputs = activeModels
+    .filter((m) => m.pricingUnit === 'per_1m_tokens')
+    .map((m) => m.inputPer1M)
+    .filter(isFiniteNum);
   const minInput = pricedInputs.length > 0 ? Math.min(...pricedInputs) : null;
 
   const title = clampPageTitle(
@@ -101,8 +165,8 @@ export async function generateMetadata({
   );
   const description = clampMetaDescription(
     minInput !== null
-      ? `Compare all ${models.length} ${prov.name} API models (${activeModels.length} currently active) starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
-      : `Compare all ${models.length} tracked ${prov.name} models on PromptBill — per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`,
+      ? `Compare all ${rawModels.length} ${prov.name} API models (${activeModels.length} currently active) starting at ${fmtUsd(minInput)}/1M input tokens. Check output pricing, context windows, tok/s speed, benchmark scores, and monthly spend.`
+      : `Compare all ${rawModels.length} tracked ${prov.name} models on PromptBill — per-1M-token input/output rates, context windows, benchmark scores, and throughput (tok/s).`,
   );
   const ogImage = `https://promptbill.online/api/og/race?view=models`;
 
@@ -149,8 +213,6 @@ export default async function ProviderHubPage({
 }) {
   const { provider: providerSlug } = await params;
   const currentProv = resolveProvider(providerSlug ?? '');
-  // Unknown/unlisted slug (or unreadable catalog): clean 404, never an
-  // unhandled NoFallbackError / 500.
   if (!currentProv) notFound();
 
   let providers: ProviderSummary[] = [];
@@ -160,40 +222,54 @@ export default async function ProviderHubPage({
     providers = [currentProv];
   }
 
-  const matchingModels = getProviderModels(providerSlug);
-  const activeMatchingModels = getActiveProviderModels(providerSlug);
+  const rawMatchingModels = getProviderCatalogModels(providerSlug);
+  const rawActiveModels = rawMatchingModels.filter(isActivelyTrackedModel);
+  const matchingModels: HubModelItem[] = rawMatchingModels.map(toSlimHubModelItem);
+  const activeMatchingModels: HubModelItem[] = rawActiveModels.map(toSlimHubModelItem);
+  const thirdPartyHosted = getThirdPartyHostedModels(providerSlug);
 
   const cheapestModel =
-    [...activeMatchingModels]
-      .filter((m) => isFiniteNum(m.inputPer1M))
-      .sort((a, b) => (a.inputPer1M as number) - (b.inputPer1M as number))[0] ?? null;
+    [...rawActiveModels]
+      .filter((m) => m.pricingUnit === 'per_1m_tokens' && isFiniteNum(m.inputPer1M))
+      .sort(
+        (a, b) =>
+          compareNullableMetric(a.inputPer1M, b.inputPer1M, 'asc') || a.slug.localeCompare(b.slug),
+      )[0] ?? null;
 
   const topScoreModel =
-    [...activeMatchingModels]
-      .filter((m) => isFiniteNum(m.score))
-      .sort((a, b) => (b.score as number) - (a.score as number))[0] ?? null;
+    [...rawActiveModels]
+      .filter((m) => m.modality === 'text' && isFiniteNum(m.score))
+      .sort(
+        (a, b) => compareNullableMetric(a.score, b.score, 'desc') || a.slug.localeCompare(b.slug),
+      )[0] ?? null;
 
   const fastestModel =
-    [...activeMatchingModels]
-      .filter((m) => isFiniteNum(m.tokPerSec))
-      .sort((a, b) => (b.tokPerSec as number) - (a.tokPerSec as number))[0] ?? null;
+    [...rawActiveModels]
+      .filter((m) => !m.isNonGenerative && isFiniteNum(m.tokPerSec) && m.tokPerSec > 0)
+      .sort(
+        (a, b) =>
+          compareNullableMetric(a.tokPerSec, b.tokPerSec, 'desc') || a.slug.localeCompare(b.slug),
+      )[0] ?? null;
 
   const topValueModel =
-    [...activeMatchingModels]
-      .filter(
-        (m) =>
-          m.modality === 'text' &&
-          (m as { pricingUnit?: string | null }).pricingUnit === 'per_1m_tokens'
-      )
+    [...rawActiveModels]
+      .filter((m) => m.modality === 'text' && m.pricingUnit === 'per_1m_tokens')
       .map((m) => ({
         model: m,
         value: workloadValue(m.score ?? null, m.inputPer1M ?? null, m.outputPer1M ?? null),
       }))
-      .filter((entry): entry is { model: (typeof activeMatchingModels)[number]; value: number } => entry.value !== null)
-      .sort((a, b) => b.value - a.value)[0]?.model ?? null;
+      .filter((entry): entry is { model: CatalogModel; value: number } => entry.value !== null)
+      .sort((a, b) => b.value - a.value || a.model.slug.localeCompare(b.model.slug))[0]?.model ??
+    null;
 
-  const inputs = activeMatchingModels.map((m) => m.inputPer1M).filter(isFiniteNum);
-  const outputs = activeMatchingModels.map((m) => m.outputPer1M).filter(isFiniteNum);
+  const inputs = rawActiveModels
+    .filter((m) => m.pricingUnit === 'per_1m_tokens')
+    .map((m) => m.inputPer1M)
+    .filter(isFiniteNum);
+  const outputs = rawActiveModels
+    .filter((m) => m.pricingUnit === 'per_1m_tokens')
+    .map((m) => m.outputPer1M)
+    .filter(isFiniteNum);
 
   const minIn = inputs.length > 0 ? Math.min(...inputs) : null;
   const maxIn = inputs.length > 0 ? Math.max(...inputs) : null;
@@ -379,6 +455,60 @@ export default async function ProviderHubPage({
             fastestModelName={fastestModel?.name ?? null}
           />
         </div>
+
+        {thirdPartyHosted.length > 0 ? (
+          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                Third-Party Hosted Models (Serving Provider)
+              </p>
+              <h2 className="text-sm font-extrabold text-slate-950">
+                {thirdPartyHosted.length} external model
+                {thirdPartyHosted.length === 1 ? '' : 's'} hosted by {currentProv.name}
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                These models are developed by other labs and served through {currentProv.name} endpoints.
+                Developer attribution stays with the original model creator.
+              </p>
+            </div>
+            <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
+              <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  <tr>
+                    <th scope="col" className="px-3 py-2">Model</th>
+                    <th scope="col" className="px-3 py-2">Developer (Creator Lab)</th>
+                    <th scope="col" className="px-3 py-2">Endpoint Type</th>
+                    <th scope="col" className="px-3 py-2 text-right">Hosted In / Out ($/1M)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {thirdPartyHosted.slice(0, 30).map((row) => (
+                    <tr key={row.slug} className="bg-white">
+                      <th scope="row" className="px-3 py-2 font-semibold text-slate-900">
+                        <Link href={`/models/${row.slug}`} className="hover:underline">
+                          {row.name}
+                        </Link>
+                      </th>
+                      <td className="px-3 py-2 text-slate-700">
+                        <Link href={`/providers/${row.developerSlug}`} className="hover:underline">
+                          {row.developerName}
+                        </Link>
+                      </td>
+                      <td className="px-3 py-2 text-slate-600">{row.providerType}</td>
+                      <td className="px-3 py-2 text-right font-mono text-slate-800">
+                        {row.inputPer1M !== null && row.outputPer1M !== null
+                          ? row.isFreeOffer
+                            ? '$0.00 / $0.00 (Free)'
+                            : `${formatTokenPrice(row.inputPer1M)} / ${formatTokenPrice(row.outputPer1M)}`
+                          : 'Unknown'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
           <h2 className="text-sm font-extrabold text-slate-950">

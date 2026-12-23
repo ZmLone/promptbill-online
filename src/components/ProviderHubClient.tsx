@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { computeBlendedPrice } from '../lib/pricingEngine';
+import { workloadValue } from '../lib/ranking';
 import {
   getModelLifecycleKey,
   getModelStatusBadge,
@@ -16,6 +17,7 @@ export interface HubModelItem {
   provider?: string;
   modality?: string;
   modalities?: string[];
+  pricingUnit?: string;
   bestFor?: string;
   notes?: string;
   score?: number | null;
@@ -25,6 +27,9 @@ export interface HubModelItem {
   contextWindow?: string | number | null;
   lifecycleStatus?: string | null;
   successorSlug?: string | null;
+  licenseCategoryLabel?: string;
+  evidenceStatus?: string;
+  hasVerifiedFreeOffer?: boolean;
 }
 
 interface ProviderHubClientProps {
@@ -84,7 +89,7 @@ function fmtContext(ctx: unknown): string {
   if (typeof ctx === 'string' && ctx.trim()) {
     return ctx.trim().toUpperCase();
   }
-  return '128K';
+  return 'Unknown';
 }
 
 function shortModelName(name: string): string {
@@ -153,6 +158,7 @@ export function ProviderHubClient({
   topValueModelName,
   fastestModelName,
 }: ProviderHubClientProps) {
+  void providerSlug;
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusKey>('all');
   const [tierFilter, setTierFilter] = useState<TierKey>('all');
@@ -175,11 +181,10 @@ export function ProviderHubClient({
       const inp = isNum(m.inputPer1M) ? m.inputPer1M : null;
       const out = isNum(m.outputPer1M) ? m.outputPer1M : null;
       const sc = isNum(m.score) ? m.score : null;
-      const spd = isNum(m.tokPerSec) ? m.tokPerSec : null;
+      const isTokenText = (m.modality ?? 'text') === 'text' && (m.pricingUnit ?? 'per_1m_tokens') === 'per_1m_tokens';
       const derived = {
-        blendedPricePer1M: computeBlendedPrice(inp, out, 3, 1),
-        valueRatio:
-          sc !== null && out !== null && out > 0 ? Number((sc / out).toFixed(2)) : null,
+        blendedPricePer1M: isTokenText ? computeBlendedPrice(inp, out, 3, 1) : null,
+        valueRatio: isTokenText ? workloadValue(sc, inp, out) : null,
       };
       return {
         ...m,
