@@ -1,6 +1,6 @@
 # P03 — Help users choose compatible models and validate alternatives.
 
-Status COMPLETE (Batch 5, branch `feat/p03-discovery-rankings-comparison`; pending PR review/merge). Dependencies — P01/P02.
+Status IMPLEMENTATION MERGED (Batch 5, PR #39 at `67bc6bd`, original head `ec84cd1`). Post-merge corrections pending review on `fix/p03-post-merge-corrections`. Dependencies — P01/P02.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ Status COMPLETE (Batch 5, branch `feat/p03-discovery-rankings-comparison`; pendi
 Deep links reproduce models, endpoint policy and assumptions after reload. Missing/incompatible options are explained. Cheaper recommendations require the same workload and sufficient compatibility evidence. Verify mobile, selection, swap, reload and back navigation.
 
 ## Decisions and unresolved issues
-The comparison query preserves monthly totals but existing endpoint quotes may have been selected using another reference workload. This is not a complete endpoint-aware comparison.
+Comparison endpoints are re-evaluated for the supplied workload. When per-call counts are absent, a reference request of at most 4,000 tokens retains the monthly input/output ratio. This reference cannot establish the real request context length. Hub payload optimization remains a separate P11 follow-up.
 
 ## Batch 5 delivery and evidence
 - **P03-01** `src/lib/llmSelectorEngine.ts`, `/tools/llm-selector`: hard eligibility vs soft ranking, deterministic order, per-model reasons/trade-offs, "Why were models excluded?" panel; unknown capability never counts as support, missing price never free; inactive lifecycle only on opt-in with warnings. Legacy params (`task`, `maxPrice`, `minScore`, `openWeight`, `sort`, `budget`, `mix`) preserved.
@@ -27,3 +27,27 @@ The comparison query preserves monthly totals but existing endpoint quotes may h
 - **Payload (measured):** `out/` 983 MB -> 303 MB; `out/compare` 828 MB -> 64 MB; compare HTML avg 1,515.8 -> 146.5 KiB; build 195 s -> 125 s; pages 1,050 -> 1,374 (+323 alternatives).
 - **Verification:** 8/8 `p03Discovery.test.ts`, pricing tests, catalog audit (323), search audit (1,356 URLs, 0 issues), lint/type-check clean. Playwright (system Chrome) against static `out/`: 16 routes x (1440 px, 390 px) HTTP 200, no page errors, no horizontal overflow; `/models` URL filters (46 for `q=gpt`, 43 with `status=active`, malformed params ignored, empty state), selector legacy params and exclusion panel, compare Saved/Export CSV (download)/Share/Hide identical, pair-page swap + deployment sections.
 - **Not verified / limitations:** live production; true touch-device testing and screen-reader audit; saved-comparison reload on mobile Safari. Hub pages (`/compare`, `/models`, `/tools/llm-selector`) grew to ~1.2/0.8/1.28 MB HTML because they embed projections for all 323 models (deferred to P11). P02 evidence gaps unchanged (204 benchmark, 234 speed citations; 3 Gemma `tpdLimit`).
+
+
+## Post-merge corrective review
+
+All three review findings at PR #39 head `ec84cd1` were reproduced in merged `67bc6bd`.
+- P1 monthly pricing corrected in Compare and ProvidersAndEndpoints through shared `monthlyWorkloadShape`. Fixture rates remain test-only. 750,000 input plus 250,000 output at $2.50/$10 per million now costs $4.375, replacing the incorrect $3.4375 (875,000/125,000 mix).
+- P2 Finder navigation now serializes cache and batch percentages alongside selections, endpoint mode and monthly totals, including zero traffic.
+- P2 saved comparison loading navigates to the validated saved href, restoring workload and controls together. Existing saved URLs and legacy query parameters remain accepted.
+- Related confirmed defects corrected. Missing endpoint rates no longer inherit a model quote. Cheapest selection excludes endpoints known to fail context fit. Arbitrary restored cache/batch percentages are included in dropdown options so visible controls match the pricing assumptions.
+- Corrected the P03 test fixture's pre-existing extra argument to `normalizeModelPricingUnit`, exposed by current type checking.
+- Targeted coverage passes 12/12 across P03 (9 tests, including original 8) and comparison navigation (3 tests). Pricing tests pass. Affected ESLint checks pass without warnings. Final verification evidence is recorded below.
+- Timeline baseline investigation used detached worktree `/workspace/p03-baseline` at `6c1f9c9`. `node --test src/lib/__tests__/updateTimeline.test.ts` fails with `ERR_MODULE_NOT_FOUND ../catalogUpdates` there and at `67bc6bd`. This is a pre-existing Node module-resolution problem involving extensionless imports and JSON loading. The scoped correction adds `npm run test:timeline` using existing esbuild, matching the alert test runner pattern. All 4 timeline tests pass. Direct unbundled Node execution remains unsupported.
+- P11 large hub payload work is deferred. P02 gaps remain 204 benchmark citations, 234 speed citations, 3 Gemma daily-token limits and narrow verified fine-tuning coverage.
+- Batch 6 remains unstarted. It can proceed after corrective review acceptance, subject to the existing roadmap and production gates.
+
+### Corrective verification results
+
+- `node --test src/lib/__tests__/p03Discovery.test.ts src/lib/__tests__/comparisonNavigation.test.ts` passes 12/12. `npm run test:pricing` and `npm run test:timeline` pass (timeline 4/4).
+- Affected ESLint checks pass with zero warnings. `npm run type-check` passes after the final build. The production build exports 1,374/1,374 pages successfully, retaining six existing lint warnings. An additional build was required after browser inspection identified the arbitrary-percentage dropdown defect.
+- Final output uses 303 MB total and 64 MB for comparisons by `du -sh`. Exact file bytes are 309,498,355 total and 65,422,265 comparison bytes. The 300 pair HTML files average 146.45 KiB. No pair payload regression observed.
+- Targeted local Chrome checking verified default GPT-4o cost $4.375, URL initialization, save then change workload then load saved comparison. Restored state showed 1.2M input/0 output, first-party mode, 60% cache, 35% batch, differences-only and cost priority.
+- Browser inspection exposed dropdowns displaying 0% for non-preset values, subsequently fixed. A browser security-policy denial blocked the final reload check. Final dropdown behavior, sharing interaction and mobile viewport checks remain unverified in the browser. URL serialization and legacy saved href retention have automated coverage. No final screenshot was captured.
+- The preview server was stopped. Catalog pricing, package lock and `wrangler.jsonc` are unchanged. No production deployment or external polling verification was performed.
+- Ready for corrective PR review. Merge acceptance should account for the remaining browser verification. Batch 6 remains unstarted pending acceptance.

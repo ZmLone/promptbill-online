@@ -1,5 +1,6 @@
 'use client';
 
+import { finderComparisonHref } from '../lib/comparisonNavigation';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -509,14 +510,7 @@ const SelectorForm: React.FC<LlmSelectorClientProps & { query: string }> = ({ mo
 
   const handleJumpToCompare = () => {
     if (selectedForCompare.length < 2) return;
-    const params = new URLSearchParams();
-    params.set('models', selectedForCompare.join(','));
-    params.set('mode', req.endpointMode);
-    if (req.monthlyCalls > 0) {
-      params.set('workloadInput', String(req.monthlyCalls * req.inputTokensPerCall));
-      params.set('workloadOutput', String(req.monthlyCalls * req.outputTokensPerCall));
-    }
-    router.push(`/compare?${params.toString()}`);
+    router.push(finderComparisonHref(selectedForCompare, req));
   };
 
   const activeModelSlug = selectedForCompare[0] ?? recommendations[0]?.model.slug ?? null;

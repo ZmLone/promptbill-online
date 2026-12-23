@@ -525,3 +525,10 @@ export function estimateRouting(primary: LLMModel, secondary: LLMModel,
   const savingsPct = baseCost && savings !== null ? Math.round(100 * savings / baseCost) : null;
   return { baseCost, routedCost, savings, savingsPct, batchSupported: before.batch || after.batch };
 }
+
+/** A reference request of at most 4,000 tokens retaining the monthly ratio. */
+export function monthlyWorkloadShape(input: number, output: number) {
+  const total = input + output;
+  const calls = Math.max(1, total / 4000);
+  return { inputTokensPerCall: input / calls, outputTokensPerCall: output / calls, callsPerDay: total > 0 ? calls / 30 : 0 };
+}

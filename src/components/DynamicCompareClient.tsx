@@ -567,30 +567,7 @@ export function DynamicCompareClient({
   function handleLoadSaved(item: SavedComparisonRecord) {
     const valid = item.slugs.filter((s) => trackedModels.some((m) => m.slug === s));
     if (valid.length < 2) return;
-    setModelASlug(valid[0]);
-    setModelBSlug(valid[1]);
-    setExtraSlugs(valid.slice(2, 6));
-    setShowAddRow(valid.length > 2);
-    setEndpointMode(item.endpointMode);
-    setVolume(item.volumeM);
-    setCacheHitPercent(item.cacheHitPercent);
-    setBatchPercent(item.batchPercent);
-    setDiffOnly(item.diffOnly);
-    setPriority((item.priority as ComparisonPriority) || 'all');
-    syncUrl({
-      a: valid[0],
-      b: valid[1],
-      extras: valid.slice(2, 6),
-      mode: item.endpointMode,
-      vol: item.volumeM,
-      cache: item.cacheHitPercent,
-      batch: item.batchPercent,
-      diff: item.diffOnly,
-      prio: (item.priority as ComparisonPriority) || 'all',
-    });
-    setShowSavedPanel(false);
-    setStatusMessage(`Loaded saved comparison: ${item.name}`);
-    window.setTimeout(() => setStatusMessage(null), 2200);
+    window.location.assign(item.href);
   }
 
   function handleExportCsv() {
@@ -759,7 +736,7 @@ export function DynamicCompareClient({
                 }}
                 className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-mono"
               >
-                {[0, 25, 50, 75, 90].map((v) => (
+                {Array.from(new Set([0, 25, 50, 75, 90, cacheHitPercent])).sort((a, b) => a - b).map((v) => (
                   <option key={v} value={v}>
                     {v}%
                   </option>
@@ -779,7 +756,7 @@ export function DynamicCompareClient({
                 }}
                 className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-mono"
               >
-                {[0, 25, 50, 75, 100].map((v) => (
+                {Array.from(new Set([0, 25, 50, 75, 100, batchPercent])).sort((a, b) => a - b).map((v) => (
                   <option key={v} value={v}>
                     {v}%
                   </option>

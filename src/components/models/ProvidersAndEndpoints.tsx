@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, HelpCircle, X } from 'lucide-react';
 import type { CatalogModel, CatalogHostingEndpoint } from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
-import { calculateModelCost } from '@/lib/pricingEngine';
+import { calculateModelCost, monthlyWorkloadShape } from '@/lib/pricingEngine';
 
 function tokenCount(raw: string): number {
   const value = Number(raw);
@@ -82,10 +82,8 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
           };
         }
 
-        const totalTokens = inputTokens + outputTokens;
-        const perCallIn = totalTokens > 0 ? Math.min(inputTokens, 3500) : 3500;
-        const perCallOut = model.isNonGenerative ? 0 : totalTokens > 0 ? Math.min(outputTokens, 500) : 500;
-        const callsPerDay = perCallIn + perCallOut > 0 ? totalTokens / (perCallIn + perCallOut) / 30 : 0;
+        const { inputTokensPerCall: perCallIn, outputTokensPerCall: perCallOut, callsPerDay } =
+          monthlyWorkloadShape(inputTokens, outputTokens);
 
         const breakdown = calculateModelCost(
           {

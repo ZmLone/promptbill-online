@@ -92,6 +92,7 @@ Use Node 22/24 with TypeScript type stripping. `package.json` is the command aut
 - **Dev & build:** `npm run dev` (Next dev server), `npm run data:build` (generates `public/data/*` and `public/data/worker-models.json`), `npm run build:next` (data build + static export to `out/`), `npm run preview` (`wrangler dev` serving `out/` + `worker/index.ts`). Avoid overlapping `next dev` and `next build` in the same checkout.
 - **Type-check & lint:** `npm run type-check` (`tsc --noEmit`; run `npm run data:build` first in a fresh checkout), `npm run lint` (`eslint .`).
 - **Targeted tests (prefer during development):**
+  - `npm run test:timeline` bundles the timeline tests with existing esbuild for Node compatibility.
   - `npm run test:pricing`, `npm run test:dedupe`, `npm run test:dedupe-verdict`, `npm run test:name-cleanup`
   - `npm run test:alert-email`, `npm run test:alert-webhook` (esbuild + local D1/fake-transport Worker tests)
   - `env -u KV_REST_API_URL node --test src/lib/__tests__/*.test.ts` (isolated `src/lib` tests without live KV)

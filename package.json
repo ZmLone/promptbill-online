@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "test:alert-email": "esbuild worker/__tests__/alertEmail.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/alert-email.test.cjs && node node_modules/.cache/alert-email.test.cjs",
     "test:alert-webhook": "esbuild worker/__tests__/alertWebhook.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/alert-webhook.test.cjs && node node_modules/.cache/alert-webhook.test.cjs",
+    "test:timeline": "esbuild src/lib/__tests__/updateTimeline.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/update-timeline.test.cjs && node node_modules/.cache/update-timeline.test.cjs",
     "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts",
     "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
     "test:dedupe-verdict": "node --experimental-strip-types src/lib/__tests__/dedupeVerdict.test.ts",
