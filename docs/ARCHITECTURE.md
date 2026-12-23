@@ -52,6 +52,9 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 
 Paths in the table are relative to src except worker paths. See PROGRESS for branch and verification status.
 
+## Discovery modules (P03)
+`src/lib/discoveryFoundation.ts` (shared tri-state/lifecycle/pricing semantics), `discoveryProjections.ts` (slim lazy projections from P02 accessors), `discoveryDirectory.ts` (/models filter/URL state), `llmSelectorEngine.ts` (/tools/llm-selector), `compareEngine.ts` + `compareModelData.ts` (/compare, workload endpoint re-evaluation, CSV), `alternativesEngine.ts` (/alternatives), `savedComparisons.ts` (browser-local saves). Routes `/alternatives`, `/alternatives/[slug]`.
+
 ## Personal data contracts
 lib/savedWorkloads.ts validates saved workload records for the workload page and dashboard count. Records contain an ID, name, model slug, per-request token counts, daily calls and the original 30-day cost estimate and assumptions. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
 Workspace storage lives in src/lib/workspaceStorage.ts. The browser-local promptbill-workspace-v2 record falls back to promptbill-watchlist-v1 and promptbill-workloads-v1 independently until each collection is written. Writes read current storage under a Web Lock where supported. Browser storage events refresh other tabs. A validated backup restore replaces both collections in one write. The Dashboard downloads, previews and restores local JSON backups. No account backend exists for these features.

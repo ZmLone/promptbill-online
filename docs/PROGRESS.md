@@ -4,6 +4,7 @@
 
 - **Phase P04 Retention · IN PROGRESS (live delivery gated).** P04-01 through P04-04 and P04-06 (PR #22, `5ee5ad0`) are complete within their approved scope.
 - **P04-05 · IN PROGRESS (gated on explicit approval):** managed webhooks (`1a549f7`) and opt-in emails (`5f9d86a`) are implemented and locally verified, but live production delivery verification (dedicated D1 databases, approved email sender, managed HTTPS receiver, Cron Triggers) remains disabled and blocked pending explicit user approval. See [HYBRID](../HYBRID.md).
+- **Phase P03 Discovery · COMPLETE on branch `feat/p03-discovery-rankings-comparison` (Batch 5, PR open to `main`, not merged):** P03-01..04 delivered and verified; see [P03](phases/P03-discovery.md) for evidence, measured payload table (`out/` 983 -> 303 MB, `out/compare` 828 -> 64 MB) and limitations. New modules: `discoveryFoundation`, `discoveryProjections`, `discoveryDirectory`, `llmSelectorEngine`, `compareEngine`, `compareModelData`, `alternativesEngine`, `savedComparisons`; routes `/alternatives`, `/alternatives/[slug]`. Pre-existing unrelated failure: `updateTimeline.test.ts` (`ERR_MODULE_NOT_FOUND ../catalogUpdates`; not verified against `main`).
 - **Phase P05 Tools · COMPLETE (`5cbae0e`, PR #38, merged; documented data-scope limitations below):**
   - **P05-01 · COMPLETE (`387b7e6`, PR #32, merged)** and **P05-03 · COMPLETE (`f37457b`, PR #30, merged)**.
   - **P05-02 Increments 1–5 (PRs #23–#27, #31, merged):** Added text-token calculators (`/tools/cache-batch-calculator`, `/tools/budget-margin-calculator`, `/tools/agent-rag-calculator`, `/tools/rate-limit-calculator`, `/tools/self-hosting-calculator`).
@@ -18,7 +19,7 @@
     - Extended `src/lib/calculatorShare.ts` (versioned `v=1` share schemas for all 5 new calculators with full backward compatibility for existing links) and `CalculatorActionBar.tsx` (modality-safe peer tool links), integrated into `/tools`, `/sitemap.ts`, `/models/[slug]`, `/cost/[slug]`, `/pricing/image-models`, and `/pricing/video-models`.
 - **Foundational & P02 Batches (`571e7b0` PR #34, `1bc0903` PR #35, `3d1d68c` PR #36, `bd29b1c` PR #37, merged):** Completed P00-01, P01-04, P02-01..04, P02-05 core provenance/audit, Batch 3 catalog remediation & multimodal pricing population (`text_tokens: 279`, `embeddings: 8`, `image: 10`, `video: 5`, `audio_voice: 15`, `fine_tuning: 5`), and non-text isolation (`70829fa`).
 - **Exact next unfinished action:**
-  1. **Next milestone — Batch 5 (`P03-01` through `P03-04`):** Adopt canonical P02 profiles (`getModelCanonicalArchitecture`, `getModelUseCaseProfile`, `getModelCapabilityProfile`, `getModelEvidenceProfile`) across Discovery surfaces (Finder, Directory, Compare, Provider pages) and address the pre-existing 828 MB `out/compare` static comparison-page payload follow-up (P03/P11).
+  1. **Review/merge Batch 5 PR (user approval required); then P11 hub-payload follow-up.** (Completed in Batch 5, previously listed as next:) Adopt canonical P02 profiles (`getModelCanonicalArchitecture`, `getModelUseCaseProfile`, `getModelCapabilityProfile`, `getModelEvidenceProfile`) across Discovery surfaces (Finder, Directory, Compare, Provider pages) and address the pre-existing 828 MB `out/compare` static comparison-page payload follow-up (P03/P11).
   2. Subsequent P02-05 follow-ups: curated benchmark/speed provenance backfill (204 benchmark, 234 speed), 3 unverified Gemma `tpdLimit` entries, and fine-tuning/multimodal provider pricing coverage expansion.
   3. For P04-05, keep live email and webhook sends disabled until explicit approval to provision production D1/sender/receiver and run one controlled live cycle.
 
@@ -37,7 +38,7 @@
 - **Verified `main` baseline:** `5cbae0e` (PR #38 Batch 4 multimodal & fine-tuning calculators, head `f74e3fc`) on top of `bd29b1c` (PR #37 non-text isolation `70829fa`), `3d1d68c` (PR #36 Batch 3 catalog remediation & multimodal pricing), `1bc0903` (PR #35 P02 canonical data & evidence), `571e7b0` (PR #34), `a29ebef`, `387b7e6` (PR #32), `9070ffb` (PR #31), `f37457b` (PR #30), `fc5d8e4` (PR #29), `b24f772` (PR #28), `61d5c8f` (PR #27), `4fbe7bb` (PR #26), `ebde267` (PR #25), `8e026e9` (PR #24), `ce9abd5` (PR #23), `5ee5ad0` (PR #22), `a5019f8` (PR #21), `b42b049` (PR #20), `1a549f7` and `5f9d86a`.
 - **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
 - **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
-- **Active handoff branch:** `main` (clean after PR #38 merge; ready to branch for Batch 5 `P03-01`..`P03-04`).
+- **Active handoff branch:** `feat/p03-discovery-rankings-comparison` (Batch 5; see PR to `main`). `main` baseline remains `6c1f9c9`.
 
 ## Verification
 
