@@ -51,3 +51,19 @@ All three review findings at PR #39 head `ec84cd1` were reproduced in merged `67
 - Browser inspection exposed dropdowns displaying 0% for non-preset values, subsequently fixed. A browser security-policy denial blocked the final reload check. Final dropdown behavior, sharing interaction and mobile viewport checks remain unverified in the browser. URL serialization and legacy saved href retention have automated coverage. No final screenshot was captured.
 - The preview server was stopped. Catalog pricing, package lock and `wrangler.jsonc` are unchanged. No production deployment or external polling verification was performed.
 - Ready for corrective PR review. Merge acceptance should account for the remaining browser verification. Batch 6 remains unstarted pending acceptance.
+
+
+## Final acceptance check of 5010bec
+
+Latest GitHub review summary reports no findings on implementation commit fda64d9. Workers Builds passed at head 5010bec. GitHub reports no required checks configured and merge state CLEAN. No application changes were needed. Existing successful tests and final 1,374-page build are reused.
+
+Local browser confirmed selected 60% cache and 35% batch options, retained monthly workload and controls after reload, and loading the existing saved comparison into its complete URL. Share interaction displayed “Comparison share URL copied.” The browser clipboard API returned empty text, so opening the actual copied URL remains unverified.
+
+Responsive emulation reached an observed innerWidth of 390 with no document horizontal overflow. Percentage interaction passed at 400px during setup. At 390px the Share click failed with Input.dispatchMouseEvent timed out, so full 390px interaction acceptance remains incomplete. This is a browser automation limitation, with no confirmed application defect. The preview server was stopped.
+
+Manual acceptance still required
+1. At 390px, open Compare with workloadInput=1200000, workloadOutput=0, cache=60, batch=35, mode=first-party and two valid models. Confirm both selected percentages, then change a dropdown and reload.
+2. Save, open a different workload, and load the saved comparison. Confirm models, monthly totals, endpoint mode, percentages, differences-only and priority.
+3. Click Share, paste the copied URL into a new tab, and confirm the same state and costs after reload.
+
+Merge readiness remains conditional on the copied-URL restoration and full 390px interaction checks. Batch 6 remains unstarted.
