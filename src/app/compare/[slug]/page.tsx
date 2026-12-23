@@ -1,11 +1,13 @@
 import { workloadValue } from '@/lib/ranking';
 import { getAutoComparisonPairs } from '@/lib/catalog';
+import { comparisonLink } from '@/lib/comparisonLinks';
+import { buildCompareModelProjection } from '@/lib/compareModelData';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
-  getIncludedCatalogModels,
+  getActivelyTrackedCatalogModels,
   getModelStatusBadge,
   parseComparisonSlug,
   type CatalogModel,
@@ -256,6 +258,14 @@ export default async function ComparePage({
     },
   ];
 
+  const sameModality = modelA.modality === modelB.modality;
+  const scoreLeaderPhrase =
+    sameModality && typeof modelA.score === 'number' && typeof modelB.score === 'number'
+      ? modelA.score === modelB.score
+        ? 'Both models tie on listed composite score'
+        : `Choose ${modelA.score > modelB.score ? modelA.name : modelB.name} for higher listed benchmark score, or the lower-cost option when optimizing high-volume API spend`
+      : 'Evaluate both models on your own workload prompts, as comparable composite benchmark scores are not available for both models';
+
   const faqItems = [
     {
       q: `Which is better, ${modelA.name} or ${modelB.name}?`,
@@ -263,9 +273,7 @@ export default async function ComparePage({
         modelA
       )}/1M 3:1 blended pricing, while ${modelB.name} (${provB.name}) scores ${fmtScore(
         modelB.score
-      )} at ${fmtBlended3to1(modelB)}/1M 3:1 blended pricing. Choose ${
-        (modelA.score ?? 0) >= (modelB.score ?? 0) ? modelA.name : modelB.name
-      } for higher benchmark capability, or the lower-cost option when optimizing high-volume API spend.`,
+      )} at ${fmtBlended3to1(modelB)}/1M 3:1 blended pricing. ${scoreLeaderPhrase}.`,
     },
     {
       q: `How does ${modelA.name} compare to ${modelB.name} in API pricing?`,
@@ -289,6 +297,32 @@ export default async function ComparePage({
       } in Reasoning (RE), versus ${modelB.co ?? 'N/A'} (CO) and ${modelB.re ?? 'N/A'} (RE) for ${modelB.name}.`,
     },
   ];
+
+  // Server-computed slim projections & related links: avoids serializing all 323
+  // full CatalogModel objects and 300 report slugs into every static pair page.
+  const slimA = buildCompareModelProjection(modelA);
+  const slimB = buildCompareModelProjection(modelB);
+  const reportSlugSet = new Set(getAutoComparisonPairs(300).map((p) => p.slug));
+  const activePeers = getActivelyTrackedCatalogModels().filter(
+    (m) => m.slug !== modelA.slug && m.slug !== modelB.slug,
+  );
+  const relatedMatchups: { slug: string; href: string; label: string; meta: string }[] = [];
+  for (const m of activePeers) {
+    const href = comparisonLink(reportSlugSet, modelA.slug, m.slug);
+    if (relatedMatchups.some((x) => x.href === href)) continue;
+    relatedMatchups.push({
+      slug: href,
+      href,
+      label: `${modelA.name} vs ${m.name}`,
+      meta: `Score ${fmtScore(modelA.score)} vs ${fmtScore(m.score)}`,
+    });
+    if (relatedMatchups.length >= 4) break;
+  }
+  const quickSwapCandidates = activePeers.slice(0, 6).map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    provider: normalizeProvider(m.provider).name,
+  }));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -361,10 +395,10 @@ export default async function ComparePage({
       </div>
       <div className="min-w-0">
       <LazyCompareDetailWorkspace
-        modelA={modelA}
-        modelB={modelB}
-        reportSlugs={getAutoComparisonPairs(300).map(pair => pair.slug)}
-        allModels={getIncludedCatalogModels()}
+        modelA={slimA}
+        modelB={slimB}
+        relatedMatchups={relatedMatchups}
+        quickSwapCandidates={quickSwapCandidates}
       />
       </div>
 
