@@ -14,7 +14,12 @@ import { normalizeProvider } from '@/lib/taxonomy';
 import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
-import { CALCULATOR_ROUTES, buildCrossToolUrl } from '@/lib/calculatorShare';
+import {
+  MULTIMODAL_CALCULATOR_ROUTES,
+  TEXT_CALCULATOR_ROUTES,
+  buildCrossToolUrl,
+} from '@/lib/calculatorShare';
+import { getReadyMultimodalCategoriesForModel } from '@/lib/multimodalToolData';
 
 export const dynamicParams = false;
 
@@ -273,16 +278,26 @@ export default async function SingleModelCostPage({
             })}
           </div>
 
-          {isActivelyTrackedModel(model) &&
-            model.modality === 'text' &&
-            inRate !== null &&
-            outRate !== null && (
+          {(() => {
+            const isReadyText =
+              isActivelyTrackedModel(model) &&
+              model.modality === 'text' &&
+              model.pricingUnit === 'per_1m_tokens' &&
+              inRate !== null &&
+              outRate !== null;
+            const readyMultimodalCats = new Set(getReadyMultimodalCategoriesForModel(model));
+            const compatibleRoutes = [
+              ...(isReadyText ? TEXT_CALCULATOR_ROUTES : []),
+              ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
+            ];
+            if (compatibleRoutes.length === 0) return null;
+            return (
               <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Open {model.name} in interactive calculators
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  {CALCULATOR_ROUTES.map((route) => (
+                  {compatibleRoutes.map((route) => (
                     <Link
                       key={route.id}
                       href={buildCrossToolUrl(route.path, model.slug)}
@@ -294,7 +309,8 @@ export default async function SingleModelCostPage({
                   ))}
                 </div>
               </div>
-            )}
+            );
+          })()}
 
           <div className="flex flex-wrap gap-2 pt-2 text-xs">
             <Link

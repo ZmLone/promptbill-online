@@ -74,7 +74,12 @@ export default function Page() {
             Video-capable models with catalog input and output rates shown in each model&apos;s
             native pricing unit. Missing rates remain N/A rather than being inferred.
           </p>
-          <p className="text-xs text-slate-700">{videoModels.length} Active Video-Capable Models</p>
+          <p className="text-xs text-slate-700">
+            {videoModels.length} Active Video-Capable Models ·{' '}
+            <Link href="/tools/video-cost-calculator" className="font-semibold text-teal-800 underline">
+              Open Video Generation Cost Calculator
+            </Link>
+          </p>
         </header>
 
         <PricingHighlights models={videoModels} />

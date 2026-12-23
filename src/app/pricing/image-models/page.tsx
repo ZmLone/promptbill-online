@@ -93,6 +93,12 @@ export default function Page() {
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
             <span>{visionModels.length} Image-Capable Models</span>
             <span>Prices use each model&apos;s catalog unit</span>
+            <span>
+              Estimate spend:{' '}
+              <Link href="/tools/image-cost-calculator" className="font-semibold text-teal-800 underline">
+                Image Generation Cost Calculator
+              </Link>
+            </span>
             <span>Video models: <Link href="/pricing/video-models" className="underline">Video Pricing</Link></span>
           </div>
         </header>
