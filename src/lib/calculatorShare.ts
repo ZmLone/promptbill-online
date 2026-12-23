@@ -62,6 +62,16 @@ import {
   MAX_VIDEO_PROMPT_TOKENS,
   type VideoCostInputs,
 } from './videoCostCalculator.ts';
+import {
+  AUDIO_VOICE_MODES,
+  MAX_AUDIO_MINUTES_PER_REQUEST,
+  MAX_AUDIO_REQUESTS_PER_DAY,
+  MAX_AUDIO_SECONDS_PER_REQUEST,
+  MAX_AUDIO_TOKENS_PER_REQUEST,
+  MAX_CHARS_PER_REQUEST,
+  MAX_ITEMS_PER_DAY,
+  type AudioVoiceInputs,
+} from './audioVoiceCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
@@ -403,6 +413,22 @@ export const VIDEO_COST_PARAM_SCHEMA: ParamSchema<VideoCostInputs> = {
   rateOptionId: { type: 'id', param: 'tier' },
   promptInputTokensPerVideo: { type: 'number', param: 'ptok', min: 0, max: MAX_VIDEO_PROMPT_TOKENS, integer: true },
   useBatch: { type: 'boolean', param: 'batch' },
+};
+
+export const AUDIO_VOICE_PARAM_SCHEMA: ParamSchema<AudioVoiceInputs> = {
+  mode: { type: 'enum', param: 'mode', allowed: AUDIO_VOICE_MODES },
+  requestsPerDay: { type: 'number', param: 'rpd', min: 0, max: MAX_AUDIO_REQUESTS_PER_DAY },
+  audioInputMinutesPerRequest: { type: 'number', param: 'inmin', min: 0, max: MAX_AUDIO_MINUTES_PER_REQUEST },
+  audioOutputSecondsPerRequest: { type: 'number', param: 'outsec', min: 0, max: MAX_AUDIO_SECONDS_PER_REQUEST },
+  charactersPerRequest: { type: 'number', param: 'chars', min: 0, max: MAX_CHARS_PER_REQUEST, integer: true },
+  audioInputTokensPerRequest: { type: 'number', param: 'aintok', min: 0, max: MAX_AUDIO_TOKENS_PER_REQUEST, integer: true },
+  audioOutputTokensPerRequest: { type: 'number', param: 'aouttok', min: 0, max: MAX_AUDIO_TOKENS_PER_REQUEST, integer: true },
+  textInputTokensPerRequest: { type: 'number', param: 'tintok', min: 0, max: MAX_AUDIO_TOKENS_PER_REQUEST, integer: true },
+  textOutputTokensPerRequest: { type: 'number', param: 'touttok', min: 0, max: MAX_AUDIO_TOKENS_PER_REQUEST, integer: true },
+  itemsPerDay: { type: 'number', param: 'items', min: 0, max: MAX_ITEMS_PER_DAY },
+  rateOptionId: { type: 'id', param: 'tier' },
+  inputBasis: { type: 'enum', param: 'basis', allowed: ['tokens', 'duration'] },
+  applyRegionalEuSurcharge: { type: 'boolean', param: 'eu' },
 };
 
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
