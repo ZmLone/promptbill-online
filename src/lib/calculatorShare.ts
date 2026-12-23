@@ -39,6 +39,14 @@ import {
   MIN_HOURS_PER_DAY,
   type SelfHostingInputs,
 } from './selfHostingCalculator.ts';
+import {
+  MAX_EMBEDDING_DOCUMENTS,
+  MAX_QUERIES_PER_DAY,
+  MAX_REINDEXES_PER_MONTH,
+  MAX_TOKENS_PER_DOCUMENT,
+  MAX_TOKENS_PER_QUERY,
+  type EmbeddingsInputs,
+} from './embeddingsCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
@@ -48,13 +56,27 @@ export type CalculatorId =
   | 'self-hosting'
   | 'routing-simulator'
   | 'token-counter'
-  | 'llm-selector';
+  | 'llm-selector'
+  | 'embeddings'
+  | 'image-cost'
+  | 'video-cost'
+  | 'audio-voice'
+  | 'fine-tuning';
+
+export type CalculatorRouteCategory =
+  | 'text'
+  | 'embeddings'
+  | 'image'
+  | 'video'
+  | 'audio_voice'
+  | 'fine_tuning';
 
 export interface CalculatorRouteInfo {
   id: CalculatorId;
   path: string;
   shortLabel: string;
   title: string;
+  category: CalculatorRouteCategory;
 }
 
 export const CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = [
@@ -63,50 +85,101 @@ export const CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = [
     path: '/tools/cache-batch-calculator',
     shortLabel: 'Cache & Batch',
     title: 'Prompt Cache, Batch API & Context-Fit Calculator',
+    category: 'text',
   },
   {
     id: 'budget-margin',
     path: '/tools/budget-margin-calculator',
     shortLabel: 'Budget & Margin',
     title: 'AI Budget, Break-Even & SaaS Margin Calculator',
+    category: 'text',
   },
   {
     id: 'agent-rag',
     path: '/tools/agent-rag-calculator',
     shortLabel: 'Agent & RAG',
     title: 'Agent, Chatbot & RAG Workflow Cost Calculator',
+    category: 'text',
   },
   {
     id: 'rate-limit',
     path: '/tools/rate-limit-calculator',
     shortLabel: 'Rate Limits',
     title: 'LLM Rate-Limit, Throughput & Concurrency Calculator',
+    category: 'text',
   },
   {
     id: 'self-hosting',
     path: '/tools/self-hosting-calculator',
     shortLabel: 'Self-Hosting',
     title: 'Self-Hosting vs. API Cost & Break-Even Calculator',
+    category: 'text',
   },
   {
     id: 'routing-simulator',
     path: '/tools/routing-simulator',
     shortLabel: 'Routing Simulator',
     title: 'Hybrid LLM Routing Simulator',
+    category: 'text',
   },
   {
     id: 'token-counter',
     path: '/tools/token-counter',
     shortLabel: 'Token Counter',
     title: 'Estimated LLM Token Counter & Input Cost Estimator',
+    category: 'text',
   },
   {
     id: 'llm-selector',
     path: '/tools/llm-selector',
     shortLabel: 'LLM Selector',
     title: 'Interactive LLM Selector',
+    category: 'text',
+  },
+  {
+    id: 'embeddings',
+    path: '/tools/embeddings-calculator',
+    shortLabel: 'Embeddings',
+    title: 'Embeddings API Cost Calculator',
+    category: 'embeddings',
+  },
+  {
+    id: 'image-cost',
+    path: '/tools/image-cost-calculator',
+    shortLabel: 'Image Generation',
+    title: 'Image Generation Cost Calculator',
+    category: 'image',
+  },
+  {
+    id: 'video-cost',
+    path: '/tools/video-cost-calculator',
+    shortLabel: 'Video Generation',
+    title: 'Video Generation Cost Calculator',
+    category: 'video',
+  },
+  {
+    id: 'audio-voice',
+    path: '/tools/audio-voice-calculator',
+    shortLabel: 'Audio & Voice',
+    title: 'Audio & Voice Cost Calculator',
+    category: 'audio_voice',
+  },
+  {
+    id: 'fine-tuning',
+    path: '/tools/fine-tuning-calculator',
+    shortLabel: 'Fine-Tuning',
+    title: 'Fine-Tuning Cost Calculator',
+    category: 'fine_tuning',
   },
 ] as const;
+
+export const TEXT_CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = CALCULATOR_ROUTES.filter(
+  (r) => r.category === 'text'
+);
+
+export const MULTIMODAL_CALCULATOR_ROUTES: readonly CalculatorRouteInfo[] = CALCULATOR_ROUTES.filter(
+  (r) => r.category !== 'text'
+);
 
 export const MAX_QUERY_LENGTH = 4096;
 export const MAX_PARAM_VALUE_LENGTH = 128;
@@ -137,12 +210,17 @@ export type SlugParamRule = {
   param: string;
 };
 
+export type IdParamRule = {
+  type: 'id';
+  param: string;
+};
+
 type RuleForValue<V> = NonNullable<V> extends number
   ? NumericParamRule
   : NonNullable<V> extends boolean
     ? BooleanParamRule
     : NonNullable<V> extends string
-      ? EnumParamRule<NonNullable<V>> | SlugParamRule
+      ? EnumParamRule<NonNullable<V>> | SlugParamRule | IdParamRule
       : never;
 
 export type ParamSchema<T extends object> = {
@@ -279,9 +357,21 @@ export const SELF_HOSTING_PARAM_SCHEMA: ParamSchema<SelfHostingInputs> = {
   peakToAverageMultiplier: { type: 'number', param: 'burst', min: 1, max: MAX_PEAK_MULTIPLIER },
 };
 
+export const EMBEDDINGS_PARAM_SCHEMA: ParamSchema<EmbeddingsInputs> = {
+  tokensPerDocument: { type: 'number', param: 'tdoc', min: 0, max: MAX_TOKENS_PER_DOCUMENT, integer: true },
+  documentCount: { type: 'number', param: 'docs', min: 0, max: MAX_EMBEDDING_DOCUMENTS, integer: true },
+  reindexesPerMonth: { type: 'number', param: 'reidx', min: 0, max: MAX_REINDEXES_PER_MONTH },
+  queriesPerDay: { type: 'number', param: 'qpd', min: 0, max: MAX_QUERIES_PER_DAY },
+  tokensPerQuery: { type: 'number', param: 'tq', min: 0, max: MAX_TOKENS_PER_QUERY, integer: true },
+  useBatchForIndexing: { type: 'boolean', param: 'batch' },
+  rateOptionId: { type: 'id', param: 'tier' },
+  applyRegionalEuSurcharge: { type: 'boolean', param: 'eu' },
+};
+
 // Matches canonical catalog slugs (e.g. "gpt-6-2-astra-pro", "openai/gpt-4o-mini", "claude-3.5_sonnet")
 // while rejecting path traversal (".."), leading/trailing slashes, double slashes, and control/special chars.
 const SAFE_SLUG_PATTERN = /^[a-z0-9]+(?:[._-][a-z0-9]+)*(?:\/[a-z0-9]+(?:[._-][a-z0-9]+)*)*$/i;
+const SAFE_ID_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,63}$/i;
 const STRICT_DECIMAL_PATTERN = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 const SAFE_RELATIVE_PATH_PATTERN = /^\/(?!\/)[a-zA-Z0-9/_-]*$/;
 
@@ -289,6 +379,15 @@ export function sanitizeModelSlug(raw: string | null | undefined): string | null
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > MAX_SLUG_LENGTH || !SAFE_SLUG_PATTERN.test(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}
+
+export function sanitizeSafeId(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || !SAFE_ID_PATTERN.test(trimmed)) {
     return null;
   }
   return trimmed;
@@ -331,8 +430,16 @@ export function buildCalculatorShareUrl<T extends object>(
   modelSlug: string | null | undefined,
   inputs: T,
   schema: ParamSchema<T>,
+  options?: { schemaVersion?: number },
 ): string {
   const params = new URLSearchParams();
+  if (
+    options?.schemaVersion !== undefined &&
+    Number.isInteger(options.schemaVersion) &&
+    options.schemaVersion >= 1
+  ) {
+    params.set('v', String(options.schemaVersion));
+  }
   const safeSlug = sanitizeModelSlug(modelSlug);
   if (safeSlug) {
     params.set('model', safeSlug);
@@ -369,6 +476,13 @@ export function buildCalculatorShareUrl<T extends object>(
           params.set(rule.param, safeRuleSlug);
         }
       }
+    } else if (rule.type === 'id') {
+      if (typeof value === 'string') {
+        const safeId = sanitizeSafeId(value);
+        if (safeId) {
+          params.set(rule.param, safeId);
+        }
+      }
     }
   }
 
@@ -380,6 +494,7 @@ export function buildCalculatorShareUrl<T extends object>(
 }
 
 export interface ParsedCalculatorParams<T extends object> {
+  schemaVersion: number | null;
   modelSlug: string | null;
   modelParamPresent: boolean;
   modelParamInvalid: boolean;
@@ -399,6 +514,7 @@ export function parseCalculatorParams<T extends object>(
 
   if (!rawQuery) {
     return {
+      schemaVersion: null,
       modelSlug: null,
       modelParamPresent: false,
       modelParamInvalid: false,
@@ -411,6 +527,7 @@ export function parseCalculatorParams<T extends object>(
 
   if (rawQuery.length > MAX_QUERY_LENGTH) {
     return {
+      schemaVersion: null,
       modelSlug: null,
       modelParamPresent: false,
       modelParamInvalid: false,
@@ -423,6 +540,19 @@ export function parseCalculatorParams<T extends object>(
 
   const params = new URLSearchParams(rawQuery);
   const ignoredInvalidParams: string[] = [];
+
+  let schemaVersion: number | null = null;
+  const versionValues = params.getAll('v');
+  if (versionValues.length > 1) {
+    ignoredInvalidParams.push('v');
+  } else if (versionValues.length === 1) {
+    const rawV = versionValues[0].trim();
+    if (/^[1-9]\d{0,2}$/.test(rawV)) {
+      schemaVersion = Number(rawV);
+    } else {
+      ignoredInvalidParams.push('v');
+    }
+  }
 
   const modelValues = params.getAll('model');
   const modelParamPresent = modelValues.length > 0;
@@ -514,10 +644,19 @@ export function parseCalculatorParams<T extends object>(
       } else {
         ignoredInvalidParams.push(rule.param);
       }
+    } else if (rule.type === 'id') {
+      const safeId = sanitizeSafeId(raw);
+      if (safeId) {
+        (result as Record<string, unknown>)[key as string] = safeId;
+        hasInputParams = true;
+      } else {
+        ignoredInvalidParams.push(rule.param);
+      }
     }
   }
 
   return {
+    schemaVersion,
     modelSlug,
     modelParamPresent,
     modelParamInvalid,

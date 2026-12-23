@@ -158,7 +158,12 @@ export default function CalculatorActionBar({
     }
   };
 
-  const peerTools = CALCULATOR_ROUTES.filter((route) => route.id !== currentToolId);
+  const currentRoute = CALCULATOR_ROUTES.find((route) => route.id === currentToolId);
+  const isTextTool = !currentRoute || currentRoute.category === 'text';
+  const peerTools = CALCULATOR_ROUTES.filter((route) => {
+    if (route.id === currentToolId) return false;
+    return isTextTool ? route.category === 'text' : route.category !== 'text';
+  });
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm space-y-2.5">
@@ -202,11 +207,13 @@ export default function CalculatorActionBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-semibold text-slate-500">Open model in:</span>
+          <span className="font-semibold text-slate-500">
+            {isTextTool ? 'Open model in:' : 'Other calculators:'}
+          </span>
           {peerTools.map((tool) => (
             <Link
               key={tool.id}
-              href={buildCrossToolUrl(tool.path, modelSlug)}
+              href={isTextTool ? buildCrossToolUrl(tool.path, modelSlug) : tool.path}
               className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
             >
               <span>{tool.shortLabel}</span>
