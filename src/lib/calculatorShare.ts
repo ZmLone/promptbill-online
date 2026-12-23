@@ -56,6 +56,12 @@ import {
   MAX_REFERENCE_IMAGES_PER_REQUEST,
   type ImageCostInputs,
 } from './imageCostCalculator.ts';
+import {
+  MAX_VIDEOS_PER_DAY,
+  MAX_VIDEO_DURATION_SECONDS,
+  MAX_VIDEO_PROMPT_TOKENS,
+  type VideoCostInputs,
+} from './videoCostCalculator.ts';
 
 export type CalculatorId =
   | 'cache-batch'
@@ -388,6 +394,14 @@ export const IMAGE_COST_PARAM_SCHEMA: ParamSchema<ImageCostInputs> = {
   referenceImagesPerRequest: { type: 'number', param: 'ref', min: 0, max: MAX_REFERENCE_IMAGES_PER_REQUEST, integer: true },
   imageInputTokensPerRequest: { type: 'number', param: 'iitok', min: 0, max: MAX_PROMPT_TOKENS_PER_REQUEST, integer: true },
   cachedInputPercent: { type: 'number', param: 'cache', min: 0, max: 100 },
+  useBatch: { type: 'boolean', param: 'batch' },
+};
+
+export const VIDEO_COST_PARAM_SCHEMA: ParamSchema<VideoCostInputs> = {
+  videosPerDay: { type: 'number', param: 'vpd', min: 0, max: MAX_VIDEOS_PER_DAY },
+  durationSeconds: { type: 'number', param: 'dur', min: 0, max: MAX_VIDEO_DURATION_SECONDS },
+  rateOptionId: { type: 'id', param: 'tier' },
+  promptInputTokensPerVideo: { type: 'number', param: 'ptok', min: 0, max: MAX_VIDEO_PROMPT_TOKENS, integer: true },
   useBatch: { type: 'boolean', param: 'batch' },
 };
 
