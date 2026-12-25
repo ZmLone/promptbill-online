@@ -14,7 +14,7 @@ import { getVoteCounts, voteInteractionStatistic } from '../../lib/votesServer';
 const PAGE_TITLE = 'LLM Leaderboard 2026 — Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
 const PAGE_DESC = clampMetaDescription(
-  'Compare active LLMs by verified benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
+  'Compare active LLMs by benchmark score, Score/$ efficiency, API token price (USD/1M), context window, and speed (tok/s).'
 );
 const leaderboardModels = buildLeaderboardData(getIncludedCatalogModels());
 
@@ -71,21 +71,24 @@ export default async function LeaderboardPage() {
     .filter(m => m.tokPerSec > 0).sort((a,b) => b.tokPerSec - a.tokPerSec)[0];
 
   const verifiedModelsCount = leaderboardModels.filter(m => m.evidenceNorm === 'Verified').length;
+  const primaryPricedCount = leaderboardModels.filter(m => m.pricingSourceTier === 'primary').length;
+  const secondaryPricedCount = leaderboardModels.filter(m => m.pricingSourceTier === 'secondary').length;
+  const benchmarkCitedCount = leaderboardModels.filter(m => m.benchmarkVerified).length;
 
   const faqItems = [
     {
       question: 'How is Score/$ calculated on the PromptBill LLM Leaderboard?',
       answer:
-        'Score/$ divides the selected benchmark score by the cost of 1,000 requests at 3,500 input and 500 output tokens each. The default uses composite scores and the cheapest listed endpoint for that mix.',
+        'Score/$ divides the selected benchmark score by the cost of 1,000 requests at 3,500 input and 500 output tokens each. The default uses composite scores and the cheapest listed endpoint for that mix. Models with $0 total cost or missing inputs show N/A.',
     },
     {
       question: 'What do Verified, Active, and Closed badges mean on PromptBill?',
       answer:
-        'Verified requires both pricing and composite benchmark records marked verified. Provider-specific quotes and speed measurements may have different sources. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
+        'Verified requires cited HTTPS source URLs on both pricing and benchmark records. Benchmarks or speeds without an external citation URL are labeled Estimated. Active indicates a production-supported endpoint (unlike Preview, Legacy, or Deprecated models). Closed indicates proprietary hosted API access, whereas Open Weight models publish downloadable weights.',
     },
     {
       question: 'How often are LLM benchmark scores and API prices verified?',
-      answer: `The leaderboard checks pricing and benchmark evidence separately. Currently ${verifiedModelsCount} of ${activeModels.length} tracked models have Verified provenance, last updated on ${lastVerifiedIso}.`,
+      answer: `The leaderboard checks pricing and benchmark evidence separately. Across ${activeModels.length} active tracked models: ${primaryPricedCount} have primary official pricing docs and ${secondaryPricedCount} have secondary router/aggregator pricing citations; ${benchmarkCitedCount} have external benchmark citation URLs and ${verifiedModelsCount} meet the combined Verified threshold (both pricing and benchmark cited). Last catalog update: ${lastVerifiedIso}.`,
     },
     {
       question: 'Which LLM currently leads the PromptBill benchmark rankings?',

@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getIncludedCatalogModels } from '../../lib/catalog';
+import { getIncludedCatalogModels, getModelEvidenceProfile } from '../../lib/catalog';
 import { ProductionAppShell } from '../../components/shell/ProductionAppShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LazyLlmPricingTableClient } from '../../components/LazyLlmPricingTableClient';
@@ -52,8 +52,13 @@ export default function Page() {
   );
 
   const verifiedCount = activeModels.filter(
-    (m) => String(m.pricingProvenance?.status || '').toLowerCase() === 'verified'
+    (m) => getModelEvidenceProfile(m).fields.pricing.verificationStatus === 'verified'
   ).length;
+  const primaryPricingCount = activeModels.filter((m) => {
+    const p = getModelEvidenceProfile(m).fields.pricing;
+    return p.verificationStatus === 'verified' && p.sourceTier === 'primary';
+  }).length;
+  const secondaryPricingCount = Math.max(0, verifiedCount - primaryPricingCount);
 
   const faqAnswer =
     'All LLM API token prices are normalized to USD per 1,000,000 input, cached input, output, and workload-blended tokens across official APIs and third-party inference hosts.';
@@ -144,9 +149,11 @@ export default function Page() {
           >
             Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
           </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-800 tabular-nums">
             <span>{activeModels.length} Models</span>
-            <span>{verifiedCount} Verified</span>
+            <span>
+              {verifiedCount} Pricing Cited ({primaryPricingCount} official · {secondaryPricingCount} router/feed)
+            </span>
             <span>{providerCount} Providers</span>
             <span>{endpointCount} Endpoints</span>
           </div>
@@ -163,7 +170,7 @@ export default function Page() {
             Blended LLM Token Pricing Methodology
           </h2>
           <p className="leading-relaxed">
-            {faqAnswer} Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Estimated values lack a verified primary timestamp; missing metrics show N/A.{' '}
+            {faqAnswer} Primary rates reflect Official API pricing separately from router/inference endpoints; blended cost per 1M tokens combines input tokens (adjusted by prompt cache hit share) with output tokens. Cited pricing distinguishes official provider docs ({primaryPricingCount}) from secondary router/aggregator feeds ({secondaryPricingCount}); missing metrics show N/A.{' '}
             <Link prefetch={false} href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
               Methodology
             </Link>

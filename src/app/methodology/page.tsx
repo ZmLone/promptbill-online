@@ -37,9 +37,14 @@ export default function MethodologyPage() {
             </li>
           </ul>
           <p className="text-xs text-slate-500 pt-1">
-            Current catalog snapshot: {freshness.totalModels} models ·{' '}
-            {freshness.verifiedPricingCount} with verified pricing provenance ·{' '}
-            {freshness.estimatedPricingCount} estimated/unverified pricing provenance · Latest recorded check:{' '}
+            Current catalog snapshot: {freshness.totalModels} models · Pricing cited:{' '}
+            {freshness.verifiedPricingCount} ({freshness.primaryVerifiedPricingCount} primary
+            official docs, {freshness.secondaryVerifiedPricingCount} secondary router/aggregator
+            feeds) · {freshness.estimatedPricingCount} estimated · Benchmarks:{' '}
+            {freshness.verifiedBenchmarkCount} with external citation URL,{' '}
+            {freshness.estimatedBenchmarkCount} catalog-estimated · Speed:{' '}
+            {freshness.verifiedSpeedCount} with external citation URL,{' '}
+            {freshness.estimatedSpeedCount} catalog-estimated · Latest recorded check:{' '}
             {freshness.latestVerifiedDate ?? 'Not recorded'}.
           </p>
         </section>
@@ -61,13 +66,19 @@ export default function MethodologyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong className="text-slate-900">Missing or unverified metrics:</strong> Models without a recorded score or speed value display <code className="font-mono text-xs">N/A</code> and sort to the bottom rather than receiving artificial scores.
+              <strong className="text-slate-900">Missing or unverified metrics:</strong> Models without a recorded score or speed value display <code className="font-mono text-xs">N/A</code> and sort to the bottom rather than receiving artificial scores. Values without an external citation URL are labeled <code className="font-mono text-xs">Estimated</code> rather than <code className="font-mono text-xs">Verified</code>.
             </li>
             <li>
               <strong className="text-slate-900">Throughput differences:</strong> Output speed (tok/s) depends on prompt length, concurrency, quantization, reasoning effort, and host hardware—comparing raw numbers across different providers or test conditions is approximate.
             </li>
             <li>
-              <strong className="text-slate-900">Value ratio:</strong> Where both a numeric score and a positive output price per 1M tokens exist, value is shown as <code className="font-mono text-xs">Score / Output Price ($ per 1M)</code>; models missing either value show <code className="font-mono text-xs">N/A</code>.
+              <strong className="text-slate-900">Score/$ (Canonical Value Efficiency):</strong> Calculated across all pages, charts, and rankings as{' '}
+              <code className="font-mono text-xs">Composite Score ÷ Cost of 1,000 standard requests (3,500 input + 500 output tokens each)</code>{' '}
+              using standard non-cached token rates. Free ($0 total) or incomplete records display <code className="font-mono text-xs">N/A</code> rather than dividing by zero.
+            </li>
+            <li>
+              <strong className="text-slate-900">3:1 Blended Price ($/1M tokens):</strong> A separate normalized unit-price metric computed as{' '}
+              <code className="font-mono text-xs">(3 × Input Rate + Output Rate) ÷ 4</code> (75% input / 25% output tokens) for quick apples-to-apples rate comparisons across token-billed models.
             </li>
           </ul>
           <div className="pt-2 flex flex-wrap gap-4 text-xs font-semibold">

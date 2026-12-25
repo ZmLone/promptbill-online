@@ -486,6 +486,8 @@ export default async function HomePage() {
       <MethodologySection
         totalModels={freshness.totalModels}
         verifiedPricingCount={freshness.verifiedPricingCount}
+        primaryVerifiedPricingCount={freshness.primaryVerifiedPricingCount}
+        secondaryVerifiedPricingCount={freshness.secondaryVerifiedPricingCount}
         estimatedPricingCount={freshness.estimatedPricingCount}
         unavailablePricingCount={freshness.unavailablePricingCount}
         verifiedEndpoints={verifiedEndpoints}

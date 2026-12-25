@@ -52,6 +52,8 @@ export interface LeaderboardModel {
   cleanSummary: string;
   evidenceNorm: LeaderboardEvidence;
   evidenceConfidence: EvidenceConfidence;
+  pricingSourceTier: 'primary' | 'secondary' | 'unknown';
+  benchmarkVerified: boolean;
   licenseNorm: LeaderboardLicense;
   licenseCategory: CanonicalLicenseCategory;
   lifecycleNorm: LeaderboardLifecycle;
@@ -74,7 +76,9 @@ function mapCanonicalEvidenceToLeaderboard(model: CatalogModel): LeaderboardEvid
   const ev = getModelEvidenceProfile(model);
   if (
     ev.fields.pricing.verificationStatus === 'verified' &&
-    ev.fields.benchmarks.verificationStatus === 'verified'
+    Boolean(ev.fields.pricing.sourceUrl) &&
+    ev.fields.benchmarks.verificationStatus === 'verified' &&
+    Boolean(ev.fields.benchmarks.sourceUrl)
   ) {
     return 'Verified';
   }
@@ -172,6 +176,10 @@ export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[]
       cleanSummary: sanitizeBlurb(model.bestFor || model.notes),
       evidenceNorm: mapCanonicalEvidenceToLeaderboard(model),
       evidenceConfidence: ev.overallConfidence,
+      pricingSourceTier: ev.fields.pricing.sourceTier,
+      benchmarkVerified:
+        ev.fields.benchmarks.verificationStatus === 'verified' &&
+        Boolean(ev.fields.benchmarks.sourceUrl),
       licenseNorm: mapCanonicalLicenseToLeaderboard(model),
       licenseCategory: model.licenseInfo.category,
       lifecycleNorm: mapCanonicalLifecycleToLeaderboard(model),

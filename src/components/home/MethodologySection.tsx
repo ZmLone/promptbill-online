@@ -7,6 +7,8 @@ import { ArrowRight, CheckCircle2, ChevronDown, Database, ShieldCheck, Split } f
 interface MethodologySectionProps {
   totalModels: number;
   verifiedPricingCount: number;
+  primaryVerifiedPricingCount?: number;
+  secondaryVerifiedPricingCount?: number;
   estimatedPricingCount: number;
   unavailablePricingCount: number;
   verifiedEndpoints: number;
@@ -24,7 +26,7 @@ const FAQS = [
   },
   {
     q: 'How does PromptBill separate verified pricing from estimates?',
-    a: 'Every pricing, benchmark, and speed record carries an explicit provenance status: Verified when backed by a primary provider source citation and verification date, Estimated when unverified, and Unavailable when data is missing. Observed dates are kept distinct from provider-effective dates.',
+    a: 'Pricing records with an HTTPS source URL and check date are labeled Verified, with primary official provider docs distinguished from secondary router/aggregator feeds. Benchmarks and throughput values without an external citation URL are labeled Estimated rather than Verified. Missing records remain Unavailable / N/A.',
   },
   {
     q: 'Do I need an account to save workloads or compare models?',
@@ -35,6 +37,8 @@ const FAQS = [
 export function MethodologySection({
   totalModels,
   verifiedPricingCount,
+  primaryVerifiedPricingCount,
+  secondaryVerifiedPricingCount,
   estimatedPricingCount,
   unavailablePricingCount,
   verifiedEndpoints,
@@ -60,8 +64,8 @@ export function MethodologySection({
               Explicit Provenance. Zero Fabricated Numbers.
             </h2>
             <p className="text-[15px] leading-relaxed" style={{ color: 'var(--pb-ink-secondary)' }}>
-              Every number in the catalog distinguishes primary verified sources from unverified
-              estimates and missing records.
+              Every number in the catalog distinguishes primary official sources from secondary
+              router citations, catalog estimates, and missing records.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -89,7 +93,7 @@ export function MethodologySection({
             className="mt-4 flex h-2.5 w-full overflow-hidden rounded-full"
             style={{ backgroundColor: 'var(--pb-surface-subtle)' }}
             role="img"
-            aria-label={`${verifiedPricingCount} verified, ${estimatedPricingCount} estimated, and ${unavailablePricingCount} unavailable pricing records`}
+            aria-label={`${verifiedPricingCount} cited pricing records (${primaryVerifiedPricingCount ?? 0} primary official docs, ${secondaryVerifiedPricingCount ?? 0} secondary router feeds), ${estimatedPricingCount} estimated, and ${unavailablePricingCount} unavailable`}
           >
             <div style={{ width: `${vPct.toFixed(1)}%`, backgroundColor: 'var(--pb-verified)' }} />
             <div style={{ width: `${ePct.toFixed(1)}%`, backgroundColor: 'var(--pb-estimated)' }} />
@@ -100,13 +104,15 @@ export function MethodologySection({
             <div className="pb-panel p-4">
               <dt className="flex items-center gap-2 text-[12px] font-semibold" style={{ color: 'var(--pb-verified)' }}>
                 <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--pb-verified)' }} />
-                Verified Pricing
+                Cited Pricing
               </dt>
               <dd className="pb-mono mt-1.5 text-[1.625rem] font-semibold leading-none" style={{ color: 'var(--pb-ink)' }}>
                 {verifiedPricingCount}
               </dd>
               <p className="mt-1.5 text-[12px]" style={{ color: 'var(--pb-ink-muted)' }}>
-                Backed by primary provider documentation &amp; check date.
+                {typeof primaryVerifiedPricingCount === 'number' && typeof secondaryVerifiedPricingCount === 'number'
+                  ? `${primaryVerifiedPricingCount} primary official docs · ${secondaryVerifiedPricingCount} secondary router/aggregator feeds.`
+                  : 'Backed by HTTPS source citation & check date.'}
               </p>
             </div>
             <div className="pb-panel p-4">
@@ -118,7 +124,7 @@ export function MethodologySection({
                 {estimatedPricingCount}
               </dd>
               <p className="mt-1.5 text-[12px]" style={{ color: 'var(--pb-ink-muted)' }}>
-                Flagged transparently until primary confirmation is recorded.
+                Uncited or derived values flagged transparently until cited.
               </p>
             </div>
             <div className="pb-panel p-4">

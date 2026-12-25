@@ -29,12 +29,14 @@ export async function GET() {
 - [About PromptBill](https://promptbill.online/about): Platform overview and data governance.
 
 ## Data Provenance & Metric Rules
-- **Verified**: Cross-checked against primary provider documentation or official API pricing tables with a verification timestamp (${freshness.verifiedPricingCount} models currently verified).
-- **Estimated**: Derived or third-party quote awaiting primary-source confirmation (${freshness.estimatedPricingCount} models).
+- **Verified Pricing**: Cross-checked against a cited HTTPS source with a verification timestamp (${freshness.verifiedPricingCount} models currently cited: ${freshness.primaryVerifiedPricingCount} primary official docs, ${freshness.secondaryVerifiedPricingCount} secondary router/aggregator feeds).
+- **Estimated**: Derived, bulk-imported, or uncited values lacking an external citation URL (${freshness.estimatedPricingCount} pricing, ${freshness.estimatedBenchmarkCount} benchmarks, ${freshness.estimatedSpeedCount} speeds).
+- **Cited Benchmarks / Speeds**: ${freshness.verifiedBenchmarkCount} benchmark records and ${freshness.verifiedSpeedCount} speed records currently carry direct external citation URLs.
 - **N/A**: Metric not published or unavailable (never substituted with $0).
-- **Input-Only ($0 Out)**: Indicates models with $0.00 output pricing where Score/$ does not divide by a paid output rate.
+- **Score/$ (Canonical Value Efficiency)**: Composite benchmark score divided by the cost of 1,000 standard requests (3,500 input + 500 output tokens each) at standard rates; free ($0 total) or incomplete quotes report N/A.
+- **Input-Only ($0 Out)**: Indicates models with $0.00 output pricing; Score/$ uses total reference-request cost (input + output) rather than output-only division.
 - **Single-pass**: Indicates non-generative models (such as classifiers, rerankers, or single-pass evaluators) where continuous output token generation speed (tok/s) does not apply.
-- **3:1 Blended Price**: Weighted per-1M token cost assuming 75% input tokens and 25% output tokens.
+- **3:1 Blended Price**: Separate normalized unit-price metric assuming 75% input tokens and 25% output tokens (\`(3 × input + output) / 4\`).
 - **Est. 10K Calls/Day**: Monthly cost estimate across 300,000 requests (1,500 input tokens and 500 output tokens per call).
 - **Currency & Units**: All token prices are normalized to USD per 1,000,000 (1M) tokens.
 - **Lifecycle Status**: Every model keeps a public page across its lifecycle. Preview, Deprecated, Retired, Superseded and Legacy models show a status badge and link to their successor where one is recorded; their historical pricing and benchmark data stay visible.
