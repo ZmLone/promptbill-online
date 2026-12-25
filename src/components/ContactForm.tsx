@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Send, CheckCircle2, AlertCircle, Loader2, ChevronDown, Mail, Globe } from 'lucide-react';
 
 const TOPICS = [
@@ -42,15 +43,38 @@ export function ContactForm() {
         }),
       });
 
-      const data = (await res.json()) as { ok?: boolean; id?: string; error?: string };
+      let data: {
+        ok?: boolean;
+        id?: string;
+        error?: string;
+        deliveryStatus?: string;
+        partialDelivery?: boolean;
+      } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
 
       if (!res.ok || !data.ok) {
         setStatus('error');
-        setFeedback(data.error || 'Something went wrong while sending your message.');
+        setFeedback(
+          data.error ||
+            'We could not deliver your message right now. Please try again or email contact@promptbill.online directly.',
+        );
+      } else if (data.partialDelivery || data.deliveryStatus === 'partial') {
+        setStatus('success');
+        setFeedback(
+          `Message delivered via our primary channel (Reference: ${data.id || 'sent'}), though a secondary notification channel failed. We will reply by email.`,
+        );
+        setName('');
+        setEmail('');
+        setSubject(TOPICS[0]);
+        setMessage('');
       } else {
         setStatus('success');
         setFeedback(
-          `Message sent (Reference: ${data.id || 'sent'}). We'll get back to you via email.`
+          `Message sent (Reference: ${data.id || 'sent'}). We'll get back to you via email.`,
         );
         setName('');
         setEmail('');
@@ -59,7 +83,7 @@ export function ContactForm() {
       }
     } catch {
       setStatus('error');
-      setFeedback('Network error while sending your message. Please try again.');
+      setFeedback('Network error while sending your message. Please try again or email contact@promptbill.online directly.');
     } finally {
       setSubmitting(false);
     }
@@ -206,6 +230,14 @@ export function ContactForm() {
               <span>{feedback}</span>
             </div>
           ) : null}
+
+          <p className="text-[11px] leading-relaxed text-slate-600">
+            Your name, email, and message are transmitted to respond to your inquiry (delivered via Resend email when configured). We do not log full messages or email addresses in server logs. See our{' '}
+            <Link href="/privacy-policy" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              Privacy Policy
+            </Link>
+            .
+          </p>
 
           <div className="pt-1">
             <button

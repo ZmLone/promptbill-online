@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
 
 const ACCOUNT_TYPES = ['Company', 'Individual'] as const;
@@ -65,15 +66,41 @@ export function EnquiryForm() {
         }),
       });
 
-      const data = (await res.json()) as { ok?: boolean; id?: string; error?: string };
+      let data: {
+        ok?: boolean;
+        id?: string;
+        error?: string;
+        deliveryStatus?: string;
+        partialDelivery?: boolean;
+      } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
 
       if (!res.ok || !data.ok) {
         setStatus('error');
-        setFeedback(data.error || 'Could not submit your enquiry right now.');
+        setFeedback(
+          data.error ||
+            'Could not deliver your enquiry right now. Please try again or email contact@promptbill.online directly.',
+        );
+      } else if (data.partialDelivery || data.deliveryStatus === 'partial') {
+        setStatus('success');
+        setFeedback(
+          `Enquiry delivered via our primary channel (Reference: ${data.id || 'sent'}), though a secondary notification channel failed. We will reply by email.`,
+        );
+        setName('');
+        setEmail('');
+        setCompany('');
+        setTopic(ENQUIRY_REASONS[0]);
+        setBudget(BUDGET_TIERS[1]);
+        setPlacement(PLACEMENTS[0]);
+        setMessage('');
       } else {
         setStatus('success');
         setFeedback(
-          `Enquiry submitted (Reference: ${data.id || 'sent'}). We have received your details and will reply by email.`
+          `Enquiry submitted (Reference: ${data.id || 'sent'}). We have received your details and will reply by email.`,
         );
         setName('');
         setEmail('');
@@ -85,7 +112,7 @@ export function EnquiryForm() {
       }
     } catch {
       setStatus('error');
-      setFeedback('Network error while submitting your enquiry. Please try again.');
+      setFeedback('Network error while submitting your enquiry. Please try again or email contact@promptbill.online directly.');
     } finally {
       setSubmitting(false);
     }
@@ -309,6 +336,14 @@ export function EnquiryForm() {
           <span>{feedback}</span>
         </div>
       ) : null}
+
+      <p className="text-[11px] leading-relaxed text-slate-600">
+        Your enquiry details are transmitted to respond to your request (delivered via Resend email when configured). We do not log full messages or email addresses in server logs. See our{' '}
+        <Link href="/privacy-policy" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       <div className="pt-1">
         <button
