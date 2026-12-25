@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getIncludedCatalogModels } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
+import { ProductionAppShell } from '../../components/shell/ProductionAppShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
 import { LazyLlmPricingTableClient } from '../../components/LazyLlmPricingTableClient';
 import { PricingHighlights } from '../../components/PricingHighlights';
@@ -126,12 +126,12 @@ export default function Page() {
   };
 
   return (
-    <SiteShell currentPath="/pricing" hidePageHeader>
-      <div className="max-w-6xl mx-auto space-y-8 pb-12">
+    <ProductionAppShell currentPath="/pricing">
+      <div className="w-full space-y-8 pb-8">
         <JsonLd data={jsonLd} />
 
         <PricingSectionNav active="llm-pricing" />
-        <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
+        <header data-pricing-hero="true" className="text-center mx-auto space-y-3">
           <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
             PromptBill · LLM API Token Rates
           </p>
@@ -140,7 +140,7 @@ export default function Page() {
           </h1>
           <p
             data-geo-summary="true"
-            className="text-sm sm:text-base text-slate-600 leading-relaxed"
+            className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"
           >
             Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
           </p>
@@ -171,6 +171,6 @@ export default function Page() {
           </p>
         </footer>
       </div>
-    </SiteShell>
+    </ProductionAppShell>
   );
 }

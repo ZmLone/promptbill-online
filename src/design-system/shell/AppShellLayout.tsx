@@ -8,6 +8,7 @@ import {
   APP_MOBILE_BOTTOM_NAV_ITEMS,
   APP_NAV_GROUPS,
   isNavItemActive,
+  resolveAppBreadcrumbs,
 } from './appNavigation';
 import { useShellPreferences } from './useShellPreferences';
 import { AppSidebar } from './AppSidebar';
@@ -96,10 +97,10 @@ export function WorkspaceSection({
 }
 
 /**
- * Reusable Stage 7B Professional Application Shell.
- * Features collapsible sidebar, expandable nav groups, persistent preferences,
- * ⌘K command search, wide analytical canvas, accessible focus-trapped mobile drawer,
- * workspace preferences dialog, and opt-in mobile quick bar.
+ * Reusable Stage 7B/8A Professional Application Shell.
+ * Features skip-to-content navigation, collapsible sidebar, expandable nav groups,
+ * persistent preferences, ⌘K command search, wide analytical canvas, accessible
+ * focus-trapped mobile drawer, workspace preferences dialog, and opt-in mobile quick bar.
  */
 export function AppShellLayout({
   currentPath,
@@ -113,6 +114,8 @@ export function AppShellLayout({
   brandSlot,
   footerNote,
   onNavigate,
+  onCommandNavigate,
+  contentClassName,
   catalogSearchEntries,
   enableCommandSearch = true,
   defaultWidthMode = 'standard',
@@ -128,6 +131,11 @@ export function AppShellLayout({
     }
     return map;
   }, [navGroups]);
+
+  const resolvedBreadcrumbs = useMemo(
+    () => (breadcrumbs && breadcrumbs.length > 0 ? breadcrumbs : resolveAppBreadcrumbs(currentPath, navGroups)),
+    [breadcrumbs, currentPath, navGroups],
+  );
 
   const {
     prefs,
@@ -197,6 +205,10 @@ export function AppShellLayout({
       suppressHydrationWarning
       className="pb-app-shell"
     >
+      <a href="#pb-main-content" className="pb-skip-link">
+        Skip to main content
+      </a>
+
       <div data-pb-inert-target="true" className="flex min-w-0 flex-1">
         <AppSidebar
           currentPath={currentPath}
@@ -213,7 +225,7 @@ export function AppShellLayout({
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader
-            breadcrumbs={breadcrumbs}
+            breadcrumbs={resolvedBreadcrumbs}
             onOpenMobileMenu={() => setMobileOpen(true)}
             mobileMenuTriggerRef={mobileTriggerRef}
             onOpenSearch={enableCommandSearch || onOpenSearch ? openSearch : undefined}
@@ -226,7 +238,9 @@ export function AppShellLayout({
           />
 
           <main
-            className="pb-app-main space-y-6"
+            id="pb-main-content"
+            tabIndex={-1}
+            className={['pb-app-main space-y-6 focus:outline-none', contentClassName].filter(Boolean).join(' ')}
             data-width={prefs.widthMode}
             data-has-bottom-nav={effectiveBottomNav ? 'true' : 'false'}
           >
@@ -418,7 +432,7 @@ export function AppShellLayout({
           onClose={() => setSearchOpen(false)}
           navGroups={navGroups}
           catalogEntries={catalogSearchEntries}
-          onNavigate={onNavigate}
+          onNavigate={onCommandNavigate ?? onNavigate}
           returnFocusRef={searchTriggerRef}
         />
       )}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SiteShell } from '../../components/SiteShell';
+import { ProductionAppShell } from '../../components/shell/ProductionAppShell';
 import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
 import { JsonLd } from '../../components/JsonLd';
 import Link from 'next/link';
@@ -71,22 +71,22 @@ export default function ModelsPage() {
   };
 
   return (
-    <SiteShell currentPath="/models" hidePageHeader fullBleed>
-      <div className="min-h-screen">
+    <ProductionAppShell currentPath="/models">
+      <div className="min-w-0">
         <JsonLd data={jsonLd} />
         <header className="catalog-heading">
           <div>
             <h1 data-hero-heading="true">Model directory</h1>
             <p>Browse {activeModels.length} models. Select two to compare prices and capabilities.</p>
           </div>
-          <Link href="/leaderboard">View leaderboard →</Link>
+          <Link prefetch={false} href="/leaderboard">View leaderboard →</Link>
         </header>
 
         <ModelsDirectoryClient models={directoryModels} />
 
         <section
           data-geo-facts="true"
-          className="border-t border-slate-200 px-4 py-8 sm:px-8 sm:py-10 lg:px-12"
+          className="border-t border-slate-200 px-2 py-8 sm:px-4 sm:py-10"
         >
           <div className="mx-auto max-w-3xl text-center">
             <h2 id="models-method-heading" className="text-sm font-semibold text-slate-900">
@@ -101,6 +101,6 @@ export default function ModelsPage() {
           </div>
         </section>
       </div>
-    </SiteShell>
+    </ProductionAppShell>
   );
 }

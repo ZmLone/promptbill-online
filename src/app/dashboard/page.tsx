@@ -1,4 +1,5 @@
-import { SiteShell } from '@/components/SiteShell';
+import Link from 'next/link';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
 import { PersonalWorkspace } from '@/components/PersonalWorkspace';
 import { getIncludedCatalogModels } from '@/lib/catalog';
 import { buildCatalogAlternativeChanges } from '@/lib/catalogAlternativeAlerts';
@@ -17,13 +18,27 @@ export default function Page() {
   const releases = buildCatalogTimeline(models).filter(event => event.category === 'launch');
   const alternativeChanges = buildCatalogAlternativeChanges(models);
   return (
-    <SiteShell title="Your PromptBill dashboard" subtitle="YOUR WORKSPACE" currentPath="/dashboard">
+    <ProductionAppShell
+      currentPath="/dashboard"
+      pageTitle="Your PromptBill dashboard"
+      pageSubtitle="Local-first workspace · Track watched models, saved workloads, budget warnings, and catalog changes."
+      pageActions={
+        <>
+          <Link prefetch={false} href="/models" className="pb-btn-secondary pb-btn-sm">
+            Browse Models
+          </Link>
+          <Link prefetch={false} href="/compare" className="pb-btn-primary pb-btn-sm">
+            Compare Models
+          </Link>
+        </>
+      }
+    >
       <PersonalWorkspace
         models={buildWorkspaceModelData(models)}
         view="dashboard"
         releases={releases}
         alternativeChanges={alternativeChanges}
       />
-    </SiteShell>
+    </ProductionAppShell>
   );
 }

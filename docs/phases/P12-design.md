@@ -129,4 +129,54 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for component APIs, route inventory,
 - Existing P02 catalog evidence gaps documented in `docs/PROGRESS.md` remain unchanged.
 
 ### Gate
-- **Stage 7B:** Complete and verified on `design/stage-7b-application-shell`. **Stop and wait for explicit visual approval before migrating production pages, merging to `main`, deploying, or starting Stage 8.**
+- **Stage 7B:** Approved, merged into `main` via PR #44 (`c9b2b6aff1ac95abfdccefa980fe6a74162fefaf`, implementation `ddb95f4`), CI passed (`Workers Builds: promptbill-online`), final review PASS (0 Critical/High/Medium, 2 informational). PR #44 description enriched with verification summary.
+
+## Stage 8A — Production Application Shell Integration (`design/stage-8a-production-shell`)
+
+See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for the complete 5-category 53-route classification, component contracts, and Stage 8B–8E migration sequence.
+
+### Scope & Architecture
+- **Production shell entry (`src/components/shell/`):**
+  - `ProductionAppShell.tsx` (Server Component): imports scoped `tokens.css`, `primitives.css`, and `app-compat.css`; renders `<NavigationProgress />`, `<ProductionAppShellClient />`, and the inline pre-paint theme script `getPrePaintThemeScript('[data-pb-surface="app"]')`.
+  - `ProductionAppShellClient.tsx` (`'use client'`): imports `AppShellLayout` directly (never the full barrel) to keep route bundles lean, derives live active path via `usePathname()`, wires `PrecisionMark` home link, and routes `⌘K` command search selections through `useRouter().push()`.
+  - `AppShellStates.tsx`: delayed (`180ms`) `AppShellLoading` skeleton and accessible `role="alert"` `AppShellError` boundary wired into `loading.tsx` and `error.tsx` for all three pilot routes.
+- **Stage 7B shell upgrades (shared, zero duplication):**
+  - `AppShellLayout.tsx` + `primitives.css`: added accessible skip-to-content link (`.pb-skip-link` → `#pb-main-content`), sticky `--site-banner-offset` awareness on `.pb-sidebar` and `.pb-app-header`, automatic route-aware breadcrumb fallback (`resolveAppBreadcrumbs`), and `onCommandNavigate` separation so sidebar `<Link>`s retain native browser behavior.
+  - `theme.ts` + `tokens.css`: reference-counted + DOM-surface-checked unmount cleanup (`shouldClearDocumentTheme`) prevents flicker or premature attribute removal across migrated-surface navigations while preserving 100% cleanup when entering legacy `SiteShell` routes; boosted dark/light root overscroll specificity against `:root[data-modality]` and `:root[data-pricing-route]`.
+  - `app-compat.css`: targeted semantic-token compatibility styling scoped strictly to `[data-pb-surface="app"] .pb-app-content` (no colour inversion, zero leakage into homepage or legacy `SiteShell` routes), plus responsive `/models` `.directory-controls` filter-grid fix so all 16 filter dropdowns render full-width on desktop and search spans full-width on mobile.
+- **Controlled pilot migration (3 routes):**
+  - `/models` (`src/app/models/page.tsx` + `loading.tsx` + `error.tsx`) — preserves `generateMetadata`, `CollectionPage`/`BreadcrumbList`/`ItemList` JSON-LD, query-param state, multi-select comparison bar, and `[data-geo-facts]`.
+  - `/pricing` (`src/app/pricing/page.tsx` + `loading.tsx` + `error.tsx`) — preserves metadata, `WebPage`/`Dataset`/`BreadcrumbList`/`ItemList`/`FAQPage` JSON-LD, `PricingSectionNav`, `PricingHighlights`, and code-split `LazyLlmPricingTableClient`.
+  - `/dashboard` (`src/app/dashboard/page.tsx` + `loading.tsx` + `error.tsx`) — preserves metadata, `PersonalWorkspace`, `WorkspaceBackup`, `DashboardSummary`, and `promptbill-workspace-v2` localStorage compatibility, with contextual `Browse Models` / `Compare Models` header actions.
+
+### Verified Evidence (Stage 8A)
+- **Static & unit verification:**
+  - `npm run type-check`: exit 0 (`0` errors).
+  - Targeted `eslint` (`src/design-system/`, `src/components/shell/`, pilot routes): exit 0 (`0` errors, `0` warnings). Full `npm run lint`: exit 0 (`0` errors, `10` pre-existing warnings in untouched files).
+  - `npm run test:design-system`: **9/9** passed (added `shouldClearDocumentTheme` and `resolveAppBreadcrumbs` unit tests).
+  - `npm run test:pricing`, `test:timeline` (**4/4**), `test:dedupe`, `test:dedupe-verdict`, `test:name-cleanup`, `test:alert-email` (**15/15**), `test:alert-webhook` (**12/12**), workspace & P03 discovery suite (**26/26**): all passed.
+  - `npm run audit:catalog`: 323 models, 0 hard errors. `npm run audit:search`: 1,356 sitemap URLs, 0 issues.
+  - `npm run build:next`: **1,374/1,374** static pages exported, `0` errors, `0` new warnings (same 6 pre-existing warnings). Zero `app-shell`/`showcase`/`design-system` files in `out/` or `out/sitemap.xml`.
+- **Bundle size comparison (Before vs. Stage 8A):**
+  - `/`: `22.5 kB` / `159 kB` → **`20.2 kB` / `160 kB`** (`-2.3 kB` route / `+1 kB` FLJS)
+  - `/models`: `11.2 kB` / `140 kB` → **`11.9 kB` / `141 kB`** (`+0.7 kB` route / `+1 kB` FLJS)
+  - `/pricing`: `139 B` / `131 kB` → **`1.03 kB` / `138 kB`** (`+0.89 kB` route / `+7 kB` FLJS)
+  - `/dashboard`: `139 B` / `135 kB` → **`1.16 kB` / `137 kB`** (`+1.02 kB` route / `+2 kB` FLJS)
+  - Shared First Load JS: `103 kB` → **`103 kB`** (`0 kB` delta).
+- **Playwright verification against static `out/` export:**
+  - Console errors / page errors / failed requests: **`0` / `0` / `0`**.
+  - Responsive overflow (`320`, `390`, `768`, `1024`, `1440`, `1920` px × light/dark × 4 routes = 48 checks): **`0` overflow** (`48/48`).
+  - SEO preservation (`/`, `/models`, `/pricing`, `/dashboard`): **100% exact match** on `title`, `description`, `canonical`, `og:url`, JSON-LD `@type` lists, and `<h1>`.
+  - Theme continuity (`/` dark → `/models` → `/pricing` → `/dashboard`): dark preserved across all transitions with exact active sidebar highlights and breadcrumbs; cross-tab sync (`tab2 → light`) synced `tab1`; system `prefers-color-scheme: dark` resolved automatically; reduced-motion verified (`sidebarTransition: 0s`).
+  - Legacy CSS isolation (6/6 routes navigated from dark `/models`: `/tools`, `/compare`, `/methodology`, `/workloads`, `/pricing/cheapest-models`, `/about`): `hasSiteShell: true`, `hasPbSurface: false`, `pbActiveTheme: null`, `pbHomeTheme: null`, `headerCount: 1`, `appHeaderCount: 0`.
+  - Pilot functional regressions: `/models?q=claude&sort=score_desc` (`13 of 323 models`, 2-model selection bar → `/compare?models=claude-fable-5-2,claude-opus-5-5`), `/pricing` (25 → 21 Gemini rows, First-Party toggle, Calc link `/cost/gemini-2-5-flash-lite`), `/dashboard` (`Follow Claude Fable 5.2` → reload persistence `1` → `Unfollow` → `0`).
+  - Accessibility: skip-to-content focused on first `Tab` & activates to `#pb-main-content`; collapsed sidebar tooltip (`"AI Models"`, `inViewport: true`); collapse/width/group prefs persist across reload; `Ctrl+K` returns `9` Claude hits & closes on `Escape`; mobile drawer focus trap **3/3 cycles** (`inertOk: true`, `escaped: 0`, `restored: true`); computed WCAG AA contrast (`6.33:1`–`18.06:1` light, `6.92:1`–`17.89:1` dark).
+
+### Remaining Limitations & Technical Debt
+- Pilot route inner content intentionally uses scoped compatibility CSS (`app-compat.css`) rather than a full component rewrite; full content polish is deferred to post-shell-migration stages.
+- On `/models` desktop (`1440px` with expanded `248px` sidebar), long `Alternatives` inline links and `$8.00 / $40.00` price cells wrap narrowly inside the legacy fixed-percentage table colgroup (`25/11/10/...`); expanding to **Wide analytical canvas** or collapsing the sidebar gives full breathing room until Stage 8C/content redesign.
+- Remaining 40+ application/editorial routes remain on legacy `SiteShell` until explicit Stage 8A approval and incremental Stages 8B–8E rollout.
+- Live Worker API endpoints (`/api/votes`, `/api/playground`), production deployment (`promptbill.online`), and external automated polling remain untouched and unverified.
+
+### Gate
+- **Stage 8A:** Complete and verified on `design/stage-8a-production-shell`. **Stop and wait for explicit visual approval before opening a PR, merging to `main`, deploying, or beginning Stage 8B.**

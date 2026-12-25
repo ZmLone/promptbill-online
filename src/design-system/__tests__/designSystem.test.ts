@@ -3,7 +3,13 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PB_COLORS, getContrastRatio } from '../tokens.ts';
-import { getPrePaintThemeScript, readStoredTheme, resolveTheme, THEME_STORAGE_KEY } from '../theme.ts';
+import {
+  getPrePaintThemeScript,
+  readStoredTheme,
+  resolveTheme,
+  shouldClearDocumentTheme,
+  THEME_STORAGE_KEY,
+} from '../theme.ts';
 import { getNextTrappedFocusIndex } from '../components/Dialog.tsx';
 import {
   APP_EXTRA_COMMAND_ITEMS,
@@ -12,6 +18,7 @@ import {
   PROMPTBILL_ROUTE_INVENTORY,
   isNavItemActive,
   resolveActiveNavHref,
+  resolveAppBreadcrumbs,
 } from '../shell/appNavigation.ts';
 import {
   DEFAULT_SHELL_PREFERENCES,
@@ -136,4 +143,42 @@ test('shell preferences parser handles defaults, valid round-trip, and corrupt i
   assert.equal(sanitized.widthMode, 'standard');
   assert.equal(sanitized.showMobileBottomNav, false);
   assert.deepEqual(sanitized.expandedGroups, { workspace: true });
+});
+
+test('shouldClearDocumentTheme clears only when zero consumers remain and no design-system surface is mounted', () => {
+  assert.equal(shouldClearDocumentTheme(0, false), true);
+  assert.equal(shouldClearDocumentTheme(0, true), false);
+  assert.equal(shouldClearDocumentTheme(1, false), false);
+  assert.equal(shouldClearDocumentTheme(2, true), false);
+});
+
+test('resolveAppBreadcrumbs produces deterministic route-aware crumbs anchored at Home', () => {
+  assert.deepEqual(resolveAppBreadcrumbs('/models'), [
+    { label: 'Home', href: '/' },
+    { label: 'AI Models' },
+  ]);
+  assert.deepEqual(resolveAppBreadcrumbs('/pricing'), [
+    { label: 'Home', href: '/' },
+    { label: 'API Pricing' },
+  ]);
+  assert.deepEqual(resolveAppBreadcrumbs('/dashboard'), [
+    { label: 'Home', href: '/' },
+    { label: 'Workspace' },
+    { label: 'Dashboard' },
+  ]);
+  assert.deepEqual(resolveAppBreadcrumbs('/pricing/price-history'), [
+    { label: 'Home', href: '/' },
+    { label: 'API Pricing', href: '/pricing' },
+    { label: 'Price History' },
+  ]);
+  assert.deepEqual(resolveAppBreadcrumbs('/tools/token-counter'), [
+    { label: 'Home', href: '/' },
+    { label: 'All Tools', href: '/tools' },
+    { label: 'Token Counter' },
+  ]);
+  assert.deepEqual(resolveAppBreadcrumbs('/models/gpt-6-2-astra'), [
+    { label: 'Home', href: '/' },
+    { label: 'AI Models', href: '/models' },
+    { label: 'Gpt 6 2 Astra' },
+  ]);
 });

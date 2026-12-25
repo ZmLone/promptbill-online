@@ -56,6 +56,10 @@ export interface AppShellProps {
   brandSlot?: React.ReactNode;
   footerNote?: string;
   onNavigate?: AppShellNavigateHandler;
+  /** Optional navigation handler specifically for ⌘K command search selections (e.g. Next.js router.push). */
+  onCommandNavigate?: AppShellNavigateHandler;
+  /** Optional className applied to the main content wrapper inside `<main>`. */
+  contentClassName?: string;
   /** Optional preloaded catalog entries for command search (avoids fetch in offline/dev previews). */
   catalogSearchEntries?: AppCommandCatalogEntry[];
   /** Enable the built-in ⌘K Command Search dialog. Defaults to true. */
