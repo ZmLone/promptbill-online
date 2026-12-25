@@ -26,6 +26,7 @@ import { InteractiveCostEstimator } from '@/components/home/InteractiveCostEstim
 import { IntelligenceShowcase, type HomeModelPoint } from '@/components/home/IntelligenceShowcase';
 import { PlatformSuiteSection, type StagingModelOption } from '@/components/home/PlatformSuiteSection';
 import { MethodologySection } from '@/components/home/MethodologySection';
+import { getPrePaintThemeScript } from '@/design-system/themeScript';
 
 const HOME_URL = 'https://promptbill.online';
 const HOME_DESCRIPTION = clampMetaDescription(
@@ -75,7 +76,7 @@ function evidenceLabel(status: string): 'Verified' | 'Estimated' | 'Unavailable'
   return 'Unavailable';
 }
 
-const PRE_PAINT_THEME_SCRIPT = `(function(){try{var k='promptbill-theme-v1';var s=localStorage.getItem(k);var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.pbHomeTheme=t;var el=document.querySelector('[data-pb-surface="unified-home"]');if(el)el.setAttribute('data-pb-theme',t);}catch(e){}})();`;
+const PRE_PAINT_THEME_SCRIPT = getPrePaintThemeScript('[data-pb-surface="unified-home"]');
 
 export default async function HomePage() {
   const includedModels = getIncludedCatalogModels();

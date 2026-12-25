@@ -1,0 +1,98 @@
+# PromptBill Unified Design System (Stage 7A)
+
+Source of truth: Approved Stage 6B unified homepage (`94dd1a5`, merged via PR #42 at `590c08b`).
+
+## 1. Architecture & Isolation Contract
+
+All styles and tokens are strictly scoped to `[data-pb-surface]`:
+- Public homepage: `data-pb-surface="unified-home"`
+- Future Stage 7B application shell: `data-pb-surface="app"`
+- Development-only component showcase: `data-pb-surface="showcase"`
+
+Legacy `SiteShell` routes do **not** carry `data-pb-surface`, and `useTheme()` calls `clearDocumentTheme()` on unmount to remove `data-pb-active-theme` and `data-pb-home-theme` from `<html>`. Result: zero dark-mode leakage or CSS bleed across legacy secondary pages until explicit migration stages.
+
+```text
+src/design-system/
+├── themeScript.ts          # Server-safe theme constants, resolvers & pre-paint script
+├── theme.ts                # Client useTheme() hook (useSyncExternalStore + unmount cleanup)
+├── tokens.ts               # Typed token registry + pure WCAG contrast helper
+├── tokens.css              # Light & dark CSS custom properties scoped to [data-pb-surface]
+├── primitives.css          # Scoped surface, typography, form, table, overlay & shell styles
+├── index.ts                # Public barrel export
+├── components/             # Zero-dependency accessible React primitives
+├── shell/                  # Stage 7B workspace shell foundations (unwired on legacy routes)
+└── __tests__/
+    └── designSystem.test.ts
+```
+
+> **Tailwind specificity note:** Component classes in `primitives.css` are unlayered. To hide a `.pb-icon-btn` or `.pb-btn-*` responsively with Tailwind utility classes (`lg:hidden`, `sm:inline-flex`), wrap the button in a parent `<span className="lg:hidden">`.
+
+## 2. Finalized Design Token Inventory
+
+### Light & Dark Color Palettes (`PB_COLORS` / `tokens.css`)
+
+| Role | Light (`[data-pb-theme="light"]`) | Dark (`[data-pb-theme="dark"]`) |
+|---|---|---|
+| Canvas (`--pb-bg`) | `#FAFAF9` | `#0B0B0E` |
+| Surface (`--pb-surface`) | `#FFFFFF` | `#121216` |
+| Subtle Surface (`--pb-surface-subtle`) | `#F3F2EE` | `#18181E` |
+| Elevated Surface (`--pb-surface-elevated`) | `#FFFFFF` | `#1D1D24` |
+| Border (`--pb-border`) | `#E5E4DE` | `#262630` |
+| Strong Border (`--pb-border-strong`) | `#CECCC3` | `#373746` |
+| Primary Ink (`--pb-ink`) | `#111113` (18.06:1) | `#F4F4F6` (17.89:1) |
+| Secondary Ink (`--pb-ink-secondary`) | `#43434B` | `#C2C2CE` |
+| Muted Ink (`--pb-ink-muted`) | `#5C5C66` (6.61:1) | `#9898A8` (6.58:1) |
+| Violet Accent (`--pb-accent`) | `#6D28D9` (7.1:1 w/ white) | `#7C3AED` (5.7:1 w/ white) |
+| Violet Accent Text (`--pb-accent-text`) | `#5B21B6` | `#C4B5FD` |
+| Verified (`--pb-verified`) | `#0F766E` | `#34D399` |
+| Estimated (`--pb-estimated`) | `#92400E` | `#FBBF24` |
+| Danger (`--pb-danger`) | `#B91C1C` | `#F87171` |
+| Info (`--pb-info`) | `#1D4ED8` | `#60A5FA` |
+| Logo Contrast Chip (`--pb-logo-chip-bg`) | `#FFFFFF` | `#F4F4F6` |
+
+### Data Visualization Palette (`--pb-chart-1..6`)
+- **Light:** `#6D28D9`, `#0F766E`, `#2563EB`, `#B45309`, `#BE123C`, `#52525B` (grid `#E8E7E1`, default dot `#71717A`).
+- **Dark:** `#A78BFA`, `#34D399`, `#60A5FA`, `#FBBF24`, `#FB7185`, `#94A3B8` (grid `#202029`, default dot `#7C7C8E`).
+
+### Typography, Spacing, Radii, Elevation, Motion, Z-Index & Breakpoints
+- **Fonts:** Existing local variable `Inter` (`--pb-font-sans`) + system monospace with `tabular-nums` (`--pb-font-mono`).
+- **Type scale:** eyebrow `0.6875rem` / 600 / `+0.08em`; xs `0.75rem`; sm `0.8125rem`; base `0.875rem`; md `0.9375rem`; lg `1.0625rem`; h3 `1rem` / 620; h2 `clamp(1.5rem, 2.8vw, 2.125rem)` / 650 / `-0.03em`; display `clamp(2.125rem, 4.8vw, 3.625rem)` / 680 / `-0.04em`.
+- **Spacing scale:** `0`, `0.25`, `0.5`, `0.75`, `1`, `1.25`, `1.5`, `2`, `2.5`, `3`, `4`, `5` rem (`--pb-space-1..20`).
+- **Radii:** `xs: 6px`, `sm: 8px`, `md: 12px`, `lg: 16px`, `xl: 20px`, `full: 9999px`.
+- **Elevation:** `--pb-shadow-xs`, `--pb-shadow-sm`, `--pb-shadow-md` (calibrated separately for light alabaster vs. dark obsidian).
+- **Motion:** `--pb-ease-out: cubic-bezier(0.22, 1, 0.36, 1)`; durations `160ms` (fast), `260ms` (base), `420ms` (slow). Full disable under `@media (prefers-reduced-motion: reduce)`.
+- **Z-index layers:** `base: 0`, `sticky: 20`, `header: 40`, `dropdown: 45`, `overlay: 50`, `modal: 60`, `tooltip: 70`, `toast: 80`.
+- **Breakpoints:** `320`, `390`, `640`, `768`, `1024`, `1280`, `1440`, `1920` px.
+- **Layout:** `--pb-max-width: 1280px`, `--pb-header-h: 64px`, `--pb-sidebar-w: 248px`, `--pb-sidebar-collapsed-w: 64px`.
+
+## 3. Reusable Component Inventory (`src/design-system/components/`)
+
+| File | Exports | Notes |
+|---|---|---|
+| `Button.tsx` | `Button`, `IconButton`, `ButtonLink` | `primary`, `secondary`, `ghost`, `danger`; `sm`/`md`/`lg`; `loading` spinner & `disabled`. |
+| `Badge.tsx` | `Badge`, `StatusBadge` | `verified`, `estimated`, `danger`, `info`, `neutral`, `accent`. |
+| `Card.tsx` | `Card`, `Panel`, `Container`, `SectionHeader` | Editorial surfaces, responsive max-width container, heading slots. |
+| `MetricCard.tsx` | `MetricCard`, `StatGrid` | Tabular numeric KPI cards with optional status badge. |
+| `FormControls.tsx` | `Input`, `SearchInput`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `RangeSlider` | Accessible labels, `aria-invalid`, `aria-describedby`, error & hint states. |
+| `Tabs.tsx` | `Tabs`, `SegmentedControl`, `FilterChip`, `FilterBar` | Keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation on `Tabs`. |
+| `DataTable.tsx` | `DataTableContainer`, `Table`, `TableHead`, `TableBody`, `TableRow`, `TableHeaderCell`, `TableCell` | Keyboard-focusable scroll region (`role="region"`), dynamic scroll-edge fade shadows, `aria-sort` header controls. |
+| `Dialog.tsx` | `Dialog`, `Drawer`, `getFocusableElements`, `getNextTrappedFocusIndex` | Initial focus transfer, strict `Tab`/`Shift+Tab` focus trap, background `[data-pb-inert-target]` marked `inert` + `aria-hidden`, `Escape` close, scroll lock, trigger focus restoration. |
+| `Overlay.tsx` | `DropdownMenu`, `Popover`, `Tooltip` | `Escape` dismiss, click-outside close, `aria-expanded` / `aria-describedby`, focus return. |
+| `NavigationPrimitives.tsx` | `Breadcrumbs`, `Pagination` | Semantic `<nav aria-label="Breadcrumb">` & accessible pagination. |
+| `Feedback.tsx` | `Alert`, `Skeleton`, `EmptyState`, `ErrorState` | `role="status"` / `role="alert"`, dismissible alerts, reduced-motion-safe skeletons. |
+| `ChartPrimitives.tsx` | `ChartContainer`, `ChartLegend`, `ChartTooltipCard` | Accessible `<figure>` chart framing with legend & tabular tooltip card. |
+| `ThemeToggle.tsx` | `ThemeToggle` | Uses centralized `useTheme()`. |
+
+## 4. Stage 7B Application Shell Foundations (`src/design-system/shell/`)
+
+Unwired on legacy secondary routes until Stage 7B approval:
+- `AppShellTypes.ts` — typed `AppNavItem`, `AppNavGroup`, `AppShellProps`.
+- `AppSidebar.tsx` — collapsible (`248px` / `64px`) sidebar with grouped navigation, `aria-current="page"`, and badges.
+- `AppHeader.tsx` — `64px` sticky app bar with mobile drawer trigger (wrapped in `lg:hidden`), `Breadcrumbs`, `⌘K` search slot, and `ThemeToggle`.
+- `AppShellLayout.tsx` — `data-pb-surface="app"` wrapper, `PageHeader`, `DashboardGrid`, `WorkspaceSection`, and mobile focus-trapped `Drawer`.
+
+## 5. Development-Only Showcase & Commands
+
+- **Command:** `npm run design:showcase` (starts standalone `esbuild` + `@tailwindcss/postcss` server at `http://127.0.0.1:3107/`).
+- **Isolation:** Located in `dev/design-system/`, strictly outside `src/app/`, `public/`, and `worker/`. Serves `X-Robots-Tag: noindex, nofollow, noarchive` and `robots.txt: Disallow: /`. Verified zero files in `out/` and zero entries in `out/sitemap.xml`.
+- **Unit tests:** `npm run test:design-system` (WCAG AA contrast verification across all core light/dark pairs, theme resolver/script checks, focus-trap wrap math).

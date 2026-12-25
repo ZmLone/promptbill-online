@@ -34,11 +34,11 @@ import {
 import { formatCurrency } from '@/lib/pricingEngine';
 import { LazyProviderLogo } from '@/components/LazyProviderLogo';
 import { NavigationProgress } from '@/components/NavigationProgress';
+import { useTheme, type ThemeMode } from '@/design-system/theme';
+import { Dialog, Drawer } from '@/design-system/components/Dialog';
 import { PrecisionMark } from './PrecisionMark';
 
-export type ThemeMode = 'light' | 'dark';
-
-const THEME_STORAGE_KEY = 'promptbill-theme-v1';
+export type { ThemeMode };
 
 interface DropdownGroup {
   heading: string;
@@ -147,57 +147,15 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
   const [entries, setEntries] = useState<CatalogIndexEntry[] | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
 
+  const { theme, toggleTheme } = useTheme();
+
   const navRef = useRef<HTMLDivElement>(null);
   const toolsTriggerRef = useRef<HTMLButtonElement>(null);
   const workspaceTriggerRef = useRef<HTMLButtonElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const theme = React.useSyncExternalStore<ThemeMode>(
-    (onStoreChange) => {
-      const onStorage = (e: StorageEvent) => {
-        if (e.key === THEME_STORAGE_KEY) onStoreChange();
-      };
-      const onThemeEvent = () => onStoreChange();
-      window.addEventListener('storage', onStorage);
-      window.addEventListener('pb-theme-change', onThemeEvent);
-      return () => {
-        window.removeEventListener('storage', onStorage);
-        window.removeEventListener('pb-theme-change', onThemeEvent);
-      };
-    },
-    () => {
-      try {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === 'light' || saved === 'dark') return saved;
-        if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
-      } catch {
-        // ignore storage errors
-      }
-      return 'light';
-    },
-    () => 'light',
-  );
-
-  // Sync root dataset attribute for overscroll color-scheme without mutating React state
-  useEffect(() => {
-    document.documentElement.dataset.pbHomeTheme = theme;
-    return () => {
-      delete document.documentElement.dataset.pbHomeTheme;
-    };
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.pbHomeTheme = next;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
-    window.dispatchEvent(new Event('pb-theme-change'));
-  }, [theme]);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
 
   const ensureCatalogLoaded = useCallback(() => {
     if (entries || searchLoading) return;
@@ -222,17 +180,9 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
 
   const closeCommandSearch = useCallback(() => {
     setSearchOpen(false);
-    requestAnimationFrame(() => searchTriggerRef.current?.focus());
   }, []);
 
-  // Focus search input when modal opens
-  useEffect(() => {
-    if (!searchOpen) return;
-    const id = requestAnimationFrame(() => searchInputRef.current?.focus());
-    return () => cancelAnimationFrame(id);
-  }, [searchOpen]);
-
-  // Global keyboard shortcuts (Cmd/Ctrl+K, Escape) & click-outside menus
+  // Global keyboard shortcuts (Cmd/Ctrl+K, Escape for desktop dropdowns) & click-outside menus
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -244,19 +194,11 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
         }
         return;
       }
-      if (e.key === 'Escape') {
-        if (searchOpen) {
-          e.preventDefault();
-          closeCommandSearch();
-        } else if (openMenu) {
-          const prev = openMenu;
-          setOpenMenu(null);
-          if (prev === 'tools') toolsTriggerRef.current?.focus();
-          if (prev === 'workspace') workspaceTriggerRef.current?.focus();
-        } else if (mobileOpen) {
-          setMobileOpen(false);
-          mobileTriggerRef.current?.focus();
-        }
+      if (e.key === 'Escape' && openMenu && !searchOpen && !mobileOpen) {
+        const prev = openMenu;
+        setOpenMenu(null);
+        if (prev === 'tools') toolsTriggerRef.current?.focus();
+        if (prev === 'workspace') workspaceTriggerRef.current?.focus();
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -271,16 +213,6 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
       document.removeEventListener('pointerdown', onPointerDown);
     };
   }, [searchOpen, openMenu, mobileOpen, openCommandSearch, closeCommandSearch]);
-
-  // Lock background scroll while overlays are open
-  useEffect(() => {
-    if (!searchOpen && !mobileOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [searchOpen, mobileOpen]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -355,6 +287,7 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
         suppressHydrationWarning
         className="flex flex-col"
       >
+        <div data-pb-inert-target="true" className="flex min-h-dvh flex-col">
         {/* Skip link for keyboard accessibility */}
         <a
           href="#main-content"
@@ -754,281 +687,251 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
             ))}
           </ul>
         </nav>
+        </div>
 
         {/* Command Search Dialog */}
-        {searchOpen && (
+        <Dialog
+          open={searchOpen}
+          onClose={closeCommandSearch}
+          ariaLabel="Search models"
+          initialFocusRef={searchInputRef}
+          returnFocusRef={searchTriggerRef}
+        >
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search models"
-            className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-16 sm:pt-24"
-            style={{ backgroundColor: 'var(--pb-backdrop)' }}
-            onPointerDown={(e) => {
-              if (e.target === e.currentTarget) closeCommandSearch();
-            }}
+            className="flex items-center gap-2.5 px-4"
+            style={{ borderBottom: '1px solid var(--pb-border)' }}
           >
-            <div
-              className="pb-pop w-full max-w-xl overflow-hidden"
-              style={{
-                backgroundColor: 'var(--pb-surface)',
-                border: '1px solid var(--pb-border-strong)',
-                borderRadius: 'var(--pb-radius-lg)',
-                boxShadow: 'var(--pb-shadow-md)',
+            <Search size={17} style={{ color: 'var(--pb-ink-muted)', flexShrink: 0 }} aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveResult(0);
               }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search models, providers, aliases, or status…"
+              aria-label="Search models"
+              className="h-14 w-full bg-transparent text-[15px] focus:outline-none"
+              style={{ color: 'var(--pb-ink)' }}
+            />
+            <button
+              type="button"
+              onClick={closeCommandSearch}
+              aria-label="Close search"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-[var(--pb-surface-hover)]"
+              style={{ color: 'var(--pb-ink-muted)' }}
             >
-              <div
-                className="flex items-center gap-2.5 px-4"
-                style={{ borderBottom: '1px solid var(--pb-border)' }}
-              >
-                <Search size={17} style={{ color: 'var(--pb-ink-muted)', flexShrink: 0 }} aria-hidden="true" />
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setActiveResult(0);
-                  }}
-                  onKeyDown={handleSearchKeyDown}
-                  placeholder="Search models, providers, aliases, or status…"
-                  aria-label="Search models"
-                  className="h-14 w-full bg-transparent text-[15px] focus:outline-none"
-                  style={{ color: 'var(--pb-ink)' }}
-                />
-                <button
-                  type="button"
-                  onClick={closeCommandSearch}
-                  aria-label="Close search"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-[var(--pb-surface-hover)]"
-                  style={{ color: 'var(--pb-ink-muted)' }}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
 
-              <div className="max-h-[360px] overflow-y-auto p-2">
-                {searchLoading && !entries ? (
-                  <p className="px-3 py-6 text-center text-[13px]" style={{ color: 'var(--pb-ink-muted)' }}>
-                    Loading catalog index…
-                  </p>
-                ) : matches.length > 0 ? (
-                  <ul role="listbox" aria-label="Matching models">
-                    {matches.map(({ item, matchedAlias }, idx) => {
-                      const active = idx === activeResult;
-                      return (
-                        <li key={item.slug} role="option" aria-selected={active}>
-                          <Link
-                            prefetch={false}
-                            href={`/models/${item.slug}`}
-                            onClick={() => setSearchOpen(false)}
-                            onMouseEnter={() => setActiveResult(idx)}
-                            className="flex min-h-[52px] items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors"
-                            style={{
-                              backgroundColor: active ? 'var(--pb-accent-soft)' : 'transparent',
-                            }}
-                          >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <LazyProviderLogo
-                                provider={item.provider ?? ''}
-                                providerSlug={item.providerSlug ?? undefined}
-                                modelId={item.id}
-                                modelName={item.name ?? item.slug}
-                                modelSlug={item.slug}
-                                size="sm"
-                              />
-                              <div className="min-w-0">
-                                <p
-                                  className="truncate text-[13px] font-semibold"
-                                  style={{ color: 'var(--pb-ink)' }}
-                                >
-                                  {item.name ?? item.slug}
-                                </p>
-                                <p
-                                  className="truncate text-[11px]"
-                                  style={{ color: 'var(--pb-ink-muted)' }}
-                                >
-                                  {item.provider}
-                                  {matchedAlias ? ` · Alias: ${matchedAlias.name}` : ''}
-                                </p>
-                              </div>
-                            </div>
-                            <span
-                              className="pb-mono shrink-0 text-[12px]"
-                              style={{ color: 'var(--pb-ink-secondary)' }}
+          <div className="max-h-[360px] overflow-y-auto p-2">
+            {searchLoading && !entries ? (
+              <p className="px-3 py-6 text-center text-[13px]" style={{ color: 'var(--pb-ink-muted)' }}>
+                Loading catalog index…
+              </p>
+            ) : matches.length > 0 ? (
+              <ul role="listbox" aria-label="Matching models">
+                {matches.map(({ item, matchedAlias }, idx) => {
+                  const active = idx === activeResult;
+                  return (
+                    <li key={item.slug} role="option" aria-selected={active}>
+                      <Link
+                        prefetch={false}
+                        href={`/models/${item.slug}`}
+                        onClick={() => setSearchOpen(false)}
+                        onMouseEnter={() => setActiveResult(idx)}
+                        className="flex min-h-[52px] items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors"
+                        style={{
+                          backgroundColor: active ? 'var(--pb-accent-soft)' : 'transparent',
+                        }}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <LazyProviderLogo
+                            provider={item.provider ?? ''}
+                            providerSlug={item.providerSlug ?? undefined}
+                            modelId={item.id}
+                            modelName={item.name ?? item.slug}
+                            modelSlug={item.slug}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p
+                              className="truncate text-[13px] font-semibold"
+                              style={{ color: 'var(--pb-ink)' }}
                             >
-                              {item.pricingUnit === 'per_1m_tokens'
-                                ? `${fmtRate(item.inputPer1M)} / ${fmtRate(item.outputPer1M)}`
-                                : 'View →'}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <div className="px-3 py-6 text-center">
-                    <p className="text-[13px]" style={{ color: 'var(--pb-ink-muted)' }}>
-                      No direct matches for &ldquo;{query.trim()}&rdquo;.
-                    </p>
-                    <Link
-                      prefetch={false}
-                      href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
-                      onClick={() => setSearchOpen(false)}
-                      className="pb-link mt-2 inline-flex items-center gap-1 text-[13px]"
-                    >
-                      Search full directory <ExternalLink size={13} aria-hidden="true" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              <div
-                className="flex items-center justify-between px-4 py-2.5 text-[11px]"
-                style={{
-                  borderTop: '1px solid var(--pb-border)',
-                  backgroundColor: 'var(--pb-surface-subtle)',
-                  color: 'var(--pb-ink-muted)',
-                }}
-              >
-                <span>↑↓ Navigate · Enter Open · Esc Close</span>
+                              {item.name ?? item.slug}
+                            </p>
+                            <p
+                              className="truncate text-[11px]"
+                              style={{ color: 'var(--pb-ink-muted)' }}
+                            >
+                              {item.provider}
+                              {matchedAlias ? ` · Alias: ${matchedAlias.name}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className="pb-mono shrink-0 text-[12px]"
+                          style={{ color: 'var(--pb-ink-secondary)' }}
+                        >
+                          {item.pricingUnit === 'per_1m_tokens'
+                            ? `${fmtRate(item.inputPer1M)} / ${fmtRate(item.outputPer1M)}`
+                            : 'View →'}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="px-3 py-6 text-center">
+                <p className="text-[13px]" style={{ color: 'var(--pb-ink-muted)' }}>
+                  No direct matches for &ldquo;{query.trim()}&rdquo;.
+                </p>
                 <Link
                   prefetch={false}
-                  href="/models"
+                  href={query.trim() ? `/models?q=${encodeURIComponent(query.trim())}` : '/models'}
                   onClick={() => setSearchOpen(false)}
-                  className="pb-link"
+                  className="pb-link mt-2 inline-flex items-center gap-1 text-[13px]"
                 >
-                  Browse all models
+                  Search full directory <ExternalLink size={13} aria-hidden="true" />
                 </Link>
               </div>
-            </div>
+            )}
           </div>
-        )}
 
-        {/* Mobile Drawer */}
-        {mobileOpen && (
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site navigation"
-            className="fixed inset-0 z-50 lg:hidden"
-            style={{ backgroundColor: 'var(--pb-backdrop)' }}
-            onPointerDown={(e) => {
-              if (e.target === e.currentTarget) {
-                setMobileOpen(false);
-                mobileTriggerRef.current?.focus();
-              }
+            className="flex items-center justify-between px-4 py-2.5 text-[11px]"
+            style={{
+              borderTop: '1px solid var(--pb-border)',
+              backgroundColor: 'var(--pb-surface-subtle)',
+              color: 'var(--pb-ink-muted)',
             }}
           >
-            <div
-              className="pb-pop ml-auto flex h-full w-full max-w-xs flex-col overflow-y-auto p-5"
+            <span>↑↓ Navigate · Enter Open · Esc Close</span>
+            <Link
+              prefetch={false}
+              href="/models"
+              onClick={() => setSearchOpen(false)}
+              className="pb-link"
+            >
+              Browse all models
+            </Link>
+          </div>
+        </Dialog>
+
+        {/* Mobile Drawer — accessible focus transfer, Tab/Shift+Tab trap, background inertness & focus restore */}
+        <Drawer
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ariaLabel="Site navigation"
+          side="right"
+          initialFocusRef={mobileCloseRef}
+          returnFocusRef={mobileTriggerRef}
+          backdropClassName="lg:hidden"
+        >
+          <div className="flex items-center justify-between pb-4" style={{ borderBottom: '1px solid var(--pb-border)' }}>
+            <span className="flex items-center gap-2">
+              <PrecisionMark size={24} />
+              <span className="text-[15px] font-semibold" style={{ color: 'var(--pb-ink)' }}>
+                PromptBill
+              </span>
+            </span>
+            <button
+              ref={mobileCloseRef}
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              className="flex h-10 w-10 items-center justify-center rounded-lg"
+              style={{ border: '1px solid var(--pb-border)', color: 'var(--pb-ink)' }}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              onClick={openCommandSearch}
+              className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg px-3 text-[13px]"
               style={{
-                backgroundColor: 'var(--pb-surface)',
-                borderLeft: '1px solid var(--pb-border)',
+                backgroundColor: 'var(--pb-surface-subtle)',
+                border: '1px solid var(--pb-border)',
+                color: 'var(--pb-ink-secondary)',
               }}
             >
-              <div className="flex items-center justify-between pb-4" style={{ borderBottom: '1px solid var(--pb-border)' }}>
-                <span className="flex items-center gap-2">
-                  <PrecisionMark size={24} />
-                  <span className="text-[15px] font-semibold" style={{ color: 'var(--pb-ink)' }}>
-                    PromptBill
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    mobileTriggerRef.current?.focus();
-                  }}
-                  aria-label="Close navigation menu"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg"
-                  style={{ border: '1px solid var(--pb-border)', color: 'var(--pb-ink)' }}
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={openCommandSearch}
-                  className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg px-3 text-[13px]"
-                  style={{
-                    backgroundColor: 'var(--pb-surface-subtle)',
-                    border: '1px solid var(--pb-border)',
-                    color: 'var(--pb-ink-secondary)',
-                  }}
-                >
-                  <Search size={15} aria-hidden="true" />
-                  <span>Search models</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-                  className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-lg"
-                  style={{ border: '1px solid var(--pb-border)', color: 'var(--pb-ink)' }}
-                >
-                  {theme === 'light' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
-                </button>
-              </div>
-
-              <nav aria-label="Mobile menu" className="mt-5 space-y-5">
-                <div className="space-y-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--pb-ink-muted)' }}>
-                    Platform
-                  </p>
-                  {[
-                    { label: 'Models Directory', href: '/models', Icon: Layers },
-                    { label: 'API Token Pricing', href: '/pricing', Icon: Table2 },
-                    { label: 'Compare Models', href: '/compare', Icon: Scale },
-                    { label: 'Leaderboard', href: '/leaderboard', Icon: BarChart3 },
-                    { label: 'LLM Playground', href: '/playground', Icon: Sparkles },
-                    { label: 'All Calculators', href: '/tools', Icon: Calculator },
-                    { label: 'Alternatives', href: '/alternatives', Icon: Cpu },
-                  ].map(({ label, href, Icon }) => (
-                    <Link
-                      key={href}
-                      prefetch={false}
-                      href={href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[44px] items-center gap-3 rounded-lg px-2 text-[14px] font-medium hover:bg-[var(--pb-surface-subtle)]"
-                      style={{ color: 'var(--pb-ink)' }}
-                    >
-                      <Icon size={16} style={{ color: 'var(--pb-accent-text)' }} aria-hidden="true" />
-                      {label}
-                    </Link>
-                  ))}
-                </div>
-
-                <div className="space-y-1 pt-3" style={{ borderTop: '1px solid var(--pb-border)' }}>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--pb-ink-muted)' }}>
-                    Workspace
-                  </p>
-                  {[
-                    { label: 'Dashboard', href: '/dashboard', Icon: LayoutDashboard },
-                    { label: 'Saved Workloads', href: '/workloads', Icon: FolderKanban },
-                    { label: 'Watchlist', href: '/watchlist', Icon: Bookmark },
-                    { label: 'Alerts Inbox', href: '/alerts', Icon: Bell },
-                    { label: 'Catalog Updates', href: '/updates', Icon: Clock },
-                    { label: 'Methodology', href: '/methodology', Icon: Activity },
-                  ].map(({ label, href, Icon }) => (
-                    <Link
-                      key={href}
-                      prefetch={false}
-                      href={href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[44px] items-center gap-3 rounded-lg px-2 text-[14px] font-medium hover:bg-[var(--pb-surface-subtle)]"
-                      style={{ color: 'var(--pb-ink-secondary)' }}
-                    >
-                      <Icon size={16} style={{ color: 'var(--pb-ink-muted)' }} aria-hidden="true" />
-                      {label}
-                    </Link>
-                  ))}
-                </div>
-              </nav>
-            </div>
+              <Search size={15} aria-hidden="true" />
+              <span>Search models</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-lg"
+              style={{ border: '1px solid var(--pb-border)', color: 'var(--pb-ink)' }}
+            >
+              {theme === 'light' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            </button>
           </div>
-        )}
+
+          <nav aria-label="Mobile menu" className="mt-5 space-y-5">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--pb-ink-muted)' }}>
+                Platform
+              </p>
+              {[
+                { label: 'Models Directory', href: '/models', Icon: Layers },
+                { label: 'API Token Pricing', href: '/pricing', Icon: Table2 },
+                { label: 'Compare Models', href: '/compare', Icon: Scale },
+                { label: 'Leaderboard', href: '/leaderboard', Icon: BarChart3 },
+                { label: 'LLM Playground', href: '/playground', Icon: Sparkles },
+                { label: 'All Calculators', href: '/tools', Icon: Calculator },
+                { label: 'Alternatives', href: '/alternatives', Icon: Cpu },
+              ].map(({ label, href, Icon }) => (
+                <Link
+                  key={href}
+                  prefetch={false}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-2 text-[14px] font-medium hover:bg-[var(--pb-surface-subtle)]"
+                  style={{ color: 'var(--pb-ink)' }}
+                >
+                  <Icon size={16} style={{ color: 'var(--pb-accent-text)' }} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="space-y-1 pt-3" style={{ borderTop: '1px solid var(--pb-border)' }}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--pb-ink-muted)' }}>
+                Workspace
+              </p>
+              {[
+                { label: 'Dashboard', href: '/dashboard', Icon: LayoutDashboard },
+                { label: 'Saved Workloads', href: '/workloads', Icon: FolderKanban },
+                { label: 'Watchlist', href: '/watchlist', Icon: Bookmark },
+                { label: 'Alerts Inbox', href: '/alerts', Icon: Bell },
+                { label: 'Catalog Updates', href: '/updates', Icon: Clock },
+                { label: 'Methodology', href: '/methodology', Icon: Activity },
+              ].map(({ label, href, Icon }) => (
+                <Link
+                  key={href}
+                  prefetch={false}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-lg px-2 text-[14px] font-medium hover:bg-[var(--pb-surface-subtle)]"
+                  style={{ color: 'var(--pb-ink-secondary)' }}
+                >
+                  <Icon size={16} style={{ color: 'var(--pb-ink-muted)' }} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        </Drawer>
       </div>
     </>
   );

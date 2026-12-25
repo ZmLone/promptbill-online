@@ -1,39 +1,69 @@
 /* ==========================================================================
-   PromptBill Unified Design System — Stage 6B Tokens
-   Scoped strictly to [data-pb-surface="unified-home"] so non-homepage
-   routes remain untouched until owner visual approval.
+   PromptBill Unified Design System — Stage 7A Tokens
+   Source of truth: Approved Stage 6B homepage (commit 94dd1a5).
+   Scoped strictly to [data-pb-surface] so legacy SiteShell routes remain
+   100% isolated until explicit migration stages.
    ========================================================================== */
 
-/* Sync root background & color-scheme when the unified homepage is active
+/* Sync root background & color-scheme when any design-system surface is active
    so overscroll bounce never flashes white in dark mode. */
+html[data-pb-active-theme="light"],
 html[data-pb-home-theme="light"] {
   color-scheme: light;
   background-color: #FAFAF9;
 }
 
+html[data-pb-active-theme="dark"],
 html[data-pb-home-theme="dark"] {
   color-scheme: dark;
   background-color: #0B0B0E;
 }
 
+html[data-pb-active-theme="light"] body,
 html[data-pb-home-theme="light"] body {
   background-color: #FAFAF9;
   color: #111113;
 }
 
+html[data-pb-active-theme="dark"] body,
 html[data-pb-home-theme="dark"] body {
   background-color: #0B0B0E;
   color: #F4F4F6;
 }
 
 /* Shared non-color foundation tokens */
-[data-pb-surface="unified-home"] {
+[data-pb-surface] {
+  /* Typography */
   --pb-font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --pb-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
-  /* Radii — architectural precision, restrained softness */
+  --pb-text-eyebrow: 0.6875rem;
+  --pb-text-xs: 0.75rem;
+  --pb-text-sm: 0.8125rem;
+  --pb-text-base: 0.875rem;
+  --pb-text-md: 0.9375rem;
+  --pb-text-lg: 1.0625rem;
+  --pb-text-h3: 1rem;
+  --pb-text-h2: clamp(1.5rem, 2.8vw, 2.125rem);
+  --pb-text-display: clamp(2.125rem, 4.8vw, 3.625rem);
+
+  /* Spacing scale */
+  --pb-space-1: 0.25rem;
+  --pb-space-2: 0.5rem;
+  --pb-space-3: 0.75rem;
+  --pb-space-4: 1rem;
+  --pb-space-5: 1.25rem;
+  --pb-space-6: 1.5rem;
+  --pb-space-8: 2rem;
+  --pb-space-10: 2.5rem;
+  --pb-space-12: 3rem;
+  --pb-space-16: 4rem;
+  --pb-space-20: 5rem;
+
+  /* Border widths & radii */
+  --pb-border-w: 1px;
   --pb-radius-xs: 6px;
   --pb-radius-sm: 8px;
   --pb-radius-md: 12px;
@@ -47,9 +77,25 @@ html[data-pb-home-theme="dark"] body {
   --pb-dur-base: 260ms;
   --pb-dur-slow: 420ms;
 
-  /* Layout */
+  /* Layering / z-index conventions */
+  --pb-z-base: 0;
+  --pb-z-sticky: 20;
+  --pb-z-header: 40;
+  --pb-z-dropdown: 45;
+  --pb-z-overlay: 50;
+  --pb-z-modal: 60;
+  --pb-z-tooltip: 70;
+  --pb-z-toast: 80;
+
+  /* Layout dimensions */
   --pb-max-width: 1280px;
   --pb-header-h: 64px;
+  --pb-sidebar-w: 248px;
+  --pb-sidebar-collapsed-w: 64px;
+
+  /* Focus ring */
+  --pb-focus-width: 2px;
+  --pb-focus-offset: 2px;
 
   font-family: var(--pb-font-sans);
   background-color: var(--pb-bg);
@@ -61,8 +107,8 @@ html[data-pb-home-theme="dark"] body {
 }
 
 /* Light Theme — Warm Alabaster Editorial + Precision Violet */
-[data-pb-surface="unified-home"][data-pb-theme="light"],
-[data-pb-surface="unified-home"] {
+[data-pb-surface][data-pb-theme="light"],
+[data-pb-surface] {
   --pb-bg: #FAFAF9;
   --pb-surface: #FFFFFF;
   --pb-surface-subtle: #F3F2EE;
@@ -85,6 +131,7 @@ html[data-pb-home-theme="dark"] body {
   --pb-accent-soft: #F3EEFF;
   --pb-accent-border: #DDD1FE;
 
+  /* Semantic status palette */
   --pb-verified: #0F766E;
   --pb-verified-soft: #EAF7F5;
   --pb-verified-border: #BCE3DE;
@@ -93,24 +140,49 @@ html[data-pb-home-theme="dark"] body {
   --pb-estimated-soft: #FEF5E7;
   --pb-estimated-border: #F5D8A8;
 
+  --pb-danger: #B91C1C;
+  --pb-danger-hover: #991B1B;
+  --pb-danger-soft: #FEF2F2;
+  --pb-danger-border: #FECACA;
+  --pb-danger-ink: #FFFFFF;
+
+  --pb-info: #1D4ED8;
+  --pb-info-soft: #EFF6FF;
+  --pb-info-border: #BFDBFE;
+
   --pb-neutral-soft: #F1F0EC;
   --pb-neutral-text: #4A4A53;
 
+  /* Provider logo contrast chip */
   --pb-logo-chip-bg: #FFFFFF;
   --pb-logo-chip-border: #E5E4DE;
 
+  /* Elevation & shadows */
   --pb-shadow-xs: 0 1px 2px rgba(17, 17, 19, 0.04);
   --pb-shadow-sm: 0 2px 6px -1px rgba(17, 17, 19, 0.05), 0 1px 2px rgba(17, 17, 19, 0.03);
   --pb-shadow-md: 0 12px 32px -12px rgba(17, 17, 19, 0.12), 0 2px 8px -2px rgba(17, 17, 19, 0.05);
+  --pb-scroll-shadow: rgba(17, 17, 19, 0.08);
 
+  /* Chart & data visualization palette */
+  --pb-chart-1: #6D28D9;
+  --pb-chart-2: #0F766E;
+  --pb-chart-3: #2563EB;
+  --pb-chart-4: #B45309;
+  --pb-chart-5: #BE123C;
+  --pb-chart-6: #52525B;
   --pb-grid-line: #E8E7E1;
   --pb-frontier-stroke: #6D28D9;
   --pb-dot-default: #71717A;
   --pb-dot-frontier: #6D28D9;
+
+  /* Interactive controls */
   --pb-slider-track: #DDDCD5;
+  --pb-skeleton-base: #ECEBE6;
+  --pb-skeleton-shimmer: #F6F5F1;
   --pb-selection-bg: #6D28D9;
   --pb-selection-ink: #FFFFFF;
 
+  /* Precision brand mark */
   --pb-mark-frame: #111113;
   --pb-mark-bar: #111113;
   --pb-mark-bar-muted: #71717A;
@@ -121,7 +193,7 @@ html[data-pb-home-theme="dark"] body {
 }
 
 /* Dark Theme — Obsidian Research Studio + Precision Violet */
-[data-pb-surface="unified-home"][data-pb-theme="dark"] {
+[data-pb-surface][data-pb-theme="dark"] {
   --pb-bg: #0B0B0E;
   --pb-surface: #121216;
   --pb-surface-subtle: #18181E;
@@ -144,6 +216,7 @@ html[data-pb-home-theme="dark"] body {
   --pb-accent-soft: rgba(139, 92, 246, 0.14);
   --pb-accent-border: rgba(167, 139, 250, 0.32);
 
+  /* Semantic status palette */
   --pb-verified: #34D399;
   --pb-verified-soft: rgba(16, 185, 129, 0.12);
   --pb-verified-border: rgba(52, 211, 153, 0.28);
@@ -152,6 +225,16 @@ html[data-pb-home-theme="dark"] body {
   --pb-estimated-soft: rgba(245, 158, 11, 0.12);
   --pb-estimated-border: rgba(251, 191, 36, 0.28);
 
+  --pb-danger: #F87171;
+  --pb-danger-hover: #EF4444;
+  --pb-danger-soft: rgba(239, 68, 68, 0.14);
+  --pb-danger-border: rgba(248, 113, 113, 0.32);
+  --pb-danger-ink: #0B0B0E;
+
+  --pb-info: #60A5FA;
+  --pb-info-soft: rgba(59, 130, 246, 0.14);
+  --pb-info-border: rgba(96, 165, 250, 0.32);
+
   --pb-neutral-soft: #1E1E26;
   --pb-neutral-text: #B4B4C2;
 
@@ -159,18 +242,32 @@ html[data-pb-home-theme="dark"] body {
   --pb-logo-chip-bg: #F4F4F6;
   --pb-logo-chip-border: rgba(255, 255, 255, 0.16);
 
+  /* Elevation & shadows */
   --pb-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
   --pb-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --pb-shadow-md: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --pb-scroll-shadow: rgba(0, 0, 0, 0.48);
 
+  /* Chart & data visualization palette */
+  --pb-chart-1: #A78BFA;
+  --pb-chart-2: #34D399;
+  --pb-chart-3: #60A5FA;
+  --pb-chart-4: #FBBF24;
+  --pb-chart-5: #FB7185;
+  --pb-chart-6: #94A3B8;
   --pb-grid-line: #202029;
   --pb-frontier-stroke: #A78BFA;
   --pb-dot-default: #7C7C8E;
   --pb-dot-frontier: #A78BFA;
+
+  /* Interactive controls */
   --pb-slider-track: #2D2D39;
+  --pb-skeleton-base: #1D1D25;
+  --pb-skeleton-shimmer: #272733;
   --pb-selection-bg: #7C3AED;
   --pb-selection-ink: #FFFFFF;
 
+  /* Precision brand mark */
   --pb-mark-frame: #F4F4F6;
   --pb-mark-bar: #F4F4F6;
   --pb-mark-bar-muted: #7C7C8E;
@@ -180,24 +277,24 @@ html[data-pb-home-theme="dark"] body {
   --pb-backdrop: rgba(0, 0, 0, 0.68);
 }
 
-[data-pb-surface="unified-home"] ::selection {
+[data-pb-surface] ::selection {
   background-color: var(--pb-selection-bg);
   color: var(--pb-selection-ink);
 }
 
 /* Reduced motion: zero surprises, instant static state */
 @media (prefers-reduced-motion: reduce) {
-  [data-pb-surface="unified-home"],
-  [data-pb-surface="unified-home"] *,
-  [data-pb-surface="unified-home"] *::before,
-  [data-pb-surface="unified-home"] *::after {
+  [data-pb-surface],
+  [data-pb-surface] *,
+  [data-pb-surface] *::before,
+  [data-pb-surface] *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  [data-pb-surface="unified-home"] [data-pb-reveal] {
+  [data-pb-surface] [data-pb-reveal] {
     opacity: 1 !important;
     transform: none !important;
   }

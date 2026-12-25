@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, BarChart3, CheckCircle2, Info, Scale, Sparkles, Zap } from 'lucide-react';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { LazyProviderLogo } from '@/components/LazyProviderLogo';
+import { DataTableContainer } from '@/design-system/components/DataTable';
 
 export interface HomeModelPoint {
   id: string;
@@ -536,103 +537,101 @@ export function IntelligenceShowcase({ models }: IntelligenceShowcaseProps) {
         ) : null}
 
         {/* Synchronized Ranked Intelligence Data Table (Always accessible alternative to SVG) */}
-        <div className="pb-card overflow-hidden">
-          <div className="pb-scroll-x">
-            <table className="pb-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="hidden w-12 sm:table-cell">#</th>
-                  <th scope="col">Model</th>
-                  <th scope="col" className="text-right">Score</th>
-                  <th scope="col" className="hidden text-right sm:table-cell">Input / 1M</th>
-                  <th scope="col" className="hidden text-right sm:table-cell">Output / 1M</th>
-                  <th scope="col" className="text-right">
-                    {view === 'value' ? 'Value' : view === 'speed' ? 'Speed' : 'Blended'}
-                  </th>
-                  <th scope="col" className="hidden text-right md:table-cell">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rankedRows.map((m, idx) => {
-                  const isFrontier = scatterData.frontierSet.has(m.slug);
-                  return (
-                    <tr
-                      key={m.slug}
-                      onMouseEnter={() => setSelectedSlug(m.slug)}
-                      style={
-                        selectedSlug === m.slug && view === 'frontier'
-                          ? { backgroundColor: 'var(--pb-accent-soft)' }
-                          : undefined
-                      }
-                    >
-                      <td className="pb-mono hidden text-[12px] sm:table-cell" style={{ color: 'var(--pb-ink-muted)' }}>
-                        {idx + 1}
-                      </td>
-                      <td className="max-w-[170px] sm:max-w-none">
-                        <div className="flex items-center gap-2 sm:gap-2.5">
-                          <LazyProviderLogo
-                            provider={m.provider}
-                            providerSlug={m.providerSlug}
-                            modelId={m.id}
-                            modelName={m.name}
-                            modelSlug={m.slug}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <Link
-                              prefetch={false}
-                              href={`/models/${m.slug}`}
-                              className="block truncate font-semibold hover:underline"
-                              style={{ color: 'var(--pb-ink)' }}
-                            >
-                              {m.name}
-                            </Link>
-                            <span className="flex items-center gap-1.5 truncate text-[11px]" style={{ color: 'var(--pb-ink-muted)' }}>
-                              {m.provider}
-                              {isFrontier && view === 'frontier' && (
-                                <span style={{ color: 'var(--pb-accent-text)' }}>· Frontier</span>
-                              )}
-                              {m.isOpenWeight && <span>· Open</span>}
-                            </span>
-                          </div>
+        <DataTableContainer label="Ranked active language models">
+          <table className="pb-table">
+            <thead>
+              <tr>
+                <th scope="col" className="hidden w-12 sm:table-cell">#</th>
+                <th scope="col">Model</th>
+                <th scope="col" className="text-right">Score</th>
+                <th scope="col" className="hidden text-right sm:table-cell">Input / 1M</th>
+                <th scope="col" className="hidden text-right sm:table-cell">Output / 1M</th>
+                <th scope="col" className="text-right">
+                  {view === 'value' ? 'Value' : view === 'speed' ? 'Speed' : 'Blended'}
+                </th>
+                <th scope="col" className="hidden text-right lg:table-cell">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rankedRows.map((m, idx) => {
+                const isFrontier = scatterData.frontierSet.has(m.slug);
+                return (
+                  <tr
+                    key={m.slug}
+                    onMouseEnter={() => setSelectedSlug(m.slug)}
+                    style={
+                      selectedSlug === m.slug && view === 'frontier'
+                        ? { backgroundColor: 'var(--pb-accent-soft)' }
+                        : undefined
+                    }
+                  >
+                    <td className="pb-mono hidden text-[12px] sm:table-cell" style={{ color: 'var(--pb-ink-muted)' }}>
+                      {idx + 1}
+                    </td>
+                    <td className="max-w-[138px] min-[380px]:max-w-[170px] sm:max-w-none">
+                      <div className="flex items-center gap-1.5 min-[380px]:gap-2 sm:gap-2.5">
+                        <LazyProviderLogo
+                          provider={m.provider}
+                          providerSlug={m.providerSlug}
+                          modelId={m.id}
+                          modelName={m.name}
+                          modelSlug={m.slug}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <Link
+                            prefetch={false}
+                            href={`/models/${m.slug}`}
+                            className="block truncate font-semibold hover:underline"
+                            style={{ color: 'var(--pb-ink)' }}
+                          >
+                            {m.name}
+                          </Link>
+                          <span className="flex items-center gap-1 truncate text-[11px]" style={{ color: 'var(--pb-ink-muted)' }}>
+                            {m.provider}
+                            {isFrontier && view === 'frontier' && (
+                              <span style={{ color: 'var(--pb-accent-text)' }}>· Frontier</span>
+                            )}
+                            {m.isOpenWeight && <span>· Open</span>}
+                          </span>
                         </div>
-                      </td>
-                      <td className="pb-mono whitespace-nowrap text-right font-semibold" style={{ color: 'var(--pb-ink)' }}>
-                        {m.score !== null ? m.score.toFixed(1) : '—'}
-                      </td>
-                      <td className="pb-mono hidden whitespace-nowrap text-right sm:table-cell">{fmtRate(m.inputPer1M)}</td>
-                      <td className="pb-mono hidden whitespace-nowrap text-right sm:table-cell">{fmtRate(m.outputPer1M)}</td>
-                      <td className="pb-mono whitespace-nowrap text-right font-semibold" style={{ color: 'var(--pb-ink)' }}>
-                        {view === 'value'
-                          ? m.valueScore !== null
-                            ? `${m.valueScore.toFixed(1)}`
+                      </div>
+                    </td>
+                    <td className="pb-mono whitespace-nowrap text-right font-semibold" style={{ color: 'var(--pb-ink)' }}>
+                      {m.score !== null ? m.score.toFixed(1) : '—'}
+                    </td>
+                    <td className="pb-mono hidden whitespace-nowrap text-right sm:table-cell">{fmtRate(m.inputPer1M)}</td>
+                    <td className="pb-mono hidden whitespace-nowrap text-right sm:table-cell">{fmtRate(m.outputPer1M)}</td>
+                    <td className="pb-mono whitespace-nowrap text-right font-semibold" style={{ color: 'var(--pb-ink)' }}>
+                      {view === 'value'
+                        ? m.valueScore !== null
+                          ? `${m.valueScore.toFixed(1)}`
+                          : 'N/A'
+                        : view === 'speed'
+                          ? m.tokPerSec !== null
+                            ? `~${Math.round(m.tokPerSec).toLocaleString('en-US')}`
                             : 'N/A'
-                          : view === 'speed'
-                            ? m.tokPerSec !== null
-                              ? `~${Math.round(m.tokPerSec).toLocaleString('en-US')}`
-                              : 'N/A'
-                            : fmtRate(m.blended3to1)}
-                      </td>
-                      <td className="hidden text-right md:table-cell">
-                        <span
-                          className={
-                            m.evidenceStatus === 'Verified'
-                              ? 'pb-badge-verified'
-                              : m.evidenceStatus === 'Estimated'
-                                ? 'pb-badge-estimated'
-                                : 'pb-badge-neutral'
-                          }
-                        >
-                          {m.evidenceStatus}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                          : fmtRate(m.blended3to1)}
+                    </td>
+                    <td className="hidden text-right lg:table-cell">
+                      <span
+                        className={
+                          m.evidenceStatus === 'Verified'
+                            ? 'pb-badge-verified'
+                            : m.evidenceStatus === 'Estimated'
+                              ? 'pb-badge-estimated'
+                              : 'pb-badge-neutral'
+                        }
+                      >
+                        {m.evidenceStatus}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </DataTableContainer>
       </div>
     </section>
   );

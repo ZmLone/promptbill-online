@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@source "../../src/design-system";
+@source "../../dev/design-system";
+@source "../../src/components/home/PrecisionMark.tsx";
+@import "../../src/design-system/tokens.css";
+@import "../../src/design-system/primitives.css";
+
+body {
+  margin: 0;
+}
+
+:root {
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}

@@ -58,5 +58,28 @@
 
 ## Gate Status
 
-- **Stage 6B:** Complete and locally verified on `design/prototype-unified-homepage`.
-- **Owner visual approval required** before extending the design system site-wide, opening a merge PR to `main`, or deploying.
+- **Stage 6B:** Approved, merged into `main` via PR #42 (`590c08b`), deployed to `https://promptbill.online/`, and post-deployment audit **PASSED** (0 Critical, 0 High, 1 Medium, 2 Low).
+
+## Stage 7A — Production-Grade Design System (`design/stage-7a-design-system`)
+
+See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for full architecture, token tables, and component inventories.
+
+### Stage 6B Audit-Finding Resolutions
+1. **Medium — Mobile navigation drawer focus accessibility (`UnifiedHomeShell.tsx`):** Resolved via reusable `Drawer` and `Dialog` primitives (`src/design-system/components/Dialog.tsx`) with automatic focus transfer (`initialFocusRef`), strict `Tab`/`Shift+Tab` focus containment, background `inert` + `aria-hidden="true"` via `[data-pb-inert-target="true"]`, `Escape` close, and focus restoration to trigger. Verified across 3 consecutive open/close cycles in Playwright (20× `Tab`, 5× `Shift+Tab`, 0 escapes).
+2. **Low — Intelligence table responsiveness at `768px` & `320px` (`IntelligenceShowcase.tsx`):** Wrapped in accessible `DataTableContainer` (keyboard-focusable scroll region + dynamic edge shadows), moved `Status` column to `lg:table-cell` (fixing `768px` from `729/703` → `703/703`, 0 overflow), and tightened `<360px` cell padding + narrow `Model` cap (fixing `320px` from `316/271` → `271/271`, 0 overflow). Approved `390px` and `1440px` layouts preserved.
+3. **Low — Theme discontinuity architecture:** Extracted server-safe `themeScript.ts` and client `useTheme()` (`theme.ts`) supporting `data-pb-surface` across homepage, Stage 7B shell, and showcase while removing root theme attributes on unmount so legacy `SiteShell` routes stay 100% light and isolated.
+
+### Stage 7A Verification & Bundle Comparison
+- `npm run type-check`: 0 errors.
+- `npx eslint src/design-system/ src/components/home/ src/app/page.tsx dev/design-system/`: 0 errors, 0 warnings.
+- `npm run test:design-system` (4/4), `test:pricing`, `test:timeline` (4/4), `test:dedupe`: passed.
+- `npm run build:next`: 1,374/1,374 static pages exported, 0 errors, 0 new warnings (6 pre-existing in untouched files). Zero showcase/design-system files in `out/` or `sitemap.xml`.
+- **Bundle size (`/`):** Stage 6B `20.9 kB` (`158 kB` First Load JS) → Stage 7A `22.5 kB` (`159 kB` First Load JS) (`+1.6 kB` route chunk / `+1 kB` First Load JS).
+- **Local Chrome metrics (same VM):** Stage 6B baseline `domNodes: 1471`, `resources: 23`, `transfer: 1,215,932 B` → Stage 7A `domNodes: 1469`, `resources: 23`, `transfer: 1,227,333 B`. *(External Lighthouse/PageSpeed Insights CLI unavailable in this environment.)*
+- **Responsive sweep (`320`, `390`, `768`, `1024`, `1440`, `1920` px, light & dark):** 0 page horizontal overflow.
+- **Console errors:** `0` on `/` isolated; `0` on dev-only showcase (`http://127.0.0.1:3107/`, `X-Robots-Tag: noindex, nofollow, noarchive`).
+- **Legacy isolation (8 routes navigated from dark `/`):** `/pricing`, `/models`, `/compare`, `/tools`, `/leaderboard`, `/playground`, `/dashboard`, `/methodology` all HTTP 200, `hasSiteShell: true`, `hasPbSurface: false`, `pbHomeTheme: null`, `pbActiveTheme: null`.
+- **Polish fix:** Wrapped `AppHeader` mobile menu `IconButton` in `<span className="lg:hidden">` so unlayered `.pb-icon-btn` never overrides Tailwind `lg:hidden` (`shell_hamburger_visible_on_desktop: false`).
+
+### Gate
+- **Stage 7A:** Complete and verified on `design/stage-7a-design-system`. **Stop and wait for owner approval before starting Stage 7B, merging to `main`, or deploying.**
