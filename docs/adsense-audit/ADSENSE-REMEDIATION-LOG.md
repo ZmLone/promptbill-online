@@ -226,3 +226,17 @@
 - Local `wrangler dev --local` (`127.0.0.1:8791`): **PASS** (`301` redirects + encoded params, `/deals-extra` `404`, `/api/og/race` `200 image/png 1200×630`, `/api/unknown` `404` w/ CSP, all static routes `200`)
 - Playwright (`verify-batch5.py`): **PASS** (`9/9` artifacts, `27/27` functional routes, consent accept/withdraw/re-accept + blocked `localStorage`, **`50/50`** 5-viewport checks, **`0` issues**, **`0` CSP violations**)
 - **Predeployment Verdict:** **`READY AFTER OWNER ACTIONS`** (see `ADSENSE-PREDEPLOYMENT-READINESS.md` & `ADSENSE-OWNER-ACTION-CHECKLIST.md`).
+
+---
+
+## Batch 6 — Independent Final Audit & Release Readiness
+
+- **No new repository defects found.** All strict boundaries verified (`LIVE_ADS_ENABLED = false`, `0` `adsbygoogle` / `0` legacy redirect links / `0` `https://dev.to` across all `1,363` exported HTML files, `0` real secrets or enabled alert flags in `git diff 97ad91e..HEAD`).
+- **Independent semantic `models.json` diff (`97ad91e..HEAD`):** EXIT `0`, `totalBase: 323`, `totalCurr: 323`, `added: []`, `removed: []`, `changedFields: { benchmarkProvenance: 204, speedProvenance: 234, notes: 1 }`, `unexpected: []`.
+- **Fresh independent verification (all exit `0`):**
+  - `data:build`, `type-check`, `lint` (`0` errors, `8` pre-existing warnings), `test:pricing`, `test:dedupe`, `test:dedupe-verdict`, `test:name-cleanup`, `test:timeline` (`4/4`), `test:design-system` (`9/9`), `test:alert-email` (`15/15`), `test:alert-webhook` (`12/12`), Node unit suite (`196/196`, `15` suites), `audit:catalog` (`323` models, `0` errors, `3` Gemma warnings), `audit:search` (`1,356` URLs, `0` issues).
+  - `npx wrangler deploy --dry-run`: EXIT `0` (`2,732.94 KiB` raw / **`289.68 KiB`** gzipped; `3,327` static asset files; `env.ASSETS` binding only).
+  - Local `wrangler dev --local` (`127.0.0.1:8792`): PASS (`301` redirects, `/deals-extra` `404`, `/api/og/race` `200 image/png 1200×630 52,938 B`, `/api/unknown` `404` w/ CSP, `/pricing` `/ads.txt` `/robots.txt` `/llms.txt` `200`).
+  - Playwright (`verify-batch5.py`): EXIT `0` (`9/9` artifacts, `27/27` functional routes, consent lifecycle + blocked `localStorage`, **`50/50`** 5-viewport checks, **`0` issues**, **`0` CSP violations**).
+- **Deliverables added/updated:** `ADSENSE-INDEPENDENT-FINAL-AUDIT.md`, `ADSENSE-FINAL-READINESS-REPORT.md`, `ADSENSE-RELEASE-PLAN.md`, `ADSENSE-POSTDEPLOYMENT-CHECKLIST.md`, `ADSENSE-OWNER-ACTION-CHECKLIST.md` (A/B/C/D), `ADSENSE-POLICY-MATRIX.md`, `ADSENSE-PROGRESS.md`, `docs/PROGRESS.md`.
+- **5 Final Verdicts:** Repository Implementation `PASS` · Merge `PASS` · Deployment `OWNER ACTION REQUIRED` · Live Production `UNVERIFIED` · AdSense Review `OWNER ACTION REQUIRED`.
