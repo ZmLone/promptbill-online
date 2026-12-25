@@ -9,23 +9,51 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
-export function Breadcrumbs({ items, className }: { items: BreadcrumbItem[]; className?: string }) {
+export function Breadcrumbs({
+  items,
+  className,
+  onNavigate,
+}: {
+  items: BreadcrumbItem[];
+  className?: string;
+  onNavigate?: (href: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
   return (
-    <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-1 text-[12px]" style={{ color: 'var(--pb-ink-muted)' }}>
+    <nav aria-label="Breadcrumb" className={['min-w-0', className].filter(Boolean).join(' ')}>
+      <ol className="flex min-w-0 items-center gap-1 overflow-hidden text-[12px]" style={{ color: 'var(--pb-ink-muted)' }}>
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
+          const isMiddle = items.length > 2 && idx > 0 && !isLast;
           return (
-            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1">
-              {idx > 0 && <ChevronRight size={12} aria-hidden="true" style={{ opacity: 0.65 }} />}
+            <li
+              key={`${item.label}-${idx}`}
+              className={[
+                isMiddle ? 'hidden sm:inline-flex' : 'inline-flex',
+                'min-w-0 items-center gap-1',
+                isLast ? 'truncate' : 'shrink-0',
+              ].join(' ')}
+            >
+              {idx > 0 && (
+                <ChevronRight
+                  size={12}
+                  aria-hidden="true"
+                  className="shrink-0"
+                  style={{ opacity: 0.65 }}
+                />
+              )}
               {item.href && !isLast ? (
-                <Link prefetch={false} href={item.href} className="rounded px-1 py-0.5 hover:text-[var(--pb-ink)] hover:underline">
+                <Link
+                  prefetch={false}
+                  href={item.href}
+                  onClick={onNavigate ? (e) => onNavigate(item.href!, e) : undefined}
+                  className="shrink-0 whitespace-nowrap rounded px-1 py-0.5 hover:text-[var(--pb-ink)] hover:underline"
+                >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}
-                  className="px-1 py-0.5 font-medium"
+                  className="truncate px-1 py-0.5 font-medium"
                   style={{ color: isLast ? 'var(--pb-ink)' : 'var(--pb-ink-muted)' }}
                 >
                   {item.label}

@@ -83,16 +83,32 @@ src/design-system/
 | `ChartPrimitives.tsx` | `ChartContainer`, `ChartLegend`, `ChartTooltipCard` | Accessible `<figure>` chart framing with legend & tabular tooltip card. |
 | `ThemeToggle.tsx` | `ThemeToggle` | Uses centralized `useTheme()`. |
 
-## 4. Stage 7B Application Shell Foundations (`src/design-system/shell/`)
+## 4. Stage 7B Professional Application Shell (`src/design-system/shell/`)
 
-Unwired on legacy secondary routes until Stage 7B approval:
-- `AppShellTypes.ts` — typed `AppNavItem`, `AppNavGroup`, `AppShellProps`.
-- `AppSidebar.tsx` — collapsible (`248px` / `64px`) sidebar with grouped navigation, `aria-current="page"`, and badges.
-- `AppHeader.tsx` — `64px` sticky app bar with mobile drawer trigger (wrapped in `lg:hidden`), `Breadcrumbs`, `⌘K` search slot, and `ThemeToggle`.
-- `AppShellLayout.tsx` — `data-pb-surface="app"` wrapper, `PageHeader`, `DashboardGrid`, `WorkspaceSection`, and mobile focus-trapped `Drawer`.
+Completed and verified in an isolated dev-only prototype (`design/stage-7b-application-shell`). **Not yet wired to legacy secondary routes** pending explicit visual approval before Stage 8 rollout.
 
-## 5. Development-Only Showcase & Commands
+| File | Responsibility |
+|---|---|
+| `AppShellTypes.ts` | Typed `AppNavItem`, `AppNavGroup`, `AppShellWidthMode`, `AppCommandCatalogEntry`, `AppShellProps`. |
+| `appNavigation.ts` | Verified 53-route `PROMPTBILL_ROUTE_INVENTORY`, 5 expandable `APP_NAV_GROUPS`, `APP_MOBILE_BOTTOM_NAV_ITEMS`, `APP_EXTRA_COMMAND_ITEMS`, and longest-prefix `resolveActiveNavHref` / `isNavItemActive`. |
+| `shellPreferencesStore.ts` | Pure, Node-testable schema/parser/serializer for `promptbill-shell-prefs-v1` (`collapsed`, `widthMode`, `expandedGroups`, `showMobileBottomNav`). |
+| `useShellPreferences.ts` | Hydration-safe `useSyncExternalStore` hook with `localStorage` persistence and cross-tab `storage` sync. |
+| `AppCommandSearch.tsx` | Accessible `⌘K` / `Ctrl+K` modal built on `Dialog`; searches real nav destinations and catalog index (`findMatchedAlias` / `getModelStatusBadge` dedupe). |
+| `AppSidebar.tsx` | Sticky collapsible (`248px` / `64px`) sidebar (hidden `<1024px`), expandable groups, violet left precision active bar, fixed right-side `Tooltip`s when collapsed, `Public Home` & `Preferences` footer actions. |
+| `AppHeader.tsx` | `64px` sticky app bar with mobile drawer trigger (`lg:hidden`), mobile brand slot, responsive single-line `Breadcrumbs`, `⌘K` search button, desktop canvas width toggle (`xl:inline-flex`), and `ThemeToggle`. |
+| `AppShellLayout.tsx` | `data-pb-surface="app"` wrapper uniting sidebar, header, standard/wide main canvas, `AppCommandSearch`, **Workspace Preferences `Dialog`**, focus-trapped mobile `Drawer`, and opt-in mobile quick bar. |
 
-- **Command:** `npm run design:showcase` (starts standalone `esbuild` + `@tailwindcss/postcss` server at `http://127.0.0.1:3107/`).
-- **Isolation:** Located in `dev/design-system/`, strictly outside `src/app/`, `public/`, and `worker/`. Serves `X-Robots-Tag: noindex, nofollow, noarchive` and `robots.txt: Disallow: /`. Verified zero files in `out/` and zero entries in `out/sitemap.xml`.
-- **Unit tests:** `npm run test:design-system` (WCAG AA contrast verification across all core light/dark pairs, theme resolver/script checks, focus-trap wrap math).
+### Route Inventory & Persistence Notes
+- **Actual `src/app/.../page.tsx` routes:** 53 verified routes. Zero invented URLs:
+  - No `/providers` index route exists → exposed as an expandable **Provider Hubs** group linking directly to verified dynamic hubs (`/providers/openai`, `/providers/anthropic`, `/providers/google`, `/providers/deepseek`, `/providers/mistral-ai`, `/providers/meta`) and `/compare/providers/anthropic-vs-google`.
+  - No `/settings` route exists → local-first settings live inside the **Workspace Preferences `Dialog`** (theme, compact sidebar, wide analytical canvas, opt-in mobile bar, plus links to `/alerts` and `/privacy-policy`).
+- **Local persistence keys:** `promptbill-theme-v1` (shared between homepage and app shell with cross-tab sync and unmount cleanup) and `promptbill-shell-prefs-v1`.
+- **Mobile bottom-nav evaluation:** Analytical pages prioritize vertical table/chart space below `768px`, and the focus-trapped mobile drawer covers all 53 routes cleanly. Therefore the 4-item mobile bottom bar (`/dashboard`, `/models`, `/pricing`, `/calculator`) is **implemented as opt-in and OFF by default** (toggleable via Workspace Preferences).
+- **Tailwind v4 unlayered CSS note:** `.pb-sidebar` uses `display: none` by default with `@media (min-width: 1024px) { display: flex; }`, and `.pb-input-search` sets `padding-left: 2.35rem; padding-right: 2.35rem;` so unlayered styles never collide with Tailwind utilities. Wrap `.pb-btn-*` or `.pb-icon-btn` in responsive wrapper spans (`<span className="hidden xl:inline-flex">`, `<span className="lg:hidden">`).
+
+## 5. Development-Only Previews & Commands
+
+- **Component showcase:** `npm run design:showcase` (`http://127.0.0.1:3107/`, `dev/design-system/`).
+- **Stage 7B application shell prototype:** `npm run design:app-shell` (`http://127.0.0.1:3108/`, `dev/app-shell/`). Uses live `src/data/models.json` via canonical helpers (`extract-catalog-snapshot.ts`) for Dashboard, AI Models catalog, and Cost Calculator views, plus `/__home` for same-origin theme continuity tests.
+- **Isolation:** Both live strictly outside `src/app/`, `public/`, and `worker/`, serve `X-Robots-Tag: noindex, nofollow, noarchive` and `robots.txt: Disallow: /`. Verified zero files in `out/` and zero entries in `out/sitemap.xml`.
+- **Unit tests:** `npm run test:design-system` (7/7: WCAG AA contrast, theme helpers, focus-trap wrap math, zero-invented-routes filesystem check across all 53 routes, longest-prefix active matching, shell preference persistence/resilience).

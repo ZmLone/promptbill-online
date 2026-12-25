@@ -1,8 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PB_COLORS, getContrastRatio } from '../tokens.ts';
 import { getPrePaintThemeScript, readStoredTheme, resolveTheme, THEME_STORAGE_KEY } from '../theme.ts';
 import { getNextTrappedFocusIndex } from '../components/Dialog.tsx';
+import {
+  APP_EXTRA_COMMAND_ITEMS,
+  APP_MOBILE_BOTTOM_NAV_ITEMS,
+  APP_NAV_GROUPS,
+  PROMPTBILL_ROUTE_INVENTORY,
+  isNavItemActive,
+  resolveActiveNavHref,
+} from '../shell/appNavigation.ts';
+import {
+  DEFAULT_SHELL_PREFERENCES,
+  parseShellPreferences,
+  serializeShellPreferences,
+} from '../shell/shellPreferencesStore.ts';
 
 test('WCAG AA contrast holds for all core light-theme foreground/background pairs', () => {
   const c = PB_COLORS.light;
@@ -54,4 +69,71 @@ test('getNextTrappedFocusIndex wraps Tab and Shift+Tab strictly inside modal', (
   assert.equal(getNextTrappedFocusIndex(2, 4, true), 1);
   assert.equal(getNextTrappedFocusIndex(-1, 4, false), 0); // Focus outside enters first
   assert.equal(getNextTrappedFocusIndex(-1, 4, true), 3); // Shift+Tab outside enters last
+});
+
+function routeExistsInSrcApp(href: string): boolean {
+  const clean = href.split('?')[0].split('#')[0];
+  const appDir = path.resolve(process.cwd(), 'src/app');
+  if (clean === '/') return fs.existsSync(path.join(appDir, 'page.tsx'));
+  const direct = path.join(appDir, clean.replace(/^\/+/, ''), 'page.tsx');
+  if (fs.existsSync(direct)) return true;
+  // Support concrete dynamic routes like /providers/openai or /compare/providers/anthropic-vs-google
+  const parts = clean.replace(/^\/+/, '').split('/');
+  if (parts.length === 2 && parts[0] === 'providers') {
+    return fs.existsSync(path.join(appDir, 'providers/[provider]/page.tsx'));
+  }
+  if (parts.length === 3 && parts[0] === 'compare' && parts[1] === 'providers') {
+    return fs.existsSync(path.join(appDir, 'compare/providers/[slug]/page.tsx'));
+  }
+  return false;
+}
+
+test('Stage 7B navigation contains zero invented destinations and matches real src/app routes', () => {
+  assert.equal(PROMPTBILL_ROUTE_INVENTORY.length, 53, 'route inventory should cover all 53 src/app page.tsx files');
+  for (const group of APP_NAV_GROUPS) {
+    for (const item of group.items) {
+      assert.ok(routeExistsInSrcApp(item.href), `Missing src/app route for nav item ${item.id}: ${item.href}`);
+    }
+  }
+  for (const item of APP_MOBILE_BOTTOM_NAV_ITEMS) {
+    assert.ok(routeExistsInSrcApp(item.href), `Missing src/app route for mobile item ${item.id}: ${item.href}`);
+  }
+  for (const item of APP_EXTRA_COMMAND_ITEMS) {
+    assert.ok(routeExistsInSrcApp(item.href), `Missing src/app route for command item ${item.id}: ${item.href}`);
+  }
+});
+
+test('resolveActiveNavHref uses longest-prefix specificity', () => {
+  assert.equal(resolveActiveNavHref('/pricing/price-history', APP_NAV_GROUPS), '/pricing/price-history');
+  assert.equal(isNavItemActive('/pricing/price-history', '/pricing', APP_NAV_GROUPS), false);
+  assert.equal(isNavItemActive('/pricing/price-history', '/pricing/price-history', APP_NAV_GROUPS), true);
+  assert.equal(resolveActiveNavHref('/models/claude-sonnet-4', APP_NAV_GROUPS), '/models');
+  assert.equal(resolveActiveNavHref('/tools/llm-selector', APP_NAV_GROUPS), '/tools/llm-selector');
+  assert.equal(isNavItemActive('/tools/llm-selector', '/tools', APP_NAV_GROUPS), false);
+  assert.equal(resolveActiveNavHref('/dashboard', APP_NAV_GROUPS), '/dashboard');
+  assert.equal(resolveActiveNavHref('/unknown-route', APP_NAV_GROUPS), null);
+});
+
+test('shell preferences parser handles defaults, valid round-trip, and corrupt input', () => {
+  const defaults = parseShellPreferences(null);
+  assert.deepEqual(defaults, DEFAULT_SHELL_PREFERENCES);
+
+  const custom = {
+    collapsed: true,
+    widthMode: 'wide' as const,
+    expandedGroups: { workspace: true, providers: true, research: false },
+    showMobileBottomNav: true,
+  };
+  assert.deepEqual(parseShellPreferences(serializeShellPreferences(custom)), custom);
+
+  const recovered = parseShellPreferences('{not valid json');
+  assert.deepEqual(recovered, DEFAULT_SHELL_PREFERENCES);
+
+  const sanitized = parseShellPreferences(
+    JSON.stringify({ collapsed: 'yes', widthMode: 'huge', expandedGroups: { workspace: true, bad: 'x' }, showMobileBottomNav: 123 }),
+  );
+  assert.equal(sanitized.collapsed, false);
+  assert.equal(sanitized.widthMode, 'standard');
+  assert.equal(sanitized.showMobileBottomNav, false);
+  assert.deepEqual(sanitized.expandedGroups, { workspace: true });
 });
