@@ -175,9 +175,9 @@ export default function ModelsPage() {
         {/* Analytical Directory Workspace */}
         <ModelsDirectoryClient models={directoryModels} />
 
-        {/* Methodology & Geo-Facts Footer */}
+        {/* Methodology & Key Facts Footer */}
         <section
-          data-geo-facts="true"
+          data-key-facts="true"
           aria-labelledby="models-method-heading"
           className="pb-panel px-5 py-5 sm:px-6"
         >
@@ -201,6 +201,32 @@ export default function ModelsPage() {
               Methodology →
             </Link>
           </div>
+          <nav
+            aria-label="Curated rankings and price tiers"
+            className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--pb-border)] pt-4 text-xs font-medium text-[var(--pb-ink-muted)]"
+          >
+            <Link prefetch={false} href="/best/coding-llms" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              Coding LLMs
+            </Link>
+            <Link prefetch={false} href="/best/reasoning-llms" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              Reasoning LLMs
+            </Link>
+            <Link prefetch={false} href="/best/high-context-models" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              High-context models
+            </Link>
+            <Link prefetch={false} href="/best/cheapest-rag-models" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              Cheapest RAG models
+            </Link>
+            <Link prefetch={false} href="/tiers/flagship-reasoning" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              Flagship reasoning tier
+            </Link>
+            <Link prefetch={false} href="/tiers/high-throughput-speed" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              High-throughput speed tier
+            </Link>
+            <Link prefetch={false} href="/tiers/under-1-dollar-per-1m" className="hover:text-[var(--pb-ink)] underline underline-offset-2">
+              Under $1/1M output tier
+            </Link>
+          </nav>
         </section>
       </div>
     </ProductionAppShell>

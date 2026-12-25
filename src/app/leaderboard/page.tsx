@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
@@ -123,7 +124,7 @@ export default async function LeaderboardPage() {
         },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-summary="true"]', '[data-geo-facts="true"]'],
+          cssSelector: ['[data-page-summary="true"]', '[data-key-facts="true"]'],
         },
         isPartOf: { '@id': 'https://promptbill.online/#website' },
         breadcrumb: {
@@ -216,7 +217,7 @@ export default async function LeaderboardPage() {
         <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
           LLM leaderboard
         </h1>
-        <p data-geo-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p data-page-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
           Rank {leaderboardModels.length} models by benchmark score, price, context length or speed.
         </p>
       </div>
@@ -225,6 +226,30 @@ export default async function LeaderboardPage() {
         lastVerifiedDate={lastVerifiedIso}
         initialVotes={initialVotes}
       />
+
+      <nav aria-label="Curated rankings and price tiers" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
+        <h2 className="text-sm font-bold text-slate-950">Explore Curated Rankings &amp; Price Tiers</h2>
+        <div className="flex flex-wrap gap-2 text-xs font-medium">
+          {[
+            ['/best/coding-llms', 'Best Coding LLMs'],
+            ['/best/reasoning-llms', 'Best Reasoning LLMs'],
+            ['/best/high-context-models', 'High-Context Models'],
+            ['/best/cheapest-rag-models', 'Cheapest RAG Models'],
+            ['/tiers/flagship-reasoning', 'Flagship Reasoning Tier'],
+            ['/tiers/high-throughput-speed', 'High-Throughput Speed Tier'],
+            ['/tiers/under-1-dollar-per-1m', 'Under $1/1M Output Tier'],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              prefetch={false}
+              href={href}
+              className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-800 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       <section className="border-t border-slate-200 pt-8 space-y-4">
         <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">

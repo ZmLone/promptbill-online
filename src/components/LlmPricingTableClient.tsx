@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import type { CatalogModel } from '../lib/catalog';
+import type { ModelEntry } from '../lib/catalog';
+import type { PricingTableModel } from '../lib/pricingTableData';
 import {
   evaluateModelEndpoints,
   type EndpointSelectionMode,
@@ -24,7 +25,7 @@ export function LlmPricingTableClient({
   defaultTier = 'all',
   hideTierPills = false,
 }: {
-  models: CatalogModel[];
+  models: PricingTableModel[];
   defaultTier?: TierKey;
   hideTierPills?: boolean;
 }) {
@@ -39,7 +40,7 @@ export function LlmPricingTableClient({
   const [limit, setLimit] = useState(25);
   const [paidOnly, setPaidOnly] = useState(true);
   // Price each endpoint on the same 10k-token mix shown in the table.
-  const quotes = useMemo(() => new Map(models.map(m => [m, evaluateModelEndpoints(m, {
+  const quotes = useMemo(() => new Map(models.map(m => [m, evaluateModelEndpoints(m as unknown as ModelEntry, {
     inputTokensPerCall: (100 - outputPct) * 100,
     outputTokensPerCall: outputPct * 100,
     callsPerDay: 2000,

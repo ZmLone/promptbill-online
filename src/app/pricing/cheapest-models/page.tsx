@@ -5,7 +5,8 @@ import { getActivelyTrackedCatalogModels } from '../../../lib/catalog';
 import { clampMetaDescription } from '../../../lib/seo';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
-import { LazyLlmPricingTableClient } from '../../../components/LazyLlmPricingTableClient';
+import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
+import { buildPricingTableModels } from '../../../lib/pricingTableData';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
@@ -102,7 +103,7 @@ export default function Page() {
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
             Cheapest LLM API Models
           </h1>
-          <p data-geo-summary="true" className="text-sm sm:text-base text-slate-600 leading-relaxed">
+          <p data-page-summary="true" className="text-sm sm:text-base text-slate-600 leading-relaxed">
             High-efficiency API models under $0.50 per 1M input tokens ranked by blended cost, cached read rate, and output price in USD.
           </p>
           <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
@@ -115,7 +116,7 @@ export default function Page() {
         <PricingHighlights models={economyModels} />
 
         <div className="min-w-0">
-          <LazyLlmPricingTableClient models={economyModels} defaultTier="economy" hideTierPills />
+          <LlmPricingTableClient models={buildPricingTableModels(economyModels)} defaultTier="economy" hideTierPills />
         </div>
 
         <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
