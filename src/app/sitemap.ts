@@ -82,7 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/cheapest-llms-for-classification`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/fastest-llms-tokens-per-second`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/advertise`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${SITE_URL}/enquiry`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.55 },
+    { url: `${SITE_URL}/updates`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'daily', priority: 0.72 },
     { url: `${SITE_URL}/methodology`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/about`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.55 },
     { url: `${SITE_URL}/contact`, ...(catalogLastModified ? { lastModified: catalogLastModified } : {}), changeFrequency: 'monthly', priority: 0.45 },

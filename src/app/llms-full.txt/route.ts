@@ -51,7 +51,7 @@ export async function GET() {
 - [Models Directory (${sortedModels.length} Models)](https://promptbill.online/models): Filterable catalog of LLM API rates, context windows, and benchmark scores.
 - [LLM API Pricing Table](https://promptbill.online/pricing): Multi-endpoint input, cached read, cache write, batch, and output rates.
 - [LLM Leaderboard](https://promptbill.online/leaderboard): Ranked comparison of quality scores, speed (tok/s), and price-to-performance efficiency.
-- [Token Cost Calculator](https://promptbill.online/calculator): Estimate monthly API spend with custom input/output token ratios, prompt cache hit rates, and batch discounts.
+- [Token Cost Calculator](https://promptbill.online/#estimator): Estimate monthly API spend with custom input/output token ratios, prompt cache hit rates, and batch discounts.
 - [Head-to-Head Model Compare](https://promptbill.online/compare): Side-by-side pricing, latency, and benchmark comparisons.
 - [LLM Workload Selector](https://promptbill.online/tools/llm-selector): Match coding, reasoning, agentic, and high-volume workloads to optimal models.
 - [Methodology & Verification](https://promptbill.online/methodology): How PromptBill verifies official and third-party inference pricing.

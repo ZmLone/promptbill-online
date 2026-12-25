@@ -10,6 +10,7 @@ export const metadata = pageMetadata({
   title: 'Model alerts',
   description: 'Opt in to in-app alerts for model deprecations, successor changes, price changes and workload budget crossings.',
   path: '/alerts',
+  robotsIndex: false,
 });
 
 export default function Page() {

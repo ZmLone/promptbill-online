@@ -45,7 +45,7 @@ export interface RouteInventoryEntry {
   group: string;
 }
 
-/** Complete inventory of the 53 actual `src/app/.../page.tsx` routes. */
+/** Complete inventory of the 50 actual `src/app/.../page.tsx` routes. */
 export const PROMPTBILL_ROUTE_INVENTORY: readonly RouteInventoryEntry[] = [
   // Public editorial / trust / commercial
   { path: '/', label: 'Homepage (Stage 6B Unified)', surface: 'editorial', group: 'Public' },
@@ -53,10 +53,8 @@ export const PROMPTBILL_ROUTE_INVENTORY: readonly RouteInventoryEntry[] = [
   { path: '/methodology', label: 'Methodology', surface: 'editorial', group: 'Research & Info' },
   { path: '/advertise', label: 'Advertise', surface: 'editorial', group: 'Research & Info' },
   { path: '/contact', label: 'Contact', surface: 'editorial', group: 'Research & Info' },
-  { path: '/enquiry', label: 'Enquiry', surface: 'editorial', group: 'Research & Info' },
   { path: '/privacy-policy', label: 'Privacy Policy', surface: 'editorial', group: 'Legal' },
   { path: '/terms', label: 'Terms of Use', surface: 'editorial', group: 'Legal' },
-  { path: '/deals', label: 'Deals', surface: 'editorial', group: 'Pricing' },
   // Application workspace
   { path: '/dashboard', label: 'Dashboard', surface: 'app', group: 'Workspace' },
   { path: '/workloads', label: 'Saved Workloads', surface: 'app', group: 'Workspace' },
@@ -89,7 +87,6 @@ export const PROMPTBILL_ROUTE_INVENTORY: readonly RouteInventoryEntry[] = [
   { path: '/pricing/image-models', label: 'Image Model Pricing', surface: 'app', group: 'Pricing & Tools' },
   { path: '/pricing/video-models', label: 'Video Model Pricing', surface: 'app', group: 'Pricing & Tools' },
   // Calculators, tools & playground
-  { path: '/calculator', label: 'Cost Calculator', surface: 'app', group: 'Pricing & Tools' },
   { path: '/playground', label: 'LLM Playground', surface: 'app', group: 'Pricing & Tools' },
   { path: '/tools', label: 'All Tools', surface: 'app', group: 'Pricing & Tools' },
   { path: '/tools/llm-selector', label: 'LLM Selector', surface: 'app', group: 'Pricing & Tools' },
@@ -231,7 +228,7 @@ export const APP_NAV_GROUPS: AppNavGroup[] = [
       {
         id: 'calculator',
         label: 'Cost Calculator',
-        href: '/calculator',
+        href: '/#estimator',
         icon: Calculator,
         description: 'Interactive 30-day spend with cache & batch',
         keywords: ['estimator', 'simulator', 'spend', 'monthly'],
@@ -397,7 +394,7 @@ export const APP_MOBILE_BOTTOM_NAV_ITEMS: readonly AppNavItem[] = [
   { id: 'mobile-dashboard', label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { id: 'mobile-models', label: 'Models', href: '/models', icon: Cpu },
   { id: 'mobile-pricing', label: 'Pricing', href: '/pricing', icon: Table2 },
-  { id: 'mobile-calculator', label: 'Calculator', href: '/calculator', icon: Calculator },
+  { id: 'mobile-calculator', label: 'Calculator', href: '/#estimator', icon: Calculator },
 ];
 
 export const APP_EXTRA_COMMAND_ITEMS: readonly Omit<AppNavItem, 'icon'>[] = [

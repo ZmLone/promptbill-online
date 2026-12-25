@@ -96,7 +96,7 @@ function routeExistsInSrcApp(href: string): boolean {
 }
 
 test('Stage 7B navigation contains zero invented destinations and matches real src/app routes', () => {
-  assert.equal(PROMPTBILL_ROUTE_INVENTORY.length, 53, 'route inventory should cover all 53 src/app page.tsx files');
+  assert.equal(PROMPTBILL_ROUTE_INVENTORY.length, 50, 'route inventory should cover all 50 src/app page.tsx files');
   for (const group of APP_NAV_GROUPS) {
     for (const item of group.items) {
       assert.ok(routeExistsInSrcApp(item.href), `Missing src/app route for nav item ${item.id}: ${item.href}`);

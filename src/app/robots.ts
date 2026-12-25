@@ -40,9 +40,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       },
       {
-        userAgent: "Google-Display-Ads-Bot",
-        allow: "/",
-        disallow: ["/news", "/news/"],
+        userAgent: 'Google-Display-Ads-Bot',
+        allow: ['/', '/api/og/'],
+        disallow: DISALLOWED_PATHS,
       },
     ],
     sitemap: 'https://promptbill.online/sitemap.xml',

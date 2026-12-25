@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
               <li>
-                <strong>Contact &amp; advertising enquiry forms (<code>/contact</code>, <code>/advertise</code>, <code>/enquiry</code>):</strong> Name, email address, optional company/brand, topic, budget tier, placement interest, and message content, transmitted to reply to your inquiry. Server logs record only non-personal operational metadata (submission reference ID, form type, topic, delivery status, and message length)—not names, email addresses, message bodies, or raw IP addresses. A salted/hashed IP bucket is held briefly in memory solely for rate limiting (5 submissions per 10 minutes).
+                <strong>Contact &amp; advertising enquiry forms (<code>/contact</code>, <code>/advertise</code>):</strong> Name, email address, optional company/brand, topic, budget tier, placement interest, and message content, transmitted to reply to your inquiry. Server logs record only non-personal operational metadata (submission reference ID, form type, topic, delivery status, and message length)—not names, email addresses, message bodies, or raw IP addresses. A salted/hashed IP bucket is held for up to 10 minutes in Upstash Redis (when configured, with an in-memory fallback per Worker instance) solely for rate limiting (5 submissions per 10 minutes).
               </li>
               <li>
                 <strong>Community voting (<code>POST /api/votes</code>):</strong> Upvote counts are stored in Upstash Redis. To prevent duplicate votes from refreshing while allowing vote toggling, PromptBill computes a <strong>pseudonymous SHA-256 hash</strong> combining a server secret, client IP address, user-agent string, and the <code>promptbill_voter</code> cookie. Because hashed values derived from network/browser attributes can still constitute pseudonymous personal data under privacy laws, we do not describe them as fully anonymous. Passive page loads (<code>GET /api/votes</code>) do <strong>not</strong> issue the <code>promptbill_voter</code> cookie.
@@ -190,7 +190,7 @@ export default function PrivacyPolicyPage() {
                   <tr>
                     <td className="px-3.5 py-2.5 font-semibold">Resend</td>
                     <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
-                    <td className="px-3.5 py-2.5">Delivers <code>/contact</code>, <code>/advertise</code>, and <code>/enquiry</code> form submissions to our inbox when configured.</td>
+                    <td className="px-3.5 py-2.5">Delivers <code>/contact</code> and <code>/advertise</code> form submissions to our inbox when configured.</td>
                   </tr>
                   <tr>
                     <td className="px-3.5 py-2.5 font-semibold">Google Analytics 4 (<code>G-6RGR9C2389</code>)</td>

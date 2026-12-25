@@ -19,7 +19,7 @@ export async function GET() {
 - [Full Machine-Readable Catalog (llms-full.txt)](https://promptbill.online/llms-full.txt): Complete plain-text Markdown table of all ${activeModels.length} models across every lifecycle status, billing units, lifecycle, rates, 3:1 blended costs, throughput, and benchmark scores.
 - [Models Directory & Workload Matcher](https://promptbill.online/models): Searchable directory of ${activeModels.length} tracked models with workload presets, provider/license/caching/context and status filters, and individual model specification pages (\`/models/[slug]\`).
 - [LLM API Pricing Table](https://promptbill.online/pricing): Input, cached read, cache write, batch discount, and output token pricing (USD per 1M tokens) across official APIs and inference providers.
-- [30-Day API Cost Calculator](https://promptbill.online/calculator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.
+- [30-Day API Cost Calculator](https://promptbill.online/#estimator): Custom request volume, token ratio, prompt caching hit rate, and endpoint cost estimator.
 - [LLM Benchmark Leaderboard](https://promptbill.online/leaderboard): Composite benchmark scores (0-100), Score/$ efficiency ratios, context windows, and throughput (tok/s).
 - [Head-to-Head Model Comparison](https://promptbill.online/compare): Side-by-side multi-model comparison across pricing, latency (TTFT), throughput, and benchmarks.
 - [LLM Selector Tool](https://promptbill.online/tools/llm-selector): Guided model selection by task, context window, and cost constraints.
