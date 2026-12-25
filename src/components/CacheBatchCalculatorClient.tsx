@@ -37,7 +37,7 @@ function fmtTokens(val: number | null): string {
   return val.toLocaleString('en-US');
 }
 
-export default function CacheBatchCalculatorClient({ models }: { models: ToolModelData[] }) {
+export default function CacheBatchCalculatorClient({ models, guideSlot }: { models: ToolModelData[]; guideSlot?: React.ReactNode }) {
   const defaultModelSlug = useMemo(() => {
     const withBoth = models.find(
       (m) =>
@@ -745,6 +745,7 @@ export default function CacheBatchCalculatorClient({ models }: { models: ToolMod
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

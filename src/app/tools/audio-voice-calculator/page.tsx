@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
 import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import { getMultimodalCatalogModels } from '@/lib/multimodalToolData';
@@ -49,7 +51,7 @@ export default function AudioVoiceCalculatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <AudioVoiceCalculatorClient models={models} />
+      <AudioVoiceCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('audio-voice-calculator')} />} />
     </>
   );
 }

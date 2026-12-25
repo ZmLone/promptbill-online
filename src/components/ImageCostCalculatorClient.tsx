@@ -34,9 +34,10 @@ import {
 
 interface ImageCostCalculatorClientProps {
   models: MultimodalToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
-export default function ImageCostCalculatorClient({ models }: ImageCostCalculatorClientProps) {
+export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCostCalculatorClientProps) {
   const defaultModel = useMemo(
     () => models.find((m) => m.slug === 'gemini-3-1-flash-image') ?? models[0],
     [models]
@@ -649,6 +650,7 @@ export default function ImageCostCalculatorClient({ models }: ImageCostCalculato
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

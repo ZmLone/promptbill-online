@@ -52,6 +52,7 @@ import {
 
 interface Props {
   models: RateLimitToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function formatCompact(value: number | null, decimals = 1): string {
@@ -226,7 +227,7 @@ function UtilizationBar({
   );
 }
 
-export default function RateLimitCalculatorClient({ models }: Props) {
+export default function RateLimitCalculatorClient({ models, guideSlot }: Props) {
   const [activePresetId, setActivePresetId] = useState<string>(RATE_LIMIT_PRESETS[0].id);
   const [inputs, setInputs] = useState<RateLimitInputs>(RATE_LIMIT_PRESETS[0].inputs);
   const [targetLatencyDraft, setTargetLatencyDraft] = useState<string>(
@@ -1525,6 +1526,7 @@ export default function RateLimitCalculatorClient({ models }: Props) {
           </ul>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

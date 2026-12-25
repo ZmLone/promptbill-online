@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
@@ -130,6 +132,7 @@ export default function LlmSelectorPage() {
           </div>
         </article>
       </div>
+      <CalculatorGuideSection guide={getCalculatorGuide('llm-selector')} />
     </SiteShell>
   );
 }

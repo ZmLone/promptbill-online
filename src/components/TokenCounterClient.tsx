@@ -37,14 +37,14 @@ function fmtRate(val: number | null): string {
 
 const subscribeOnce = () => () => {};
 
-export default function TokenCounterClient({ models }: { models: ToolModelData[] }) {
+export default function TokenCounterClient({ models, guideSlot }: { models: ToolModelData[]; guideSlot?: React.ReactNode }) {
   const hydrated = React.useSyncExternalStore(subscribeOnce, () => true, () => false);
   const [search] = useState(() => (typeof window === 'undefined' ? '' : window.location.search));
   const query = hydrated ? search : '';
-  return <TokenCounterForm key={query} models={models} query={query} />;
+  return <TokenCounterForm key={query} models={models} query={query} guideSlot={guideSlot} />;
 }
 
-function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: string }) {
+function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[]; query: string; guideSlot?: React.ReactNode }) {
   const parsedQuery = useMemo(
     () =>
       query
@@ -511,6 +511,7 @@ function TokenCounterForm({ models, query }: { models: ToolModelData[]; query: s
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

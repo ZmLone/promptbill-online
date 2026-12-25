@@ -32,6 +32,7 @@ import {
 
 interface VideoCostCalculatorClientProps {
   models: MultimodalToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function audioPolicyLabel(policy: VideoAudioPolicy): string {
@@ -47,7 +48,7 @@ function audioPolicyLabel(policy: VideoAudioPolicy): string {
   }
 }
 
-export default function VideoCostCalculatorClient({ models }: VideoCostCalculatorClientProps) {
+export default function VideoCostCalculatorClient({ models, guideSlot }: VideoCostCalculatorClientProps) {
   const defaultModel = useMemo(
     () => models.find((m) => m.slug === 'flux-3-video') ?? models[0],
     [models]
@@ -529,6 +530,7 @@ export default function VideoCostCalculatorClient({ models }: VideoCostCalculato
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

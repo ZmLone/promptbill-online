@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
 import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import { getIncludedCatalogModels } from '@/lib/catalog';
@@ -50,7 +52,7 @@ export default function AgentRagCalculatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <AgentRagCalculatorClient models={models} />
+      <AgentRagCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('agent-rag-calculator')} />} />
     </>
   );
 }

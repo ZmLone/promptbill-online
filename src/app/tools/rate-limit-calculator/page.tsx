@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
 import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import { getIncludedCatalogModels } from '@/lib/catalog';
@@ -50,7 +52,7 @@ export default function RateLimitCalculatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <RateLimitCalculatorClient models={models} />
+      <RateLimitCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('rate-limit-calculator')} />} />
     </>
   );
 }

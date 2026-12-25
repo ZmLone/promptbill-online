@@ -19,7 +19,7 @@ function fmtRateLabel(val: number | null): string {
   return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
 }
 
-export default function RoutingSimulatorClient({ models }: { models: ToolModelData[] }) {
+export default function RoutingSimulatorClient({ models, guideSlot }: { models: ToolModelData[]; guideSlot?: React.ReactNode }) {
   const defaultFlagshipSlug = models[0]?.slug ?? '';
   const defaultEconomySlug = models[models.length - 1]?.slug ?? models[0]?.slug ?? '';
 
@@ -333,6 +333,7 @@ export default function RoutingSimulatorClient({ models }: { models: ToolModelDa
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }
