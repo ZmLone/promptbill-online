@@ -2,7 +2,13 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getAllProviderSlugs, getModelsByProvider, getProviderMatchups } from '@/lib/catalog';
+import {
+  getAllProviderSlugs,
+  getModelEvidenceProfile,
+  getModelsByProvider,
+  getProviderMatchups,
+  isActivelyTrackedModel,
+} from '@/lib/catalog';
 import { normalizeProvider } from '@/lib/taxonomy';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
@@ -314,6 +320,65 @@ export default async function ProviderComparisonPage({
             </div>
           </div>
         </section>
+
+        {(() => {
+          const summarize = (list: typeof modelsA) => {
+            const active = list.filter(isActivelyTrackedModel).length;
+            const historical = list.length - active;
+            const tiers = list.map((m) => getModelEvidenceProfile(m).fields.pricing.sourceTier);
+            const primary = tiers.filter((t) => t === 'primary').length;
+            const secondary = tiers.filter((t) => t === 'secondary').length;
+            const modalities = Array.from(new Set(list.map((m) => m.modality).filter(Boolean))).sort();
+            return { active, historical, primary, secondary, modalities };
+          };
+          const sA = summarize(modelsA);
+          const sB = summarize(modelsB);
+          return (
+            <section className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-4">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Provenance &amp; Comparability
+                </div>
+                <h2 className="text-lg font-extrabold text-slate-950">
+                  Lineup Scope, Provenance &amp; Trade-Offs
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                  Portfolio averages depend on how many budget vs. flagship or historical models each lab lists. Compare individual task-fit models rather than picking a universal provider winner.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                  <h3 className="font-bold text-slate-950">{nameA} Snapshot</h3>
+                  <p className="text-slate-700">
+                    Lifecycle: <strong>{sA.active} active</strong>
+                    {sA.historical > 0 ? ` · ${sA.historical} historical` : ''}
+                  </p>
+                  <p className="text-slate-700">
+                    Pricing sources: <strong>{sA.primary} primary official docs</strong> ·{' '}
+                    <strong>{sA.secondary} secondary router/feed</strong>
+                  </p>
+                  <p className="text-slate-700">
+                    Tracked modalities: {sA.modalities.length > 0 ? sA.modalities.join(', ') : 'text'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                  <h3 className="font-bold text-slate-950">{nameB} Snapshot</h3>
+                  <p className="text-slate-700">
+                    Lifecycle: <strong>{sB.active} active</strong>
+                    {sB.historical > 0 ? ` · ${sB.historical} historical` : ''}
+                  </p>
+                  <p className="text-slate-700">
+                    Pricing sources: <strong>{sB.primary} primary official docs</strong> ·{' '}
+                    <strong>{sB.secondary} secondary router/feed</strong>
+                  </p>
+                  <p className="text-slate-700">
+                    Tracked modalities: {sB.modalities.length > 0 ? sB.modalities.join(', ') : 'text'}
+                  </p>
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         <section className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
           <h2 className="text-base font-extrabold text-slate-950">More Provider Matchups</h2>

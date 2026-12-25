@@ -5,14 +5,17 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   ALL_MODELS,
+  getAutoComparisonPairs,
   getIncludedCatalogModels,
   getModelBySlug,
+  getModelEvidenceProfile,
   getSuccessorModel,
   getModelLifecycleKey,
   getModelStatusBadge,
   isActivelyTrackedModel,
   type CatalogModel,
 } from '@/lib/catalog';
+import { comparisonLink } from '@/lib/comparisonLinks';
 import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { LazyProvidersAndEndpoints as ProvidersAndEndpoints } from '@/components/models/LazyProvidersAndEndpoints';
 import { LazyModelChartsSuite } from '@/components/models/LazyModelChartsSuite';
@@ -707,10 +710,12 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
   ];
 
+  const reportSlugSet = new Set(getAutoComparisonPairs(300).map((p) => p.slug));
+  const evidenceProfile = getModelEvidenceProfile(model);
   const provenanceRows = [
-    { label: 'API Pricing', prov: model.pricingProvenance },
-    { label: 'Quality Benchmarks', prov: model.benchmarkProvenance },
-    { label: 'Speed & Latency', prov: model.speedProvenance },
+    { label: 'API Pricing', prov: model.pricingProvenance, fieldEvidence: evidenceProfile.fields.pricing },
+    { label: 'Quality Benchmarks', prov: model.benchmarkProvenance, fieldEvidence: evidenceProfile.fields.benchmarks },
+    { label: 'Speed & Latency', prov: model.speedProvenance, fieldEvidence: evidenceProfile.fields.speed },
   ];
 
   return (
@@ -1131,40 +1136,69 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </Link>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                {provenanceRows.map(({ label, prov }) => (
-                  <div key={label} className="pb-panel p-3.5 text-xs space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--pb-ink)]">{label}</span>
-                      <span className={evidenceBadgeClass(prov.status)}>
-                        {prov.status || 'Unavailable'}
-                      </span>
-                    </div>
-                    <p className="pb-mono text-[11px] text-[var(--pb-ink-muted)]">
-                      {prov.lastVerified
-                        ? `Checked ${prov.lastVerified.slice(0, 10)}`
-                        : 'Verification date not recorded'}
-                    </p>
-                    {prov.conditions ? (
-                      <p className="text-[11px] text-[var(--pb-ink-secondary)]">
-                        {prov.conditions}
+                {provenanceRows.map(({ label, prov, fieldEvidence }) => {
+                  const statusLabel =
+                    fieldEvidence.verificationStatus === 'verified'
+                      ? 'Verified'
+                      : fieldEvidence.verificationStatus === 'estimated'
+                      ? 'Estimated'
+                      : 'Unavailable';
+                  const tierLabel =
+                    label === 'API Pricing'
+                      ? fieldEvidence.sourceTier === 'primary'
+                        ? 'Primary official docs'
+                        : fieldEvidence.sourceTier === 'secondary'
+                        ? 'Secondary router/feed'
+                        : 'Unclassified source'
+                      : null;
+                  const linkText =
+                    fieldEvidence.sourceTier === 'primary'
+                      ? 'Primary official source ↗'
+                      : fieldEvidence.sourceTier === 'secondary'
+                      ? 'Secondary feed source ↗'
+                      : 'Cited source ↗';
+                  return (
+                    <div key={label} className="pb-panel p-3.5 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[var(--pb-ink)]">{label}</span>
+                        <span className={evidenceBadgeClass(statusLabel)}>
+                          {statusLabel}
+                        </span>
+                      </div>
+                      {tierLabel ? (
+                        <p className="text-[11px] font-medium text-[var(--pb-ink-secondary)]">
+                          {tierLabel}
+                        </p>
+                      ) : null}
+                      <p className="pb-mono text-[11px] text-[var(--pb-ink-muted)]">
+                        {prov.lastVerified
+                          ? `Checked ${prov.lastVerified.slice(0, 10)}`
+                          : 'Verification date not recorded'}
                       </p>
-                    ) : null}
-                    {prov.sourceUrl?.startsWith('https://') ? (
-                      <a
-                        href={prov.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="pb-link inline-block text-[11px]"
-                      >
-                        Official source ↗
-                      </a>
-                    ) : (
-                      <span className="block text-[11px] text-[var(--pb-ink-muted)]">
-                        No direct source URL listed
-                      </span>
-                    )}
-                  </div>
-                ))}
+                      {prov.conditions ? (
+                        <p className="text-[11px] text-[var(--pb-ink-secondary)]">
+                          {prov.conditions}
+                        </p>
+                      ) : null}
+                      {fieldEvidence.sourceUrl?.startsWith('https://') ? (
+                        <a
+                          href={fieldEvidence.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="pb-link inline-block text-[11px]"
+                        >
+                          {linkText}
+                        </a>
+                      ) : (
+                        <span className="block text-[11px] text-[var(--pb-ink-muted)]">
+                          {fieldEvidence.verificationStatus === 'estimated'
+                            ? 'Estimated — no external citation URL'
+                            : 'No direct source URL listed'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -1248,7 +1282,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 {peers.map((peer) => (
                   <Link
                     key={peer.slug}
-                    href={`/compare?a=${model.slug}&b=${peer.slug}`}
+                    href={comparisonLink(reportSlugSet, model.slug, peer.slug)}
                     className="pb-panel pb-card-interactive group flex flex-col justify-between p-4 text-xs"
                   >
                     <div>

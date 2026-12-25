@@ -46,6 +46,7 @@ type SavedWorkload = ReturnType<typeof readWorkspace<'workloads'>>[number];
 
 interface SelfHostingCalculatorClientProps {
   models: SelfHostingToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function formatNumber(val: number | null | undefined, digits = 0): string {
@@ -83,7 +84,7 @@ function pickDefaultModel(models: SelfHostingToolModelData[]): SelfHostingToolMo
   );
 }
 
-export default function SelfHostingCalculatorClient({ models }: SelfHostingCalculatorClientProps) {
+export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfHostingCalculatorClientProps) {
   const defaultModel = useMemo(() => pickDefaultModel(models), [models]);
 
   const [selectedSlug, setSelectedSlug] = useState<string>(defaultModel?.slug ?? '');
@@ -1143,6 +1144,7 @@ export default function SelfHostingCalculatorClient({ models }: SelfHostingCalcu
           </div>
         </div>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

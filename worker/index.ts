@@ -37,6 +37,9 @@ const routes: Record<string, () => Promise<{ GET?: Handler; POST?: Handler }>> =
   '/api/votes': () => import('../src/app/_api/votes/route'),
 };
 
+import { buildPermanentRedirectResponse, resolvePermanentRedirect } from './redirects';
+import { applySecurityHeaders } from './securityHeaders';
+
 const worker = {
   async scheduled(_event: unknown, env: Env) {
     const now = new Date();
@@ -47,23 +50,38 @@ const worker = {
     if (results.some(result => result.status === 'rejected')) throw new Error('Scheduled alert processing failed');
   },
   async fetch(request: Request, env: Env, context: ExecutionContext) {
-    const path = new URL(request.url).pathname.replace(/\/$/, '');
+    const url = new URL(request.url);
+    const redirectLocation = resolvePermanentRedirect(url);
+    if (redirectLocation) {
+      return applySecurityHeaders(buildPermanentRedirectResponse(redirectLocation), url);
+    }
+
+    const path = url.pathname.replace(/\/$/, '');
     if (emailPaths.has(path)) {
-      return emailAlertRequest(request, env,
+      const res = await emailAlertRequest(request, env,
         (slug, category) => (category === 'successor' ? successorEmailModels : emailModels).has(slug), undefined, undefined,
         task => context.waitUntil(task));
+      return applySecurityHeaders(res, url);
     }
-    if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
-    // Use a static fallback for legacy share links without running image generation.
+    if (!path.startsWith('/api/')) {
+      return applySecurityHeaders(await env.ASSETS.fetch(request), url);
+    }
+    // Serve branded 1200x630 static OG card matching openGraph metadata dimensions.
     if (path === '/api/og/race') {
-      return env.ASSETS.fetch(new Request(new URL('/icon-512.png', request.url)));
+      const assetRes = await env.ASSETS.fetch(new Request(new URL('/og-card.png', request.url)));
+      const headers = new Headers(assetRes.headers);
+      if (assetRes.ok) {
+        headers.set('Content-Type', 'image/png');
+        headers.set('Cache-Control', 'public, max-age=86400');
+      }
+      return applySecurityHeaders(new Response(assetRes.body, { status: assetRes.status, headers }), url);
     }
     const load = routes[path];
-    if (!load) return Response.json({ error: 'Unknown endpoint' }, { status: 404 });
+    if (!load) return applySecurityHeaders(Response.json({ error: 'Unknown endpoint' }, { status: 404 }), url);
     const route = await load();
     const handler = request.method === 'GET' ? route.GET : request.method === 'POST' ? route.POST : undefined;
-    if (!handler) return new Response(null, { status: 405 });
-    return handler(new NextRequest(request));
+    if (!handler) return applySecurityHeaders(new Response(null, { status: 405 }), url);
+    return applySecurityHeaders(await handler(new NextRequest(request)), url);
   },
 };
 

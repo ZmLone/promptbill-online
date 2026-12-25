@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ShareChartAction } from "@/components/models/ShareChartAction";
 import { formatTokenPrice } from "@/lib/formatPrice";
+import { workloadValue } from "@/lib/ranking";
 
 export type ChartModelPoint = {
   slug: string;
@@ -97,7 +98,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     const withPrimary = ensurePrimaryIncluded(valid, primarySlug, 9);
     return withPrimary.map((m) => {
       const blended = (3 * m.inputPer1M + m.outputPer1M) / 4;
-      const scorePerDollar = blended > 0 ? m.score / blended : 0;
+      const scorePerDollar = workloadValue(m.score, m.inputPer1M, m.outputPer1M);
       return {
         ...m,
         blended,
@@ -447,9 +448,10 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                       </strong>
                     </span>
                     <span>
-                      Value:{" "}
+                      Score/$ (1K std reqs):{" "}
                       <strong className="text-[var(--pb-verified)]">
-                        {activeParetoPoint.scorePerDollar > 0
+                        {activeParetoPoint.scorePerDollar !== null &&
+                        activeParetoPoint.scorePerDollar > 0
                           ? `${activeParetoPoint.scorePerDollar.toFixed(1)} Score/$`
                           : "N/A"}
                       </strong>

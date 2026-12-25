@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
 import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import { getIncludedCatalogModels } from '@/lib/catalog';
@@ -50,7 +52,7 @@ export default function SelfHostingCalculatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <SelfHostingCalculatorClient models={models} />
+      <SelfHostingCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('self-hosting-calculator')} />} />
     </>
   );
 }

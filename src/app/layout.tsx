@@ -5,10 +5,13 @@ import './navigation.css';
 import './playground.css';
 import { JsonLd } from '@/components/JsonLd';
 import { DeferredGtag } from '@/components/DeferredGtag';
+import { ConsentManager } from '@/components/ConsentManager';
+import { buildPreTagConsentDefaultScript } from '@/lib/consent';
 import { SiteUpdatesBanner } from '@/components/SiteUpdatesBanner';
 import { getAllSiteUpdates } from '@/lib/siteUpdatesServer';
 import { getActiveSiteUpdates } from '@/lib/siteUpdates';
 import { clampMetaDescription, SITE_URL, SITE_NAME } from '@/lib/seo';
+import { ADSENSE_CLIENT_ID, ADSENSE_VERIFICATION_META_NAME } from '@/lib/ads';
 
 const inter = localFont({
   src: './inter.woff2',
@@ -80,7 +83,8 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE],
   },
   other: {
-    'google-adsense-account': 'ca-pub-5043922092324792',
+    // Ownership verification metadata only — does NOT load adsbygoogle.js or serve ads.
+    [ADSENSE_VERIFICATION_META_NAME]: ADSENSE_CLIENT_ID,
   },
   robots: {
     index: true,
@@ -125,7 +129,6 @@ const BRAND_ORGANIZATION_JSONLD = {
       },
       sameAs: [
         'https://github.com/ZmLone/promptbill-online',
-        'https://dev.to',
       ],
     },
     {
@@ -180,6 +183,12 @@ export default async function RootLayout({
     >
       <head>
         <script
+          // Synchronous Consent Mode v2 default-denied bootstrap before any Google tag can run.
+          dangerouslySetInnerHTML={{
+            __html: buildPreTagConsentDefaultScript(),
+          }}
+        />
+        <script
           // Runs before first paint, so already-dismissed updates never
           // paint and the reserved offset is released in the same frame.
           dangerouslySetInnerHTML={{
@@ -190,6 +199,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-[#f8fafc] text-slate-950 font-sans antialiased selection:bg-slate-900 selection:text-white">
         <JsonLd data={BRAND_ORGANIZATION_JSONLD} />
         <DeferredGtag />
+        <ConsentManager />
         <SiteUpdatesBanner updates={activeUpdates} />
         {children}
       </body>

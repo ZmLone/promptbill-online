@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
@@ -41,7 +43,7 @@ export default function RoutingSimulatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <LazyRoutingSimulatorClient models={models} />
+      <LazyRoutingSimulatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('routing-simulator')} />} />
     </>
   );
 }

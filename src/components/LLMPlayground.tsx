@@ -537,8 +537,8 @@ export function LLMPlayground({
           },
           'error-callback': (code) => {
             setVerificationError(String(code) === '110200'
-              ? 'Verification unavailable. This hostname is not authorized in Cloudflare Turnstile.'
-              : 'Verification failed. Check your connection and retry.');
+              ? 'Free-quota verification is unavailable on this host. You can still run models with "Use My Key" (BYOK).'
+              : 'Verification check is temporarily unavailable. Check your connection and retry, or use your own API key.');
             turnstileTokenRef.current = '';
             setTurnstileToken('');
           },
@@ -548,7 +548,7 @@ export function LLMPlayground({
           },
         });
       } catch {
-        setVerificationError('Verification could not start. Reload the page.');
+        setVerificationError('Verification check could not start. Retry or use your own API key.');
       }
     };
     window.onloadTurnstileCallback = tryRender;
@@ -560,7 +560,7 @@ export function LLMPlayground({
       script.async = true;
       script.defer = true;
       script.onload = tryRender;
-      script.onerror = () => { if (!cancelled) setVerificationError('Verification script blocked. Check your connection and reload.'); };
+      script.onerror = () => { if (!cancelled) setVerificationError('Verification script could not load. Check your connection/blocker and retry, or use your own API key.'); };
       document.head.appendChild(script);
     }
     const poll = window.setInterval(tryRender, 300);

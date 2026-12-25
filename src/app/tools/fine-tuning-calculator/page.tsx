@@ -1,3 +1,5 @@
+import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
+import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
 import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import { getMultimodalCatalogModels } from '@/lib/multimodalToolData';
@@ -49,7 +51,7 @@ export default function FineTuningCalculatorPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <FineTuningCalculatorClient models={models} />
+      <FineTuningCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('fine-tuning-calculator')} />} />
     </>
   );
 }

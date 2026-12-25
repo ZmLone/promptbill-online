@@ -37,6 +37,7 @@ type SavedWorkload = ReturnType<typeof readWorkspace<'workloads'>>[number];
 
 interface FineTuningCalculatorClientProps {
   models: MultimodalToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function hostingStatusText(status: FineTuningHostingStatus): string {
@@ -52,7 +53,7 @@ function hostingStatusText(status: FineTuningHostingStatus): string {
   }
 }
 
-export default function FineTuningCalculatorClient({ models }: FineTuningCalculatorClientProps) {
+export default function FineTuningCalculatorClient({ models, guideSlot }: FineTuningCalculatorClientProps) {
   const defaultModel = useMemo(
     () =>
       models.find((m) => m.slug === 'glm-5-3-flash') ??
@@ -704,6 +705,7 @@ export default function FineTuningCalculatorClient({ models }: FineTuningCalcula
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

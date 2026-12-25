@@ -37,6 +37,7 @@ import {
 
 interface Props {
   models: ToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function formatUsd(value: number | null): string {
@@ -83,7 +84,7 @@ const FIELD_BOUNDS: Partial<Record<keyof AgentRagInputs, { min: number; max: num
   embeddingCostPer1MTokens: { min: 0, max: MAX_EMBEDDING_RATE_PER_1M },
 };
 
-export default function AgentRagCalculatorClient({ models }: Props) {
+export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
   const [activePresetId, setActivePresetId] = useState<string>(AGENT_RAG_PRESETS[0].id);
   const [inputs, setInputs] = useState<AgentRagInputs>(AGENT_RAG_PRESETS[0].inputs);
   const [selectedModelId, setSelectedModelId] = useState<string>('');
@@ -1023,6 +1024,7 @@ export default function AgentRagCalculatorClient({ models }: Props) {
           </p>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

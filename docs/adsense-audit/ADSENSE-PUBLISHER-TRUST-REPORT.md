@@ -1,0 +1,29 @@
+# PromptBill Online — Publisher Transparency & Trust Report (Phase G)
+
+- **Repository:** `ZmLone/promptbill-online`
+- **Branch:** `audit/adsense-compliance`
+- **Date:** `2026-12-25`
+- **Live Site Note:** Updated trust pages are verified locally on `audit/adsense-compliance`; live `https://promptbill.online/` remains pre-Batch-3 until merge and deployment.
+
+---
+
+## 1. Summary of Page-by-Page Improvements
+
+| Page / Route | Initial Gaps Found | Batch 3 Remediation Applied | Remaining Owner Input |
+| --- | --- | --- | --- |
+| **`/about`** (`src/app/about/page.tsx`) | Brief overview; lacked explicit non-affiliation disclaimer, primary/secondary provenance summary, corrections workflow, and advertising/sponsorship independence statement. | Expanded with clear product purpose & audience, shared engine summary, primary vs. secondary provenance, `Verified`/`Estimated`/`Unavailable` rules, non-affiliation notice, Corrections Policy (`/contact` + `contact@promptbill.online`), advertising/commercial independence disclosure, and verified GitHub link. **Zero fabricated staff, offices, or company registrations.** | Confirm whether operator wishes to publish a legal entity/owner name, jurisdiction, or mailing address. |
+| **`/contact`** (`src/app/contact/page.tsx`, `ContactForm.tsx`) | No privacy disclosure beside submit button; no explicit Corrections Policy guidance; API leaked PII in logs & returned fake `ok: true`. | Added Corrections Policy box linking `/methodology` & `/privacy-policy`, privacy disclosure beside submit button, safe JSON error/partial/delivered feedback, and remediated `_api/contact/route.ts` via `contactDelivery.ts`. | Verify inbox delivery for `contact@promptbill.online`, `privacy@promptbill.online`, and `advertise@promptbill.online`. |
+| **`/privacy-policy`** (`src/app/privacy-policy/page.tsx`) | Omitted `promptbill_voter`, `localStorage`/`sessionStorage` keys, Turnstile, Redis, Gemini/OpenRouter, Resend, consent gating, and "web beacons"/"IP addresses" wording; inaccurate live claim about consent gating. | Rewritten completely with effective date `December 25, 2026`, full cookie/storage/processor inventory tables with `Active`/`Optional`/`Disabled`/`Planned` badges, Consent Mode v2 + interactive `<ConsentPreferencesButton />`, pseudonymous hashing disclosure, planned AdSense disclosure, GDPR/UK/CH + CCPA/CPRA/US states + LGPD sections, and preserved `#email-alert-privacy` anchor. | Owner legal review of regional disclosures and operator identity/address if required by jurisdiction. |
+| **`/terms`** (`src/app/terms/page.tsx`) | Missing Playground/BYOK terms, open-source/font/dataset licenses, nominative non-affiliation disclaimer, and advertising/sponsorship disclosure. | Updated to `December 25, 2026`; added pricing/benchmark disclaimers, Playground/BYOK acceptable use, open-source/font/CC BY 4.0 attribution (`@lobehub/icons` MIT, `lucide-react` ISC, Inter SIL OFL 1.1), nominative trademark non-affiliation, and advertising disclosure. | Optional legal counsel review. |
+| **`/methodology`** (`src/app/methodology/page.tsx`) | Did not explicitly state that reclassification (`Verified → Estimated`) is not external source verification or document automated validation + unresolved gaps. | Expanded with automated collection & validation disclosure, explicit statement that `Estimated` ≠ externally verified, open disclosure of the `3` ambiguous Gemma `tpdLimit` records & `4` endpoint-level pricing citation rows, calculator methodology, corrections policy, and commercial independence. | Ongoing citation backfill for 204 benchmark / 234 speed entries when primary sources are located. |
+| **`/advertise`** (`src/app/advertise/page.tsx`) | Sold sponsorship slots without an explicit statement that programmatic ads are currently disabled or that sponsorships never alter scores/rankings. | Added **Advertising & Editorial Independence Disclosure** box clarifying live programmatic ads are disabled, direct sponsorships are labeled `"Sponsored"`, and commercial relationships never alter pricing/scores/rankings. | Confirm whether any active paid sponsorships currently exist. |
+| **`/enquiry`** (`src/app/enquiry/page.tsx`, `EnquiryForm.tsx`) | Missing privacy disclosure beside submit button; form reused old error handling. | Added privacy disclosure linking `/privacy-policy`, safe JSON parsing, and honest error/partial/delivered messaging. *(Note: `sr-only` accessibility label cleanup remains in Batch 4.)* | Verify `advertise@promptbill.online` delivery. |
+| **JSON-LD `Organization.sameAs`** (`src/app/layout.tsx`, `src/lib/seoSchemas.ts`) | `layout.tsx` emitted generic `'https://dev.to'`; `seoSchemas.ts` emitted legacy `'https://github.com/ZmLone/tokenledger'` and unverified `'https://dev.to/zmlone'`. | Removed generic/unverified `dev.to` entries and legacy `tokenledger` URL; standardized both files to verified `'https://github.com/ZmLone/promptbill-online'`. | Provide verified official social profiles if desired later. |
+
+---
+
+## 2. Truthfulness & Non-Fabrication Verification
+
+- **No fabricated company details:** Zero invented LLC/Inc names, registration numbers, street addresses, phone numbers, team rosters, author credentials, or editorial boards.
+- **No fabricated verification claims:** `methodology`, `about`, and `privacy-policy` explicitly distinguish **Primary official docs (52)** vs **Secondary router/aggregator feeds (271)**, note **204 benchmark / 234 speed** values remain `Estimated`, and clarify that reclassification is **not** source verification.
+- **Footer transparency across shells:** Both `SiteShell` and `UnifiedHomeShell` expose `Privacy & Analytics Preferences` right alongside `© 2026 PromptBill` and `contact@promptbill.online` so visitors can inspect or withdraw analytics consent from every page.

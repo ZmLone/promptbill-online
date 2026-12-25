@@ -8,10 +8,12 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
   getActivelyTrackedCatalogModels,
+  getModelEvidenceProfile,
   getModelStatusBadge,
   parseComparisonSlug,
   type CatalogModel,
 } from '../../../lib/catalog';
+import { calculateModelCost } from '../../../lib/pricingEngine';
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
 import { ModelStatusBadge } from '../../../components/ModelStatusBadge';
 import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetailWorkspace';
@@ -409,7 +411,7 @@ export default async function ComparePage({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                Verified Comparison Summary
+                Comparison Summary &amp; Pricing Specs
               </div>
               <h2
                 id="compare-geo-summary-heading"
@@ -420,7 +422,7 @@ export default async function ComparePage({
             </div>
             {lastVerifiedIso ? (
               <span className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-600">
-                Verified: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
+                Last checked: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
               </span>
             ) : null}
           </div>
@@ -432,8 +434,8 @@ export default async function ComparePage({
             {answerFirstSummary}
           </p>
 
-          <div className="rounded-2xl border border-stone-300">
-            <table className="pair-table w-full divide-y divide-stone-200 text-left text-xs sm:text-sm">
+          <div className="rounded-2xl border border-stone-300 overflow-x-auto">
+            <table className="pair-table w-full min-w-[520px] divide-y divide-stone-200 text-left text-xs sm:text-sm">
               <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">
@@ -465,6 +467,258 @@ export default async function ComparePage({
             </table>
           </div>
         </section>
+
+        {(() => {
+          const bothTokenPriced =
+            modelA.pricingUnit === 'per_1m_tokens' &&
+            modelB.pricingUnit === 'per_1m_tokens' &&
+            typeof modelA.inputPer1M === 'number' &&
+            typeof modelA.outputPer1M === 'number' &&
+            typeof modelB.inputPer1M === 'number' &&
+            typeof modelB.outputPer1M === 'number';
+          const evA = getModelEvidenceProfile(modelA);
+          const evB = getModelEvidenceProfile(modelB);
+          const scenarios = bothTokenPriced
+            ? [
+                {
+                  id: 'rag',
+                  label: 'Input-heavy RAG',
+                  shape: '4,000 in / 500 out · 1,000 calls/day',
+                  inputTokensPerCall: 4000,
+                  outputTokensPerCall: 500,
+                  callsPerDay: 1000,
+                  cacheHitPercent: 0,
+                  batchPercent: 0,
+                },
+                {
+                  id: 'chat',
+                  label: 'Balanced Chat',
+                  shape: '1,500 in / 500 out · 1,000 calls/day',
+                  inputTokensPerCall: 1500,
+                  outputTokensPerCall: 500,
+                  callsPerDay: 1000,
+                  cacheHitPercent: 0,
+                  batchPercent: 0,
+                },
+                {
+                  id: 'output-heavy',
+                  label: 'Output-heavy Code / Writing',
+                  shape: '800 in / 1,600 out · 500 calls/day',
+                  inputTokensPerCall: 800,
+                  outputTokensPerCall: 1600,
+                  callsPerDay: 500,
+                  cacheHitPercent: 0,
+                  batchPercent: 0,
+                },
+                {
+                  id: 'cached-batch',
+                  label: 'Cached + Batch Pipeline',
+                  shape: '4,000 in / 500 out · 2,000 calls/day (70% cache / 100% batch when supported)',
+                  inputTokensPerCall: 4000,
+                  outputTokensPerCall: 500,
+                  callsPerDay: 2000,
+                  cacheHitPercent: 70,
+                  batchPercent: 100,
+                },
+              ].map((s) => {
+                const effCacheA = typeof modelA.cachedInputPer1M === 'number' ? s.cacheHitPercent : 0;
+                const effBatchA =
+                  typeof modelA.batchDiscount === 'number' && modelA.batchDiscount > 0 ? s.batchPercent : 0;
+                const effCacheB = typeof modelB.cachedInputPer1M === 'number' ? s.cacheHitPercent : 0;
+                const effBatchB =
+                  typeof modelB.batchDiscount === 'number' && modelB.batchDiscount > 0 ? s.batchPercent : 0;
+                const resA = calculateModelCost(modelA, {
+                  inputTokensPerCall: s.inputTokensPerCall,
+                  outputTokensPerCall: s.outputTokensPerCall,
+                  callsPerDay: s.callsPerDay,
+                  cacheHitPercent: effCacheA,
+                  batchPercent: effBatchA,
+                });
+                const resB = calculateModelCost(modelB, {
+                  inputTokensPerCall: s.inputTokensPerCall,
+                  outputTokensPerCall: s.outputTokensPerCall,
+                  callsPerDay: s.callsPerDay,
+                  cacheHitPercent: effCacheB,
+                  batchPercent: effBatchB,
+                });
+                return { ...s, resA, resB, effCacheA, effBatchA, effCacheB, effBatchB };
+              })
+            : [];
+
+          const tierLabel = (tier: string) =>
+            tier === 'primary'
+              ? 'Primary official docs'
+              : tier === 'secondary'
+              ? 'Secondary router/feed'
+              : 'Unclassified';
+
+          return (
+            <>
+              {scenarios.length > 0 ? (
+                <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      Workload Cost Analysis
+                    </div>
+                    <h2 className="text-xl font-extrabold text-stone-950">
+                      30-Day Workload Cost Scenarios
+                    </h2>
+                    <p className="mt-1 text-xs sm:text-sm text-stone-600">
+                      Modeled using PromptBill&apos;s shared pricing engine over 30 days. Caching and batch discounts apply strictly when recorded for each model.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-stone-200 overflow-x-auto">
+                    <table className="w-full min-w-[600px] divide-y divide-stone-200 text-left text-xs sm:text-sm">
+                      <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        <tr>
+                          <th scope="col" className="px-4 py-3">Scenario</th>
+                          <th scope="col" className="px-4 py-3 text-right">{modelA.name}</th>
+                          <th scope="col" className="px-4 py-3 text-right">{modelB.name}</th>
+                          <th scope="col" className="px-4 py-3 text-right">Est. Difference</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100 bg-white">
+                        {scenarios.map((s) => {
+                          const cA = s.resA.monthlyTotalCost;
+                          const cB = s.resB.monthlyTotalCost;
+                          let diffText = 'N/A';
+                          if (cA !== null && cB !== null) {
+                            if (Math.abs(cA - cB) < 0.01) {
+                              diffText = 'Tie';
+                            } else {
+                              const cheaper = cA < cB ? modelA.name : modelB.name;
+                              diffText = `${cheaper} -${formatTokenPrice(Math.abs(cA - cB), { compactLarge: true })}`;
+                            }
+                          }
+                          return (
+                            <tr key={s.id} className="align-top">
+                              <td className="px-4 py-3">
+                                <div className="font-semibold text-stone-900">{s.label}</div>
+                                <div className="text-[11px] text-stone-500">{s.shape}</div>
+                              </td>
+                              <td className="px-4 py-3 text-right font-mono text-stone-900 whitespace-nowrap">
+                                {formatTokenPrice(cA, { compactLarge: true })}/mo
+                                {s.effCacheA > 0 || s.effBatchA > 0 ? (
+                                  <div className="font-sans text-[10px] text-stone-500">
+                                    {s.effCacheA > 0 ? `${s.effCacheA}% cache` : ''}
+                                    {s.effCacheA > 0 && s.effBatchA > 0 ? ' · ' : ''}
+                                    {s.effBatchA > 0 ? `${s.effBatchA}% batch` : ''}
+                                  </div>
+                                ) : null}
+                              </td>
+                              <td className="px-4 py-3 text-right font-mono text-stone-900 whitespace-nowrap">
+                                {formatTokenPrice(cB, { compactLarge: true })}/mo
+                                {s.effCacheB > 0 || s.effBatchB > 0 ? (
+                                  <div className="font-sans text-[10px] text-stone-500">
+                                    {s.effCacheB > 0 ? `${s.effCacheB}% cache` : ''}
+                                    {s.effCacheB > 0 && s.effBatchB > 0 ? ' · ' : ''}
+                                    {s.effBatchB > 0 ? `${s.effBatchB}% batch` : ''}
+                                  </div>
+                                ) : null}
+                              </td>
+                              <td className="px-4 py-3 text-right font-mono text-xs text-emerald-900 whitespace-nowrap">
+                                {diffText}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              ) : null}
+
+              <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    Balanced Selection Guide
+                  </div>
+                  <h2 className="text-xl font-extrabold text-stone-950">
+                    When to Choose Each Model &amp; Comparability Caveats
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm leading-relaxed text-stone-700">
+                  Neither model is a universal winner across every workload. Match token shape, context window, caching/batch support, and latency requirements against your own evaluation prompts before switching production traffic.
+                </p>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs sm:text-sm">
+                  <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-2">
+                    <h3 className="font-bold text-stone-950">Consider {modelA.name} when…</h3>
+                    <ul className="list-disc pl-4 space-y-1 text-stone-700">
+                      <li>Context window fit matters: {modelA.contextWindow ?? 'context window unlisted'}.</li>
+                      <li>
+                        {typeof modelA.cachedInputPer1M === 'number'
+                          ? `Prompt caching is available (${formatTokenPrice(modelA.cachedInputPer1M)}/1M cached input).`
+                          : 'No separate cached input rate is recorded; model repeated prompts at standard input price.'}
+                      </li>
+                      <li>
+                        {typeof modelA.batchDiscount === 'number' && modelA.batchDiscount > 0
+                          ? `Asynchronous Batch API discount recorded (${Math.round(modelA.batchDiscount * 100)}% off).`
+                          : 'No Batch API discount recorded in catalog.'}
+                      </li>
+                    </ul>
+                    <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+                      <Link href={`/cost/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                        {modelA.name} cost breakdown →
+                      </Link>
+                      <Link href={`/alternatives/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                        Alternatives →
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-2">
+                    <h3 className="font-bold text-stone-950">Consider {modelB.name} when…</h3>
+                    <ul className="list-disc pl-4 space-y-1 text-stone-700">
+                      <li>Context window fit matters: {modelB.contextWindow ?? 'context window unlisted'}.</li>
+                      <li>
+                        {typeof modelB.cachedInputPer1M === 'number'
+                          ? `Prompt caching is available (${formatTokenPrice(modelB.cachedInputPer1M)}/1M cached input).`
+                          : 'No separate cached input rate is recorded; model repeated prompts at standard input price.'}
+                      </li>
+                      <li>
+                        {typeof modelB.batchDiscount === 'number' && modelB.batchDiscount > 0
+                          ? `Asynchronous Batch API discount recorded (${Math.round(modelB.batchDiscount * 100)}% off).`
+                          : 'No Batch API discount recorded in catalog.'}
+                      </li>
+                    </ul>
+                    <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+                      <Link href={`/cost/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                        {modelB.name} cost breakdown →
+                      </Link>
+                      <Link href={`/alternatives/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                        Alternatives →
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-950 space-y-1">
+                  <div className="font-bold">Data Provenance &amp; Comparability Caveats</div>
+                  <p>
+                    Pricing source tiers — {modelA.name}: <strong>{tierLabel(evA.fields.pricing.sourceTier)}</strong>; {modelB.name}: <strong>{tierLabel(evB.fields.pricing.sourceTier)}</strong>.
+                  </p>
+                  <p>
+                    Benchmark status — {modelA.name}:{' '}
+                    <strong>
+                      {evA.fields.benchmarks.verificationStatus === 'verified'
+                        ? 'Cited'
+                        : evA.fields.benchmarks.verificationStatus === 'estimated'
+                        ? 'Estimated — no external citation URL'
+                        : 'Unavailable'}
+                    </strong>
+                    ; {modelB.name}:{' '}
+                    <strong>
+                      {evB.fields.benchmarks.verificationStatus === 'verified'
+                        ? 'Cited'
+                        : evB.fields.benchmarks.verificationStatus === 'estimated'
+                        ? 'Estimated — no external citation URL'
+                        : 'Unavailable'}
+                    </strong>
+                    . Cross-provider tokenizers differ by 5–20% on identical prompts; composite scores do not substitute for task-specific evaluation.
+                  </p>
+                </div>
+              </section>
+            </>
+          );
+        })()}
 
         <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
           <div>

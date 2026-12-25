@@ -140,18 +140,20 @@ function memoryToggleVote(slug: string, fingerprint: string): { count: number; v
 // Public API
 // ---------------------------------------------------------------------------
 
-export function fingerprintVoter(req: Request): string {
+export function fingerprintVoter(req: Request, overrideVisitorId?: string): string {
   const forwarded = req.headers.get('x-forwarded-for') || '';
   const ip =
     forwarded.split(',')[0]?.trim() ||
     req.headers.get('x-real-ip') ||
     req.headers.get('cf-connecting-ip') ||
     'unknown-ip';
-  const cookieHeader = req.headers.get('cookie') || '';
-  let visitor = '';
-  for (const part of cookieHeader.split(';')) {
-    const [key, ...rest] = part.trim().split('=');
-    if (key === 'promptbill_voter') visitor = rest.join('=').trim();
+  let visitor = (overrideVisitorId ?? '').trim();
+  if (!visitor) {
+    const cookieHeader = req.headers.get('cookie') || '';
+    for (const part of cookieHeader.split(';')) {
+      const [key, ...rest] = part.trim().split('=');
+      if (key === 'promptbill_voter') visitor = rest.join('=').trim();
+    }
   }
   const ua = req.headers.get('user-agent') || '';
   const secret = process.env.PROMPTBILL_VOTE_SECRET || 'promptbill-community';

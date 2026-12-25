@@ -36,6 +36,7 @@ import {
 
 interface AudioVoiceCalculatorClientProps {
   models: MultimodalToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 const MODE_TABS: ReadonlyArray<{
@@ -50,7 +51,7 @@ const MODE_TABS: ReadonlyArray<{
   { id: 'audio_tokens', label: 'Realtime / Audio Tokens', subtitle: 'Duplex voice conversation', Icon: Radio },
 ];
 
-export default function AudioVoiceCalculatorClient({ models }: AudioVoiceCalculatorClientProps) {
+export default function AudioVoiceCalculatorClient({ models, guideSlot }: AudioVoiceCalculatorClientProps) {
   const [inputs, setInputs] = useState<AudioVoiceInputs>(DEFAULT_AUDIO_VOICE_INPUTS);
   const [selectedSlug, setSelectedSlug] = useState<string>(() => {
     const firstStt = models.find((m) => isEligibleAudioVoiceModel(m, 'stt'));
@@ -714,6 +715,7 @@ export default function AudioVoiceCalculatorClient({ models }: AudioVoiceCalcula
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

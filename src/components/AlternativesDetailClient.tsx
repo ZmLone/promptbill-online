@@ -29,6 +29,7 @@ import { ModelStatusBadge } from './ModelStatusBadge';
 interface AlternativesDetailClientProps {
   target: CompareModelProjection;
   candidates: CompareModelProjection[];
+  validProviderSlugs?: string[];
 }
 
 const PRESETS: { id: AlternativeFilterPreset; label: string }[] = [
@@ -49,7 +50,14 @@ function fmtUsd(val: number | null, isFree = false): string {
 export function AlternativesDetailClient({
   target,
   candidates,
+  validProviderSlugs,
 }: AlternativesDetailClientProps) {
+  const validProviderSet = useMemo(
+    () => (validProviderSlugs ? new Set(validProviderSlugs) : null),
+    [validProviderSlugs],
+  );
+  const canLinkProvider = (slug: string | null | undefined) =>
+    Boolean(slug && slug !== 'router-meta' && (!validProviderSet || validProviderSet.has(slug)));
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>('cheapest');
   const [preset, setPreset] = useState<AlternativeFilterPreset>('all');
   const [monthlyCalls, setMonthlyCalls] = useState<number>(10_000);
@@ -121,9 +129,13 @@ export function AlternativesDetailClient({
               <ModelStatusBadge record={target} />
               <span className="text-xs text-slate-600">
                 by{' '}
-                <Link href={`/providers/${target.providerSlug}`} className="font-semibold underline">
-                  {target.provider}
-                </Link>
+                {canLinkProvider(target.providerSlug) ? (
+                  <Link href={`/providers/${target.providerSlug}`} className="font-semibold underline">
+                    {target.provider}
+                  </Link>
+                ) : (
+                  <span className="font-semibold text-slate-800">{target.provider}</span>
+                )}
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-600">
@@ -371,12 +383,16 @@ export function AlternativesDetailClient({
                       </div>
                       <p className="text-xs text-slate-600">
                         Developer:{' '}
-                        <Link
-                          href={`/providers/${cand.providerSlug}`}
-                          className="font-semibold text-slate-800 hover:underline"
-                        >
-                          {cand.provider}
-                        </Link>
+                        {canLinkProvider(cand.providerSlug) ? (
+                          <Link
+                            href={`/providers/${cand.providerSlug}`}
+                            className="font-semibold text-slate-800 hover:underline"
+                          >
+                            {cand.provider}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-slate-800">{cand.provider}</span>
+                        )}
                         {' · '}Active endpoint: <strong>{ep.host}</strong> ({ep.providerType}) ·{' '}
                         {formatLicenseCategoryLabel(cand.licenseCategory)} ·{' '}
                         {formatSelfHostabilityLabel(cand.selfHostable)}

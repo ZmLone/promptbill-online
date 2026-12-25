@@ -66,7 +66,7 @@ function fmtPct(val: number | null): string {
   return `${val.toFixed(1)}%`;
 }
 
-export default function BudgetMarginCalculatorClient({ models }: { models: ToolModelData[] }) {
+export default function BudgetMarginCalculatorClient({ models, guideSlot }: { models: ToolModelData[]; guideSlot?: React.ReactNode }) {
   const pricedModels = useMemo(
     () =>
       [...models]
@@ -971,6 +971,7 @@ export default function BudgetMarginCalculatorClient({ models }: { models: ToolM
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

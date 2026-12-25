@@ -11,6 +11,7 @@ export const metadata = pageMetadata({
   title: 'Your PromptBill dashboard',
   description: 'Track your models, saved workloads, budget warnings, recent comparisons and catalog changes.',
   path: '/dashboard',
+  robotsIndex: false,
 });
 
 export default function Page() {

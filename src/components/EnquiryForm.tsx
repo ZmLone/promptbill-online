@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
 
 const ACCOUNT_TYPES = ['Company', 'Individual'] as const;
@@ -40,12 +41,21 @@ export function EnquiryForm() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; message?: string }>({});
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitting(true);
     setStatus('idle');
     setFeedback('');
+
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
+    if (!name.trim()) nextErrors.name = 'Please enter your full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) nextErrors.email = 'Please enter a valid email address.';
+    if (!message.trim()) nextErrors.message = 'Please enter your enquiry or campaign details.';
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setSubmitting(true);
 
     try {
       const res = await fetch('/api/contact', {
@@ -65,15 +75,29 @@ export function EnquiryForm() {
         }),
       });
 
-      const data = (await res.json()) as { ok?: boolean; id?: string; error?: string };
+      let data: {
+        ok?: boolean;
+        id?: string;
+        error?: string;
+        deliveryStatus?: string;
+        partialDelivery?: boolean;
+      } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
 
       if (!res.ok || !data.ok) {
         setStatus('error');
-        setFeedback(data.error || 'Could not submit your enquiry right now.');
-      } else {
+        setFeedback(
+          data.error ||
+            'Could not deliver your enquiry right now. Please try again or email contact@promptbill.online directly.',
+        );
+      } else if (data.partialDelivery || data.deliveryStatus === 'partial') {
         setStatus('success');
         setFeedback(
-          `Enquiry submitted (Reference: ${data.id || 'sent'}). We have received your details and will reply by email.`
+          `Enquiry delivered via our primary channel (Reference: ${data.id || 'sent'}), though a secondary notification channel failed. We will reply by email.`,
         );
         setName('');
         setEmail('');
@@ -82,17 +106,32 @@ export function EnquiryForm() {
         setBudget(BUDGET_TIERS[1]);
         setPlacement(PLACEMENTS[0]);
         setMessage('');
+        setFieldErrors({});
+      } else {
+        setStatus('success');
+        setFeedback(
+          `Enquiry submitted (Reference: ${data.id || 'sent'}). We have received your details and will reply by email.`,
+        );
+        setName('');
+        setEmail('');
+        setCompany('');
+        setTopic(ENQUIRY_REASONS[0]);
+        setBudget(BUDGET_TIERS[1]);
+        setPlacement(PLACEMENTS[0]);
+        setMessage('');
+        setFieldErrors({});
       }
     } catch {
       setStatus('error');
-      setFeedback('Network error while submitting your enquiry. Please try again.');
+      setFeedback('Network error while submitting your enquiry. Please try again or email contact@promptbill.online directly.');
     } finally {
       setSubmitting(false);
     }
   }
 
+  const labelClass = 'block text-xs font-semibold text-slate-700 mb-1';
   const underlineField =
-    'w-full border-0 border-b border-slate-300 bg-transparent px-0 py-2.5 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#10b981] focus:outline-none transition-colors rounded-none';
+    'w-full border-0 border-b border-slate-300 bg-transparent px-0 py-2 text-[15px] sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#10b981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10b981]/30 transition-colors rounded-none';
 
   return (
     <form
@@ -143,7 +182,7 @@ export function EnquiryForm() {
       {/* Full name* + Email* (no phone field) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
         <div>
-          <label htmlFor="pb-enq-name" className="sr-only">
+          <label htmlFor="pb-enq-name" className={labelClass}>
             Full name*
           </label>
           <input
@@ -152,15 +191,23 @@ export function EnquiryForm() {
             type="text"
             required
             autoComplete="name"
+            aria-invalid={Boolean(fieldErrors.name)}
+            aria-describedby={fieldErrors.name ? 'pb-enq-name-error' : undefined}
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Full name*"
+            onChange={(e) => {
+              setName(e.target.value);
+              if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+            }}
+            placeholder="Your full name"
             className={underlineField}
           />
+          {fieldErrors.name ? (
+            <p id="pb-enq-name-error" className="mt-1 text-xs font-medium text-red-700">{fieldErrors.name}</p>
+          ) : null}
         </div>
 
         <div>
-          <label htmlFor="pb-enq-email" className="sr-only">
+          <label htmlFor="pb-enq-email" className={labelClass}>
             Email*
           </label>
           <input
@@ -169,19 +216,27 @@ export function EnquiryForm() {
             type="email"
             required
             autoComplete="email"
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? 'pb-enq-email-error' : undefined}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Work or personal email*"
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            }}
+            placeholder="you@company.com"
             className={underlineField}
           />
+          {fieldErrors.email ? (
+            <p id="pb-enq-email-error" className="mt-1 text-xs font-medium text-red-700">{fieldErrors.email}</p>
+          ) : null}
         </div>
       </div>
 
       {/* Company / Brand name + Enquiry / Advertise reason* */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
         <div>
-          <label htmlFor="pb-enq-company" className="sr-only">
-            Company or brand name
+          <label htmlFor="pb-enq-company" className={labelClass}>
+            {accountType === 'Company' ? 'Company or API provider' : 'Brand, project, or studio (optional)'}
           </label>
           <input
             id="pb-enq-company"
@@ -190,13 +245,13 @@ export function EnquiryForm() {
             autoComplete="organization"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder={accountType === 'Company' ? 'Company or API provider*' : 'Brand, project, or studio (optional)'}
+            placeholder={accountType === 'Company' ? 'Acme AI' : 'Optional'}
             className={underlineField}
           />
         </div>
 
         <div className="relative">
-          <label htmlFor="pb-enq-topic" className="sr-only">
+          <label htmlFor="pb-enq-topic" className={labelClass}>
             Enquiry reason*
           </label>
           <select
@@ -213,7 +268,7 @@ export function EnquiryForm() {
             ))}
           </select>
           <ChevronDown
-            className="w-4 h-4 text-slate-500 pointer-events-none absolute right-1 top-1/2 -translate-y-1/2"
+            className="w-4 h-4 text-slate-500 pointer-events-none absolute right-1 bottom-2.5"
             aria-hidden="true"
           />
         </div>
@@ -275,7 +330,7 @@ export function EnquiryForm() {
 
       {/* Enquiry & advertising details* */}
       <div className="pt-1">
-        <label htmlFor="pb-enq-message" className="sr-only">
+        <label htmlFor="pb-enq-message" className={labelClass}>
           Enquiry and advertising details*
         </label>
         <input
@@ -283,11 +338,19 @@ export function EnquiryForm() {
           name="message"
           type="text"
           required
+          aria-invalid={Boolean(fieldErrors.message)}
+          aria-describedby={fieldErrors.message ? 'pb-enq-message-error' : undefined}
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tell us about your advertising campaign, sponsorship, or enquiry*"
+          onChange={(e) => {
+            setMessage(e.target.value);
+            if (fieldErrors.message) setFieldErrors((prev) => ({ ...prev, message: undefined }));
+          }}
+          placeholder="Tell us about your advertising campaign, sponsorship, or enquiry"
           className={underlineField}
         />
+        {fieldErrors.message ? (
+          <p id="pb-enq-message-error" className="mt-1 text-xs font-medium text-red-700">{fieldErrors.message}</p>
+        ) : null}
       </div>
 
       {status === 'success' ? (
@@ -309,6 +372,14 @@ export function EnquiryForm() {
           <span>{feedback}</span>
         </div>
       ) : null}
+
+      <p className="text-[11px] leading-relaxed text-slate-600">
+        Your enquiry details are transmitted to respond to your request (delivered via Resend email when configured). We do not log full messages or email addresses in server logs. See our{' '}
+        <Link href="/privacy-policy" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+          Privacy Policy
+        </Link>
+        .
+      </p>
 
       <div className="pt-1">
         <button

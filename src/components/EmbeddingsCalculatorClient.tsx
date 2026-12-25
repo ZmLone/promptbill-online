@@ -35,6 +35,7 @@ type SavedWorkload = ReturnType<typeof readWorkspace<'workloads'>>[number];
 
 interface EmbeddingsCalculatorClientProps {
   models: MultimodalToolModelData[];
+  guideSlot?: React.ReactNode;
 }
 
 function formatCompactCount(val: number): string {
@@ -45,7 +46,7 @@ function formatCompactCount(val: number): string {
   return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
-export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalculatorClientProps) {
+export default function EmbeddingsCalculatorClient({ models, guideSlot }: EmbeddingsCalculatorClientProps) {
   const defaultModel = useMemo(
     () => models.find((m) => m.slug === 'text-embedding-3-small') ?? models[0],
     [models]
@@ -680,6 +681,7 @@ export default function EmbeddingsCalculatorClient({ models }: EmbeddingsCalcula
           </div>
         </section>
       </div>
+      {guideSlot}
     </SiteShell>
   );
 }

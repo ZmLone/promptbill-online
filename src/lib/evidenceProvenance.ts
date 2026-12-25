@@ -400,7 +400,10 @@ function buildFieldEvidence(
   const validVerDate = rawVerDate && isValidIsoDateOrTimestamp(rawVerDate) ? rawVerDate : null;
   const rawEffDate = nonEmpty(raw?.effectiveDate);
   const validEffDate = rawEffDate && isValidIsoDateOrTimestamp(rawEffDate) ? rawEffDate.slice(0, 10) : null;
-  const status = mapVerificationStatus(raw?.status);
+  const rawStatus = mapVerificationStatus(raw?.status);
+  // Enforce invariant: a field without a valid HTTPS sourceUrl cannot resolve to 'verified'.
+  const status: EvidenceVerificationStatus =
+    rawStatus === 'verified' && !validUrl ? 'estimated' : rawStatus;
   const notes = nonEmpty(raw?.notes);
   const sourceKind = classifySourceKind(validUrl, notes);
   const sourceTier = classifySourceTier(sourceKind);
