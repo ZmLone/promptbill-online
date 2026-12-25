@@ -145,4 +145,62 @@
 | `SRCH-02` `www.promptbill.online` DNS/redirect | `SEARCH_GUIDANCE` | Owner Action / Batch 4 | Cloudflare DNS / redirect rule. |
 | `POL-18`/`POL-02`/`POL-24` Operator legal identity, AdSense eligibility, inbox delivery, `PROMPTBILL_VOTE_SECRET` | External / Owner | Owner Action | See `ADSENSE-OWNER-ACTION-CHECKLIST.md`. |
 | `EnquiryForm` `sr-only` accessibility labels | `ENGINEERING_RECOMMENDATION` | Batch 4 | UX/a11y polish. |
+- `3` ambiguous Gemma `tpdLimit: "14400"` records + `4` top-level `pricingProvenance.sourceUrl: null` rows | Data hygiene | Owner / future catalog pass | Tracked unresolved; never fabricated. |
+
+---
+
+## Batch 4 — Advertising Architecture, Technical Compliance & Crawler Accessibility (Phases J–M)
+
+### Commit 4A — `fbd4f7d` (`POL-07`, `POL-08`, `POL-09`, `POL-11`)
+`feat(ads): implement centralized route eligibility, placement rules, and strict consent gating`
+- `src/lib/ads.ts` — `LIVE_ADS_ENABLED = false`, `ADSENSE_VERIFICATION_META_NAME`, 19 `AD_BLOCKED_PREFIXES`, `AD_PLACEMENT_POLICY`, `evaluateAdEligibility()`, `canInitializeAdvertising()` (never infers ad consent from `analyticsConsentGranted`).
+- `src/app/layout.tsx` — references centralized verification constants (`<meta name="google-adsense-account">`, verification only, not ad serving).
+- `src/lib/__tests__/ads.test.ts` (**5/5**).
+
+### Commit 4B — `48ed0c3` (`POL-09`, `POL-19`, `POL-20`, `POL-21`, `POL-23`, `SRCH-02`)
+`feat(seo,security): add 301 redirects, workspace noindex, 1200x630 OG card, CSP/headers, and robots cleanup`
+- `worker/redirects.ts`, `worker/index.ts`, `wrangler.jsonc` — real server-side HTTP `301` redirects for `/deals`, `/calculator`, `/enquiry` (with query preservation & loop guard); deleted stub pages `src/app/{deals,calculator,enquiry}/page.tsx`.
+- `worker/securityHeaders.ts`, `public/_headers`, `next.config.ts` — enforced CSP (no Vercel domains, no `unsafe-eval`), base security headers, HTTPS-only HSTS in Worker helper, `/admin/*` `X-Robots-Tag: noindex, nofollow`; removed unused `cspHeader`.
+- `public/og-card.png` (`1200×630`, `52,938` bytes) — `/api/og/race` updated from `icon-512.png` to `/og-card.png`.
+- `src/app/dashboard/page.tsx`, `watchlist/page.tsx`, `alerts/page.tsx`, `workloads/page.tsx` — `robotsIndex: false`; `src/app/updates/page.tsx` — kept indexable with `WebPage` JSON-LD & added to `sitemap.xml`.
+- `src/app/robots.ts` — removed obsolete `/news` rule for `Google-Display-Ads-Bot`; aligned with `Mediapartners-Google` & `AdsBot-Google`.
+- `src/app/sitemap.ts`, `llms.txt/route.ts`, `llms-full.txt/route.ts`, `appNavigation.ts`, `designSystem.test.ts` (`53 → 50`), `privacy-policy/page.tsx`.
+- `worker/__tests__/workerCompliance.test.ts` (**4/4**).
+
+### Commit 4C — `5cad5ee` (`POL-14`, `POL-20`, `QUAL-02`, Batch 3 Follow-Up & A11y)
+`fix(ux,privacy): harden vote/Turnstile states, consent re-accept/storage fallback, Redis contact rate limit, and EnquiryForm a11y`
+- `src/components/HomeCommunityPlayground.tsx` — explicit `loading`/`ready`/`unavailable`/`error` states with calm initial unavailable copy + **Retry**.
+- `src/components/LLMPlayground.tsx` — calm Turnstile unavailable messages noting BYOK availability.
+- `src/lib/consent.ts`, `src/components/DeferredGtag.tsx`, `src/components/ConsentManager.tsx` — `getSafeLocalStorage()`, in-memory fallback, `loadTriggered` reset for withdraw→re-accept without reload, hardened `expireGaCookies()` (`expires` + host/apex domains), dialog focus management/restoration.
+- `src/lib/contactDelivery.ts`, `src/app/_api/contact/route.ts` — optional Upstash Redis fixed-window rate limiting (`INCR` + `PEXPIRE`) with automatic in-memory fallback.
+- `src/components/EnquiryForm.tsx` — visible compact `<label>` elements, client-side validation, `aria-invalid`, inline errors.
+- Expanded `src/lib/__tests__/consent.test.ts` (**3/3**) & `contactDelivery.test.ts` (**6/6**).
+
+### Batch 4 Verification Summary
+- `rm -rf .next/types && npm run build:next`: **PASS** (`1,371/1,371` static pages — exact `-3` delta for deleted stubs)
+- `npm run type-check`: **PASS**
+- `npm run lint`: **PASS** (`0` errors; 5 pre-existing warnings)
+- `npm run test:pricing` / `test:dedupe` / `test:dedupe-verdict` / `test:name-cleanup`: **PASS**
+- `npm run test:timeline`: **PASS** (`4/4`)
+- `npm run test:design-system`: **PASS** (`9/9`)
+- `npm run test:alert-email`: **PASS** (`15/15`)
+- `npm run test:alert-webhook`: **PASS** (`12/12`)
+- Node unit suite (`src/lib/__tests__/*.test.ts` excl. standalone `updateTimeline.test.ts` + `worker/__tests__/workerCompliance.test.ts`): **PASS** (**`195/195`**, `15` suites)
+- `npm run audit:catalog`: **PASS** (`323` models, `0` errors, `3` ambiguous Gemma `tpdLimit` warnings)
+- `npm run audit:search`: **PASS** (`1,356` sitemap URLs, `0` issues)
+- Route inventory (`ADSENSE-ROUTE-INVENTORY.json`): **`sourcePageFiles: 50`**, **`brokenLinkPages: 0`**, **`zeroInboundCount: 1`** (Yandex verification file only), **`workspace noindex: 4/5`**
+- Local Cloudflare Worker (`wrangler dev --local` @ `127.0.0.1:8788`): **PASS** (`/deals`, `/calculator?x=1`, `/enquiry?ref=smoke` all `301` with exact `Location`; `/api/og/race` `200 image/png 1200×630 52,938 B`; `/pricing`, `/ads.txt`, `/robots.txt` verified with CSP/headers)
+- Playwright (`verify-batch4.py`): **PASS** (`16/16` static artifact checks, `consentWithdrawReacceptNoReload` PASS, `blockedLocalStorageFallback` PASS, `homepageVoteState` PASS, **`40/40`** 5-viewport checks PASS with **`0` issues** and **`0` CSP violations**)
+
+---
+
+## Remaining Open Findings (Batches 5–6 & Owner Actions)
+
+| Finding / Item | Category | Deferred To | Notes |
+| --- | --- | --- | --- |
+| `POL-14` Google-certified IAB TCF CMP activation (EEA/UK/CH) | `MANDATORY_POLICY` / `PRIVACY_LAW` | Owner Action | Required *before* enabling live personalized ads; built-in panel is not Google-certified. |
+| `SRCH-02` `www.promptbill.online` DNS/redirect & Always Use HTTPS | `SEARCH_GUIDANCE` | Owner Action | Cloudflare DNS / Redirect Rule. |
+| `POL-21` Genuine Google crawler ASN/WAF check | `MANDATORY_POLICY` | Owner Action | Verify Cloudflare Bot Fight Mode does not challenge verified Google bots. |
+| `POL-18`/`POL-02`/`POL-24` Operator legal identity, AdSense eligibility, inbox delivery, `PROMPTBILL_VOTE_SECRET`, `KV_REST_API_*` | External / Owner | Owner Action | See `ADSENSE-OWNER-ACTION-CHECKLIST.md`. |
 | `3` ambiguous Gemma `tpdLimit: "14400"` records + `4` top-level `pricingProvenance.sourceUrl: null` rows | Data hygiene | Owner / future catalog pass | Tracked unresolved; never fabricated. |
+| Final readiness report & complete Batch 5–6 synthesis | Audit Deliverable | Batch 5 | `ADSENSE-REGRESSION-REPORT.md` & `ADSENSE-FINAL-READINESS-REPORT.md`. |

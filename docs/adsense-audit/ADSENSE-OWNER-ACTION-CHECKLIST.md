@@ -28,11 +28,13 @@ Items below **cannot** be completed inside the repository by an agent. They requ
 - [ ] **Verify optional Resend / Webhook env vars:** Confirm `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_NOTIFY_EMAIL`, `ADVERTISE_NOTIFY_EMAIL`, and (if desired) `CONTACT_WEBHOOK_URL` are set on Cloudflare Workers so `/api/contact` returns `200 delivered` instead of `503 unconfigured`. *(Do NOT print or paste secrets into chat.)*
 - [ ] **Verify `PROMPTBILL_VOTE_SECRET`:** Ensure a strong random secret is configured in Cloudflare Worker secrets so `votesServer.ts` never falls back to `'promptbill-community'`.
 
-## 4. Live Infrastructure, DNS & Cloudflare Settings (Ahead of Batch 4)
+## 4. Live Infrastructure, DNS & Cloudflare Settings (Post-Batch-4)
 
 - [ ] **Fix `www.promptbill.online` DNS/redirect:** Add DNS record / Cloudflare Redirect Rule redirecting `https://www.promptbill.online/*` → `https://promptbill.online/*` (HTTP 301).
-- [ ] **Verify Cloudflare Bot Fight / WAF rules:** Confirm real `Mediapartners-Google`, `AdsBot-Google`, and `Google-Display-Ads-Bot` crawler ASNs are not challenged or blocked.
-- [ ] **Review planned HTTP security headers (`ENGINEERING_RECOMMENDATION`):** Approve CSP/HSTS/etc. rollout in Batch 4 without breaking GA4, Turnstile, or future AdSense/CMP scripts.
+- [ ] **Confirm Always Use HTTPS:** Verify *SSL/TLS → Edge Certificates → Always Use HTTPS* is enabled in Cloudflare Dashboard.
+- [ ] **Verify Cloudflare Bot Fight / WAF rules:** Confirm verified Google crawler ASNs (`Mediapartners-Google`, `AdsBot-Google`, `Google-Display-Ads-Bot`, `Googlebot`) are not challenged or blocked (do **not** weaken protection for spoofed user-agents).
+- [ ] **Post-deploy live check of Batch 4 headers & redirects:** Confirm live `https://promptbill.online/deals`, `/calculator`, `/enquiry` return HTTP `301`, `/api/og/race` returns `1200×630` PNG, and live `/playground` Turnstile works cleanly under the enforced `Content-Security-Policy` in `worker/securityHeaders.ts` & `public/_headers`.
+- [ ] **Confirm Upstash Redis env vars (optional cross-instance contact RL):** Confirm `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set in Worker secrets if you want distributed contact rate limiting across isolates (in-memory fallback works automatically if unset).
 
 ## 5. Catalog Data Decisions Carried Over from Batch 2
 
@@ -41,6 +43,6 @@ Items below **cannot** be completed inside the repository by an agent. They requ
 
 ## 6. Deployment & Review Gating
 
-- [ ] **Review & approve Batches 2–3 PR** before merging `audit/adsense-compliance` into `main` or deploying to Cloudflare Workers.
-- [ ] **Wait until Batch 4 completes** (fixing `/deals` & `/calculator` HTTP-200 stubs, `src/lib/ads.ts` route-exclusion enforcement, `/api/og/race` `1200×630` metadata, `robots.ts` `/news` cleanup, and initial `/` votes/Turnstile UI states) before requesting a new AdSense site review.
+- [ ] **Review & approve Batches 2–4 PR** before merging `audit/adsense-compliance` into `main` or deploying to Cloudflare Workers.
+- [ ] **Future live ads CSP update:** Only after AdSense approval and certified CMP activation, add Google ad/CMP domains to `worker/securityHeaders.ts` & `public/_headers` (staged report-only first) before flipping `LIVE_ADS_ENABLED` in `src/lib/ads.ts`.
 - [ ] **Never submit AdSense review automatically** — only the owner should request review after live deployment and verification.

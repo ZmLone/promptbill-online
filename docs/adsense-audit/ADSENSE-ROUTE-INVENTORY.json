@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-25T14:27:33.291Z",
+  "generatedAt": "2026-12-25T14:47:15.773Z",
   "siteUrl": "https://promptbill.online",
   "repository": "ZmLone/promptbill-online",
   "noteOnPromptRepoRef": "Master prompt referenced ZmLone/tokenledger; actual workspace repository is ZmLone/promptbill-online.",
   "counts": {
-    "sourcePageFiles": 53,
+    "sourcePageFiles": 50,
     "sourceApiRouteHandlers": 15,
     "sourceSpecialAppFiles": 23,
     "workerApiEndpoints": 19,
-    "publicStaticAssets": 13,
-    "exportedHtmlFiles": 1366,
+    "publicStaticAssets": 15,
+    "exportedHtmlFiles": 1363,
     "sitemapUrls": 1356,
     "uniqueSitemapPaths": 1356
   },
@@ -24,7 +24,6 @@
       "src/app/best-llms-for-coding/page.tsx",
       "src/app/best-open-weight-llms/page.tsx",
       "src/app/best/[category]/page.tsx",
-      "src/app/calculator/page.tsx",
       "src/app/cheapest-llms-for-classification/page.tsx",
       "src/app/compare/[slug]/page.tsx",
       "src/app/compare/page.tsx",
@@ -32,8 +31,6 @@
       "src/app/contact/page.tsx",
       "src/app/cost/[slug]/page.tsx",
       "src/app/dashboard/page.tsx",
-      "src/app/deals/page.tsx",
-      "src/app/enquiry/page.tsx",
       "src/app/fastest-llms-tokens-per-second/page.tsx",
       "src/app/leaderboard/page.tsx",
       "src/app/methodology/page.tsx",
@@ -133,6 +130,7 @@
       "src/app/sitemap.ts"
     ],
     "publicStaticAssets": [
+      "public/_headers",
       "public/ads.txt",
       "public/apple-touch-icon.png",
       "public/ba1b3cd68ceb3e9efd3344a95abd5bd3.txt",
@@ -145,6 +143,7 @@
       "public/logo.png",
       "public/manifest.json",
       "public/manifest.webmanifest",
+      "public/og-card.png",
       "public/yandex_c258e7a184a6e3dc.html"
     ]
   },
@@ -668,32 +667,6 @@
         "src/app/providers/[provider]/page.tsx"
       ]
     },
-    "redirect": {
-      "count": 2,
-      "inSitemapCount": 0,
-      "noindexCount": 0,
-      "adSenseMetaCount": 2,
-      "adSenseScriptCount": 0,
-      "mainWords": {
-        "min": 0,
-        "p10": 0,
-        "median": 0,
-        "p90": 0,
-        "max": 0
-      },
-      "htmlBytes": {
-        "min": 35256,
-        "median": 35256,
-        "max": 35272
-      },
-      "shells": [
-        "redirect-stub"
-      ],
-      "templates": [
-        "src/app/calculator/page.tsx",
-        "src/app/deals/page.tsx"
-      ]
-    },
     "tier-hub": {
       "count": 3,
       "inSitemapCount": 3,
@@ -745,22 +718,22 @@
       ]
     },
     "trust-legal-commercial": {
-      "count": 7,
-      "inSitemapCount": 7,
+      "count": 6,
+      "inSitemapCount": 6,
       "noindexCount": 0,
-      "adSenseMetaCount": 7,
+      "adSenseMetaCount": 6,
       "adSenseScriptCount": 0,
       "mainWords": {
-        "min": 134,
-        "p10": 134,
+        "min": 171,
+        "p10": 171,
         "median": 447,
         "p90": 647,
-        "max": 1386
+        "max": 1398
       },
       "htmlBytes": {
         "min": 76111,
         "median": 79983,
-        "max": 117892
+        "max": 117749
       },
       "shells": [
         "site-shell"
@@ -769,7 +742,6 @@
         "src/app/about/page.tsx",
         "src/app/advertise/page.tsx",
         "src/app/contact/page.tsx",
-        "src/app/enquiry/page.tsx",
         "src/app/methodology/page.tsx",
         "src/app/privacy-policy/page.tsx",
         "src/app/terms/page.tsx"
@@ -777,8 +749,8 @@
     },
     "workspace": {
       "count": 5,
-      "inSitemapCount": 0,
-      "noindexCount": 0,
+      "inSitemapCount": 1,
+      "noindexCount": 4,
       "adSenseMetaCount": 5,
       "adSenseScriptCount": 0,
       "mainWords": {
@@ -789,9 +761,9 @@
         "max": 605
       },
       "htmlBytes": {
-        "min": 78130,
-        "median": 163044,
-        "max": 183125
+        "min": 78008,
+        "median": 162922,
+        "max": 184036
       },
       "shells": [
         "site-shell",
@@ -893,17 +865,16 @@
     }
   },
   "anomalyTotals": {
-    "adsense_meta_on_non_content_or_workspace_route": 9,
-    "legacy_og_image_fallback": 1361,
+    "adsense_meta_on_non_content_or_workspace_route": 7,
+    "legacy_og_image_fallback": 1358,
     "adsense_meta_on_ads_ts_blocked_path": 4,
-    "indexable_not_in_sitemap": 6,
-    "low_main_content_words": 5,
-    "indexable_local_workspace": 5,
-    "redirect_stub_html": 2,
-    "zero_inbound_internal_links": 3,
+    "low_main_content_words": 2,
+    "indexable_local_workspace": 1,
+    "indexable_not_in_sitemap": 1,
     "missing_canonical": 1,
     "missing_h1": 1,
-    "missing_jsonld": 1
+    "missing_jsonld": 1,
+    "zero_inbound_internal_links": 1
   },
   "compareSanity": {
     "totalComparePairPages": 300,
@@ -917,16 +888,6 @@
   },
   "brokenInternalLinksSummary": [],
   "zeroInboundRoutes": [
-    {
-      "route": "/deals",
-      "category": "redirect",
-      "inSitemap": false
-    },
-    {
-      "route": "/enquiry",
-      "category": "trust-legal-commercial",
-      "inSitemap": true
-    },
     {
       "route": "/yandex_c258e7a184a6e3dc",
       "category": "other",
@@ -1108,7 +1069,7 @@
         "adsense_meta_on_ads_ts_blocked_path",
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/admin",
@@ -1186,17 +1147,17 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 117892,
+      "htmlBytes": 117749,
       "totalWordCount": 733,
       "mainContentWordCount": 647,
-      "mainContentHash": "6891c8f06e606b40",
+      "mainContentHash": "1d397c8134d47f66",
       "internalLinkCount": 23,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/alerts",
@@ -1205,8 +1166,8 @@
       "templateFile": "src/app/alerts/page.tsx",
       "shellType": "site-shell",
       "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
+      "robotsMeta": "noindex, follow",
+      "isNoindex": true,
       "canonicalUrl": "https://promptbill.online/alerts",
       "canonicalMatchesRoute": true,
       "redirectTarget": null,
@@ -1228,7 +1189,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 78130,
+      "htmlBytes": 78008,
       "totalWordCount": 131,
       "mainContentWordCount": 45,
       "mainContentHash": "f0994f32a360085d",
@@ -1236,9 +1197,6 @@
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
-        "indexable_not_in_sitemap",
-        "low_main_content_words",
-        "indexable_local_workspace",
         "adsense_meta_on_non_content_or_workspace_route",
         "legacy_og_image_fallback"
       ],
@@ -15866,7 +15824,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/best-open-weight-llms",
@@ -15911,7 +15869,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/best/cheapest-rag-models",
@@ -16086,47 +16044,6 @@
       "inboundInternalLinkCount": 4
     },
     {
-      "route": "/calculator",
-      "htmlFile": "calculator.html",
-      "category": "redirect",
-      "templateFile": "src/app/calculator/page.tsx",
-      "shellType": "redirect-stub",
-      "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
-      "canonicalUrl": null,
-      "canonicalMatchesRoute": false,
-      "redirectTarget": null,
-      "title": "PromptBill — LLM API Pricing & Token Calculator",
-      "metaDescription": "Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.",
-      "h1Count": 0,
-      "h1Text": null,
-      "hasJsonLd": false,
-      "validJsonLd": true,
-      "jsonLdTypes": [],
-      "hasAdSenseMeta": true,
-      "adSenseClientId": "ca-pub-5043922092324792",
-      "hasAdSenseScript": false,
-      "hasAdExclusionAttr": false,
-      "hasAdsSuppressedTrue": false,
-      "adsTsAllowsPath": true,
-      "hasDeferredGtag": true,
-      "hasLegacyOgRace": true,
-      "htmlBytes": 35272,
-      "totalWordCount": 0,
-      "mainContentWordCount": 0,
-      "mainContentHash": "e3b0c44298fc1c14",
-      "internalLinkCount": 0,
-      "externalLinkCount": 0,
-      "brokenInternalLinks": [],
-      "anomalies": [
-        "redirect_stub_html",
-        "adsense_meta_on_non_content_or_workspace_route",
-        "legacy_og_image_fallback"
-      ],
-      "inboundInternalLinkCount": 354
-    },
-    {
       "route": "/cheapest-llms-for-classification",
       "htmlFile": "cheapest-llms-for-classification.html",
       "category": "guide-curated",
@@ -16169,7 +16086,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/compare",
@@ -16213,7 +16130,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/compare/claude-fable-5-1-vs-claude-opus-5",
@@ -23673,7 +23590,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 168513,
+      "htmlBytes": 168414,
       "totalWordCount": 1849,
       "mainContentWordCount": 537,
       "mainContentHash": "c239e13ba83bc091",
@@ -27183,7 +27100,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 169006,
+      "htmlBytes": 169105,
       "totalWordCount": 1862,
       "mainContentWordCount": 544,
       "mainContentHash": "3e9951912898b53e",
@@ -30432,7 +30349,7 @@
         "adsense_meta_on_ads_ts_blocked_path",
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/cost/auto-code",
@@ -44976,8 +44893,8 @@
       "templateFile": "src/app/dashboard/page.tsx",
       "shellType": "unknown",
       "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
+      "robotsMeta": "noindex, follow",
+      "isNoindex": true,
       "canonicalUrl": "https://promptbill.online/dashboard",
       "canonicalMatchesRoute": true,
       "redirectTarget": null,
@@ -44999,107 +44916,18 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 169671,
+      "htmlBytes": 169549,
       "totalWordCount": 171,
       "mainContentWordCount": 116,
       "mainContentHash": "7df55ec7a5e968a0",
-      "internalLinkCount": 19,
+      "internalLinkCount": 18,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
-        "indexable_not_in_sitemap",
-        "low_main_content_words",
-        "indexable_local_workspace",
         "adsense_meta_on_non_content_or_workspace_route",
         "legacy_og_image_fallback"
       ],
       "inboundInternalLinkCount": 360
-    },
-    {
-      "route": "/deals",
-      "htmlFile": "deals.html",
-      "category": "redirect",
-      "templateFile": "src/app/deals/page.tsx",
-      "shellType": "redirect-stub",
-      "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
-      "canonicalUrl": null,
-      "canonicalMatchesRoute": false,
-      "redirectTarget": null,
-      "title": "PromptBill — LLM API Pricing & Token Calculator",
-      "metaDescription": "Compare verified LLM API token prices (USD per 1M tokens) across providers, estimate 30-day spend with caching, and track benchmarks.",
-      "h1Count": 0,
-      "h1Text": null,
-      "hasJsonLd": false,
-      "validJsonLd": true,
-      "jsonLdTypes": [],
-      "hasAdSenseMeta": true,
-      "adSenseClientId": "ca-pub-5043922092324792",
-      "hasAdSenseScript": false,
-      "hasAdExclusionAttr": false,
-      "hasAdsSuppressedTrue": false,
-      "adsTsAllowsPath": true,
-      "hasDeferredGtag": true,
-      "hasLegacyOgRace": true,
-      "htmlBytes": 35256,
-      "totalWordCount": 0,
-      "mainContentWordCount": 0,
-      "mainContentHash": "e3b0c44298fc1c14",
-      "internalLinkCount": 0,
-      "externalLinkCount": 0,
-      "brokenInternalLinks": [],
-      "anomalies": [
-        "redirect_stub_html",
-        "adsense_meta_on_non_content_or_workspace_route",
-        "legacy_og_image_fallback",
-        "zero_inbound_internal_links"
-      ],
-      "inboundInternalLinkCount": 0
-    },
-    {
-      "route": "/enquiry",
-      "htmlFile": "enquiry.html",
-      "category": "trust-legal-commercial",
-      "templateFile": "src/app/enquiry/page.tsx",
-      "shellType": "site-shell",
-      "inSitemap": true,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
-      "canonicalUrl": "https://promptbill.online/enquiry",
-      "canonicalMatchesRoute": true,
-      "redirectTarget": null,
-      "title": "Enquiries & Advertising on PromptBill | PromptBill",
-      "metaDescription": "Company and individual enquiries, sponsorship packages, and advertising opportunities on PromptBill for LLM API and developer audiences.",
-      "h1Count": 1,
-      "h1Text": "Enquiry & Advertise",
-      "hasJsonLd": true,
-      "validJsonLd": true,
-      "jsonLdTypes": [
-        "Organization",
-        "WebSite",
-        "BreadcrumbList"
-      ],
-      "hasAdSenseMeta": true,
-      "adSenseClientId": "ca-pub-5043922092324792",
-      "hasAdSenseScript": false,
-      "hasAdExclusionAttr": false,
-      "hasAdsSuppressedTrue": false,
-      "adsTsAllowsPath": true,
-      "hasDeferredGtag": true,
-      "hasLegacyOgRace": true,
-      "htmlBytes": 79920,
-      "totalWordCount": 220,
-      "mainContentWordCount": 134,
-      "mainContentHash": "f9f7c7b823870b1e",
-      "internalLinkCount": 23,
-      "externalLinkCount": 0,
-      "brokenInternalLinks": [],
-      "anomalies": [
-        "legacy_og_image_fallback",
-        "zero_inbound_internal_links"
-      ],
-      "inboundInternalLinkCount": 0
     },
     {
       "route": "/fastest-llms-tokens-per-second",
@@ -45144,7 +44972,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/",
@@ -45188,7 +45016,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/leaderboard",
@@ -45234,7 +45062,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/methodology",
@@ -45277,7 +45105,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1361
+      "inboundInternalLinkCount": 1360
     },
     {
       "route": "/models",
@@ -45316,13 +45144,13 @@
       "totalWordCount": 1671,
       "mainContentWordCount": 1616,
       "mainContentHash": "18fe14b62f45bda5",
-      "internalLinkCount": 64,
+      "internalLinkCount": 63,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/models/auto-code",
@@ -45362,7 +45190,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 519,
       "mainContentHash": "0f42d23c8f5a85ce",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45408,7 +45236,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 519,
       "mainContentHash": "c2e3bd5bcc94b8a9",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45454,7 +45282,7 @@
       "totalWordCount": 835,
       "mainContentWordCount": 511,
       "mainContentHash": "cb917faab0dfe876",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45500,7 +45328,7 @@
       "totalWordCount": 1253,
       "mainContentWordCount": 717,
       "mainContentHash": "00cc47d7f22344f0",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45546,7 +45374,7 @@
       "totalWordCount": 1316,
       "mainContentWordCount": 764,
       "mainContentHash": "03f69b34c836d97e",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45592,7 +45420,7 @@
       "totalWordCount": 1394,
       "mainContentWordCount": 813,
       "mainContentHash": "c0e5d157a3209de4",
-      "internalLinkCount": 31,
+      "internalLinkCount": 30,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45638,7 +45466,7 @@
       "totalWordCount": 1268,
       "mainContentWordCount": 733,
       "mainContentHash": "c22c4c005d15bc74",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45684,7 +45512,7 @@
       "totalWordCount": 1251,
       "mainContentWordCount": 707,
       "mainContentHash": "22c33cfba64f04c0",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45730,7 +45558,7 @@
       "totalWordCount": 1328,
       "mainContentWordCount": 748,
       "mainContentHash": "b6636e4bb26bba14",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45776,7 +45604,7 @@
       "totalWordCount": 939,
       "mainContentWordCount": 516,
       "mainContentHash": "8136e314baec6cd9",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 6,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45822,7 +45650,7 @@
       "totalWordCount": 945,
       "mainContentWordCount": 522,
       "mainContentHash": "626322c1d03f3e1a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 6,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45868,7 +45696,7 @@
       "totalWordCount": 951,
       "mainContentWordCount": 556,
       "mainContentHash": "a80eb6124c046c77",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 4,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45914,7 +45742,7 @@
       "totalWordCount": 1208,
       "mainContentWordCount": 692,
       "mainContentHash": "de87a4a45bb97194",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -45960,7 +45788,7 @@
       "totalWordCount": 1319,
       "mainContentWordCount": 744,
       "mainContentHash": "d9b8690315a486c0",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46006,7 +45834,7 @@
       "totalWordCount": 1321,
       "mainContentWordCount": 722,
       "mainContentHash": "acd3608501c62ef9",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46052,7 +45880,7 @@
       "totalWordCount": 1287,
       "mainContentWordCount": 736,
       "mainContentHash": "32ea62c0a872c232",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46098,7 +45926,7 @@
       "totalWordCount": 1321,
       "mainContentWordCount": 764,
       "mainContentHash": "406c5affd7fcdd71",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46144,7 +45972,7 @@
       "totalWordCount": 1354,
       "mainContentWordCount": 807,
       "mainContentHash": "dad011e6f93f664e",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46190,7 +46018,7 @@
       "totalWordCount": 1298,
       "mainContentWordCount": 763,
       "mainContentHash": "b4663772d62bd06d",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46236,7 +46064,7 @@
       "totalWordCount": 1296,
       "mainContentWordCount": 740,
       "mainContentHash": "7e7dbdb1c90a156e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46282,7 +46110,7 @@
       "totalWordCount": 1362,
       "mainContentWordCount": 731,
       "mainContentHash": "ff68a4fe0e33f660",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46328,7 +46156,7 @@
       "totalWordCount": 1397,
       "mainContentWordCount": 818,
       "mainContentHash": "e6856332d9089d32",
-      "internalLinkCount": 33,
+      "internalLinkCount": 32,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46374,7 +46202,7 @@
       "totalWordCount": 1290,
       "mainContentWordCount": 742,
       "mainContentHash": "6d856517157ca269",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46420,7 +46248,7 @@
       "totalWordCount": 873,
       "mainContentWordCount": 529,
       "mainContentHash": "a163de389f649dae",
-      "internalLinkCount": 23,
+      "internalLinkCount": 22,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46466,7 +46294,7 @@
       "totalWordCount": 765,
       "mainContentWordCount": 474,
       "mainContentHash": "fc900e6ee89296e4",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46512,7 +46340,7 @@
       "totalWordCount": 1315,
       "mainContentWordCount": 733,
       "mainContentHash": "19b7b6671e324928",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46558,7 +46386,7 @@
       "totalWordCount": 1286,
       "mainContentWordCount": 720,
       "mainContentHash": "328a7bdce1edbb93",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46604,7 +46432,7 @@
       "totalWordCount": 848,
       "mainContentWordCount": 502,
       "mainContentHash": "57853436d9f5da46",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46650,7 +46478,7 @@
       "totalWordCount": 827,
       "mainContentWordCount": 486,
       "mainContentHash": "54a79686a7cfb316",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46696,7 +46524,7 @@
       "totalWordCount": 806,
       "mainContentWordCount": 489,
       "mainContentHash": "52c555128480e980",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46742,7 +46570,7 @@
       "totalWordCount": 739,
       "mainContentWordCount": 450,
       "mainContentHash": "134a260b66125826",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46788,7 +46616,7 @@
       "totalWordCount": 743,
       "mainContentWordCount": 454,
       "mainContentHash": "17c88d67fcc8921a",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46834,7 +46662,7 @@
       "totalWordCount": 1208,
       "mainContentWordCount": 689,
       "mainContentHash": "f1aa1ab10c1b2499",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46880,7 +46708,7 @@
       "totalWordCount": 1180,
       "mainContentWordCount": 681,
       "mainContentHash": "8039bc4c4b66125b",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46926,7 +46754,7 @@
       "totalWordCount": 1332,
       "mainContentWordCount": 743,
       "mainContentHash": "00dea08b7acb1312",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -46972,7 +46800,7 @@
       "totalWordCount": 867,
       "mainContentWordCount": 543,
       "mainContentHash": "1fb7012ed1fd7c92",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47018,7 +46846,7 @@
       "totalWordCount": 842,
       "mainContentWordCount": 525,
       "mainContentHash": "f182e6923648b0cd",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47064,7 +46892,7 @@
       "totalWordCount": 875,
       "mainContentWordCount": 558,
       "mainContentHash": "1f4de8bcebda31da",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47110,7 +46938,7 @@
       "totalWordCount": 1274,
       "mainContentWordCount": 743,
       "mainContentHash": "1ce3251209bc7321",
-      "internalLinkCount": 31,
+      "internalLinkCount": 30,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47156,7 +46984,7 @@
       "totalWordCount": 1384,
       "mainContentWordCount": 819,
       "mainContentHash": "b6d6f5fc31a29496",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47202,7 +47030,7 @@
       "totalWordCount": 1456,
       "mainContentWordCount": 880,
       "mainContentHash": "4bb8c7251351d715",
-      "internalLinkCount": 34,
+      "internalLinkCount": 33,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47248,7 +47076,7 @@
       "totalWordCount": 879,
       "mainContentWordCount": 547,
       "mainContentHash": "639260c51fab239a",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47294,7 +47122,7 @@
       "totalWordCount": 932,
       "mainContentWordCount": 585,
       "mainContentHash": "f2c75329669635a4",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47340,7 +47168,7 @@
       "totalWordCount": 1223,
       "mainContentWordCount": 702,
       "mainContentHash": "e518e18f2496a549",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47386,7 +47214,7 @@
       "totalWordCount": 1334,
       "mainContentWordCount": 759,
       "mainContentHash": "45cf60dadce77b2f",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47432,7 +47260,7 @@
       "totalWordCount": 1252,
       "mainContentWordCount": 712,
       "mainContentHash": "25957530e4d17fb1",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47478,7 +47306,7 @@
       "totalWordCount": 884,
       "mainContentWordCount": 542,
       "mainContentHash": "6cfd3c0cf3f03316",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47524,7 +47352,7 @@
       "totalWordCount": 1202,
       "mainContentWordCount": 694,
       "mainContentHash": "844385a83433cd65",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47570,7 +47398,7 @@
       "totalWordCount": 1193,
       "mainContentWordCount": 717,
       "mainContentHash": "9ffafe50f3964046",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47616,7 +47444,7 @@
       "totalWordCount": 869,
       "mainContentWordCount": 527,
       "mainContentHash": "85d4125d877e2806",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47662,7 +47490,7 @@
       "totalWordCount": 773,
       "mainContentWordCount": 479,
       "mainContentHash": "5cbeafc7748e0084",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47708,7 +47536,7 @@
       "totalWordCount": 756,
       "mainContentWordCount": 463,
       "mainContentHash": "768d749bda761215",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47754,7 +47582,7 @@
       "totalWordCount": 762,
       "mainContentWordCount": 469,
       "mainContentHash": "72f59c7992e67f34",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47800,7 +47628,7 @@
       "totalWordCount": 757,
       "mainContentWordCount": 464,
       "mainContentHash": "36b1c67015f05976",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47846,7 +47674,7 @@
       "totalWordCount": 847,
       "mainContentWordCount": 522,
       "mainContentHash": "927556546b93c763",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47892,7 +47720,7 @@
       "totalWordCount": 819,
       "mainContentWordCount": 496,
       "mainContentHash": "39f5f96709aa7396",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47938,7 +47766,7 @@
       "totalWordCount": 929,
       "mainContentWordCount": 584,
       "mainContentHash": "64ae86a704ec4d9d",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -47984,7 +47812,7 @@
       "totalWordCount": 834,
       "mainContentWordCount": 516,
       "mainContentHash": "1c7a113ff9e95287",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48030,7 +47858,7 @@
       "totalWordCount": 1282,
       "mainContentWordCount": 765,
       "mainContentHash": "a56c2d286be574d6",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48076,7 +47904,7 @@
       "totalWordCount": 978,
       "mainContentWordCount": 629,
       "mainContentHash": "e02e4e92d1017de4",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48122,7 +47950,7 @@
       "totalWordCount": 967,
       "mainContentWordCount": 619,
       "mainContentHash": "6c95f9ed2fb7a449",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48168,7 +47996,7 @@
       "totalWordCount": 929,
       "mainContentWordCount": 579,
       "mainContentHash": "5e5128cc096987b7",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48214,7 +48042,7 @@
       "totalWordCount": 1320,
       "mainContentWordCount": 752,
       "mainContentHash": "be48a45397cf537a",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48260,7 +48088,7 @@
       "totalWordCount": 1285,
       "mainContentWordCount": 764,
       "mainContentHash": "2a5cb020b5cc757c",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48306,7 +48134,7 @@
       "totalWordCount": 921,
       "mainContentWordCount": 572,
       "mainContentHash": "61f7139f5692ac30",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48352,7 +48180,7 @@
       "totalWordCount": 1284,
       "mainContentWordCount": 736,
       "mainContentHash": "445038390e2c1312",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48398,7 +48226,7 @@
       "totalWordCount": 1295,
       "mainContentWordCount": 730,
       "mainContentHash": "ce210efaa13f33ad",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48444,7 +48272,7 @@
       "totalWordCount": 1284,
       "mainContentWordCount": 735,
       "mainContentHash": "98b91cc7eb1a232c",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48490,7 +48318,7 @@
       "totalWordCount": 1288,
       "mainContentWordCount": 739,
       "mainContentHash": "127b3404ffddfc95",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48536,7 +48364,7 @@
       "totalWordCount": 1305,
       "mainContentWordCount": 746,
       "mainContentHash": "1ddb9d9d884999e3",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48582,7 +48410,7 @@
       "totalWordCount": 791,
       "mainContentWordCount": 499,
       "mainContentHash": "0d24224f58ae1305",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48628,7 +48456,7 @@
       "totalWordCount": 777,
       "mainContentWordCount": 486,
       "mainContentHash": "ee7c182881154a83",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48674,7 +48502,7 @@
       "totalWordCount": 1308,
       "mainContentWordCount": 750,
       "mainContentHash": "1aa483449bbf7d5a",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48720,7 +48548,7 @@
       "totalWordCount": 1356,
       "mainContentWordCount": 756,
       "mainContentHash": "62d246436b903db7",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48766,7 +48594,7 @@
       "totalWordCount": 935,
       "mainContentWordCount": 613,
       "mainContentHash": "e278f048ba87b4de",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48812,7 +48640,7 @@
       "totalWordCount": 964,
       "mainContentWordCount": 616,
       "mainContentHash": "83e7210c5b3fce71",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48858,7 +48686,7 @@
       "totalWordCount": 1265,
       "mainContentWordCount": 710,
       "mainContentHash": "a5018f715244618d",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48904,7 +48732,7 @@
       "totalWordCount": 1296,
       "mainContentWordCount": 737,
       "mainContentHash": "fcd28103e38b4ea1",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48950,7 +48778,7 @@
       "totalWordCount": 1415,
       "mainContentWordCount": 859,
       "mainContentHash": "b23f86010c058ba8",
-      "internalLinkCount": 34,
+      "internalLinkCount": 33,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -48996,7 +48824,7 @@
       "totalWordCount": 1319,
       "mainContentWordCount": 760,
       "mainContentHash": "a9b1facf2f849d2e",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49042,7 +48870,7 @@
       "totalWordCount": 780,
       "mainContentWordCount": 490,
       "mainContentHash": "beb80d3728e483ee",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49088,7 +48916,7 @@
       "totalWordCount": 790,
       "mainContentWordCount": 500,
       "mainContentHash": "8acadca8807c672c",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49134,7 +48962,7 @@
       "totalWordCount": 787,
       "mainContentWordCount": 497,
       "mainContentHash": "b0808c1f7e1f727e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49180,7 +49008,7 @@
       "totalWordCount": 1235,
       "mainContentWordCount": 700,
       "mainContentHash": "60a525442d5abc65",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49226,7 +49054,7 @@
       "totalWordCount": 799,
       "mainContentWordCount": 507,
       "mainContentHash": "9be0d071e2d85a47",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49272,7 +49100,7 @@
       "totalWordCount": 1289,
       "mainContentWordCount": 751,
       "mainContentHash": "cfd5e79a60d2aeed",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49318,7 +49146,7 @@
       "totalWordCount": 1309,
       "mainContentWordCount": 790,
       "mainContentHash": "91d2e64a8e480f5b",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49364,7 +49192,7 @@
       "totalWordCount": 771,
       "mainContentWordCount": 481,
       "mainContentHash": "c795bd924fbd4dbb",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49410,7 +49238,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 526,
       "mainContentHash": "738e7f84710d1985",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49456,7 +49284,7 @@
       "totalWordCount": 846,
       "mainContentWordCount": 529,
       "mainContentHash": "bfc0e73e9adbc8ee",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49502,7 +49330,7 @@
       "totalWordCount": 1246,
       "mainContentWordCount": 732,
       "mainContentHash": "f76e8c1c9075a980",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49548,7 +49376,7 @@
       "totalWordCount": 1160,
       "mainContentWordCount": 657,
       "mainContentHash": "c6b30d1b243cf7e6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49594,7 +49422,7 @@
       "totalWordCount": 1408,
       "mainContentWordCount": 821,
       "mainContentHash": "1fba06f8a8877412",
-      "internalLinkCount": 31,
+      "internalLinkCount": 30,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49640,7 +49468,7 @@
       "totalWordCount": 1259,
       "mainContentWordCount": 726,
       "mainContentHash": "ab0ba97365d70afe",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49686,7 +49514,7 @@
       "totalWordCount": 775,
       "mainContentWordCount": 486,
       "mainContentHash": "50ea92492708372f",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49732,7 +49560,7 @@
       "totalWordCount": 888,
       "mainContentWordCount": 540,
       "mainContentHash": "4547e5e3d5412373",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49778,7 +49606,7 @@
       "totalWordCount": 1235,
       "mainContentWordCount": 694,
       "mainContentHash": "a11f6e8b3be0672a",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49824,7 +49652,7 @@
       "totalWordCount": 873,
       "mainContentWordCount": 530,
       "mainContentHash": "03ecf6d7691467e2",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49870,7 +49698,7 @@
       "totalWordCount": 1245,
       "mainContentWordCount": 719,
       "mainContentHash": "9c395e2ec50b338c",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49916,7 +49744,7 @@
       "totalWordCount": 907,
       "mainContentWordCount": 564,
       "mainContentHash": "057e956d2de3bfac",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -49962,7 +49790,7 @@
       "totalWordCount": 1257,
       "mainContentWordCount": 711,
       "mainContentHash": "43363af9a0832bc2",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50008,7 +49836,7 @@
       "totalWordCount": 1219,
       "mainContentWordCount": 680,
       "mainContentHash": "2391d4772fb82eeb",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50054,7 +49882,7 @@
       "totalWordCount": 1296,
       "mainContentWordCount": 728,
       "mainContentHash": "59a95f96526424d2",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50100,7 +49928,7 @@
       "totalWordCount": 1260,
       "mainContentWordCount": 713,
       "mainContentHash": "2f9d287178e2aab8",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50146,7 +49974,7 @@
       "totalWordCount": 1492,
       "mainContentWordCount": 809,
       "mainContentHash": "e500e6e25efcbe5b",
-      "internalLinkCount": 32,
+      "internalLinkCount": 31,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50192,7 +50020,7 @@
       "totalWordCount": 875,
       "mainContentWordCount": 530,
       "mainContentHash": "c62b25be3eff9c2e",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50238,7 +50066,7 @@
       "totalWordCount": 865,
       "mainContentWordCount": 521,
       "mainContentHash": "68ec126d4912b762",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50284,7 +50112,7 @@
       "totalWordCount": 831,
       "mainContentWordCount": 512,
       "mainContentHash": "d49c792600e6f5b6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50330,7 +50158,7 @@
       "totalWordCount": 1318,
       "mainContentWordCount": 771,
       "mainContentHash": "72149ad2a5c15d23",
-      "internalLinkCount": 31,
+      "internalLinkCount": 30,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50376,7 +50204,7 @@
       "totalWordCount": 1167,
       "mainContentWordCount": 657,
       "mainContentHash": "457776c4ab14042c",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50422,7 +50250,7 @@
       "totalWordCount": 1215,
       "mainContentWordCount": 708,
       "mainContentHash": "05909df031707cd3",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50468,7 +50296,7 @@
       "totalWordCount": 1244,
       "mainContentWordCount": 712,
       "mainContentHash": "0f5239509dcf9d9e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50514,7 +50342,7 @@
       "totalWordCount": 1215,
       "mainContentWordCount": 705,
       "mainContentHash": "1e5dc058f612a0af",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50560,7 +50388,7 @@
       "totalWordCount": 835,
       "mainContentWordCount": 511,
       "mainContentHash": "e2389fc182a1445c",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50606,7 +50434,7 @@
       "totalWordCount": 815,
       "mainContentWordCount": 498,
       "mainContentHash": "ecf0875d9636623f",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50652,7 +50480,7 @@
       "totalWordCount": 1179,
       "mainContentWordCount": 678,
       "mainContentHash": "f602ac0469ae25fd",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50698,7 +50526,7 @@
       "totalWordCount": 1193,
       "mainContentWordCount": 686,
       "mainContentHash": "09d3d6fd51ad4966",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50744,7 +50572,7 @@
       "totalWordCount": 1175,
       "mainContentWordCount": 668,
       "mainContentHash": "c97cb96ec3ca200d",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50790,7 +50618,7 @@
       "totalWordCount": 791,
       "mainContentWordCount": 476,
       "mainContentHash": "969ddbf6cddf4a57",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50836,7 +50664,7 @@
       "totalWordCount": 1119,
       "mainContentWordCount": 617,
       "mainContentHash": "1a22876721a820e5",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50882,7 +50710,7 @@
       "totalWordCount": 1184,
       "mainContentWordCount": 683,
       "mainContentHash": "621097e27b2c70ac",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50928,7 +50756,7 @@
       "totalWordCount": 1182,
       "mainContentWordCount": 679,
       "mainContentHash": "e467954fbdf9d076",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -50974,7 +50802,7 @@
       "totalWordCount": 1190,
       "mainContentWordCount": 678,
       "mainContentHash": "cf748fa11e6d7175",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51020,7 +50848,7 @@
       "totalWordCount": 781,
       "mainContentWordCount": 491,
       "mainContentHash": "5b8651077c0f47b4",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51066,7 +50894,7 @@
       "totalWordCount": 760,
       "mainContentWordCount": 470,
       "mainContentHash": "51f15345e744c245",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51112,7 +50940,7 @@
       "totalWordCount": 1165,
       "mainContentWordCount": 659,
       "mainContentHash": "9ab5fe29fb67be71",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51158,7 +50986,7 @@
       "totalWordCount": 1146,
       "mainContentWordCount": 651,
       "mainContentHash": "2cf5a50b9be9872d",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51204,7 +51032,7 @@
       "totalWordCount": 1193,
       "mainContentWordCount": 668,
       "mainContentHash": "cc85ca7f3fc67bc7",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51250,7 +51078,7 @@
       "totalWordCount": 895,
       "mainContentWordCount": 554,
       "mainContentHash": "e6fcc23e3f0a29db",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51296,7 +51124,7 @@
       "totalWordCount": 1212,
       "mainContentWordCount": 680,
       "mainContentHash": "b62442f4062c0ea7",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51342,7 +51170,7 @@
       "totalWordCount": 1217,
       "mainContentWordCount": 679,
       "mainContentHash": "0efc6c78b86a0c86",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51388,7 +51216,7 @@
       "totalWordCount": 866,
       "mainContentWordCount": 524,
       "mainContentHash": "37dafa3a74b59c68",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51434,7 +51262,7 @@
       "totalWordCount": 1221,
       "mainContentWordCount": 679,
       "mainContentHash": "b93af853e59a9888",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51480,7 +51308,7 @@
       "totalWordCount": 1205,
       "mainContentWordCount": 664,
       "mainContentHash": "b46f96df28c5e6d1",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51526,7 +51354,7 @@
       "totalWordCount": 1214,
       "mainContentWordCount": 676,
       "mainContentHash": "4069b4f0ef9419c8",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51572,7 +51400,7 @@
       "totalWordCount": 1229,
       "mainContentWordCount": 680,
       "mainContentHash": "6618245b2e9510f5",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51618,7 +51446,7 @@
       "totalWordCount": 833,
       "mainContentWordCount": 490,
       "mainContentHash": "d508c7cf5e62985f",
-      "internalLinkCount": 23,
+      "internalLinkCount": 22,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51664,7 +51492,7 @@
       "totalWordCount": 1278,
       "mainContentWordCount": 706,
       "mainContentHash": "31cc0be55d68116d",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51710,7 +51538,7 @@
       "totalWordCount": 1264,
       "mainContentWordCount": 722,
       "mainContentHash": "11f6e4bac13e0be9",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51756,7 +51584,7 @@
       "totalWordCount": 1246,
       "mainContentWordCount": 689,
       "mainContentHash": "44dc98e98439ab77",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51802,7 +51630,7 @@
       "totalWordCount": 1240,
       "mainContentWordCount": 700,
       "mainContentHash": "a399e1f6fc57d753",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51848,7 +51676,7 @@
       "totalWordCount": 1284,
       "mainContentWordCount": 721,
       "mainContentHash": "819543727c215a3b",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51894,7 +51722,7 @@
       "totalWordCount": 1249,
       "mainContentWordCount": 692,
       "mainContentHash": "6a68ac17f61ac592",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51940,7 +51768,7 @@
       "totalWordCount": 861,
       "mainContentWordCount": 499,
       "mainContentHash": "1729cde674adcb65",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -51986,7 +51814,7 @@
       "totalWordCount": 892,
       "mainContentWordCount": 519,
       "mainContentHash": "c3ca4b8879c5422f",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52032,7 +51860,7 @@
       "totalWordCount": 1245,
       "mainContentWordCount": 703,
       "mainContentHash": "06ad1133d27bee49",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52078,7 +51906,7 @@
       "totalWordCount": 916,
       "mainContentWordCount": 569,
       "mainContentHash": "2c5ed1d355da0c63",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52124,7 +51952,7 @@
       "totalWordCount": 1287,
       "mainContentWordCount": 738,
       "mainContentHash": "af35e219c8687346",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52170,7 +51998,7 @@
       "totalWordCount": 886,
       "mainContentWordCount": 513,
       "mainContentHash": "d1d4d9899d7b0f2d",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52216,7 +52044,7 @@
       "totalWordCount": 1257,
       "mainContentWordCount": 708,
       "mainContentHash": "fe379e9943e43b56",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52262,7 +52090,7 @@
       "totalWordCount": 844,
       "mainContentWordCount": 525,
       "mainContentHash": "b39d64cc9a49d87f",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52308,7 +52136,7 @@
       "totalWordCount": 833,
       "mainContentWordCount": 517,
       "mainContentHash": "c2397a0512a2a93c",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52354,7 +52182,7 @@
       "totalWordCount": 1207,
       "mainContentWordCount": 688,
       "mainContentHash": "4ede9609786f4b29",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52400,7 +52228,7 @@
       "totalWordCount": 1190,
       "mainContentWordCount": 671,
       "mainContentHash": "beac9a68bb6e7ef3",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52446,7 +52274,7 @@
       "totalWordCount": 858,
       "mainContentWordCount": 520,
       "mainContentHash": "9fcd48394e541ffe",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52492,7 +52320,7 @@
       "totalWordCount": 1257,
       "mainContentWordCount": 699,
       "mainContentHash": "bb8c2596e9698963",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52538,7 +52366,7 @@
       "totalWordCount": 1297,
       "mainContentWordCount": 739,
       "mainContentHash": "7f628a94caefb861",
-      "internalLinkCount": 25,
+      "internalLinkCount": 24,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52584,7 +52412,7 @@
       "totalWordCount": 1246,
       "mainContentWordCount": 713,
       "mainContentHash": "652c05eda2637d75",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52630,7 +52458,7 @@
       "totalWordCount": 1261,
       "mainContentWordCount": 725,
       "mainContentHash": "b1d930bd10c38bdf",
-      "internalLinkCount": 32,
+      "internalLinkCount": 31,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52676,7 +52504,7 @@
       "totalWordCount": 1337,
       "mainContentWordCount": 799,
       "mainContentHash": "718f29a5e7b23ece",
-      "internalLinkCount": 32,
+      "internalLinkCount": 31,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52722,7 +52550,7 @@
       "totalWordCount": 1273,
       "mainContentWordCount": 719,
       "mainContentHash": "b3b70ee1a00b855f",
-      "internalLinkCount": 36,
+      "internalLinkCount": 35,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52768,7 +52596,7 @@
       "totalWordCount": 1424,
       "mainContentWordCount": 788,
       "mainContentHash": "d728d3b5a7361055",
-      "internalLinkCount": 34,
+      "internalLinkCount": 33,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52814,7 +52642,7 @@
       "totalWordCount": 1330,
       "mainContentWordCount": 776,
       "mainContentHash": "1de86a9c90148dcb",
-      "internalLinkCount": 33,
+      "internalLinkCount": 32,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52860,7 +52688,7 @@
       "totalWordCount": 1413,
       "mainContentWordCount": 809,
       "mainContentHash": "aa0dc10798bb7e1a",
-      "internalLinkCount": 36,
+      "internalLinkCount": 35,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52906,7 +52734,7 @@
       "totalWordCount": 1220,
       "mainContentWordCount": 709,
       "mainContentHash": "c759a1475a8737e1",
-      "internalLinkCount": 35,
+      "internalLinkCount": 34,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52952,7 +52780,7 @@
       "totalWordCount": 896,
       "mainContentWordCount": 523,
       "mainContentHash": "0ea3fd1c0807c775",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -52998,7 +52826,7 @@
       "totalWordCount": 1286,
       "mainContentWordCount": 720,
       "mainContentHash": "c2977389cbb21bb9",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53044,7 +52872,7 @@
       "totalWordCount": 1276,
       "mainContentWordCount": 722,
       "mainContentHash": "2a8108e57d5a2abd",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53090,7 +52918,7 @@
       "totalWordCount": 1429,
       "mainContentWordCount": 886,
       "mainContentHash": "0cbea27d6d2bed32",
-      "internalLinkCount": 44,
+      "internalLinkCount": 43,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53136,7 +52964,7 @@
       "totalWordCount": 1313,
       "mainContentWordCount": 758,
       "mainContentHash": "144025125a85cf04",
-      "internalLinkCount": 33,
+      "internalLinkCount": 32,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53182,7 +53010,7 @@
       "totalWordCount": 1374,
       "mainContentWordCount": 846,
       "mainContentHash": "fbb00bdfe13e46e1",
-      "internalLinkCount": 37,
+      "internalLinkCount": 36,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53228,7 +53056,7 @@
       "totalWordCount": 846,
       "mainContentWordCount": 556,
       "mainContentHash": "da34657f248dcfa1",
-      "internalLinkCount": 26,
+      "internalLinkCount": 25,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53274,7 +53102,7 @@
       "totalWordCount": 860,
       "mainContentWordCount": 519,
       "mainContentHash": "bfbd29ea2a3d2d7b",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53320,7 +53148,7 @@
       "totalWordCount": 850,
       "mainContentWordCount": 510,
       "mainContentHash": "28d96d23b1196934",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53366,7 +53194,7 @@
       "totalWordCount": 864,
       "mainContentWordCount": 519,
       "mainContentHash": "a2f4ae793cb0cbe9",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53412,7 +53240,7 @@
       "totalWordCount": 851,
       "mainContentWordCount": 560,
       "mainContentHash": "31cabc3a0a266be2",
-      "internalLinkCount": 26,
+      "internalLinkCount": 25,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53458,7 +53286,7 @@
       "totalWordCount": 1179,
       "mainContentWordCount": 658,
       "mainContentHash": "f667bb41a49aba52",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53504,7 +53332,7 @@
       "totalWordCount": 1179,
       "mainContentWordCount": 658,
       "mainContentHash": "35b7efbfb195dfd4",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53550,7 +53378,7 @@
       "totalWordCount": 814,
       "mainContentWordCount": 471,
       "mainContentHash": "49f1a573a753d440",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53596,7 +53424,7 @@
       "totalWordCount": 857,
       "mainContentWordCount": 510,
       "mainContentHash": "ff5b38786a0f4fa0",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53642,7 +53470,7 @@
       "totalWordCount": 1276,
       "mainContentWordCount": 704,
       "mainContentHash": "3bab2758da3c6162",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53688,7 +53516,7 @@
       "totalWordCount": 1260,
       "mainContentWordCount": 744,
       "mainContentHash": "98d49126d39d86bd",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53734,7 +53562,7 @@
       "totalWordCount": 1244,
       "mainContentWordCount": 702,
       "mainContentHash": "94b9863599d45ca1",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53780,7 +53608,7 @@
       "totalWordCount": 1283,
       "mainContentWordCount": 745,
       "mainContentHash": "793218396ec12fa8",
-      "internalLinkCount": 32,
+      "internalLinkCount": 31,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53826,7 +53654,7 @@
       "totalWordCount": 1242,
       "mainContentWordCount": 697,
       "mainContentHash": "edc29f972c400596",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53872,7 +53700,7 @@
       "totalWordCount": 1328,
       "mainContentWordCount": 768,
       "mainContentHash": "7db5b8fc1124e722",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53918,7 +53746,7 @@
       "totalWordCount": 1206,
       "mainContentWordCount": 638,
       "mainContentHash": "cbec62f8f135ab1a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -53964,7 +53792,7 @@
       "totalWordCount": 1330,
       "mainContentWordCount": 760,
       "mainContentHash": "c0a1d8b80c6c4f3d",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54010,7 +53838,7 @@
       "totalWordCount": 907,
       "mainContentWordCount": 501,
       "mainContentHash": "c8aca73e07ec543e",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54056,7 +53884,7 @@
       "totalWordCount": 1318,
       "mainContentWordCount": 723,
       "mainContentHash": "237e01b502f44d61",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54102,7 +53930,7 @@
       "totalWordCount": 882,
       "mainContentWordCount": 515,
       "mainContentHash": "7a01d79c2f5f17cf",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54148,7 +53976,7 @@
       "totalWordCount": 1278,
       "mainContentWordCount": 735,
       "mainContentHash": "2e4d35cb7e032255",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54194,7 +54022,7 @@
       "totalWordCount": 895,
       "mainContentWordCount": 576,
       "mainContentHash": "daa80005f6f9aed1",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54240,7 +54068,7 @@
       "totalWordCount": 1288,
       "mainContentWordCount": 734,
       "mainContentHash": "8544b0ce952b812e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54286,7 +54114,7 @@
       "totalWordCount": 1325,
       "mainContentWordCount": 746,
       "mainContentHash": "ad1151c65f754e87",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54332,7 +54160,7 @@
       "totalWordCount": 1297,
       "mainContentWordCount": 761,
       "mainContentHash": "55b0c4ae2f33d154",
-      "internalLinkCount": 23,
+      "internalLinkCount": 22,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54378,7 +54206,7 @@
       "totalWordCount": 1408,
       "mainContentWordCount": 836,
       "mainContentHash": "f35b2791597f7922",
-      "internalLinkCount": 31,
+      "internalLinkCount": 30,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54424,7 +54252,7 @@
       "totalWordCount": 1334,
       "mainContentWordCount": 752,
       "mainContentHash": "3657bab31c819d61",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54470,7 +54298,7 @@
       "totalWordCount": 1165,
       "mainContentWordCount": 622,
       "mainContentHash": "6b01a99294fed2c5",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54516,7 +54344,7 @@
       "totalWordCount": 860,
       "mainContentWordCount": 542,
       "mainContentHash": "84381e1bce363c53",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54562,7 +54390,7 @@
       "totalWordCount": 861,
       "mainContentWordCount": 543,
       "mainContentHash": "83268d45cab3ef1e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54608,7 +54436,7 @@
       "totalWordCount": 837,
       "mainContentWordCount": 519,
       "mainContentHash": "adc1fa54f3fe30c2",
-      "internalLinkCount": 23,
+      "internalLinkCount": 22,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54654,7 +54482,7 @@
       "totalWordCount": 922,
       "mainContentWordCount": 598,
       "mainContentHash": "f7ea633fb8122e89",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54700,7 +54528,7 @@
       "totalWordCount": 1185,
       "mainContentWordCount": 676,
       "mainContentHash": "76f2773e31819400",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54746,7 +54574,7 @@
       "totalWordCount": 1162,
       "mainContentWordCount": 644,
       "mainContentHash": "92d31b455062f931",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54792,7 +54620,7 @@
       "totalWordCount": 828,
       "mainContentWordCount": 510,
       "mainContentHash": "4fa616dfd93da251",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54838,7 +54666,7 @@
       "totalWordCount": 1395,
       "mainContentWordCount": 776,
       "mainContentHash": "efbb7bc3d9eaa5f9",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54884,7 +54712,7 @@
       "totalWordCount": 1322,
       "mainContentWordCount": 755,
       "mainContentHash": "d15b239b617bbcc7",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54930,7 +54758,7 @@
       "totalWordCount": 1321,
       "mainContentWordCount": 718,
       "mainContentHash": "82bf72b4c0f7aaec",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -54976,7 +54804,7 @@
       "totalWordCount": 833,
       "mainContentWordCount": 492,
       "mainContentHash": "29dab5daa8df35ea",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55022,7 +54850,7 @@
       "totalWordCount": 830,
       "mainContentWordCount": 489,
       "mainContentHash": "522605acf44254eb",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55068,7 +54896,7 @@
       "totalWordCount": 746,
       "mainContentWordCount": 457,
       "mainContentHash": "1cfd7956089cd132",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55114,7 +54942,7 @@
       "totalWordCount": 1216,
       "mainContentWordCount": 699,
       "mainContentHash": "81cd2d7beb0d9611",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55160,7 +54988,7 @@
       "totalWordCount": 1196,
       "mainContentWordCount": 698,
       "mainContentHash": "52113644c2d778c0",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55206,7 +55034,7 @@
       "totalWordCount": 1379,
       "mainContentWordCount": 739,
       "mainContentHash": "f407526bb0ba9bdf",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55252,7 +55080,7 @@
       "totalWordCount": 1336,
       "mainContentWordCount": 773,
       "mainContentHash": "1d20b1839694d6b0",
-      "internalLinkCount": 30,
+      "internalLinkCount": 29,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55298,7 +55126,7 @@
       "totalWordCount": 1197,
       "mainContentWordCount": 651,
       "mainContentHash": "eaa0529ac80611f5",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55344,7 +55172,7 @@
       "totalWordCount": 945,
       "mainContentWordCount": 580,
       "mainContentHash": "f3fda2d0432d64c3",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55390,7 +55218,7 @@
       "totalWordCount": 945,
       "mainContentWordCount": 580,
       "mainContentHash": "6f4be3d1b183b8b4",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55436,7 +55264,7 @@
       "totalWordCount": 941,
       "mainContentWordCount": 576,
       "mainContentHash": "48cd92b1bc5d026f",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55482,7 +55310,7 @@
       "totalWordCount": 767,
       "mainContentWordCount": 476,
       "mainContentHash": "180d91c447376a18",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55528,7 +55356,7 @@
       "totalWordCount": 1244,
       "mainContentWordCount": 720,
       "mainContentHash": "64b20392239b0909",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55574,7 +55402,7 @@
       "totalWordCount": 1316,
       "mainContentWordCount": 761,
       "mainContentHash": "b31f695977fe3710",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55620,7 +55448,7 @@
       "totalWordCount": 1464,
       "mainContentWordCount": 862,
       "mainContentHash": "c537abc470699230",
-      "internalLinkCount": 33,
+      "internalLinkCount": 32,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55666,7 +55494,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 525,
       "mainContentHash": "7972cb7d8375100b",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55712,7 +55540,7 @@
       "totalWordCount": 1252,
       "mainContentWordCount": 731,
       "mainContentHash": "6c5719f24aa272b1",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55758,7 +55586,7 @@
       "totalWordCount": 830,
       "mainContentWordCount": 512,
       "mainContentHash": "349546974b9969dc",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55804,7 +55632,7 @@
       "totalWordCount": 873,
       "mainContentWordCount": 530,
       "mainContentHash": "3b11ba2dcc6ee959",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55850,7 +55678,7 @@
       "totalWordCount": 898,
       "mainContentWordCount": 577,
       "mainContentHash": "b6159ce4b818a9b5",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55896,7 +55724,7 @@
       "totalWordCount": 1340,
       "mainContentWordCount": 796,
       "mainContentHash": "4d904b1a46d02d38",
-      "internalLinkCount": 33,
+      "internalLinkCount": 32,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55942,7 +55770,7 @@
       "totalWordCount": 1245,
       "mainContentWordCount": 727,
       "mainContentHash": "523c4228747b8676",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -55988,7 +55816,7 @@
       "totalWordCount": 865,
       "mainContentWordCount": 545,
       "mainContentHash": "cf78ab2dd8428e61",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56034,7 +55862,7 @@
       "totalWordCount": 1151,
       "mainContentWordCount": 645,
       "mainContentHash": "b7f2758d593988f0",
-      "internalLinkCount": 23,
+      "internalLinkCount": 22,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56080,7 +55908,7 @@
       "totalWordCount": 884,
       "mainContentWordCount": 541,
       "mainContentHash": "1f2302707bf3c60a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56126,7 +55954,7 @@
       "totalWordCount": 886,
       "mainContentWordCount": 543,
       "mainContentHash": "617a40fb53a971db",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56172,7 +56000,7 @@
       "totalWordCount": 877,
       "mainContentWordCount": 555,
       "mainContentHash": "eb489690535e0e4f",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56218,7 +56046,7 @@
       "totalWordCount": 812,
       "mainContentWordCount": 491,
       "mainContentHash": "38a1e00070db9d15",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56264,7 +56092,7 @@
       "totalWordCount": 1291,
       "mainContentWordCount": 755,
       "mainContentHash": "e36baea19cdb8461",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56310,7 +56138,7 @@
       "totalWordCount": 801,
       "mainContentWordCount": 502,
       "mainContentHash": "fcb4e6204c27a583",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56356,7 +56184,7 @@
       "totalWordCount": 791,
       "mainContentWordCount": 492,
       "mainContentHash": "f8bb708602bbf5a6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56402,7 +56230,7 @@
       "totalWordCount": 1269,
       "mainContentWordCount": 694,
       "mainContentHash": "f099721ce4fb3a59",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56448,7 +56276,7 @@
       "totalWordCount": 1293,
       "mainContentWordCount": 738,
       "mainContentHash": "7f5c3ba891f7cdc6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56494,7 +56322,7 @@
       "totalWordCount": 832,
       "mainContentWordCount": 493,
       "mainContentHash": "5b03b6bdeb233189",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56540,7 +56368,7 @@
       "totalWordCount": 1247,
       "mainContentWordCount": 745,
       "mainContentHash": "472334edd48a33c6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56586,7 +56414,7 @@
       "totalWordCount": 1278,
       "mainContentWordCount": 762,
       "mainContentHash": "0dd5cfefe82d2916",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56632,7 +56460,7 @@
       "totalWordCount": 798,
       "mainContentWordCount": 499,
       "mainContentHash": "b410ac23def72ca2",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56678,7 +56506,7 @@
       "totalWordCount": 812,
       "mainContentWordCount": 512,
       "mainContentHash": "39feae77a67b8cee",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56724,7 +56552,7 @@
       "totalWordCount": 1285,
       "mainContentWordCount": 770,
       "mainContentHash": "76f5f479c9a5716f",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56770,7 +56598,7 @@
       "totalWordCount": 1287,
       "mainContentWordCount": 723,
       "mainContentHash": "d48b332800d6c08a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56816,7 +56644,7 @@
       "totalWordCount": 840,
       "mainContentWordCount": 539,
       "mainContentHash": "9a01dfe22eda631a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56862,7 +56690,7 @@
       "totalWordCount": 1207,
       "mainContentWordCount": 707,
       "mainContentHash": "0210e31137bca045",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56908,7 +56736,7 @@
       "totalWordCount": 807,
       "mainContentWordCount": 491,
       "mainContentHash": "727481ae095a0d72",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -56954,7 +56782,7 @@
       "totalWordCount": 1194,
       "mainContentWordCount": 674,
       "mainContentHash": "e1eee1661af18c15",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57000,7 +56828,7 @@
       "totalWordCount": 1266,
       "mainContentWordCount": 676,
       "mainContentHash": "c04aff8e2815c133",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57046,7 +56874,7 @@
       "totalWordCount": 1195,
       "mainContentWordCount": 695,
       "mainContentHash": "9494b1a89d936847",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57092,7 +56920,7 @@
       "totalWordCount": 1289,
       "mainContentWordCount": 716,
       "mainContentHash": "462f26da40ed8901",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57138,7 +56966,7 @@
       "totalWordCount": 786,
       "mainContentWordCount": 481,
       "mainContentHash": "83066c7182686d17",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57184,7 +57012,7 @@
       "totalWordCount": 1232,
       "mainContentWordCount": 724,
       "mainContentHash": "bafde76c4de8d651",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57230,7 +57058,7 @@
       "totalWordCount": 1236,
       "mainContentWordCount": 729,
       "mainContentHash": "b514317305b34632",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57276,7 +57104,7 @@
       "totalWordCount": 849,
       "mainContentWordCount": 524,
       "mainContentHash": "ca5f8feb14e199f4",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57322,7 +57150,7 @@
       "totalWordCount": 1298,
       "mainContentWordCount": 740,
       "mainContentHash": "d0ddfd9b9a6d5b8e",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57368,7 +57196,7 @@
       "totalWordCount": 852,
       "mainContentWordCount": 535,
       "mainContentHash": "fe651173ff91e374",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57414,7 +57242,7 @@
       "totalWordCount": 844,
       "mainContentWordCount": 526,
       "mainContentHash": "d920d62429b00452",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57460,7 +57288,7 @@
       "totalWordCount": 1407,
       "mainContentWordCount": 760,
       "mainContentHash": "af5b460c642c7c1f",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57506,7 +57334,7 @@
       "totalWordCount": 818,
       "mainContentWordCount": 476,
       "mainContentHash": "90a968af00a2d2c8",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57552,7 +57380,7 @@
       "totalWordCount": 840,
       "mainContentWordCount": 520,
       "mainContentHash": "b5278c409de176ec",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57598,7 +57426,7 @@
       "totalWordCount": 818,
       "mainContentWordCount": 502,
       "mainContentHash": "7e6b3e6dea972295",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57644,7 +57472,7 @@
       "totalWordCount": 848,
       "mainContentWordCount": 523,
       "mainContentHash": "acd05a8ee7a121c6",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57690,7 +57518,7 @@
       "totalWordCount": 897,
       "mainContentWordCount": 576,
       "mainContentHash": "85968127f99d3aa0",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57736,7 +57564,7 @@
       "totalWordCount": 805,
       "mainContentWordCount": 488,
       "mainContentHash": "ca049e06bbfb1765",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57782,7 +57610,7 @@
       "totalWordCount": 867,
       "mainContentWordCount": 551,
       "mainContentHash": "bebb018db938d0fa",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57828,7 +57656,7 @@
       "totalWordCount": 1194,
       "mainContentWordCount": 666,
       "mainContentHash": "4e0560a5aaf6ac1b",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57874,7 +57702,7 @@
       "totalWordCount": 1169,
       "mainContentWordCount": 651,
       "mainContentHash": "637ffb65533cf814",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57920,7 +57748,7 @@
       "totalWordCount": 1239,
       "mainContentWordCount": 679,
       "mainContentHash": "4ffebd2e54aa2e62",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -57966,7 +57794,7 @@
       "totalWordCount": 1255,
       "mainContentWordCount": 723,
       "mainContentHash": "ff2f364a66eeb658",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58012,7 +57840,7 @@
       "totalWordCount": 1260,
       "mainContentWordCount": 650,
       "mainContentHash": "6c67c60cc8f51c07",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58058,7 +57886,7 @@
       "totalWordCount": 1154,
       "mainContentWordCount": 650,
       "mainContentHash": "dec73f5e0f15cf58",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58104,7 +57932,7 @@
       "totalWordCount": 1179,
       "mainContentWordCount": 647,
       "mainContentHash": "3cbfbd7dcb82bc1a",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58150,7 +57978,7 @@
       "totalWordCount": 1218,
       "mainContentWordCount": 694,
       "mainContentHash": "3f8c2d2c2bca26d3",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58196,7 +58024,7 @@
       "totalWordCount": 1237,
       "mainContentWordCount": 696,
       "mainContentHash": "cbab5e46bd09ccc7",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58242,7 +58070,7 @@
       "totalWordCount": 1344,
       "mainContentWordCount": 760,
       "mainContentHash": "fdc9e41d0ea9985b",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58288,7 +58116,7 @@
       "totalWordCount": 870,
       "mainContentWordCount": 527,
       "mainContentHash": "2ec3dd40e10ad29e",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58334,7 +58162,7 @@
       "totalWordCount": 1273,
       "mainContentWordCount": 710,
       "mainContentHash": "3cafab7500f59b07",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58380,7 +58208,7 @@
       "totalWordCount": 1221,
       "mainContentWordCount": 697,
       "mainContentHash": "9cb379de13130422",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58426,7 +58254,7 @@
       "totalWordCount": 1237,
       "mainContentWordCount": 688,
       "mainContentHash": "8ea3167c647793df",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58472,7 +58300,7 @@
       "totalWordCount": 1331,
       "mainContentWordCount": 769,
       "mainContentHash": "51bdb291d8591279",
-      "internalLinkCount": 32,
+      "internalLinkCount": 31,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58518,7 +58346,7 @@
       "totalWordCount": 1283,
       "mainContentWordCount": 735,
       "mainContentHash": "82c05a451a86a38c",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58564,7 +58392,7 @@
       "totalWordCount": 1300,
       "mainContentWordCount": 726,
       "mainContentHash": "13e9f8b809f88974",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58610,7 +58438,7 @@
       "totalWordCount": 1245,
       "mainContentWordCount": 704,
       "mainContentHash": "cc47c9f60fc40208",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58656,7 +58484,7 @@
       "totalWordCount": 1275,
       "mainContentWordCount": 725,
       "mainContentHash": "654e735905b5bf1b",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58702,7 +58530,7 @@
       "totalWordCount": 1288,
       "mainContentWordCount": 732,
       "mainContentHash": "48c1184582ea5fee",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58748,7 +58576,7 @@
       "totalWordCount": 1232,
       "mainContentWordCount": 688,
       "mainContentHash": "2cac3c7d0bfc8b4c",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58794,7 +58622,7 @@
       "totalWordCount": 853,
       "mainContentWordCount": 534,
       "mainContentHash": "77b4624596edd322",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58840,7 +58668,7 @@
       "totalWordCount": 865,
       "mainContentWordCount": 522,
       "mainContentHash": "4334df856b1e7f9b",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58886,7 +58714,7 @@
       "totalWordCount": 879,
       "mainContentWordCount": 536,
       "mainContentHash": "3b39c2ce5b45e7fa",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58932,7 +58760,7 @@
       "totalWordCount": 880,
       "mainContentWordCount": 562,
       "mainContentHash": "b90a3ec60487d1d0",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -58978,7 +58806,7 @@
       "totalWordCount": 837,
       "mainContentWordCount": 518,
       "mainContentHash": "cff087fc877fe761",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59024,7 +58852,7 @@
       "totalWordCount": 896,
       "mainContentWordCount": 548,
       "mainContentHash": "acc088882108a275",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59070,7 +58898,7 @@
       "totalWordCount": 853,
       "mainContentWordCount": 534,
       "mainContentHash": "ae0dd46af1d1f671",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59116,7 +58944,7 @@
       "totalWordCount": 838,
       "mainContentWordCount": 520,
       "mainContentHash": "c048ab0ce8b463aa",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59162,7 +58990,7 @@
       "totalWordCount": 1338,
       "mainContentWordCount": 769,
       "mainContentHash": "4dfcab72be5bb23a",
-      "internalLinkCount": 29,
+      "internalLinkCount": 28,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59208,7 +59036,7 @@
       "totalWordCount": 1325,
       "mainContentWordCount": 714,
       "mainContentHash": "3a2f3372afd37ed5",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59254,7 +59082,7 @@
       "totalWordCount": 742,
       "mainContentWordCount": 453,
       "mainContentHash": "8752c3e1a3fa11a9",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59300,7 +59128,7 @@
       "totalWordCount": 752,
       "mainContentWordCount": 462,
       "mainContentHash": "d8fac3d2282dfc36",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59346,7 +59174,7 @@
       "totalWordCount": 875,
       "mainContentWordCount": 532,
       "mainContentHash": "7968c9527e371dee",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59392,7 +59220,7 @@
       "totalWordCount": 884,
       "mainContentWordCount": 541,
       "mainContentHash": "2e6cbef72e8a754d",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59438,7 +59266,7 @@
       "totalWordCount": 871,
       "mainContentWordCount": 528,
       "mainContentHash": "d6a17fb17665fc5b",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59484,7 +59312,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 502,
       "mainContentHash": "8b6fe9ade5bc4022",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59530,7 +59358,7 @@
       "totalWordCount": 1295,
       "mainContentWordCount": 667,
       "mainContentHash": "0427572967cdb8fc",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59576,7 +59404,7 @@
       "totalWordCount": 793,
       "mainContentWordCount": 502,
       "mainContentHash": "2baa05f40277fee9",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59622,7 +59450,7 @@
       "totalWordCount": 797,
       "mainContentWordCount": 506,
       "mainContentHash": "7ec17359d6b60fd0",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59668,7 +59496,7 @@
       "totalWordCount": 1279,
       "mainContentWordCount": 738,
       "mainContentHash": "c8d42864460459a4",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59714,7 +59542,7 @@
       "totalWordCount": 1196,
       "mainContentWordCount": 706,
       "mainContentHash": "bc2029e739371932",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59760,7 +59588,7 @@
       "totalWordCount": 1326,
       "mainContentWordCount": 711,
       "mainContentHash": "ebfcf114a5b47308",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59806,7 +59634,7 @@
       "totalWordCount": 879,
       "mainContentWordCount": 475,
       "mainContentHash": "c34566dba02b9e78",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59852,7 +59680,7 @@
       "totalWordCount": 1287,
       "mainContentWordCount": 696,
       "mainContentHash": "b95d610f2ba7a0c5",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 2,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59898,7 +59726,7 @@
       "totalWordCount": 868,
       "mainContentWordCount": 502,
       "mainContentHash": "228791afa3cd03c8",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59944,7 +59772,7 @@
       "totalWordCount": 883,
       "mainContentWordCount": 507,
       "mainContentHash": "c7473240de306e88",
-      "internalLinkCount": 28,
+      "internalLinkCount": 27,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -59990,7 +59818,7 @@
       "totalWordCount": 772,
       "mainContentWordCount": 479,
       "mainContentHash": "300f817797add7e9",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60036,7 +59864,7 @@
       "totalWordCount": 775,
       "mainContentWordCount": 482,
       "mainContentHash": "52b9ecaebd332190",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60082,7 +59910,7 @@
       "totalWordCount": 872,
       "mainContentWordCount": 507,
       "mainContentHash": "8f0e7a73a80f8f3b",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 4,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60128,7 +59956,7 @@
       "totalWordCount": 781,
       "mainContentWordCount": 489,
       "mainContentHash": "50e1b86d549d6fc2",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60174,7 +60002,7 @@
       "totalWordCount": 775,
       "mainContentWordCount": 484,
       "mainContentHash": "297d69092106e3aa",
-      "internalLinkCount": 24,
+      "internalLinkCount": 23,
       "externalLinkCount": 1,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60226,7 +60054,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/pricing",
@@ -60267,13 +60095,13 @@
       "totalWordCount": 681,
       "mainContentWordCount": 163,
       "mainContentHash": "8cbb1fb40277333f",
-      "internalLinkCount": 74,
+      "internalLinkCount": 73,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/pricing/ai-subscriptions",
@@ -60534,17 +60362,17 @@
       "adsTsAllowsPath": false,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 115779,
-      "totalWordCount": 1472,
-      "mainContentWordCount": 1386,
-      "mainContentHash": "c5048fb020a40d6a",
+      "htmlBytes": 115789,
+      "totalWordCount": 1484,
+      "mainContentWordCount": 1398,
+      "mainContentHash": "9bf957ebc1c5eec4",
       "internalLinkCount": 23,
       "externalLinkCount": 3,
       "brokenInternalLinks": [],
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/providers/alibaba",
@@ -60584,7 +60412,7 @@
       "totalWordCount": 2722,
       "mainContentWordCount": 2666,
       "mainContentHash": "1114c92241cdab78",
-      "internalLinkCount": 95,
+      "internalLinkCount": 94,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60630,7 +60458,7 @@
       "totalWordCount": 792,
       "mainContentWordCount": 736,
       "mainContentHash": "f8e0cfdf96411fd1",
-      "internalLinkCount": 53,
+      "internalLinkCount": 52,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60676,7 +60504,7 @@
       "totalWordCount": 1655,
       "mainContentWordCount": 1599,
       "mainContentHash": "90e1a1929025ea90",
-      "internalLinkCount": 71,
+      "internalLinkCount": 70,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60722,7 +60550,7 @@
       "totalWordCount": 594,
       "mainContentWordCount": 538,
       "mainContentHash": "c02ea815b7a3f041",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60768,7 +60596,7 @@
       "totalWordCount": 631,
       "mainContentWordCount": 573,
       "mainContentHash": "cddff3eda11833c1",
-      "internalLinkCount": 52,
+      "internalLinkCount": 51,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60814,7 +60642,7 @@
       "totalWordCount": 719,
       "mainContentWordCount": 663,
       "mainContentHash": "62ddd2b6ae74508b",
-      "internalLinkCount": 53,
+      "internalLinkCount": 52,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60860,7 +60688,7 @@
       "totalWordCount": 548,
       "mainContentWordCount": 492,
       "mainContentHash": "219e890c8d702173",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60906,7 +60734,7 @@
       "totalWordCount": 1496,
       "mainContentWordCount": 1440,
       "mainContentHash": "64621d0da8ca1c0f",
-      "internalLinkCount": 65,
+      "internalLinkCount": 64,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60952,7 +60780,7 @@
       "totalWordCount": 3235,
       "mainContentWordCount": 3179,
       "mainContentHash": "9fe101d83cd141a4",
-      "internalLinkCount": 100,
+      "internalLinkCount": 99,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -60998,7 +60826,7 @@
       "totalWordCount": 662,
       "mainContentWordCount": 606,
       "mainContentHash": "d634519ffa3a9b84",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61044,7 +60872,7 @@
       "totalWordCount": 1162,
       "mainContentWordCount": 1105,
       "mainContentHash": "58de0a3f996d1209",
-      "internalLinkCount": 61,
+      "internalLinkCount": 60,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61090,7 +60918,7 @@
       "totalWordCount": 541,
       "mainContentWordCount": 484,
       "mainContentHash": "0bb71430dc8c5e3f",
-      "internalLinkCount": 49,
+      "internalLinkCount": 48,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61136,7 +60964,7 @@
       "totalWordCount": 843,
       "mainContentWordCount": 787,
       "mainContentHash": "caaac5a45245e39a",
-      "internalLinkCount": 55,
+      "internalLinkCount": 54,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61182,7 +61010,7 @@
       "totalWordCount": 858,
       "mainContentWordCount": 802,
       "mainContentHash": "464aee34d503c27d",
-      "internalLinkCount": 54,
+      "internalLinkCount": 53,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61228,7 +61056,7 @@
       "totalWordCount": 1746,
       "mainContentWordCount": 1689,
       "mainContentHash": "a2e9caf97a29397e",
-      "internalLinkCount": 74,
+      "internalLinkCount": 73,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61274,7 +61102,7 @@
       "totalWordCount": 903,
       "mainContentWordCount": 846,
       "mainContentHash": "0174429ad238e05e",
-      "internalLinkCount": 54,
+      "internalLinkCount": 53,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61320,7 +61148,7 @@
       "totalWordCount": 4129,
       "mainContentWordCount": 4073,
       "mainContentHash": "f116d292362c4074",
-      "internalLinkCount": 127,
+      "internalLinkCount": 126,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61366,7 +61194,7 @@
       "totalWordCount": 590,
       "mainContentWordCount": 534,
       "mainContentHash": "f6c040c16e1a6ce0",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61412,7 +61240,7 @@
       "totalWordCount": 705,
       "mainContentWordCount": 649,
       "mainContentHash": "78b5a2d62ab4f15d",
-      "internalLinkCount": 51,
+      "internalLinkCount": 50,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61458,7 +61286,7 @@
       "totalWordCount": 529,
       "mainContentWordCount": 473,
       "mainContentHash": "6fa3dff0e1ff08a8",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61504,7 +61332,7 @@
       "totalWordCount": 578,
       "mainContentWordCount": 522,
       "mainContentHash": "98e64f211d6f6757",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61550,7 +61378,7 @@
       "totalWordCount": 1259,
       "mainContentWordCount": 1203,
       "mainContentHash": "f6a70d87f5a685de",
-      "internalLinkCount": 60,
+      "internalLinkCount": 59,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61596,7 +61424,7 @@
       "totalWordCount": 638,
       "mainContentWordCount": 582,
       "mainContentHash": "c39df330bf5686ad",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61642,7 +61470,7 @@
       "totalWordCount": 569,
       "mainContentWordCount": 513,
       "mainContentHash": "80088d80df46e135",
-      "internalLinkCount": 49,
+      "internalLinkCount": 48,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61688,7 +61516,7 @@
       "totalWordCount": 550,
       "mainContentWordCount": 494,
       "mainContentHash": "536dd63f1ce03d33",
-      "internalLinkCount": 49,
+      "internalLinkCount": 48,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61734,7 +61562,7 @@
       "totalWordCount": 559,
       "mainContentWordCount": 502,
       "mainContentHash": "d0c42dcabdebfc04",
-      "internalLinkCount": 50,
+      "internalLinkCount": 49,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61780,7 +61608,7 @@
       "totalWordCount": 889,
       "mainContentWordCount": 833,
       "mainContentHash": "9e801e5b51d995df",
-      "internalLinkCount": 55,
+      "internalLinkCount": 54,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61826,7 +61654,7 @@
       "totalWordCount": 1643,
       "mainContentWordCount": 1587,
       "mainContentHash": "07f7bccbfaf76ca9",
-      "internalLinkCount": 70,
+      "internalLinkCount": 69,
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
@@ -61876,7 +61704,7 @@
         "adsense_meta_on_ads_ts_blocked_path",
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1008
+      "inboundInternalLinkCount": 1007
     },
     {
       "route": "/tiers/flagship-reasoning",
@@ -62051,7 +61879,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/tools/agent-rag-calculator",
@@ -62404,7 +62232,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/tools/rate-limit-calculator",
@@ -62492,7 +62320,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/tools/self-hosting-calculator",
@@ -62580,7 +62408,7 @@
       "anomalies": [
         "legacy_og_image_fallback"
       ],
-      "inboundInternalLinkCount": 1362
+      "inboundInternalLinkCount": 1361
     },
     {
       "route": "/tools/video-cost-calculator",
@@ -62632,7 +62460,7 @@
       "category": "workspace",
       "templateFile": "src/app/updates/page.tsx",
       "shellType": "site-shell",
-      "inSitemap": false,
+      "inSitemap": true,
       "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
       "isNoindex": false,
       "canonicalUrl": "https://promptbill.online/updates",
@@ -62646,7 +62474,8 @@
       "validJsonLd": true,
       "jsonLdTypes": [
         "Organization",
-        "WebSite"
+        "WebSite",
+        "WebPage"
       ],
       "hasAdSenseMeta": true,
       "adSenseClientId": "ca-pub-5043922092324792",
@@ -62656,7 +62485,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 183125,
+      "htmlBytes": 184036,
       "totalWordCount": 171,
       "mainContentWordCount": 85,
       "mainContentHash": "5f029f2343473312",
@@ -62664,7 +62493,6 @@
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
-        "indexable_not_in_sitemap",
         "low_main_content_words",
         "indexable_local_workspace",
         "adsense_meta_on_non_content_or_workspace_route",
@@ -62679,8 +62507,8 @@
       "templateFile": "src/app/watchlist/page.tsx",
       "shellType": "site-shell",
       "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
+      "robotsMeta": "noindex, follow",
+      "isNoindex": true,
       "canonicalUrl": "https://promptbill.online/watchlist",
       "canonicalMatchesRoute": true,
       "redirectTarget": null,
@@ -62702,7 +62530,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 163044,
+      "htmlBytes": 162922,
       "totalWordCount": 156,
       "mainContentWordCount": 70,
       "mainContentHash": "fe57634a56383888",
@@ -62710,9 +62538,6 @@
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
-        "indexable_not_in_sitemap",
-        "low_main_content_words",
-        "indexable_local_workspace",
         "adsense_meta_on_non_content_or_workspace_route",
         "legacy_og_image_fallback"
       ],
@@ -62725,8 +62550,8 @@
       "templateFile": "src/app/workloads/page.tsx",
       "shellType": "site-shell",
       "inSitemap": false,
-      "robotsMeta": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
-      "isNoindex": false,
+      "robotsMeta": "noindex, follow",
+      "isNoindex": true,
       "canonicalUrl": "https://promptbill.online/workloads",
       "canonicalMatchesRoute": true,
       "redirectTarget": null,
@@ -62748,7 +62573,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 149634,
+      "htmlBytes": 149512,
       "totalWordCount": 691,
       "mainContentWordCount": 605,
       "mainContentHash": "9790012a87a3dea2",
@@ -62756,8 +62581,6 @@
       "externalLinkCount": 0,
       "brokenInternalLinks": [],
       "anomalies": [
-        "indexable_not_in_sitemap",
-        "indexable_local_workspace",
         "adsense_meta_on_non_content_or_workspace_route",
         "legacy_og_image_fallback"
       ],
