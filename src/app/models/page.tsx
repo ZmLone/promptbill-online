@@ -34,6 +34,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ModelsPage() {
+  const activeCount = directoryModels.filter((m) => m.isActiveLifecycle).length;
+  const labCount = new Set(directoryModels.map((m) => m.providerSlug)).size;
+  const hostCount = new Set(
+    directoryModels.flatMap((m) => m.servingHosts.map((h) => h.slug)),
+  ).size;
+  const verifiedCount = directoryModels.filter((m) => m.evidenceStatus === 'verified').length;
+  const freeOfferCount = directoryModels.filter((m) => m.hasVerifiedFreeOffer).length;
+  const lowestPaidOutput = activeModels.reduce<number | null>((lowest, model) => {
+    const price = model.outputPer1M;
+    return typeof price === 'number' && price > 0 && (lowest === null || price < lowest)
+      ? price
+      : lowest;
+  }, null);
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -72,32 +86,120 @@ export default function ModelsPage() {
 
   return (
     <ProductionAppShell currentPath="/models">
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-5">
         <JsonLd data={jsonLd} />
-        <header className="catalog-heading">
-          <div>
-            <h1 data-hero-heading="true">Model directory</h1>
-            <p>Browse {activeModels.length} models. Select two to compare prices and capabilities.</p>
+
+        {/* Editorial Page Header */}
+        <header className="flex flex-col gap-4 border-b border-[var(--pb-border)] pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="pb-eyebrow">Model Intelligence Catalog</p>
+            <h1
+              data-hero-heading="true"
+              className="mt-1.5 text-[clamp(1.625rem,2.6vw,2.125rem)] font-semibold leading-tight tracking-[-0.03em] text-[var(--pb-ink)]"
+            >
+              Model directory
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--pb-ink-muted)]">
+              Browse {activeModels.length} canonical models across {labCount} creator labs. Filter
+              by verified API pricing, context window, modalities, capabilities, and benchmarks, or
+              select models to compare side by side.
+            </p>
           </div>
-          <Link prefetch={false} href="/leaderboard">View leaderboard →</Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link prefetch={false} href="/tools/llm-selector" className="pb-btn-secondary pb-btn-sm">
+              LLM Selector
+            </Link>
+            <Link prefetch={false} href="/compare" className="pb-btn-secondary pb-btn-sm">
+              Compare
+            </Link>
+            <Link prefetch={false} href="/leaderboard" className="pb-btn-primary pb-btn-sm">
+              Leaderboard →
+            </Link>
+          </div>
         </header>
 
+        {/* Real Catalog Telemetry Strip */}
+        <section aria-label="Catalog summary statistics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Tracked Models
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {directoryModels.length}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              {activeCount} active lifecycle
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Creator Labs
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {labCount}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              {hostCount} serving API hosts
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Verified Records
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-verified)]">
+              {verifiedCount}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              {Math.round((verifiedCount / Math.max(1, directoryModels.length)) * 100)}% verified evidence
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Lowest Paid Output
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {lowestPaidOutput !== null ? formatCurrency(lowestPaidOutput) : '—'}
+              <span className="ml-1 font-sans text-xs font-normal text-[var(--pb-ink-muted)]">
+                /1M
+              </span>
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              {freeOfferCount > 0 ? `+ ${freeOfferCount} verified free offers` : 'USD per 1M output tokens'}
+            </p>
+          </div>
+        </section>
+
+        {/* Analytical Directory Workspace */}
         <ModelsDirectoryClient models={directoryModels} />
 
+        {/* Methodology & Geo-Facts Footer */}
         <section
           data-geo-facts="true"
-          className="border-t border-slate-200 px-2 py-8 sm:px-4 sm:py-10"
+          aria-labelledby="models-method-heading"
+          className="pb-panel px-5 py-5 sm:px-6"
         >
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 id="models-method-heading" className="text-sm font-semibold text-slate-900">
-              How this directory is organized
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              PromptBill tracks each model under its canonical creator lab and model identity.
-              Hosting providers and gateways are listed separately, so a route or API host does not
-              replace the lab that created the model. Pricing is shown in USD per 1M tokens when
-              available; context limits and supported input modalities are normalized for comparison.
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <h2
+                id="models-method-heading"
+                className="text-sm font-semibold text-[var(--pb-ink)]"
+              >
+                How this directory is organized
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--pb-ink-muted)] sm:text-sm">
+                PromptBill tracks each model under its canonical creator lab and model identity.
+                Hosting providers and gateways are listed separately, so a route or API host does
+                not replace the lab that created the model. Pricing is shown in USD per 1M tokens
+                when available; context limits and supported input modalities are normalized for
+                comparison.
+              </p>
+            </div>
+            <Link prefetch={false} href="/methodology" className="pb-btn-secondary pb-btn-sm shrink-0 self-start sm:self-center">
+              Methodology →
+            </Link>
           </div>
         </section>
       </div>

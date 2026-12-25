@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Copy, HelpCircle, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, HelpCircle, X } from 'lucide-react';
 import type { CatalogModel, CatalogHostingEndpoint } from '@/lib/catalog';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { calculateModelCost, monthlyWorkloadShape } from '@/lib/pricingEngine';
@@ -23,26 +23,41 @@ function endpointTypeLabel(endpoint: CatalogHostingEndpoint): string {
   return 'Inference Cloud';
 }
 
+function endpointTypeBadgeClass(endpoint: CatalogHostingEndpoint): string {
+  if (endpoint.providerType === 'Official API') return 'pb-badge-verified';
+  if (endpoint.providerType === 'Router') return 'pb-badge-accent';
+  return 'pb-badge-neutral';
+}
+
 function CapabilityValue({ value, label }: { value?: boolean | null; label: string }) {
   if (value === true) {
     return (
-      <span className="inline-flex items-center gap-1 text-emerald-800" title={`${label}: Supported`}>
-        <Check aria-hidden="true" className="h-4 w-4" />
+      <span
+        className="relative inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--pb-verified-border)] bg-[var(--pb-verified-soft)] text-[var(--pb-verified)]"
+        title={`${label}: Supported`}
+      >
+        <Check aria-hidden="true" className="h-3.5 w-3.5" />
         <span className="sr-only">Supported</span>
       </span>
     );
   }
   if (value === false) {
     return (
-      <span className="inline-flex items-center gap-1 text-rose-700" title={`${label}: Confirmed unsupported`}>
+      <span
+        className="relative inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--pb-danger-border)] bg-[var(--pb-danger-soft)] text-[var(--pb-danger)]"
+        title={`${label}: Confirmed unsupported`}
+      >
         <X aria-hidden="true" className="h-3.5 w-3.5" />
         <span className="sr-only">Unsupported</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-slate-400" title={`${label}: Unknown (not listed)`}>
-      <HelpCircle aria-hidden="true" className="h-3.5 w-3.5" />
+    <span
+      className="relative inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[var(--pb-ink-muted)]"
+      title={`${label}: Unknown (not listed)`}
+    >
+      <HelpCircle aria-hidden="true" className="h-3 w-3" />
       <span className="sr-only">Unknown</span>
     </span>
   );
@@ -77,13 +92,24 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
             endpoint,
             total: null as number | null,
             isFree,
-            tokPerSec: !model.isNonGenerative && typeof endpoint.tokPerSec === 'number' && endpoint.tokPerSec > 0 ? endpoint.tokPerSec : null,
-            latencyMs: typeof endpoint.latencyMs === 'number' && endpoint.latencyMs > 0 ? endpoint.latencyMs : null,
+            tokPerSec:
+              !model.isNonGenerative &&
+              typeof endpoint.tokPerSec === 'number' &&
+              endpoint.tokPerSec > 0
+                ? endpoint.tokPerSec
+                : null,
+            latencyMs:
+              typeof endpoint.latencyMs === 'number' && endpoint.latencyMs > 0
+                ? endpoint.latencyMs
+                : null,
           };
         }
 
-        const { inputTokensPerCall: perCallIn, outputTokensPerCall: perCallOut, callsPerDay } =
-          monthlyWorkloadShape(inputTokens, outputTokens);
+        const {
+          inputTokensPerCall: perCallIn,
+          outputTokensPerCall: perCallOut,
+          callsPerDay,
+        } = monthlyWorkloadShape(inputTokens, outputTokens);
 
         const breakdown = calculateModelCost(
           {
@@ -130,8 +156,16 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
               ? breakdown.monthlyTotalCost
               : null,
           isFree,
-          tokPerSec: !model.isNonGenerative && typeof endpoint.tokPerSec === 'number' && endpoint.tokPerSec > 0 ? endpoint.tokPerSec : null,
-          latencyMs: typeof endpoint.latencyMs === 'number' && endpoint.latencyMs > 0 ? endpoint.latencyMs : null,
+          tokPerSec:
+            !model.isNonGenerative &&
+            typeof endpoint.tokPerSec === 'number' &&
+            endpoint.tokPerSec > 0
+              ? endpoint.tokPerSec
+              : null,
+          latencyMs:
+            typeof endpoint.latencyMs === 'number' && endpoint.latencyMs > 0
+              ? endpoint.latencyMs
+              : null,
         };
       }),
     [model, inputTokens, outputTokens, cacheHitPercent, batchPercent],
@@ -170,42 +204,47 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
   return (
     <section
       id="hosting-endpoints"
-      className="min-w-0 scroll-mt-subnav border-y border-stone-300/80 py-8 sm:py-10"
+      className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6 space-y-5"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">
-            {model.hostingEndpoints.length} serving deployment
+          <p className="pb-eyebrow">
+            Pricing Intelligence · {model.hostingEndpoints.length} serving deployment
             {model.hostingEndpoints.length === 1 ? '' : 's'}
           </p>
-          <h2 id="providers-endpoints-heading" className="mt-1 text-2xl font-semibold tracking-tight text-stone-950">
+          <h2 id="providers-endpoints-heading" className="pb-h3 mt-1 text-lg sm:text-xl">
             Providers &amp; Deployments (Workload Re-Evaluation)
           </h2>
         </div>
-        <p className="max-w-xl text-xs leading-5 text-stone-500">
+        <p className="max-w-xl text-xs leading-relaxed text-[var(--pb-ink-muted)]">
           Compare official APIs, inference clouds, and routers hosting this model by sourced price,
           speed, latency, caching/batch discounts, and verification status. Serving hosts are shown
-          separately from the model&apos;s developer ({model.provider}).
+          separately from creator lab {model.provider}.
         </p>
       </div>
 
+      {/* Workload Estimator Bar */}
       <div
         id="cost-calculator"
-        className="my-6 grid scroll-mt-subnav gap-3 border-y border-stone-200 bg-white/55 px-4 py-4 sm:grid-cols-2 lg:grid-cols-5 sm:items-end"
+        className="pb-panel grid scroll-mt-subnav gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
       >
-        <label className="block">
-          <span className="block text-xs font-medium text-stone-600">Monthly input tokens</span>
+        <label className="block min-w-0">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+            Monthly input tokens
+          </span>
           <input
             type="number"
             min="0"
             step="100000"
             value={monthlyInputTokens}
             onChange={(event) => setMonthlyInputTokens(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 font-mono text-sm text-stone-900 outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/15"
+            className="pb-input pb-mono"
           />
         </label>
-        <label className="block">
-          <span className="block text-xs font-medium text-stone-600">Monthly output tokens</span>
+        <label className="block min-w-0">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+            Monthly output tokens
+          </span>
           <input
             type="number"
             min="0"
@@ -213,15 +252,17 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
             value={monthlyOutputTokens}
             disabled={model.isNonGenerative}
             onChange={(event) => setMonthlyOutputTokens(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 font-mono text-sm text-stone-900 outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/15 disabled:bg-stone-100 disabled:text-stone-400"
+            className="pb-input pb-mono"
           />
         </label>
-        <label className="block">
-          <span className="block text-xs font-medium text-stone-600">Cache hit %</span>
+        <label className="block min-w-0">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+            Cache hit %
+          </span>
           <select
             value={cacheHitPercent}
             onChange={(event) => setCacheHitPercent(Number(event.target.value) || 0)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 font-mono text-sm text-stone-900"
+            className="pb-select pb-mono"
           >
             {[0, 25, 50, 75, 90].map((v) => (
               <option key={v} value={v}>
@@ -230,12 +271,14 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
             ))}
           </select>
         </label>
-        <label className="block">
-          <span className="block text-xs font-medium text-stone-600">Batch share %</span>
+        <label className="block min-w-0">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+            Batch share %
+          </span>
           <select
             value={batchPercent}
             onChange={(event) => setBatchPercent(Number(event.target.value) || 0)}
-            className="mt-1.5 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 font-mono text-sm text-stone-900"
+            className="pb-select pb-mono"
           >
             {[0, 25, 50, 75, 100].map((v) => (
               <option key={v} value={v}>
@@ -244,141 +287,261 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
             ))}
           </select>
         </label>
-        <p className="text-xs leading-5 text-stone-500">
-          Every deployment row is re-evaluated for this workload. Missing rates stay Unknown (never $0).
+        <p className="text-xs leading-relaxed text-[var(--pb-ink-muted)]">
+          Every deployment row is re-evaluated for this workload. Missing rates stay Unknown (never
+          $0).
         </p>
       </div>
 
       {copyError ? (
-        <p role="status" className="mb-3 text-xs text-rose-700">
+        <p role="status" className="text-xs font-medium text-[var(--pb-danger)]">
           Could not copy the endpoint model ID. Check clipboard permissions and try again.
         </p>
       ) : copiedModelId ? (
-        <p role="status" className="mb-3 text-xs text-emerald-800">
-          Endpoint model ID copied.
+        <p role="status" className="text-xs font-medium text-[var(--pb-verified)]">
+          Endpoint model ID copied: <span className="pb-mono">{copiedModelId}</span>
         </p>
       ) : null}
 
-      <div className="table-scroll-x">
-        <table className="w-full min-w-[1320px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-stone-300 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
-              <th scope="col" className="py-3 pr-4">Serving Provider</th>
-              <th scope="col" className="px-3 py-3">Type &amp; Evidence</th>
-              <th scope="col" className="px-3 py-3">Endpoint Model ID</th>
-              <th scope="col" className="px-3 py-3">Context / Speed / Latency</th>
-              <th scope="col" className="px-3 py-3 text-right">Input / Output · $/1M</th>
-              <th scope="col" className="px-2 py-3 text-center">Reasoning</th>
-              <th scope="col" className="px-2 py-3 text-center">Tool Call</th>
-              <th scope="col" className="px-2 py-3 text-center">Structured</th>
-              <th scope="col" className="py-3 pl-3 text-right">Workload Estimate</th>
-            </tr>
-          </thead>
-          <tbody>
-            {estimates.map(({ endpoint, total, isFree, tokPerSec, latencyMs }, index) => {
-              const modelId = endpoint.modelId || model.id;
-              const inputIsLowest =
-                endpoint.inputPer1M !== null && endpoint.inputPer1M === lowestInput;
-              const outputIsLowest =
-                endpoint.outputPer1M !== null && endpoint.outputPer1M === lowestOutput;
-              const totalIsLowest = total !== null && total === lowestMonthlyTotal;
-              return (
-                <tr
-                  key={`${endpoint.host}-${modelId}-${index}`}
-                  className="border-b border-stone-200/80 align-top hover:bg-white/70"
-                >
-                  <th scope="row" className="py-4 pr-4 font-semibold text-stone-900">
-                    {endpoint.host}
-                    {isFree ? (
-                      <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900">
-                        Free offer
+      {/* Deployment Comparison Table */}
+      <div className="overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+        <div className="pb-scroll-x">
+          <table className="pb-table min-w-[960px]">
+            <thead className="bg-[var(--pb-surface-subtle)]">
+              <tr>
+                <th scope="col">Serving Provider</th>
+                <th scope="col">Type &amp; Evidence</th>
+                <th scope="col">Endpoint Model ID</th>
+                <th scope="col">Context / Speed / Latency</th>
+                <th scope="col" className="!text-right">
+                  Input / Output · $/1M
+                </th>
+                <th scope="col" className="!text-center">
+                  Capabilities
+                </th>
+                <th scope="col" className="!text-right">
+                  Workload Estimate
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {estimates.map(({ endpoint, total, isFree, tokPerSec, latencyMs }, index) => {
+                const modelId = endpoint.modelId || model.id;
+                const inputIsLowest =
+                  endpoint.inputPer1M !== null && endpoint.inputPer1M === lowestInput;
+                const outputIsLowest =
+                  endpoint.outputPer1M !== null && endpoint.outputPer1M === lowestOutput;
+                const totalIsLowest = total !== null && total === lowestMonthlyTotal;
+                const effectiveCache =
+                  endpoint.cachedInputPer1M !== undefined
+                    ? endpoint.cachedInputPer1M
+                    : model.cachedInputPer1M;
+                const effectiveBatch =
+                  endpoint.batchDiscount !== undefined
+                    ? endpoint.batchDiscount
+                    : model.batchDiscount;
+
+                return (
+                  <tr key={`${endpoint.host}-${modelId}-${index}`}>
+                    <td className="align-top">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-[var(--pb-ink)]">{endpoint.host}</span>
+                        {isFree ? (
+                          <span className="pb-badge-verified">Free offer</span>
+                        ) : null}
+                      </div>
+                      {endpoint.sourceUrl?.startsWith('https://') ? (
+                        <a
+                          href={endpoint.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="pb-link mt-1 inline-flex items-center gap-1 text-[11px]"
+                        >
+                          Source
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </td>
+
+                    <td className="align-top space-y-1">
+                      <span className={endpointTypeBadgeClass(endpoint)}>
+                        {endpointTypeLabel(endpoint)}
                       </span>
-                    ) : null}
-                  </th>
-                  <td className="px-3 py-4 space-y-1">
-                    <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        endpoint.providerType === 'Official API'
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : endpoint.providerType === 'Router'
-                          ? 'bg-violet-50 text-violet-800'
-                          : 'bg-stone-100 text-stone-700'
-                      }`}
-                    >
-                      {endpointTypeLabel(endpoint)}
-                    </span>
-                    <span className="block text-[10px] text-stone-500">
-                      {endpoint.evidenceStatus ?? model.pricingProvenance.status}
-                      {endpoint.lastVerified ? ` · ${endpoint.lastVerified.slice(0, 10)}` : ''}
-                    </span>
-                  </td>
-                  <td className="px-3 py-4">
-                    <div className="flex max-w-[230px] items-center gap-1">
-                      <code className="truncate font-mono text-[11px] text-stone-600">{modelId}</code>
-                      <button
-                        type="button"
-                        aria-label={`Copy ${endpoint.host} endpoint model ID`}
-                        title="Copy endpoint model ID"
-                        onClick={() => void copyEndpointModelId(modelId)}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-stone-600 hover:bg-stone-200/70 hover:text-stone-900"
+                      <span className="block text-[11px] text-[var(--pb-ink-muted)]">
+                        {endpoint.evidenceStatus ?? model.pricingProvenance.status}
+                        {endpoint.lastVerified ? ` · ${endpoint.lastVerified.slice(0, 10)}` : ''}
+                      </span>
+                    </td>
+
+                    <td className="align-top">
+                      <div className="flex max-w-[210px] items-center gap-1">
+                        <code className="pb-mono truncate text-[11px] text-[var(--pb-ink-secondary)]">
+                          {modelId}
+                        </code>
+                        <button
+                          type="button"
+                          aria-label={`Copy ${endpoint.host} endpoint model ID`}
+                          title="Copy endpoint model ID"
+                          onClick={() => void copyEndpointModelId(modelId)}
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-hover)] hover:text-[var(--pb-ink)]"
+                        >
+                          {copiedModelId === modelId ? (
+                            <Check
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 text-[var(--pb-verified)]"
+                            />
+                          ) : (
+                            <Copy aria-hidden="true" className="h-3 w-3" />
+                          )}
+                        </button>
+                      </div>
+                    </td>
+
+                    <td className="align-top text-xs leading-5">
+                      <span className="pb-mono block text-[var(--pb-ink)]">
+                        {endpoint.contextWindow || model.contextWindow || 'Unknown'} ctx ·{' '}
+                        {endpoint.maxOutputTokens || model.maxOutputTokens || '—'} out
+                      </span>
+                      <span className="pb-mono block text-[11px] text-[var(--pb-ink-muted)]">
+                        {tokPerSec !== null ? `${tokPerSec} tok/s` : 'Speed N/A'} ·{' '}
+                        {latencyMs !== null ? `${latencyMs} ms` : 'Latency N/A'}
+                      </span>
+                    </td>
+
+                    <td className="pb-mono align-top text-right text-xs whitespace-nowrap">
+                      <div>
+                        <span
+                          className={
+                            inputIsLowest
+                              ? 'rounded bg-[var(--pb-verified-soft)] px-1.5 py-0.5 font-semibold text-[var(--pb-verified)]'
+                              : 'text-[var(--pb-ink)]'
+                          }
+                        >
+                          {pricePerMillion(endpoint.inputPer1M, model, isFree)}
+                        </span>
+                        <span className="px-1 text-[var(--pb-ink-muted)]">/</span>
+                        <span
+                          className={
+                            outputIsLowest
+                              ? 'rounded bg-[var(--pb-verified-soft)] px-1.5 py-0.5 font-semibold text-[var(--pb-verified)]'
+                              : 'text-[var(--pb-ink)]'
+                          }
+                        >
+                          {pricePerMillion(endpoint.outputPer1M, model, isFree)}
+                        </span>
+                      </div>
+                      {effectiveCache !== null || effectiveBatch !== null ? (
+                        <div className="mt-1 font-sans text-[10px] text-[var(--pb-ink-muted)]">
+                          {effectiveCache !== null ? `Cache ${formatTokenPrice(effectiveCache)}` : null}
+                          {effectiveCache !== null && effectiveBatch !== null ? ' · ' : null}
+                          {effectiveBatch !== null
+                            ? `Batch -${Math.round(effectiveBatch * 100)}%`
+                            : null}
+                        </div>
+                      ) : null}
+                    </td>
+
+                    <td className="align-top">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <CapabilityValue value={endpoint.reasoning} label="Reasoning" />
+                        <CapabilityValue value={endpoint.toolCall} label="Tool Call" />
+                        <CapabilityValue
+                          value={endpoint.structuredOutput}
+                          label="Structured Output"
+                        />
+                      </div>
+                    </td>
+
+                    <td className="pb-mono align-top text-right text-xs font-semibold whitespace-nowrap">
+                      <span
+                        className={
+                          totalIsLowest
+                            ? 'text-[var(--pb-verified)]'
+                            : 'text-[var(--pb-ink)]'
+                        }
                       >
-                        {copiedModelId === modelId ? (
-                          <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                        ) : (
-                          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </td>
-                  <td className="px-3 py-4 leading-5 text-stone-600">
-                    <span className="block">
-                      {endpoint.contextWindow || model.contextWindow || 'Unknown'} ctx ·{' '}
-                      {endpoint.maxOutputTokens || model.maxOutputTokens || '—'} out
-                    </span>
-                    <span className="block font-mono text-[11px] text-stone-500">
-                      {tokPerSec !== null ? `${tokPerSec} tok/s` : 'Speed N/A'} ·{' '}
-                      {latencyMs !== null ? `${latencyMs} ms` : 'Latency N/A'}
-                    </span>
-                  </td>
-                  <td className="px-3 py-4 text-right font-mono tabular-nums">
-                    <span className={inputIsLowest ? 'rounded bg-emerald-50 px-1 py-0.5 font-semibold text-emerald-800' : 'text-stone-700'}>
-                      {pricePerMillion(endpoint.inputPer1M, model, isFree)}
-                    </span>
-                    <span className="px-1 text-stone-300">/</span>
-                    <span className={outputIsLowest ? 'rounded bg-emerald-50 px-1 py-0.5 font-semibold text-emerald-800' : 'text-stone-700'}>
-                      {pricePerMillion(endpoint.outputPer1M, model, isFree)}
-                    </span>
-                  </td>
-                  <td className="px-2 py-4 text-center">
-                    <CapabilityValue value={endpoint.reasoning} label="Reasoning" />
-                  </td>
-                  <td className="px-2 py-4 text-center">
-                    <CapabilityValue value={endpoint.toolCall} label="Tool Call" />
-                  </td>
-                  <td className="px-2 py-4 text-center">
-                    <CapabilityValue value={endpoint.structuredOutput} label="Structured Output" />
-                  </td>
-                  <td className={`py-4 pl-3 text-right font-mono font-semibold tabular-nums ${totalIsLowest ? 'text-emerald-800' : 'text-stone-700'}`}>
-                    {total === null
-                      ? 'Unavailable'
-                      : total === 0 && isFree
-                        ? '$0 (Free)'
-                        : formatTokenPrice(total)}
-                    {totalIsLowest ? <span className="ml-1 text-[9px] uppercase tracking-wide">lowest</span> : null}
+                        {total === null
+                          ? 'Unavailable'
+                          : total === 0 && isFree
+                            ? '$0 (Free)'
+                            : formatTokenPrice(total)}
+                      </span>
+                      {totalIsLowest ? (
+                        <span className="ml-1.5 rounded bg-[var(--pb-verified-soft)] px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wide text-[var(--pb-verified)]">
+                          Lowest
+                        </span>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
+              {estimates.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-sm text-[var(--pb-ink-muted)]">
+                    No serving deployment data is available for this model yet.
                   </td>
                 </tr>
-              );
-            })}
-            {estimates.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="py-10 text-center text-sm text-stone-500">
-                  No serving deployment data is available for this model yet.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      {/* Pricing History (only rendered when catalog records exist) */}
+      {model.priceHistory && model.priceHistory.length > 0 ? (
+        <div className="pt-2">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+            Recorded Pricing History ({model.priceHistory.length})
+          </h3>
+          <div className="mt-2.5 overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+            <div className="pb-scroll-x">
+              <table className="pb-table min-w-[540px]">
+                <thead className="bg-[var(--pb-surface-subtle)]">
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col" className="!text-right">
+                      Input / 1M
+                    </th>
+                    <th scope="col" className="!text-right">
+                      Output / 1M
+                    </th>
+                    <th scope="col">Note &amp; Source</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {model.priceHistory.map((entry, idx) => (
+                    <tr key={`${entry.date}-${idx}`}>
+                      <td className="pb-mono text-xs text-[var(--pb-ink)]">
+                        {entry.date.slice(0, 10)}
+                      </td>
+                      <td className="pb-mono text-right text-xs text-[var(--pb-ink)]">
+                        {formatTokenPrice(entry.inputPer1M)}
+                      </td>
+                      <td className="pb-mono text-right text-xs text-[var(--pb-ink)]">
+                        {formatTokenPrice(entry.outputPer1M)}
+                      </td>
+                      <td className="text-xs text-[var(--pb-ink-secondary)]">
+                        <span>{entry.note || 'Recorded catalog pricing snapshot'}</span>
+                        {entry.sourceUrl?.startsWith('https://') ? (
+                          <a
+                            href={entry.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pb-link ml-2 inline-flex items-center gap-0.5 text-[11px]"
+                          >
+                            Source
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

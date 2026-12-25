@@ -179,4 +179,56 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for the complete 5-category 53-route
 - Live Worker API endpoints (`/api/votes`, `/api/playground`), production deployment (`promptbill.online`), and external automated polling remain untouched and unverified.
 
 ### Gate
-- **Stage 8A:** Complete and verified on `design/stage-8a-production-shell`. **Stop and wait for explicit visual approval before opening a PR, merging to `main`, deploying, or beginning Stage 8B.**
+- **Stage 8A:** Approved, merged into `main` via PR #45 (`a2880adaa7aa821736fff17fde54c9c548f3baa1`, implementation `47f0c56`), CI passed (`Workers Builds: promptbill-online`), deployed to `https://promptbill.online/`, final review PASS.
+
+## Stage 8B — Model and Provider Intelligence Redesign (`design/stage-8b-model-intelligence`)
+
+See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventory and shared-component isolation contracts.
+
+### Scope & Architecture
+- **Route families redesigned (3 families, 352 static routes):**
+  1. **`/models`** (`src/app/models/page.tsx`, `src/components/ModelsDirectoryClient.tsx`): Editorial Precision header with real 4-card catalog telemetry (`323` tracked / `213` active, `29` creator labs / `61` hosts, `314` verified records, `$0.03/1M` lowest paid output + `20` verified free offers); compact primary filter bar (Search + Developer + Modality + Sort + collapsible `Filters` drawer keeping the table above the fold); Comfortable/Compact density toggle; 9-column analytical desktop table (`Model & Identity`, `Developer / Hosts`, `Context / Out`, `Capabilities`, `Score` with violet bar, `Speed`, `In / Out · $/1M`, `Evidence & License`) fitting unclipped at `1440px` + polished mobile cards; preserves 100% URL query params, alias matching, tri-state capability legend, copy/share, and up-to-6 compare staging bar.
+  2. **`/models/[slug]`** (`323` static pages — `src/app/models/[slug]/page.tsx`, `loading.tsx`, new `error.tsx`, `ProvidersAndEndpoints.tsx`, `ModelChartsSuite.tsx`, `ModelFaqSection.tsx`, `ShareChartAction.tsx`, `LazyProvidersAndEndpoints.tsx`, `LazyModelChartsSuite.tsx`): Migrated directly to `ProductionAppShell` (leaving shared `ModelDetailShell.tsx` untouched for `/compare/[slug]`). Always-visible crawlable overview, 4-card KPI strip (`Input` w/ cache & batch, `Output` w/ 3:1 blended, `Benchmark Score` w/ `Score/$` or honest missing state, `Throughput` w/ single-pass/unavailable), explicit **Long-Context Pricing Tier** callout when present, compatible calculator links, lifecycle/successor banner, `ProvidersAndEndpoints` workload re-evaluation table + **Recorded Pricing History** sub-table, dark/light semantic `ModelChartsSuite` (Pareto Efficiency, 30-Day Spend, 240-Token Latency, Live Stream Race), **Domain Benchmark Breakdown**, **Source Attribution & Freshness** evidence panel (`pricingProvenance`, `benchmarkProvenance`, `speedProvenance`), Aliases, Peer Comparisons, Editorial Deep Dive, and `ModelFaqSection`.
+  3. **`/providers/[provider]`** (`28` static pages — `src/app/providers/[provider]/page.tsx`, new `loading.tsx`/`error.tsx`, `src/components/ProviderHubClient.tsx`): Migrated from `SiteShell` to `ProductionAppShell`. Provider Identity header (`ProviderLogo`, canonical summary, single-row scrollable 28-lab switcher), 4-card real portfolio KPI strip (`Model Portfolio`, `Active Input Range`, `Top Benchmarked`, `Peak Throughput` — zero invented rankings), redesigned 3-panel `ProviderHubClient` workbench (Monthly Spend Calculator with `.pb-slider`, light/dark SVG Intelligence vs. Cost scatter plot, Portfolio Takeaways), intent search (`"cheapest"`, `"fastest"`), status pills, collapsible category tables & mobile cards, floating compare bar, Third-Party Hosted Models table, and Provider FAQ.
+- **Shared hardening & isolation:**
+  - `src/components/shell/AppShellStates.tsx`: Added direct `tokens.css` & `primitives.css` imports (resolving Stage 8A Low #1 cold-transition styling).
+  - `src/design-system/primitives.css`: Added `position: relative` to `.pb-scroll-x` (+ `relative` on capability badges) so `.sr-only` spans inside horizontally scrolling tables never inflate `documentElement.scrollWidth`.
+  - `src/design-system/shell/app-compat.css`: Scoped Precision overrides under `[data-pb-surface="app"] .pb-app-content` for shared `ModelStickyNav`, `ModelVoteButton`, and `MarkdownContent` so `/compare/[slug]` and `/playground` remain 100% unaffected.
+
+### Visual Polish Fixes Caught During Inspection
+1. `.sr-only` inside `ProvidersAndEndpoints` capability badges escaped `.pb-scroll-x` on `/models/[slug]` at `320`–`1024px` (`scrollWidth: 903–1200`) → fixed via `position: relative` on `.pb-scroll-x` and capability spans (`0` overflow across all 6 widths).
+2. `ModelStickyNav` (`.section-links--bar`) inherited light background from `navigation.css` in dark mode → cleared background/border strictly under `[data-pb-surface="app"] .pb-app-content .section-links--bar`.
+3. `/models` desktop table clipped the 9th column (`Evidence & License`) slightly at `1440px` and sat `OpenAI` + `1 serving host` inline when `family` was null → tightened column min-widths (`min-w-[920px]`) and made provider link `block`.
+
+### Verified Evidence (Stage 8B)
+- **Static & unit verification:**
+  - `npm run type-check`: exit 0 (`0` errors).
+  - Targeted `eslint` on all 16 Stage 8B TSX files: exit 0 (`0` errors, `0` warnings). Repo-wide `npm run lint`: exit 0 (`0` errors, `9` pre-existing warnings in untouched files).
+  - `npm run test:design-system` (**9/9**), `test:pricing`, `test:timeline` (**4/4**), `test:dedupe`, `test:dedupe-verdict`, `test:name-cleanup`: all passed.
+  - `npm run audit:catalog`: `323` models, `0` hard errors (`441` pre-existing provenance warnings unchanged).
+  - `npm run audit:search`: `1,356` sitemap URLs checked, `0` issues.
+  - `npm run build:next`: **1,374/1,374** static pages exported (`323` `/models/[slug]` pages, `28` `/providers/[provider]` pages — exact match to `a2880ad` baseline; zero prototype leakage).
+- **Bundle size comparison (Baseline `a2880ad` vs. Stage 8B):**
+  - `/`: `20.2 kB` / `160 kB` → **`20.2 kB` / `160 kB`** (`+0.0 kB` / `+0.0 kB`, untouched)
+  - Shared First Load JS: `103 kB` → **`103 kB`** (`+0.0 kB`)
+  - `/models`: `11.9 kB` / `141 kB` → **`13.8 kB` / `142 kB`** (`+1.9 kB` route / `+1 kB` FLJS)
+  - `/models/[slug]`: `13.0 kB` / `156 kB` → **`15.8 kB` / `158 kB`** (`+2.8 kB` route / `+2 kB` FLJS)
+  - `/providers/[provider]`: `6.83 kB` / `133 kB` → **`9.75 kB` / `152 kB`** (`+2.92 kB` route / `+19 kB` FLJS — migrating from legacy `SiteShell` to `ProductionAppShell`)
+- **Playwright verification against static `out/` export (`22` screenshots):**
+  - Console errors / page errors / hydration warnings / unexpected failed requests: **`0` / `0` / `0` / `0`** (`57` expected Worker-only `/api/votes` 404s in static-only preview cleanly separated).
+  - Responsive overflow (`320`, `390`, `768`, `1024`, `1440`, `1920` px × light/dark × `/models`, `/models/gpt-6-2-astra`, `/providers/openai` = 36 checks): **`0` overflow** (`36/36`).
+  - Representative model coverage verified: complete (`/models/gpt-6-2-astra`), missing benchmark (`/models/gpt-6-astra-pro`), 8 endpoints (`/models/glm-5-3-flash`), long-context tier (`/models/gpt-6-1-terra`), image modality (`/models/gemini-nano-banana-2-1`), audio/preview (`/models/lyria-3-pro-preview`), superseded + successor (`/models/gpt-6-1-sol-pro`); plus `/providers/openai`, `/providers/anthropic`, `/providers/google`.
+  - SEO parity (`10/10` routes vs. `a2880ad` baseline): **100% exact match** on `title`, `description`, `canonical`, `og:url`, JSON-LD `@type` lists, and `<h1>`.
+  - Functional regressions: `/models` (`323 → 6` on `gpt-6-2`, `?q=gpt-6-2` URL sync, `Filters` drawer, `Compact` density, 2-model compare link `/compare?models=gpt-6-2-astra-pro,gpt-6-3-astra`, `Clear all → 323`); `/models/gpt-6-2-astra` (`$18.00 → $50.00` workload re-evaluation, `Code & Agents (6:1)` preset, provenance panel, Terra long-context callout, Sol Pro superseded banner); `/providers/openai` (`$1,280.00/mo → $4,400.00/mo` Scale preset, `"cheapest"` intent sort, `Active` pill `31 of 72 models`, compare bar).
+  - Accessibility & contrast: skip-to-content on first `Tab`, mobile drawer open + `Escape` close; WCAG AA contrast light `18.06:1` / `6.33:1` / `7.1:1`, dark `17.89:1` / `6.92:1` / `5.7:1`.
+  - Homepage & legacy route isolation: `/` retains `data-pb-surface="unified-home"` & dark theme; `5/5` legacy routes (`/compare`, `/leaderboard`, `/tools`, `/methodology`, `/compare/gpt-6-2-astra-vs-gpt-6-1-sol`) clean (`hasAppSurface: false`, `activeThemeAttr: null`).
+
+### Remaining Limitations & Technical Debt
+- Comparison pages (`/compare`, `/compare/[slug]`, `/compare/providers/[slug]`), `/leaderboard`, `/alternatives*`, calculators (`/tools/*`), `/playground`, and workspace sub-routes remain on legacy `SiteShell`/`ModelDetailShell` until Stage 8C+.
+- `/models/[slug]` live community upvote counts (`/api/votes`) return HTTP 404 in static-only preview (Worker-backed in production).
+- Existing P02 catalog provenance gaps (204 benchmark citations, 234 speed citations, 3 unitless Gemma `tpdLimit` strings) are intentionally left untouched in this UI stage.
+- Production deployment (`promptbill.online`) remains unverified until PR approval and Cloudflare deployment.
+
+### Gate
+- **Stage 8B:** Complete and verified locally on `design/stage-8b-model-intelligence`. **Stop and wait for explicit visual approval before pushing, opening a PR, merging, deploying, or starting Stage 8C.**
+

@@ -294,21 +294,21 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
     setRaceRunning(true);
   };
 
+  const sliderProgress = `${((dailyReqs - 1000) / (100000 - 1000)) * 100}%`;
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* 1. Pareto Efficiency Map */}
         <figure
           id="pareto-efficiency-chart"
           aria-labelledby="pareto-chart-title"
-          className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+          className="pb-card flex flex-col p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                Pareto Efficiency Map
-              </div>
-              <h2 id="pareto-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
+              <p className="pb-eyebrow">Pareto Efficiency Map</p>
+              <h2 id="pareto-chart-title" className="pb-h3 mt-1 text-lg">
                 Benchmark Score vs. Blended Token Price
               </h2>
             </div>
@@ -319,16 +319,17 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               shareText={`Benchmark intelligence vs. blended token cost for ${primaryModel?.name ?? "this model"} on PromptBill:`}
             />
           </div>
-          <figcaption className="mt-1 text-xs text-stone-500">
-            Top-left = highest intelligence per $ (3:1 input/output blended rate). Click or hover any dot to inspect value efficiency.
+          <figcaption className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+            Top-left = highest intelligence per $ (3:1 input/output blended rate). Click or hover
+            any point to inspect value efficiency.
           </figcaption>
 
           {positionedParetoPoints.length > 0 ? (
             <div className="mt-4 space-y-2.5">
-              <div className="relative h-64 w-full overflow-hidden rounded-xl border border-stone-200/90 bg-stone-50/70">
+              <div className="relative h-64 w-full overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)]">
                 {/* High Value Frontier Zone */}
-                <div className="pointer-events-none absolute top-2.5 left-11 z-0 h-24 w-44 rounded-lg border border-emerald-200/90 bg-emerald-50/75 px-2.5 py-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                <div className="pointer-events-none absolute top-2.5 left-11 z-0 h-24 w-44 rounded-[var(--pb-radius-sm)] border border-[var(--pb-verified-border)] bg-[var(--pb-verified-soft)] px-2.5 py-1.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pb-verified)]">
                     High Value Frontier
                   </span>
                 </div>
@@ -338,12 +339,12 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                   <div
                     key={tick.score}
                     style={{ top: `${tick.topPct}%` }}
-                    className="pointer-events-none absolute inset-x-0 z-0 -translate-y-1/2 flex items-center"
+                    className="pointer-events-none absolute inset-x-0 z-0 flex -translate-y-1/2 items-center"
                   >
-                    <span className="w-10 pr-2 text-right font-mono text-[10px] font-semibold text-stone-600">
+                    <span className="pb-mono w-10 pr-2 text-right text-[10px] font-semibold text-[var(--pb-ink-muted)]">
                       {tick.score}
                     </span>
-                    <div className="h-px flex-1 border-t border-dashed border-stone-200/90" />
+                    <div className="h-px flex-1 border-t border-dashed border-[var(--pb-border-strong)] opacity-60" />
                   </div>
                 ))}
 
@@ -352,7 +353,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                   <div
                     key={xt.label}
                     style={{ left: `${xt.leftPct}%` }}
-                    className="pointer-events-none absolute top-2 bottom-5 z-0 w-px border-l border-dashed border-stone-200/80"
+                    className="pointer-events-none absolute top-2 bottom-5 z-0 w-px border-l border-dashed border-[var(--pb-border-strong)] opacity-60"
                   />
                 ))}
 
@@ -366,10 +367,10 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                   >
                     <polyline
                       fill="none"
-                      stroke="#059669"
+                      stroke="var(--pb-verified)"
                       strokeWidth="2"
                       strokeDasharray="5 4"
-                      strokeOpacity="0.65"
+                      strokeOpacity="0.7"
                       points={paretoFrontierSvgPoints}
                     />
                   </svg>
@@ -386,32 +387,32 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                       onMouseEnter={() => setSelectedParetoSlug(pt.slug)}
                       style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
                       aria-label={`${pt.name}: score ${pt.score}, blended ${fmtMoney(pt.blended)} per 1M tokens`}
-                      className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 focus:outline-none cursor-pointer"
+                      className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer"
                     >
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`flex items-center justify-center rounded-full transition-transform group-hover:scale-110 ${
                             pt.isPrimary
-                              ? "border-2 border-white bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-md"
+                              ? "border-2 border-[var(--pb-surface)] bg-[var(--pb-accent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--pb-accent-ink)] shadow-[var(--pb-shadow-sm)]"
                               : isSelected
-                              ? "h-4 w-4 border-2 border-white bg-emerald-700 ring-2 ring-emerald-500/40 shadow-sm"
-                              : "h-3.5 w-3.5 border-2 border-white bg-indigo-600/85 shadow-xs"
+                                ? "h-4 w-4 border-2 border-[var(--pb-surface)] bg-[var(--pb-verified)] ring-2 ring-[var(--pb-verified-border)] shadow-xs"
+                                : "h-3.5 w-3.5 border-2 border-[var(--pb-surface)] bg-[var(--pb-dot-default)]"
                           }`}
                         >
-                          {pt.isPrimary && <span className="whitespace-nowrap">{pt.name}</span>}
+                          {pt.isPrimary ? <span className="whitespace-nowrap">{pt.name}</span> : null}
                         </span>
-                        {!pt.isPrimary && (
-                          <span className="hidden sm:inline-block rounded bg-white/90 px-1 py-0.2 font-mono text-[9px] font-semibold text-stone-600 shadow-2xs ring-1 ring-stone-200/70">
+                        {!pt.isPrimary ? (
+                          <span className="pb-mono hidden rounded border border-[var(--pb-border)] bg-[var(--pb-surface)] px-1 py-0.5 text-[9px] font-medium text-[var(--pb-ink-secondary)] shadow-2xs sm:inline-block">
                             {pt.name.split(" ").slice(-1)[0]}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                     </button>
                   );
                 })}
 
                 {/* Bottom Axis Price Markers */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex items-center justify-between px-11 font-mono text-[10px] text-stone-600">
+                <div className="pb-mono pointer-events-none absolute inset-x-0 bottom-1 z-10 flex items-center justify-between px-11 text-[10px] text-[var(--pb-ink-muted)]">
                   <span>{xTicks[0]?.label}</span>
                   <span>{xTicks[1]?.label}</span>
                   <span>{xTicks[2]?.label}</span>
@@ -420,31 +421,34 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
 
               {/* Selected Point Readout Strip */}
               {activeParetoPoint ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-stone-50 px-3 py-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-stone-900">
+                <div className="pb-panel flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                  <div className="flex items-center gap-2 font-semibold text-[var(--pb-ink)]">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        activeParetoPoint.isPrimary ? "bg-amber-600" : "bg-indigo-600"
-                      }`}
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: activeParetoPoint.isPrimary
+                          ? "var(--pb-accent)"
+                          : "var(--pb-verified)",
+                      }}
                     />
                     <span>{activeParetoPoint.name}</span>
-                    <span className="text-[11px] font-normal text-stone-500">
+                    <span className="text-[11px] font-normal text-[var(--pb-ink-muted)]">
                       ({activeParetoPoint.provider})
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-stone-700">
+                  <div className="pb-mono flex flex-wrap items-center gap-3 text-[11px] text-[var(--pb-ink-secondary)]">
                     <span>
-                      Score: <strong className="text-stone-950">{activeParetoPoint.score}</strong>
+                      Score: <strong className="text-[var(--pb-ink)]">{activeParetoPoint.score}</strong>
                     </span>
                     <span>
                       3:1 Blended:{" "}
-                      <strong className="text-stone-950">
+                      <strong className="text-[var(--pb-ink)]">
                         {fmtMoney(activeParetoPoint.blended)}/1M
                       </strong>
                     </span>
                     <span>
                       Value:{" "}
-                      <strong className="text-emerald-800">
+                      <strong className="text-[var(--pb-verified)]">
                         {activeParetoPoint.scorePerDollar > 0
                           ? `${activeParetoPoint.scorePerDollar.toFixed(1)} Score/$`
                           : "N/A"}
@@ -454,7 +458,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 </div>
               ) : null}
 
-              <div className="flex items-center justify-between text-[11px] text-stone-500">
+              <div className="flex items-center justify-between text-[11px] text-[var(--pb-ink-muted)]">
                 <span>← Cheaper ({fmtMoney(paretoBounds.minPrice)}/1M)</span>
                 <span>
                   Score: {paretoBounds.minScore}–{paretoBounds.maxScore}
@@ -463,7 +467,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               </div>
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-stone-200 p-8 text-center text-xs text-stone-500">
+            <div className="mt-4 rounded-[var(--pb-radius-md)] border border-dashed border-[var(--pb-border-strong)] p-8 text-center text-xs text-[var(--pb-ink-muted)]">
               Insufficient benchmark score data to plot Pareto efficiency frontier.
             </div>
           )}
@@ -473,15 +477,15 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         <figure
           id="peer-spend-chart"
           aria-labelledby="peer-spend-chart-title"
-          className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+          className="pb-card flex flex-col p-5 sm:p-6"
         >
           <div>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                <p className="pb-eyebrow" style={{ color: "var(--pb-verified)" }}>
                   Real-World Economics
-                </div>
-                <h2 id="peer-spend-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
+                </p>
+                <h2 id="peer-spend-chart-title" className="pb-h3 mt-1 text-lg">
                   30-Day Spend Across Peer Models
                 </h2>
               </div>
@@ -493,40 +497,40 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               />
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Workload preset">
               {WORKLOAD_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={workloadId === preset.id}
                   onClick={() => setWorkloadId(preset.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    workloadId === preset.id
-                      ? "bg-stone-900 text-white"
-                      : "border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100"
-                  }`}
+                  className="pb-chip"
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-4 text-xs">
-              <span className="font-medium text-stone-600">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="font-medium text-[var(--pb-ink-secondary)]">
                 Daily Volume:{" "}
-                <strong className="font-mono text-stone-900">
-                  {dailyReqs.toLocaleString('en-US')} requests/day
+                <strong className="pb-mono text-[var(--pb-ink)]">
+                  {dailyReqs.toLocaleString("en-US")} requests/day
                 </strong>
               </span>
-              <input
-                type="range"
-                min={1000}
-                max={100000}
-                step={1000}
-                value={dailyReqs}
-                onChange={(e) => setDailyReqs(Number(e.target.value))}
-                aria-label="Daily request volume"
-                className="h-1.5 w-36 cursor-pointer accent-amber-600"
-              />
+              <div className="w-40 max-w-full">
+                <input
+                  type="range"
+                  min={1000}
+                  max={100000}
+                  step={1000}
+                  value={dailyReqs}
+                  onChange={(e) => setDailyReqs(Number(e.target.value))}
+                  aria-label="Daily request volume"
+                  className="pb-slider"
+                  style={{ ["--pb-progress" as string]: sliderProgress }}
+                />
+              </div>
             </div>
           </div>
 
@@ -535,29 +539,30 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               const widthPct = Math.max(4, Math.min(100, (bar.monthlySpend / maxSpend) * 100));
               return (
                 <div key={bar.slug} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span
                       className={`truncate font-semibold ${
-                        bar.isPrimary ? "text-amber-900" : "text-stone-700"
+                        bar.isPrimary ? "text-[var(--pb-accent-text)]" : "text-[var(--pb-ink-secondary)]"
                       }`}
                     >
                       {bar.name}
-                      {bar.isPrimary && (
-                        <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
-                          Target
-                        </span>
-                      )}
+                      {bar.isPrimary ? (
+                        <span className="pb-badge-accent ml-1.5 !py-0">Target</span>
+                      ) : null}
                     </span>
-                    <span className="font-mono font-bold text-stone-900">
+                    <span className="pb-mono shrink-0 font-semibold text-[var(--pb-ink)]">
                       {fmtMoney(bar.monthlySpend)}/mo
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]">
                     <div
-                      className={`h-full rounded-full transition-all ${
-                        bar.isPrimary ? "bg-amber-600" : "bg-stone-400"
-                      }`}
-                      style={{ width: `${widthPct}%` }}
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${widthPct}%`,
+                        backgroundColor: bar.isPrimary
+                          ? "var(--pb-accent)"
+                          : "var(--pb-dot-default)",
+                      }}
                     />
                   </div>
                 </div>
@@ -567,20 +572,20 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         </figure>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* 3. End-to-End UX Latency */}
         <figure
           id="ux-latency-chart"
           aria-labelledby="ux-latency-chart-title"
-          className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+          className="pb-card flex flex-col p-5 sm:p-6"
         >
           <div>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                <p className="pb-eyebrow" style={{ color: "var(--pb-info)" }}>
                   End-to-End UX Latency
-                </div>
-                <h2 id="ux-latency-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
+                </p>
+                <h2 id="ux-latency-chart-title" className="pb-h3 mt-1 text-lg">
                   Time to Complete 240-Token Reply
                 </h2>
               </div>
@@ -591,7 +596,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 shareText={`TTFT + 240-token generation latency breakdown for ${primaryModel?.name ?? "this model"} vs. peer LLMs:`}
               />
             </div>
-            <figcaption className="mt-1 text-xs text-stone-500">
+            <figcaption className="mt-1 text-xs text-[var(--pb-ink-muted)]">
               Stacked total latency = Time-To-First-Token (TTFT) + 240-token generation duration.
             </figcaption>
           </div>
@@ -605,65 +610,77 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                 return (
                   <div
                     key={bar.slug}
-                    className={`rounded-xl border p-2.5 transition-colors ${
+                    className={`rounded-[var(--pb-radius-sm)] border p-2.5 transition-colors ${
                       bar.isPrimary
-                        ? "border-amber-300 bg-amber-50/70"
-                        : "border-transparent bg-stone-50/60"
+                        ? "border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)]"
+                        : "border-[var(--pb-border-hairline)] bg-[var(--pb-surface-subtle)]"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                      <div className="flex items-center gap-1.5 font-semibold text-stone-900">
+                      <div className="flex items-center gap-1.5 font-semibold text-[var(--pb-ink)]">
                         <span>{bar.name}</span>
-                        {bar.isPrimary && (
-                          <span className="rounded bg-amber-200/90 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-950">
-                            Target
-                          </span>
-                        )}
+                        {bar.isPrimary ? (
+                          <span className="pb-badge-accent !py-0">Target</span>
+                        ) : null}
                       </div>
-                      <div className="font-mono text-[11px] text-stone-600">
+                      <div className="pb-mono text-[11px] text-[var(--pb-ink-muted)]">
                         <span>{fmtSec(bar.ttftSec)} TTFT</span>
-                        <span className="mx-1 text-stone-600">+</span>
+                        <span className="mx-1">+</span>
                         <span>{fmtSec(bar.genSec)} gen</span>
-                        <span className="mx-1 text-stone-600">=</span>
-                        <strong className="font-bold text-stone-900">
+                        <span className="mx-1">=</span>
+                        <strong className="font-semibold text-[var(--pb-ink)]">
                           {fmtSec(bar.totalSec)}
                         </strong>
                       </div>
                     </div>
 
-                    <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+                    <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--pb-border)]">
                       <div
                         title={`TTFT: ${fmtSec(bar.ttftSec)}`}
-                        className="h-full bg-indigo-500"
-                        style={{ width: `${ttftPct}%` }}
+                        className="h-full"
+                        style={{ width: `${ttftPct}%`, backgroundColor: "var(--pb-chart-3)" }}
                       />
                       <div
                         title={`Generation (240 tokens @ ${bar.tps} tok/s): ${fmtSec(bar.genSec)}`}
-                        className={`h-full ${bar.isPrimary ? "bg-amber-500" : "bg-emerald-500"}`}
-                        style={{ width: `${genPct}%` }}
+                        className="h-full"
+                        style={{
+                          width: `${genPct}%`,
+                          backgroundColor: bar.isPrimary
+                            ? "var(--pb-accent)"
+                            : "var(--pb-verified)",
+                        }}
                       />
                     </div>
                   </div>
                 );
               })}
 
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-stone-500">
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-[var(--pb-ink-muted)]">
                 <span className="flex items-center gap-1.5">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-indigo-500" />
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-xs"
+                    style={{ backgroundColor: "var(--pb-chart-3)" }}
+                  />
                   TTFT (First Token Wait)
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-500" />
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-xs"
+                    style={{ backgroundColor: "var(--pb-verified)" }}
+                  />
                   Peer Streaming (240 tok)
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-500" />
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-xs"
+                    style={{ backgroundColor: "var(--pb-accent)" }}
+                  />
                   Target Model Streaming
                 </span>
               </div>
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-stone-200 p-8 text-center text-xs text-stone-500">
+            <div className="mt-4 rounded-[var(--pb-radius-md)] border border-dashed border-[var(--pb-border-strong)] p-8 text-center text-xs text-[var(--pb-ink-muted)]">
               {primaryModel?.isNonGenerative
                 ? `${primaryModel.name} is a single-pass non-generative model rather than a streaming token generator.`
                 : "Throughput telemetry is unavailable for end-to-end token latency modeling."}
@@ -675,40 +692,38 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
         <figure
           id="live-token-race"
           aria-labelledby="live-race-chart-title"
-          className="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-xs"
+          className="pb-card flex flex-col p-5 sm:p-6"
         >
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                  Real-Time Throughput Simulation
-                </div>
-                <h2 id="live-race-chart-title" className="mt-0.5 text-lg font-bold text-stone-900">
+                <p className="pb-eyebrow">Real-Time Throughput Simulation</p>
+                <h2 id="live-race-chart-title" className="pb-h3 mt-1 text-lg">
                   Live 240-Token Stream Race
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={handleStartRace}
-                className="rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-stone-800 cursor-pointer"
+                className="pb-btn-primary pb-btn-sm"
               >
                 {raceRunning ? `Racing (${raceElapsedSec.toFixed(1)}s)...` : "Run Stream Race"}
               </button>
             </div>
-            <figcaption className="mt-1 text-xs text-stone-500">
+            <figcaption className="mt-1 text-xs text-[var(--pb-ink-muted)]">
               Simulates initial TTFT wait followed by live token streaming up to 240 tokens.
             </figcaption>
           </div>
 
           {latencyBars.length > 0 ? (
             <div className="mt-4 space-y-2.5">
-              <div className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-1.5 text-[11px] text-stone-600">
+              <div className="pb-panel flex items-center justify-between px-3 py-1.5 text-[11px] text-[var(--pb-ink-secondary)]">
                 <span>
                   {raceRunning
                     ? `Elapsed: ${raceElapsedSec.toFixed(1)}s / ${raceDurationSec.toFixed(1)}s`
                     : raceElapsedSec > 0
-                    ? "Simulation complete (240 tokens)"
-                    : "Baseline snapshot (240 tokens) — click Run Stream Race to animate"}
+                      ? "Simulation complete (240 tokens)"
+                      : "Baseline snapshot (240 tokens) — click Run Stream Race to animate"}
                 </span>
                 {raceElapsedSec > 0 && !raceRunning ? (
                   <button
@@ -717,7 +732,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
                       setRaceRunning(false);
                       setRaceElapsedSec(0);
                     }}
-                    className="font-semibold text-amber-800 hover:underline cursor-pointer"
+                    className="pb-link text-xs"
                   >
                     Reset
                   </button>
@@ -735,33 +750,36 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
 
                 return (
                   <div key={bar.slug} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span
-                        className={`font-semibold ${
-                          bar.isPrimary ? "text-amber-900" : "text-stone-700"
+                        className={`truncate font-semibold ${
+                          bar.isPrimary
+                            ? "text-[var(--pb-accent-text)]"
+                            : "text-[var(--pb-ink-secondary)]"
                         }`}
                       >
                         {bar.name}{" "}
-                        <span className="font-mono text-[11px] font-normal text-stone-500">
+                        <span className="pb-mono text-[11px] font-normal text-[var(--pb-ink-muted)]">
                           ({bar.tps} tok/s)
                         </span>
                       </span>
-                      <span className="font-mono text-[11px] text-stone-600">
+                      <span className="pb-mono shrink-0 text-[11px] text-[var(--pb-ink-muted)]">
                         {isWaitingTtft
                           ? "Waiting TTFT..."
                           : `${tokensGenerated}/240 tok (${fmtSec(bar.totalSec)})`}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]">
                       <div
-                        className={`h-full rounded-full transition-all duration-75 ${
-                          isWaitingTtft
-                            ? "bg-indigo-400"
+                        className="h-full rounded-full transition-all duration-75"
+                        style={{
+                          width: `${isWaitingTtft ? 6 : pct}%`,
+                          backgroundColor: isWaitingTtft
+                            ? "var(--pb-chart-3)"
                             : bar.isPrimary
-                            ? "bg-amber-600"
-                            : "bg-emerald-600"
-                        }`}
-                        style={{ width: `${isWaitingTtft ? 6 : pct}%` }}
+                              ? "var(--pb-accent)"
+                              : "var(--pb-verified)",
+                        }}
                       />
                     </div>
                   </div>
@@ -769,7 +787,7 @@ export function ModelChartsSuite({ primarySlug, models }: ModelChartsSuiteProps)
               })}
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-dashed border-stone-200 p-8 text-center text-xs text-stone-500">
+            <div className="mt-4 rounded-[var(--pb-radius-md)] border border-dashed border-[var(--pb-border-strong)] p-8 text-center text-xs text-[var(--pb-ink-muted)]">
               Stream race is only applicable to autoregressive generative models.
             </div>
           )}

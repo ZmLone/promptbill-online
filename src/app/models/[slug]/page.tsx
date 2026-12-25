@@ -20,7 +20,7 @@ import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
 import { ModelFaqSection } from '@/components/models/ModelFaqSection';
-import { ModelDetailShell } from '@/components/ModelDetailShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { workloadValue } from '@/lib/ranking';
@@ -683,19 +683,72 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ],
   };
 
+  const evidenceBadgeClass = (status: string | null | undefined) => {
+    const s = (status ?? '').toLowerCase();
+    if (s === 'verified') return 'pb-badge-verified';
+    if (s === 'estimated') return 'pb-badge-estimated';
+    return 'pb-badge-neutral';
+  };
+
+  const hasLongContextTier =
+    typeof model.longContextThresholdTokens === 'number' &&
+    model.longContextThresholdTokens > 0 &&
+    (model.longContextMultiplierInput !== null || model.longContextMultiplierOutput !== null);
+
+  const isReadyText =
+    isActivelyTrackedModel(model) &&
+    model.modality === 'text' &&
+    model.pricingUnit === 'per_1m_tokens' &&
+    model.inputPer1M !== null &&
+    model.outputPer1M !== null;
+  const readyMultimodalCats = new Set(getReadyMultimodalCategoriesForModel(model));
+  const compatibleRoutes = [
+    ...(isReadyText ? TEXT_CALCULATOR_ROUTES : []),
+    ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
+  ];
+
+  const provenanceRows = [
+    { label: 'API Pricing', prov: model.pricingProvenance },
+    { label: 'Quality Benchmarks', prov: model.benchmarkProvenance },
+    { label: 'Speed & Latency', prov: model.speedProvenance },
+  ];
+
   return (
-    <ModelDetailShell currentPath="/models">
-      <div className="min-h-screen w-full bg-slate-50 text-stone-900">
+    <ProductionAppShell
+      currentPath={`/models/${model.slug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'AI Models', href: '/models' },
+        { label: model.provider, href: `/providers/${model.providerSlug}` },
+        { label: model.name },
+      ]}
+    >
+      <div className="min-w-0 space-y-6">
         <JsonLd data={pageJsonLd} />
 
-        <div className="w-full min-w-0 bg-slate-50">
-          <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md">
-            <ModelStickyNav items={navItems} ariaLabel="Model sections" />
-          </div>
-          <article className="mx-auto w-full max-w-[1480px] space-y-8 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
-            <section id="overview" className="model-overview scroll-mt-subnav">
-              <Link href="/models" className="detail-back">← Model directory</Link>
-              <div className="flex flex-wrap items-center gap-2">
+        {/* Sticky Section Navigation */}
+        <div
+          style={{ top: 'calc(var(--pb-header-h) + var(--site-banner-offset, 0px))' }}
+          className="sticky z-20 rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-header-bg)] px-2 py-1 backdrop-blur-md"
+        >
+          <ModelStickyNav items={navItems} ariaLabel="Model sections" />
+        </div>
+
+        <article className="min-w-0 space-y-6">
+          {/* 1. Model Overview */}
+          <section id="overview" className="pb-card scroll-mt-subnav p-5 sm:p-7 space-y-5">
+            {/* Top Identity Bar */}
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/models" className="pb-btn-ghost pb-btn-sm -ml-2 text-xs">
+                ← Model directory
+              </Link>
+              <span aria-hidden="true" className="text-[var(--pb-border-strong)]">
+                /
+              </span>
+              <Link
+                href={`/providers/${model.providerSlug}`}
+                className="inline-flex items-center hover:opacity-90"
+              >
                 <ProviderBrandBadge
                   provider={model.provider}
                   providerSlug={model.providerSlug}
@@ -704,261 +757,359 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   modelName={model.name}
                   size="md"
                 />
-                <span className="rounded-full bg-stone-200/80 px-2.5 py-1 text-[11px] font-semibold text-stone-700">
-                  {model.evidence} data
-                </span>
-                <ModelStatusBadge record={model} className="px-2.5 py-1 text-[11px]" />
-                {model.rank !== null ? (
-                  <span className="text-xs text-stone-500">Directory rank #{model.rank}</span>
-                ) : null}
-                <div className="ml-auto">
-                  <ModelVoteButton slug={model.slug} modelName={model.name} initialCount={modelVoteCount} size="sm" />
-                </div>
+              </Link>
+              <span className={evidenceBadgeClass(model.evidence)}>{model.evidence} data</span>
+              <ModelStatusBadge record={model} className="px-2.5 py-0.5 text-[11px]" />
+              {model.rank !== null ? (
+                <span className="pb-badge-neutral pb-mono">Rank #{model.rank}</span>
+              ) : null}
+              <div className="ml-auto">
+                <ModelVoteButton
+                  slug={model.slug}
+                  modelName={model.name}
+                  initialCount={modelVoteCount}
+                  size="sm"
+                />
               </div>
-              <div className="model-title">
-                <h1 data-hero-heading="true">{model.name}</h1>
-                <div className="model-actions">
-                  {isActivelyTrackedModel(model) && <Link href={`/playground?models=${model.slug}`}>Try in Playground</Link>}
-                  <Link href={`/compare?a=${model.slug}`}>Compare model</Link>
-                  <Link href={`/alternatives/${model.slug}`}>Alternatives</Link>
-                  <Link href={`/cost/${model.slug}`}>Cost calculator →</Link>
-                </div>
-              </div>
-              <dl className="model-metrics">
-                {[
-                  [`Input · ${pricingUnitLabel(model.pricingUnit)}`, fmtMoney(model.inputPer1M)],
-                  [`Output · ${pricingUnitLabel(model.pricingUnit)}`, fmtMoney(model.outputPer1M)],
-                  ['Benchmark', fmtNum(model.score)],
-                  ['Throughput', fmtNum(primaryTps, ' tok/s')],
-                ].map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-              <details className="model-description">
-                <summary>About {model.name}</summary>
-                <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{overviewDescription}</p>
-              </details>
+            </div>
 
-              {(() => {
-                const isReadyText =
-                  isActivelyTrackedModel(model) &&
-                  model.modality === 'text' &&
-                  model.pricingUnit === 'per_1m_tokens' &&
-                  model.inputPer1M !== null &&
-                  model.outputPer1M !== null;
-                const readyMultimodalCats = new Set(getReadyMultimodalCategoriesForModel(model));
-                const compatibleRoutes = [
-                  ...(isReadyText ? TEXT_CALCULATOR_ROUTES : []),
-                  ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
-                ];
-                if (compatibleRoutes.length === 0) return null;
-                return (
-                  <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-semibold text-slate-600">Open in calculators:</span>
-                    {compatibleRoutes.map((route) => (
-                      <Link
-                        key={route.id}
-                        href={buildCrossToolUrl(route.path, model.slug)}
-                        prefetch={false}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50 hover:text-teal-900"
-                      >
-                        {route.shortLabel}
-                      </Link>
-                    ))}
-                  </div>
-                );
-              })()}
-
-              {statusBadge || successor ? (
-                <div className="mt-4 max-w-4xl rounded-2xl border border-stone-300 bg-stone-50 p-4 text-sm leading-6 text-stone-700">
-                  <p>
-                    {statusBadge ? (
-                      <span className="font-semibold text-stone-950">
-                        Status: {statusBadge.label}.{' '}
-                      </span>
-                    ) : null}
-                    {statusKey === 'preview'
-                      ? 'This model is available for evaluation ahead of general release. Pricing, context and benchmark figures below are as recorded.'
-                      : statusKey === 'deprecated'
-                        ? 'This model has been marked deprecated by its provider. Historical pricing, context and benchmark data remain available below.'
-                        : statusKey === 'retired'
-                          ? 'This model has been retired by its provider. Historical pricing, context and benchmark data remain available below.'
-                          : statusKey === 'superseded'
-                            ? 'This model has been superseded by a newer model. Historical pricing, context and benchmark data remain available below.'
-                            : statusKey === 'legacy'
-                              ? 'This is a legacy model kept for reference. Historical pricing, context and benchmark data remain available below.'
-                              : statusKey === 'archived'
-                                ? 'This model is archived. Historical pricing, context and benchmark data remain available below.'
-                                : ''}
-                  </p>
-                  {successor ? (
-                    <p className="mt-2">
-                      {statusKey === 'preview' ? 'See the newer model: ' : 'Replaced by: '}
-                      <Link
-                        href={`/models/${successor.slug}`}
-                        className="font-semibold text-stone-950 underline underline-offset-4 hover:text-amber-800"
-                      >
-                        {successor.name}
-                      </Link>
-                      <span className="text-stone-500">
-                        {' '}
-                        ({normalizeProvider(successor.provider).name}
-                        {getModelStatusBadge(successor)
-                          ? `, ${getModelStatusBadge(successor)!.label}`
-                          : ''}
-                        ) →
-                      </span>
-                    </p>
+            {/* Title, Modalities & Primary Actions */}
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 space-y-2">
+                <h1
+                  data-hero-heading="true"
+                  className="text-[clamp(1.625rem,3vw,2.35rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--pb-ink)]"
+                >
+                  {model.name}
+                </h1>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  {model.modalities.map((mod) => (
+                    <span key={mod} className="pb-badge-neutral capitalize">
+                      {mod === 'embedding' ? 'Embeddings' : mod}
+                    </span>
+                  ))}
+                  {model.capabilities?.reasoning ? (
+                    <span className="pb-badge-accent">Reasoning</span>
+                  ) : null}
+                  {model.capabilities?.toolCall ? (
+                    <span className="pb-badge-info">Tool Calling</span>
+                  ) : null}
+                  {model.capabilities?.structuredOutput ? (
+                    <span className="pb-badge-neutral">Structured JSON</span>
+                  ) : null}
+                  {model.capabilities?.vision ? (
+                    <span className="pb-badge-neutral">Vision</span>
                   ) : null}
                 </div>
-              ) : null}
+              </div>
 
-              <dl className="model-specs grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7">
-                {[
-                  ['Lab', model.provider],
-                  ['Family', model.family || '—'],
-                  ['Providers Count', String(model.hostingEndpoints.length)],
-                  ['Context Window', model.contextWindow || '—'],
-                  ['Output Limit', model.maxOutputTokens || '—'],
-                  ['Weights', model.licenseLabel || model.license || 'Not specified'],
-                  [
-                    'Release / Updated',
-                    model.releaseDate
-                      ? `Released ${model.releaseDate.slice(0, 10)}`
-                      : releaseOrUpdated
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {isActivelyTrackedModel(model) ? (
+                  <Link href={`/playground?models=${model.slug}`} className="pb-btn-primary pb-btn-sm">
+                    Try in Playground
+                  </Link>
+                ) : null}
+                <Link href={`/compare?a=${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                  Compare model
+                </Link>
+                <Link href={`/alternatives/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                  Alternatives
+                </Link>
+                <Link href={`/cost/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                  Cost calculator →
+                </Link>
+              </div>
+            </div>
+
+            {/* Always-Visible Crawlable Editorial Overview */}
+            <p className="max-w-4xl text-sm leading-relaxed text-[var(--pb-ink-secondary)]">
+              {overviewDescription}
+            </p>
+
+            {/* Lifecycle / Successor Alert Banner */}
+            {statusBadge || successor ? (
+              <div
+                role="note"
+                className="rounded-[var(--pb-radius-md)] border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] p-4 text-sm leading-relaxed text-[var(--pb-ink-secondary)]"
+              >
+                <p>
+                  {statusBadge ? (
+                    <span className="font-semibold text-[var(--pb-estimated)]">
+                      Status: {statusBadge.label}.{' '}
+                    </span>
+                  ) : null}
+                  {statusKey === 'preview'
+                    ? 'This model is available for evaluation ahead of general release. Pricing, context and benchmark figures below are as recorded.'
+                    : statusKey === 'deprecated'
+                      ? 'This model has been marked deprecated by its provider. Historical pricing, context and benchmark data remain available below.'
+                      : statusKey === 'retired'
+                        ? 'This model has been retired by its provider. Historical pricing, context and benchmark data remain available below.'
+                        : statusKey === 'superseded'
+                          ? 'This model has been superseded by a newer model. Historical pricing, context and benchmark data remain available below.'
+                          : statusKey === 'legacy'
+                            ? 'This is a legacy model kept for reference. Historical pricing, context and benchmark data remain available below.'
+                            : statusKey === 'archived'
+                              ? 'This model is archived. Historical pricing, context and benchmark data remain available below.'
+                              : ''}
+                </p>
+                {successor ? (
+                  <p className="mt-2">
+                    {statusKey === 'preview' ? 'See the newer model: ' : 'Replaced by: '}
+                    <Link href={`/models/${successor.slug}`} className="pb-link">
+                      {successor.name}
+                    </Link>
+                    <span className="text-[var(--pb-ink-muted)]">
+                      {' '}
+                      ({normalizeProvider(successor.provider).name}
+                      {getModelStatusBadge(successor)
+                        ? `, ${getModelStatusBadge(successor)!.label}`
+                        : ''}
+                      ) →
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {/* Primary KPI Metric Strip */}
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="pb-panel p-4">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                  Input · {pricingUnitLabel(model.pricingUnit)}
+                </dt>
+                <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                  {fmtMoney(model.inputPer1M)}
+                </dd>
+                <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                  {model.cachedInputPer1M !== null
+                    ? `Cached: ${fmtMoney(model.cachedInputPer1M)}/1M`
+                    : 'No cached input rate listed'}
+                  {model.batchDiscount !== null
+                    ? ` · Batch -${Math.round(model.batchDiscount * 100)}%`
+                    : ''}
+                </dd>
+              </div>
+
+              <div className="pb-panel p-4">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                  Output · {pricingUnitLabel(model.pricingUnit)}
+                </dt>
+                <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                  {fmtMoney(model.outputPer1M)}
+                </dd>
+                <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                  {blended3to1 !== 'N/A'
+                    ? `3:1 Blended: ${blended3to1}/1M`
+                    : `Unit: ${pricingUnitLabel(model.pricingUnit)}`}
+                </dd>
+              </div>
+
+              <div className="pb-panel p-4">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                  Benchmark Score
+                </dt>
+                <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                  {model.score !== null ? model.score : '—'}
+                </dd>
+                <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                  {model.score !== null
+                    ? scorePerDollar !== 'N/A'
+                      ? `${scorePerDollar} Score/$ value`
+                      : `Evidence: ${model.benchmarkProvenance.status}`
+                    : 'Score not yet available'}
+                </dd>
+              </div>
+
+              <div className="pb-panel p-4">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                  Throughput
+                </dt>
+                <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                  {isNonGen
+                    ? 'Single-pass'
+                    : primaryTps !== null
+                      ? `${primaryTps} tok/s`
+                      : '—'}
+                </dd>
+                <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                  {isNonGen
+                    ? 'Non-generative inference'
+                    : primaryTps !== null
+                      ? `Status: ${model.speedProvenance.status}`
+                      : `Telemetry: ${model.speedProvenance.status || 'Unavailable'}`}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Long-Context Pricing Tier Callout (when present in catalog) */}
+            {hasLongContextTier ? (
+              <div className="rounded-[var(--pb-radius-md)] border border-[var(--pb-info-border)] bg-[var(--pb-info-soft)] px-4 py-3 text-xs text-[var(--pb-ink-secondary)]">
+                <span className="font-semibold text-[var(--pb-info)]">
+                  Long-Context Pricing Tier (&gt;{' '}
+                  {model.longContextThresholdTokens!.toLocaleString('en-US')} input tokens):{' '}
+                </span>
+                <span className="pb-mono text-[var(--pb-ink)]">
+                  Input {model.longContextMultiplierInput ?? 1}×
+                  {model.inputPer1M !== null && model.longContextMultiplierInput !== null
+                    ? ` (${fmtMoney(model.inputPer1M * model.longContextMultiplierInput)}/1M)`
+                    : ''}
+                  {' · '}
+                  Output {model.longContextMultiplierOutput ?? 1}×
+                  {model.outputPer1M !== null && model.longContextMultiplierOutput !== null
+                    ? ` (${fmtMoney(model.outputPer1M * model.longContextMultiplierOutput)}/1M)`
+                    : ''}
+                </span>
+              </div>
+            ) : null}
+
+            {/* Compact Key Specifications Strip */}
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[var(--pb-border)] pt-4 sm:grid-cols-4 xl:grid-cols-7">
+              {[
+                ['Creator Lab', model.provider],
+                ['Family', model.family || '—'],
+                ['Hosting Endpoints', String(model.hostingEndpoints.length)],
+                ['Context Window', model.contextWindow || '—'],
+                ['Output Limit', isNonGen ? 'Single-pass' : model.maxOutputTokens || '—'],
+                ['Weights', model.licenseLabel || model.license || 'Not specified'],
+                [
+                  'Release / Updated',
+                  model.releaseDate
+                    ? `Released ${model.releaseDate.slice(0, 10)}`
+                    : releaseOrUpdated
                       ? `Updated ${releaseOrUpdated.slice(0, 10)}`
                       : 'Not listed',
+                ],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--pb-ink-muted)]">
+                    {label}
+                  </dt>
+                  <dd className="mt-1 break-words text-sm font-medium text-[var(--pb-ink)]">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Compatible Calculators Strip */}
+            {compatibleRoutes.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--pb-border-hairline)] pt-4 text-xs">
+                <span className="font-semibold text-[var(--pb-ink-muted)]">
+                  Open in calculators:
+                </span>
+                {compatibleRoutes.map((route) => (
+                  <Link
+                    key={route.id}
+                    href={buildCrossToolUrl(route.path, model.slug)}
+                    prefetch={false}
+                    className="pb-btn-secondary pb-btn-sm !min-h-[30px] !text-xs"
+                  >
+                    {route.shortLabel}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </section>
+
+          {/* 2. Pricing Intelligence & Serving Endpoints */}
+          <ProvidersAndEndpoints model={model} />
+
+          {/* 3. Performance Intelligence Charts */}
+          <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
+            <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
+          </section>
+
+          {/* 4. Domain Benchmark Breakdown */}
+          {capabilityItems.length > 0 ? (
+            <section
+              id="capability-breakdown"
+              className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="pb-eyebrow">Quality Intelligence</p>
+                  <h2 className="pb-h3 mt-1 text-lg">Domain Benchmark Breakdown</h2>
+                </div>
+                <ShareChartAction
+                  targetId="capability-breakdown"
+                  fileName={`${model.slug}-benchmarks`}
+                  shareTitle={`${model.name} Benchmark Breakdown`}
+                  shareText={`${model.name} domain benchmark scores across coding, reasoning, math, and agentic tasks:`}
+                />
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {capabilityItems.map((item) => (
+                  <div key={item.label} className="pb-panel p-4">
+                    <div className="text-xs font-medium text-[var(--pb-ink-muted)]">
+                      {item.label}
+                    </div>
+                    <div className="pb-mono mt-1.5 text-2xl font-semibold text-[var(--pb-ink)]">
+                      {item.value}
+                    </div>
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--pb-border)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--pb-accent)]"
+                        style={{
+                          width: `${Math.min(100, Math.max(0, Number(item.value ?? 0)))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* 5. Technical Specifications & Evidence Provenance */}
+          <section id="specifications" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6 space-y-6">
+            <div>
+              <p className="pb-eyebrow">Specifications &amp; Limits</p>
+              <h2 className="pb-h3 mt-1 text-lg">Technical Specifications &amp; Rate Limits</h2>
+              <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
+                {[
+                  ['Provider', model.provider, false],
+                  ['Model Family', model.family || 'N/A', false],
+                  [
+                    'Max Output Tokens',
+                    isNonGen ? 'Single-pass output' : model.maxOutputTokens || 'N/A',
+                    true,
                   ],
-                ].map(([label, value]) => (
-                  <div key={label} className="min-w-0 py-3">
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
-                      {label}
-                    </dt>
-                    <dd className="mt-1.5 break-words text-sm font-medium leading-5 text-stone-900">
-                      {value}
+                  ['Cached Input / 1M', fmtMoney(model.cachedInputPer1M), true],
+                  ['Cache Write / 1M', fmtMoney(model.cacheWritePer1M), true],
+                  [
+                    'Batch Discount',
+                    model.batchDiscount !== null
+                      ? `${Math.round(model.batchDiscount * 100)}%`
+                      : 'N/A',
+                    true,
+                  ],
+                  ['Arena Elo', fmtNum(model.elo), true],
+                  ['RPM / TPM Limits', `${model.rpmLimit || 'N/A'} / ${model.tpmLimit || 'N/A'}`, true],
+                  ['Best For', model.bestFor || 'General Workloads', false],
+                  ['Tier', model.tier || 'Standard', false],
+                ].map(([label, val, mono]) => (
+                  <div
+                    key={String(label)}
+                    className="flex items-baseline justify-between gap-4 border-b border-[var(--pb-border-hairline)] py-2.5"
+                  >
+                    <dt className="text-xs text-[var(--pb-ink-muted)]">{String(label)}</dt>
+                    <dd
+                      className={`text-right text-sm font-medium text-[var(--pb-ink)] ${
+                        mono ? 'pb-mono' : ''
+                      }`}
+                    >
+                      {String(val)}
                     </dd>
                   </div>
                 ))}
-              </dl>
-
-              {model.score === null ? (
-                <p className="mt-4 text-sm text-stone-500">
-                  Benchmark score is not yet available for this model.
-                </p>
-              ) : null}
-            </section>
-
-            <ProvidersAndEndpoints model={model} />
-
-            <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
-              <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
-            </section>
-
-            {capabilityItems.length > 0 && (
-              <section
-                id="capability-breakdown"
-                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-stone-900">Domain Benchmark Breakdown</h2>
-                  <ShareChartAction
-                    targetId="capability-breakdown"
-                    fileName={`${model.slug}-benchmarks`}
-                    shareTitle={`${model.name} Benchmark Breakdown`}
-                    shareText={`${model.name} domain benchmark scores across coding, reasoning, math, and agentic tasks:`}
-                  />
-                </div>
-                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {capabilityItems.map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-stone-200 bg-stone-50/70 p-4"
-                    >
-                      <div className="text-xs font-medium text-stone-500">{item.label}</div>
-                      <div className="mt-1.5 font-mono text-2xl font-bold text-stone-900">
-                        {item.value}
-                      </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
-                        <div
-                          className="h-full rounded-full bg-amber-600"
-                          style={{
-                            width: `${Math.min(100, Math.max(0, Number(item.value ?? 0)))}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section
-              id="specifications"
-              className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-            >
-              <h2 className="text-lg font-bold text-stone-900">
-                Technical Specifications &amp; Rate Limits
-              </h2>
-              <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Provider</dt>
-                  <dd className="font-semibold text-stone-900">{model.provider}</dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Model Family</dt>
-                  <dd className="font-semibold text-stone-900">{model.family || 'N/A'}</dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Max Output Tokens</dt>
-                  <dd className="font-mono font-semibold text-stone-900">
-                    {isNonGen ? 'Single-pass output' : model.maxOutputTokens || 'N/A'}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Cached Input / 1M</dt>
-                  <dd className="font-mono font-semibold text-stone-900">
-                    {fmtMoney(model.cachedInputPer1M)}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Batch Discount</dt>
-                  <dd className="font-mono font-semibold text-stone-900">
-                    {model.batchDiscount !== null
-                      ? `${Math.round(model.batchDiscount * 100)}%`
-                      : 'N/A'}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Arena Elo</dt>
-                  <dd className="font-mono font-semibold text-stone-900">{fmtNum(model.elo)}</dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">RPM / TPM Limits</dt>
-                  <dd className="font-mono font-semibold text-stone-900">
-                    {model.rpmLimit || 'N/A'} / {model.tpmLimit || 'N/A'}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Best For</dt>
-                  <dd className="font-semibold text-stone-900">
-                    {model.bestFor || 'General Workloads'}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Tier</dt>
-                  <dd className="font-semibold text-stone-900">{model.tier || 'Standard'}</dd>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2.5">
-                  <dt className="text-stone-500">Status</dt>
-                  <dd className="font-semibold text-stone-900">
+                <div className="flex items-baseline justify-between gap-4 border-b border-[var(--pb-border-hairline)] py-2.5">
+                  <dt className="text-xs text-[var(--pb-ink-muted)]">Lifecycle Status</dt>
+                  <dd className="text-right text-sm font-medium text-[var(--pb-ink)]">
                     {statusBadge ? statusBadge.label : 'Active'}
                     {successor ? (
                       <>
                         {' · '}
-                        <Link
-                          href={`/models/${successor.slug}`}
-                          className="underline underline-offset-4 hover:text-amber-800"
-                        >
+                        <Link href={`/models/${successor.slug}`} className="pb-link">
                           {successor.name} →
                         </Link>
                       </>
@@ -966,157 +1117,224 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   </dd>
                 </div>
               </dl>
-            </section>
+            </div>
 
-            {aliases.length > 0 && (
-              <section
-                id="aliases"
-                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-              >
-                <h2 className="text-lg font-bold text-stone-900">
-                  Aliases &amp; Endpoint Variants
-                </h2>
-                <p className="mt-1 max-w-3xl text-xs leading-5 text-stone-500">
-                  Older, archived, and gateway listings that resolve to {model.name} as the
-                  canonical model. Searching any alias name or slug finds this page; each variant
-                  keeps its own listing with its recorded pricing.
-                </p>
-                <ul className="mt-5 divide-y divide-stone-100">
-                  {aliases.map((alias) => {
-                    const aliasProvider = alias.provider
-                      ? normalizeProvider(alias.provider).name
-                      : null;
-                    const pricingDiffers =
-                      alias.inputPrice !== model.inputPer1M ||
-                      alias.outputPrice !== model.outputPer1M;
-                    return (
-                      <li
-                        key={alias.slug}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+            {/* Evidence & Source Attribution Panel */}
+            <div className="border-t border-[var(--pb-border)] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="pb-eyebrow">Evidence &amp; Transparency</p>
+                  <h3 className="pb-h3 mt-0.5 text-base">Source Attribution &amp; Freshness</h3>
+                </div>
+                <Link href="/methodology" className="pb-link text-xs">
+                  Verification methodology →
+                </Link>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                {provenanceRows.map(({ label, prov }) => (
+                  <div key={label} className="pb-panel p-3.5 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--pb-ink)]">{label}</span>
+                      <span className={evidenceBadgeClass(prov.status)}>
+                        {prov.status || 'Unavailable'}
+                      </span>
+                    </div>
+                    <p className="pb-mono text-[11px] text-[var(--pb-ink-muted)]">
+                      {prov.lastVerified
+                        ? `Checked ${prov.lastVerified.slice(0, 10)}`
+                        : 'Verification date not recorded'}
+                    </p>
+                    {prov.conditions ? (
+                      <p className="text-[11px] text-[var(--pb-ink-secondary)]">
+                        {prov.conditions}
+                      </p>
+                    ) : null}
+                    {prov.sourceUrl?.startsWith('https://') ? (
+                      <a
+                        href={prov.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pb-link inline-block text-[11px]"
                       >
-                        <div className="min-w-0">
-                          <Link
-                            href={`/models/${alias.slug}`}
-                            className="font-semibold text-stone-950 underline-offset-4 hover:text-amber-800 hover:underline"
-                          >
-                            {alias.name ?? alias.slug}
-                          </Link>
-                          <p className="mt-0.5 break-all font-mono text-[11px] text-stone-500">
-                            {alias.slug}
-                            {alias.openrouterId ? ` · OpenRouter: ${alias.openrouterId}` : ''}
-                          </p>
-                        </div>
-                        <div className="shrink-0 text-right text-xs text-stone-600">
-                          {aliasProvider ? (
-                            <span className="block font-medium text-stone-900">{aliasProvider}</span>
-                          ) : null}
-                          {pricingDiffers ? (
-                            <span className="mt-0.5 block font-mono text-[11px] tabular-nums">
-                              {fmtMoney(alias.inputPrice)} in / {fmtMoney(alias.outputPrice)} out
-                              <span className="text-stone-400"> per 1M</span>
-                            </span>
-                          ) : (
-                            <span className="mt-0.5 block text-[11px] text-stone-500">
-                              Same pricing as canonical
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
+                        Official source ↗
+                      </a>
+                    ) : (
+                      <span className="block text-[11px] text-[var(--pb-ink-muted)]">
+                        No direct source URL listed
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
 
-            {peers.length > 0 && (
-              <section
-                id="peer-comparisons"
-                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-              >
-                <h2 className="text-lg font-bold text-stone-900">
-                  Compare {model.name} vs. Peer Models
-                </h2>
-                <p className="mt-1 text-xs text-stone-500">
-                  Launch head-to-head benchmark, speed, and token cost comparisons against closest
-                  alternatives.
-                </p>
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {peers.map((peer) => (
-                    <Link
-                      key={peer.slug}
-                      href={`/compare?a=${model.slug}&b=${peer.slug}`}
-                      className="group flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50/70 p-4 text-xs transition-all hover:border-amber-400 hover:bg-amber-50/60"
+          {/* 6. Aliases & Endpoint Variants */}
+          {aliases.length > 0 ? (
+            <section id="aliases" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6">
+              <p className="pb-eyebrow">Identity Mapping</p>
+              <h2 className="pb-h3 mt-1 text-lg">Aliases &amp; Endpoint Variants</h2>
+              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[var(--pb-ink-muted)]">
+                Older, archived, and gateway listings that resolve to {model.name} as the canonical
+                model. Searching any alias name or slug finds this page; each variant keeps its own
+                listing with its recorded pricing.
+              </p>
+              <ul className="mt-4 divide-y divide-[var(--pb-border-hairline)]">
+                {aliases.map((alias) => {
+                  const aliasProvider = alias.provider
+                    ? normalizeProvider(alias.provider).name
+                    : null;
+                  const pricingDiffers =
+                    alias.inputPrice !== model.inputPer1M ||
+                    alias.outputPrice !== model.outputPer1M;
+                  return (
+                    <li
+                      key={alias.slug}
+                      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
                     >
-                      <div>
-                        <div className="font-bold text-stone-900 group-hover:text-amber-900">
-                          {model.name} vs. {peer.name}
-                        </div>
-                        <div className="mt-1 text-stone-500">{normalizeProvider(peer.provider).name}</div>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/models/${alias.slug}`}
+                          className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
+                        >
+                          {alias.name ?? alias.slug}
+                        </Link>
+                        <p className="pb-mono mt-0.5 break-all text-[11px] text-[var(--pb-ink-muted)]">
+                          {alias.slug}
+                          {alias.openrouterId ? ` · OpenRouter: ${alias.openrouterId}` : ''}
+                        </p>
                       </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-stone-200/70 pt-2.5 font-mono text-[11px] text-stone-600">
-                        <span>Score {fmtNum(peer.score)}</span>
-                        <span>{fmtMoney(peer.outputPer1M)}/1M</span>
+                      <div className="shrink-0 text-right text-xs text-[var(--pb-ink-secondary)]">
+                        {aliasProvider ? (
+                          <span className="block font-medium text-[var(--pb-ink)]">
+                            {aliasProvider}
+                          </span>
+                        ) : null}
+                        {pricingDiffers ? (
+                          <span className="pb-mono mt-0.5 block text-[11px]">
+                            {fmtMoney(alias.inputPrice)} in / {fmtMoney(alias.outputPrice)} out
+                            <span className="font-sans text-[var(--pb-ink-muted)]"> /1M</span>
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 block text-[11px] text-[var(--pb-ink-muted)]">
+                            Same pricing as canonical
+                          </span>
+                        )}
                       </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {publishedBlogPost && (
-              <section
-                id="model-blog-post"
-                className="min-w-0 scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
-                  Editorial Deep Dive
-                </p>
-                <h2 className="mt-2 text-2xl font-bold text-stone-950">
-                  {publishedBlogPost.title || `${model.name} Deep Dive`}
-                </h2>
-                {publishedBlogPost.summary ? (
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-600">
-                    {publishedBlogPost.summary}
-                  </p>
-                ) : null}
-                <div className="mt-5 max-w-3xl">
-                  <MarkdownContent markdown={publishedBlogPost.content} />
-                </div>
-              </section>
-            )}
-
-            <ModelFaqSection
-              modelName={model.name}
-              modelSlug={model.slug}
-              provider={model.provider}
-              summaryText={geoSummaryText}
-              faqs={faqItems}
-            />
-
-            <section
-              data-geo-facts="true"
-              className="border-t border-stone-300/80 py-8"
-            >
-              <h2 id="model-facts-heading" className="text-sm font-semibold text-stone-900">
-                Model facts
-              </h2>
-              <p className="mt-2 max-w-5xl text-sm leading-6 text-stone-600">{geoSummaryText}</p>
-              <p className="mt-3 text-sm text-slate-700">
-                Pricing status · {model.pricingProvenance.status}
-                {model.pricingProvenance.lastVerified && <> · Last checked {model.pricingProvenance.lastVerified.slice(0, 10)}</>}
-                {model.pricingProvenance.sourceUrl?.startsWith('https://') && (
-                  <> · <a className="underline" href={model.pricingProvenance.sourceUrl}>Pricing source</a></>
-                )}
-                {' · '}<Link className="underline" href="/methodology">Verification method</Link>
-              </p>
-              <p className="mt-2 text-xs leading-5 text-stone-500">
-                Hosting providers: {model.hostingEndpoints.map((endpoint) => endpoint.host).join(', ') || 'not listed'}.
-                Provider prices and endpoint capabilities are shown separately from the creator lab.
-              </p>
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
-          </article>
-        </div>
+          ) : null}
+
+          {/* 7. Related Intelligence — Peer Comparisons */}
+          {peers.length > 0 ? (
+            <section id="peer-comparisons" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="pb-eyebrow">Related Intelligence</p>
+                  <h2 className="pb-h3 mt-1 text-lg">Compare {model.name} vs. Peer Models</h2>
+                  <p className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                    Launch head-to-head benchmark, speed, and token cost comparisons against closest
+                    alternatives.
+                  </p>
+                </div>
+                <Link href={`/providers/${model.providerSlug}`} className="pb-link text-xs">
+                  All {model.provider} models →
+                </Link>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {peers.map((peer) => (
+                  <Link
+                    key={peer.slug}
+                    href={`/compare?a=${model.slug}&b=${peer.slug}`}
+                    className="pb-panel pb-card-interactive group flex flex-col justify-between p-4 text-xs"
+                  >
+                    <div>
+                      <div className="font-semibold text-[var(--pb-ink)] group-hover:text-[var(--pb-accent-text)]">
+                        {model.name} vs. {peer.name}
+                      </div>
+                      <div className="mt-1 text-[var(--pb-ink-muted)]">
+                        {normalizeProvider(peer.provider).name}
+                      </div>
+                    </div>
+                    <div className="pb-mono mt-3 flex items-center justify-between border-t border-[var(--pb-border)] pt-2.5 text-[11px] text-[var(--pb-ink-secondary)]">
+                      <span>Score {fmtNum(peer.score)}</span>
+                      <span>{fmtMoney(peer.outputPer1M)}/1M</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {/* 8. Editorial Deep Dive */}
+          {publishedBlogPost ? (
+            <section id="model-blog-post" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6">
+              <p className="pb-eyebrow">Editorial Deep Dive</p>
+              <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--pb-ink)] sm:text-2xl">
+                {publishedBlogPost.title || `${model.name} Deep Dive`}
+              </h2>
+              {publishedBlogPost.summary ? (
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--pb-ink-muted)]">
+                  {publishedBlogPost.summary}
+                </p>
+              ) : null}
+              <div className="mt-5 max-w-3xl">
+                <MarkdownContent markdown={publishedBlogPost.content} />
+              </div>
+            </section>
+          ) : null}
+
+          {/* 9. FAQ & Citations */}
+          <ModelFaqSection
+            modelName={model.name}
+            modelSlug={model.slug}
+            provider={model.provider}
+            summaryText={geoSummaryText}
+            faqs={faqItems}
+          />
+
+          {/* 10. Canonical Model Facts Footer */}
+          <section data-geo-facts="true" className="pb-panel p-5 sm:p-6">
+            <h2 id="model-facts-heading" className="text-sm font-semibold text-[var(--pb-ink)]">
+              Model facts
+            </h2>
+            <p className="mt-1.5 max-w-5xl text-sm leading-relaxed text-[var(--pb-ink-secondary)]">
+              {geoSummaryText}
+            </p>
+            <p className="mt-3 text-xs text-[var(--pb-ink-secondary)]">
+              Pricing status · {model.pricingProvenance.status}
+              {model.pricingProvenance.lastVerified ? (
+                <> · Last checked {model.pricingProvenance.lastVerified.slice(0, 10)}</>
+              ) : null}
+              {model.pricingProvenance.sourceUrl?.startsWith('https://') ? (
+                <>
+                  {' · '}
+                  <a
+                    className="pb-link"
+                    href={model.pricingProvenance.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Pricing source
+                  </a>
+                </>
+              ) : null}
+              {' · '}
+              <Link className="pb-link" href="/methodology">
+                Verification method
+              </Link>
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--pb-ink-muted)]">
+              Hosting providers:{' '}
+              {model.hostingEndpoints.map((endpoint) => endpoint.host).join(', ') || 'not listed'}.
+              Provider prices and endpoint capabilities are shown separately from the creator lab.
+            </p>
+          </section>
+        </article>
       </div>
-    </ModelDetailShell>
+    </ProductionAppShell>
   );
 }

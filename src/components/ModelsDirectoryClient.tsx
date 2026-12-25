@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Link from 'next/link';
 import {
   Check,
+  ChevronDown,
   Copy,
   HelpCircle,
   Scale,
@@ -16,9 +17,7 @@ import {
 import { formatCurrency } from '../lib/pricingEngine';
 import type { DirectoryModel } from '../lib/modelDirectory';
 import type { ModelModality } from '../lib/modelTypes';
-import {
-  findMatchedAlias,
-} from '../lib/catalogClient';
+import { findMatchedAlias } from '../lib/catalogClient';
 import { ModelStatusBadge } from './ModelStatusBadge';
 import {
   buildDirectoryQueryString,
@@ -50,6 +49,7 @@ import type { CapabilitySupportState } from '../lib/modelCapabilities';
 import { CANONICAL_USE_CASE_METADATA, type CanonicalUseCaseId } from '../lib/modelUseCases';
 
 type DirectoryModality = 'all' | ModelModality;
+type TableDensity = 'comfortable' | 'compact';
 
 const STATUS_FILTERS: { value: DirectoryStatusFilter; label: string }[] = [
   { value: 'all', label: 'All statuses' },
@@ -107,21 +107,37 @@ const SORT_OPTIONS: { value: DirectorySortKey; label: string }[] = [
   { value: 'name_asc', label: 'Name (A–Z)' },
 ];
 
-const MODALITY_THEME: Record<DirectoryModality, { accent: string }> = {
-  all: { accent: '#475569' },
-  text: { accent: '#047857' },
-  image: { accent: '#a21caf' },
-  video: { accent: '#4f46e5' },
-  audio: { accent: '#0e7490' },
-  embedding: { accent: '#b45309' },
-};
-
 const PAGE_SIZE = 20;
 
 function formatTokenRateCell(value: number | null, model: DirectoryModel): string {
   if (model.pricingUnit !== 'per_1m_tokens' || value === null) return '—';
   if (value === 0 && model.hasVerifiedFreeOffer) return '$0 (Free)';
   return formatCurrency(value);
+}
+
+function getEvidenceBadgeClass(status: DirectoryModel['evidenceStatus']): string {
+  if (status === 'verified') return 'pb-badge-verified';
+  if (status === 'estimated') return 'pb-badge-estimated';
+  return 'pb-badge-neutral';
+}
+
+function countAdvancedFilters(filters: DirectoryFilterState): number {
+  let count = 0;
+  if (filters.host !== 'all') count += 1;
+  if (filters.family !== 'all') count += 1;
+  if (filters.useCase !== 'all') count += 1;
+  if (filters.inputModality !== 'all') count += 1;
+  if (filters.outputModality !== 'all') count += 1;
+  if (filters.minContext > 0) count += 1;
+  if (filters.pricing !== 'all') count += 1;
+  if (filters.license !== 'all') count += 1;
+  if (filters.selfHost !== 'all') count += 1;
+  if (filters.entityKind !== 'all') count += 1;
+  if (filters.benchmarks !== 'all') count += 1;
+  if (filters.confidence !== 'all') count += 1;
+  if (filters.verification !== 'all') count += 1;
+  count += filters.requiredCaps.length;
+  return count;
 }
 
 function TriStateCapabilityMark({
@@ -136,7 +152,7 @@ function TriStateCapabilityMark({
     return (
       <span
         title={`${label}: Supported`}
-        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--models-accent)]/10 text-[var(--models-accent)]"
+        className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--pb-verified-border)] bg-[var(--pb-verified-soft)] text-[var(--pb-verified)]"
       >
         <Check aria-hidden="true" className="h-3.5 w-3.5" />
         <span className="sr-only">{`${label}: ${statusText}`}</span>
@@ -147,7 +163,7 @@ function TriStateCapabilityMark({
     return (
       <span
         title={`${label}: Confirmed unsupported`}
-        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-700"
+        className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--pb-danger-border)] bg-[var(--pb-danger-soft)] text-[var(--pb-danger)]"
       >
         <X aria-hidden="true" className="h-3.5 w-3.5" />
         <span className="sr-only">{`${label}: ${statusText}`}</span>
@@ -157,9 +173,9 @@ function TriStateCapabilityMark({
   return (
     <span
       title={`${label}: Unknown (not confirmed in catalog)`}
-      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-slate-400"
+      className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[var(--pb-ink-muted)]"
     >
-      <HelpCircle aria-hidden="true" className="h-3.5 w-3.5" />
+      <HelpCircle aria-hidden="true" className="h-3 w-3" />
       <span className="sr-only">{`${label}: ${statusText}`}</span>
     </span>
   );
@@ -195,6 +211,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   const [filters, setFilters] = useState<DirectoryFilterState>(DEFAULT_DIRECTORY_FILTERS);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [density, setDensity] = useState<TableDensity>('comfortable');
   const [selected, setSelected] = useState<DirectoryModel[]>([]);
   const [urlNotice, setUrlNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -252,7 +269,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
     (nextState: DirectoryFilterState, ignoredParams: string[], hadParams: boolean) => {
       setFilters(nextState);
       setPage(1);
-      if (hadParams && countActiveDirectoryFilters(nextState) > 0) {
+      if (hadParams && countAdvancedFilters(nextState) > 0) {
         setFiltersOpen(true);
       }
       if (ignoredParams.length > 0) {
@@ -286,17 +303,8 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
     window.history.replaceState(null, '', nextUrl);
   }, [filters]);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.modality = filters.modality;
-    root.style.setProperty('--models-accent', MODALITY_THEME[filters.modality].accent);
-    return () => {
-      delete root.dataset.modality;
-      root.style.removeProperty('--models-accent');
-    };
-  }, [filters.modality]);
-
   const activeCount = countActiveDirectoryFilters(filters);
+  const advancedCount = countAdvancedFilters(filters);
 
   const filteredModels = useMemo(
     () => filterAndSortDirectoryModels(models, filters),
@@ -317,27 +325,18 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
 
   function changePage(next: number) {
     setPage(next);
-    document.getElementById('directory-results')?.focus();
-    document.getElementById('directory-results')?.scrollIntoView({ block: 'start' });
+    const el = document.getElementById('directory-results');
+    el?.focus();
+    el?.scrollIntoView({ block: 'start' });
   }
 
-  function selection(model: DirectoryModel) {
-    const checked = selected.some((item) => item.slug === model.slug);
-    return (
-      <label className="pick-model">
-        <input
-          type="checkbox"
-          checked={checked}
-          disabled={!checked && selected.length >= 6}
-          aria-label={`Compare ${model.name}`}
-          onChange={() =>
-            setSelected((items) =>
-              checked ? items.filter((item) => item.slug !== model.slug) : [...items, model],
-            )
-          }
-        />
-      </label>
-    );
+  function toggleSelection(model: DirectoryModel) {
+    setSelected((items) => {
+      const exists = items.some((item) => item.slug === model.slug);
+      if (exists) return items.filter((item) => item.slug !== model.slug);
+      if (items.length >= 6) return items;
+      return [...items, model];
+    });
   }
 
   async function copyModelId(identity: string) {
@@ -368,7 +367,12 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
   }
 
   const activeChips = useMemo(() => {
-    const chips: { key: string; label: string; reset: Partial<DirectoryFilterState>; removeCap?: DirectoryCapabilityKey }[] = [];
+    const chips: {
+      key: string;
+      label: string;
+      reset: Partial<DirectoryFilterState>;
+      removeCap?: DirectoryCapabilityKey;
+    }[] = [];
     if (filters.lab !== 'all') {
       const name = filterFacets.labs.find((l) => l.slug === filters.lab)?.name ?? filters.lab;
       chips.push({ key: 'lab', label: `Developer: ${name}`, reset: { lab: 'all' } });
@@ -390,13 +394,25 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
       });
     }
     if (filters.modality !== 'all') {
-      chips.push({ key: 'modality', label: `Modality: ${filters.modality}`, reset: { modality: 'all' } });
+      chips.push({
+        key: 'modality',
+        label: `Modality: ${filters.modality}`,
+        reset: { modality: 'all' },
+      });
     }
     if (filters.inputModality !== 'all') {
-      chips.push({ key: 'in', label: `Input: ${filters.inputModality}`, reset: { inputModality: 'all' } });
+      chips.push({
+        key: 'in',
+        label: `Input: ${filters.inputModality}`,
+        reset: { inputModality: 'all' },
+      });
     }
     if (filters.outputModality !== 'all') {
-      chips.push({ key: 'out', label: `Output: ${filters.outputModality}`, reset: { outputModality: 'all' } });
+      chips.push({
+        key: 'out',
+        label: `Output: ${filters.outputModality}`,
+        reset: { outputModality: 'all' },
+      });
     }
     for (const cap of filters.requiredCaps) {
       const label = CAPABILITIES.find((c) => c.value === cap)?.label ?? cap;
@@ -405,7 +421,11 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
     if (filters.minContext > 0) {
       chips.push({
         key: 'minCtx',
-        label: `Context ≥ ${filters.minContext >= 1_000_000 ? `${filters.minContext / 1_000_000}M` : `${filters.minContext / 1000}K`}`,
+        label: `Context ≥ ${
+          filters.minContext >= 1_000_000
+            ? `${filters.minContext / 1_000_000}M`
+            : `${filters.minContext / 1000}K`
+        }`,
         reset: { minContext: 0 },
       });
     }
@@ -418,7 +438,11 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
         over_5: 'Over $5/1M',
         missing: 'Missing / Unpriced',
       };
-      chips.push({ key: 'pricing', label: `Pricing: ${map[filters.pricing]}`, reset: { pricing: 'all' } });
+      chips.push({
+        key: 'pricing',
+        label: `Pricing: ${map[filters.pricing]}`,
+        reset: { pricing: 'all' },
+      });
     }
     if (filters.license !== 'all') {
       chips.push({
@@ -484,8 +508,10 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
     }
   }
 
+  const cellPad = density === 'compact' ? 'py-2.5' : 'py-3.5';
+
   return (
-    <section className="directory">
+    <section aria-label="AI model catalog workspace" className="min-w-0 space-y-4">
       <Suspense fallback={null}>
         <DirectoryUrlReader
           validOptions={filterFacets.validOptions}
@@ -493,41 +519,96 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
         />
       </Suspense>
 
-      <div>
-        {urlNotice ? (
-          <div
-            role="status"
-            className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+      {urlNotice ? (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-[var(--pb-radius-md)] border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] px-3.5 py-2.5 text-xs text-[var(--pb-estimated)]"
+        >
+          <span>{urlNotice}</span>
+          <button
+            type="button"
+            onClick={() => setUrlNotice(null)}
+            aria-label="Dismiss URL parameter notice"
+            className="shrink-0 font-semibold underline"
           >
-            <span>{urlNotice}</span>
-            <button
-              type="button"
-              onClick={() => setUrlNotice(null)}
-              aria-label="Dismiss URL parameter notice"
-              className="shrink-0 font-semibold underline"
-            >
-              Dismiss
-            </button>
-          </div>
-        ) : null}
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
-        <div className="directory-controls">
-          <label className="relative block min-w-0">
-            <span className="sr-only">Search model, slug, developer, family, or serving host</span>
+      {/* Primary Search, Quick Filters & Collapsible Advanced Facets */}
+      <div className="pb-card p-3.5 sm:p-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Search Input */}
+          <label className="relative block min-w-0 sm:col-span-2 lg:col-span-4">
+            <span className="sr-only">
+              Search model, slug, developer, family, or serving host
+            </span>
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pb-ink-muted)]"
             />
             <input
               type="search"
               value={filters.q}
               onChange={(event) => updateFilters((f) => ({ ...f, q: event.target.value }))}
-              placeholder="Search models, labs, hosts, families, or aliases"
-              className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 pl-10 pr-4 text-sm text-slate-950 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
+              placeholder="Search models, labs, hosts, or aliases..."
+              className="pb-input pb-input-search"
             />
+            {filters.q ? (
+              <button
+                type="button"
+                aria-label="Clear search query"
+                onClick={() => updateFilters((f) => ({ ...f, q: '' }))}
+                className="absolute right-2.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-hover)] hover:text-[var(--pb-ink)]"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
           </label>
 
-          <label className="block min-w-0 sm:w-56">
+          {/* Developer Quick Filter */}
+          <label className="block min-w-0 lg:col-span-2">
+            <span className="sr-only">Developer (Lab)</span>
+            <select
+              aria-label="Developer (Lab)"
+              value={filters.lab}
+              onChange={(event) => updateFilters((f) => ({ ...f, lab: event.target.value }))}
+              className="pb-select"
+            >
+              <option value="all">All developers</option>
+              {filterFacets.labs.map((lab) => (
+                <option key={lab.slug} value={lab.slug}>
+                  {lab.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* Modality Quick Filter */}
+          <label className="block min-w-0 lg:col-span-2">
+            <span className="sr-only">Modality</span>
+            <select
+              aria-label="Modality"
+              value={filters.modality}
+              onChange={(event) =>
+                updateFilters((f) => ({
+                  ...f,
+                  modality: event.target.value as DirectoryModality,
+                }))
+              }
+              className="pb-select"
+            >
+              {MODALITIES.map((modality) => (
+                <option key={modality.value} value={modality.value}>
+                  {modality.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* Sort Quick Select */}
+          <label className="block min-w-0 lg:col-span-2">
             <span className="sr-only">Sort models</span>
             <select
               aria-label="Sort models"
@@ -535,7 +616,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
               onChange={(event) =>
                 updateFilters((f) => ({ ...f, sort: event.target.value as DirectorySortKey }))
               }
-              className="h-12 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)] focus:ring-2 focus:ring-[var(--models-accent)]/15"
+              className="pb-select"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -545,335 +626,358 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
             </select>
           </label>
 
-          <button
-            type="button"
-            className="filter-toggle"
-            aria-expanded={filtersOpen}
-            aria-controls="catalog-filters"
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            <SlidersHorizontal size={16} /> Filters{activeCount > 0 ? ` (${activeCount})` : ''}
-          </button>
+          {/* More Filters Toggle */}
+          <div className="flex items-stretch lg:col-span-2">
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="catalog-advanced-filters"
+              onClick={() => setFiltersOpen((open) => !open)}
+              className="pb-btn-secondary w-full justify-between px-3 text-xs sm:text-sm"
+              style={
+                filtersOpen || advancedCount > 0
+                  ? {
+                      borderColor: 'var(--pb-accent-border)',
+                      backgroundColor: 'var(--pb-accent-soft)',
+                      color: 'var(--pb-accent-text)',
+                    }
+                  : undefined
+              }
+            >
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Filters</span>
+                {advancedCount > 0 ? (
+                  <span className="pb-mono inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--pb-accent)] px-1.5 text-[11px] font-semibold text-[var(--pb-accent-ink)]">
+                    {advancedCount}
+                  </span>
+                ) : null}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                  filtersOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </div>
 
+        {/* Collapsible Advanced Filter Facets */}
+        {filtersOpen ? (
           <div
-            id="catalog-filters"
-            data-open={filtersOpen}
-            className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+            id="catalog-advanced-filters"
+            className="mt-4 border-t border-[var(--pb-border)] pt-4 space-y-4"
           >
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Developer (Lab)</span>
-              <select
-                value={filters.lab}
-                onChange={(event) => updateFilters((f) => ({ ...f, lab: event.target.value }))}
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All developers</option>
-                {filterFacets.labs.map((lab) => (
-                  <option key={lab.slug} value={lab.slug}>
-                    {lab.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Lifecycle Status
+                </span>
+                <select
+                  value={filters.status}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      status: event.target.value as DirectoryStatusFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  {STATUS_FILTERS.map((status) => (
+                    <option key={status.value} value={status.value}>
+                      {status.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Serving Provider / Host</span>
-              <select
-                value={filters.host}
-                onChange={(event) => updateFilters((f) => ({ ...f, host: event.target.value }))}
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All serving hosts</option>
-                {filterFacets.hosts.map((host) => (
-                  <option key={host.slug} value={host.slug}>
-                    {host.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Serving Provider / Host
+                </span>
+                <select
+                  value={filters.host}
+                  onChange={(event) => updateFilters((f) => ({ ...f, host: event.target.value }))}
+                  className="pb-select"
+                >
+                  <option value="all">All serving hosts</option>
+                  {filterFacets.hosts.map((host) => (
+                    <option key={host.slug} value={host.slug}>
+                      {host.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Model Family</span>
-              <select
-                value={filters.family}
-                onChange={(event) => updateFilters((f) => ({ ...f, family: event.target.value }))}
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All families</option>
-                {filterFacets.families.map((fam) => (
-                  <option key={fam.slug} value={fam.slug}>
-                    {fam.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Min Context Window
+                </span>
+                <select
+                  value={String(filters.minContext)}
+                  onChange={(event) =>
+                    updateFilters((f) => ({ ...f, minContext: Number(event.target.value) || 0 }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="0">Any context window</option>
+                  <option value="32000">32K+ tokens</option>
+                  <option value="128000">128K+ tokens</option>
+                  <option value="200000">200K+ tokens</option>
+                  <option value="1000000">1M+ tokens</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Canonical Use Case</span>
-              <select
-                value={filters.useCase}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    useCase: event.target.value as DirectoryFilterState['useCase'],
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All use cases</option>
-                {filterFacets.useCases.map((uc) => (
-                  <option key={uc.id} value={uc.id}>
-                    {uc.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Pricing &amp; Free Offers
+                </span>
+                <select
+                  value={filters.pricing}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      pricing: event.target.value as DirectoryPricingFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All pricing tiers</option>
+                  <option value="free">Verified free offers ($0)</option>
+                  <option value="under_1">Under $1 / 1M (3:1 blend)</option>
+                  <option value="1_to_5">$1 – $5 / 1M (3:1 blend)</option>
+                  <option value="over_5">Over $5 / 1M (3:1 blend)</option>
+                  <option value="missing">Missing / unpriced</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Modality</span>
-              <select
-                value={filters.modality}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    modality: event.target.value as DirectoryModality,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                {MODALITIES.map((modality) => (
-                  <option key={modality.value} value={modality.value}>
-                    {modality.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Benchmarks
+                </span>
+                <select
+                  value={filters.benchmarks}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      benchmarks: event.target.value as DirectoryBenchmarkFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All benchmark states</option>
+                  <option value="has_score">Has composite score</option>
+                  <option value="has_coding">Has Coding (CO) score</option>
+                  <option value="has_reasoning">Has Reasoning (RE) score</option>
+                  <option value="missing_score">Score not yet listed</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Input Modality</span>
-              <select
-                value={filters.inputModality}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    inputModality: event.target.value as DirectoryFilterState['inputModality'],
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                {INPUT_MODALITIES.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Model Family
+                </span>
+                <select
+                  value={filters.family}
+                  onChange={(event) => updateFilters((f) => ({ ...f, family: event.target.value }))}
+                  className="pb-select"
+                >
+                  <option value="all">All families</option>
+                  {filterFacets.families.map((fam) => (
+                    <option key={fam.slug} value={fam.slug}>
+                      {fam.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Output Modality</span>
-              <select
-                value={filters.outputModality}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    outputModality: event.target.value as DirectoryFilterState['outputModality'],
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                {OUTPUT_MODALITIES.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Canonical Use Case
+                </span>
+                <select
+                  value={filters.useCase}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      useCase: event.target.value as DirectoryFilterState['useCase'],
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All use cases</option>
+                  {filterFacets.useCases.map((uc) => (
+                    <option key={uc.id} value={uc.id}>
+                      {uc.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Min Context Window</span>
-              <select
-                value={String(filters.minContext)}
-                onChange={(event) =>
-                  updateFilters((f) => ({ ...f, minContext: Number(event.target.value) || 0 }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="0">Any context window</option>
-                <option value="32000">32K+ tokens</option>
-                <option value="128000">128K+ tokens</option>
-                <option value="200000">200K+ tokens</option>
-                <option value="1000000">1M+ tokens</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  License Category
+                </span>
+                <select
+                  value={filters.license}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      license: event.target.value as DirectoryLicenseFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All licenses</option>
+                  <option value="open_permissive">Open-source (Permissive)</option>
+                  <option value="open_restricted">Open-weight (Restricted)</option>
+                  <option value="open_any">Any open weights</option>
+                  <option value="closed">Proprietary / Closed</option>
+                  <option value="unknown">License unknown</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Pricing &amp; Free Offers</span>
-              <select
-                value={filters.pricing}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    pricing: event.target.value as DirectoryPricingFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All pricing tiers</option>
-                <option value="free">Verified free offers ($0)</option>
-                <option value="under_1">Under $1 / 1M (3:1 blend)</option>
-                <option value="1_to_5">$1 – $5 / 1M (3:1 blend)</option>
-                <option value="over_5">Over $5 / 1M (3:1 blend)</option>
-                <option value="missing">Missing / unpriced</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Input Modality
+                </span>
+                <select
+                  value={filters.inputModality}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      inputModality: event.target.value as DirectoryFilterState['inputModality'],
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  {INPUT_MODALITIES.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">License Category</span>
-              <select
-                value={filters.license}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    license: event.target.value as DirectoryLicenseFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All licenses</option>
-                <option value="open_permissive">Open-source (Permissive)</option>
-                <option value="open_restricted">Open-weight (Restricted)</option>
-                <option value="open_any">Any open weights</option>
-                <option value="closed">Proprietary / Closed</option>
-                <option value="unknown">License unknown</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Output Modality
+                </span>
+                <select
+                  value={filters.outputModality}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      outputModality: event.target.value as DirectoryFilterState['outputModality'],
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  {OUTPUT_MODALITIES.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Self-Hosting</span>
-              <select
-                value={filters.selfHost}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    selfHost: event.target.value as DirectorySelfHostFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">Any hosting eligibility</option>
-                <option value="yes_permissive">Self-hostable (Permissive)</option>
-                <option value="yes_any">Any self-hostable</option>
-                <option value="no">Hosted API only</option>
-                <option value="unknown">Self-hosting unknown</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Self-Hosting
+                </span>
+                <select
+                  value={filters.selfHost}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      selfHost: event.target.value as DirectorySelfHostFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">Any hosting eligibility</option>
+                  <option value="yes_permissive">Self-hostable (Permissive)</option>
+                  <option value="yes_any">Any self-hostable</option>
+                  <option value="no">Hosted API only</option>
+                  <option value="unknown">Self-hosting unknown</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Lifecycle Status</span>
-              <select
-                value={filters.status}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    status: event.target.value as DirectoryStatusFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                {STATUS_FILTERS.map((status) => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Verification Status
+                </span>
+                <select
+                  value={filters.verification}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      verification: event.target.value as DirectoryVerificationFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All verification states</option>
+                  <option value="verified">Verified</option>
+                  <option value="estimated">Estimated</option>
+                  <option value="unverified">Unverified / Unavailable</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Listing Type</span>
-              <select
-                value={filters.entityKind}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    entityKind: event.target.value as DirectoryEntityKindFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All listing types</option>
-                <option value="canonical_model">Canonical Model</option>
-                <option value="version_snapshot">Version Snapshot</option>
-                <option value="router_meta">Router / Meta</option>
-                <option value="gateway_listing">Gateway Listing</option>
-                <option value="free_offer">Free Offer</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Evidence Confidence
+                </span>
+                <select
+                  value={filters.confidence}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      confidence: event.target.value as DirectoryConfidenceFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All confidence tiers</option>
+                  <option value="high">High confidence</option>
+                  <option value="medium">Medium confidence</option>
+                  <option value="low">Low confidence</option>
+                </select>
+              </label>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Benchmarks</span>
-              <select
-                value={filters.benchmarks}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    benchmarks: event.target.value as DirectoryBenchmarkFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All benchmark states</option>
-                <option value="has_score">Has composite score</option>
-                <option value="has_coding">Has Coding (CO) score</option>
-                <option value="has_reasoning">Has Reasoning (RE) score</option>
-                <option value="missing_score">Score not yet listed</option>
-              </select>
-            </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                  Listing Type
+                </span>
+                <select
+                  value={filters.entityKind}
+                  onChange={(event) =>
+                    updateFilters((f) => ({
+                      ...f,
+                      entityKind: event.target.value as DirectoryEntityKindFilter,
+                    }))
+                  }
+                  className="pb-select"
+                >
+                  <option value="all">All listing types</option>
+                  <option value="canonical_model">Canonical Model</option>
+                  <option value="version_snapshot">Version Snapshot</option>
+                  <option value="router_meta">Router / Meta</option>
+                  <option value="gateway_listing">Gateway Listing</option>
+                  <option value="free_offer">Free Offer</option>
+                </select>
+              </label>
+            </div>
 
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Evidence Confidence</span>
-              <select
-                value={filters.confidence}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    confidence: event.target.value as DirectoryConfidenceFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All confidence tiers</option>
-                <option value="high">High confidence</option>
-                <option value="medium">Medium confidence</option>
-                <option value="low">Low confidence</option>
-              </select>
-            </label>
-
-            <label>
-              <span className="block text-[11px] font-semibold text-slate-600 mb-1">Verification Status</span>
-              <select
-                value={filters.verification}
-                onChange={(event) =>
-                  updateFilters((f) => ({
-                    ...f,
-                    verification: event.target.value as DirectoryVerificationFilter,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-slate-300/80 bg-white/80 px-3 text-sm text-slate-800 outline-none transition focus:border-[var(--models-accent)]"
-              >
-                <option value="all">All verification states</option>
-                <option value="verified">Verified</option>
-                <option value="estimated">Estimated</option>
-                <option value="unverified">Unverified / Unavailable</option>
-              </select>
-            </label>
-
+            {/* Required Capabilities Chip Group */}
             <div
               role="group"
               aria-label="Required confirmed capabilities"
-              className="col-span-full flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-sm"
+              className="flex flex-wrap items-center gap-2 border-t border-[var(--pb-border-hairline)] pt-3"
             >
-              <span className="text-xs font-semibold text-slate-600">
-                Require confirmed support (excludes unknown &amp; unsupported):
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--pb-ink-muted)]">
+                Require confirmed support:
               </span>
               {CAPABILITIES.map(({ value, label }) => {
                 const pressed = filters.requiredCaps.includes(value);
@@ -882,7 +986,7 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                     key={value}
                     type="button"
                     aria-pressed={pressed}
-                    className="inline-flex min-h-11 items-center gap-2 text-slate-700 aria-pressed:font-semibold aria-pressed:text-emerald-800"
+                    className="pb-chip"
                     onClick={() =>
                       updateFilters((f) => ({
                         ...f,
@@ -892,455 +996,659 @@ export function ModelsDirectoryClient({ models }: { models: DirectoryModel[] }) 
                       }))
                     }
                   >
-                    <span
-                      aria-hidden="true"
-                      className="grid size-5 place-items-center rounded border border-current"
-                    >
-                      {pressed ? <Check className="size-4" /> : null}
-                    </span>
+                    {pressed ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
                     {label}
                   </button>
                 );
               })}
+              <span className="text-[11px] text-[var(--pb-ink-muted)]">
+                (Excludes unknown &amp; unsupported)
+              </span>
             </div>
           </div>
-        </div>
+        ) : null}
+      </div>
 
-        <div
-          id="directory-results"
-          tabIndex={-1}
-          className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm text-slate-600"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <p aria-live="polite">
-              <strong>{filteredModels.length}</strong> of {models.length} models
-            </p>
-            {activeCount > 0 || filters.q || filters.sort !== 'default' ? (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="min-h-10 font-semibold text-emerald-800 hover:underline"
-              >
-                Reset all
-              </button>
-            ) : null}
+      {/* Results Count, Density Toggle, Share & Tri-state Legend */}
+      <div
+        id="directory-results"
+        tabIndex={-1}
+        className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--pb-ink-muted)] outline-none"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <p aria-live="polite" className="text-sm text-[var(--pb-ink-secondary)]">
+            <strong className="pb-mono font-semibold text-[var(--pb-ink)]">
+              {filteredModels.length}
+            </strong>{' '}
+            of <span className="pb-mono">{models.length}</span> models
+          </p>
+          {activeCount > 0 || filters.q || filters.sort !== 'default' ? (
             <button
               type="button"
-              onClick={() => void copyShareLink()}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={resetFilters}
+              className="pb-btn-ghost pb-btn-sm text-xs font-semibold text-[var(--pb-accent-text)]"
             >
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {copiedShareUrl ? 'Filter URL copied' : 'Share filters'}
+              Clear all
             </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1">
-              <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Supported
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <X className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" /> Unsupported
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <HelpCircle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /> Unknown
-            </span>
-            <Link
-              href="/tools/llm-selector"
-              className="font-semibold text-emerald-800 hover:underline"
-            >
-              Need workload recommendations? →
-            </Link>
-          </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void copyShareLink()}
+            className="pb-btn-secondary pb-btn-sm text-xs"
+          >
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {copiedShareUrl ? 'Filter URL copied' : 'Share filters'}
+          </button>
         </div>
 
-        {activeChips.length > 0 ? (
-          <div className="mb-3 flex flex-wrap items-center gap-1.5" aria-label="Active filters">
-            {activeChips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                onClick={() => clearChip(chip)}
-                aria-label={`Remove filter ${chip.label}`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
-              >
-                <span>{chip.label}</span>
-                <X className="h-3 w-3 shrink-0" aria-hidden="true" />
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden items-center gap-2.5 text-[11px] sm:flex">
+            <span className="inline-flex items-center gap-1">
+              <Check className="h-3.5 w-3.5 text-[var(--pb-verified)]" aria-hidden="true" />
+              Supported
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <X className="h-3.5 w-3.5 text-[var(--pb-danger)]" aria-hidden="true" />
+              Unsupported
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <HelpCircle className="h-3.5 w-3.5 text-[var(--pb-ink-muted)]" aria-hidden="true" />
+              Unknown
+            </span>
           </div>
-        ) : null}
 
-        {copyError ? (
-          <p role="status" className="mb-2 text-xs text-rose-700">
-            Could not copy to clipboard. Check browser permissions and try again.
-          </p>
-        ) : copiedId ? (
-          <p role="status" className="mb-2 text-xs text-[var(--models-accent)]">
-            Canonical ID copied: {copiedId}
-          </p>
-        ) : null}
+          <div
+            role="group"
+            aria-label="Table row density"
+            className="hidden xl:inline-flex items-center rounded-[var(--pb-radius-sm)] border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={density === 'comfortable'}
+              onClick={() => setDensity('comfortable')}
+              className={`rounded-[var(--pb-radius-xs)] px-2.5 py-1 text-[11px] font-medium transition ${
+                density === 'comfortable'
+                  ? 'bg-[var(--pb-surface)] text-[var(--pb-ink)] shadow-[var(--pb-shadow-xs)]'
+                  : 'text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)]'
+              }`}
+            >
+              Comfortable
+            </button>
+            <button
+              type="button"
+              aria-pressed={density === 'compact'}
+              onClick={() => setDensity('compact')}
+              className={`rounded-[var(--pb-radius-xs)] px-2.5 py-1 text-[11px] font-medium transition ${
+                density === 'compact'
+                  ? 'bg-[var(--pb-surface)] text-[var(--pb-ink)] shadow-[var(--pb-shadow-xs)]'
+                  : 'text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)]'
+              }`}
+            >
+              Compact
+            </button>
+          </div>
+        </div>
+      </div>
 
-        {selected.length > 0 && (
-          <aside className="selection-bar" aria-label="Selected models for comparison">
+      {/* Active Filter Chips */}
+      {activeChips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Active filters">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => clearChip(chip)}
+              aria-label={`Remove filter ${chip.label}`}
+              className="pb-chip"
+              aria-pressed="true"
+            >
+              <span>{chip.label}</span>
+              <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Copy feedback */}
+      {copyError ? (
+        <p role="status" className="text-xs font-medium text-[var(--pb-danger)]">
+          Could not copy to clipboard. Check browser permissions and try again.
+        </p>
+      ) : copiedId ? (
+        <p role="status" className="text-xs font-medium text-[var(--pb-accent-text)]">
+          Canonical ID copied: <span className="pb-mono">{copiedId}</span>
+        </p>
+      ) : null}
+
+      {/* Sticky Comparison Staging Bar */}
+      {selected.length > 0 ? (
+        <aside
+          aria-label="Selected models for comparison"
+          style={{ top: 'calc(var(--pb-header-h) + var(--site-banner-offset, 0px) + 0.5rem)' }}
+          className="sticky z-20 flex flex-wrap items-center gap-2 rounded-[var(--pb-radius-md)] border border-[var(--pb-accent-border)] bg-[var(--pb-surface-elevated)] px-3.5 py-2.5 shadow-[var(--pb-shadow-md)]"
+        >
+          <span className="text-xs font-semibold text-[var(--pb-ink-muted)]">
+            Compare ({selected.length}/6):
+          </span>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {selected.map((item) => (
               <button
                 key={item.slug}
                 type="button"
-                onClick={() => setSelected((items) => items.filter((v) => v.slug !== item.slug))}
+                onClick={() => toggleSelection(item)}
                 aria-label={`Remove ${item.name}`}
                 title={item.name}
+                className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-[var(--pb-border-strong)] bg-[var(--pb-surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--pb-ink)] transition hover:border-[var(--pb-danger-border)] hover:text-[var(--pb-danger)]"
               >
                 <span className="truncate">{item.name}</span>
-                <X size={15} className="shrink-0" />
+                <X className="h-3 w-3 shrink-0" aria-hidden="true" />
               </button>
             ))}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSelected([])}
+              className="pb-btn-ghost pb-btn-sm text-xs"
+            >
+              Clear
+            </button>
             {selected.length >= 2 ? (
               <Link
                 prefetch={false}
                 href={`/compare?models=${selected.map((m) => encodeURIComponent(m.slug)).join(',')}`}
+                className="pb-btn-primary pb-btn-sm"
               >
-                <Scale size={16} /> Compare ({selected.length})
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+                Compare ({selected.length})
               </Link>
             ) : (
-              <span role="status">Select 1–5 more</span>
+              <span role="status" className="text-xs font-medium text-[var(--pb-ink-muted)]">
+                Select 1–5 more
+              </span>
             )}
-          </aside>
-        )}
+          </div>
+        </aside>
+      ) : null}
 
-        {/* Mobile and tablet card list */}
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden" aria-label="Models">
-          {visibleModels.map((model) => {
-            const matchedAlias = findMatchedAlias(model, filters.q);
-            return (
-              <li
-                key={model.slug}
-                className="rounded-2xl border border-slate-300/70 bg-white/80 p-4 shadow-2xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  {selection(model)}
-                  <div className="min-w-0 flex-1">
+      {/* Mobile & Tablet Analytical Cards (< xl) */}
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden" aria-label="Models">
+        {visibleModels.map((model) => {
+          const matchedAlias = findMatchedAlias(model, filters.q);
+          const isSelected = selected.some((item) => item.slug === model.slug);
+          return (
+            <li
+              key={model.slug}
+              className={`pb-card p-4 ${
+                isSelected ? 'border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)]' : ''
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <label className="mt-0.5 inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    className="pb-checkbox"
+                    checked={isSelected}
+                    disabled={!isSelected && selected.length >= 6}
+                    aria-label={`Compare ${model.name}`}
+                    onChange={() => toggleSelection(model)}
+                  />
+                </label>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Link
                       prefetch={false}
                       href={`/models/${model.slug}`}
-                      className="block break-words text-[15px] font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 active:underline"
+                      className="break-words text-[15px] font-semibold tracking-tight text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
                     >
                       {model.name}
                     </Link>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      <Link
-                        prefetch={false}
-                        href={`/providers/${model.providerSlug}`}
-                        className="font-medium hover:underline"
-                      >
-                        {model.provider}
-                      </Link>
-                      {model.family ? ` · ${model.family}` : ''}
-                      {model.hostingProviderCount > 0
-                        ? ` · ${model.hostingProviderCount} host${model.hostingProviderCount === 1 ? '' : 's'}`
-                        : ''}
-                    </p>
-                    {matchedAlias ? (
-                      <p className="mt-0.5 text-[11px] font-medium text-[var(--models-accent)]">
-                        Alias: {matchedAlias.name ?? matchedAlias.slug}
-                      </p>
-                    ) : null}
+                    <ModelStatusBadge status={model.lifecycleStatus} />
                   </div>
-                  <div className="shrink-0 text-right font-mono text-xs tabular-nums text-slate-800">
-                    <span className="block font-semibold text-slate-950">
-                      {formatTokenRateCell(model.inputPer1M, model)}{' '}
-                      <span className="font-normal text-slate-500">in</span>
-                    </span>
-                    <span className="block text-slate-600">
-                      {formatTokenRateCell(model.outputPer1M, model)}{' '}
-                      <span className="text-slate-500">out</span>
-                    </span>
-                    <span className="mt-0.5 block text-[10px] text-slate-500">
-                      {model.pricingUnit === 'per_1m_tokens' ? '$/1M' : model.pricingUnit.replace(/_/g, ' ')}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
-                  <ModelStatusBadge status={model.lifecycleStatus} />
-                  {model.entityKind !== 'canonical_model' ? (
-                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                      {formatEntityKindLabel(model.entityKind)}
-                    </span>
-                  ) : null}
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                    {formatLicenseCategoryLabel(model.licenseCategory)}
-                  </span>
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] capitalize text-slate-600">
-                    {model.evidenceStatus} · {model.evidenceConfidence}
-                  </span>
-                </div>
-
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-slate-600">
-                  <span>
-                    {model.contextWindow || 'Unknown'} ctx
-                    {model.maxOutputTokens ? ` · ${model.maxOutputTokens} out` : ''}
-                  </span>
-                  {model.score !== null ? (
-                    <span className="font-mono font-semibold text-slate-800">
-                      Score {model.score.toFixed(1)}
-                    </span>
-                  ) : null}
-                  <span className="inline-flex items-center gap-1">
-                    <TriStateCapabilityMark state={model.reasoningState} label="Reasoning" /> Reason
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <TriStateCapabilityMark state={model.toolCallState} label="Tool Call" /> Tools
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <TriStateCapabilityMark state={model.structuredOutputState} label="Structured Output" /> JSON
-                  </span>
-                </div>
-
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <div className="flex min-w-0 items-center gap-1.5 font-mono text-slate-600">
-                    <span className="truncate">{model.canonicalModelKey}</span>
-                    <button
-                      type="button"
-                      aria-label={`Copy canonical model key ${model.canonicalModelKey}`}
-                      title="Copy canonical model key"
-                      onClick={() => void copyModelId(model.canonicalModelKey)}
-                      className="inline-flex h-7 w-7 shrink-0 touch-manipulation items-center justify-center rounded-md text-slate-600 active:bg-slate-200/70"
+                  <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+                    <Link
+                      prefetch={false}
+                      href={`/providers/${model.providerSlug}`}
+                      className="font-medium text-[var(--pb-ink-secondary)] hover:text-[var(--pb-accent-text)] hover:underline"
                     >
-                      {copiedId === model.canonicalModelKey ? (
-                        <Check aria-hidden="true" className="h-3.5 w-3.5" />
-                      ) : (
-                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
-                  <Link
-                    prefetch={false}
-                    href={`/alternatives/${model.slug}`}
-                    className="font-semibold text-emerald-800 hover:underline"
-                  >
-                    Alternatives →
-                  </Link>
+                      {model.provider}
+                    </Link>
+                    {model.family ? ` · ${model.family}` : ''}
+                    {model.hostingProviderCount > 0
+                      ? ` · ${model.hostingProviderCount} host${model.hostingProviderCount === 1 ? '' : 's'}`
+                      : ''}
+                  </p>
+                  {matchedAlias ? (
+                    <p className="mt-0.5 text-[11px] font-medium text-[var(--pb-accent-text)]">
+                      Alias: {matchedAlias.name ?? matchedAlias.slug}
+                    </p>
+                  ) : null}
                 </div>
-              </li>
-            );
-          })}
-          {filteredModels.length === 0 ? (
-            <li className="col-span-full rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-600 space-y-2">
-              <p className="font-semibold text-slate-900">No models match all active filters.</p>
-              <p className="text-xs text-slate-500">
-                Required capability filters exclude models with unknown or unverified capability metadata.
-              </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
+
+                <div className="pb-mono shrink-0 text-right text-xs">
+                  <span
+                    className={`block font-semibold ${
+                      model.inputPer1M === 0 && model.hasVerifiedFreeOffer
+                        ? 'text-[var(--pb-verified)]'
+                        : 'text-[var(--pb-ink)]'
+                    }`}
+                  >
+                    {formatTokenRateCell(model.inputPer1M, model)}{' '}
+                    <span className="font-sans text-[10px] font-normal text-[var(--pb-ink-muted)]">
+                      in
+                    </span>
+                  </span>
+                  <span className="block text-[var(--pb-ink-secondary)]">
+                    {formatTokenRateCell(model.outputPer1M, model)}{' '}
+                    <span className="font-sans text-[10px] text-[var(--pb-ink-muted)]">out</span>
+                  </span>
+                  <span className="mt-0.5 block font-sans text-[10px] text-[var(--pb-ink-muted)]">
+                    {model.pricingUnit === 'per_1m_tokens'
+                      ? '$/1M'
+                      : model.pricingUnit.replace(/_/g, ' ')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Metrics Grid */}
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-[var(--pb-radius-sm)] border border-[var(--pb-border-hairline)] bg-[var(--pb-surface-subtle)] px-3 py-2 text-xs">
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--pb-ink-muted)]">
+                    Context
+                  </span>
+                  <span className="pb-mono font-semibold text-[var(--pb-ink)]">
+                    {model.contextWindow || '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--pb-ink-muted)]">
+                    Score
+                  </span>
+                  <span className="pb-mono font-semibold text-[var(--pb-ink)]">
+                    {model.score !== null ? model.score.toFixed(1) : '—'}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--pb-ink-muted)]">
+                    Speed
+                  </span>
+                  <span className="pb-mono font-semibold text-[var(--pb-ink)]">
+                    {model.tokPerSec !== null ? `${Math.round(model.tokPerSec)} t/s` : '—'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Badges & Capabilities */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span className={getEvidenceBadgeClass(model.evidenceStatus)}>
+                  {model.evidenceStatus} · {model.evidenceConfidence}
+                </span>
+                <span className="pb-badge-neutral">
+                  {formatLicenseCategoryLabel(model.licenseCategory)}
+                </span>
+                {model.entityKind !== 'canonical_model' ? (
+                  <span className="pb-badge-neutral">{formatEntityKindLabel(model.entityKind)}</span>
+                ) : null}
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[var(--pb-ink-secondary)]">
+                <span className="inline-flex items-center gap-1">
+                  <TriStateCapabilityMark state={model.reasoningState} label="Reasoning" />
+                  Reason
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <TriStateCapabilityMark state={model.toolCallState} label="Tool Call" />
+                  Tools
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <TriStateCapabilityMark
+                    state={model.structuredOutputState}
+                    label="Structured Output"
+                  />
+                  JSON
+                </span>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pb-border-hairline)] pt-2.5 text-[11px]">
+                <div className="pb-mono flex min-w-0 items-center gap-1 text-[var(--pb-ink-muted)]">
+                  <span className="truncate">{model.canonicalModelKey}</span>
+                  <button
+                    type="button"
+                    aria-label={`Copy canonical model key ${model.canonicalModelKey}`}
+                    title="Copy canonical model key"
+                    onClick={() => void copyModelId(model.canonicalModelKey)}
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-hover)] hover:text-[var(--pb-ink)]"
+                  >
+                    {copiedId === model.canonicalModelKey ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--pb-verified)]" />
+                    ) : (
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+                <Link
+                  prefetch={false}
+                  href={`/alternatives/${model.slug}`}
+                  className="pb-link shrink-0 text-xs"
+                >
+                  Alternatives →
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+
+        {filteredModels.length === 0 ? (
+          <li className="pb-card col-span-full px-4 py-12 text-center space-y-2">
+            <p className="text-sm font-semibold text-[var(--pb-ink)]">
+              No models match all active filters.
+            </p>
+            <p className="text-xs text-[var(--pb-ink-muted)]">
+              Required capability filters exclude models with unknown or unverified capability
+              metadata.
+            </p>
+            <div className="pt-2">
+              <button type="button" onClick={resetFilters} className="pb-btn-primary pb-btn-sm">
                 Reset all filters
               </button>
-            </li>
-          ) : null}
-        </ul>
+            </div>
+          </li>
+        ) : null}
+      </ul>
 
-        {/* Desktop table */}
-        <div className="hidden overflow-x-auto table-scroll-x border-y border-slate-300/80 xl:block">
-          <table className="w-full table-fixed border-collapse text-left text-sm">
-            <colgroup>
-              {[25, 11, 10, 10, 9, 6, 6, 6, 7, 10].map((width, index) => (
-                <col key={index} style={{ width: `${width}%` }} />
-              ))}
-            </colgroup>
-            <thead>
-              <tr className="border-b border-slate-300/80 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                <th scope="col" className="py-3 pl-12 pr-4">Model &amp; Identity</th>
-                <th scope="col" className="px-3 py-3">Developer / Hosts</th>
-                <th scope="col" className="px-3 py-3">Context / Output</th>
-                <th scope="col" className="px-3 py-3">License &amp; Evidence</th>
-                <th scope="col" className="px-3 py-3">Modalities</th>
-                <th scope="col" className="px-2 py-3 text-center">Reason</th>
-                <th scope="col" className="px-2 py-3 text-center">Tools</th>
-                <th scope="col" className="px-2 py-3 text-center">JSON</th>
-                <th scope="col" className="px-2 py-3 text-right">Score</th>
-                <th scope="col" className="py-3 pl-3 text-right">In / out · $/1M</th>
+      {/* Desktop Analytical Table (xl+) */}
+      <div className="pb-card hidden overflow-hidden xl:block">
+        <div className="pb-scroll-x">
+          <table className="pb-table min-w-[920px]">
+            <thead className="bg-[var(--pb-surface-subtle)]">
+              <tr>
+                <th scope="col" className="w-9 !pl-3 !pr-1">
+                  <span className="sr-only">Compare</span>
+                </th>
+                <th scope="col" className="min-w-[200px] !px-2.5">
+                  Model &amp; Identity
+                </th>
+                <th scope="col" className="min-w-[116px] !px-2.5">
+                  Developer / Hosts
+                </th>
+                <th scope="col" className="min-w-[88px] !px-2.5">
+                  Context / Out
+                </th>
+                <th scope="col" className="min-w-[112px] !px-2.5">
+                  Capabilities
+                </th>
+                <th scope="col" className="min-w-[78px] !px-2.5 !text-right">
+                  Score
+                </th>
+                <th scope="col" className="min-w-[68px] !px-2.5 !text-right">
+                  Speed
+                </th>
+                <th scope="col" className="min-w-[116px] !px-2.5 !text-right">
+                  In / Out · $/1M
+                </th>
+                <th scope="col" className="min-w-[108px] !px-2.5">
+                  Evidence &amp; License
+                </th>
               </tr>
             </thead>
             <tbody>
               {visibleModels.map((model) => {
                 const matchedAlias = findMatchedAlias(model, filters.q);
+                const isSelected = selected.some((item) => item.slug === model.slug);
                 return (
                   <tr
                     key={model.slug}
-                    className="group border-b border-slate-200/80 transition-colors hover:bg-white/65"
+                    className={isSelected ? 'bg-[var(--pb-accent-soft)]' : undefined}
                   >
-                    <th scope="row" className="relative py-4 pl-12 pr-4 align-top font-normal">
-                      {selection(model)}
+                    <td className={`!pl-3 !pr-1 align-top ${cellPad}`}>
+                      <label className="mt-0.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center">
+                        <input
+                          type="checkbox"
+                          className="pb-checkbox"
+                          checked={isSelected}
+                          disabled={!isSelected && selected.length >= 6}
+                          aria-label={`Compare ${model.name}`}
+                          onChange={() => toggleSelection(model)}
+                        />
+                      </label>
+                    </td>
+
+                    <td className={`!px-2.5 align-top ${cellPad}`}>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Link
                           prefetch={false}
                           href={`/models/${model.slug}`}
-                          className="font-semibold tracking-tight text-slate-950 decoration-[var(--models-accent)] underline-offset-4 group-hover:underline"
+                          className="font-semibold tracking-tight text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
                         >
                           {model.name}
                         </Link>
                         <ModelStatusBadge status={model.lifecycleStatus} />
                         {model.entityKind !== 'canonical_model' ? (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          <span className="pb-badge-neutral">
                             {formatEntityKindLabel(model.entityKind)}
                           </span>
                         ) : null}
                       </div>
                       {matchedAlias ? (
-                        <div className="mt-1 text-[11px] font-medium text-[var(--models-accent)]">
+                        <div className="mt-0.5 text-[11px] font-medium text-[var(--pb-accent-text)]">
                           Alias: {matchedAlias.name ?? matchedAlias.slug}
                         </div>
                       ) : null}
-                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-600">
-                        <span className="truncate">{model.canonicalModelKey}</span>
+                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--pb-ink-muted)]">
+                        <span className="pb-mono max-w-[140px] truncate">
+                          {model.canonicalModelKey}
+                        </span>
                         <button
                           type="button"
                           aria-label={`Copy canonical model key ${model.canonicalModelKey}`}
                           title="Copy canonical model key"
                           onClick={() => void copyModelId(model.canonicalModelKey)}
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-200/70 hover:text-slate-900"
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-hover)] hover:text-[var(--pb-ink)]"
                         >
                           {copiedId === model.canonicalModelKey ? (
-                            <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                            <Check
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 text-[var(--pb-verified)]"
+                            />
                           ) : (
-                            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                            <Copy aria-hidden="true" className="h-3 w-3" />
                           )}
                         </button>
+                        <span aria-hidden="true" className="text-[var(--pb-border-strong)]">
+                          ·
+                        </span>
                         <Link
                           prefetch={false}
                           href={`/alternatives/${model.slug}`}
-                          className="ml-1 font-sans text-[11px] font-semibold text-emerald-800 hover:underline"
+                          className="pb-link shrink-0 whitespace-nowrap text-[11px]"
                         >
                           Alternatives
                         </Link>
                       </div>
-                    </th>
-                    <td className="px-3 py-4 align-top text-xs">
+                    </td>
+
+                    <td className={`!px-2.5 align-top text-xs ${cellPad}`}>
                       <Link
                         prefetch={false}
                         href={`/providers/${model.providerSlug}`}
-                        className="font-semibold text-slate-800 hover:underline"
+                        className="block font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
                       >
                         {model.provider}
                       </Link>
                       {model.family ? (
-                        <span className="block text-[11px] text-slate-500">{model.family}</span>
+                        <span className="block truncate text-[11px] text-[var(--pb-ink-muted)]">
+                          {model.family}
+                        </span>
                       ) : null}
                       <Link
                         prefetch={false}
                         href={`/models/${model.slug}#hosting-endpoints`}
-                        className="mt-0.5 inline-block text-[11px] font-medium text-[var(--models-accent)] hover:underline"
+                        className="mt-0.5 block text-[11px] font-medium text-[var(--pb-accent-text)] hover:underline"
                       >
                         {model.hostingProviderCount} serving host
                         {model.hostingProviderCount === 1 ? '' : 's'}
                       </Link>
                     </td>
-                    <td className="px-3 py-4 align-top text-xs leading-5 text-slate-600">
-                      <span className="block">{model.contextWindow || 'Unknown'} ctx</span>
-                      <span className="block text-slate-500">
+
+                    <td className={`!px-2.5 pb-mono align-top text-xs ${cellPad}`}>
+                      <span className="block font-medium text-[var(--pb-ink)]">
+                        {model.contextWindow || '—'}
+                      </span>
+                      <span className="block text-[11px] text-[var(--pb-ink-muted)]">
                         {model.maxOutputTokens ? `${model.maxOutputTokens} out` : '— out'}
                       </span>
                     </td>
-                    <td className="px-3 py-4 align-top text-xs leading-5">
-                      <span className="block font-medium text-slate-800">
-                        {formatLicenseCategoryLabel(model.licenseCategory)}
-                      </span>
-                      <span className="block text-[11px] capitalize text-slate-500">
-                        {model.evidenceStatus} · {model.evidenceConfidence}
-                      </span>
-                    </td>
-                    <td className="px-3 py-4 align-top">
-                      <div className="flex flex-wrap gap-1">
-                        {model.modalities.map((modality) => (
+
+                    <td className={`!px-2.5 align-top ${cellPad}`}>
+                      <div className="flex items-center gap-1.5">
+                        <TriStateCapabilityMark state={model.reasoningState} label="Reasoning" />
+                        <TriStateCapabilityMark state={model.toolCallState} label="Tool Calling" />
+                        <TriStateCapabilityMark
+                          state={model.structuredOutputState}
+                          label="Structured Output"
+                        />
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {model.modalities.slice(0, 3).map((modality) => (
                           <span
                             key={modality}
-                            className="rounded-md bg-slate-100/80 px-1.5 py-0.5 text-[10px] capitalize text-slate-600"
+                            className="rounded bg-[var(--pb-surface-subtle)] px-1.5 py-0.5 text-[10px] font-medium capitalize text-[var(--pb-ink-muted)]"
                           >
-                            {modality === 'embedding' ? 'Embeddings' : modality}
+                            {modality === 'embedding' ? 'Embed' : modality}
                           </span>
                         ))}
                       </div>
                     </td>
-                    <td className="px-2 py-4 text-center">
-                      <TriStateCapabilityMark state={model.reasoningState} label="Reasoning" />
+
+                    <td className={`!px-2.5 pb-mono align-top text-right text-xs ${cellPad}`}>
+                      {model.score !== null ? (
+                        <div className="inline-flex flex-col items-end">
+                          <span className="font-semibold text-[var(--pb-ink)]">
+                            {model.score.toFixed(1)}
+                          </span>
+                          <div
+                            aria-hidden="true"
+                            className="mt-1 h-1.5 w-12 overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]"
+                          >
+                            <div
+                              className="h-full rounded-full bg-[var(--pb-accent)]"
+                              style={{ width: `${Math.min(100, Math.max(4, model.score))}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-[var(--pb-ink-muted)]">—</span>
+                      )}
                     </td>
-                    <td className="px-2 py-4 text-center">
-                      <TriStateCapabilityMark state={model.toolCallState} label="Tool Calling" />
+
+                    <td className={`!px-2.5 pb-mono align-top text-right text-xs ${cellPad}`}>
+                      {model.tokPerSec !== null ? (
+                        <span className="font-medium text-[var(--pb-ink)]">
+                          {Math.round(model.tokPerSec)}
+                          <span className="ml-0.5 font-sans text-[10px] text-[var(--pb-ink-muted)]">
+                            t/s
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-[var(--pb-ink-muted)]">—</span>
+                      )}
                     </td>
-                    <td className="px-2 py-4 text-center">
-                      <TriStateCapabilityMark state={model.structuredOutputState} label="Structured Output" />
+
+                    <td className={`!px-2.5 pb-mono align-top text-right text-xs whitespace-nowrap ${cellPad}`}>
+                      <span
+                        className={`block font-semibold ${
+                          model.inputPer1M === 0 && model.hasVerifiedFreeOffer
+                            ? 'text-[var(--pb-verified)]'
+                            : 'text-[var(--pb-ink)]'
+                        }`}
+                      >
+                        {formatTokenRateCell(model.inputPer1M, model)}
+                        <span className="ml-1 font-sans text-[10px] font-normal text-[var(--pb-ink-muted)]">
+                          in
+                        </span>
+                      </span>
+                      <span className="block text-[var(--pb-ink-secondary)]">
+                        {formatTokenRateCell(model.outputPer1M, model)}
+                        <span className="ml-1 font-sans text-[10px] text-[var(--pb-ink-muted)]">
+                          out
+                        </span>
+                      </span>
                     </td>
-                    <td className="px-2 py-4 text-right font-mono text-xs tabular-nums text-slate-800">
-                      {model.score !== null ? model.score.toFixed(1) : '—'}
-                    </td>
-                    <td className="py-4 pl-3 text-right font-mono text-xs tabular-nums text-slate-700">
-                      <span>{formatTokenRateCell(model.inputPer1M, model)}</span>
-                      <span className="px-1 text-slate-400">/</span>
-                      <span>{formatTokenRateCell(model.outputPer1M, model)}</span>
+
+                    <td className={`!px-2.5 align-top text-xs ${cellPad}`}>
+                      <span className={`${getEvidenceBadgeClass(model.evidenceStatus)} capitalize`}>
+                        {model.evidenceStatus}
+                      </span>
+                      <span className="mt-1 block text-[11px] text-[var(--pb-ink-muted)]">
+                        {formatLicenseCategoryLabel(model.licenseCategory)}
+                      </span>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+
           {filteredModels.length === 0 ? (
-            <div className="px-4 py-14 text-center text-sm text-slate-600 space-y-2">
-              <p className="font-semibold text-slate-900">No models match all active filters.</p>
-              <p className="text-xs text-slate-500">
-                Try clearing a required capability, relaxing context/pricing filters, or switching lifecycle status.
+            <div className="px-4 py-14 text-center space-y-2">
+              <p className="text-sm font-semibold text-[var(--pb-ink)]">
+                No models match all active filters.
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                Reset all filters
-              </button>
+              <p className="text-xs text-[var(--pb-ink-muted)]">
+                Try clearing a required capability, relaxing context/pricing filters, or switching
+                lifecycle status.
+              </p>
+              <div className="pt-2">
+                <button type="button" onClick={resetFilters} className="pb-btn-primary pb-btn-sm">
+                  Reset all filters
+                </button>
+              </div>
             </div>
           ) : null}
         </div>
-
-        {filteredModels.length > 0 ? (
-          <nav
-            aria-label="Model directory pages"
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"
-          >
-            <p>
-              Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredModels.length)} of{' '}
-              {filteredModels.length}
-            </p>
-            {pageCount > 1 ? (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={safePage === 1}
-                  onClick={() => changePage(safePage - 1)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Previous
-                </button>
-                <span aria-live="polite">
-                  Page {safePage} of {pageCount}
-                </span>
-                <button
-                  type="button"
-                  disabled={safePage === pageCount}
-                  onClick={() => changePage(safePage + 1)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            ) : null}
-          </nav>
-        ) : null}
-
-        <p className="mt-3 text-right text-[11px] text-slate-600">
-          Prices shown as input / output USD per 1M tokens where applicable; verified $0 free offers are labeled explicitly and never conflated with missing rates.
-        </p>
       </div>
+
+      {/* Pagination */}
+      {filteredModels.length > 0 ? (
+        <nav
+          aria-label="Model directory pages"
+          className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--pb-ink-muted)]"
+        >
+          <p className="pb-mono">
+            Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredModels.length)} of{' '}
+            {filteredModels.length}
+          </p>
+          {pageCount > 1 ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => changePage(safePage - 1)}
+                className="pb-btn-secondary pb-btn-sm"
+              >
+                Previous
+              </button>
+              <span aria-live="polite" className="pb-mono px-1 text-[var(--pb-ink-secondary)]">
+                Page {safePage} of {pageCount}
+              </span>
+              <button
+                type="button"
+                disabled={safePage === pageCount}
+                onClick={() => changePage(safePage + 1)}
+                className="pb-btn-secondary pb-btn-sm"
+              >
+                Next
+              </button>
+            </div>
+          ) : null}
+        </nav>
+      ) : null}
+
+      <p className="text-right text-[11px] text-[var(--pb-ink-muted)]">
+        Prices shown as input / output USD per 1M tokens where applicable; verified $0 free offers
+        are labeled explicitly and never conflated with missing rates.
+      </p>
     </section>
   );
 }
