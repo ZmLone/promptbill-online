@@ -238,12 +238,14 @@ export async function toggleVote(
   }
 }
 
-/** InteractionCounter JSON-LD fragment for a model's real upvote count. */
+/** InteractionCounter JSON-LD fragment for a model's real upvote count (omitted when 0). */
 export function voteInteractionStatistic(count: number, url: string) {
+  const safeCount = Math.floor(count);
+  if (!Number.isFinite(safeCount) || safeCount <= 0) return null;
   return {
     '@type': 'InteractionCounter',
-    interactionType: { '@type': 'UpvoteAction' },
-    userInteractionCount: Math.max(0, Math.floor(count) || 0),
+    interactionType: 'https://schema.org/LikeAction',
+    userInteractionCount: safeCount,
     url,
   };
 }

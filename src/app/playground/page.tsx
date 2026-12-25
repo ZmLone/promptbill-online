@@ -151,29 +151,6 @@ export default async function PlaygroundPage() {
         ],
       },
       {
-        '@type': 'SoftwareApplication',
-        '@id': `${PAGE_URL}#software`,
-        name: 'PromptBill LLM Playground',
-        url: PAGE_URL,
-        applicationCategory: 'DeveloperApplication',
-        applicationSubCategory: 'AI Model Testing Tool',
-        operatingSystem: 'Web',
-        dateModified: syncDateIso,
-        description: PAGE_DESC,
-        publisher: { '@id': 'https://promptbill.online/#organization' },
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
-        featureList: [
-          'Live side-by-side model responses with measured latency',
-          'Exact per-request and scaled request-volume cost estimates',
-          'Browse the full catalog grouped by provider, speed, and price tier',
-        ],
-      },
-      {
         '@type': 'FAQPage',
         mainEntity: faqItems.map((item) => ({
           '@type': 'Question',

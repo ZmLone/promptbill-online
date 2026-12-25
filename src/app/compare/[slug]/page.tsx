@@ -340,13 +340,13 @@ export default async function ComparePage({
         inLanguage: 'en-US',
         about: [
           {
-            '@type': 'SoftwareApplication',
+            '@type': 'WebAPI',
             '@id': `https://promptbill.online/models/${modelA.slug}#model`,
             name: modelA.name,
             url: `https://promptbill.online/models/${modelA.slug}`,
           },
           {
-            '@type': 'SoftwareApplication',
+            '@type': 'WebAPI',
             '@id': `https://promptbill.online/models/${modelB.slug}#model`,
             name: modelB.name,
             url: `https://promptbill.online/models/${modelB.slug}`,

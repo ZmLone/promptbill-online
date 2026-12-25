@@ -190,15 +190,18 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebApplication',
-        '@id': `${HOME_URL}/#webapp`,
-        name: 'PromptBill',
+        '@type': 'WebPage',
+        '@id': `${HOME_URL}/#webpage`,
         url: HOME_URL,
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web',
-        dateModified: syncDateIso,
+        name: 'PromptBill — LLM API Pricing, Benchmarks & Cost Intelligence',
         description: HOME_DESCRIPTION,
-        publisher: { '@id': `${HOME_URL}/#organization` },
+        dateModified: syncDateIso,
+        inLanguage: 'en-US',
+        isPartOf: { '@id': `${HOME_URL}/#website` },
+        about: {
+          '@type': 'Thing',
+          name: 'Large Language Model API Pricing and Benchmarks',
+        },
         speakable: {
           '@type': 'SpeakableSpecification',
           cssSelector: ['[data-geo-summary="true"]'],

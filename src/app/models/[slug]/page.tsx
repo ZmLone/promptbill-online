@@ -36,7 +36,7 @@ import { getReadyMultimodalCategoriesForModel } from '@/lib/multimodalToolData';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
 import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
-import { getVoteCounts, voteInteractionStatistic } from '@/lib/votesServer';
+import { getVoteCounts } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 import { MarkdownContent } from '@/components/MarkdownContent';
 
@@ -563,61 +563,67 @@ export default async function ModelDetailPage({ params }: PageProps) {
         }
       : fallbackOffer;
 
+  const specVariables = [
+    ...(model.score !== null
+      ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
+      : []),
+    ...(scorePerDollar !== 'N/A'
+      ? [{ '@type': 'PropertyValue', name: 'Value Efficiency (Score/$)', value: scorePerDollar }]
+      : []),
+    ...(model.contextWindow
+      ? [{ '@type': 'PropertyValue', name: 'Context Window', value: model.contextWindow }]
+      : []),
+    ...(primaryTps !== null
+      ? [{ '@type': 'PropertyValue', name: 'Throughput (tok/s)', value: String(primaryTps) }]
+      : []),
+    ...(model.family
+      ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
+      : []),
+    {
+      '@type': 'PropertyValue',
+      name: 'Hosting Provider Count',
+      value: String(model.hostingEndpoints.length),
+    },
+    ...(statusKey
+      ? [
+          {
+            '@type': 'PropertyValue',
+            name: 'Lifecycle Status',
+            value: statusBadge?.label ?? statusKey,
+          } as const,
+        ]
+      : []),
+  ];
+
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'SoftwareApplication',
+        '@type': 'WebAPI',
         '@id': `${canonical}#model`,
         name: model.name,
         ...(aliasAlternateNames.length > 0 ? { alternateName: aliasAlternateNames } : {}),
-        applicationCategory: 'DeveloperApplication',
-        applicationSubCategory: 'AI Language Model API',
-        operatingSystem: 'Cloud API',
+        category: 'AI Language Model API',
+        serviceType: 'Large Language Model API',
         url: canonical,
-        ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
-        author: {
+        provider: {
           '@type': 'Organization',
           name: model.provider,
           url: `https://promptbill.online/providers/${model.providerSlug}`,
         },
         description: overviewDescription,
-        interactionStatistic: voteInteractionStatistic(
-          modelVoteCount,
-          `https://promptbill.online/playground?model=${model.slug}`,
-        ),
         ...(aggregateOffer ? { offers: aggregateOffer } : {}),
-        additionalProperty: [
-          ...(model.score !== null
-            ? [{ '@type': 'PropertyValue', name: 'Benchmark Score', value: String(model.score) }]
-            : []),
-          ...(scorePerDollar !== 'N/A'
-            ? [{ '@type': 'PropertyValue', name: 'Value Efficiency (Score/$)', value: scorePerDollar }]
-            : []),
-          ...(model.contextWindow
-            ? [{ '@type': 'PropertyValue', name: 'Context Window', value: model.contextWindow }]
-            : []),
-          ...(primaryTps !== null
-            ? [{ '@type': 'PropertyValue', name: 'Throughput (tok/s)', value: String(primaryTps) }]
-            : []),
-          ...(model.family
-            ? [{ '@type': 'PropertyValue', name: 'Model Family', value: model.family }]
-            : []),
-          {
-            '@type': 'PropertyValue',
-            name: 'Hosting Provider Count',
-            value: String(model.hostingEndpoints.length),
-          },
-          ...(statusKey
-            ? [
-                {
-                  '@type': 'PropertyValue',
-                  name: 'Lifecycle Status',
-                  value: statusBadge?.label ?? statusKey,
-                } as const,
-              ]
-            : []),
-        ],
+      },
+      {
+        '@type': 'Dataset',
+        '@id': `${canonical}#specs`,
+        name: `${model.name} Specifications & Benchmark Telemetry`,
+        description: overviewDescription,
+        url: canonical,
+        about: { '@id': `${canonical}#model` },
+        creator: { '@id': 'https://promptbill.online/#organization' },
+        ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
+        variableMeasured: specVariables,
       },
       {
         '@type': 'TechArticle',
