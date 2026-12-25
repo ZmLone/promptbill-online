@@ -171,7 +171,7 @@ export default async function BestWorkloadPage({
         mainEntity: { '@id': `${canonicalUrl}#itemlist` },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]'],
+          cssSelector: ['[data-key-facts="true"]'],
         },
       },
       {
@@ -206,7 +206,7 @@ export default async function BestWorkloadPage({
       <JsonLd data={jsonLd} />
       <div className="space-y-5">
         <div
-          data-geo-facts="true"
+          data-key-facts="true"
           className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-700 space-y-1.5"
         >
           <p className="font-semibold text-slate-900">Ranking methodology &amp; caveats</p>

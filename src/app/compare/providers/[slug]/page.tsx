@@ -185,7 +185,7 @@ export default async function ProviderComparisonPage({
         publisher: { '@id': 'https://promptbill.online/#organization' },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]'],
+          cssSelector: ['[data-key-facts="true"]'],
         },
       },
       {
@@ -219,7 +219,7 @@ export default async function ProviderComparisonPage({
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
             {nameA} vs {nameB} API Pricing &amp; Benchmarks
           </h1>
-          <p data-geo-facts="true" className="text-sm text-slate-700 leading-relaxed">
+          <p data-key-facts="true" className="text-sm text-slate-700 leading-relaxed">
             {summaryText}
           </p>
 

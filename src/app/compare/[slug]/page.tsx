@@ -20,7 +20,7 @@ import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetai
 import { JsonLd } from '../../../components/JsonLd';
 import { formatTokenPrice } from '../../../lib/formatPrice';
 import { normalizeProvider } from '../../../lib/taxonomy';
-import { clampMetaDescription, canonicalUrl } from '../../../lib/seo';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -83,7 +83,10 @@ function resolveLastVerified(modelA: CatalogModel, modelB: CatalogModel): string
 
 function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
   const pair = `${modelA.name} vs ${modelB.name}`;
-  return pair.length > 42 ? pair : `${pair} – Price & Speed`;
+  if (`${pair} – Price & Speed`.length <= 52) return `${pair} – Price & Speed`;
+  if (`${pair} – Pricing`.length <= 52) return `${pair} – Pricing`;
+  if (pair.length <= 52) return pair;
+  return clampPageTitle(pair, 52);
 }
 
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
@@ -356,7 +359,7 @@ export default async function ComparePage({
         publisher: { '@id': 'https://promptbill.online/#organization' },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]'],
+          cssSelector: ['[data-key-facts="true"]'],
         },
       },
       {
@@ -428,7 +431,7 @@ export default async function ComparePage({
           </div>
 
           <p
-            data-geo-facts="true"
+            data-key-facts="true"
             className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 text-sm sm:text-base leading-relaxed text-stone-800"
           >
             {answerFirstSummary}

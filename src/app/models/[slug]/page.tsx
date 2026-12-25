@@ -35,7 +35,7 @@ import {
 import { getReadyMultimodalCategoriesForModel } from '@/lib/multimodalToolData';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
-import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
+import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -189,7 +189,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ctxPart = model.contextWindow ? `, ${model.contextWindow} context` : '';
   const statusBadge = getModelStatusBadge(model);
   const statusPart = statusBadge ? ` (${statusBadge.label})` : '';
-  const baseTitle = `${model.name} API Pricing & Benchmarks`;
+  const baseTitle =
+    `${model.name} API Pricing & Benchmarks`.length <= 52
+      ? `${model.name} API Pricing & Benchmarks`
+      : `${model.name} API Pricing`.length <= 52
+      ? `${model.name} API Pricing`
+      : `${model.name} Pricing`.length <= 52
+      ? `${model.name} Pricing`
+      : `${clampPageTitle(model.name, 44)} Pricing`;
   const description = clampMetaDescription(
     `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
@@ -636,7 +643,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         about: { '@id': `${canonical}#model` },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]', 'h1'],
+          cssSelector: ['[data-key-facts="true"]', 'h1'],
         },
         author: { '@id': 'https://promptbill.online/#organization' },
         publisher: { '@id': 'https://promptbill.online/#organization' },
@@ -1337,7 +1344,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
           />
 
           {/* 10. Canonical Model Facts Footer */}
-          <section data-geo-facts="true" className="pb-panel p-5 sm:p-6">
+          <section data-key-facts="true" className="pb-panel p-5 sm:p-6">
             <h2 id="model-facts-heading" className="text-sm font-semibold text-[var(--pb-ink)]">
               Model facts
             </h2>

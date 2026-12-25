@@ -547,7 +547,7 @@ export const CompareSlugInteractive: React.FC<CompareSlugInteractiveProps> = ({
     <div className="space-y-8">
       {/* Apple-Minimalist Hero Verdict & Dual Model Stage */}
       <section
-        data-geo-facts="true"
+        data-key-facts="true"
         className="rounded-3xl border border-slate-200/90 bg-gradient-to-b from-white via-slate-50/40 to-emerald-50/30 p-5 sm:p-8 shadow-xs space-y-6"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

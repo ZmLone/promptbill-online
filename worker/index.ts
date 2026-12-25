@@ -76,12 +76,17 @@ const worker = {
       }
       return applySecurityHeaders(new Response(assetRes.body, { status: assetRes.status, headers }), url);
     }
+    const withNoindex = (res: Response) => {
+      const headers = new Headers(res.headers);
+      if (!headers.has('X-Robots-Tag')) headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    };
     const load = routes[path];
-    if (!load) return applySecurityHeaders(Response.json({ error: 'Unknown endpoint' }, { status: 404 }), url);
+    if (!load) return applySecurityHeaders(withNoindex(Response.json({ error: 'Unknown endpoint' }, { status: 404 })), url);
     const route = await load();
     const handler = request.method === 'GET' ? route.GET : request.method === 'POST' ? route.POST : undefined;
-    if (!handler) return applySecurityHeaders(new Response(null, { status: 405 }), url);
-    return applySecurityHeaders(await handler(new NextRequest(request)), url);
+    if (!handler) return applySecurityHeaders(withNoindex(new Response(null, { status: 405 })), url);
+    return applySecurityHeaders(withNoindex(await handler(new NextRequest(request))), url);
   },
 };
 

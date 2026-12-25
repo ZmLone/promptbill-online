@@ -204,7 +204,7 @@ export default async function HomePage() {
         },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-summary="true"]'],
+          cssSelector: ['[data-page-summary="true"]'],
         },
       },
       {
@@ -260,7 +260,7 @@ export default async function HomePage() {
                   Precision pricing intelligence for production AI.
                 </h1>
                 <p
-                  data-geo-summary="true"
+                  data-page-summary="true"
                   className="max-w-xl text-[1.0625rem] leading-[1.6] sm:text-[1.125rem]"
                   style={{ color: 'var(--pb-ink-secondary)' }}
                 >

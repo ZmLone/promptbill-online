@@ -89,7 +89,7 @@ export default function Page() {
       <JsonLd data={jsonLd} />
       <div className="space-y-4">
         <div
-          data-geo-summary="true"
+          data-page-summary="true"
           className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-700 space-y-1"
         >
           <p>

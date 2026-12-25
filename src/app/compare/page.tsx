@@ -100,7 +100,7 @@ export default function ComparePage() {
           <Scale aria-hidden="true" />
           <div>
             <h1 data-hero-heading="true">Compare AI models</h1>
-            <p data-geo-summary="true">
+            <p data-page-summary="true">
               Compare up to six of {models.length} models with live workload endpoint re-evaluation,
               tri-state capabilities, saved comparisons, and CSV export.
             </p>
