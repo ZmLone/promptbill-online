@@ -54,13 +54,13 @@ export function ShareChartAction({
   return (
     <div
       data-no-export="true"
-      className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-semibold"
+      className="inline-flex flex-wrap items-center gap-1.5 text-xs"
     >
       <button
         type="button"
         onClick={handleDownloadPng}
         disabled={status === "exporting"}
-        className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50 cursor-pointer"
+        className="pb-btn-secondary pb-btn-sm !text-[11px]"
         title="Download PNG snapshot"
       >
         {status === "exporting" ? "Saving..." : "PNG"}
@@ -68,7 +68,7 @@ export function ShareChartAction({
       <button
         type="button"
         onClick={handleShareX}
-        className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
+        className="pb-btn-secondary pb-btn-sm !text-[11px]"
         title="Share on X"
       >
         Share on X
@@ -76,7 +76,7 @@ export function ShareChartAction({
       <button
         type="button"
         onClick={handleCopyLink}
-        className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
+        className="pb-btn-secondary pb-btn-sm !text-[11px]"
         title="Copy chart link"
       >
         {status === "copied" ? "Copied" : "Copy Link"}

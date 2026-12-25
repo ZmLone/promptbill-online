@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import '@/design-system/tokens.css';
+import '@/design-system/primitives.css';
 import { ProductionAppShellClient } from './ProductionAppShellClient';
 
 /**

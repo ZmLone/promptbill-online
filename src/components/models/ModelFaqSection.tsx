@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Check, Copy } from "lucide-react";
 
 export interface ModelFaqEntry {
   question: string;
@@ -44,14 +45,12 @@ export function ModelFaqSection({
   return (
     <section
       id="faq"
-      className="scroll-mt-subnav rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+      className="pb-card scroll-mt-subnav p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-            Quick Answers &amp; Citations
-          </span>
-          <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+          <p className="pb-eyebrow">Quick Answers &amp; Citations</p>
+          <h2 className="pb-h3 mt-1 text-lg">
             Frequently Asked Questions — {modelName}
           </h2>
         </div>
@@ -59,19 +58,29 @@ export function ModelFaqSection({
         <button
           type="button"
           onClick={() => copyText(fullSummarySnippet, "all-summary")}
-          className="inline-flex min-h-[40px] items-center rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 cursor-pointer"
+          className="pb-btn-secondary pb-btn-sm"
         >
-          {copiedKey === "all-summary" ? "Copied Summary" : "Copy Summary"}
+          {copiedKey === "all-summary" ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-[var(--pb-verified)]" aria-hidden="true" />
+              Copied Summary
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              Copy Summary
+            </>
+          )}
         </button>
       </div>
 
       {/* Concise model fact summary */}
-      <div className="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 text-xs leading-relaxed text-stone-700">
-        <span className="font-bold text-stone-900">Model Fact Summary: </span>
+      <div className="pb-panel mt-4 p-4 text-xs leading-relaxed text-[var(--pb-ink-secondary)]">
+        <span className="font-semibold text-[var(--pb-ink)]">Model Fact Summary: </span>
         <span>{summaryText}</span>
       </div>
 
-      <div className="mt-5 divide-y divide-stone-100">
+      <div className="mt-5 divide-y divide-[var(--pb-border-hairline)]">
         {faqs.map((item, idx) => {
           const key = `faq-${idx}`;
           const isCopied = copiedKey === key;
@@ -80,17 +89,29 @@ export function ModelFaqSection({
           return (
             <div key={item.question} className="py-4 first:pt-0 last:pb-0">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-sm font-bold text-stone-900">{item.question}</h3>
+                <h3 className="text-sm font-semibold text-[var(--pb-ink)]">{item.question}</h3>
                 <button
                   type="button"
                   onClick={() => copyText(formattedAnswer, key)}
-                  className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition-colors hover:bg-stone-50 hover:text-stone-900 cursor-pointer"
+                  className="pb-btn-ghost pb-btn-sm shrink-0 !text-[11px]"
                   aria-label={`Copy answer for: ${item.question}`}
                 >
-                  {isCopied ? "Copied" : "Copy Answer"}
+                  {isCopied ? (
+                    <>
+                      <Check className="h-3 w-3 text-[var(--pb-verified)]" aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      Copy
+                    </>
+                  )}
                 </button>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{item.answer}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--pb-ink-secondary)]">
+                {item.answer}
+              </p>
             </div>
           );
         })}

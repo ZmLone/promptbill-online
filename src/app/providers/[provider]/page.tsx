@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SiteShell } from '../../../components/SiteShell';
+import { ProductionAppShell } from '../../../components/shell/ProductionAppShell';
+import { ProviderLogo } from '../../../components/ProviderLogo';
 import { ProviderHubClient, type HubModelItem } from '../../../components/ProviderHubClient';
 import {
   getIncludedCatalogModels,
@@ -400,130 +401,268 @@ export default async function ProviderHubPage({
     ],
   };
 
+  const verifiedModelsCount = matchingModels.filter(
+    (m) => (m.evidenceStatus ?? '').toLowerCase() === 'verified',
+  ).length;
+
   return (
-    <SiteShell
-      title={`${currentProv.name} Models, Pricing & Benchmarks`}
-      subtitle={`PROMPTBILL.ONLINE/PROVIDERS/${currentProv.slug.toUpperCase()} · ${matchingModels.length} MODELS · ${activeMatchingModels.length} ACTIVE · SNAPSHOT: ${REGISTRY_SNAPSHOT.generatedMonthYear.toUpperCase()}`}
+    <ProductionAppShell
+      currentPath={`/providers/${currentProv.slug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'AI Models', href: '/models' },
+        { label: currentProv.name },
+      ]}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <div className="min-w-0 space-y-5">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      <div
-        className="-mt-8 sm:-mt-10 rounded-2xl px-1 sm:px-2 py-2 space-y-3.5 text-slate-900"
-        style={{
-          background:
-            'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #f8fafc 100%)',
-        }}
-      >
-        <div className="space-y-2.5">
-          <p className="text-[13px] font-medium text-slate-800 leading-relaxed">
-            PromptBill tracks <strong className="text-slate-950">{matchingModels.length}</strong>{' '}
-            <strong className="text-slate-950">{currentProv.name}</strong> models (
-            {activeMatchingModels.length} currently active; preview, deprecated, retired and superseded
-            models keep their own pages) with per-1M-token input and output rates,
-            context windows, throughput (<span className="font-mono font-semibold">tok/s</span>), and benchmark
-            scores. {priceRangeText}
-          </p>
+        {/* Provider Identity Header */}
+        <header className="pb-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <div className="mt-0.5 shrink-0">
+                <ProviderLogo
+                  provider={currentProv.name}
+                  providerSlug={currentProv.slug}
+                  size="lg"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="pb-eyebrow">
+                  Provider Intelligence Hub · {REGISTRY_SNAPSHOT.generatedMonthYear}
+                </p>
+                <h1
+                  data-hero-heading="true"
+                  className="mt-1 text-[clamp(1.5rem,2.6vw,2.125rem)] font-semibold leading-tight tracking-[-0.03em] text-[var(--pb-ink)]"
+                >
+                  {currentProv.name} Models, Pricing &amp; Benchmarks
+                </h1>
+                <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--pb-ink-secondary)]">
+                  PromptBill tracks{' '}
+                  <strong className="pb-mono font-semibold text-[var(--pb-ink)]">
+                    {matchingModels.length}
+                  </strong>{' '}
+                  <strong className="font-semibold text-[var(--pb-ink)]">
+                    {currentProv.name}
+                  </strong>{' '}
+                  models ({activeMatchingModels.length} active; preview, deprecated, retired, and
+                  superseded models keep their own reference pages) with per-1M-token rates, context
+                  windows, throughput (<span className="pb-mono">tok/s</span>), and benchmark
+                  scores. {priceRangeText}
+                </p>
+              </div>
+            </div>
 
-          <div className="flex flex-nowrap overflow-x-auto chip-scroll-x pb-1 sm:pb-0 sm:flex-wrap items-center gap-1.5 text-xs">
-            {providers.map((p) => (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
-                key={p.slug}
-                href={`/providers/${p.slug}`}
-                className={`shrink-0 rounded-full px-3 py-1 font-bold transition-colors ${
-                  p.slug === currentProv.slug
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-100'
-                }`}
+                prefetch={false}
+                href={`/models?lab=${encodeURIComponent(currentProv.slug)}`}
+                className="pb-btn-secondary pb-btn-sm"
               >
-                {p.name} ({p.count})
+                Filter in Catalog
               </Link>
-            ))}
+              <Link prefetch={false} href="/compare" className="pb-btn-primary pb-btn-sm">
+                Compare Models →
+              </Link>
+            </div>
           </div>
-        </div>
 
-        <div className="min-h-[720px]">
-          <ProviderHubClient
-            providerName={currentProv.name}
-            providerSlug={currentProv.slug}
-            models={matchingModels}
-            snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
-            priceRangeText={priceRangeText}
-            topValueModelName={topValueModel?.name ?? null}
-            fastestModelName={fastestModel?.name ?? null}
-          />
-        </div>
+          {/* Compact Single-Row Scrollable Provider Switcher */}
+          <nav
+            aria-label="Switch AI model provider"
+            className="flex items-center gap-2 border-t border-[var(--pb-border)] pt-3.5"
+          >
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Labs ({providers.length})
+            </span>
+            <div className="pb-scroll-x flex flex-nowrap items-center gap-1.5 pb-1">
+              {providers.map((p) => {
+                const isCurrent = p.slug === currentProv.slug;
+                return (
+                  <Link
+                    key={p.slug}
+                    href={`/providers/${p.slug}`}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      isCurrent
+                        ? 'border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)] font-semibold text-[var(--pb-accent-text)]'
+                        : 'border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[var(--pb-ink-secondary)] hover:border-[var(--pb-border-strong)] hover:text-[var(--pb-ink)]'
+                    }`}
+                  >
+                    {p.name}{' '}
+                    <span className="pb-mono text-[11px] opacity-75">({p.count})</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        </header>
 
+        {/* Real Provider Portfolio KPI Strip */}
+        <section
+          aria-label={`${currentProv.name} portfolio summary`}
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        >
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Model Portfolio
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {matchingModels.length}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              {activeMatchingModels.length} active · {verifiedModelsCount} verified
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Active Input Range
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {minIn !== null && maxIn !== null ? `${fmtUsd(minIn)}–${fmtUsd(maxIn)}` : '—'}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-[var(--pb-ink-muted)]">
+              {minOut !== null && maxOut !== null
+                ? `Output ${fmtUsd(minOut)}–${fmtUsd(maxOut)} /1M`
+                : 'Per 1M tokens where priced'}
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Top Benchmarked
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {topScoreModel && isFiniteNum(topScoreModel.score)
+                ? topScoreModel.score.toFixed(1)
+                : '—'}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-[var(--pb-ink-muted)]">
+              {topScoreModel ? topScoreModel.name : 'No scored models yet'}
+            </p>
+          </div>
+
+          <div className="pb-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+              Peak Throughput
+            </p>
+            <p className="pb-mono mt-1 text-xl font-semibold tracking-tight text-[var(--pb-ink)]">
+              {fastestModel && isFiniteNum(fastestModel.tokPerSec)
+                ? `${fastestModel.tokPerSec} t/s`
+                : '—'}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-[var(--pb-ink-muted)]">
+              {fastestModel ? fastestModel.name : 'Throughput not listed'}
+            </p>
+          </div>
+        </section>
+
+        {/* Interactive Provider Workbench */}
+        <ProviderHubClient
+          providerName={currentProv.name}
+          providerSlug={currentProv.slug}
+          models={matchingModels}
+          snapshotLabel={REGISTRY_SNAPSHOT.generatedMonthYear}
+          priceRangeText={priceRangeText}
+          topValueModelName={topValueModel?.name ?? null}
+          fastestModelName={fastestModel?.name ?? null}
+        />
+
+        {/* Third-Party Hosted Models (when provider also acts as serving host) */}
         {thirdPartyHosted.length > 0 ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+          <section className="pb-card p-5 sm:p-6 space-y-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                Third-Party Hosted Models (Serving Provider)
+              <p className="pb-eyebrow" style={{ color: 'var(--pb-verified)' }}>
+                Serving Provider Endpoints
               </p>
-              <h2 className="text-sm font-extrabold text-slate-950">
+              <h2 className="pb-h3 mt-1 text-lg">
                 {thirdPartyHosted.length} external model
                 {thirdPartyHosted.length === 1 ? '' : 's'} hosted by {currentProv.name}
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                These models are developed by other labs and served through {currentProv.name} endpoints.
-                Developer attribution stays with the original model creator.
+              <p className="mt-1 text-xs leading-relaxed text-[var(--pb-ink-muted)]">
+                These models are developed by other labs and served through {currentProv.name}{' '}
+                endpoints. Developer attribution stays with the original model creator.
               </p>
             </div>
-            <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
-              <table className="w-full min-w-[600px] border-collapse text-left text-xs">
-                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                  <tr>
-                    <th scope="col" className="px-3 py-2">Model</th>
-                    <th scope="col" className="px-3 py-2">Developer (Creator Lab)</th>
-                    <th scope="col" className="px-3 py-2">Endpoint Type</th>
-                    <th scope="col" className="px-3 py-2 text-right">Hosted In / Out ($/1M)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {thirdPartyHosted.slice(0, 30).map((row) => (
-                    <tr key={row.slug} className="bg-white">
-                      <th scope="row" className="px-3 py-2 font-semibold text-slate-900">
-                        <Link href={`/models/${row.slug}`} className="hover:underline">
-                          {row.name}
-                        </Link>
+            <div className="overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+              <div className="pb-scroll-x">
+                <table className="pb-table min-w-[600px]">
+                  <thead className="bg-[var(--pb-surface-subtle)]">
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col">Developer (Creator Lab)</th>
+                      <th scope="col">Endpoint Type</th>
+                      <th scope="col" className="!text-right">
+                        Hosted In / Out ($/1M)
                       </th>
-                      <td className="px-3 py-2 text-slate-700">
-                        <Link href={`/providers/${row.developerSlug}`} className="hover:underline">
-                          {row.developerName}
-                        </Link>
-                      </td>
-                      <td className="px-3 py-2 text-slate-600">{row.providerType}</td>
-                      <td className="px-3 py-2 text-right font-mono text-slate-800">
-                        {row.inputPer1M !== null && row.outputPer1M !== null
-                          ? row.isFreeOffer
-                            ? '$0.00 / $0.00 (Free)'
-                            : `${formatTokenPrice(row.inputPer1M)} / ${formatTokenPrice(row.outputPer1M)}`
-                          : 'Unknown'}
-                      </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {thirdPartyHosted.slice(0, 30).map((row) => (
+                      <tr key={row.slug}>
+                        <td className="font-semibold text-[var(--pb-ink)]">
+                          <Link
+                            href={`/models/${row.slug}`}
+                            className="hover:text-[var(--pb-accent-text)] hover:underline"
+                          >
+                            {row.name}
+                          </Link>
+                        </td>
+                        <td>
+                          <Link
+                            href={`/providers/${row.developerSlug}`}
+                            className="text-[var(--pb-ink-secondary)] hover:text-[var(--pb-accent-text)] hover:underline"
+                          >
+                            {row.developerName}
+                          </Link>
+                        </td>
+                        <td className="text-xs text-[var(--pb-ink-muted)]">{row.providerType}</td>
+                        <td className="pb-mono text-right text-xs font-medium text-[var(--pb-ink)]">
+                          {row.inputPer1M !== null && row.outputPer1M !== null
+                            ? row.isFreeOffer
+                              ? '$0.00 / $0.00 (Free)'
+                              : `${formatTokenPrice(row.inputPer1M)} / ${formatTokenPrice(row.outputPer1M)}`
+                            : 'Unknown'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-          <h2 className="text-sm font-extrabold text-slate-950">
-            Frequently Asked Questions — {currentProv.name} API &amp; Pricing
-          </h2>
-          <div className="divide-y divide-slate-100">
+        {/* Provider FAQ */}
+        <section className="pb-card p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="pb-eyebrow">Reference &amp; Methodology</p>
+              <h2 className="pb-h3 mt-1 text-lg">
+                Frequently Asked Questions — {currentProv.name} API &amp; Pricing
+              </h2>
+            </div>
+            <Link href="/methodology" className="pb-link text-xs">
+              Data methodology →
+            </Link>
+          </div>
+          <div className="divide-y divide-[var(--pb-border-hairline)]">
             {faqs.map((faq) => (
-              <div key={faq.question} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
-                <h3 className="text-[13px] font-bold text-slate-900">{faq.question}</h3>
-                <p className="text-xs text-slate-700 leading-relaxed">{faq.answer}</p>
+              <div key={faq.question} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
+                <h3 className="text-sm font-semibold text-[var(--pb-ink)]">{faq.question}</h3>
+                <p className="text-xs leading-relaxed text-[var(--pb-ink-secondary)] sm:text-sm">
+                  {faq.answer}
+                </p>
               </div>
             ))}
           </div>
         </section>
       </div>
-    </SiteShell>
+    </ProductionAppShell>
   );
 }

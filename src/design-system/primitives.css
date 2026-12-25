@@ -535,6 +535,7 @@
 
 /* Data table & accessible horizontal scroll region */
 [data-pb-surface] .pb-scroll-x {
+  position: relative;
   overflow-x: auto;
   max-width: 100%;
   min-width: 0;
