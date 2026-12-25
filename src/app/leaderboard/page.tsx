@@ -9,7 +9,7 @@ import { normalizeCanonicalLifecycle } from '../../lib/modelLicense';
 import { formatLicenseCategoryLabel, formatLifecycleLabel } from '../../lib/discoveryFoundation';
 import { REGISTRY_SNAPSHOT } from '../../lib/modelRegistry';
 import { clampMetaDescription } from '../../lib/seo';
-import { getVoteCounts, voteInteractionStatistic } from '../../lib/votesServer';
+import { getVoteCounts } from '../../lib/votesServer';
 
 const PAGE_TITLE = 'LLM Leaderboard 2026 — Pricing & Benchmarks';
 const FULL_TITLE = `${PAGE_TITLE} | PromptBill`;
@@ -178,15 +178,11 @@ export default async function LeaderboardPage() {
           name: m.name,
           url: `https://promptbill.online/models/${m.slug}`,
           item: {
-            '@type': 'SoftwareApplication',
+            '@type': 'WebAPI',
             '@id': `https://promptbill.online/models/${m.slug}#model`,
             name: m.name,
             url: `https://promptbill.online/models/${m.slug}`,
-            interactionStatistic: voteInteractionStatistic(
-              initialVotes[m.slug] ?? 0,
-              `https://promptbill.online/playground`,
-            ),
-          } as never,
+          },
           description: `${m.provider} · ${canonicalLicenseText(m)} · Lifecycle: ${canonicalLifecycleText(
             m
           )} · Score: ${m.score ?? 'N/A'} · API Price: $${m.inputPer1M ?? 'N/A'}/$${

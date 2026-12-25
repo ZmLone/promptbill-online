@@ -61,18 +61,25 @@ export function buildModelSchema(m: SchemaModelInput) {
         ],
       },
       {
-        '@type': 'SoftwareApplication',
+        '@type': 'WebAPI',
+        '@id': `${url}#model`,
         name: m.name,
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Cloud API',
-        author: { '@type': 'Organization', name: m.provider },
+        category: 'AI Language Model API',
+        serviceType: 'Large Language Model API',
+        provider: { '@type': 'Organization', name: m.provider },
         url,
         ...(hasPrice
           ? {
               offers: {
                 '@type': 'Offer',
                 priceCurrency: 'USD',
-                price: m.inputPer1M!.toFixed(2),
+                price: Number(((3 * m.inputPer1M! + m.outputPer1M!) / 4).toFixed(4)),
+                priceSpecification: {
+                  '@type': 'UnitPriceSpecification',
+                  price: Number(((3 * m.inputPer1M! + m.outputPer1M!) / 4).toFixed(4)),
+                  priceCurrency: 'USD',
+                  unitText: '1,000,000 blended tokens (3:1 input/output)',
+                },
                 description: `$${m.inputPer1M!.toFixed(2)} per 1M input tokens, $${m.outputPer1M!.toFixed(2)} per 1M output tokens`,
                 url,
               },

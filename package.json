@@ -23,6 +23,7 @@
     "design:showcase": "node dev/design-system/serve.mjs",
     "design:app-shell": "node dev/app-shell/serve.mjs",
     "audit:search": "node scripts/audit-search.mjs",
+    "audit:structured-data": "node scripts/audit-structured-data.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
     "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"
   },

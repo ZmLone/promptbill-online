@@ -30,7 +30,7 @@ export default function AgentRagCalculatorPage() {
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
         description: PAGE_DESC,
-        provider: { '@id': 'https://promptbill.online/#organization' },
+        publisher: { '@id': 'https://promptbill.online/#organization' },
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
       {

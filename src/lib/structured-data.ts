@@ -105,55 +105,25 @@ export function buildModelSoftwareSchema(params: {
         ? params.inputPricePer1M
         : null;
 
-  const additionalProperty: Array<Record<string, unknown>> = [];
-
-  if (typeof params.inputPricePer1M === 'number') {
-    additionalProperty.push({
-      '@type': 'PropertyValue',
-      name: 'Input Token Cost (per 1M)',
-      value: params.inputPricePer1M,
-      unitText: 'USD',
-    });
-  }
-  if (typeof params.outputPricePer1M === 'number') {
-    additionalProperty.push({
-      '@type': 'PropertyValue',
-      name: 'Output Token Cost (per 1M)',
-      value: params.outputPricePer1M,
-      unitText: 'USD',
-    });
-  }
-  if (params.contextWindow !== null && params.contextWindow !== undefined) {
-    additionalProperty.push({
-      '@type': 'PropertyValue',
-      name: 'Context Window',
-      value: params.contextWindow,
-      unitText: 'tokens',
-    });
-  }
-  if (params.license) {
-    additionalProperty.push({
-      '@type': 'PropertyValue',
-      name: 'License',
-      value: params.license,
-    });
-  }
+  const hasBothRates =
+    typeof params.inputPricePer1M === 'number' && typeof params.outputPricePer1M === 'number';
+  const offerDescription = hasBothRates
+    ? `$${params.inputPricePer1M!.toFixed(2)} input / $${params.outputPricePer1M!.toFixed(2)} output per 1M tokens`
+    : undefined;
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebAPI',
     '@id': `${url}#model`,
     name: params.name,
     description: params.description,
     url,
-    applicationCategory: 'DeveloperApplication',
-    applicationSubCategory: 'Large Language Model API',
-    operatingSystem: 'Cloud API',
-    author: {
+    category: 'AI Language Model API',
+    serviceType: 'Large Language Model API',
+    provider: {
       '@type': 'Organization',
       name: params.provider,
     },
-    ...(params.dateModified ? { dateModified: params.dateModified } : {}),
     ...(numericPrice !== null
       ? {
           offers: {
@@ -162,6 +132,7 @@ export function buildModelSoftwareSchema(params: {
             priceCurrency: 'USD',
             availability: 'https://schema.org/InStock',
             url,
+            ...(offerDescription ? { description: offerDescription } : {}),
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
               price: Number(numericPrice.toFixed(4)),
@@ -171,7 +142,6 @@ export function buildModelSoftwareSchema(params: {
           },
         }
       : {}),
-    ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
   };
 }
 
@@ -212,7 +182,7 @@ export function buildTechArticleSchema(params: {
     ...(params.aboutModels && params.aboutModels.length > 0
       ? {
           about: params.aboutModels.map((m) => ({
-            '@type': 'SoftwareApplication',
+            '@type': 'WebAPI',
             '@id': `${SITE_URL}/models/${encodeURIComponent(m.slug)}#model`,
             name: m.name,
             url: `${SITE_URL}/models/${encodeURIComponent(m.slug)}`,

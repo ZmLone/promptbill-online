@@ -323,11 +323,7 @@ export default async function ProviderHubPage({
         description: `Catalog, token pricing, benchmark comparison, and monthly cost calculator for ${currentProv.name} models on PromptBill.`,
         dateModified: REGISTRY_SNAPSHOT.lastModifiedIso ?? undefined,
         inLanguage: 'en',
-        isPartOf: {
-          '@type': 'WebSite',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        isPartOf: { '@id': 'https://promptbill.online/#website' },
         about: {
           '@type': 'Organization',
           name: currentProv.name,
@@ -349,11 +345,7 @@ export default async function ProviderHubPage({
         url: pageUrl,
         version: REGISTRY_SNAPSHOT.version,
         dateModified: REGISTRY_SNAPSHOT.lastModifiedIso ?? undefined,
-        creator: {
-          '@type': 'Organization',
-          name: 'PromptBill',
-          url: 'https://promptbill.online',
-        },
+        creator: { '@id': 'https://promptbill.online/#organization' },
         variableMeasured: [
           'Input Price per 1M Tokens (USD)',
           'Output Price per 1M Tokens (USD)',
@@ -370,21 +362,18 @@ export default async function ProviderHubPage({
         itemListElement: matchingModels.slice(0, 65).map((m, idx) => ({
           '@type': 'ListItem',
           position: idx + 1,
+          name: m.name,
+          url: `https://promptbill.online/models/${m.slug}`,
+          ...(isFiniteNum(m.inputPer1M) && isFiniteNum(m.outputPer1M)
+            ? {
+                description: `${fmtUsd(m.inputPer1M)} input / ${fmtUsd(m.outputPer1M)} output per 1M tokens`,
+              }
+            : {}),
           item: {
-            '@type': 'SoftwareApplication',
+            '@type': 'WebAPI',
+            '@id': `https://promptbill.online/models/${m.slug}#model`,
             name: m.name,
-            applicationCategory: 'AI Language Model',
             url: `https://promptbill.online/models/${m.slug}`,
-            ...(isFiniteNum(m.inputPer1M)
-              ? {
-                  offers: {
-                    '@type': 'Offer',
-                    price: m.inputPer1M.toFixed(2),
-                    priceCurrency: 'USD',
-                    description: `${fmtUsd(m.inputPer1M)} input / ${fmtUsd(m.outputPer1M)} output per 1M tokens`,
-                  },
-                }
-              : {}),
           },
         })),
       },
