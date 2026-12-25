@@ -8,6 +8,7 @@ import {
   getIncludedCatalogModels,
   getModelCanonicalArchitecture,
   getModelEvidenceProfile,
+  getProviderMatchups,
   isActivelyTrackedModel,
   type CatalogModel,
 } from '../../../lib/catalog';
@@ -404,6 +405,15 @@ export default async function ProviderHubPage({
   const verifiedModelsCount = matchingModels.filter(
     (m) => (m.evidenceStatus ?? '').toLowerCase() === 'verified',
   ).length;
+  const pricingTiers = rawMatchingModels.map(
+    (m) => getModelEvidenceProfile(m).fields.pricing.sourceTier,
+  );
+  const primaryPricingCount = pricingTiers.filter((t) => t === 'primary').length;
+  const secondaryPricingCount = pricingTiers.filter((t) => t === 'secondary').length;
+  const nonActiveCount = rawMatchingModels.length - rawActiveModels.length;
+  const providerMatchups = getProviderMatchups().filter(
+    (m) => m.providerASlug === currentProv.slug || m.providerBSlug === currentProv.slug,
+  );
 
   return (
     <ProductionAppShell
@@ -515,8 +525,11 @@ export default async function ProviderHubPage({
               {matchingModels.length}
             </p>
             <p className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
-              {activeMatchingModels.length} active · {verifiedModelsCount} verified
+              {activeMatchingModels.length} active
+              {nonActiveCount > 0 ? ` · ${nonActiveCount} historical` : ''} · {primaryPricingCount}{' '}
+              official / {secondaryPricingCount} feed
             </p>
+            <span className="sr-only">{verifiedModelsCount} models with cited evidence</span>
           </div>
 
           <div className="pb-card px-4 py-3.5">
@@ -634,6 +647,38 @@ export default async function ProviderHubPage({
                   </tbody>
                 </table>
               </div>
+            </div>
+          </section>
+        ) : null}
+
+        {/* Provider-vs-Provider Comparisons */}
+        {providerMatchups.length > 0 ? (
+          <section className="pb-card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="pb-eyebrow">Head-to-Head Labs</p>
+                <h2 className="pb-h3 mt-1 text-lg">
+                  Compare {currentProv.name} vs. Other Labs
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--pb-ink-muted)]">
+                  Explore portfolio-level API pricing, active model coverage, and benchmark ranges
+                  against competing labs.
+                </p>
+              </div>
+              <Link href="/compare#provider-matchups" className="pb-link text-xs">
+                All lab matchups →
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              {providerMatchups.map((m) => (
+                <Link
+                  key={m.slug}
+                  href={`/compare/providers/${m.slug}`}
+                  className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-medium text-[var(--pb-ink-secondary)] transition-colors hover:border-[var(--pb-accent-border)] hover:text-[var(--pb-accent-text)]"
+                >
+                  {m.providerAName} vs. {m.providerBName}
+                </Link>
+              ))}
             </div>
           </section>
         ) : null}

@@ -8,6 +8,7 @@ import {
 } from '../../../lib/catalog';
 import { buildCompareModelProjection } from '../../../lib/compareModelData';
 import { selectAlternativeCandidatePool } from '../../../lib/alternativesEngine';
+import { getUniqueProviders } from '../../../lib/hubs';
 import { SiteShell } from '../../../components/SiteShell';
 import { AlternativesDetailClient } from '../../../components/AlternativesDetailClient';
 import { JsonLd } from '../../../components/JsonLd';
@@ -124,7 +125,11 @@ export default async function ModelAlternativesPage({
           </Link>
         </div>
 
-        <AlternativesDetailClient target={target} candidates={candidates} />
+        <AlternativesDetailClient
+          target={target}
+          candidates={candidates}
+          validProviderSlugs={getUniqueProviders(getIncludedCatalogModels()).map((p) => p.slug)}
+        />
       </div>
     </SiteShell>
   );

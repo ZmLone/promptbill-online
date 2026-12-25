@@ -3,7 +3,11 @@ import { Suspense } from 'react';
 import { ArrowDown, Scale } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
-import { getAutoComparisonPairs, getIncludedCatalogModels } from '@/lib/catalog';
+import {
+  getAutoComparisonPairs,
+  getIncludedCatalogModels,
+  getProviderMatchups,
+} from '@/lib/catalog';
 import { buildCompareModelProjection } from '@/lib/compareModelData';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import { canonicalUrl, pageMetadata, SITE_URL } from '@/lib/seo';
@@ -140,6 +144,27 @@ export default function ComparePage() {
           </Link>
         </p>
         <Reports items={reports} />
+        <section id="provider-matchups" className="reports">
+          <div className="bench-title">
+            <h2>Provider-vs-Provider Comparisons</h2>
+          </div>
+          <p className="mb-3 text-sm text-slate-600">
+            Side-by-side API pricing, active model counts, and benchmark ranges across leading AI model developers.
+          </p>
+          <ul>
+            {getProviderMatchups().map((m) => (
+              <li key={m.slug}>
+                <Link href={`/compare/providers/${m.slug}`} prefetch={false}>
+                  <span>
+                    {m.providerAName}
+                    <small> vs </small>
+                    {m.providerBName}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section id="guide">
           <h2>How to compare AI models</h2>
           {questions.map(([q, a]) => (

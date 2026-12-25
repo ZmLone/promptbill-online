@@ -35,6 +35,24 @@ export default function Reports({ items }: { items: Report[] }) {
         ))}
       </ul>
       {limit < results.length && <button type="button" onClick={() => setLimit(limit + 18)}>Show more reports</button>}
+      <details className="mt-6 rounded-2xl border border-slate-200 bg-white/80 p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+          Browse complete directory ({items.length} pre-built comparison reports)
+        </summary>
+        <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          {items.map(({ slug, a, b }) => (
+            <div key={`dir-${slug}`} className="min-w-0">
+              <Link
+                href={`/compare/${slug}`}
+                prefetch={false}
+                className="inline-block py-0.5 text-slate-700 hover:text-emerald-800 hover:underline break-words"
+              >
+                {a} vs {b}
+              </Link>
+            </div>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
