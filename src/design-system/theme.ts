@@ -76,6 +76,16 @@ function subscribeTheme(onStoreChange: () => void): () => void {
   };
 }
 
+let activeThemeConsumers = 0;
+
+/**
+ * Pure helper: clear `<html>` theme attributes only when the last design-system
+ * consumer unmounts and no `[data-pb-surface]` surface remains in the document.
+ */
+export function shouldClearDocumentTheme(activeConsumers: number, hasSurfaceInDom: boolean): boolean {
+  return activeConsumers <= 0 && !hasSurfaceInDom;
+}
+
 /**
  * Hydration-safe React hook for reading and toggling the design-system theme.
  */
@@ -92,10 +102,19 @@ export function useTheme(): {
 
   useEffect(() => {
     applyDocumentTheme(theme);
-    return () => {
-      clearDocumentTheme();
-    };
   }, [theme]);
+
+  useEffect(() => {
+    activeThemeConsumers += 1;
+    return () => {
+      activeThemeConsumers = Math.max(0, activeThemeConsumers - 1);
+      const hasSurfaceInDom =
+        typeof document !== 'undefined' && document.querySelector('[data-pb-surface]') !== null;
+      if (shouldClearDocumentTheme(activeThemeConsumers, hasSurfaceInDom)) {
+        clearDocumentTheme();
+      }
+    };
+  }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {
     setStoredTheme(next);

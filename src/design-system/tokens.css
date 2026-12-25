@@ -6,14 +6,19 @@
    ========================================================================== */
 
 /* Sync root background & color-scheme when any design-system surface is active
-   so overscroll bounce never flashes white in dark mode. */
+   so overscroll bounce never flashes white in dark mode (including on routes
+   that also set legacy data-modality or data-pricing-route attributes). */
 html[data-pb-active-theme="light"],
+html[data-pb-active-theme="light"][data-modality],
+html[data-pb-active-theme="light"][data-pricing-route],
 html[data-pb-home-theme="light"] {
   color-scheme: light;
   background-color: #FAFAF9;
 }
 
 html[data-pb-active-theme="dark"],
+html[data-pb-active-theme="dark"][data-modality],
+html[data-pb-active-theme="dark"][data-pricing-route],
 html[data-pb-home-theme="dark"] {
   color-scheme: dark;
   background-color: #0B0B0E;

@@ -83,32 +83,53 @@ src/design-system/
 | `ChartPrimitives.tsx` | `ChartContainer`, `ChartLegend`, `ChartTooltipCard` | Accessible `<figure>` chart framing with legend & tabular tooltip card. |
 | `ThemeToggle.tsx` | `ThemeToggle` | Uses centralized `useTheme()`. |
 
-## 4. Stage 7B Professional Application Shell (`src/design-system/shell/`)
+## 4. Stage 7B / 8A Professional Application Shell (`src/design-system/shell/` & `src/components/shell/`)
 
-Completed and verified in an isolated dev-only prototype (`design/stage-7b-application-shell`). **Not yet wired to legacy secondary routes** pending explicit visual approval before Stage 8 rollout.
+Stage 7B foundations were approved and merged into `main` via PR #44 (`c9b2b6a`, implementation `ddb95f4`). Stage 8A integrates the shell into production via `ProductionAppShell` on three controlled pilot routes (`/models`, `/pricing`, `/dashboard`) while keeping all unmigrated legacy `SiteShell` routes 100% isolated.
 
 | File | Responsibility |
 |---|---|
-| `AppShellTypes.ts` | Typed `AppNavItem`, `AppNavGroup`, `AppShellWidthMode`, `AppCommandCatalogEntry`, `AppShellProps`. |
-| `appNavigation.ts` | Verified 53-route `PROMPTBILL_ROUTE_INVENTORY`, 5 expandable `APP_NAV_GROUPS`, `APP_MOBILE_BOTTOM_NAV_ITEMS`, `APP_EXTRA_COMMAND_ITEMS`, and longest-prefix `resolveActiveNavHref` / `isNavItemActive`. |
-| `shellPreferencesStore.ts` | Pure, Node-testable schema/parser/serializer for `promptbill-shell-prefs-v1` (`collapsed`, `widthMode`, `expandedGroups`, `showMobileBottomNav`). |
-| `useShellPreferences.ts` | Hydration-safe `useSyncExternalStore` hook with `localStorage` persistence and cross-tab `storage` sync. |
-| `AppCommandSearch.tsx` | Accessible `⌘K` / `Ctrl+K` modal built on `Dialog`; searches real nav destinations and catalog index (`findMatchedAlias` / `getModelStatusBadge` dedupe). |
-| `AppSidebar.tsx` | Sticky collapsible (`248px` / `64px`) sidebar (hidden `<1024px`), expandable groups, violet left precision active bar, fixed right-side `Tooltip`s when collapsed, `Public Home` & `Preferences` footer actions. |
-| `AppHeader.tsx` | `64px` sticky app bar with mobile drawer trigger (`lg:hidden`), mobile brand slot, responsive single-line `Breadcrumbs`, `⌘K` search button, desktop canvas width toggle (`xl:inline-flex`), and `ThemeToggle`. |
-| `AppShellLayout.tsx` | `data-pb-surface="app"` wrapper uniting sidebar, header, standard/wide main canvas, `AppCommandSearch`, **Workspace Preferences `Dialog`**, focus-trapped mobile `Drawer`, and opt-in mobile quick bar. |
+| `src/design-system/shell/AppShellTypes.ts` | Typed `AppNavItem`, `AppNavGroup`, `AppShellWidthMode`, `AppCommandCatalogEntry`, `AppShellProps` (including `onCommandNavigate` and `contentClassName`). |
+| `src/design-system/shell/appNavigation.ts` | Verified 53-route `PROMPTBILL_ROUTE_INVENTORY`, 5 expandable `APP_NAV_GROUPS`, `APP_MOBILE_BOTTOM_NAV_ITEMS`, `APP_EXTRA_COMMAND_ITEMS`, longest-prefix `resolveActiveNavHref` / `isNavItemActive`, and route-aware `resolveAppBreadcrumbs`. |
+| `src/design-system/shell/shellPreferencesStore.ts` | Pure, Node-testable schema/parser/serializer for `promptbill-shell-prefs-v1` (`collapsed`, `widthMode`, `expandedGroups`, `showMobileBottomNav`). |
+| `src/design-system/shell/useShellPreferences.ts` | Hydration-safe `useSyncExternalStore` hook with `localStorage` persistence and cross-tab `storage` sync. |
+| `src/design-system/shell/AppCommandSearch.tsx` | Accessible `⌘K` / `Ctrl+K` modal built on `Dialog`; searches real nav destinations and catalog index (`findMatchedAlias` / `getModelStatusBadge` dedupe). |
+| `src/design-system/shell/AppSidebar.tsx` | Sticky collapsible (`248px` / `64px`) sidebar (hidden `<1024px`, banner-offset aware), expandable groups, violet left precision active bar, fixed right-side `Tooltip`s when collapsed, `Public Home` & `Preferences` footer actions. |
+| `src/design-system/shell/AppHeader.tsx` | `64px` sticky app bar (banner-offset aware) with mobile drawer trigger (`lg:hidden`), mobile brand slot, responsive single-line `Breadcrumbs`, `⌘K` search button, desktop canvas width toggle (`xl:inline-flex`), and `ThemeToggle`. |
+| `src/design-system/shell/AppShellLayout.tsx` | `data-pb-surface="app"` wrapper uniting skip-to-content link (`.pb-skip-link` → `#pb-main-content`), sidebar, header, standard/wide main canvas, `AppCommandSearch`, **Workspace Preferences `Dialog`**, focus-trapped mobile `Drawer`, and opt-in mobile quick bar. |
+| `src/design-system/shell/app-compat.css` | Scoped legacy-content compatibility layer (`[data-pb-surface="app"] .pb-app-content`) mapping pilot route controls, tables, badges, and cards to semantic `--pb-*` tokens in light & dark themes with zero colour inversion and zero leakage into legacy `SiteShell` routes or the homepage. |
+| `src/components/shell/ProductionAppShell.tsx` | Server Component entry importing scoped CSS (`tokens.css`, `primitives.css`, `app-compat.css`), rendering `<NavigationProgress />`, `<ProductionAppShellClient />`, and the inline pre-paint `getPrePaintThemeScript('[data-pb-surface="app"]')`. Supports per-route migration and one-line rollback to `SiteShell`. |
+| `src/components/shell/ProductionAppShellClient.tsx` | Thin `'use client'` bridge importing `AppShellLayout` directly (never the full barrel), syncing active route via `usePathname()`, wiring `PrecisionMark` brand link to `/`, and routing `⌘K` selections through Next.js `useRouter().push()`. |
+| `src/components/shell/AppShellStates.tsx` | Reusable delayed (`180ms`) `AppShellLoading` skeleton and accessible `role="alert"` `AppShellError` boundary used by migrated routes' `loading.tsx` and `error.tsx`. |
+
+### Theme Continuity & Isolation Contract (Stage 8A)
+- **Shared key:** `promptbill-theme-v1` shared across `/` (`data-pb-surface="unified-home"`) and migrated app routes (`data-pb-surface="app"`), with `prefers-color-scheme` fallback and cross-tab `storage` synchronization.
+- **Zero flash / zero hydration mismatch:** Each migrated page injects `getPrePaintThemeScript('[data-pb-surface="app"]')` before first paint and uses `suppressHydrationWarning` on `[data-pb-surface="app"]` paired with `useSyncExternalStore` (`getServerSnapshot = () => 'light'`).
+- **Safe unmount cleanup (`shouldClearDocumentTheme`):** `useTheme()` tracks active consumers and inspects `document.querySelector('[data-pb-surface]')` on unmount. Navigating between migrated surfaces (`/` ↔ `/models` ↔ `/pricing` ↔ `/dashboard`) preserves `html[data-pb-active-theme]` without flicker; navigating to any legacy `SiteShell` route removes `data-pb-active-theme` and `data-pb-home-theme` cleanly so legacy pages stay 100% light and isolated.
+- **Root overscroll specificity:** `tokens.css` pairs `html[data-pb-active-theme="..."]` with `[data-modality]` and `[data-pricing-route]` so legacy root background rules in `globals.css` never override dark obsidian overscroll on `/models` or `/pricing`.
+
+## 5. Complete Route Classification & Migration Inventory (53 `src/app/**/page.tsx` Routes)
+
+| Category | Shell Target | Routes (53 total) | Status |
+|---|---|---|---|
+| **1. Public Marketing & Trust (7)** | Editorial Public Shell (`unified-home` / future editorial shell) | `/` (`UnifiedHomeShell`), `/about`, `/advertise`, `/contact`, `/enquiry`, `/privacy-policy` (`data-ads-suppressed="true"`), `/terms` | `/` live (Stage 6B); 6 trust/commercial pages stay on `SiteShell` until Stage 8E. |
+| **2. Professional Application — Stage 8A Pilot (3)** | `ProductionAppShell` (`data-pb-surface="app"`) | `/models`, `/pricing`, `/dashboard` (+ `loading.tsx` / `error.tsx`) | **Migrated in Stage 8A** (awaiting visual approval). |
+| **2. Professional Application — Workspace & Pricing Suite (9)** | `ProductionAppShell` | `/workloads`, `/watchlist`, `/alerts`, `/updates`, `/pricing/cheapest-models`, `/pricing/price-history`, `/pricing/ai-subscriptions`, `/pricing/image-models`, `/pricing/video-models` | Planned **Stage 8B** (legacy `SiteShell`). |
+| **2. Professional Application — Intelligence, Detail & Compare (10)** | `ProductionAppShell` | `/leaderboard`, `/compare`, `/compare/[slug]`, `/compare/providers/[slug]`, `/alternatives`, `/alternatives/[slug]`, `/models/[slug]`, `/cost/[slug]`, `/providers/[provider]`, `/tiers/[tier]` | Planned **Stage 8C** (legacy `SiteShell` / `ModelDetailShell`). |
+| **2. Professional Application — Tools & Playground (15)** | `ProductionAppShell` | `/tools`, `/tools/llm-selector`, `/tools/token-counter`, `/tools/routing-simulator`, `/tools/cache-batch-calculator`, `/tools/budget-margin-calculator`, `/tools/agent-rag-calculator`, `/tools/rate-limit-calculator`, `/tools/self-hosting-calculator`, `/tools/embeddings-calculator`, `/tools/image-cost-calculator`, `/tools/video-cost-calculator`, `/tools/audio-voice-calculator`, `/tools/fine-tuning-calculator`, `/playground` | Planned **Stage 8D** (legacy `SiteShell`). |
+| **3. Research & Documentation Guides (6)** | Editorial / Research Shell (reading container) | `/methodology`, `/best/[category]`, `/best-llms-for-coding`, `/best-open-weight-llms`, `/cheapest-llms-for-classification`, `/fastest-llms-tokens-per-second` | Planned **Stage 8E** (legacy `SiteShell`). |
+| **4. Special-Purpose Isolated (1 + 404)** | Standalone isolated layout | `/admin` (`src/app/admin/layout.tsx`, `noindex, nofollow`), plus `src/app/not-found.tsx` | Keep `/admin` permanently isolated. |
+| **5. Redirects & Compatibility (2)** | Static `permanentRedirect` | `/calculator` (`→ /#estimator`), `/deals` (`→ /advertise`), plus legacy alias redirects inside `/models/[slug]` and `/compare/[slug]` | Preserve permanently without shell wrapping. |
 
 ### Route Inventory & Persistence Notes
-- **Actual `src/app/.../page.tsx` routes:** 53 verified routes. Zero invented URLs:
-  - No `/providers` index route exists → exposed as an expandable **Provider Hubs** group linking directly to verified dynamic hubs (`/providers/openai`, `/providers/anthropic`, `/providers/google`, `/providers/deepseek`, `/providers/mistral-ai`, `/providers/meta`) and `/compare/providers/anthropic-vs-google`.
-  - No `/settings` route exists → local-first settings live inside the **Workspace Preferences `Dialog`** (theme, compact sidebar, wide analytical canvas, opt-in mobile bar, plus links to `/alerts` and `/privacy-policy`).
-- **Local persistence keys:** `promptbill-theme-v1` (shared between homepage and app shell with cross-tab sync and unmount cleanup) and `promptbill-shell-prefs-v1`.
-- **Mobile bottom-nav evaluation:** Analytical pages prioritize vertical table/chart space below `768px`, and the focus-trapped mobile drawer covers all 53 routes cleanly. Therefore the 4-item mobile bottom bar (`/dashboard`, `/models`, `/pricing`, `/calculator`) is **implemented as opt-in and OFF by default** (toggleable via Workspace Preferences).
-- **Tailwind v4 unlayered CSS note:** `.pb-sidebar` uses `display: none` by default with `@media (min-width: 1024px) { display: flex; }`, and `.pb-input-search` sets `padding-left: 2.35rem; padding-right: 2.35rem;` so unlayered styles never collide with Tailwind utilities. Wrap `.pb-btn-*` or `.pb-icon-btn` in responsive wrapper spans (`<span className="hidden xl:inline-flex">`, `<span className="lg:hidden">`).
+- **Actual `src/app/.../page.tsx` routes:** 53 verified routes. Zero invented URLs (`test:design-system` asserts every sidebar, mobile, and command-search `href` exists in `src/app/`).
+- **Local persistence keys:** `promptbill-theme-v1` and `promptbill-shell-prefs-v1`.
+- **Mobile bottom-nav:** Opt-in and OFF by default (toggleable via Workspace Preferences).
+- **Tailwind v4 unlayered CSS note:** `.pb-sidebar` uses `display: none` by default with `@media (min-width: 1024px) { display: flex; }`, and `.pb-input-search` sets `padding-inline: 2.35rem`. Wrap `.pb-btn-*` or `.pb-icon-btn` in responsive wrapper spans (`<span className="hidden xl:inline-flex">`, `<span className="lg:hidden">`).
 
-## 5. Development-Only Previews & Commands
+## 6. Development-Only Previews & Commands
 
 - **Component showcase:** `npm run design:showcase` (`http://127.0.0.1:3107/`, `dev/design-system/`).
-- **Stage 7B application shell prototype:** `npm run design:app-shell` (`http://127.0.0.1:3108/`, `dev/app-shell/`). Uses live `src/data/models.json` via canonical helpers (`extract-catalog-snapshot.ts`) for Dashboard, AI Models catalog, and Cost Calculator views, plus `/__home` for same-origin theme continuity tests.
+- **Stage 7B application shell prototype:** `npm run design:app-shell` (`http://127.0.0.1:3108/`, `dev/app-shell/`).
 - **Isolation:** Both live strictly outside `src/app/`, `public/`, and `worker/`, serve `X-Robots-Tag: noindex, nofollow, noarchive` and `robots.txt: Disallow: /`. Verified zero files in `out/` and zero entries in `out/sitemap.xml`.
-- **Unit tests:** `npm run test:design-system` (7/7: WCAG AA contrast, theme helpers, focus-trap wrap math, zero-invented-routes filesystem check across all 53 routes, longest-prefix active matching, shell preference persistence/resilience).
+- **Unit tests:** `npm run test:design-system` (**9/9**: WCAG AA light/dark contrast, theme resolvers, focus-trap wrap math, zero-invented-routes check across all 53 routes, longest-prefix active matching, shell preference persistence/resilience, theme unmount cleanup guard, and route-aware breadcrumb resolution).

@@ -447,3 +447,84 @@ export function isNavItemActive(currentPath: string, href: string, allGroups: re
   const active = resolveActiveNavHref(currentPath, allGroups);
   return active !== null && active === normalizePath(href);
 }
+
+export interface AppBreadcrumb {
+  label: string;
+  href?: string;
+}
+
+const ROUTE_BREADCRUMB_PARENTS: Record<string, { label: string; href?: string }> = {
+  '/dashboard': { label: 'Workspace' },
+  '/workloads': { label: 'Workspace', href: '/dashboard' },
+  '/watchlist': { label: 'Workspace', href: '/dashboard' },
+  '/alerts': { label: 'Workspace', href: '/dashboard' },
+  '/pricing/price-history': { label: 'API Pricing', href: '/pricing' },
+  '/pricing/cheapest-models': { label: 'API Pricing', href: '/pricing' },
+  '/pricing/ai-subscriptions': { label: 'API Pricing', href: '/pricing' },
+  '/pricing/image-models': { label: 'API Pricing', href: '/pricing' },
+  '/pricing/video-models': { label: 'API Pricing', href: '/pricing' },
+};
+
+function formatSlugLabel(segment: string): string {
+  return decodeURIComponent(segment)
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Resolves concise route-aware breadcrumbs for any verified PromptBill route.
+ * Always roots at Public Home (`/`) so users have a predictable escape path.
+ */
+export function resolveAppBreadcrumbs(
+  currentPath: string,
+  navGroups: readonly AppNavGroup[] = APP_NAV_GROUPS,
+): AppBreadcrumb[] {
+  const path = normalizePath(currentPath);
+  if (path === '/') return [{ label: 'Home' }];
+
+  const crumbs: AppBreadcrumb[] = [{ label: 'Home', href: '/' }];
+  const exactNav = navGroups
+    .flatMap((g) => g.items)
+    .find((item) => normalizePath(item.href) === path);
+  const exactExtra = APP_EXTRA_COMMAND_ITEMS.find((item) => normalizePath(item.href) === path);
+
+  const explicitParent = ROUTE_BREADCRUMB_PARENTS[path];
+  if (explicitParent) {
+    crumbs.push(explicitParent);
+    crumbs.push({ label: exactNav?.label ?? exactExtra?.label ?? formatSlugLabel(path.split('/').pop() ?? '') });
+    return crumbs;
+  }
+
+  if (path.startsWith('/tools/')) {
+    crumbs.push({ label: 'All Tools', href: '/tools' });
+    crumbs.push({ label: exactNav?.label ?? exactExtra?.label ?? formatSlugLabel(path.slice('/tools/'.length)) });
+    return crumbs;
+  }
+
+  if (path.startsWith('/models/')) {
+    crumbs.push({ label: 'AI Models', href: '/models' });
+    crumbs.push({ label: formatSlugLabel(path.slice('/models/'.length)) });
+    return crumbs;
+  }
+
+  if (path.startsWith('/providers/')) {
+    crumbs.push({ label: 'AI Models', href: '/models' });
+    crumbs.push({ label: exactNav?.label ?? formatSlugLabel(path.slice('/providers/'.length)) });
+    return crumbs;
+  }
+
+  if (exactNav) {
+    crumbs.push({ label: exactNav.label });
+    return crumbs;
+  }
+
+  const inventoryMatch = PROMPTBILL_ROUTE_INVENTORY.find((r) => !r.dynamic && normalizePath(r.path) === path);
+  if (inventoryMatch) {
+    crumbs.push({ label: inventoryMatch.label });
+    return crumbs;
+  }
+
+  const tail = path.split('/').filter(Boolean).pop() ?? 'Workspace';
+  crumbs.push({ label: formatSlugLabel(tail) });
+  return crumbs;
+}
