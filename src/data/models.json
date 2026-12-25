@@ -43317,7 +43317,7 @@
     "batchDiscount": null,
     "tier": null,
     "bestFor": "Authorized vulnerability research, exploit validation, and defensive/offensive security testing",
-    "notes": "Discovered via OpenRouter (openai/gpt-5.6-cyber); review official API pricing and benchmarks before publishing.",
+    "notes": "OpenAI cybersecurity-focused model discovered via OpenRouter (openai/gpt-5.6-cyber); API pricing sourced from secondary router feed.",
     "pricingProvenance": {
       "status": "Verified",
       "sourceUrl": "https://openrouter.ai/api/v1/models",

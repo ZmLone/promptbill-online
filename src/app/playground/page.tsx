@@ -201,6 +201,23 @@ export default async function PlaygroundPage() {
           </Suspense>
         </div>
 
+        <section aria-labelledby="playground-data-use-heading" className="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 text-xs sm:text-sm text-slate-700 space-y-1.5">
+          <h2 id="playground-data-use-heading" className="font-bold text-slate-900">
+            Data Processing &amp; Acceptable Use
+          </h2>
+          <p className="leading-relaxed">
+            Prompts and per-model conversation turns are forwarded to Google Gemini or OpenRouter only when you submit a run. Responses stay private to your browser session and are never published or indexed. Do not enter sensitive personal information, credentials, or unlawful material. Free-quota runs use Cloudflare Turnstile and a 1-hour hashed-IP rate limit (15 runs/hour). Review our{' '}
+            <a href="/privacy-policy" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              Privacy Policy
+            </a>{' '}
+            and{' '}
+            <a href="/terms" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              Terms of Use
+            </a>
+            .
+          </p>
+        </section>
+
         <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
           <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">
             Frequently asked questions

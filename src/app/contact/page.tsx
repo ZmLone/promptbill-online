@@ -47,6 +47,21 @@ export default function ContactPage() {
           </div>
         </div>
 
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
+          <p className="font-semibold text-slate-900">Corrections Policy</p>
+          <p>
+            To report an outdated API rate, incorrect lifecycle badge, or missing source citation, include the affected page URL and a link to official provider documentation. Learn how we classify verified vs. estimated values in our{' '}
+            <Link href="/methodology" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              Methodology &amp; Provenance guide
+            </Link>
+            , or review how submitted details are handled in our{' '}
+            <Link href="/privacy-policy" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </div>
+
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-slate-600">
             Looking to sponsor a placement or inquire about editorial/data partnerships?

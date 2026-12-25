@@ -226,6 +226,13 @@ export default async function SingleModelCostPage({
   const isFree = analysis.pricingMode === 'token_free';
   const isStructured = analysis.pricingMode === 'structured_multimodal';
   const isTokenGen = analysis.pricingMode === 'token_generative';
+  const lifecycleLabel = String(model.lifecycleStatus ?? 'Active');
+  const isNonActiveFreeOffer =
+    isFree &&
+    Boolean(
+      model.archived ||
+        ['deprecated', 'retired', 'superseded', 'legacy'].includes(lifecycleLabel.toLowerCase()),
+    );
 
   const inRate = typeof model.inputPer1M === 'number' ? model.inputPer1M : null;
   const outRate = typeof model.outputPer1M === 'number' ? model.outputPer1M : null;
@@ -279,6 +286,8 @@ export default async function SingleModelCostPage({
         ? `${formatTokenPrice(inRate * 10)} for 10M tokens, ${formatTokenPrice(inRate * 100)} for 100M tokens`
         : 'N/A'
     }). There is no separate output token billing.`;
+  } else if (isNonActiveFreeOffer) {
+    summaryText = `${model.name} (${prov.name}) is a historical (${lifecycleLabel}) listing previously recorded at $0.00 / 1M tokens. This free offer is no longer actively tracked as currently available—review active models or successors before planning production use.`;
   } else if (isFree) {
     summaryText = `${model.name} (${prov.name}) is listed at $0.00 / 1M input and $0.00 / 1M output tokens in the catalog. Free-tier API routes typically enforce rate limits, daily quotas, or different data-handling policies than paid production tiers.`;
   } else if (isTokenGen) {
@@ -429,6 +438,12 @@ export default async function SingleModelCostPage({
           <h1 data-hero-heading="true" className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
             {model.name} API Pricing &amp; Cost Analysis
           </h1>
+
+          {isNonActiveFreeOffer ? (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <strong>Historical free offer ({lifecycleLabel}):</strong> {model.name} is no longer listed as an active free tier. Historical $0.00 pricing is preserved for reference only—verify current provider availability or choose an active alternative below.
+            </div>
+          ) : null}
 
           {successor ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-amber-950">

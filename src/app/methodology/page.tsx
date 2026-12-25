@@ -5,7 +5,12 @@ import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { getRegistryFreshnessSummary } from '../../lib/freshness';
 
-export const metadata: Metadata = pageMetadata({ title: 'PromptBill Methodology & Data Provenance', description: 'How PromptBill handles official vs. router API pricing, evidence statuses, missing data, benchmark limitations, and verification timestamps.', path: '/methodology' });
+export const metadata: Metadata = pageMetadata({
+  title: 'PromptBill Methodology & Data Provenance',
+  description:
+    'How PromptBill handles official vs. router API pricing, automated validation, calculator formulas, evidence statuses, unresolved data gaps, benchmark limitations, and corrections.',
+  path: '/methodology',
+});
 
 export default function MethodologyPage() {
   const freshness = getRegistryFreshnessSummary();
@@ -14,7 +19,6 @@ export default function MethodologyPage() {
     <SiteShell
       title="Methodology, Data Provenance & Limitations"
       subtitle="promptbill.online/methodology · Pricing Sources, Evidence Rules & Evaluation Caveats"
-    
       currentPath="/methodology"
     >
       <div className="space-y-6 text-sm text-slate-700">
@@ -27,16 +31,16 @@ export default function MethodologyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong className="text-slate-900">Verified:</strong> Backed by a recorded source URL and verification check timestamp.
+              <strong className="text-slate-900">Verified (Cited):</strong> Backed by a recorded HTTPS source URL and check timestamp. We further distinguish <strong>primary official provider documentation</strong> from <strong>secondary router/aggregator feeds</strong>.
             </li>
             <li>
-              <strong className="text-slate-900">Estimated:</strong> Retained for reference where an estimate or unverified snapshot exists without a primary benchmark or speed audit log.
+              <strong className="text-slate-900">Estimated:</strong> Retained for reference where no direct external citation URL is recorded in the catalog (for example, legacy bulk-imported benchmark scores and throughput snapshots). Reclassifying an uncited entry as <em>Estimated</em> improves accuracy—it does <strong>not</strong> constitute external source verification.
             </li>
             <li>
               <strong className="text-slate-900">Unavailable / N/A:</strong> Used when no reliable supporting value exists. Missing values are never replaced with synthetic defaults or silent zeros.
             </li>
           </ul>
-          <p className="text-xs text-slate-500 pt-1">
+          <p className="text-xs text-slate-600 pt-1">
             Current catalog snapshot: {freshness.totalModels} models · Pricing cited:{' '}
             {freshness.verifiedPricingCount} ({freshness.primaryVerifiedPricingCount} primary
             official docs, {freshness.secondaryVerifiedPricingCount} secondary router/aggregator
@@ -55,21 +59,31 @@ export default function MethodologyPage() {
             A price listed on an API router or third-party inference host is not treated as the model creator&apos;s official direct API price. Official provider rates and third-party/router endpoints are stored separately with their own rates, batch discount terms, and verification status.
           </p>
           <p className="leading-relaxed">
-            Always verify current rates and billing terms directly on the provider&apos;s official documentation before committing production spend.
+            Always verify current rates, quota limits, and billing terms directly on the provider&apos;s official documentation before committing production spend.
           </p>
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
-          <h2 className="text-lg font-bold text-slate-900">3. Benchmark Scores, Speed &amp; Workload Limitations</h2>
+          <h2 className="text-lg font-bold text-slate-900">3. Automated Collection, Validation &amp; Known Gaps</h2>
+          <p className="leading-relaxed">
+            Catalog updates combine automated catalog-schema checks, deduplication tests, public feed ingestion scripts (such as OpenRouter metadata), and curated updates. Before static builds publish, PromptBill runs automated catalog audits validating identity mappings, structured pricing units, source URL syntax, and metric consistency.
+          </p>
+          <p className="leading-relaxed">
+            <strong>Known unresolved items tracked openly:</strong> Three Gemma model records carry ambiguous unitless daily limits (<code>tpdLimit: &ldquo;14400&rdquo;</code> — requests vs. tokens per day unverified), four records rely on endpoint-level pricing citations while their top-level <code>pricingProvenance.sourceUrl</code> remains null, and {freshness.estimatedBenchmarkCount} benchmark / {freshness.estimatedSpeedCount} speed values lack direct external citation URLs and are labeled <em>Estimated</em>.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">4. Benchmark Scores, Speed &amp; Calculator Formulas</h2>
           <p className="leading-relaxed">
             No single benchmark score or tokens-per-second (tok/s) number measures general intelligence or predicts how a model will perform on your specific prompts, schemas, languages, or latency budgets.
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong className="text-slate-900">Missing or unverified metrics:</strong> Models without a recorded score or speed value display <code className="font-mono text-xs">N/A</code> and sort to the bottom rather than receiving artificial scores. Values without an external citation URL are labeled <code className="font-mono text-xs">Estimated</code> rather than <code className="font-mono text-xs">Verified</code>.
+              <strong className="text-slate-900">Missing or uncited metrics:</strong> Models without a recorded score or speed value display <code className="font-mono text-xs">N/A</code> and sort to the bottom. Values without an external citation URL are labeled <code className="font-mono text-xs">Estimated</code> rather than <code className="font-mono text-xs">Verified</code>.
             </li>
             <li>
-              <strong className="text-slate-900">Throughput differences:</strong> Output speed (tok/s) depends on prompt length, concurrency, quantization, reasoning effort, and host hardware—comparing raw numbers across different providers or test conditions is approximate.
+              <strong className="text-slate-900">Throughput differences:</strong> Output speed (tok/s) depends on prompt length, concurrency, quantization, reasoning effort, and host hardware—raw numbers across providers are approximate.
             </li>
             <li>
               <strong className="text-slate-900">Score/$ (Canonical Value Efficiency):</strong> Calculated across all pages, charts, and rankings as{' '}
@@ -80,7 +94,28 @@ export default function MethodologyPage() {
               <strong className="text-slate-900">3:1 Blended Price ($/1M tokens):</strong> A separate normalized unit-price metric computed as{' '}
               <code className="font-mono text-xs">(3 × Input Rate + Output Rate) ÷ 4</code> (75% input / 25% output tokens) for quick apples-to-apples rate comparisons across token-billed models.
             </li>
+            <li>
+              <strong className="text-slate-900">Calculator methodology:</strong> Interactive tools apply the same shared pricing engine and structured multimodal schedules (per-image, per-megapixel, per-second, per-minute, per-character, and fine-tuning units), including documented long-context multipliers and minimum charges when present. Taxes, negotiated enterprise discounts, and hidden reasoning tokens are excluded.
+            </li>
           </ul>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900">5. Corrections Policy &amp; Commercial Independence</h2>
+          <p className="leading-relaxed">
+            Spot an incorrect rate, broken source link, or misleading lifecycle badge? Report it through{' '}
+            <Link href="/contact" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
+              /contact
+            </Link>{' '}
+            or email{' '}
+            <a
+              href="mailto:contact@promptbill.online"
+              className="font-semibold text-emerald-800 underline hover:text-emerald-950"
+            >
+              contact@promptbill.online
+            </a>
+            . Commercial sponsorships or future advertising never influence catalog inclusion, pricing values, benchmark scores, or leaderboard rankings.
+          </p>
           <div className="pt-2 flex flex-wrap gap-4 text-xs font-semibold">
             <Link href="/leaderboard" className="text-emerald-800 underline">
               Go to Leaderboard →
@@ -90,6 +125,9 @@ export default function MethodologyPage() {
             </Link>
             <Link href="/compare" className="text-emerald-800 underline">
               Go to Model Comparisons →
+            </Link>
+            <Link href="/about" className="text-emerald-800 underline">
+              About PromptBill →
             </Link>
           </div>
         </section>

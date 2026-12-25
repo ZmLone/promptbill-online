@@ -4,64 +4,239 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../../components/SiteShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
+import { ConsentPreferencesButton } from '../../components/ConsentPreferencesButton';
 import { FileLock2, ArrowRight } from 'lucide-react';
 
-export const metadata: Metadata = pageMetadata({ title: 'Privacy Policy — PromptBill Data Practices', description: 'Privacy Policy for PromptBill (promptbill.online), covering advertising disclosures, cookies, GDPR and CCPA rights, and privacy contact handling.', path: '/privacy-policy' });
+export const metadata: Metadata = pageMetadata({
+  title: 'Privacy Policy — PromptBill Data Practices',
+  description:
+    'Complete Privacy Policy for PromptBill (promptbill.online), detailing cookies, browser storage, third-party processors, Consent Mode v2 controls, regional privacy rights, and planned advertising disclosures.',
+  path: '/privacy-policy',
+});
 
-const EFFECTIVE_DATE = 'December 4, 2026';
+const EFFECTIVE_DATE = 'December 25, 2026';
 const PRIVACY_EMAIL = 'privacy@promptbill.online';
+
+const STATUS_BADGE: Record<'Active' | 'Optional' | 'Disabled' | 'Planned', string> = {
+  Active: 'bg-emerald-100 text-emerald-900',
+  Optional: 'bg-sky-100 text-sky-900',
+  Disabled: 'bg-slate-200 text-slate-800',
+  Planned: 'bg-amber-100 text-amber-900',
+};
+
+function StatusTag({ status }: { status: 'Active' | 'Optional' | 'Disabled' | 'Planned' }) {
+  return (
+    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_BADGE[status]}`}>
+      {status}
+    </span>
+  );
+}
 
 export default function PrivacyPolicyPage() {
   return (
     <SiteShell
       title="Privacy Policy"
-      subtitle="promptbill.online · Data & Privacy Disclosures"
-    
+      subtitle="promptbill.online · Data, Cookies, Storage & Third-Party Disclosures"
       currentPath="/privacy-policy"
     >
       <div className="space-y-6" data-ad-exclusion="privacy-policy">
         <BreadcrumbSchema items={[{ name: 'Privacy Policy — PromptBill Data Practices', href: '/privacy-policy' }]} />
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs space-y-6 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs space-y-7 text-sm sm:text-base text-slate-700 leading-relaxed">
           <div className="border-b border-slate-100 pb-4 space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800">
-              <FileLock2 className="w-3.5 h-3.5" />
+              <FileLock2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Effective Date: {EFFECTIVE_DATE}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
               Privacy Policy for PromptBill
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Applies to <strong>https://promptbill.online</strong> and related pages operated under PromptBill.
+            <p className="text-xs sm:text-sm text-slate-600">
+              Applies to <strong>https://promptbill.online</strong> and its API endpoints. This policy describes the actual technologies implemented in the site codebase and clearly separates <strong>Active</strong>, <strong>Optional</strong>, <strong>Disabled</strong>, and <strong>Planned</strong> integrations.
             </p>
           </div>
 
           <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">1. Information We Collect</h3>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">1. Browsing Without an Account &amp; Information We Process</h3>
             <p>
-              You can browse PromptBill&apos;s pricing tables, calculators, leaderboards, and comparison pages without creating an account. Depending on how you interact with the site, information may include:
+              You can browse PromptBill&apos;s pricing tables, calculators, comparisons, and leaderboards without creating an account. Depending on the features you choose to use, data processed may include:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
               <li>
-                <strong>Contact form messages:</strong> When you submit the contact form on <code>/contact</code>, we collect your name, email address, topic, and message content so we can reply or address your inquiry.
+                <strong>Contact &amp; advertising enquiry forms (<code>/contact</code>, <code>/advertise</code>, <code>/enquiry</code>):</strong> Name, email address, optional company/brand, topic, budget tier, placement interest, and message content, transmitted to reply to your inquiry. Server logs record only non-personal operational metadata (submission reference ID, form type, topic, delivery status, and message length)—not names, email addresses, message bodies, or raw IP addresses. A salted/hashed IP bucket is held briefly in memory solely for rate limiting (5 submissions per 10 minutes).
               </li>
               <li>
-                <strong>Usage &amp; diagnostic telemetry:</strong> Standard server logs, performance metrics, and Google Analytics (GA4) help measure page speed, route reliability, and aggregate traffic patterns.
+                <strong>Community voting (<code>POST /api/votes</code>):</strong> Upvote counts are stored in Upstash Redis. To prevent duplicate votes from refreshing while allowing vote toggling, PromptBill computes a <strong>pseudonymous SHA-256 hash</strong> combining a server secret, client IP address, user-agent string, and the <code>promptbill_voter</code> cookie. Because hashed values derived from network/browser attributes can still constitute pseudonymous personal data under privacy laws, we do not describe them as fully anonymous. Passive page loads (<code>GET /api/votes</code>) do <strong>not</strong> issue the <code>promptbill_voter</code> cookie.
               </li>
               <li>
-                <strong>Calculator &amp; session inputs:</strong> Token counts, model selections, or routing assumptions entered into interactive calculators are used to compute estimates in your session.
+                <strong>Live LLM Playground (<code>/playground</code>, <code>POST /api/playground</code>):</strong> When you submit a prompt, your system prompt, conversation turns for the selected model, and prompt text are sent to Google Gemini or OpenRouter to generate a response. Free-quota runs use Cloudflare Turnstile bot verification and a hashed-IP hourly rate limit (15 runs/hour, expiring after 1 hour) in Upstash Redis. Prompt outputs stay private to your browser session and are not published or indexed. If you supply your own OpenRouter API key (&ldquo;Use My Key&rdquo;), it is stored only in your browser&apos;s <code>sessionStorage</code> and forwarded per request—never persisted on PromptBill servers.
+              </li>
+              <li>
+                <strong>Standard hosting &amp; edge telemetry:</strong> Cloudflare Workers and edge hosting automatically process IP addresses, request headers, and TLS metadata to serve pages, route API calls, and protect against abuse.
+              </li>
+              <li>
+                <strong>Optional analytics (GA4):</strong> Loaded only after you opt in via Privacy &amp; Analytics Preferences (see Section 4).
               </li>
             </ul>
           </section>
 
-          <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Analytics, Cookies &amp; Advertising</h3>
-            <p className="text-slate-600">
-              Third-party vendors, including Google, use cookies (including DoubleClick and DART cookies) to serve and personalize ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies, including the DoubleClick / DART cookie, enables Google and its partners to serve ads to users based on their visit to PromptBill and/or other sites on the Internet. PromptBill also uses Google Analytics (GA4) and hosting telemetry to understand aggregate site performance and traffic patterns.
+          <section className="space-y-3">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Cookies &amp; Browser Storage Inventory</h3>
+            <p className="text-slate-600 text-xs sm:text-sm">
+              Most workspace features are local-first and stay inside your own browser until you clear site data.
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Name / Key</th>
+                    <th className="px-3.5 py-2.5">Type &amp; Status</th>
+                    <th className="px-3.5 py-2.5">Purpose</th>
+                    <th className="px-3.5 py-2.5">Retention</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill_voter</td>
+                    <td className="px-3.5 py-2.5">Cookie (HttpOnly, SameSite=Lax, Secure on HTTPS) · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Deduplicates community upvotes and lets you toggle your vote. Issued only on first <code>POST /api/votes</code>.</td>
+                    <td className="px-3.5 py-2.5">90 days</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">pb_admin_session</td>
+                    <td className="px-3.5 py-2.5">Cookie (HttpOnly, SameSite=Lax) · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Admin-only authentication session for catalog management (<code>/admin</code>). Never set for public visitors.</td>
+                    <td className="px-3.5 py-2.5">Session / configured maxAge</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill-consent-v1</td>
+                    <td className="px-3.5 py-2.5">localStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Stores your optional analytics consent choice (<code>true</code>/<code>false</code>) and timestamp.</td>
+                    <td className="px-3.5 py-2.5">Until cleared or changed</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill-theme-v1<br />promptbill-shell-prefs-v1<br />promptbill_site_updates_dismissed_v1</td>
+                    <td className="px-3.5 py-2.5">localStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Saves light/dark theme, sidebar layout preferences, and dismissed update banners.</td>
+                    <td className="px-3.5 py-2.5">Until cleared</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill-workspace-v2<br />promptbill-watchlist-v1<br />promptbill-workloads-v1<br />promptbill-alerts-v1<br />promptbill-updates-visit-v1</td>
+                    <td className="px-3.5 py-2.5">localStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Local-first workspace data: watchlisted models, saved workloads, alert thresholds, and last-visited updates marker.</td>
+                    <td className="px-3.5 py-2.5">Until cleared</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill-saved-comparisons-v1<br />promptbill-recent-comparisons-v1<br />promptbill_compare_slugs<br />promptbill-playground-sessions-v1<br />promptbill-community-votes-v1</td>
+                    <td className="px-3.5 py-2.5">localStorage / sessionStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Stores saved/recent comparisons, selected compare slugs, local playground session history, and local vote state cache.</td>
+                    <td className="px-3.5 py-2.5">Until cleared (sessionStorage ends with tab)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill:openrouter-byok-key</td>
+                    <td className="px-3.5 py-2.5">sessionStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Holds a user-supplied OpenRouter API key only inside the active browser tab for BYOK playground runs.</td>
+                    <td className="px-3.5 py-2.5">Current browser tab session</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">promptbill_admin_staged_draft_v1</td>
+                    <td className="px-3.5 py-2.5">localStorage · <StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Admin-only staged catalog draft on <code>/admin</code>. Never written for public visitors.</td>
+                    <td className="px-3.5 py-2.5">Until cleared/published</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-mono">_ga, _ga_*, _gid</td>
+                    <td className="px-3.5 py-2.5">Cookies (Google Analytics) · <StatusTag status="Optional" /></td>
+                    <td className="px-3.5 py-2.5">Set only after you opt in to optional analytics. Expired immediately when consent is withdrawn.</td>
+                    <td className="px-3.5 py-2.5">Per GA4 configuration unless withdrawn earlier</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">3. Third-Party Services &amp; Processors</h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Service / Provider</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5">Role &amp; Data Processed</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Cloudflare Workers &amp; Edge</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Hosts static assets and serverless API routes; processes IP addresses and standard request metadata for delivery and security.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Cloudflare Turnstile</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Bot verification for free-quota runs in <code>/playground</code>; evaluates browser challenge signals and verification tokens.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Upstash Redis</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Stores community vote counts, hashed voter fingerprints (dedup), 1-hour hashed IP playground rate limits, and OpenRouter price-history cache.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Google Gemini API &amp; OpenRouter</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Processes prompts you actively submit inside <code>/playground</code> (and public model catalog metadata fetches for price sync).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Resend</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Active" /></td>
+                    <td className="px-3.5 py-2.5">Delivers <code>/contact</code>, <code>/advertise</code>, and <code>/enquiry</code> form submissions to our inbox when configured.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Google Analytics 4 (<code>G-6RGR9C2389</code>)</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Optional" /></td>
+                    <td className="px-3.5 py-2.5">Aggregate traffic and performance telemetry. Default-denied via Consent Mode v2; loads only after affirmative opt-in.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Custom Contact Webhook</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Optional" /></td>
+                    <td className="px-3.5 py-2.5">Receives contact/enquiry payloads only if <code>CONTACT_WEBHOOK_URL</code> is configured in server environment settings.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Opt-in Email Alerts &amp; Managed Alert Webhooks</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Disabled" /></td>
+                    <td className="px-3.5 py-2.5">Implemented in repository code but currently disabled in production configuration (no live D1 bindings or Cron Triggers enabled).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3.5 py-2.5 font-semibold">Google AdSense Programmatic Ads</td>
+                    <td className="px-3.5 py-2.5"><StatusTag status="Planned" /></td>
+                    <td className="px-3.5 py-2.5">Site ownership verification metadata is present, but live ad serving is <strong>not currently active</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="consent-and-ads" className="space-y-2.5">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">4. Consent Mode v2, Analytics Choices &amp; Planned Advertising</h3>
+            <p className="text-slate-700">
+              PromptBill initializes <strong>Google Consent Mode v2</strong> synchronously before any Google tag executes, setting <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>, and <code>analytics_storage</code> to <code>denied</code> by default. Non-essential analytics do not load until you click <strong>Accept Analytics</strong>, and you may withdraw consent at any time:
+            </p>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+              <span className="text-slate-800">
+                Review or withdraw your analytics consent choice on this browser:
+              </span>
+              <ConsentPreferencesButton
+                label="Open Privacy & Analytics Preferences"
+                className="inline-flex min-h-[40px] items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              />
+            </div>
+            <p className="text-slate-700 text-xs sm:text-sm">
+              <strong>Planned advertising disclosure:</strong> Live programmatic ads are not currently displayed. If Google AdSense is enabled in the future, third-party vendors, including Google, will use <strong>cookies, web beacons, and IP addresses</strong> (and similar device identifiers) to serve, measure, and—where permitted by consent—personalize ads based on visits to this website and other websites on the Internet. Before serving personalized ads to visitors in the EEA, the United Kingdom, or Switzerland, PromptBill will enable a <strong>Google-certified CMP integrated with the IAB Transparency and Consent Framework (TCF)</strong>. Our built-in analytics preferences panel is not a Google-certified CMP.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600 text-xs sm:text-sm">
               <li>
-                Learn more about{' '}
+                Learn how Google processes data:{' '}
                 <a
                   href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"
@@ -73,7 +248,7 @@ export default function PrivacyPolicyPage() {
                 .
               </li>
               <li>
-                Users may opt out of personalized advertising and DoubleClick / DART cookie use via{' '}
+                Manage ad personalization:{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"
@@ -81,11 +256,8 @@ export default function PrivacyPolicyPage() {
                   className="font-semibold text-emerald-800 underline hover:text-emerald-950"
                 >
                   Google Ads Settings
-                </a>
-                .
-              </li>
-              <li>
-                Opt out of participating third-party ad network cookies through the{' '}
+                </a>{' '}
+                and{' '}
                 <a
                   href="https://optout.aboutads.info/"
                   target="_blank"
@@ -97,109 +269,74 @@ export default function PrivacyPolicyPage() {
                 .
               </li>
             </ul>
-            <p className="text-xs sm:text-sm text-slate-500">
-              Ad placements and popups are suppressed on this Privacy Policy page so you can read these disclosures without interruption.
-            </p>
           </section>
 
-          <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">3. How We Use Information</h3>
-            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
-              <li>Respond to messages, bug reports, broken link reports, and pricing feedback sent through the contact form or email.</li>
-              <li>Maintain site security, prevent abuse or spam, and diagnose rendering or routing issues.</li>
-              <li>Improve pricing tables, calculators, and documentation across <code>promptbill.online</code>.</li>
-            </ul>
-            <p className="text-slate-600">
-              We do not sell personal contact form submissions to third-party data brokers.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">4. Regional Privacy Rights (GDPR &amp; CCPA/CPRA)</h3>
-            <div className="space-y-3 text-slate-600">
+          <section className="space-y-3">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">5. Regional Privacy Rights</h3>
+            <div className="space-y-3 text-slate-700 text-xs sm:text-sm">
               <div>
-                <h4 className="font-semibold text-slate-900">GDPR / UK / EEA Users</h4>
+                <h4 className="font-semibold text-slate-900">EEA, United Kingdom &amp; Switzerland (GDPR / UK GDPR / FADP)</h4>
                 <p className="mt-1">
-                  If you are in the European Economic Area (EEA), the United Kingdom, or Switzerland, we process personal data only when we have a valid legal basis: <strong>consent</strong> for advertising and non-essential cookies, <strong>legitimate interest</strong> for site security, abuse prevention, and aggregate performance telemetry, and steps necessary to respond to your direct inquiry. You have the right to access, rectify, erase, or restrict processing of your personal data, and the right to withdraw cookie consent at any time via your browser settings or the ad opt-out links above.
+                  Where applicable, optional analytics run only with your prior affirmative consent. Security controls (such as Turnstile verification, rate limiting, and pseudonymous vote deduplication) operate to protect service integrity. You may request access, rectification, erasure, or restriction of personal data held by PromptBill, or withdraw analytics consent at any time using the button above.
                 </p>
               </div>
               <div>
-                <h4 className="font-semibold text-slate-900">CCPA / CPRA (California Residents)</h4>
+                <h4 className="font-semibold text-slate-900">California (CCPA/CPRA) &amp; Other US State Privacy Laws</h4>
                 <p className="mt-1">
-                  Under the California Consumer Privacy Act as amended by the California Privacy Rights Act (CCPA/CPRA), PromptBill never sells contact form submissions. However, allowing third-party advertising cookies or analytics tags to operate may constitute &ldquo;sharing&rdquo; for cross-context behavioral advertising under California law. California residents have the right to know what personal information is collected, request deletion or correction, not be discriminated against for exercising privacy rights, and opt out of cross-context behavioral advertising or &ldquo;sharing&rdquo; using the{' '}
-                  <a
-                    href="https://adssettings.google.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-emerald-800 underline hover:text-emerald-950"
-                  >
-                    Google Ads Settings
-                  </a>{' '}
-                  and{' '}
-                  <a
-                    href="https://optout.aboutads.info/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-emerald-800 underline hover:text-emerald-950"
-                  >
-                    Digital Advertising Alliance opt-out
-                  </a>{' '}
-                  links above, or by enabling browser privacy signals such as Global Privacy Control (GPC).
+                  PromptBill does not sell personal contact form submissions. Because live third-party advertising is currently disabled, PromptBill does not currently &ldquo;share&rdquo; personal information for cross-context behavioral advertising. Optional analytics stay off by default unless you opt in—including for browsers sending Global Privacy Control (GPC) signals. Residents of California and other US states with applicable privacy laws may submit access, correction, or deletion requests using the contact details below.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-slate-900">Brazil (LGPD)</h4>
+                <p className="mt-1">
+                  Users in Brazil have rights under the Lei Geral de Proteção de Dados (LGPD) to confirm processing, access, correct, anonymize, block, or delete personal data, and revoke consent via Privacy &amp; Analytics Preferences or by contacting us below.
                 </p>
               </div>
             </div>
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">5. Data Retention &amp; Security</h3>
-            <p className="text-slate-600">
-              We take reasonable technical measures—such as HTTPS transport, security headers, and access controls—to protect transmitted data. Contact inquiries are retained only as long as reasonably needed to handle your request, resolve follow-ups, or maintain operational records. No internet transmission or storage system can be guaranteed 100% immune to risk.
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Retention &amp; Security</h3>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
+              <li><strong>Voter cookie (<code>promptbill_voter</code>):</strong> 90-day expiry on browser; hashed voter sets in Upstash Redis persist while vote deduplication records are retained.</li>
+              <li><strong>Playground rate-limit counters:</strong> Expire automatically in Upstash Redis after 1 hour.</li>
+              <li><strong>Contact &amp; enquiry emails:</strong> Delivered to the operator&apos;s email inbox and retained only as long as needed to respond and maintain records; server logs do not retain raw contact messages or emails.</li>
+              <li><strong>Browser-local storage:</strong> Retained strictly inside your browser until you clear site data or delete items inside the workspace UI.</li>
+            </ul>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Data is transmitted over HTTPS where supported. No internet transmission or storage system can be guaranteed 100% secure.
             </p>
           </section>
 
           <section id="email-alert-privacy" className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">Email alerts</h3>
-            <p className="text-slate-600">
-              Email alerts require your consent and an email confirmation. PromptBill stores your email address,
-              selected model, alert type, delivery schedule, price threshold if selected, and consent record for that
-              subscription. Resend processes your address and the message to deliver the confirmation and alerts.
-              If you opt in to budget alerts, PromptBill also stores numeric usage, retry rate,
-              monthly budget and conversion rate for the selected workload. Budget emails include estimated costs. Workload names,
-              IDs, saved history and your full watchlist stay in your browser.
-            </p>
-            <p className="text-slate-600">
-              The link in each message lets you pause or withdraw consent. Unsubscribing removes the subscription
-              and email address, including any budget snapshot, from our alert database. Unconfirmed requests expire after 24 hours. We retain
-              keyed identifiers for up to 24 hours for abuse prevention and within the 30-day alert window for
-              duplicate prevention. You can contact us below for help with an alert data request.
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">7. Email Alerts (Currently Disabled in Production)</h3>
+            <p className="text-xs sm:text-sm text-slate-600">
+              PromptBill includes code for double-opt-in email alerts and managed alert webhooks, but <strong>both features are currently disabled in production configuration</strong> (no live alert D1 database bindings or Cron Triggers are active). If enabled in a future release after review, subscriptions will require explicit consent and email confirmation, use Resend for delivery, allow pause/unsubscribe via a link in each message, expire unconfirmed requests after 24 hours, and retain keyed abuse/dedupe identifiers only within the documented 24-hour / 30-day windows.
             </p>
           </section>
 
           <section id="privacy-contact" className="space-y-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Contact for Privacy Questions</h3>
-            <p className="text-slate-600">
-              For privacy questions, inquiries about this policy, exercising GDPR or CCPA/CPRA rights, requesting removal of a submitted contact message, or reporting a privacy or security concern, contact us directly at{' '}
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">8. Privacy Contact &amp; Operator Notice</h3>
+            <p className="text-xs sm:text-sm text-slate-700">
+              For privacy inquiries, data-subject requests, or removal of a submitted contact message, email{' '}
               <a
                 href={`mailto:${PRIVACY_EMAIL}`}
                 className="font-semibold text-emerald-800 underline hover:text-emerald-950"
               >
                 {PRIVACY_EMAIL}
               </a>{' '}
-              or through our{' '}
+              or use our{' '}
               <Link href="/contact" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
-                Privacy &amp; Support Contact Form (/contact)
+                Contact Form (/contact)
               </Link>
-              .
+              . Formal legal-entity registration details and mailing address, if required for a specific jurisdiction, are maintained by the site owner outside this repository and should be requested via <code>{PRIVACY_EMAIL}</code>.
             </p>
           </section>
 
           <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <span>Last updated: {EFFECTIVE_DATE}</span>
             <div className="flex items-center gap-4">
-              <Link
-                href="/terms"
-                className="font-semibold text-slate-700 hover:underline"
-              >
+              <Link href="/terms" className="font-semibold text-slate-700 hover:underline">
                 Terms of Use
               </Link>
               <Link
@@ -207,7 +344,7 @@ export default function PrivacyPolicyPage() {
                 className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
               >
                 <span>Go to Contact Form</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>

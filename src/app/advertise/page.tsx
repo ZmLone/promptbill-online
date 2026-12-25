@@ -322,6 +322,14 @@ export default function AdvertisePage() {
             </div>
           </div>
         </section>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-2 text-xs sm:text-sm text-slate-600">
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            Advertising &amp; Editorial Independence Disclosure
+          </h2>
+          <p className="leading-relaxed">
+            Programmatic display advertising (including Google AdSense) is <strong>not currently enabled</strong> on PromptBill. Any direct sponsorship accepted in the future will be visibly marked &ldquo;Sponsored&rdquo; and separated from interactive controls. Commercial relationships never alter token pricing values, benchmark scores, methodology definitions, or model rankings.
+          </p>
+        </section>
       </div>
     </SiteShell>
   );
