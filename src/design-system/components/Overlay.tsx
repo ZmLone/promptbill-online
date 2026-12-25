@@ -185,22 +185,61 @@ export function Popover({ triggerLabel, align = 'left', children }: PopoverProps
 
 export interface TooltipProps {
   content: string;
+  placement?: 'top' | 'right';
+  disabled?: boolean;
   children: React.ReactElement<{ 'aria-describedby'?: string }>;
 }
 
-export function Tooltip({ content, children }: TooltipProps) {
+export function Tooltip({ content, placement = 'top', disabled = false, children }: TooltipProps) {
   const [visible, setVisible] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const id = useId();
+
+  const show = () => {
+    if (disabled || !content) return;
+    if (placement === 'right' && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setCoords({
+        top: rect.top + rect.height / 2,
+        left: rect.right + 10,
+      });
+    }
+    setVisible(true);
+  };
+
+  const hide = () => {
+    setVisible(false);
+    setCoords(null);
+  };
+
+  if (disabled || !content) {
+    return children;
+  }
+
+  const fixedStyle: React.CSSProperties | undefined =
+    placement === 'right' && coords
+      ? {
+          position: 'fixed',
+          top: `${coords.top}px`,
+          left: `${coords.left}px`,
+          transform: 'translateY(-50%)',
+          whiteSpace: 'nowrap',
+          maxWidth: 'none',
+          zIndex: 'var(--pb-z-tooltip)',
+        }
+      : undefined;
 
   return (
     <span
-      className="relative inline-flex"
-      onMouseEnter={() => setVisible(true)}
-      onMouseLeave={() => setVisible(false)}
-      onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
+      ref={anchorRef}
+      className={placement === 'right' ? 'relative flex w-full' : 'relative inline-flex'}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setVisible(false);
+        if (e.key === 'Escape') hide();
       }}
     >
       {React.cloneElement(children, {
@@ -210,7 +249,12 @@ export function Tooltip({ content, children }: TooltipProps) {
         <span
           id={id}
           role="tooltip"
-          className="pb-tooltip bottom-full left-1/2 mb-1.5 -translate-x-1/2"
+          className={
+            placement === 'right'
+              ? 'pb-tooltip'
+              : 'pb-tooltip bottom-full left-1/2 mb-1.5 -translate-x-1/2'
+          }
+          style={fixedStyle}
         >
           {content}
         </span>

@@ -21,6 +21,7 @@
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",
     "test:design-system": "esbuild src/design-system/__tests__/designSystem.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/design-system.test.cjs && node node_modules/.cache/design-system.test.cjs",
     "design:showcase": "node dev/design-system/serve.mjs",
+    "design:app-shell": "node dev/app-shell/serve.mjs",
     "audit:search": "node scripts/audit-search.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
     "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"

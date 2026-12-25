@@ -1,4 +1,4 @@
-// PromptBill Unified Design System — Public Barrel (Stage 7A)
+// PromptBill Unified Design System — Public Barrel (Stage 7A + 7B)
 export * from './tokens';
 export * from './theme';
 
@@ -17,6 +17,10 @@ export * from './components/ChartPrimitives';
 export * from './components/ThemeToggle';
 
 export * from './shell/AppShellTypes';
+export * from './shell/appNavigation';
+export * from './shell/shellPreferencesStore';
+export * from './shell/useShellPreferences';
+export * from './shell/AppCommandSearch';
 export * from './shell/AppSidebar';
 export * from './shell/AppHeader';
 export * from './shell/AppShellLayout';

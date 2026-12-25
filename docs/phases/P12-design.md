@@ -82,4 +82,51 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for full architecture, token tables,
 - **Polish fix:** Wrapped `AppHeader` mobile menu `IconButton` in `<span className="lg:hidden">` so unlayered `.pb-icon-btn` never overrides Tailwind `lg:hidden` (`shell_hamburger_visible_on_desktop: false`).
 
 ### Gate
-- **Stage 7A:** Complete and verified on `design/stage-7a-design-system`. **Stop and wait for owner approval before starting Stage 7B, merging to `main`, or deploying.**
+- **Stage 7A:** Approved, merged into `main` via PR #43 (`73fa39f`, original head `7fd5ca9`), and passed CI (`Workers Builds: promptbill-online`, `ping-indexnow`, `warm-cache`).
+
+## Stage 7B — Professional Application Shell (`design/stage-7b-application-shell`)
+
+See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for component APIs, route inventory, and persistence schemas.
+
+### Scope & Architecture
+- **Reusable shell (`src/design-system/shell/`):** `appNavigation.ts`, `shellPreferencesStore.ts`, `useShellPreferences.ts`, `AppCommandSearch.tsx`, upgraded `AppShellTypes.ts`, `AppSidebar.tsx`, `AppHeader.tsx`, and `AppShellLayout.tsx`, plus targeted primitive refinements (`Overlay.tsx` fixed right-side `Tooltip` for collapsed rail, `NavigationPrimitives.tsx` responsive single-line `Breadcrumbs`, `FormControls.tsx` `.pb-input-search`, `primitives.css` scoped shell/sidebar/canvas/command-search styles).
+- **Information architecture (53 verified `src/app/.../page.tsx` routes, zero invented destinations):** 5 expandable sidebar groups (`Workspace`, `Intelligence`, `Pricing & Tools`, `Provider Hubs`, `Research & Guides`) with longest-prefix active matching; no `/providers` index or `/settings` route invented (handled via verified provider hubs + built-in **Workspace Preferences `Dialog`**).
+- **Mobile bottom-nav evaluation:** Analytical screens prioritize vertical table/chart space below `768px`, and the focus-trapped mobile drawer covers all routes. The 4-item mobile quick bar (`/dashboard`, `/models`, `/pricing`, `/calculator`) is therefore **opt-in and OFF by default**.
+- **Isolated dev-only prototype (`dev/app-shell/`, `npm run design:app-shell`, port `3108`, `X-Robots-Tag: noindex, nofollow, noarchive`):**
+  1. **Dashboard overview** (`/dashboard`): live catalog KPIs (`217` active / `323` included, `28` providers, `334` verified endpoints, `$0.90` median 3:1 blended), interactive top-6 provider coverage chart, recent catalog timeline, and 3 starter workloads computed live via `evaluateModelForCompareWorkload`.
+  2. **AI Models catalog** (`/models`): sortable analytical table (`179` active priced text models) with search, provider select, filter chips, up-to-4 comparison selection, evidence badges, and pagination (`15`/page).
+  3. **Cost Calculator workspace** (`/calculator`): canonical `evaluateModelForCompareWorkload` simulator with `1M`/`10M`/`50M`/`250M` presets, Official vs. Cheapest Verified toggle, cache/batch sliders, honest unsupported-discount disclosure, and top-5 cost-ranked peer table.
+  - Serves `/__home` from `out/index.html` for same-origin theme continuity testing between `/` and the app shell.
+
+### Visual Polish Fixes Caught During Inspection
+1. `.pb-sidebar` unlayered `display: flex` overrode Tailwind v4 `hidden lg:flex`, leaving sidebar visible on `768px`/`390px` → fixed via default `display: none` + `@media (min-width: 1024px) { display: flex; }`.
+2. `.pb-input` padding overlapped `SearchInput` icon → added unlayered `.pb-input-search` (`padding-inline: 2.35rem`) and aligned `SearchInput` + `Select` via `md:items-end`.
+3. `Wide Canvas` / `Wide Table` buttons stayed visible below `xl:` → wrapped in `<span className="hidden xl:inline-flex">`.
+4. Activity category badges normalized (`Spec`, `Lifecycle`, `Endpoint`, `Rate`, `Release`, `Benchmark`).
+
+### Verified Evidence (Stage 7B)
+- `npm run type-check`: exit 0 (`0` errors).
+- `npx eslint src/design-system/ src/components/home/ src/app/page.tsx dev/app-shell/ dev/design-system/`: exit 0 (`0` errors, `0` warnings).
+- `npm run test:design-system` (**7/7**), `test:pricing` (**pass**), `test:timeline` (**4/4**), `test:dedupe` (**pass**).
+- `npm run build:next`: **1,374/1,374** static pages exported, `0` errors, `0` new warnings (6 pre-existing warnings in untouched files). **Zero** `app-shell`/`design-system`/`showcase` files in `out/` or `out/sitemap.xml`.
+- **Bundle size comparison (`/`):** Stage 7A `22.5 kB` (`159 kB` First Load JS) → Stage 7B **`22.5 kB` (`159 kB` First Load JS)** (**`0 kB` delta**).
+- **Playwright verification (`http://127.0.0.1:3108/` & `http://127.0.0.1:3105/`):**
+  - Console/page/failed-request errors: **`0` / `0` / `0`** on `app-shell` (`3108`) and **`0` / `0` / `0`** on `/` (`3105` `home-only-3105`). *(Legacy `/leaderboard` and `/playground` on static `3105` return expected 404 for Worker-only `/api/votes`.)*
+  - Responsive overflow (`320`, `390`, `768`, `1024`, `1440`, `1920` px × light/dark × 3 routes = 36 checks): **`0` overflow**.
+  - Sidebar collapse persistence: `"true"` → reload → `"true"`. Expandable group persistence (`Provider Hubs`): `"false"` → click → `"true"` → reload → `"true"`.
+  - Collapsed tooltips: hover visible (`"AI Models"`, `left: 63`, `right: 136`, `inViewport: true`) and keyboard focus visible (`true`).
+  - `Ctrl+K` Command Search: opens dialog, `"claude"` returns `9` results, `Escape` closes, `Enter` navigates to `/models`.
+  - Mobile drawer focus trap (3 consecutive cycles at `390px`): `inert_ok: true`, `escaped: 0`, `restored: true` on all 3 cycles.
+  - Theme continuity (`/__home` dark → `/dashboard` dark): `matched: true`. Cross-tab sync (`tab2 → light`): `tab1_synced_to: "light"`.
+  - Legacy CSS isolation (8 routes navigated from dark `/`): `/pricing`, `/models`, `/compare`, `/tools`, `/leaderboard`, `/playground`, `/dashboard`, `/methodology` all HTTP `200`, `hasSiteShell: true`, `hasPbSurface: false`, `pbActiveTheme: null`, `pbHomeTheme: null`.
+  - Computed contrast: light heading `18.06:1`, primary button `7.1:1`; dark heading `17.89:1`, primary button `5.7:1`.
+  - Responsive controls: `hamburger_hidden_on_desktop: true`, `wide_canvas_hidden_on_tablet: true`, `wide_canvas_hidden_on_mobile: true`.
+
+### Remaining Limitations
+- Production secondary routes remain intentionally on legacy `SiteShell` until explicit Stage 7B approval and Stage 8 migration.
+- Only `Dashboard`, `AI Models`, and `Cost Calculator` are rendered in the isolated dev prototype; other sidebar links display an explicit destination notice pointing to their verified repository route.
+- Live Worker API endpoints (`/api/votes`, `/api/playground`) and external automated polling remain outside prototype scope.
+- Existing P02 catalog evidence gaps documented in `docs/PROGRESS.md` remain unchanged.
+
+### Gate
+- **Stage 7B:** Complete and verified on `design/stage-7b-application-shell`. **Stop and wait for explicit visual approval before migrating production pages, merging to `main`, deploying, or starting Stage 8.**

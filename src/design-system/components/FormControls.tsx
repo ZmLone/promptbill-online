@@ -63,7 +63,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         type="search"
         value={value}
         aria-label={props['aria-label'] ?? label}
-        className="pb-input pl-9 pr-9"
+        className="pb-input pb-input-search"
         {...props}
       />
       {hasValue && onClear && (
