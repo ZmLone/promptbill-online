@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:47:15.773Z",
+  "generatedAt": "2026-12-25T14:58:56.993Z",
   "siteUrl": "https://promptbill.online",
   "repository": "ZmLone/promptbill-online",
   "noteOnPromptRepoRef": "Master prompt referenced ZmLone/tokenledger; actual workspace repository is ZmLone/promptbill-online.",
@@ -577,9 +577,9 @@
         "max": 163
       },
       "htmlBytes": {
-        "min": 1539409,
-        "median": 1539409,
-        "max": 1539409
+        "min": 1539422,
+        "median": 1539422,
+        "max": 1539422
       },
       "shells": [
         "unknown"
@@ -21745,7 +21745,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 168356,
+      "htmlBytes": 168455,
       "totalWordCount": 1808,
       "mainContentWordCount": 518,
       "mainContentHash": "b8f1903184c45464",
@@ -25435,7 +25435,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 170872,
+      "htmlBytes": 170773,
       "totalWordCount": 1882,
       "mainContentWordCount": 543,
       "mainContentHash": "9257cd3d520b2f04",
@@ -25570,7 +25570,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 170123,
+      "htmlBytes": 170222,
       "totalWordCount": 1868,
       "mainContentWordCount": 532,
       "mainContentHash": "2e88729fe9789147",
@@ -27100,7 +27100,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 169105,
+      "htmlBytes": 169006,
       "totalWordCount": 1862,
       "mainContentWordCount": 544,
       "mainContentHash": "3e9951912898b53e",
@@ -60091,7 +60091,7 @@
       "adsTsAllowsPath": true,
       "hasDeferredGtag": true,
       "hasLegacyOgRace": true,
-      "htmlBytes": 1539409,
+      "htmlBytes": 1539422,
       "totalWordCount": 681,
       "mainContentWordCount": 163,
       "mainContentHash": "8cbb1fb40277333f",

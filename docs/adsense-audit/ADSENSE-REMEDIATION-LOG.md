@@ -203,4 +203,26 @@
 | `POL-21` Genuine Google crawler ASN/WAF check | `MANDATORY_POLICY` | Owner Action | Verify Cloudflare Bot Fight Mode does not challenge verified Google bots. |
 | `POL-18`/`POL-02`/`POL-24` Operator legal identity, AdSense eligibility, inbox delivery, `PROMPTBILL_VOTE_SECRET`, `KV_REST_API_*` | External / Owner | Owner Action | See `ADSENSE-OWNER-ACTION-CHECKLIST.md`. |
 | `3` ambiguous Gemma `tpdLimit: "14400"` records + `4` top-level `pricingProvenance.sourceUrl: null` rows | Data hygiene | Owner / future catalog pass | Tracked unresolved; never fabricated. |
-| Final readiness report & complete Batch 5–6 synthesis | Audit Deliverable | Batch 5 | `ADSENSE-REGRESSION-REPORT.md` & `ADSENSE-FINAL-READINESS-REPORT.md`. |
+
+---
+
+## Batch 5 — Final Remediation, Comprehensive Regression & Readiness Synthesis
+
+### Commit 5A — `91164b5` (Independent Review Hardening)
+`fix(privacy,tests): omit ipHash from contact rate-limit logs and expand redirect edge-case tests`
+- `src/lib/contactDelivery.ts` — removed unnecessary `ipHash` from `contact_rate_limited` log payload (rate limiting still keys on `ipHash`).
+- `src/lib/__tests__/contactDelivery.test.ts` — asserts `event: 'contact_rate_limited'` and absence of `ipHash` key in logs (**6/6**).
+- `worker/__tests__/workerCompliance.test.ts` — expanded coverage for encoded query params, uppercase paths, non-matching lookalikes, and `public/ads.txt` integrity (**5/5**).
+
+### Batch 5 Verification Summary (All Exit `0`)
+- `npm run build:next`: **`1,371/1,371`** static pages in **`119s`** (`out/` `340 MB`)
+- `npm run type-check`: **PASS**
+- `npm run lint`: **PASS** (`0` errors, `8` pre-existing warnings: `3` in `scripts/`, `5` in `src/`)
+- `npm run test:pricing` / `test:dedupe` / `test:dedupe-verdict` / `test:name-cleanup`: **PASS**
+- `npm run test:timeline` (`4/4`), `test:design-system` (`9/9`), `test:alert-email` (`15/15`), `test:alert-webhook` (`12/12`): **PASS**
+- Node unit suite (`src/lib/__tests__/*.test.ts` excl. `updateTimeline.test.ts` + `worker/__tests__/workerCompliance.test.ts`): **`196/196` PASS** (`15` suites)
+- `npm run audit:catalog`: **PASS** (`323` models, `0` errors, `3` ambiguous Gemma `tpdLimit` warnings)
+- `npm run audit:search`: **PASS** (`1,356` sitemap URLs, `0` issues)
+- Local `wrangler dev --local` (`127.0.0.1:8791`): **PASS** (`301` redirects + encoded params, `/deals-extra` `404`, `/api/og/race` `200 image/png 1200×630`, `/api/unknown` `404` w/ CSP, all static routes `200`)
+- Playwright (`verify-batch5.py`): **PASS** (`9/9` artifacts, `27/27` functional routes, consent accept/withdraw/re-accept + blocked `localStorage`, **`50/50`** 5-viewport checks, **`0` issues**, **`0` CSP violations**)
+- **Predeployment Verdict:** **`READY AFTER OWNER ACTIONS`** (see `ADSENSE-PREDEPLOYMENT-READINESS.md` & `ADSENSE-OWNER-ACTION-CHECKLIST.md`).
