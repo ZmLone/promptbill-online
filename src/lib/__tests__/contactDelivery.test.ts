@@ -178,17 +178,22 @@ describe('contactDelivery', () => {
     }
     assert.equal(/[\r\n]/.test(sentSubject), false);
 
+    const rlLogger = makeLogger();
     const limited = await processContactSubmission({
       body: SAMPLE_BODY,
       clientIp: SAMPLE_IP,
       env: { RESEND_API_KEY: SAMPLE_SECRET },
-      logger: makeLogger().logger,
+      logger: rlLogger.logger,
       rateStore: store,
       fetchImpl: async () => new Response('{}', { status: 200 }),
     });
     assert.equal(limited.status, 429);
     assert.equal(limited.body.ok, false);
     assert.equal(limited.body.deliveryStatus, 'rate_limited');
+    assert.equal(rlLogger.entries.length, 1);
+    assert.equal(rlLogger.entries[0].meta.event, 'contact_rate_limited');
+    assert.equal('ipHash' in rlLogger.entries[0].meta, false);
+    assertNoPiiOrSecrets(rlLogger.entries);
   });
 
   it('uses Upstash Redis pipeline for cross-instance rate limiting and falls back on Redis error', async () => {

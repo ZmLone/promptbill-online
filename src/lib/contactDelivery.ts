@@ -359,7 +359,7 @@ export async function processContactSubmission(
     timeoutMs,
   });
   if (!allowed) {
-    logger.info('[Contact API]', { event: 'contact_rate_limited', ipHash });
+    logger.info('[Contact API]', { event: 'contact_rate_limited' });
     return {
       status: 429,
       body: {

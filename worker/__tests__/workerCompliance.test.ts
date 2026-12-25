@@ -98,4 +98,32 @@ describe('worker compliance: redirects, security headers, and OG image', () => {
     const size = fs.statSync(ogPath).size;
     assert.ok(size > 5000 && size < 200_000, `Unexpected OG PNG size: ${size}`);
   });
+
+  it('handles encoded query params, uppercase paths, non-matching lookalikes, and ads.txt integrity', () => {
+    assert.equal(
+      resolvePermanentRedirect(new URL('https://promptbill.online/DEALS/?utm_campaign=a%20b')),
+      'https://promptbill.online/advertise?utm_campaign=a%20b',
+    );
+    assert.equal(
+      resolvePermanentRedirect(new URL('https://promptbill.online/Calculator?q=hello%20world&a=1%2F2')),
+      'https://promptbill.online/?q=hello%20world&a=1%2F2#estimator',
+    );
+    assert.equal(
+      resolvePermanentRedirect(new URL('https://promptbill.online/ENQUIRY/?ref=test%2F1')),
+      'https://promptbill.online/advertise?ref=test%2F1#advertise-enquiry-form',
+    );
+
+    // Lookalikes and subpaths must never accidentally match redirect rules.
+    for (const nonMatch of [
+      'https://promptbill.online/deals-extra',
+      'https://promptbill.online/calculator/sub',
+      'https://promptbill.online/enquiry-form',
+      'https://promptbill.online/tools/cache-batch-calculator',
+    ]) {
+      assert.equal(resolvePermanentRedirect(new URL(nonMatch)), null, `Unexpected match for ${nonMatch}`);
+    }
+
+    const adsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/ads.txt'), 'utf8').trim();
+    assert.equal(adsTxt, 'google.com, pub-5043922092324792, DIRECT, f08c47fec0942fa0');
+  });
 });
