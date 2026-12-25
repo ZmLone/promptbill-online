@@ -3,7 +3,7 @@
 - **Repository:** `ZmLone/promptbill-online`
 - **Branch:** `audit/adsense-compliance` (from `origin/main` @ `97ad91e0c3619a669af54d0854f229273be09ca2`)
 - **Last Updated:** `2026-12-25`
-- **Deployment State:** Local branch commits only — **not** pushed, merged, or deployed.
+- **Deployment State:** Batches 1–2 pushed to `origin/audit/adsense-compliance` @ `a16aa23`; Batch 3 commits are local only — **not** pushed, merged, or deployed.
 
 ---
 
@@ -75,19 +75,74 @@
 
 ---
 
-## Deferred Findings (Outside Batch 2 Scope — Batches 3–6)
+## Batch 3 — Publisher Trust, Privacy, Consent & Content Compliance (Phases G–I)
+
+### Commit 3A — `64e5cc0` (`ADS-P0-04` / `QUAL-02` & Cookie Hardening)
+`fix(privacy): harden voter cookie security and remediate contact API PII logging and delivery handling`
+- `src/lib/voterCookie.ts`, `src/lib/votesServer.ts`, `src/app/_api/votes/route.ts` — `promptbill_voter` now sets `Secure` on HTTPS (`false` on local HTTP), reduces retention `365d → 90d`, stops setting cookies on passive `GET /api/votes`, and keeps first-vote continuity via `fingerprintVoter(req, overrideVisitorId)`.
+- `src/lib/contactDelivery.ts`, `src/app/_api/contact/route.ts`, `src/components/ContactForm.tsx`, `src/components/EnquiryForm.tsx` — zero-PII operational logging, honest `503 unconfigured` / `502 failed` / `200 partial` / `200 delivered`, CR/LF sanitization, hashed-IP rate limit (`5`/`10min` → `429`), standardized `contact@promptbill.online`, privacy notice beside submit buttons.
+- `src/lib/__tests__/voterCookie.test.ts` (**3/3**), `src/lib/__tests__/contactDelivery.test.ts` (**5/5**).
+
+### Commit 3B — `729670c` (`ADS-P0-02` / `POL-14` & `sameAs` Cleanup)
+`feat(consent): implement Consent Mode v2 default-denied gating and privacy preferences manager`
+- `src/lib/consent.ts` — pure Consent Mode v2 default-denied state, storage validation, `shouldLoadAnalytics`, and synchronous `<head>` inline bootstrap.
+- `src/components/DeferredGtag.tsx` — gates GA4 behind explicit opt-in, prevents duplicate init (`window.__pbGtagConfigured`), sets `ga-disable-G-6RGR9C2389`, and expires `_ga`/`_gid`/`_ga_*` cookies on withdrawal.
+- `src/components/ConsentManager.tsx` & `src/components/ConsentPreferencesButton.tsx` — `useSyncExternalStore` (zero hydration mismatch), equal-prominence reject/accept banner, accessible withdrawal modal, honest non-certified CMP disclaimer, non-fatal `window.googlefc` hook.
+- `src/app/layout.tsx`, `src/lib/seoSchemas.ts`, `src/components/SiteShell.tsx`, `src/components/home/UnifiedHomeShell.tsx` — mounted `<ConsentManager />`, added footer trigger, removed generic `https://dev.to`, unverified `dev.to/zmlone`, and legacy `tokenledger` from `sameAs`.
+- `src/lib/__tests__/consent.test.ts` (**2/2**).
+
+### Commit 3C — `78ebe69` (`ADS-P0-01` / `POL-13`, Phases G & I)
+`docs(trust): update Privacy Policy, About, Terms, Methodology, and content safeguards`
+- `src/app/privacy-policy/page.tsx` — complete verified cookie/storage/processor inventory with `Active`/`Optional`/`Disabled`/`Planned` badges, Consent Mode v2 + interactive `<ConsentPreferencesButton />`, pseudonymous hashing disclosure, planned AdSense wording, GDPR/CCPA-CPRA/US states/LGPD disclosures.
+- `src/app/about/page.tsx`, `src/app/methodology/page.tsx`, `src/app/terms/page.tsx`, `src/app/contact/page.tsx`, `src/app/advertise/page.tsx` — non-affiliation, automated validation & honest gap disclosure, corrections policy, open-source/font/CC BY 4.0 attributions, and commercial independence disclosures.
+- `src/app/cost/[slug]/page.tsx` — amber **Historical free offer (`Superseded`)** banner and updated summary (retaining all 323 `/cost` pages per owner decision).
+- `src/app/playground/page.tsx` — neutral **Data Processing & Acceptable Use** notice.
+- `src/data/models.json` — cleaned leaked internal reviewer TODO in `gpt-5-6-cyber.notes`.
+
+### Batch 3 Finding-by-Finding Status
+
+| Finding ID | Applicable Official Policy | Initial Evidence | Implemented Fix | Verification Evidence | Source-Code Compliance Status | Live Production Compliance Status | Remaining Blockers | Required Owner Actions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ADS-P0-01` / `POL-13` | Google Publisher Policies — Privacy Disclosures (`answer/10437794`) | `/privacy-policy` omitted `promptbill_voter`, `localStorage`/`sessionStorage` keys, Turnstile, Redis, Gemini/OpenRouter, Resend, consent gating, and "web beacons"/"IP addresses" wording. | Rewrote `/privacy-policy` (`78ebe69`) with effective date `December 25, 2026`, verified cookie/storage/processor tables (`Active`/`Optional`/`Disabled`/`Planned`), pseudonymous hash disclosure, Consent Mode v2 + `<ConsentPreferencesButton />`, planned AdSense wording, and preserved `#email-alert-privacy`. | `build:next` (`1,374/1,374`), `audit:search` (`0` issues), Playwright 5/5 scenarios + 55/55 responsive checks. | `PASS` | `FAIL` *(pre-Batch-3 live site)* | Deployment pending owner approval. | Optional legal review of regional disclosures and operator identity/address; approve merge & deploy. |
+| `ADS-P0-02` / `POL-14` | EU User Consent Policy & Google-Certified IAB TCF CMP (`answer/13554116`) | `DeferredGtag.tsx` loaded GA4 without pre-tag Consent Mode v2 defaults or opt-in/withdrawal controls. | Added `src/lib/consent.ts`, synchronous pre-tag `<head>` default-denied script, GA4 opt-in gating & cookie expiry on withdrawal in `DeferredGtag.tsx`, and `ConsentManager.tsx` / `ConsentPreferencesButton.tsx` (`729670c`). Ad signals remain `'denied'`; explicit non-certified CMP disclaimer shown. | `consent.test.ts` (**2/2**), Playwright **5/5** scenarios (`firstVisitNoConsent`, `consentRejectedAndReload`, `consentAccepted`, `returningVisitorAccepted`, `consentWithdrawn`). | `PARTIAL` *(GA4 gating `PASS`; certified IAB TCF CMP pending)* | `FAIL` *(pre-Batch-3 live site)* | Google-certified IAB TCF CMP cannot be enabled in source code alone. | Enable Google Privacy & Messaging CMP (TCF ID 300) in AdSense before ever turning on live ads. |
+| `ADS-P0-04` / `QUAL-02` | Contact Mechanism, PII Logging & Corrections Workflow (`answer/7299563`) | `_api/contact/route.ts` logged full contact submissions and raw Resend error bodies, returned fake `ok: true` when unconfigured/failed, and mixed `support@`/`contact@`. | Added `src/lib/contactDelivery.ts` (`64e5cc0`): zero-PII operational logs, honest `503`/`502`/`200 partial`/`200 delivered`, CR/LF sanitization, hashed-IP `5`/`10min` rate limit (`429`), honeypot silent `200 accepted`, `contact@promptbill.online` standardization, privacy notices in `ContactForm`/`EnquiryForm`, and Corrections Policy (`78ebe69`). | `contactDelivery.test.ts` (**5/5** incl. strict PII & API-key redaction assertions). | `PASS` | `FAIL` *(pre-Batch-3)* / `UNVERIFIED` *(inbox delivery)* | Real Resend / inbox delivery cannot be verified locally with mocks. | Verify `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_NOTIFY_EMAIL`, `ADVERTISE_NOTIFY_EMAIL`, and receipt at `contact@`/`privacy@`/`advertise@`. |
+| Voter Cookie Hardening | Privacy / Cookie Security (`POL-13` / `ENGINEERING_RECOMMENDATION`) | `promptbill_voter` lacked `Secure` on HTTPS, used 365-day retention, and was issued on passive `GET /api/votes`. | Added `src/lib/voterCookie.ts`, updated `votesServer.ts` & `_api/votes/route.ts` (`64e5cc0`): `Secure` on HTTPS (`false` on local HTTP), `HttpOnly`, `SameSite=Lax`, `Path=/`, `90d` (`7,776,000s`), `POST`-only issuance, first-vote fingerprint continuity. | `voterCookie.test.ts` (**3/3**). | `PASS` | `PARTIAL` *(pre-Batch-3 live site)* | Live Worker secret verification pending. | Confirm `PROMPTBILL_VOTE_SECRET` is configured in Cloudflare Worker secrets (avoiding `'promptbill-community'` fallback). |
+| `POL-15` | Regional Privacy Laws (CCPA/CPRA, US States incl. GPC, LGPD) (`answer/9560818`, `answer/9928203`) | Missing explicit US-state/GPC/LGPD sections and opt-in control documentation. | Added regional privacy sections and withdrawal control to `/privacy-policy` (`78ebe69`); default-denied opt-in automatically honors GPC with zero analytics tracking before explicit opt-in (`729670c`). | `consent.test.ts` (**2/2**), Playwright **5/5** consent scenarios. | `PASS` *(code)* / `UNVERIFIED` *(legal review & future ad messaging)* | `PARTIAL` *(pre-Batch-3)* | Ad-tier US States messaging requires AdSense dashboard. | Enable US States regulations message in AdSense before serving live ads; optional legal review. |
+| `POL-16` | Identifying Users (No PII to Google) & COPPA (`answer/10502938`) | Needed code-level check that share URLs, BYOK keys, and APIs never forward PII to Google tags. | Verified share URLs are numeric/slug-only, BYOK stays in tab `sessionStorage`, contact logs strip PII (`64e5cc0`), and GA4 is opt-in default-denied (`729670c`). | Code review, `contactDelivery.test.ts` (**5/5**), Playwright `firstVisitNoConsent` (`0` GA requests). | `PASS` | `UNVERIFIED` *(live network)* | Live post-deploy network inspection pending. | Re-check live network requests after deployment. |
+| `POL-18` / `SRCH-03` | Misrepresentation & E-E-A-T (`answer/10502938`, `creating-helpful-content`) | Generic `https://dev.to`, unverified `dev.to/zmlone`, and legacy `tokenledger` in `Organization.sameAs`; sparse `/about`, `/methodology`, `/terms`. | Cleaned `sameAs` in `layout.tsx` & `seoSchemas.ts` to verified `https://github.com/ZmLone/promptbill-online` (`729670c`); expanded `/about`, `/methodology`, `/terms`, `/contact`, `/advertise` (`78ebe69`) with zero fabricated entities/staff/addresses. | Playwright 55/55 sweep confirmed `0` `https://dev.to` entries in JSON-LD; `trust-legal-commercial` median `288 → 447` words. | `PARTIAL` *(optional legal operator identity open)* | `PARTIAL` *(pre-Batch-3)* | Optional legal entity/jurisdiction/address decision is owner-only. | Decide whether to publish legal operator/entity name, jurisdiction, and mailing address. |
+| `QUAL-01` | Direct Sponsorship / Advertising Disclosure (`answer/9728`) | `/advertise` lacked explicit programmatic-ads-disabled and editorial-independence disclosures. | Added **Advertising & Editorial Independence Disclosure** on `/advertise`, plus disclosures on `/about` and `/terms` (`78ebe69`). | `build:next`, Playwright 55/55 responsive checks. | `PASS` | `PARTIAL` *(pre-Batch-3)* | Deployment pending owner approval. | Confirm whether any active paid sponsorships currently exist. |
+| `POL-19` | Dishonest Declarations — Superseded Free Offer (`answer/10502938`) | `nano-gpt-arnict-sillying-beta` (`Superseded`, `$0.00 / $0.00`) risked appearing as a live free offer. | Retained route per owner's Batch 2 decision; added amber **Historical free offer (`Superseded`)** warning banner and updated `summaryText` in `src/app/cost/[slug]/page.tsx` (`78ebe69`). | `build:next` (`1,374/1,374`), `modelCostAnalysis.test.ts` (**5/5**). | `PARTIAL` *(`/api/og/race` `512×512` vs `1200×630` deferred to Batch 4)* | `FAIL` *(pre-Batch-2/3)* | OG dimension mismatch remains for Batch 4. | Approve deployment; review Batch 4 OG image fix. |
+| `POL-22` | User-Generated Content Moderation (`answer/1355699`) | `/playground` lacked explicit data-processing & acceptable-use notice. | Verified votes are numeric-only and playground outputs stay private; added **Data Processing & Acceptable Use** notice on `/playground` (`78ebe69`). | `build:next`, route inventory (`playground` `209 → 275` words), Playwright 55/55 checks. | `PASS` | `PASS` | None for current private architecture. | Keep playground private/non-indexed. |
+| `RES-01` | Google Publisher Restrictions — Sensitive Content (`answer/10437795`) | `8` initial + expanded scan found `10` active entries containing `uncensored`/`abliterated`/`exploit`; `gpt-5-6-cyber.notes` had a leaked internal reviewer TODO. | Reviewed all 10 entries in `src/data/models.json`: `0` prohibited content; cleaned `gpt-5-6-cyber.notes` (`78ebe69`). Retained accurate technical model names/descriptions. | `data:build`, `audit:catalog` (`323` models, `0` errors), [ADSENSE-CONTENT-COMPLIANCE-REPORT.md](ADSENSE-CONTENT-COMPLIANCE-REPORT.md). | `PARTIAL` *(demand-restriction note only; not a violation)* | `PARTIAL` *(demand-restriction note)* | Automated ad-demand filters may limit bidding on 9 keyword pages. | Monitor demand after approval; no censorship required. |
+| IP & Licensing Attribution | Intellectual Property (`POL-18` / `answer/10502938`) | Missing consolidated attribution of bundled icons, fonts, and CC BY 4.0 compilation license scope; nominative trademark non-affiliation unstated. | Verified licenses in `node_modules`/repo (`@lobehub/icons` MIT, `lucide-react` ISC, Inter SIL OFL 1.1, JSON-LD CC BY 4.0) and disclosed them + nominative non-affiliation in `/terms` & `/about` (`78ebe69`). | Verified license files on disk; `build:next`; Playwright 55/55 checks. | `PASS` *(with ongoing citation backfill tracked separately)* | `PARTIAL` *(pre-Batch-3)* | Ongoing primary citation backfill (`204` benchmark / `234` speed `Estimated`). | Optional legal review; backfill primary URLs as sources are confirmed. |
+
+### Batch 3 Verification Summary
+- `npm run data:build`: **PASS** (`323` models, `101` aliases across `37` keepers)
+- `npm run type-check`: **PASS**
+- `npm run lint`: **PASS** (`0` errors; pre-existing warnings only)
+- `npm run test:pricing` / `test:dedupe` / `test:dedupe-verdict` / `test:name-cleanup`: **PASS**
+- `npm run test:timeline`: **PASS** (`4/4`)
+- `npm run test:design-system`: **PASS** (`9/9`)
+- Node unit suite (excl. standalone `updateTimeline.test.ts`): **PASS** (`184/184`)
+- `npm run audit:catalog`: **PASS** (`323` models, `0` errors, `3` ambiguous Gemma `tpdLimit` warnings)
+- `npm run build:next`: **PASS** (`1,374/1,374` static pages; `out/` `340 MB`)
+- `npm run audit:search`: **PASS** (`1,356` sitemap URLs, `0` issues)
+- Route inventory re-audit: **PASS** (`brokenLinkPages: 0`, `zeroInboundCount: 3`, `low_main_content_words: 5`)
+- Playwright (`verify-batch3.py`): **5/5** privacy/consent/network scenarios PASS + **55/55** 5-viewport checks PASS (`issueCount: 0`)
+
+---
+
+## Remaining Open Findings (Batches 4–6 & Owner Actions)
 
 | Finding / Item | Category | Deferred To | Notes |
 | --- | --- | --- | --- |
-| `POL-13` Privacy Policy omissions (`promptbill_voter`, `localStorage`, `sessionStorage`, Turnstile, Redis, Resend) | `MANDATORY_POLICY` / `PRIVACY_LAW` | Batch 3 | Untouched per Batch 2 scope restriction. |
-| `POL-14` Unconditional GA4 loading & certified TCF CMP | `MANDATORY_POLICY` / `PRIVACY_LAW` | Batch 3 | Requires Consent Mode v2 + Google Privacy & Messaging CMP (owner dashboard). |
-| `QUAL-02` `_api/contact/route.ts` PII logging & fake `ok: true` | `ENGINEERING_RECOMMENDATION` / privacy | Batch 3 | Untouched per Batch 2 scope restriction. |
-| `POL-07`/`POL-09`/`POL-11` `src/lib/ads.ts` route-level ad exclusion wiring | `MANDATORY_POLICY` | Batch 3/4 | No live ad scripts rendered yet; wire before enabling ad serving. |
-| `POL-20` HTTP-200 `/deals` & `/calculator` stubs, initial votes/Turnstile error states | `MANDATORY_POLICY` | Batch 4 | Untouched per Batch 2 scope restriction. |
-| `POL-19` `/api/og/race` `512×512` PNG vs `1200×630` metadata | `MANDATORY_POLICY` | Batch 4 | Untouched per Batch 2 scope restriction. |
-| `POL-21` Stray `/news` rule in `src/app/robots.ts` | `MANDATORY_POLICY` | Batch 4 | Untouched per Batch 2 scope restriction. |
-| `POL-23` Missing HTTP security headers (`CSP`, `HSTS`, etc.) | `ENGINEERING_RECOMMENDATION` | Batch 4 | Reclassified; not an automatic AdSense violation. |
-| `SRCH-02` `www.promptbill.online` DNS/redirect | `SEARCH_GUIDANCE` | Batch 4 | Live infra / DNS config. |
-| `POL-18` Generic `https://dev.to` in `Organization.sameAs` + `/about` operator identity | `MANDATORY_POLICY` | Batch 3/4 | Needs real owner details. |
-| `/cost/[slug]` consolidation candidates (54 non-active identical-rate + 1 non-active free stub) | `POL-01` / `SRCH-01` | Owner Decision | Proposal documented in `ADSENSE-CONTENT-QUALITY-REPORT.md`; zero deletions performed. |
-| 3 ambiguous Gemma `tpdLimit: "14400"` records + 4 top-level `pricingProvenance.sourceUrl: null` rows | Data hygiene | Future catalog pass | Documented transparently; never fabricated. |
+| `POL-14` Google-certified IAB TCF CMP activation (EEA/UK/CH) | `MANDATORY_POLICY` / `PRIVACY_LAW` | Owner Action | Required *before* enabling live personalized ads; built-in panel is not Google-certified. |
+| `POL-07`/`POL-09`/`POL-11` `src/lib/ads.ts` route-level ad exclusion wiring | `MANDATORY_POLICY` | Batch 4 | No live ad scripts rendered yet. |
+| `POL-20` HTTP-200 `/deals` & `/calculator` stubs, initial `/` votes/Turnstile error states | `MANDATORY_POLICY` | Batch 4 | Real Worker 301s & non-error initial UI states. |
+| `POL-19` `/api/og/race` `512×512` PNG vs `1200×630` metadata | `MANDATORY_POLICY` | Batch 4 | Metadata dimension alignment. |
+| `POL-21` Stray `/news` rule in `src/app/robots.ts` | `MANDATORY_POLICY` | Batch 4 | Remove dead rule; owner checks Cloudflare WAF. |
+| `POL-23` HTTP security headers (`CSP`, `HSTS`, etc.) | `ENGINEERING_RECOMMENDATION` | Batch 4 | Reclassified; not an automatic AdSense violation. |
+| `SRCH-02` `www.promptbill.online` DNS/redirect | `SEARCH_GUIDANCE` | Owner Action / Batch 4 | Cloudflare DNS / redirect rule. |
+| `POL-18`/`POL-02`/`POL-24` Operator legal identity, AdSense eligibility, inbox delivery, `PROMPTBILL_VOTE_SECRET` | External / Owner | Owner Action | See `ADSENSE-OWNER-ACTION-CHECKLIST.md`. |
+| `EnquiryForm` `sr-only` accessibility labels | `ENGINEERING_RECOMMENDATION` | Batch 4 | UX/a11y polish. |
+| `3` ambiguous Gemma `tpdLimit: "14400"` records + `4` top-level `pricingProvenance.sourceUrl: null` rows | Data hygiene | Owner / future catalog pass | Tracked unresolved; never fabricated. |
