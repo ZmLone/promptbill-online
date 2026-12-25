@@ -44,7 +44,8 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [ballot, setBallot] = useState<Ballot | null>(null);
-  const [error, setError] = useState('');
+  const [voteStatus, setVoteStatus] = useState<'loading' | 'ready' | 'unavailable' | 'error'>('loading');
+  const [statusMessage, setStatusMessage] = useState('');
   const [pending, setPending] = useState(false);
   const [retry, setRetry] = useState(0);
   const url = '/api/votes?category=' + category;
@@ -52,18 +53,31 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
     const controller = new AbortController();
     fetch(url, { cache: 'no-store', signal: controller.signal })
       .then(res => {
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(res.status === 404 || res.status === 503 ? 'unavailable' : 'network');
         return res.json();
       })
-      .then(data => { if (!controller.signal.aborted) setBallot(data); })
-      .catch(() => { if (!controller.signal.aborted) setError('Unable to load votes.'); });
+      .then(data => {
+        if (!controller.signal.aborted) {
+          setBallot(data);
+          setVoteStatus('ready');
+          setStatusMessage('');
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setBallot(null);
+          setVoteStatus('unavailable');
+          setStatusMessage('Live community vote counts are temporarily unavailable.');
+        }
+      });
     return () => controller.abort();
   }, [url, retry]);
 
   async function toggleVote(slug: string) {
     if (!ballot || pending) return;
     setPending(true);
-    setError('');
+    setStatusMessage('');
+    setVoteStatus('ready');
     try {
       const res = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -76,7 +90,8 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
       else voted.delete(slug);
       setBallot({ counts: { ...ballot.counts, [slug]: data.count }, voted: [...voted], persistent: data.persistent });
     } catch {
-      setError('Vote could not be confirmed. Refresh the results before voting again.');
+      setVoteStatus('error');
+      setStatusMessage('Vote could not be confirmed. Refresh the results before voting again.');
     } finally {
       setPending(false);
     }
@@ -106,7 +121,7 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
       </div>
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Voting category">
         {VOTE_CATEGORIES.map((item) => { const active = category === item.id; return (
-          <button key={item.id} type="button" disabled={pending} aria-pressed={active} onClick={() => { if (active) return; setBallot(null); setError(''); setCategory(item.id); setPage(1); }} className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-bold ${FOCUS} ${active ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'}`}>{item.label}</button>); })}
+          <button key={item.id} type="button" disabled={pending} aria-pressed={active} onClick={() => { if (active) return; setBallot(null); setVoteStatus('loading'); setStatusMessage(''); setCategory(item.id); setPage(1); }} className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-bold ${FOCUS} ${active ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-700 hover:text-emerald-900'}`}>{item.label}</button>); })}
       </div>
       <div className="relative mt-3 max-w-md">
         <label htmlFor="community-vote-search" className="sr-only">Search models to vote for</label>
@@ -114,9 +129,21 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
         <input id="community-vote-search" type="search" value={query} placeholder="Search a model or provider" onChange={(e) => { setQuery(e.target.value); setPage(1); }} className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-950 placeholder:text-slate-600 focus:border-emerald-800 focus:outline-none" />
       </div>
 
-      <div role="status" className="mt-2 text-xs text-slate-700">
-        {error ? <>{error} <button className="underline" onClick={() => { setBallot(null); setError(''); setRetry(n => n + 1); }}>Refresh</button></>
-          : !ballot ? 'Loading votes…' : pending ? 'Saving vote…' : !ballot.persistent ? 'Temporary voting only. Counts may reset.' : null}
+      <div role="status" data-vote-status={voteStatus} className={`mt-2 text-xs ${voteStatus === 'error' ? 'font-medium text-red-800' : 'text-slate-700'}`}>
+        {voteStatus === 'unavailable' || voteStatus === 'error' ? (
+          <>
+            {statusMessage}{' '}
+            <button type="button" className="underline font-semibold hover:text-emerald-900" onClick={() => { setBallot(null); setVoteStatus('loading'); setStatusMessage(''); setRetry(n => n + 1); }}>
+              Retry
+            </button>
+          </>
+        ) : voteStatus === 'loading' ? (
+          'Loading community vote counts…'
+        ) : pending ? (
+          'Saving vote…'
+        ) : ballot && !ballot.persistent ? (
+          'Temporary voting only. Counts may reset.'
+        ) : null}
       </div>
       {visible.length > 0 ? (
         <ol className="mt-4 space-y-2">
@@ -132,7 +159,7 @@ function CommunityVoting({ entries }: { entries: CatalogIndexEntry[] }) {
                   <span className="block truncate text-xs text-slate-700">{row.entry.provider ?? 'N/A'} · {metricLabel(row.entry, category)} · {fmtRate(row.entry.inputPer1M)} in / {fmtRate(row.entry.outputPer1M)} out per 1M</span>
                 </span>
                 <span className="min-w-[64px] text-right font-mono text-sm font-bold tabular-nums text-slate-950">{ballot ? row.votes.toLocaleString('en-US') : '—'} {row.votes === 1 ? 'vote' : 'votes'}</span>
-                <button type="button" disabled={!ballot || pending || !!error} onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
+                <button type="button" disabled={!ballot || pending || voteStatus !== 'ready'} onClick={() => toggleVote(row.entry.slug)} aria-pressed={row.mine} aria-label={`Vote for ${label} in ${VOTE_CATEGORIES.find((c) => c.id === category)?.label}`} className={`inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold ${FOCUS} ${row.mine ? 'bg-emerald-900 text-white' : 'border border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'}`}>
                   {row.mine ? <Check className="h-4 w-4" aria-hidden="true" /> : <ArrowBigUp className="h-4 w-4" aria-hidden="true" />}{row.mine ? 'Voted' : 'Vote'}
                 </button>
               </li>

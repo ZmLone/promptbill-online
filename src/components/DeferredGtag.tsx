@@ -7,6 +7,7 @@ import {
   CONSENT_CHANGE_EVENT,
   CONSENT_STORAGE_KEY,
   GA_MEASUREMENT_ID,
+  getSafeLocalStorage,
   readStoredConsent,
   shouldLoadAnalytics,
   type StoredConsentRecord,
@@ -21,16 +22,32 @@ declare global {
   }
 }
 
+function isIpOrLocalhost(hostname: string): boolean {
+  if (!hostname || hostname === 'localhost' || hostname.endsWith('.local')) return true;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':')) return true;
+  return false;
+}
+
 function expireGaCookies() {
   if (typeof document === 'undefined') return;
-  const host = window.location.hostname;
+  const host = window.location.hostname.toLowerCase();
+  const baseDomains = new Set<string>();
+  if (!isIpOrLocalhost(host) && host.includes('.')) {
+    const labels = host.replace(/^www\./, '').split('.');
+    baseDomains.add(host);
+    baseDomains.add(`.${host}`);
+    if (labels.length >= 2) {
+      baseDomains.add(`.${labels.slice(-2).join('.')}`);
+    }
+  }
+  const expired = 'Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax';
   const parts = document.cookie ? document.cookie.split(';') : [];
   for (const part of parts) {
     const name = part.trim().split('=')[0];
     if (name === '_ga' || name === '_gid' || name.startsWith('_ga_')) {
-      document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
-      if (host && host.includes('.')) {
-        document.cookie = `${name}=; Max-Age=0; path=/; domain=.${host.replace(/^www\./, '')}; SameSite=Lax`;
+      document.cookie = `${name}=; ${expired}`;
+      for (const domain of baseDomains) {
+        document.cookie = `${name}=; ${expired}; domain=${domain}`;
       }
     }
   }
@@ -82,6 +99,8 @@ export function DeferredGtag() {
         pushConsentUpdate(allow);
       }
       if (!allow) {
+        // Reset loadTriggered so withdrawing and re-accepting without reload re-enables cleanly.
+        loadTriggered = false;
         clearScheduled();
         expireGaCookies();
         setShouldLoad(false);
@@ -109,15 +128,15 @@ export function DeferredGtag() {
     };
 
     // Initial load: strictly honor stored consent (default denied on first visit).
-    applyRecord(readStoredConsent(window.localStorage), false);
+    applyRecord(readStoredConsent(getSafeLocalStorage()), false);
 
     const onConsentChange = (e: Event) => {
       const custom = e as CustomEvent<StoredConsentRecord>;
-      applyRecord(custom.detail ?? readStoredConsent(window.localStorage), true);
+      applyRecord(custom.detail ?? readStoredConsent(getSafeLocalStorage()), true);
     };
     const onStorage = (e: StorageEvent) => {
       if (e.key === null || e.key === CONSENT_STORAGE_KEY) {
-        applyRecord(readStoredConsent(window.localStorage), true);
+        applyRecord(readStoredConsent(getSafeLocalStorage()), true);
       }
     };
 

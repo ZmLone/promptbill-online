@@ -190,4 +190,48 @@ describe('contactDelivery', () => {
     assert.equal(limited.body.ok, false);
     assert.equal(limited.body.deliveryStatus, 'rate_limited');
   });
+
+  it('uses Upstash Redis pipeline for cross-instance rate limiting and falls back on Redis error', async () => {
+    let redisCount = 0;
+    const redisRes = await processContactSubmission({
+      body: SAMPLE_BODY,
+      clientIp: SAMPLE_IP,
+      env: {
+        RESEND_API_KEY: SAMPLE_SECRET,
+        KV_REST_API_URL: 'https://redis.example.test',
+        KV_REST_API_TOKEN: 'tok_test_123',
+      },
+      logger: makeLogger().logger,
+      rateStore: new Map(),
+      fetchImpl: async (url) => {
+        if (String(url).includes('/pipeline')) {
+          redisCount = CONTACT_RATE_LIMIT_MAX + 1;
+          return new Response(JSON.stringify([{ result: redisCount }, { result: 1 }]), { status: 200 });
+        }
+        return new Response('{}', { status: 200 });
+      },
+    });
+    assert.equal(redisRes.status, 429);
+    assert.equal(redisRes.body.deliveryStatus, 'rate_limited');
+
+    const fallbackRes = await processContactSubmission({
+      body: SAMPLE_BODY,
+      clientIp: SAMPLE_IP,
+      env: {
+        RESEND_API_KEY: SAMPLE_SECRET,
+        KV_REST_API_URL: 'https://redis.example.test',
+        KV_REST_API_TOKEN: 'tok_test_123',
+      },
+      logger: makeLogger().logger,
+      rateStore: new Map(),
+      fetchImpl: async (url) => {
+        if (String(url).includes('/pipeline')) {
+          throw new Error('Redis unreachable');
+        }
+        return new Response('{}', { status: 200 });
+      },
+    });
+    assert.equal(fallbackRes.status, 200);
+    assert.equal(fallbackRes.body.deliveryStatus, 'delivered');
+  });
 });

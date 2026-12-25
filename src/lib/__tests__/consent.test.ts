@@ -68,4 +68,24 @@ describe('consent (Consent Mode v2)', () => {
     clearStoredConsent(store);
     assert.equal(readStoredConsent(store), null);
   });
+
+  it('handles throwing storage gracefully and supports accept -> withdraw -> re-accept transitions', () => {
+    const throwingStorage: StorageLike = {
+      getItem: () => { throw new Error('SecurityError'); },
+      setItem: () => { throw new Error('SecurityError'); },
+      removeItem: () => { throw new Error('SecurityError'); },
+    };
+    assert.equal(readStoredConsent(throwingStorage), null);
+    const accepted = writeStoredConsent(throwingStorage, true, '2026-12-25T13:00:00Z');
+    assert.equal(accepted.analytics, true);
+    assert.equal(shouldLoadAnalytics({ stored: accepted }), true);
+    const withdrawn = writeStoredConsent(throwingStorage, false, '2026-12-25T13:01:00Z');
+    assert.equal(shouldLoadAnalytics({ stored: withdrawn }), false);
+    assert.equal(buildConsentV2Update(false).analytics_storage, 'denied');
+    const reAccepted = writeStoredConsent(throwingStorage, true, '2026-12-25T13:02:00Z');
+    assert.equal(shouldLoadAnalytics({ stored: reAccepted }), true);
+    assert.equal(buildConsentV2Update(true).analytics_storage, 'granted');
+    assert.equal(buildConsentV2Update(true).ad_storage, 'denied');
+    clearStoredConsent(throwingStorage);
+  });
 });

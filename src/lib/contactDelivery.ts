@@ -28,6 +28,8 @@ export interface ContactEnv {
   CONTACT_NOTIFY_EMAIL?: string;
   ADVERTISE_NOTIFY_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
+  KV_REST_API_URL?: string;
+  KV_REST_API_TOKEN?: string;
 }
 
 export interface ContactLogger {
@@ -114,6 +116,51 @@ function checkRateLimit(
   }
   existing.count += 1;
   return true;
+}
+
+async function checkDistributedRateLimit(opts: {
+  env: ContactEnv;
+  ipHash: string;
+  rateStore: Map<string, ContactRateBucket>;
+  nowMs: number;
+  fetchImpl: typeof fetch;
+  timeoutMs: number;
+}): Promise<boolean> {
+  const baseUrl = (opts.env.KV_REST_API_URL || '').trim().replace(/\/+$/, '');
+  const token = (opts.env.KV_REST_API_TOKEN || '').trim();
+  if (!baseUrl || !token) {
+    return checkRateLimit(opts.rateStore, opts.ipHash, opts.nowMs);
+  }
+  const key = `promptbill:contact:rl:${opts.ipHash}`;
+  try {
+    const res = await fetchWithTimeout(
+      opts.fetchImpl,
+      `${baseUrl}/pipeline`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([
+          ['INCR', key],
+          ['PEXPIRE', key, String(CONTACT_RATE_LIMIT_WINDOW_MS), 'NX'],
+        ]),
+      },
+      Math.min(opts.timeoutMs, 2500),
+    );
+    if (!res.ok) {
+      return checkRateLimit(opts.rateStore, opts.ipHash, opts.nowMs);
+    }
+    const payload = (await res.json()) as Array<{ result?: unknown }>;
+    const count = Number(payload?.[0]?.result);
+    if (!Number.isFinite(count) || count <= 0) {
+      return checkRateLimit(opts.rateStore, opts.ipHash, opts.nowMs);
+    }
+    return count <= CONTACT_RATE_LIMIT_MAX;
+  } catch {
+    return checkRateLimit(opts.rateStore, opts.ipHash, opts.nowMs);
+  }
 }
 
 function safeRefererUrl(referer: string | null | undefined, formType: 'contact' | 'enquiry'): string {
@@ -303,7 +350,15 @@ export async function processContactSubmission(
 
   const rawIp = (opts.clientIp ?? '').split(',')[0]?.trim() || 'unknown';
   const ipHash = hashRateKey(rawIp);
-  if (!checkRateLimit(rateStore, ipHash, nowFn())) {
+  const allowed = await checkDistributedRateLimit({
+    env,
+    ipHash,
+    rateStore,
+    nowMs: nowFn(),
+    fetchImpl,
+    timeoutMs,
+  });
+  if (!allowed) {
     logger.info('[Contact API]', { event: 'contact_rate_limited', ipHash });
     return {
       status: 429,

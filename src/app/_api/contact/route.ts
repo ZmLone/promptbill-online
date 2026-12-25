@@ -29,6 +29,8 @@ export async function POST(req: NextRequest) {
         CONTACT_NOTIFY_EMAIL: process.env.CONTACT_NOTIFY_EMAIL,
         ADVERTISE_NOTIFY_EMAIL: process.env.ADVERTISE_NOTIFY_EMAIL,
         CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL,
+        KV_REST_API_URL: process.env.KV_REST_API_URL,
+        KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
       },
     });
     return NextResponse.json(result.body, {

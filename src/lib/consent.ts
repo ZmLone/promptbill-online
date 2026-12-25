@@ -117,6 +117,19 @@ export function clearStoredConsent(storage: Pick<StorageLike, 'removeItem'> | nu
 }
 
 /**
+ * Returns window.localStorage when accessible, or null when blocked by
+ * browser privacy settings, sandboxing, or SecurityError.
+ */
+export function getSafeLocalStorage(): StorageLike | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Determines whether GA4 should load and send telemetry.
  * Conservative rule: never load analytics on first visit before explicit opt-in.
  */

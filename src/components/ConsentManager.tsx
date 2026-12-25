@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Shield, X } from 'lucide-react';
 import {
   CONSENT_CHANGE_EVENT,
   CONSENT_STORAGE_KEY,
+  getSafeLocalStorage,
   OPEN_CONSENT_SETTINGS_EVENT,
   readStoredConsent,
   writeStoredConsent,
@@ -20,6 +21,8 @@ declare global {
     };
   }
 }
+
+let memoryConsentRaw = '';
 
 function dispatchConsentChange(record: StoredConsentRecord) {
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGE_EVENT, { detail: record }));
@@ -44,20 +47,30 @@ function subscribeConsent(callback: () => void) {
 }
 
 function getConsentSnapshot(): string {
-  try {
-    return window.localStorage.getItem(CONSENT_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
+  const storage = getSafeLocalStorage();
+  if (storage) {
+    try {
+      const value = storage.getItem(CONSENT_STORAGE_KEY);
+      if (value) return value;
+    } catch {
+      // Fall back to in-memory snapshot when storage access fails.
+    }
   }
+  return memoryConsentRaw;
 }
 
 export function ConsentManager() {
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const rawConsent = useSyncExternalStore(subscribeConsent, getConsentSnapshot, () => '');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onOpen = () => setDialogOpen(true);
+    const onOpen = () => {
+      previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setDialogOpen(true);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setDialogOpen(false);
     };
@@ -69,8 +82,18 @@ export function ConsentManager() {
     };
   }, []);
 
+  useEffect(() => {
+    if (dialogOpen) {
+      closeButtonRef.current?.focus();
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [dialogOpen]);
+
   const applyChoice = useCallback((analytics: boolean) => {
-    const next = writeStoredConsent(window.localStorage, analytics);
+    const next = writeStoredConsent(getSafeLocalStorage(), analytics);
+    memoryConsentRaw = JSON.stringify(next);
     dispatchConsentChange(next);
     setDialogOpen(false);
   }, []);
@@ -156,6 +179,7 @@ export function ConsentManager() {
                 </p>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setDialogOpen(false)}
                 aria-label="Close privacy preferences"
