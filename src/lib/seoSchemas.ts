@@ -34,8 +34,7 @@ export function buildHomeSchema() {
         name: 'PromptBill',
         url: 'https://promptbill.online',
         sameAs: [
-          'https://github.com/ZmLone/tokenledger',
-          'https://dev.to/zmlone',
+          'https://github.com/ZmLone/promptbill-online',
         ],
       },
     ],

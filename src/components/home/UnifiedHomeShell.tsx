@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ConsentPreferencesButton } from '../ConsentPreferencesButton';
 import { useRouter } from 'next/navigation';
 import {
   Activity,
@@ -652,6 +653,8 @@ export function UnifiedHomeShell({ syncDateIso, children }: UnifiedHomeShellProp
                 <span>© 2026 PromptBill</span>
                 <span aria-hidden="true">·</span>
                 <span className="pb-mono">Catalog verified {syncDateIso}</span>
+                <span aria-hidden="true">·</span>
+                <ConsentPreferencesButton className="underline transition-colors hover:text-[var(--pb-ink)] cursor-pointer" />
               </div>
               <a
                 href="mailto:contact@promptbill.online"

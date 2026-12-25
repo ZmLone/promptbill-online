@@ -7,6 +7,7 @@ import { NavigationProgress } from './NavigationProgress';
 // Imported directly (not via the lazy islands) so the mobile bottom bar is
 // server-rendered into the initial HTML on every public page.
 import { SiteBottomNav } from './SiteBottomNav';
+import { ConsentPreferencesButton } from './ConsentPreferencesButton';
 import { HeaderSearchBar, SiteMobileNavToggle, SiteNavGroups } from './SiteShellIslands';
 
 
@@ -211,7 +212,11 @@ export function SiteShell({
           </div>
 
           <div className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-            <span>© 2026 PromptBill</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>© 2026 PromptBill</span>
+              <span aria-hidden="true">·</span>
+              <ConsentPreferencesButton />
+            </div>
             <span>contact@promptbill.online</span>
           </div>
         </div>
