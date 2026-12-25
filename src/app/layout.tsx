@@ -11,6 +11,7 @@ import { SiteUpdatesBanner } from '@/components/SiteUpdatesBanner';
 import { getAllSiteUpdates } from '@/lib/siteUpdatesServer';
 import { getActiveSiteUpdates } from '@/lib/siteUpdates';
 import { clampMetaDescription, SITE_URL, SITE_NAME } from '@/lib/seo';
+import { ADSENSE_CLIENT_ID, ADSENSE_VERIFICATION_META_NAME } from '@/lib/ads';
 
 const inter = localFont({
   src: './inter.woff2',
@@ -82,7 +83,8 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE],
   },
   other: {
-    'google-adsense-account': 'ca-pub-5043922092324792',
+    // Ownership verification metadata only — does NOT load adsbygoogle.js or serve ads.
+    [ADSENSE_VERIFICATION_META_NAME]: ADSENSE_CLIENT_ID,
   },
   robots: {
     index: true,
