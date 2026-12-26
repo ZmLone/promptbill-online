@@ -428,7 +428,7 @@ export default async function SingleModelCostPage({
             <span>API Cost Analysis</span>
             <span className="text-slate-300">·</span>
             {canLinkProvider ? (
-              <Link
+              <Link prefetch={false}
                 href={`/providers/${prov.slug}`}
                 className="text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-emerald-900"
               >
@@ -453,14 +453,14 @@ export default async function SingleModelCostPage({
           {successor ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-amber-950">
               This model has a newer tracked successor:{' '}
-              <Link
+              <Link prefetch={false}
                 href={`/models/${successor.slug}`}
                 className="font-bold underline underline-offset-4 hover:text-emerald-900"
               >
                 {successor.name}
               </Link>{' '}
               (
-              <Link
+              <Link prefetch={false}
                 href={`/cost/${successor.slug}`}
                 className="font-semibold underline underline-offset-4 hover:text-emerald-900"
               >
@@ -899,7 +899,7 @@ export default async function SingleModelCostPage({
                   {altComparisons.map((alt) => (
                     <tr key={alt.slug} className="align-middle">
                       <td className="px-4 py-3">
-                        <Link
+                        <Link prefetch={false}
                           href={`/cost/${alt.slug}`}
                           className="font-bold text-slate-950 hover:text-emerald-900 underline decoration-slate-300 underline-offset-2"
                         >
@@ -932,7 +932,7 @@ export default async function SingleModelCostPage({
                         {alt.scorePerDollar !== null ? alt.scorePerDollar.toFixed(1) : 'N/A'}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <Link
+                        <Link prefetch={false}
                           href={comparisonLink(reportSlugSet, model.slug, alt.slug)}
                           className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:border-emerald-700 hover:text-emerald-900"
                         >
@@ -1010,7 +1010,7 @@ export default async function SingleModelCostPage({
               </ul>
               <div className="pt-1 text-[11px] text-slate-600">
                 See our{' '}
-                <Link href="/methodology" className="font-semibold text-emerald-900 underline underline-offset-2">
+                <Link prefetch={false} href="/methodology" className="font-semibold text-emerald-900 underline underline-offset-2">
                   Methodology &amp; Verification Policy
                 </Link>{' '}
                 for exact formula definitions and source tier rules.
@@ -1042,37 +1042,37 @@ export default async function SingleModelCostPage({
           ) : null}
 
           <div className="flex flex-wrap gap-2 text-xs">
-            <Link
+            <Link prefetch={false}
               href={`/models/${model.slug}`}
               className="rounded-xl bg-slate-900 px-4 py-2 font-bold text-white hover:bg-slate-800"
             >
               Full {model.name} Benchmark &amp; Specs →
             </Link>
-            <Link
+            <Link prefetch={false}
               href={`/alternatives/${model.slug}`}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               {model.name} Alternatives
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/tools/token-counter"
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               Interactive Token Counter
             </Link>
-            <Link
+            <Link prefetch={false}
               href={`/compare?a=${encodeURIComponent(model.slug)}`}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               Compare Models Side by Side
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/leaderboard"
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >
               View Leaderboard →
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/models"
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-50"
             >

@@ -755,13 +755,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
           <section id="overview" className="pb-card scroll-mt-subnav p-5 sm:p-7 space-y-5">
             {/* Top Identity Bar */}
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/models" className="pb-btn-ghost pb-btn-sm -ml-2 text-xs">
+              <Link prefetch={false} href="/models" className="pb-btn-ghost pb-btn-sm -ml-2 text-xs">
                 ← Model directory
               </Link>
               <span aria-hidden="true" className="text-[var(--pb-border-strong)]">
                 /
               </span>
-              <Link
+              <Link prefetch={false}
                 href={`/providers/${model.providerSlug}`}
                 className="inline-flex items-center hover:opacity-90"
               >
@@ -821,17 +821,17 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {isActivelyTrackedModel(model) ? (
-                  <Link href={`/playground?models=${model.slug}`} className="pb-btn-primary pb-btn-sm">
+                  <Link prefetch={false} href={`/playground?models=${model.slug}`} className="pb-btn-primary pb-btn-sm">
                     Try in Playground
                   </Link>
                 ) : null}
-                <Link href={`/compare?a=${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                <Link prefetch={false} href={`/compare?a=${model.slug}`} className="pb-btn-secondary pb-btn-sm">
                   Compare model
                 </Link>
-                <Link href={`/alternatives/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                <Link prefetch={false} href={`/alternatives/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
                   Alternatives
                 </Link>
-                <Link href={`/cost/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
+                <Link prefetch={false} href={`/cost/${model.slug}`} className="pb-btn-secondary pb-btn-sm">
                   Cost calculator →
                 </Link>
               </div>
@@ -871,7 +871,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 {successor ? (
                   <p className="mt-2">
                     {statusKey === 'preview' ? 'See the newer model: ' : 'Replaced by: '}
-                    <Link href={`/models/${successor.slug}`} className="pb-link">
+                    <Link prefetch={false} href={`/models/${successor.slug}`} className="pb-link">
                       {successor.name}
                     </Link>
                     <span className="text-[var(--pb-ink-muted)]">
@@ -1125,7 +1125,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     {successor ? (
                       <>
                         {' · '}
-                        <Link href={`/models/${successor.slug}`} className="pb-link">
+                        <Link prefetch={false} href={`/models/${successor.slug}`} className="pb-link">
                           {successor.name} →
                         </Link>
                       </>
@@ -1142,7 +1142,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   <p className="pb-eyebrow">Evidence &amp; Transparency</p>
                   <h3 className="pb-h3 mt-0.5 text-base">Source Attribution &amp; Freshness</h3>
                 </div>
-                <Link href="/methodology" className="pb-link text-xs">
+                <Link prefetch={false} href="/methodology" className="pb-link text-xs">
                   Verification methodology →
                 </Link>
               </div>
@@ -1238,7 +1238,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                       className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
                     >
                       <div className="min-w-0">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${alias.slug}`}
                           className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
                         >
@@ -1285,13 +1285,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
                     alternatives.
                   </p>
                 </div>
-                <Link href={`/providers/${model.providerSlug}`} className="pb-link text-xs">
+                <Link prefetch={false} href={`/providers/${model.providerSlug}`} className="pb-link text-xs">
                   All {model.provider} models →
                 </Link>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {peers.map((peer) => (
-                  <Link
+                  <Link prefetch={false}
                     key={peer.slug}
                     href={comparisonLink(reportSlugSet, model.slug, peer.slug)}
                     className="pb-panel pb-card-interactive group flex flex-col justify-between p-4 text-xs"
@@ -1368,7 +1368,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </>
               ) : null}
               {' · '}
-              <Link className="pb-link" href="/methodology">
+              <Link prefetch={false} className="pb-link" href="/methodology">
                 Verification method
               </Link>
             </p>

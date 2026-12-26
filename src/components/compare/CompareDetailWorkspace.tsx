@@ -1019,25 +1019,25 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 Inspect Models
               </div>
               <div className="flex flex-col gap-1.5 text-xs">
-                <Link
+                <Link prefetch={false}
                   href={`/models/${modelA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelA.name} Specs →
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/models/${modelB.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelB.name} Specs →
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/cost/${modelA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
                   {modelA.name} Cost Calculator →
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/cost/${modelB.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
                 >
@@ -1091,7 +1091,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     <th scope="col">Metric</th>
                     {[modelA, modelB].map(model => (
                       <th key={model.slug} scope="col">
-                        <Link href={`/models/${model.slug}`}>{model.name}</Link>
+                        <Link prefetch={false} href={`/models/${model.slug}`}>{model.name}</Link>
                       </th>
                     ))}
                   </tr>
@@ -1110,7 +1110,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </tbody>
               </table>
               {!sameModality && <p>Benchmark scores use different modalities and cannot be compared directly.</p>}
-              {isActivelyTrackedModel(modelA) && isActivelyTrackedModel(modelB) && <Link className="detail-back" href={`/playground?models=${modelA.slug},${modelB.slug}`}>Try both in Playground →</Link>}
+              {isActivelyTrackedModel(modelA) && isActivelyTrackedModel(modelB) && <Link prefetch={false} className="detail-back" href={`/playground?models=${modelA.slug},${modelB.slug}`}>Try both in Playground →</Link>}
               <div className="insight">
                 <p className="font-semibold">{analysis.elaborateLead}</p>
                 <details><summary>More analysis</summary><p>{analysis.elaborateDetail}</p></details>
@@ -1751,14 +1751,14 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 <h2 className="text-xl font-extrabold text-stone-950">
                   Related Comparisons &amp; Provider Hubs
                 </h2>
-                <Link href="/compare" className="text-xs font-bold text-emerald-800 hover:underline">
+                <Link prefetch={false} href="/compare" className="text-xs font-bold text-emerald-800 hover:underline">
                   All comparisons →
                 </Link>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {relatedMatchups.map((rel) => (
-                  <Link
+                  <Link prefetch={false}
                     key={rel.slug}
                     href={rel.href}
                     className="rounded-2xl border border-stone-200 bg-slate-50 p-3.5 hover:border-emerald-700 transition-colors"
@@ -1770,63 +1770,63 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-2 text-xs">
-                <Link
+                <Link prefetch={false}
                   href={`/alternatives/${modelA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
                 >
                   {modelA.name} Alternatives
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/alternatives/${modelB.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
                 >
                   {modelB.name} Alternatives
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/providers/${provA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {provA.name} API Pricing
                 </Link>
                 {!sameProvider ? (
-                  <Link
+                  <Link prefetch={false}
                     href={`/providers/${provB.slug}`}
                     className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                   >
                     {provB.name} API Pricing
                   </Link>
                 ) : null}
-                <Link
+                <Link prefetch={false}
                   href={`/models/${modelA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelA.name} Specs
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/models/${modelB.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelB.name} Specs
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/cost/${modelA.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelA.name} Cost Calculator
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href={`/cost/${modelB.slug}`}
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   {modelB.name} Cost Calculator
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href="/leaderboard"
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >
                   Full Leaderboard
                 </Link>
-                <Link
+                <Link prefetch={false}
                   href="/pricing"
                   className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
                 >

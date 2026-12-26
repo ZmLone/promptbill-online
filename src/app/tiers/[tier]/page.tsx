@@ -134,13 +134,13 @@ export default async function TierHubPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold text-slate-900">Tier Guide &amp; Filter</h2>
             <div className="flex items-center gap-2 text-xs">
-              <Link
+              <Link prefetch={false}
                 href="/models"
                 className="rounded-xl border border-slate-200 px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50"
               >
                 ← All Models
               </Link>
-              <Link
+              <Link prefetch={false}
                 href="/leaderboard"
                 className="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800"
               >
@@ -153,7 +153,7 @@ export default async function TierHubPage({
 
           <div className="flex flex-wrap gap-2 pt-1 text-xs">
             {TIER_HUBS.map((t) => (
-              <Link
+              <Link prefetch={false}
                 key={t.slug}
                 href={`/tiers/${t.slug}`}
                 className={`rounded-full px-3.5 py-1.5 font-semibold ${
@@ -170,7 +170,7 @@ export default async function TierHubPage({
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {matchingModels.map((m) => (
-            <Link
+            <Link prefetch={false}
               key={m.slug}
               href={`/models/${m.slug}`}
               className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-600 hover:shadow-md transition-all flex flex-col justify-between gap-4"
