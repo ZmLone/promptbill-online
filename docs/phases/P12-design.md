@@ -230,5 +230,13 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventor
 - Production deployment (`promptbill.online`) remains unverified until PR approval and Cloudflare deployment.
 
 ### Gate
-- **Stage 8B:** Complete and verified locally on `design/stage-8b-model-intelligence`. **Stop and wait for explicit visual approval before pushing, opening a PR, merging, deploying, or starting Stage 8C.**
+- **Stage 8B:** Merged in PR #46 at `97ad91e`. The verification above records the historical branch checkpoint.
 
+
+## Stage 8C — Comparison and Benchmark Intelligence
+
+- Migrates `/compare`, model pair reports, provider matchups, `/leaderboard`, and both alternatives routes to Precision and `ProductionAppShell`.
+- Adds workload cost and recorded benchmark visualization, arbitrary whole-number cache and batch inputs, a keyboard-friendly model picker, and selectable provider deployments with source and verification details.
+- Adds benchmark source links and a verified benchmark filter to rankings, plus modality filtering and pagination to alternatives discovery. The screens read the current registry, pricing, compatibility, ranking, and evidence projections.
+- All 302 published pair IDs and paths are present. Lifecycle Phases 3 and 4 remain pending.
+- **Gate:** Review desktop and mobile screenshots for visual approval. Merge and deployment require explicit approval.

@@ -12,8 +12,12 @@ import {
 import { normalizeProvider } from '@/lib/taxonomy';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
-import { SiteShell } from '@/components/SiteShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { JsonLd } from '@/components/JsonLd';
+import { ProviderDeployments } from '@/components/compare/ProviderDeployments';
+import { buildCompareModelProjection } from '@/lib/compareModelData';
+import { classifyModelTask } from '@/lib/comparisonModality';
 
 export function generateStaticParams() {
   return getProviderMatchups().map((m) => ({ slug: m.slug }));
@@ -208,75 +212,87 @@ export default async function ProviderComparisonPage({
   };
 
   return (
-    <SiteShell hidePageHeader>
+    <ProductionAppShell
+      currentPath={`/compare/providers/${canonicalSlug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Compare', href: '/compare' },
+        { label: `${nameA} vs ${nameB}` },
+      ]}
+    >
+      <div className="pb-intelligence">
       <JsonLd data={jsonLd} />
-      <div className="mx-auto max-w-5xl space-y-6 py-2 sm:py-3">
+      <div className="space-y-6">
 
-        <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-            Provider vs. Provider API Comparison
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
+        <section className="pb-intelligence-header">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--pb-ink)]">
             {nameA} vs {nameB} API Pricing &amp; Benchmarks
           </h1>
-          <p data-key-facts="true" className="text-sm text-slate-700 leading-relaxed">
+          <p data-key-facts="true" className="text-sm text-[var(--pb-ink-muted)] leading-relaxed">
             {summaryText}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <div className="text-xs font-semibold text-slate-500">Top {nameA} Score</div>
-              <div className="mt-1 font-mono text-xl font-black text-slate-950">
+            <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4">
+              <div className="text-xs font-semibold text-[var(--pb-ink-muted)]">Top {nameA} Score</div>
+              <div className="mt-1 font-mono text-xl font-black text-[var(--pb-ink)]">
                 {typeof topA[0]?.score === 'number' ? topA[0].score.toFixed(1) : 'N/A'}
               </div>
-              <div className="text-xs text-slate-600">{topA[0]?.name ?? '—'}</div>
+              <div className="text-xs text-[var(--pb-ink-muted)]">{topA[0]?.name ?? '—'}</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <div className="text-xs font-semibold text-slate-500">Top {nameB} Score</div>
-              <div className="mt-1 font-mono text-xl font-black text-slate-950">
+            <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4">
+              <div className="text-xs font-semibold text-[var(--pb-ink-muted)]">Top {nameB} Score</div>
+              <div className="mt-1 font-mono text-xl font-black text-[var(--pb-ink)]">
                 {typeof topB[0]?.score === 'number' ? topB[0].score.toFixed(1) : 'N/A'}
               </div>
-              <div className="text-xs text-slate-600">{topB[0]?.name ?? '—'}</div>
+              <div className="text-xs text-[var(--pb-ink-muted)]">{topB[0]?.name ?? '—'}</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <div className="text-xs font-semibold text-slate-500">Avg 3:1 Blended / 1M</div>
-              <div className="mt-1 font-mono text-sm font-extrabold text-emerald-900">
+            <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4">
+              <div className="text-xs font-semibold text-[var(--pb-ink-muted)]">Avg 3:1 Blended / 1M</div>
+              <div className="mt-1 font-mono text-sm font-extrabold text-[var(--pb-accent-text)]">
                 {avgBlendA !== null ? formatTokenPrice(avgBlendA) : 'N/A'} vs{' '}
                 {avgBlendB !== null ? formatTokenPrice(avgBlendB) : 'N/A'}
               </div>
-              <div className="text-xs text-slate-600">
+              <div className="text-xs text-[var(--pb-ink-muted)]">
                 {nameA} vs {nameB}
               </div>
             </div>
           </div>
         </section>
 
+        <ProviderDeployments
+          providers={[
+            { name: nameA, models: topA.filter((model) => classifyModelTask(model) === 'text').map(buildCompareModelProjection) },
+            { name: nameB, models: topB.filter((model) => classifyModelTask(model) === 'text').map(buildCompareModelProjection) },
+          ]}
+        />
+
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
+          <div className="pb-card p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-950">{nameA} Lineup</h2>
-              <Link prefetch={false} href={`/providers/${provASlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
+              <h2 className="text-lg font-extrabold text-[var(--pb-ink)]">{nameA} Lineup</h2>
+              <Link prefetch={false} href={`/providers/${provASlug}`} className="text-xs font-semibold text-[var(--pb-accent-text)] hover:underline">
                 All {nameA} models →
               </Link>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--pb-border)]">
               {topA.map((m) => {
                 const b = blended3to1(m.inputPer1M, m.outputPer1M);
                 return (
                   <div key={m.slug} className="py-3 flex items-center justify-between gap-2 text-xs">
                     <div>
-                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
+                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)]">
                         {m.name}
                       </Link>
-                      <div className="font-mono text-[11px] text-slate-500">
+                      <div className="font-mono text-[11px] text-[var(--pb-ink-muted)]">
                         Score {typeof m.score === 'number' ? m.score.toFixed(1) : 'N/A'} · {m.contextWindow ?? 'N/A'}
                       </div>
                     </div>
                     <div className="text-right font-mono">
-                      <div className="font-bold text-slate-900">
+                      <div className="font-bold text-[var(--pb-ink)]">
                         {b !== null ? `${formatTokenPrice(b)}/1M` : 'N/A'}
                       </div>
-                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-[var(--pb-accent-text)] hover:underline">
                         Cost calc →
                       </Link>
                     </div>
@@ -286,31 +302,31 @@ export default async function ProviderComparisonPage({
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
+          <div className="pb-card p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-950">{nameB} Lineup</h2>
-              <Link prefetch={false} href={`/providers/${provBSlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
+              <h2 className="text-lg font-extrabold text-[var(--pb-ink)]">{nameB} Lineup</h2>
+              <Link prefetch={false} href={`/providers/${provBSlug}`} className="text-xs font-semibold text-[var(--pb-accent-text)] hover:underline">
                 All {nameB} models →
               </Link>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--pb-border)]">
               {topB.map((m) => {
                 const b = blended3to1(m.inputPer1M, m.outputPer1M);
                 return (
                   <div key={m.slug} className="py-3 flex items-center justify-between gap-2 text-xs">
                     <div>
-                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
+                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)]">
                         {m.name}
                       </Link>
-                      <div className="font-mono text-[11px] text-slate-500">
+                      <div className="font-mono text-[11px] text-[var(--pb-ink-muted)]">
                         Score {typeof m.score === 'number' ? m.score.toFixed(1) : 'N/A'} · {m.contextWindow ?? 'N/A'}
                       </div>
                     </div>
                     <div className="text-right font-mono">
-                      <div className="font-bold text-slate-900">
+                      <div className="font-bold text-[var(--pb-ink)]">
                         {b !== null ? `${formatTokenPrice(b)}/1M` : 'N/A'}
                       </div>
-                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-[var(--pb-accent-text)] hover:underline">
                         Cost calc →
                       </Link>
                     </div>
@@ -334,44 +350,44 @@ export default async function ProviderComparisonPage({
           const sA = summarize(modelsA);
           const sB = summarize(modelsB);
           return (
-            <section className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-4">
+            <section className="pb-card p-6 space-y-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                   Provenance &amp; Comparability
                 </div>
-                <h2 className="text-lg font-extrabold text-slate-950">
+                <h2 className="text-lg font-extrabold text-[var(--pb-ink)]">
                   Lineup Scope, Provenance &amp; Trade-Offs
                 </h2>
-                <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                <p className="mt-1 text-xs sm:text-sm text-[var(--pb-ink-muted)]">
                   Portfolio averages depend on how many budget vs. flagship or historical models each lab lists. Compare individual task-fit models rather than picking a universal provider winner.
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
-                  <h3 className="font-bold text-slate-950">{nameA} Snapshot</h3>
-                  <p className="text-slate-700">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-1.5">
+                  <h3 className="font-bold text-[var(--pb-ink)]">{nameA} Snapshot</h3>
+                  <p className="text-[var(--pb-ink-muted)]">
                     Lifecycle: <strong>{sA.active} active</strong>
                     {sA.historical > 0 ? ` · ${sA.historical} historical` : ''}
                   </p>
-                  <p className="text-slate-700">
+                  <p className="text-[var(--pb-ink-muted)]">
                     Pricing sources: <strong>{sA.primary} primary official docs</strong> ·{' '}
                     <strong>{sA.secondary} secondary router/feed</strong>
                   </p>
-                  <p className="text-slate-700">
+                  <p className="text-[var(--pb-ink-muted)]">
                     Tracked modalities: {sA.modalities.length > 0 ? sA.modalities.join(', ') : 'text'}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
-                  <h3 className="font-bold text-slate-950">{nameB} Snapshot</h3>
-                  <p className="text-slate-700">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-1.5">
+                  <h3 className="font-bold text-[var(--pb-ink)]">{nameB} Snapshot</h3>
+                  <p className="text-[var(--pb-ink-muted)]">
                     Lifecycle: <strong>{sB.active} active</strong>
                     {sB.historical > 0 ? ` · ${sB.historical} historical` : ''}
                   </p>
-                  <p className="text-slate-700">
+                  <p className="text-[var(--pb-ink-muted)]">
                     Pricing sources: <strong>{sB.primary} primary official docs</strong> ·{' '}
                     <strong>{sB.secondary} secondary router/feed</strong>
                   </p>
-                  <p className="text-slate-700">
+                  <p className="text-[var(--pb-ink-muted)]">
                     Tracked modalities: {sB.modalities.length > 0 ? sB.modalities.join(', ') : 'text'}
                   </p>
                 </div>
@@ -380,14 +396,14 @@ export default async function ProviderComparisonPage({
           );
         })()}
 
-        <section className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
-          <h2 className="text-base font-extrabold text-slate-950">More Provider Matchups</h2>
+        <section className="pb-card p-6 space-y-3">
+          <h2 className="text-base font-extrabold text-[var(--pb-ink)]">More Provider Matchups</h2>
           <div className="flex flex-wrap gap-2 text-xs">
             {otherMatchups.map((item) => (
               <Link prefetch={false}
                 key={item.slug}
                 href={`/compare/providers/${item.slug}`}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-semibold text-slate-800 hover:border-emerald-700"
+                className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-2 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-accent)]"
               >
                 {item.providerAName} vs {item.providerBName}
               </Link>
@@ -395,6 +411,7 @@ export default async function ProviderComparisonPage({
           </div>
         </section>
       </div>
-    </SiteShell>
+    </div>
+    </ProductionAppShell>
   );
 }

@@ -34,9 +34,9 @@ export default function Reports({ items }: { items: Report[] }) {
           </li>
         ))}
       </ul>
-      {limit < results.length && <button type="button" onClick={() => setLimit(limit + 18)}>Show more reports</button>}
-      <details className="mt-6 rounded-2xl border border-slate-200 bg-white/80 p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+      {limit < results.length && <button type="button" className="pb-btn-secondary pb-btn-sm" onClick={() => setLimit(limit + 18)}>Show more reports</button>}
+      <details className="mt-6 pb-panel p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-[var(--pb-ink)]">
           Browse complete directory ({items.length} pre-built comparison reports)
         </summary>
         <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
@@ -45,7 +45,7 @@ export default function Reports({ items }: { items: Report[] }) {
               <Link
                 href={`/compare/${slug}`}
                 prefetch={false}
-                className="inline-block py-0.5 text-slate-700 hover:text-emerald-800 hover:underline break-words"
+                className="inline-block py-0.5 text-[var(--pb-ink-muted)] hover:text-[var(--pb-accent-text)] hover:underline break-words"
               >
                 {a} vs {b}
               </Link>

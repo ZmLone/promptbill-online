@@ -1,7 +1,8 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { LeaderboardTableClient } from '../../components/LeaderboardTableClient';
 import { JsonLd } from '../../components/JsonLd';
 import { getIncludedCatalogModels, type CatalogModel } from '../../lib/catalog';
@@ -209,15 +210,16 @@ export default async function LeaderboardPage() {
   };
 
   return (
-    <SiteShell currentPath="/leaderboard" hidePageHeader>
+    <ProductionAppShell currentPath="/leaderboard">
+      <div className="pb-intelligence">
       <JsonLd data={jsonLd} />
       {/* The single server-rendered heading and summary for this route. The
           client table below must not render a second heading block. */}
-      <div className="page-title">
-        <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+      <div className="pb-intelligence-header">
+        <h1 data-hero-heading="true" className="text-3xl font-semibold tracking-tight text-[var(--pb-ink)] sm:text-4xl">
           LLM leaderboard
         </h1>
-        <p data-page-summary="true" className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p data-page-summary="true" className="mt-3 text-sm leading-relaxed text-[var(--pb-ink-muted)] sm:text-base">
           Rank {leaderboardModels.length} models by benchmark score, price, context length or speed.
         </p>
       </div>
@@ -227,8 +229,8 @@ export default async function LeaderboardPage() {
         initialVotes={initialVotes}
       />
 
-      <nav aria-label="Curated rankings and price tiers" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-        <h2 className="text-sm font-bold text-slate-950">Explore Curated Rankings &amp; Price Tiers</h2>
+      <nav aria-label="Curated rankings and price tiers" className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-4 sm:p-5 space-y-3">
+        <h2 className="text-sm font-bold text-[var(--pb-ink)]">Explore Curated Rankings &amp; Price Tiers</h2>
         <div className="flex flex-wrap gap-2 text-xs font-medium">
           {[
             ['/best/coding-llms', 'Best Coding LLMs'],
@@ -243,7 +245,7 @@ export default async function LeaderboardPage() {
               key={href}
               prefetch={false}
               href={href}
-              className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-800 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
+              className="inline-flex min-h-9 items-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] hover:bg-[var(--pb-surface-subtle)] hover:text-[var(--pb-ink)]"
             >
               {label}
             </Link>
@@ -251,19 +253,20 @@ export default async function LeaderboardPage() {
         </div>
       </nav>
 
-      <section className="border-t border-slate-200 pt-8 space-y-4">
-        <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-slate-950">
+      <section className="border-t border-[var(--pb-border)] pt-8 space-y-4">
+        <h2 id="leaderboard-faq-heading" className="text-lg sm:text-xl font-extrabold text-[var(--pb-ink)]">
           LLM Leaderboard Methodology &amp; FAQ
         </h2>
-        <dl className="divide-y divide-slate-200 border-y border-slate-200">
+        <dl className="divide-y divide-[var(--pb-border)] border-y border-[var(--pb-border)]">
           {faqItems.map((item) => (
             <div key={item.question} className="py-4 space-y-1.5">
-              <dt className="text-sm font-bold text-slate-950">{item.question}</dt>
-              <dd className="text-xs sm:text-sm text-slate-700 leading-relaxed">{item.answer}</dd>
+              <dt className="text-sm font-bold text-[var(--pb-ink)]">{item.question}</dt>
+              <dd className="text-xs sm:text-sm text-[var(--pb-ink-muted)] leading-relaxed">{item.answer}</dd>
             </div>
           ))}
         </dl>
       </section>
-    </SiteShell>
+    </div>
+    </ProductionAppShell>
   );
 }

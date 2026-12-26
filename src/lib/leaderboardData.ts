@@ -54,6 +54,7 @@ export interface LeaderboardModel {
   evidenceConfidence: EvidenceConfidence;
   pricingSourceTier: 'primary' | 'secondary' | 'unknown';
   benchmarkVerified: boolean;
+  benchmarkSourceUrl: string | null;
   licenseNorm: LeaderboardLicense;
   licenseCategory: CanonicalLicenseCategory;
   lifecycleNorm: LeaderboardLifecycle;
@@ -177,6 +178,7 @@ export function buildLeaderboardData(models: CatalogModel[]): LeaderboardModel[]
       evidenceNorm: mapCanonicalEvidenceToLeaderboard(model),
       evidenceConfidence: ev.overallConfidence,
       pricingSourceTier: ev.fields.pricing.sourceTier,
+      benchmarkSourceUrl: ev.fields.benchmarks.sourceUrl,
       benchmarkVerified:
         ev.fields.benchmarks.verificationStatus === 'verified' &&
         Boolean(ev.fields.benchmarks.sourceUrl),

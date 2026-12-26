@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { AlternativesHubClient, type AlternativesHubItem } from '../../components/AlternativesHubClient';
 import { JsonLd } from '../../components/JsonLd';
 import { canonicalUrl, clampMetaDescription, pageMetadata, SITE_URL } from '../../lib/seo';
@@ -53,14 +54,12 @@ export default function AlternativesIndexPage() {
   };
 
   return (
-    <SiteShell
-      currentPath="/alternatives"
-      title="AI Model Alternatives & Deployment Trade-Offs"
-      subtitle={`MODELS · ${models.length} TRACKED MODELS · VERIFIED COST, CAPABILITY & LICENSE COMPARISONS`}
-    >
+    <ProductionAppShell currentPath="/alternatives">
+      <div className="pb-intelligence">
+        <header className="pb-intelligence-header"><h1 data-hero-heading="true">{"AI Model Alternatives & Deployment Trade-Offs"}</h1></header>
       <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <p className="text-sm text-slate-700 leading-relaxed max-w-3xl">
+        <p className="text-sm text-[var(--pb-ink-muted)] leading-relaxed max-w-3xl">
           Choose any tracked model to inspect compatible active alternatives, reviewed direct
           successors, and same-model hosting deployments evaluated on the same workload. Lower
           price or similar benchmark scores never guarantee equivalent task success without
@@ -68,6 +67,7 @@ export default function AlternativesIndexPage() {
         </p>
         <AlternativesHubClient items={items} />
       </div>
-    </SiteShell>
+    </div>
+    </ProductionAppShell>
   );
 }

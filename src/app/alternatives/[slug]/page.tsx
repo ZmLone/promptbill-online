@@ -9,7 +9,8 @@ import {
 import { buildCompareModelProjection } from '../../../lib/compareModelData';
 import { selectAlternativeCandidatePool } from '../../../lib/alternativesEngine';
 import { getUniqueProviders } from '../../../lib/hubs';
-import { SiteShell } from '../../../components/SiteShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { AlternativesDetailClient } from '../../../components/AlternativesDetailClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { canonicalUrl, clampMetaDescription, SITE_URL } from '../../../lib/seo';
@@ -128,23 +129,28 @@ export default async function ModelAlternativesPage({
   };
 
   return (
-    <SiteShell
-      currentPath="/alternatives"
-      title={`${target.name} Alternatives`}
-      subtitle={`MODELS · ALTERNATIVES & DEPLOYMENT TRADE-OFFS · ${target.provider.toUpperCase()}`}
+    <ProductionAppShell
+      currentPath={`/alternatives/${target.slug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Alternatives', href: '/alternatives' },
+        { label: target.name },
+      ]}
     >
+      <div className="pb-intelligence">
+        <header className="pb-intelligence-header"><h1 data-hero-heading="true">{`${target.name} Alternatives`}</h1></header>
       <JsonLd data={jsonLd} />
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[var(--pb-ink-muted)]">
           <Link href="/alternatives" className="hover:underline">
             ← All model alternatives
           </Link>
           <span>·</span>
-          <Link href={`/models/${target.slug}`} className="text-emerald-800 hover:underline">
+          <Link href={`/models/${target.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
             {target.name} model page
           </Link>
           <span>·</span>
-          <Link href={`/compare?a=${encodeURIComponent(target.slug)}`} className="text-emerald-800 hover:underline">
+          <Link href={`/compare?a=${encodeURIComponent(target.slug)}`} className="text-[var(--pb-accent-text)] hover:underline">
             Open in 6-model comparator
           </Link>
         </div>
@@ -155,6 +161,7 @@ export default async function ModelAlternativesPage({
           validProviderSlugs={getUniqueProviders(getIncludedCatalogModels()).map((p) => p.slug)}
         />
       </div>
-    </SiteShell>
+    </div>
+    </ProductionAppShell>
   );
 }

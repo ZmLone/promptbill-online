@@ -24,7 +24,8 @@ import {
 } from '../../../lib/comparisonModality';
 import { pricingUnitLabel } from '../../../lib/modelTypes';
 import { calculateModelCost } from '../../../lib/pricingEngine';
-import { ModelDetailShell } from '../../../components/ModelDetailShell';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { ModelStatusBadge } from '../../../components/ModelStatusBadge';
 import { LazyCompareDetailWorkspace } from '../../../components/LazyCompareDetailWorkspace';
 import { JsonLd } from '../../../components/JsonLd';
@@ -551,14 +552,22 @@ export default async function ComparePage({
   };
 
   return (
-    <ModelDetailShell currentPath="/compare">
+    <ProductionAppShell
+      currentPath={`/compare/${canonicalSlug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Compare', href: '/compare' },
+        { label: `${modelA.name} vs ${modelB.name}` },
+      ]}
+    >
+      <div className="pb-intelligence">
       <JsonLd data={jsonLd} />
-      <div className="bg-slate-50 px-4 pt-4 sm:px-8 sm:pt-5 lg:pr-8">
-        <div className="mx-auto max-w-[1292px] lg:pl-[268px]">
-          <Link prefetch={false} href={`/compare?a=${modelA.slug}&b=${modelB.slug}`} className="detail-back">← Edit comparison</Link>
-          <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} <span className="text-emerald-700">vs</span> {modelB.name}</h1>
+      <div className="pb-intelligence-header">
+        <div className="space-y-2">
+          <Link prefetch={false} href={`/compare?a=${modelA.slug}&b=${modelB.slug}`} className="pb-btn-secondary pb-btn-sm">← Edit comparison</Link>
+          <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-[var(--pb-ink)] sm:text-3xl">{modelA.name} <span className="text-[var(--pb-accent-text)]">vs</span> {modelB.name}</h1>
           {badgeA || badgeB ? (
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[var(--pb-ink-muted)]">
               {badgeA && <>{modelA.name} <ModelStatusBadge record={modelA} /></>}
               {badgeB && <>{modelB.name} <ModelStatusBadge record={modelB} /></>}
             </p>
@@ -566,25 +575,25 @@ export default async function ComparePage({
           {!compat.compatible ? (
             <div
               role="note"
-              className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm leading-relaxed text-amber-950 space-y-2"
+              className="mt-3 rounded-2xl border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] px-4 py-3 text-xs sm:text-sm leading-relaxed text-[var(--pb-estimated)] space-y-2"
             >
               <p>
                 <strong>Category compatibility notice:</strong> {compat.compatibilityNotice}
               </p>
               <div className="flex flex-wrap gap-3 text-xs font-semibold">
-                <Link prefetch={false} href={`/models/${modelA.slug}`} className="underline underline-offset-2 hover:text-amber-800">
+                <Link prefetch={false} href={`/models/${modelA.slug}`} className="underline underline-offset-2 hover:text-[var(--pb-estimated)]">
                   {modelA.name} ({compat.labelA}) →
                 </Link>
-                <Link prefetch={false} href={`/models/${modelB.slug}`} className="underline underline-offset-2 hover:text-amber-800">
+                <Link prefetch={false} href={`/models/${modelB.slug}`} className="underline underline-offset-2 hover:text-[var(--pb-estimated)]">
                   {modelB.name} ({compat.labelB}) →
                 </Link>
                 {calcLinkA ? (
-                  <Link prefetch={false} href={calcLinkA.href} className="underline underline-offset-2 hover:text-amber-800">
+                  <Link prefetch={false} href={calcLinkA.href} className="underline underline-offset-2 hover:text-[var(--pb-estimated)]">
                     {calcLinkA.label} →
                   </Link>
                 ) : null}
                 {calcLinkB && calcLinkB.href !== calcLinkA?.href ? (
-                  <Link prefetch={false} href={calcLinkB.href} className="underline underline-offset-2 hover:text-amber-800">
+                  <Link prefetch={false} href={calcLinkB.href} className="underline underline-offset-2 hover:text-[var(--pb-estimated)]">
                     {calcLinkB.label} →
                   </Link>
                 ) : null}
@@ -602,24 +611,24 @@ export default async function ComparePage({
       />
       </div>
 
-      <div className="bg-slate-50 pb-14 px-4 sm:px-8 lg:pl-[268px] lg:pr-8 space-y-6">
+      <div className="space-y-6">
         <section
-          className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+          className="pb-card p-5 sm:p-8 shadow-2xs space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                 Comparison Summary &amp; Pricing Specs
               </div>
               <h2
                 id="compare-summary-heading"
-                className="text-xl font-extrabold text-stone-950"
+                className="text-xl font-extrabold text-[var(--pb-ink)]"
               >
                 {modelA.name} vs. {modelB.name}: Key Takeaways &amp; Specs
               </h2>
             </div>
             {lastVerifiedIso ? (
-              <span className="rounded-lg border border-stone-200 bg-stone-50 px-3 py-1 font-mono text-xs text-stone-600">
+              <span className="rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1 font-mono text-xs text-[var(--pb-ink-muted)]">
                 Last checked: <time dateTime={lastVerifiedIso}>{lastVerifiedIso.slice(0, 10)}</time>
               </span>
             ) : null}
@@ -627,38 +636,38 @@ export default async function ComparePage({
 
           <p
             data-key-facts="true"
-            className="rounded-2xl border border-stone-200/80 bg-stone-50/70 p-4 text-sm sm:text-base leading-relaxed text-stone-800"
+            className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 text-sm sm:text-base leading-relaxed text-[var(--pb-ink)]"
           >
             {answerFirstSummary}
           </p>
 
-          <div className="rounded-2xl border border-stone-300 overflow-x-auto">
-            <table className="pair-table w-full min-w-[520px] divide-y divide-stone-200 text-left text-xs sm:text-sm">
-              <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          <div className="rounded-2xl border border-[var(--pb-border-strong)] overflow-x-auto">
+            <table className="pair-table w-full min-w-[520px] divide-y divide-[var(--pb-border)] text-left text-xs sm:text-sm">
+              <thead className="bg-[var(--pb-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     Metric
                   </th>
                   <th scope="col" className="px-4 py-3">
-                    <Link prefetch={false} href={`/models/${modelA.slug}`} className="text-stone-950 hover:underline">
+                    <Link prefetch={false} href={`/models/${modelA.slug}`} className="text-[var(--pb-ink)] hover:underline">
                       {modelA.name}
                     </Link>
                   </th>
                   <th scope="col" className="px-4 py-3">
-                    <Link prefetch={false} href={`/models/${modelB.slug}`} className="text-stone-950 hover:underline">
+                    <Link prefetch={false} href={`/models/${modelB.slug}`} className="text-[var(--pb-ink)] hover:underline">
                       {modelB.name}
                     </Link>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 bg-white">
+              <tbody className="divide-y divide-[var(--pb-border)] bg-[var(--pb-surface)]">
                 {comparisonRows.map((row) => (
                   <tr key={row.metric}>
-                    <th scope="row" className="px-4 py-3 font-semibold text-stone-700">
+                    <th scope="row" className="px-4 py-3 font-semibold text-[var(--pb-ink-muted)]">
                       {row.metric}
                     </th>
-                    <td className="px-4 py-3 font-mono text-stone-900">{row.valA}</td>
-                    <td className="px-4 py-3 font-mono text-stone-900">{row.valB}</td>
+                    <td className="px-4 py-3 font-mono text-[var(--pb-ink)]">{row.valA}</td>
+                    <td className="px-4 py-3 font-mono text-[var(--pb-ink)]">{row.valB}</td>
                   </tr>
                 ))}
               </tbody>
@@ -795,23 +804,23 @@ export default async function ComparePage({
           return (
             <>
               {scenarios.length > 0 ? (
-                <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+                <section className="pb-card p-5 sm:p-8 shadow-2xs space-y-4">
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-accent-text)]">
                       {bothEmbeddingPriced ? 'Embedding Volume Analysis' : 'Workload Cost Analysis'}
                     </div>
-                    <h2 className="text-xl font-extrabold text-stone-950">
+                    <h2 className="text-xl font-extrabold text-[var(--pb-ink)]">
                       {bothEmbeddingPriced ? 'Monthly Embedding Cost Scenarios' : '30-Day Workload Cost Scenarios'}
                     </h2>
-                    <p className="mt-1 text-xs sm:text-sm text-stone-600">
+                    <p className="mt-1 text-xs sm:text-sm text-[var(--pb-ink-muted)]">
                       {bothEmbeddingPriced
                         ? 'Modeled on input tokens only using recorded per-1M embedding rates. Output tokens do not apply; batch discounts apply strictly when recorded.'
                         : "Modeled using PromptBill's shared pricing engine over 30 days. Caching and batch discounts apply strictly when recorded for each model."}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 overflow-x-auto">
-                    <table className="w-full min-w-[600px] divide-y divide-stone-200 text-left text-xs sm:text-sm">
-                      <thead className="bg-stone-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <div className="rounded-2xl border border-[var(--pb-border)] overflow-x-auto">
+                    <table className="w-full min-w-[600px] divide-y divide-[var(--pb-border)] text-left text-xs sm:text-sm">
+                      <thead className="bg-[var(--pb-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                         <tr>
                           <th scope="col" className="px-4 py-3">Scenario</th>
                           <th scope="col" className="px-4 py-3 text-right">{modelA.name}</th>
@@ -819,7 +828,7 @@ export default async function ComparePage({
                           <th scope="col" className="px-4 py-3 text-right">Est. Difference</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-stone-100 bg-white">
+                      <tbody className="divide-y divide-[var(--pb-border)] bg-[var(--pb-surface)]">
                         {scenarios.map((s) => {
                           const cA = s.resA.monthlyTotalCost;
                           const cB = s.resB.monthlyTotalCost;
@@ -835,30 +844,30 @@ export default async function ComparePage({
                           return (
                             <tr key={s.id} className="align-top">
                               <td className="px-4 py-3">
-                                <div className="font-semibold text-stone-900">{s.label}</div>
-                                <div className="text-[11px] text-stone-500">{s.shape}</div>
+                                <div className="font-semibold text-[var(--pb-ink)]">{s.label}</div>
+                                <div className="text-[11px] text-[var(--pb-ink-muted)]">{s.shape}</div>
                               </td>
-                              <td className="px-4 py-3 text-right font-mono text-stone-900 whitespace-nowrap">
+                              <td className="px-4 py-3 text-right font-mono text-[var(--pb-ink)] whitespace-nowrap">
                                 {formatTokenPrice(cA, { compactLarge: true })}/mo
                                 {s.effCacheA > 0 || s.effBatchA > 0 ? (
-                                  <div className="font-sans text-[10px] text-stone-500">
+                                  <div className="font-sans text-[10px] text-[var(--pb-ink-muted)]">
                                     {s.effCacheA > 0 ? `${s.effCacheA}% cache` : ''}
                                     {s.effCacheA > 0 && s.effBatchA > 0 ? ' · ' : ''}
                                     {s.effBatchA > 0 ? `${s.effBatchA}% batch` : ''}
                                   </div>
                                 ) : null}
                               </td>
-                              <td className="px-4 py-3 text-right font-mono text-stone-900 whitespace-nowrap">
+                              <td className="px-4 py-3 text-right font-mono text-[var(--pb-ink)] whitespace-nowrap">
                                 {formatTokenPrice(cB, { compactLarge: true })}/mo
                                 {s.effCacheB > 0 || s.effBatchB > 0 ? (
-                                  <div className="font-sans text-[10px] text-stone-500">
+                                  <div className="font-sans text-[10px] text-[var(--pb-ink-muted)]">
                                     {s.effCacheB > 0 ? `${s.effCacheB}% cache` : ''}
                                     {s.effCacheB > 0 && s.effBatchB > 0 ? ' · ' : ''}
                                     {s.effBatchB > 0 ? `${s.effBatchB}% batch` : ''}
                                   </div>
                                 ) : null}
                               </td>
-                              <td className="px-4 py-3 text-right font-mono text-xs text-emerald-900 whitespace-nowrap">
+                              <td className="px-4 py-3 text-right font-mono text-xs text-[var(--pb-accent-text)] whitespace-nowrap">
                                 {diffText}
                               </td>
                             </tr>
@@ -870,22 +879,22 @@ export default async function ComparePage({
                 </section>
               ) : null}
 
-              <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+              <section className="pb-card p-5 sm:p-8 shadow-2xs space-y-4">
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                     Balanced Selection Guide
                   </div>
-                  <h2 className="text-xl font-extrabold text-stone-950">
+                  <h2 className="text-xl font-extrabold text-[var(--pb-ink)]">
                     When to Choose Each Model &amp; Comparability Caveats
                   </h2>
                 </div>
-                <p className="text-xs sm:text-sm leading-relaxed text-stone-700">
+                <p className="text-xs sm:text-sm leading-relaxed text-[var(--pb-ink-muted)]">
                   Neither model is a universal winner across every workload. Match token shape, context window, caching/batch support, and latency requirements against your own evaluation prompts before switching production traffic.
                 </p>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs sm:text-sm">
-                  <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-2">
-                    <h3 className="font-bold text-stone-950">Consider {modelA.name} when…</h3>
-                    <ul className="list-disc pl-4 space-y-1 text-stone-700">
+                  <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-2">
+                    <h3 className="font-bold text-[var(--pb-ink)]">Consider {modelA.name} when…</h3>
+                    <ul className="list-disc pl-4 space-y-1 text-[var(--pb-ink-muted)]">
                       <li>Context window fit matters: {modelA.contextWindow ?? 'context window unlisted'}.</li>
                       <li>
                         {typeof modelA.cachedInputPer1M === 'number'
@@ -899,17 +908,17 @@ export default async function ComparePage({
                       </li>
                     </ul>
                     <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                      <Link prefetch={false} href={`/cost/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${modelA.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
                         {modelA.name} cost breakdown →
                       </Link>
-                      <Link prefetch={false} href={`/alternatives/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/alternatives/${modelA.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
                         Alternatives →
                       </Link>
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-2">
-                    <h3 className="font-bold text-stone-950">Consider {modelB.name} when…</h3>
-                    <ul className="list-disc pl-4 space-y-1 text-stone-700">
+                  <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-2">
+                    <h3 className="font-bold text-[var(--pb-ink)]">Consider {modelB.name} when…</h3>
+                    <ul className="list-disc pl-4 space-y-1 text-[var(--pb-ink-muted)]">
                       <li>Context window fit matters: {modelB.contextWindow ?? 'context window unlisted'}.</li>
                       <li>
                         {typeof modelB.cachedInputPer1M === 'number'
@@ -923,16 +932,16 @@ export default async function ComparePage({
                       </li>
                     </ul>
                     <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                      <Link prefetch={false} href={`/cost/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${modelB.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
                         {modelB.name} cost breakdown →
                       </Link>
-                      <Link prefetch={false} href={`/alternatives/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/alternatives/${modelB.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
                         Alternatives →
                       </Link>
                     </div>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-950 space-y-1">
+                <div className="rounded-2xl border border-amber-200/80 bg-[var(--pb-estimated-soft)] p-4 text-xs leading-relaxed text-[var(--pb-estimated)] space-y-1">
                   <div className="font-bold">Data Provenance &amp; Comparability Caveats</div>
                   <p>
                     Pricing source tiers — {modelA.name}: <strong>{tierLabel(evA.fields.pricing.sourceTier)}</strong>; {modelB.name}: <strong>{tierLabel(evB.fields.pricing.sourceTier)}</strong>.
@@ -962,25 +971,26 @@ export default async function ComparePage({
           );
         })()}
 
-        <section className="mx-auto max-w-5xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4">
+        <section className="pb-card p-5 sm:p-8 shadow-2xs space-y-4">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
               Structured Answers
             </div>
-            <h2 className="text-xl font-extrabold text-stone-950">
+            <h2 className="text-xl font-extrabold text-[var(--pb-ink)]">
               Frequently Asked Questions: {modelA.name} vs {modelB.name}
             </h2>
           </div>
-          <div className="divide-y divide-stone-200/80 text-xs sm:text-sm">
+          <div className="divide-y divide-[var(--pb-border)] text-xs sm:text-sm">
             {faqItems.map((item) => (
               <div key={item.q} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
-                <h3 className="font-bold text-stone-950">{item.q}</h3>
-                <p className="text-stone-700 leading-relaxed">{item.a}</p>
+                <h3 className="font-bold text-[var(--pb-ink)]">{item.q}</h3>
+                <p className="text-[var(--pb-ink-muted)] leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>
         </section>
       </div>
-    </ModelDetailShell>
+    </div>
+    </ProductionAppShell>
   );
 }

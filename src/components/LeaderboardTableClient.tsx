@@ -28,7 +28,7 @@ import {
   type ModelModality,
 } from '../lib/modelTypes';
 
-type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'elo' | 'community';
+type SortKey = 'score' | 'value' | 'inputPrice' | 'outputPrice' | 'speed' | 'context' | 'elo' | 'community';
 type LifecycleStatus = 'Active' | 'Preview' | 'Deprecated' | 'Legacy';
 type EvidenceStatus = 'Verified' | 'Estimated' | 'Unavailable';
 type LicenseStatus = 'Closed' | 'Open Weight' | 'Unknown';
@@ -38,74 +38,6 @@ type LeaderboardThemeKey = ModelModality | 'all';
 const DESKTOP_PAGE_SIZES = [15, 25, 50, 100] as const;
 const MOBILE_PAGE_SIZE = 7;
 
-const LEADERBOARD_THEMES: Record<
-  LeaderboardThemeKey,
-  {
-    page: string;
-    header: string;
-    accent: string;
-    activeTab: string;
-    orb: string;
-    eyebrow: string;
-    statCard: string;
-  }
-> = {
-  text: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-emerald-800',
-    activeTab: 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-100',
-    orb: 'bg-emerald-400/15',
-    eyebrow: 'text-emerald-800',
-    statCard: 'border-emerald-200 shadow-emerald-950/5',
-  },
-  image: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-fuchsia-800',
-    activeTab: 'bg-fuchsia-300 text-violet-950 ring-1 ring-fuchsia-100',
-    orb: 'bg-fuchsia-400/15',
-    eyebrow: 'text-fuchsia-800',
-    statCard: 'border-fuchsia-200 shadow-fuchsia-950/5',
-  },
-  video: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-indigo-800',
-    activeTab: 'bg-indigo-300 text-slate-950 ring-1 ring-indigo-100',
-    orb: 'bg-indigo-400/15',
-    eyebrow: 'text-indigo-800',
-    statCard: 'border-indigo-200 shadow-indigo-950/5',
-  },
-  audio: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-cyan-800',
-    activeTab: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-100',
-    orb: 'bg-cyan-400/15',
-    eyebrow: 'text-cyan-800',
-    statCard: 'border-cyan-200 shadow-cyan-950/5',
-  },
-  embedding: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-amber-800',
-    activeTab: 'bg-amber-300 text-slate-950 ring-1 ring-amber-100',
-    orb: 'bg-amber-400/15',
-    eyebrow: 'text-amber-800',
-    statCard: 'border-amber-200 shadow-amber-950/5',
-  },
-  all: {
-    page: 'bg-transparent',
-    header: 'border-transparent bg-transparent text-slate-950',
-    accent: 'text-slate-600',
-    activeTab: 'bg-white text-slate-950 ring-1 ring-slate-200',
-    orb: 'bg-slate-300/15',
-    eyebrow: 'text-slate-600',
-    statCard: 'border-slate-200 shadow-slate-950/5',
-  },
-};
-
 const MODALITY_LABELS: Record<LeaderboardThemeKey, string> = {
   text: 'Text',
   image: 'Image',
@@ -114,6 +46,15 @@ const MODALITY_LABELS: Record<LeaderboardThemeKey, string> = {
   embedding: 'Embeddings',
   all: 'All Models',
 };
+
+function BenchmarkEvidence({ model }: { model: Pick<LeaderboardModel, 'benchmarkVerified' | 'benchmarkSourceUrl' | 'name'> }) {
+  const label = model.benchmarkVerified ? 'Verified benchmark' : model.benchmarkSourceUrl ? 'Unverified benchmark' : 'Source unavailable';
+  return model.benchmarkSourceUrl ? (
+    <a className="text-[var(--pb-accent-text)] underline underline-offset-2" href={model.benchmarkSourceUrl} aria-label={`${label} source for ${model.name}`}>
+      {label}
+    </a>
+  ) : <span className="text-[var(--pb-ink-muted)]">{label}</span>;
+}
 
 function formatPrice(val: number | null | undefined): string {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
@@ -326,6 +267,7 @@ export function LeaderboardTableClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [modalityFilter, setModalityFilter] = useState<ModelModality | 'all'>('text');
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
+  const [verifiedBenchmarksOnly, setVerifiedBenchmarksOnly] = useState(false);
   const [evidenceFilter, setEvidenceFilter] = useState<'ALL' | EvidenceStatus>('ALL');
   const [licenseFilter, setLicenseFilter] = useState<'ALL' | LicenseStatus>('ALL');
   const [lifecycleFilter, setLifecycleFilter] = useState<'ALL' | LifecycleStatus>('ALL');
@@ -368,27 +310,6 @@ export function LeaderboardTableClient({
     badges: false,
     breakdown: false,
   });
-
-  // Fixed desktop column bar when scrolled past table header
-  const tableTopRef = useRef<HTMLDivElement | null>(null);
-  const [showFloatingHeader, setShowFloatingHeader] = useState<boolean>(false);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-modality', modalityFilter);
-    return () => root.removeAttribute('data-modality');
-  }, [modalityFilter]);
-
-  useEffect(() => {
-    function handleScroll() {
-      if (!tableTopRef.current) return;
-      const rect = tableTopRef.current.getBoundingClientRect();
-      setShowFloatingHeader(rect.top < 64 && rect.bottom > 180);
-    }
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -513,6 +434,7 @@ export function LeaderboardTableClient({
     modalityFilter !== 'text' ||
     providerFilter !== 'ALL' ||
     evidenceFilter !== 'ALL' ||
+    verifiedBenchmarksOnly ||
     licenseFilter !== 'ALL' ||
     lifecycleFilter !== 'ALL' ||
     taskFilter !== 'ALL';
@@ -522,6 +444,7 @@ export function LeaderboardTableClient({
     setModalityFilter('text');
     setProviderFilter('ALL');
     setEvidenceFilter('ALL');
+    setVerifiedBenchmarksOnly(false);
     setLicenseFilter('ALL');
     setLifecycleFilter('ALL');
     setTaskFilter('ALL');
@@ -545,6 +468,7 @@ export function LeaderboardTableClient({
       .filter((m) => {
         if (modalityFilter !== 'all' && !modelSupportsModality(m, modalityFilter)) return false;
         if (providerFilter !== 'ALL' && m.provider !== providerFilter) return false;
+        if (verifiedBenchmarksOnly && (m.score === null || !m.benchmarkVerified)) return false;
         if (evidenceFilter !== 'ALL' && m.evidenceNorm !== evidenceFilter) return false;
         if (licenseFilter !== 'ALL' && m.licenseNorm !== licenseFilter) return false;
         if (lifecycleFilter !== 'ALL' && m.lifecycleNorm !== lifecycleFilter) return false;
@@ -581,6 +505,7 @@ export function LeaderboardTableClient({
         if (sortBy === 'inputPrice') return rankMetric(ma.inputPer1M, mb.inputPer1M, dir);
         if (sortBy === 'outputPrice') return rankMetric(ma.outputPer1M, mb.outputPer1M, dir);
         if (sortBy === 'speed') return rankMetric(ma.tokPerSec, mb.tokPerSec, dir);
+        if (sortBy === 'context') return rankMetric(ma.contextTokens || null, mb.contextTokens || null, dir);
         if (sortBy === 'elo') return rankMetric(ma.elo, mb.elo, dir);
         if (sortBy === 'community') {
           const av = liveVoteCounts[ma.slug] ?? initialVotes[ma.slug] ?? 0;
@@ -597,6 +522,7 @@ export function LeaderboardTableClient({
     modalityFilter,
     providerFilter,
     evidenceFilter,
+    verifiedBenchmarksOnly,
     licenseFilter,
     lifecycleFilter,
     taskFilter,
@@ -621,12 +547,16 @@ export function LeaderboardTableClient({
   const scoreLabel = taskFilter === 'Coding' || taskFilter === 'Reasoning' ? taskFilter : 'Composite';
   const modalityModels = filteredAndSorted;
   const highlights = useMemo(() => {
+    if (modalityFilter !== 'text') return null;
+
     function leader(key: 'score' | 'scorePerDollar' | 'tokPerSec') {
-      return modalityModels.filter(model => model[key] !== null)
-        .sort((a, b) => rankMetric(a[key], b[key], -1) || a.slug.localeCompare(b.slug))[0];
+      const ranked = modalityModels
+        .filter((model) => model[key] !== null && (key === 'tokPerSec' || model.benchmarkVerified))
+        .sort((a, b) => rankMetric(a[key], b[key], -1) || a.slug.localeCompare(b.slug));
+      return ranked[0]?.[key] === ranked[1]?.[key] ? undefined : ranked[0];
     }
     return { byScore: leader('score'), byValue: leader('scorePerDollar'), bySpeed: leader('tokPerSec') };
-  }, [modalityModels]);
+  }, [modalityModels, modalityFilter]);
 
   const verifiedInView = useMemo(
     () =>
@@ -640,9 +570,35 @@ export function LeaderboardTableClient({
     [modalityModels]
   );
 
-  const theme = LEADERBOARD_THEMES[modalityFilter];
   const showTextMetrics = modalityFilter === 'text' || modalityFilter === 'all';
   const benchmarkedModelCount = modalityModels.filter((model) => model.score !== null).length;
+  const overview: {
+    label: string;
+    value: string | number | undefined;
+    model?: EnrichedModel;
+    unit?: string;
+  }[] = highlights ? [
+    {
+      label: `Verified ${scoreLabel.toLowerCase()} score`,
+      value: highlights.byScore?.score?.toFixed(1),
+      model: highlights.byScore,
+    },
+    {
+      label: 'Score per dollar · verified benchmark',
+      value: highlights.byValue?.scorePerDollar?.toFixed(1),
+      model: highlights.byValue,
+    },
+    {
+      label: 'Highest listed throughput',
+      value: highlights.bySpeed?.tokPerSec?.toLocaleString('en-US'),
+      unit: 'tok/s',
+      model: highlights.bySpeed,
+    },
+  ] : [
+    { label: 'Matching models', value: modalityModels.length },
+    { label: 'With benchmark scores', value: benchmarkedModelCount },
+    { label: 'Unbenchmarked', value: modalityModels.length - benchmarkedModelCount },
+  ];
 
   function handleSortToggle(nextKey: SortKey) {
     setCurrentPage(1);
@@ -657,137 +613,20 @@ export function LeaderboardTableClient({
   return (
     <section
       data-modality={modalityFilter}
-      className={`relative isolate space-y-6 pb-28 md:pb-16 ${theme.page}`}
-     
+      className="relative min-w-0 space-y-6"
     >
-      {/* Fixed Top Column Bar on Scroll */}
-      {showFloatingHeader ? (
-        <div
-          aria-hidden="false"
-          className="hidden md:block fixed top-[calc(4rem+var(--site-banner-offset))] inset-x-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-xs"
-        >
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid grid-cols-12 items-center py-3 text-xs font-semibold text-slate-600">
-              <div className="col-span-1">Rank</div>
-              <div className="col-span-3">Model Name</div>
-              <div className="col-span-3">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('score')}
-                  className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
-                >
-                  Benchmark Score <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
-                </button>
-              </div>
-              <div className="col-span-1">
-                {showTextMetrics ? (
-                  <button
-                    type="button"
-                    onClick={() => handleSortToggle('value')}
-                    className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
-                  >
-                    Score/$
-                  </button>
-                ) : (
-                  'Native unit'
-                )}
-              </div>
-              <div className="col-span-1 text-right">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('inputPrice')}
-                  className="hover:text-slate-950 cursor-pointer"
-                >
-                  Input Price
-                </button>
-              </div>
-              <div className="col-span-1 text-right">
-                <button
-                  type="button"
-                  onClick={() => handleSortToggle('outputPrice')}
-                  className="hover:text-slate-950 cursor-pointer"
-                >
-                  Output Price
-                </button>
-              </div>
-              <div className="col-span-1 text-right">
-                {showTextMetrics ? (
-                  <button
-                    type="button"
-                    onClick={() => handleSortToggle('speed')}
-                    className="hover:text-slate-950 cursor-pointer"
-                  >
-                    Speed
-                  </button>
-                ) : (
-                  'Modality'
-                )}
-              </div>
-              <div className="col-span-1 text-right">Action</div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       {/* Toolbar below the single server-rendered page heading and summary
           in page.tsx. No heading here: one heading per route keeps the
           page structure unambiguous. */}
       <div
         data-modality={modalityFilter}
-        className="relative isolate flex flex-col justify-between gap-4 border-b border-slate-200 pb-2 sm:pb-3 lg:flex-row lg:items-center"
+        className="relative isolate flex flex-col justify-between gap-4 border-b border-[var(--pb-border)] pb-2 sm:pb-3 lg:flex-row lg:items-center"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div
-            className={`absolute -right-14 -top-20 h-64 w-64 rounded-full blur-3xl transition-colors duration-700 ${theme.orb} animate-pulse`}
-          />
-          {modalityFilter === 'text' ? (
-            <div
-              className="absolute inset-0 opacity-[0.12]"
-              style={{
-                backgroundImage:
-                  'linear-gradient(rgba(167,243,208,.42) 1px, transparent 1px), linear-gradient(90deg, rgba(167,243,208,.42) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-                maskImage: 'linear-gradient(90deg, transparent, black)',
-              }}
-            />
-          ) : null}
-          {modalityFilter === 'image' || modalityFilter === 'embedding' ? (
-            <div
-              className="absolute inset-y-0 right-0 w-1/2 opacity-15"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.55) 1px, transparent 1px)',
-                backgroundSize: '24px 24px',
-              }}
-            />
-          ) : null}
-          {modalityFilter === 'video' ? (
-            <div className="leaderboard-video-filmstrip absolute right-8 top-6 flex h-24 gap-2 opacity-30">
-              {Array.from({ length: 5 }, (_, index) => (
-                <span
-                  key={index}
-                  className="h-full w-4 rounded-md border border-indigo-100 bg-indigo-300/10"
-                />
-              ))}
-            </div>
-          ) : null}
-          {modalityFilter === 'audio' ? (
-            <div className="absolute right-8 top-1/2 flex -translate-y-1/2 items-center gap-1 opacity-45">
-              {[18, 30, 42, 24, 54, 34, 20, 46, 28, 38, 16].map((height, index) => (
-                <span
-                  key={index}
-                  className="w-1.5 rounded-full bg-cyan-200 animate-pulse"
-                  style={{ height, animationDelay: `${index * 90}ms` }}
-                />
-              ))}
-            </div>
-          ) : null}
-        </div>
         <div className="relative z-10 space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-700">
+          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
             Viewing: {MODALITY_LABELS[modalityFilter]} catalog
           </p>
-          <p className="max-w-2xl text-xs leading-relaxed text-slate-700 sm:text-sm">
+          <p className="max-w-2xl text-xs leading-relaxed text-[var(--pb-ink-muted)] sm:text-sm">
             Prices use each model&apos;s native billing unit; switch endpoint mode to compare official
             vs. cheapest-host rates. Models without a benchmark score stay unbenchmarked.
           </p>
@@ -795,11 +634,11 @@ export function LeaderboardTableClient({
 
         <div className="relative z-10 flex flex-col lg:items-end gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-800/15 bg-white/65 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--pb-accent)] bg-[var(--pb-surface)] px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[var(--pb-ink)] uppercase shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
               LATEST DATA CHECK: {formattedVerifiedDate}
             </span>
-            <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
+            <span className="inline-flex items-center rounded-full border border-slate-900/10 bg-[var(--pb-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--pb-ink)] shadow-2xs">
               {verifiedInView} of {modalityModels.length} in view verified · {verifiedTotalCount} of {enrichedModels.length} active models verified
             </span>
           </div>
@@ -814,14 +653,14 @@ export function LeaderboardTableClient({
             />
             <Link prefetch={false}
               href="/pricing"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-900 shadow-2xs transition-colors hover:border-slate-950 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-4 text-xs font-bold text-[var(--pb-ink)] shadow-2xs transition-colors hover:border-slate-950 hover:bg-[var(--pb-surface-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)]"
             >
               API Pricing Table
             </Link>
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-slate-950 px-4 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--pb-accent)] px-4 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-[var(--pb-accent-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)]"
             >
               {selectedSlugs.length >= 2
                 ? `Compare ${selectedSlugs.length} Models →`
@@ -831,150 +670,30 @@ export function LeaderboardTableClient({
         </div>
       </div>
 
-      {/* 2. Three KPI Highlight Cards with Sparklines */}
-      {showTextMetrics ? (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-stretch">
-        {highlights.byScore ? (
-          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  #1 {scoreLabel} score
-                </span>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/80">
-                  {highlights.byScore.score} / 100
-                </span>
-              </div>
-
-              <div>
-                <Link prefetch={false}
-                  href={`/models/${highlights.byScore.slug}`}
-                  className="text-lg font-extrabold text-slate-950 hover:text-emerald-800 transition-colors"
-                >
-                  {highlights.byScore.name}
+      <dl className="grid gap-3 sm:grid-cols-3" aria-label="Ranking evidence overview">
+        {overview.map(({ label, value, model, unit }) => (
+          <div key={label} className="pb-panel min-w-0 space-y-1.5 p-4">
+            <dt className="text-xs font-medium text-[var(--pb-ink-muted)]">{label}</dt>
+            <dd className="pb-mono text-xl font-semibold">
+              {value ?? 'Unavailable'} {value !== undefined && unit && <span className="text-xs">{unit}</span>}
+            </dd>
+            {model && (
+              <dd className="text-xs">
+                <Link prefetch={false} href={`/models/${model.slug}`} className="text-[var(--pb-accent-text)] hover:underline">
+                  {model.name}
                 </Link>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {highlights.byScore.provider} · {highlights.byScore.licenseNorm} ·{' '}
-                  {highlights.byScore.lifecycleNorm}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-end justify-between gap-2 pt-2">
-              <div className="text-xs text-slate-500">
-                API In / Out:{' '}
-                <span className="font-mono font-bold text-slate-950">
-                  {formatPrice(highlights.byScore.inputPer1M)} /{' '}
-                  {formatPrice(highlights.byScore.outputPer1M)}
-                </span>
-              </div>
-            </div>
+                {unit === 'tok/s' && <span className="text-[var(--pb-ink-muted)]"> · {model.activeHost}</span>}
+              </dd>
+            )}
           </div>
-        ) : null}
-
-        {highlights.byValue ? (
-          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  #1 SCORE/$ EFFICIENCY
-                </span>
-                <span className="rounded-full bg-teal-50 px-3 py-1 font-mono text-xs font-bold text-teal-800 ring-1 ring-teal-200/80">
-                  {highlights.byValue.scorePerDollar?.toFixed(1)} pts/$
-                </span>
-              </div>
-
-              <div>
-                <Link prefetch={false}
-                  href={`/models/${highlights.byValue.slug}`}
-                  className="text-lg font-extrabold text-slate-950 hover:text-teal-800 transition-colors"
-                >
-                  {highlights.byValue.name}
-                </Link>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {highlights.byValue.provider} · Score {highlights.byValue.score} ·{' '}
-                  {highlights.byValue.tokPerSec?.toLocaleString('en-US') ?? '—'} tok/s
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-end justify-between gap-2 pt-2">
-              <div className="text-xs text-slate-500">
-                API In / Out:{' '}
-                <span className="font-mono font-bold text-slate-950">
-                  {formatPrice(highlights.byValue.inputPer1M)} /{' '}
-                  {formatPrice(highlights.byValue.outputPer1M)}
-                </span>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {highlights.bySpeed ? (
-          <div className="flex h-full flex-col justify-between gap-5 border-t border-slate-200 px-1 py-4">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  #1 OUTPUT SPEED
-                </span>
-                <span className="rounded-full bg-sky-50 px-3 py-1 font-mono text-xs font-bold text-sky-800 ring-1 ring-sky-200/80">
-                  {highlights.bySpeed.tokPerSec?.toLocaleString('en-US')} tok/s
-                </span>
-              </div>
-
-              <div>
-                <Link prefetch={false}
-                  href={`/models/${highlights.bySpeed.slug}`}
-                  className="text-lg font-extrabold text-slate-950 hover:text-sky-800 transition-colors"
-                >
-                  {highlights.bySpeed.name}
-                </Link>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {highlights.bySpeed.provider} · {highlights.bySpeed.licenseNorm} · Score{' '}
-                  {highlights.bySpeed.score ?? '—'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-end justify-between gap-2 pt-2">
-              <div className="text-xs text-slate-500">
-                API In / Out:{' '}
-                <span className="font-mono font-bold text-slate-950">
-                  {formatPrice(highlights.bySpeed.inputPer1M)} /{' '}
-                  {formatPrice(highlights.bySpeed.outputPer1M)}
-                </span>
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-stretch">
-          {[
-            { label: 'Matching models', value: modalityModels.length },
-            { label: 'With benchmark scores', value: benchmarkedModelCount },
-            { label: 'Unbenchmarked', value: modalityModels.length - benchmarkedModelCount },
-          ].map((metric) => (
-            <div
-              key={metric.label}
-              className="h-full border-t border-slate-200 px-1 py-4"
-            >
-              <div className="text-2xl font-extrabold tabular-nums text-slate-950">
-                {metric.value}
-              </div>
-              <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {metric.label}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        ))}
+      </dl>
 
       {/* Compare Queue Banner when models are selected */}
       {selectedSlugs.length > 0 ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="rounded-2xl border border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-emerald-950">
+            <span className="font-bold text-[var(--pb-accent-text)]">
               Compare Queue ({selectedSlugs.length}/4):
             </span>
             {selectedSlugs.map((slug) => {
@@ -982,14 +701,14 @@ export function LeaderboardTableClient({
               return (
                 <span
                   key={slug}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold text-slate-800 ring-1 ring-emerald-200"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--pb-surface)] px-3 py-1 font-semibold text-[var(--pb-ink)] ring-1 ring-[var(--pb-accent-border)]"
                 >
                   <span>{found?.name || slug}</span>
                   <button
                     type="button"
                     onClick={() => toggleSelectionOnly(slug)}
                     aria-label={`Remove ${found?.name || slug}`}
-                    className="text-slate-600 hover:text-slate-900 cursor-pointer"
+                    className="text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] cursor-pointer"
                   >
                     ×
                   </button>
@@ -1005,14 +724,14 @@ export function LeaderboardTableClient({
                 setSelectedSlugs([]);
                 setQuickCompareBase(null);
               }}
-              className="font-semibold text-slate-600 hover:text-slate-950 cursor-pointer"
+              className="font-semibold text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] cursor-pointer"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-800 px-3.5 font-bold text-white hover:bg-emerald-900 transition-colors cursor-pointer"
+              className="inline-flex min-h-[40px] items-center rounded-lg bg-[var(--pb-accent)] px-3.5 font-bold text-white hover:bg-[var(--pb-accent-hover)] transition-colors cursor-pointer"
             >
               {selectedSlugs.length >= 2
                 ? `Compare ${selectedSlugs.length} Now →`
@@ -1024,15 +743,14 @@ export function LeaderboardTableClient({
 
       {/* 3. Unified Filter Bar + Table Card matching screenshot */}
       <div
-        ref={tableTopRef}
-        className="min-h-[1180px] overflow-visible rounded-2xl border border-slate-200/90 bg-white shadow-2xs md:min-h-[1520px]"
+        className="pb-panel min-w-0"
       >
         {/* Modality filter: a wrapped button group (not tablist — filtering
             does not swap tab panels, so role=tab would be incorrect ARIA). */}
         <div
           role="group"
           aria-label="Filter models by modality"
-          className="flex flex-wrap gap-2 border-b border-slate-200/80 px-4 py-3"
+          className="flex flex-wrap gap-2 border-b border-[var(--pb-border)] px-4 py-3"
         >
           {([
             ['text', 'Text LLMs'],
@@ -1053,10 +771,10 @@ export function LeaderboardTableClient({
                   setModalityFilter(modality);
                   setCurrentPage(1);
                 }}
-                className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                   active
-                    ? 'border border-emerald-900 bg-emerald-900 text-white'
-                    : 'border border-slate-300 bg-white text-slate-800 hover:border-emerald-800 hover:text-emerald-950'
+                    ? 'border border-[var(--pb-accent)] bg-[var(--pb-accent)] text-white'
+                    : 'border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink)] hover:border-[var(--pb-accent)] hover:text-[var(--pb-accent-text)]'
                 }`}
               >
                 {label} ({count})
@@ -1064,11 +782,11 @@ export function LeaderboardTableClient({
             );
           })}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 px-4 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--pb-border)] px-4 py-3.5">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             {/* Intelligent Search Box */}
             <div className="relative w-full sm:w-64 lg:w-72">
-              <Search className="w-4 h-4 text-slate-600 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--pb-ink-muted)] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -1078,7 +796,7 @@ export function LeaderboardTableClient({
                 }}
                 placeholder="Search models..."
                 aria-label="Search models intelligently"
-                className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-slate-400 focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] pl-9 pr-8 text-xs font-medium text-[var(--pb-ink)] placeholder:text-[var(--pb-ink-muted)] focus:border-[var(--pb-border-strong)] focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -1088,7 +806,7 @@ export function LeaderboardTableClient({
                     setCurrentPage(1);
                   }}
                   aria-label="Clear model search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1097,7 +815,7 @@ export function LeaderboardTableClient({
 
             {/* All Providers Dropdown */}
             <div className="relative inline-flex items-center">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-3" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute left-3" />
               <select
                 value={providerFilter}
                 onChange={(e) => {
@@ -1105,7 +823,7 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by provider"
-                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] pl-8 pr-7 text-xs font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All Providers</option>
                 {providersWithCounts.map((p) => (
@@ -1114,12 +832,12 @@ export function LeaderboardTableClient({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute right-2.5" />
             </div>
 
             {/* License Dropdown */}
             <div className="relative inline-flex items-center">
-              <ShieldCheck className="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-3" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute left-3" />
               <select
                 value={licenseFilter}
                 onChange={(e) => {
@@ -1127,19 +845,19 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by license"
-                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] pl-8 pr-7 text-xs font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All weight access</option>
                 <option value="Unknown">Weight access unknown</option>
                 <option value="Closed">License: Closed</option>
                 <option value="Open Weight">License: Open Weight</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute right-2.5" />
             </div>
 
             {/* Task Dropdown */}
             <div className="relative inline-flex items-center">
-              <FileText className="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-3" />
+              <FileText className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute left-3" />
               <select
                 value={taskFilter}
                 onChange={(e) => {
@@ -1147,7 +865,7 @@ export function LeaderboardTableClient({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter by task"
-                className="min-h-[40px] appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 hover:border-slate-300 focus:outline-none cursor-pointer"
+                className="min-h-[40px] appearance-none rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] pl-8 pr-7 text-xs font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] focus:outline-none cursor-pointer"
               >
                 <option value="ALL">Task: All</option>
                 <option value="Coding">Task: Coding benchmark</option>
@@ -1156,7 +874,7 @@ export function LeaderboardTableClient({
                 <option value="Budget">Task: Budget (≤$2/1M output)</option>
                 <option value="Real-Time">Task: Fast (150+ tok/s)</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-600 pointer-events-none absolute right-2.5" />
+              <ChevronDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] pointer-events-none absolute right-2.5" />
             </div>
 
             {/* Columns Popover */}
@@ -1165,66 +883,66 @@ export function LeaderboardTableClient({
                 type="button"
                 onClick={() => setColumnsOpen((prev) => !prev)}
                 aria-expanded={columnsOpen}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:border-slate-300 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] px-3 text-xs font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] cursor-pointer"
               >
-                <Columns3 className="w-3.5 h-3.5 text-slate-500" />
+                <Columns3 className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
                 <span>Columns</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
+                <ChevronDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
               </button>
 
               {columnsOpen ? (
-                <div className="absolute left-0 z-40 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-xl space-y-2 text-xs">
-                  <div className="font-bold text-slate-900 pb-1 border-b border-slate-100">
+                <div className="absolute left-0 z-40 mt-1.5 w-56 rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3 shadow-xl space-y-2 text-xs">
+                  <div className="font-bold text-[var(--pb-ink)] pb-1 border-b border-[var(--pb-border)]">
                     Extra Columns &amp; Status
                   </div>
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="text-slate-700">Context Window</span>
+                    <span className="text-[var(--pb-ink-muted)]">Context Window</span>
                     <input
                       type="checkbox"
                       checked={visibleCols.context}
                       onChange={(e) =>
                         setVisibleCols((prev) => ({ ...prev, context: e.target.checked }))
                       }
-                      className="rounded border-slate-300 text-emerald-700"
+                      className="rounded border-[var(--pb-border-strong)] text-[var(--pb-accent-text)]"
                     />
                   </label>
                   {hasAnyElo ? (
                     <label className="flex items-center justify-between gap-2 cursor-pointer">
-                      <span className="text-slate-700">Arena Elo Rating</span>
+                      <span className="text-[var(--pb-ink-muted)]">Arena Elo Rating</span>
                       <input
                         type="checkbox"
                         checked={visibleCols.elo}
                         onChange={(e) =>
                           setVisibleCols((prev) => ({ ...prev, elo: e.target.checked }))
                         }
-                        className="rounded border-slate-300 text-emerald-700"
+                        className="rounded border-[var(--pb-border-strong)] text-[var(--pb-accent-text)]"
                       />
                     </label>
                   ) : null}
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="text-slate-700">Provenance &amp; SLA Badges</span>
+                    <span className="text-[var(--pb-ink-muted)]">Provenance &amp; SLA Badges</span>
                     <input
                       type="checkbox"
                       checked={visibleCols.badges}
                       onChange={(e) =>
                         setVisibleCols((prev) => ({ ...prev, badges: e.target.checked }))
                       }
-                      className="rounded border-slate-300 text-emerald-700"
+                      className="rounded border-[var(--pb-border-strong)] text-[var(--pb-accent-text)]"
                     />
                   </label>
                   <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="text-slate-700">Cost Breakdown (cached / batch)</span>
+                    <span className="text-[var(--pb-ink-muted)]">Cost Breakdown (cached / batch)</span>
                     <input
                       type="checkbox"
                       checked={visibleCols.breakdown}
                       onChange={(e) =>
                         setVisibleCols((prev) => ({ ...prev, breakdown: e.target.checked }))
                       }
-                      className="rounded border-slate-300 text-emerald-700"
+                      className="rounded border-[var(--pb-border-strong)] text-[var(--pb-accent-text)]"
                     />
                   </label>
-                  <div className="pt-1 border-t border-slate-100 space-y-1.5">
-                    <span className="block text-[11px] font-semibold text-slate-500">
+                  <div className="pt-1 border-t border-[var(--pb-border)] space-y-1.5">
+                    <span className="block text-[11px] font-semibold text-[var(--pb-ink-muted)]">
                       Evidence Filter
                     </span>
                     <select
@@ -1233,7 +951,7 @@ export function LeaderboardTableClient({
                         setEvidenceFilter(e.target.value as typeof evidenceFilter);
                         setCurrentPage(1);
                       }}
-                      className="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-800"
+                      className="w-full rounded-lg border border-[var(--pb-border)] px-2 py-1 text-xs font-medium text-[var(--pb-ink)]"
                     >
                       <option value="ALL">All Evidence</option>
                       <option value="Verified">Verified Only</option>
@@ -1241,7 +959,7 @@ export function LeaderboardTableClient({
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <span className="block text-[11px] font-semibold text-slate-500">
+                    <span className="block text-[11px] font-semibold text-[var(--pb-ink-muted)]">
                       Lifecycle Filter
                     </span>
                     <select
@@ -1250,7 +968,7 @@ export function LeaderboardTableClient({
                         setLifecycleFilter(e.target.value as typeof lifecycleFilter);
                         setCurrentPage(1);
                       }}
-                      className="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-800"
+                      className="w-full rounded-lg border border-[var(--pb-border)] px-2 py-1 text-xs font-medium text-[var(--pb-ink)]"
                     >
                       <option value="ALL">All Lifecycles</option>
                       <option value="Active">Active</option>
@@ -1265,37 +983,50 @@ export function LeaderboardTableClient({
           </div>
 
           {/* Community Top sort */}
-          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--pb-ink-muted)]">
             <span>Sort</span>
             <select
-              value={sortBy === 'community' ? 'community' : '__other__'}
-              onChange={(e) => {
-                if (e.target.value === 'community') {
-                  setSortBy('community');
-                  setSortDir('desc');
-                  setCurrentPage(1);
-                } else {
-                  setSortBy('score');
-                  setSortDir('desc');
-                  setCurrentPage(1);
-                }
+              value={sortBy}
+              onChange={(event) => {
+                const key = event.target.value as SortKey;
+                setSortBy(key);
+                setSortDir(key === 'inputPrice' || key === 'outputPrice' ? 'asc' : 'desc');
+                setCurrentPage(1);
               }}
-              aria-label="Sort by community votes"
-              className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-2.5 font-semibold text-slate-800"
+              aria-label="Sort leaderboard"
+              className="min-h-[40px] rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] px-2.5 font-semibold text-[var(--pb-ink)]"
             >
-              <option value="__other__">Benchmark</option>
+              <option value="score">Benchmark score</option>
+              {showTextMetrics && <option value="value">Score per dollar</option>}
+              <option value="inputPrice">Input price</option>
+              <option value="outputPrice">Output price</option>
+              {showTextMetrics && <option value="speed">Throughput</option>}
+              {showTextMetrics && <option value="context">Context length</option>}
+              {showTextMetrics && <option value="elo">Arena Elo</option>}
               <option value="community">Community Top</option>
             </select>
           </label>
 
+          <label className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold">
+            <input
+              type="checkbox"
+              checked={verifiedBenchmarksOnly}
+              className="accent-[var(--pb-accent)]"
+              onChange={(event) => {
+                setVerifiedBenchmarksOnly(event.target.checked);
+                setCurrentPage(1);
+              }}
+            />
+            Verified benchmarks only
+          </label>
           {/* Reset Button */}
           <button
             type="button"
             onClick={resetAllFilters}
             disabled={!hasActiveFilters && sortBy === 'score' && sortDir === 'desc'}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] px-3.5 text-xs font-semibold text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)] hover:text-[var(--pb-ink)] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+            <RotateCcw className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
             <span>Reset</span>
           </button>
         </div>
@@ -1303,13 +1034,15 @@ export function LeaderboardTableClient({
         {/* Empty State */}
         {filteredAndSorted.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <p className="text-sm font-semibold text-slate-800">
-              No models match your current search or filter combination.
+            <p className="text-sm font-semibold text-[var(--pb-ink)]">
+              {verifiedBenchmarksOnly
+                ? 'No verified benchmark scores match these filters.'
+                : 'No models match your current search or filter combination.'}
             </p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--pb-accent)] px-5 text-xs font-semibold text-white hover:bg-[var(--pb-accent-hover)] cursor-pointer"
             >
               Clear all filters
             </button>
@@ -1317,102 +1050,102 @@ export function LeaderboardTableClient({
         ) : (
           <>
             {/* Desktop Table matching screenshot */}
-            <div className="hidden md:block overflow-x-auto table-scroll-x">
-              <table className="w-full text-left border-collapse">
+            <div className="hidden md:block pb-scroll-x" role="region" aria-label="Leaderboard results" tabIndex={0}>
+              <table className="w-full min-w-[920px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/80 bg-slate-50/60 text-xs font-semibold text-slate-600">
-                    <th className="py-3.5 pl-6 pr-3 w-20">
+                  <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-xs font-semibold text-[var(--pb-ink-muted)]">
+                    <th className="py-3.5 pl-6 pr-3 w-16 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleSortToggle('score')}
-                        className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
+                        className="inline-flex items-center gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                       >
                         <span>Rank</span>
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
                       </button>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[200px]">Model Name</th>
-                    <th className="py-3.5 px-4 min-w-[220px]">
+                    <th className="py-3.5 px-3 min-w-[180px]">Model Name</th>
+                    <th className="py-3.5 px-3 min-w-[155px]">
                       <button
                         type="button"
                         onClick={() => handleSortToggle('score')}
-                        className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
+                        className="inline-flex items-center gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                       >
                         <span>{scoreLabel} score</span>
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
                       </button>
                     </th>
                     {showTextMetrics ? (
-                      <th className="py-3.5 px-4 whitespace-nowrap">
+                      <th className="py-3.5 px-3 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => handleSortToggle('value')}
-                          className="inline-flex items-center gap-1 hover:text-slate-950 cursor-pointer"
+                          className="inline-flex items-center gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                         >
-                          <span>Score/$ Efficiency</span>
+                          <span>Score/$</span>
                         </button>
                       </th>
                     ) : null}
                     {visibleCols.context && showTextMetrics ? (
-                      <th className="py-3.5 px-4 whitespace-nowrap">Context</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Context</th>
                     ) : null}
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <th className="py-3.5 px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleSortToggle('inputPrice')}
-                        className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                        className="inline-flex items-center justify-end gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                       >
                         <span>Input Price</span>
                       </button>
                     </th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <th className="py-3.5 px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleSortToggle('outputPrice')}
-                        className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                        className="inline-flex items-center justify-end gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                       >
                         <span>Output Price</span>
                       </button>
                     </th>
                     {visibleCols.elo && hasAnyElo ? (
-                      <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <th className="py-3.5 px-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => handleSortToggle('elo')}
-                          className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                          className="inline-flex items-center justify-end gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                         >
                           <span>Elo</span>
                         </button>
                       </th>
                     ) : null}
                     {showTextMetrics ? (
-                      <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <th className="py-3.5 px-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => handleSortToggle('speed')}
-                          className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                          className="inline-flex items-center justify-end gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                         >
                           <span>Speed (tok/s)</span>
                         </button>
                       </th>
                     ) : null}
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <th className="py-3.5 px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleSortToggle('community')}
-                        className="inline-flex items-center justify-end gap-1 hover:text-slate-950 cursor-pointer"
+                        className="inline-flex items-center justify-end gap-1 hover:text-[var(--pb-ink)] cursor-pointer"
                       >
                         <span>Community</span>
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-slate-600" />
+                        <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--pb-ink-muted)]" />
                       </button>
                     </th>
                     {visibleCols.breakdown ? (
-                      <th className="py-3.5 px-4 whitespace-nowrap">Cached / Batch</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Cached / Batch</th>
                     ) : null}
                     <th className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[var(--pb-border)] text-sm">
                   {paginatedModels.map((m) => {
                     const { dynamicRank } = m;
                     const scorePct =
@@ -1430,14 +1163,14 @@ export function LeaderboardTableClient({
                       <tr
                         key={m.slug}
                         className={`group/row transition-colors ${
-                          isSelected ? 'bg-emerald-50/50' : 'hover:bg-slate-50/90'
+                          isSelected ? 'bg-[var(--pb-accent-soft)]' : 'hover:bg-[var(--pb-surface-subtle)]'
                         }`}
                       >
-                        <td className="py-4 pl-6 pr-3 font-mono text-xs font-bold text-slate-800">
+                        <td className="py-4 pl-6 pr-3 font-mono text-xs font-bold text-[var(--pb-ink)]">
                           #{dynamicRank}
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-3">
                           <div className="flex items-start gap-2.5">
                             <ProviderLogo
                               provider={m.provider}
@@ -1451,7 +1184,7 @@ export function LeaderboardTableClient({
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link prefetch={false}
                                   href={`/models/${m.slug}`}
-                                  className="text-sm font-bold text-slate-950 group-hover/row:text-emerald-800 transition-colors"
+                                  className="text-sm font-bold text-[var(--pb-ink)] group-hover/row:text-[var(--pb-accent-text)] transition-colors"
                                 >
                                   {m.name}
                                 </Link>
@@ -1464,20 +1197,20 @@ export function LeaderboardTableClient({
                                     aria-label={"Evidence: " + evInfo.title + ". " + evInfo.meaning}
                                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                                       m.evidenceNorm === 'Verified'
-                                        ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                                        : 'bg-amber-50 text-amber-950 ring-1 ring-amber-300'
+                                        ? 'bg-[var(--pb-accent-soft)] text-[var(--pb-accent-text)] ring-1 ring-[var(--pb-accent-border)]'
+                                        : 'bg-[var(--pb-estimated-soft)] text-[var(--pb-estimated)] ring-1 ring-amber-300'
                                     }`}
                                   >
                                     {m.evidenceNorm}
                                   </span>
                                   <span
                                     data-tooltip="evidence" aria-hidden="true"
-                                    className="pointer-events-none opacity-0 group-hover/ev:opacity-100 group-focus-within/ev:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    className="pointer-events-none opacity-0 group-hover/ev:opacity-100 group-focus-within/ev:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-[var(--pb-surface)] border border-[var(--pb-border-strong)] p-3 text-left shadow-xl"
                                   >
-                                    <span className="block text-xs font-bold text-emerald-300">
+                                    <span className="block text-xs font-bold text-[var(--pb-verified)]">
                                       {evInfo.title}
                                     </span>
-                                    <span className="mt-1 block text-[11px] text-slate-200">
+                                    <span className="mt-1 block text-[11px] text-[var(--pb-ink)]">
                                       {evInfo.meaning}
                                     </span>
                                   </span>
@@ -1491,12 +1224,12 @@ export function LeaderboardTableClient({
                                   </span>
                                   <span
                                     data-tooltip="lifecycle" aria-hidden="true"
-                                    className="pointer-events-none opacity-0 group-hover/lc:opacity-100 group-focus-within/lc:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    className="pointer-events-none opacity-0 group-hover/lc:opacity-100 group-focus-within/lc:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-[var(--pb-surface)] border border-[var(--pb-border-strong)] p-3 text-left shadow-xl"
                                   >
                                     <span className="block text-xs font-bold text-sky-300">
                                       {lcInfo.title}
                                     </span>
-                                    <span className="mt-1 block text-[11px] text-slate-200">
+                                    <span className="mt-1 block text-[11px] text-[var(--pb-ink)]">
                                       {lcInfo.meaning}
                                     </span>
                                   </span>
@@ -1505,17 +1238,17 @@ export function LeaderboardTableClient({
                                 <span className="relative inline-flex items-center group/lic">
                                   <span tabIndex={0}
                                     aria-label={"License: " + licInfo.title + ". " + licInfo.meaning}
-                                    className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
+                                    className="rounded-md bg-[var(--pb-surface-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--pb-ink-muted)] cursor-help focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600">
                                     {m.licenseNorm}
                                   </span>
                                   <span
                                     data-tooltip="license" aria-hidden="true"
-                                    className="pointer-events-none opacity-0 group-hover/lic:opacity-100 group-focus-within/lic:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-slate-950 p-3 text-left text-white shadow-xl"
+                                    className="pointer-events-none opacity-0 group-hover/lic:opacity-100 group-focus-within/lic:opacity-100 transition-opacity absolute left-0 bottom-full mb-2 z-40 w-60 rounded-xl bg-[var(--pb-surface)] border border-[var(--pb-border-strong)] p-3 text-left shadow-xl"
                                   >
-                                    <span className="block text-xs font-bold text-amber-300">
+                                    <span className="block text-xs font-bold text-[var(--pb-estimated)]">
                                       {licInfo.title}
                                     </span>
-                                    <span className="mt-1 block text-[11px] text-slate-200">
+                                    <span className="mt-1 block text-[11px] text-[var(--pb-ink)]">
                                       {licInfo.meaning}
                                     </span>
                                   </span>
@@ -1523,90 +1256,91 @@ export function LeaderboardTableClient({
                                   </>
                                 ) : null}
                               </div>
-                              <div className="text-xs text-slate-600 mt-0.5">{m.provider}</div>
+                              <div className="text-xs text-[var(--pb-ink-muted)] mt-0.5">{m.provider}</div>
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-3">
                           {typeof m.score === 'number' ? (
                             <div className="flex items-center gap-3">
-                              <div className="h-2 w-28 sm:w-32 overflow-hidden rounded-full bg-slate-100">
+                              <div className="h-2 w-20 overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-emerald-700 to-teal-500 transition-all duration-500"
+                                  className="h-full rounded-full bg-gradient-to-r from-[var(--pb-chart-1)] to-[var(--pb-chart-1)] transition-all duration-500"
                                   style={{ width: `${scorePct}%` }}
                                 />
                               </div>
-                              <span className="font-mono text-xs font-bold text-slate-900">
+                              <span className="font-mono text-xs font-bold text-[var(--pb-ink)]">
                                 {m.score.toFixed(1)}
                               </span>
                             </div>
                           ) : (
-                            <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-900 ring-1 ring-amber-200">
+                            <span className="inline-flex rounded-full bg-[var(--pb-estimated-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--pb-estimated)] ring-1 ring-[var(--pb-estimated-border)]">
                               Unbenchmarked
                             </span>
                           )}
+                          {m.score !== null && <p className="mt-1 text-[11px]"><BenchmarkEvidence model={m} /></p>}
                         </td>
 
                         {showTextMetrics ? (
-                          <td className="py-4 px-4 whitespace-nowrap">
+                          <td className="py-4 px-3 whitespace-nowrap">
                             {m.scorePerDollar !== null ? (
-                              <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/70">
+                              <span className="inline-flex items-center rounded-full bg-[var(--pb-accent-soft)] px-3 py-1 font-mono text-xs font-bold text-[var(--pb-accent-text)] ring-1 ring-[var(--pb-accent-border)]">
                                 {m.scorePerDollar.toFixed(1)} pts/$
                               </span>
                             ) : (
-                              <span className="font-mono text-xs text-slate-600">—</span>
+                              <span className="font-mono text-xs text-[var(--pb-ink-muted)]">—</span>
                             )}
                           </td>
                         ) : null}
 
                         {visibleCols.context && showTextMetrics ? (
-                          <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
+                          <td className="py-4 px-3 font-mono text-xs font-semibold text-[var(--pb-ink-muted)] whitespace-nowrap">
                             {m.contextWindow || '—'}
                           </td>
                         ) : null}
 
-                        <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
                           <div>{formatPrice(m.inputPer1M)}</div>
-                          <div className="font-sans text-[9px] font-normal text-slate-500">
+                          <div className="font-sans text-[9px] font-normal text-[var(--pb-ink-muted)]">
                             {pricingUnitLabel(m.pricingUnit)}
                           </div>
                         </td>
 
-                        <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
                           <div>{formatPrice(m.outputPer1M)}</div>
-                          <div className="font-sans text-[9px] font-normal text-slate-500">
+                          <div className="font-sans text-[9px] font-normal text-[var(--pb-ink-muted)]">
                             {pricingUnitLabel(m.pricingUnit)}
                           </div>
                           {m.isCheapestThirdParty && m.savingsPercent > 0 ? (
-                            <div className="font-sans text-[10px] font-semibold text-emerald-700">
+                            <div className="font-sans text-[10px] font-semibold text-[var(--pb-accent-text)]">
                               -{m.savingsPercent}% via {m.activeHost}
                             </div>
                           ) : null}
                         </td>
 
                         {visibleCols.elo && hasAnyElo ? (
-                          <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
+                          <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink-muted)] whitespace-nowrap">
                             {typeof m.elo === 'number' ? m.elo : '—'}
                           </td>
                         ) : null}
 
                         {showTextMetrics ? (
-                          <td className="py-4 px-4 text-right font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
                             {typeof m.tokPerSec === 'number' ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : '—'}
                           </td>
                         ) : null}
 
-                        <td className="py-4 px-4 text-right whitespace-nowrap">
+                        <td className="py-4 px-3 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => toggleVote(m.slug)}
                             aria-pressed={votedSlugs.has(m.slug)}
                             aria-label={`Upvote ${m.name} (${(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')} community votes)`}
-                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                               votedSlugs.has(m.slug)
-                                ? 'border-emerald-900 bg-emerald-900 text-white'
-                                : 'border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:text-emerald-900'
+                                ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-white'
+                                : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink)] hover:border-[var(--pb-accent)] hover:text-[var(--pb-accent-text)]'
                             }`}
                           >
                             ▲ {(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')}
@@ -1614,9 +1348,9 @@ export function LeaderboardTableClient({
                         </td>
 
                         {visibleCols.breakdown ? (
-                          <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">
+                          <td className="py-4 px-3 font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
                             <div>Cache read {formatPrice(m.cachedInputPer1M)}</div>
-                            <div className="font-sans text-[10px] font-normal text-slate-600">
+                            <div className="font-sans text-[10px] font-normal text-[var(--pb-ink-muted)]">
                               {typeof m.batchDiscount === 'number' && m.batchDiscount > 0
                                 ? `Batch −${Math.round(m.batchDiscount * 100)}%`
                                 : 'No batch discount listed'}
@@ -1630,12 +1364,12 @@ export function LeaderboardTableClient({
                             onClick={() => handleCompareClick(m.slug)}
                             aria-pressed={isSelected}
                             aria-label={isSelected ? `Remove ${m.name} from compare queue` : `Add ${m.name} to compare queue`}
-                            className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                            className={`inline-flex min-h-[44px] items-center rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                               isCompareAnchor
-                                ? 'border-amber-700 bg-amber-100 text-amber-950'
+                                ? 'border-amber-700 bg-amber-100 text-[var(--pb-estimated)]'
                                 : isSelected
-                                ? 'border-emerald-900 bg-emerald-900 text-white'
-                                : 'border-slate-300 bg-white text-slate-900 hover:border-emerald-800 hover:bg-slate-50'
+                                ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-white'
+                                : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink)] hover:border-[var(--pb-accent)] hover:bg-[var(--pb-surface-subtle)]'
                             }`}
                           >
                             {isCompareAnchor
@@ -1653,83 +1387,84 @@ export function LeaderboardTableClient({
             </div>
 
             {/* Mobile Cards (7 Models Per Page) */}
-            <div className="md:hidden divide-y divide-slate-100">
+            <div className="md:hidden divide-y divide-[var(--pb-border)]">
               {paginatedModels.map((m) => {
                 const { dynamicRank } = m;
                 const isSelected = selectedSlugs.includes(m.slug);
                 return (
                   <article
                     key={m.slug}
-                    className={`p-4 space-y-3 ${isSelected ? 'bg-emerald-50/40' : ''}`}
+                    className={`p-4 space-y-3 ${isSelected ? 'bg-[var(--pb-accent-soft)]' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-slate-500">
+                          <span className="font-mono text-xs font-bold text-[var(--pb-ink-muted)]">
                             #{dynamicRank}
                           </span>
                           <Link prefetch={false}
                             href={`/models/${m.slug}`}
-                            className="text-sm font-bold text-slate-950 hover:text-emerald-800 truncate"
+                            className="text-sm font-bold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] truncate"
                           >
                             {m.name}
                           </Link>
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[var(--pb-ink-muted)]">
                           {m.provider} · {m.licenseNorm} · {m.lifecycleNorm}
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="font-mono text-base font-extrabold text-slate-950">
+                        <div className="font-mono text-base font-extrabold text-[var(--pb-ink)]">
                           {typeof m.score === 'number' ? (
                             m.score.toFixed(1)
                           ) : (
-                            <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-900">
+                            <span className="rounded-full bg-[var(--pb-estimated-soft)] px-2 py-1 text-[10px] font-bold text-[var(--pb-estimated)]">
                               Unbenchmarked
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] font-semibold text-slate-600 uppercase">
+                        <div className="text-[10px] font-semibold text-[var(--pb-ink-muted)] uppercase">
                           Score
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-xs">
+                    {m.score !== null && <p className="text-[11px]"><BenchmarkEvidence model={m} /></p>}
+                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--pb-surface-subtle)] p-2.5 text-xs">
                       <div>
-                        <div className="text-[10px] text-slate-600">Efficiency</div>
-                        <div className="font-mono font-bold text-emerald-800 mt-0.5">
+                        <div className="text-[10px] text-[var(--pb-ink-muted)]">Efficiency</div>
+                        <div className="font-mono font-bold text-[var(--pb-accent-text)] mt-0.5">
                           {m.scorePerDollar !== null ? `${m.scorePerDollar.toFixed(1)} pts/$` : '—'}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-600">
+                        <div className="text-[10px] text-[var(--pb-ink-muted)]">
                           In / Out ({pricingUnitLabel(m.pricingUnit)})
                         </div>
-                        <div className="font-mono font-bold text-slate-900 mt-0.5">
+                        <div className="font-mono font-bold text-[var(--pb-ink)] mt-0.5">
                           {formatPrice(m.inputPer1M)} / {formatPrice(m.outputPer1M)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-slate-600">Speed</div>
-                        <div className="font-mono font-bold text-slate-900 mt-0.5">
+                        <div className="text-[10px] text-[var(--pb-ink-muted)]">Speed</div>
+                        <div className="font-mono font-bold text-[var(--pb-ink)] mt-0.5">
                           {typeof m.tokPerSec === 'number' ? `${m.tokPerSec.toLocaleString('en-US')} tok/s` : '—'}
                         </div>
                       </div>
                     </div>
 
                     <p className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-slate-600">Community votes</span>
+                      <span className="font-semibold text-[var(--pb-ink-muted)]">Community votes</span>
                       <button
                         type="button"
                         onClick={() => toggleVote(m.slug)}
                         aria-pressed={votedSlugs.has(m.slug)}
                         aria-label={`Upvote ${m.name} (${(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')} community votes)`}
-                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-xs font-bold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                           votedSlugs.has(m.slug)
-                            ? 'border-emerald-900 bg-emerald-900 text-white'
-                            : 'border-slate-300 bg-white text-slate-900'
+                            ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-white'
+                            : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink)]'
                         }`}
                       >
                         ▲ {(liveVoteCounts[m.slug] ?? initialVotes[m.slug] ?? 0).toLocaleString('en-US')}
@@ -1742,17 +1477,17 @@ export function LeaderboardTableClient({
                         onClick={() => handleCompareClick(m.slug)}
                         aria-pressed={isSelected}
                         aria-label={isSelected ? `Remove ${m.name} from compare queue` : `Add ${m.name} to compare queue`}
-                        className={`min-h-[44px] flex-1 rounded-full border font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                        className={`min-h-[44px] flex-1 rounded-full border font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                           isSelected
-                            ? 'border-emerald-800 bg-emerald-800 text-white'
-                            : 'border-slate-200 bg-white text-slate-800'
+                            ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-white'
+                            : 'border-[var(--pb-border)] bg-[var(--pb-surface)] text-[var(--pb-ink)]'
                         }`}
                       >
                         {isSelected ? '✓ In Compare' : '+ Compare'}
                       </button>
                       <Link prefetch={false}
                         href={`/models/${m.slug}`}
-                        className="min-h-[40px] flex-1 inline-flex items-center justify-center rounded-full border border-slate-200 bg-slate-50 font-semibold text-slate-900"
+                        className="min-h-[40px] flex-1 inline-flex items-center justify-center rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] font-semibold text-[var(--pb-ink)]"
                       >
                         Specs &amp; Cost →
                       </Link>
@@ -1767,8 +1502,8 @@ export function LeaderboardTableClient({
 
       {/* 4. Pagination Bar */}
       {filteredAndSorted.length > 0 ? (
-        <div className="flex flex-col justify-between gap-3 border-t border-slate-200 px-1 py-3.5 text-xs sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2.5 text-slate-600">
+        <div className="flex flex-col justify-between gap-3 border-t border-[var(--pb-border)] px-1 py-3.5 text-xs sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5 text-[var(--pb-ink-muted)]">
             {!isMobileViewport ? (
               <>
                 <span>Show:</span>
@@ -1779,7 +1514,7 @@ export function LeaderboardTableClient({
                     setCurrentPage(1);
                   }}
                   aria-label="Rows per page"
-                  className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800"
+                  className="min-h-[40px] rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface)] px-2.5 font-semibold text-[var(--pb-ink)]"
                 >
                   {DESKTOP_PAGE_SIZES.map((sz) => (
                     <option key={sz} value={sz}>
@@ -1792,8 +1527,8 @@ export function LeaderboardTableClient({
               <span>Showing 7 models per page ·</span>
             )}
             <span>
-              Page <strong className="text-slate-900">{safePage}</strong> of{' '}
-              <strong className="text-slate-900">{totalPages}</strong> ({filteredAndSorted.length}{' '}
+              Page <strong className="text-[var(--pb-ink)]">{safePage}</strong> of{' '}
+              <strong className="text-[var(--pb-ink)]">{totalPages}</strong> ({filteredAndSorted.length}{' '}
               models)
             </span>
           </div>
@@ -1803,7 +1538,7 @@ export function LeaderboardTableClient({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+              className="min-h-[40px] rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface)] px-3.5 font-semibold text-[var(--pb-ink)] disabled:opacity-40 hover:bg-[var(--pb-surface-subtle)] cursor-pointer"
             >
               ← Prev
             </button>
@@ -1811,7 +1546,7 @@ export function LeaderboardTableClient({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-3.5 font-semibold text-slate-800 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+              className="min-h-[40px] rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface)] px-3.5 font-semibold text-[var(--pb-ink)] disabled:opacity-40 hover:bg-[var(--pb-surface-subtle)] cursor-pointer"
             >
               Next →
             </button>
@@ -1821,10 +1556,10 @@ export function LeaderboardTableClient({
 
       {/* Sticky Mobile Compare Bar */}
       {selectedSlugs.length > 0 ? (
-        <div className="md:hidden fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-emerald-700 bg-slate-950/95 px-4 py-3 text-white shadow-xl backdrop-blur-xs flex items-center justify-between gap-3">
+        <div className="md:hidden fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 rounded-2xl border border-[var(--pb-accent-border)] bg-[var(--pb-surface)] px-3 py-2 shadow-xl backdrop-blur-xs flex items-center justify-between gap-3">
           <div className="text-xs">
-            <span className="font-bold text-emerald-300">{selectedSlugs.length} selected</span>
-            <span className="text-slate-300"> (up to 4)</span>
+            <span className="font-bold text-[var(--pb-verified)]">{selectedSlugs.length} selected</span>
+            <span className="text-[var(--pb-ink-muted)]"> (up to 4)</span>
           </div>
           <div className="flex items-center gap-2 text-xs">
             <button
@@ -1833,14 +1568,14 @@ export function LeaderboardTableClient({
                 setSelectedSlugs([]);
                 setQuickCompareBase(null);
               }}
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg px-2.5 text-slate-300 hover:text-white"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg px-2.5 text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)]"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => navigateToCompare(selectedSlugs)}
-              className="min-h-[40px] inline-flex items-center rounded-xl bg-emerald-500 px-3.5 font-bold text-slate-950 cursor-pointer"
+              className="pb-btn-primary pb-btn-sm"
             >
               Compare →
             </button>
@@ -1851,17 +1586,17 @@ export function LeaderboardTableClient({
       {/* 5. Methodology, definitions & provenance overview */}
       <footer
         data-key-facts="true"
-        className="space-y-4 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-600"
+        className="space-y-4 border-t border-[var(--pb-border)] pt-5 text-xs leading-relaxed text-[var(--pb-ink-muted)]"
       >
         <div className="space-y-1">
-          <h2 className="text-sm font-extrabold text-slate-950">
+          <h2 className="text-sm font-extrabold text-[var(--pb-ink)]">
             Leaderboard Methodology, Definitions &amp; Citation Standard
           </h2>
           <p>
             PromptBill (
             <a
               href="https://promptbill.online/leaderboard"
-              className="font-semibold text-emerald-800 underline"
+              className="font-semibold text-[var(--pb-accent-text)] underline"
             >
               promptbill.online/leaderboard
             </a>
@@ -1873,18 +1608,18 @@ export function LeaderboardTableClient({
         </div>
 
         <dl className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-1">
-            <dt className="font-bold text-slate-900">Score/$ Efficiency Formula</dt>
+          <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-1">
+            <dt className="font-bold text-[var(--pb-ink)]">Score/$ Efficiency Formula</dt>
             <dd>
               Calculated as{' '}
-              <code className="font-mono text-slate-800">
+              <code className="font-mono text-[var(--pb-ink)]">
                 {scoreLabel} score ÷ cost of 1,000 calls
               </code>
               . Each call uses 3,500 input and 500 output tokens at standard rates. Free or incomplete quotes have no ratio.
             </dd>
           </div>
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-1">
-            <dt className="font-bold text-slate-900">Provenance &amp; SLA Lifecycle</dt>
+          <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-1">
+            <dt className="font-bold text-[var(--pb-ink)]">Provenance &amp; SLA Lifecycle</dt>
             <dd>
               <strong>Verified</strong> requires verified base pricing and composite benchmark records.{' '}
               <strong>Estimated</strong> means at least one record lacks verification. Endpoint rates and speeds can have different sources.{' '}
@@ -1892,8 +1627,8 @@ export function LeaderboardTableClient({
               <strong>Preview</strong>, <strong>Legacy</strong>, or <strong>Deprecated</strong> IDs.
             </dd>
           </div>
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-1">
-            <dt className="font-bold text-slate-900">Hosting &amp; Licensing</dt>
+          <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 space-y-1">
+            <dt className="font-bold text-[var(--pb-ink)]">Hosting &amp; Licensing</dt>
             <dd>
               <strong>Closed</strong> models run on proprietary managed APIs, whereas{' '}
               <strong>Open Weight</strong> models release weights for self-hosting or multi-provider

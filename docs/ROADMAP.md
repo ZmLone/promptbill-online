@@ -7,7 +7,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P00](phases/P00-audit.md) | Audit, inventory and baseline | None | PARTIAL |
 | [P01](phases/P01-correctness.md) | Fix existing functionality and shared cost logic | P00 findings | PARTIAL |
 | [P02](phases/P02-data.md) | Canonical models, endpoints, capabilities and evidence | P01 core | PARTIAL |
-| [P03](phases/P03-discovery.md) | Finder, comparison, alternatives and providers | P01/P02 | COMPLETE (Batch 5, PR pending merge) |
+| [P03](phases/P03-discovery.md) | Finder, comparison, alternatives and providers | P01/P02 | COMPLETE (PRs #39 and #40 merged) |
 | [P04](phases/P04-retention.md) | Saved workloads, dashboard, watchlists and alerts | P01 core | IN PROGRESS |
 | [P05](phases/P05-tools.md) | Useful calculators with reusable settings | P01/P02 | COMPLETE (data-scoped) |
 | [P06](phases/P06-playground.md) | Testing, usage reporting and evaluations | P01/P02 | PARTIAL |
@@ -16,6 +16,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P09](phases/P09-developers.md) | Public API, MCP and integrations | Stable data/engine, demonstrated demand | PENDING |
 | [P10](phases/P10-search.md) | SEO/GEO with useful, sourced pages | Ongoing per release | PARTIAL |
 | [P11](phases/P11-quality.md) | Mobile, performance and regression coverage | Ongoing per release | PARTIAL |
+| [P12](phases/P12-design.md) | Precision design and application shell | Staged route migrations | Stages 8A and 8B merged. Stage 8C at visual approval. |
 
 Task counts are not completion percentages because tasks differ greatly in scope. P05 tasks (P05-01..03) are complete within verified P02 catalog pricing coverage; additional fine-tuning and multimodal models flow in automatically as P02 coverage expands.
 

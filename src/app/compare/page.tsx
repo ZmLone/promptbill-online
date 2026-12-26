@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ArrowDown, Scale } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
+import { ArrowDown } from 'lucide-react';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import '@/components/compare/intelligence.css';
 import { JsonLd } from '@/components/JsonLd';
 import {
   getPublishedComparisonPairs,
@@ -93,19 +94,19 @@ export default function ComparePage() {
   };
 
   return (
-    <SiteShell currentPath="/compare" hidePageHeader>
+    <ProductionAppShell currentPath="/compare">
+      <div className="pb-intelligence">
       <JsonLd data={schema} />
       <div className="compare-page">
-        <header className="compare-intro">
-          <Scale aria-hidden="true" />
+        <header className="pb-intelligence-header compare-intro">
           <div>
             <h1 data-hero-heading="true">Compare AI models</h1>
             <p data-page-summary="true">
-              Compare up to six of {models.length} models with live workload endpoint re-evaluation,
-              tri-state capabilities, saved comparisons, and CSV export.
+              Compare up to six of {models.length} models with workload-specific endpoint pricing,
+              benchmark evidence, and capability checks.
             </p>
           </div>
-          <a href="#reports">
+          <a href="#reports" className="pb-btn-secondary">
             Browse reports <ArrowDown size={15} />
           </a>
         </header>
@@ -148,7 +149,7 @@ export default function ComparePage() {
           <div className="bench-title">
             <h2>Provider-vs-Provider Comparisons</h2>
           </div>
-          <p className="mb-3 text-sm text-slate-600">
+          <p className="mb-3 text-sm text-[var(--pb-ink-muted)]">
             Side-by-side API pricing, active model counts, and benchmark ranges across leading AI model developers.
           </p>
           <ul>
@@ -175,6 +176,7 @@ export default function ComparePage() {
           ))}
         </section>
       </div>
-    </SiteShell>
+    </div>
+    </ProductionAppShell>
   );
 }
