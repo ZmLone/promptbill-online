@@ -12,7 +12,7 @@ import { getUniqueProviders } from '../../../lib/hubs';
 import { SiteShell } from '../../../components/SiteShell';
 import { AlternativesDetailClient } from '../../../components/AlternativesDetailClient';
 import { JsonLd } from '../../../components/JsonLd';
-import { canonicalUrl, clampMetaDescription, clampPageTitle, SITE_URL } from '../../../lib/seo';
+import { canonicalUrl, clampMetaDescription, SITE_URL } from '../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -33,22 +33,46 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  const title = clampPageTitle(`${model.name} Alternatives — Cost, Speed & Capability Trade-Offs`);
+  const title =
+    `${model.name} Alternatives — Cost & Trade-Offs`.length <= 52
+      ? `${model.name} Alternatives — Cost & Trade-Offs`
+      : `${model.name} Alternatives`;
   const description = clampMetaDescription(
     `Compare active alternatives and alternative deployments for ${model.name} (${model.provider}) by workload API cost, benchmark score, throughput, context window, license, and required capabilities.`,
   );
   const url = canonicalUrl(`/alternatives/${model.slug}`);
+  const ogImageUrl = `${SITE_URL}/api/og/race?model=${model.slug}`;
   return {
     title,
     description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' },
+    robots: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
     openGraph: {
       title: `${title} | PromptBill`,
       description,
       url,
       siteName: 'PromptBill',
       type: 'website',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${model.name} Alternatives — PromptBill`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | PromptBill`,
+      description,
+      images: [ogImageUrl],
     },
   };
 }

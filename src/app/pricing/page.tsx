@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { getIncludedCatalogModels, getModelEvidenceProfile } from '../../lib/catalog';
 import { ProductionAppShell } from '../../components/shell/ProductionAppShell';
 import { PricingSectionNav } from '../../components/PricingSectionNav';
-import { LazyLlmPricingTableClient } from '../../components/LazyLlmPricingTableClient';
+import { LlmPricingTableClient } from '../../components/LlmPricingTableClient';
+import { buildPricingTableModels } from '../../lib/pricingTableData';
 import { PricingHighlights } from '../../components/PricingHighlights';
 import { JsonLd } from '../../components/JsonLd';
 import { formatTokenPrice } from '../../lib/formatPrice';
@@ -76,7 +77,7 @@ export default function Page() {
         isPartOf: { '@id': `${BASE_URL}/#website` },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-summary="true"]'],
+          cssSelector: ['[data-page-summary="true"]'],
         },
       },
       {
@@ -144,7 +145,7 @@ export default function Page() {
             LLM API Token Pricing
           </h1>
           <p
-            data-geo-summary="true"
+            data-page-summary="true"
             className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"
           >
             Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
@@ -162,10 +163,10 @@ export default function Page() {
         <PricingHighlights models={activeModels} />
 
         <div className="min-w-0">
-          <LazyLlmPricingTableClient models={activeModels} defaultTier="all" />
+          <LlmPricingTableClient models={buildPricingTableModels(activeModels)} defaultTier="all" />
         </div>
 
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
+        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-3 text-xs text-slate-600">
           <h2 className="text-sm font-semibold text-slate-950">
             Blended LLM Token Pricing Methodology
           </h2>
@@ -176,6 +177,20 @@ export default function Page() {
             </Link>
             .
           </p>
+          <nav aria-label="Related pricing views" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 font-medium text-slate-800">
+            <Link prefetch={false} href="/tiers/under-1-dollar-per-1m" className="underline underline-offset-2 hover:text-emerald-800">
+              Models under $1/1M output
+            </Link>
+            <Link prefetch={false} href="/tiers/flagship-reasoning" className="underline underline-offset-2 hover:text-emerald-800">
+              Flagship reasoning tier
+            </Link>
+            <Link prefetch={false} href="/tiers/high-throughput-speed" className="underline underline-offset-2 hover:text-emerald-800">
+              High-throughput speed tier
+            </Link>
+            <Link prefetch={false} href="/pricing/price-history" className="underline underline-offset-2 hover:text-emerald-800">
+              Price history
+            </Link>
+          </nav>
         </footer>
       </div>
     </ProductionAppShell>

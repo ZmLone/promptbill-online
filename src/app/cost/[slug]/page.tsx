@@ -136,7 +136,12 @@ export async function generateMetadata({
     structuredRates: schedule.rates,
   });
 
-  const title = `${model.name} API Cost & Pricing Breakdown`;
+  const title =
+    `${model.name} API Cost & Pricing Breakdown`.length <= 52
+      ? `${model.name} API Cost & Pricing Breakdown`
+      : `${model.name} API Cost & Pricing`.length <= 52
+      ? `${model.name} API Cost & Pricing`
+      : `${model.name} API Cost`;
   let desc: string;
   if (analysis.pricingMode === 'structured_multimodal' && analysis.structuredExamples.length > 0) {
     const first = analysis.structuredExamples[0];
@@ -369,7 +374,7 @@ export default async function SingleModelCostPage({
         about: { '@id': `https://promptbill.online/models/${model.slug}#model` },
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['[data-geo-facts="true"]'],
+          cssSelector: ['[data-key-facts="true"]'],
         },
       },
       {
@@ -465,7 +470,7 @@ export default async function SingleModelCostPage({
             </div>
           ) : null}
 
-          <p data-geo-facts="true" className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+          <p data-key-facts="true" className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
             {summaryText}
           </p>
 

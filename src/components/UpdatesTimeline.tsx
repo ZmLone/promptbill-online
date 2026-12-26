@@ -37,13 +37,18 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const visible = visit ? filterTimeline(events, {
-    now: visit.now,
-    previousDate: visit.previousDate,
-    period,
-    category,
-    watchedSlugs: watchedOnly ? watchedSlugs ?? new Set<string>() : null,
-  }) : [];
+  const needsVisit = period !== 'all' || watchedOnly;
+  const visible = visit
+    ? filterTimeline(events, {
+        now: visit.now,
+        previousDate: visit.previousDate,
+        period,
+        category,
+        watchedSlugs: watchedOnly ? watchedSlugs ?? new Set<string>() : null,
+      })
+    : !needsVisit
+      ? events.filter(event => category === 'all' || event.category === category)
+      : [];
 
   return <section aria-labelledby="catalog-timeline" className="space-y-4">
     <h2 id="catalog-timeline" className="text-xl font-semibold">Catalog timeline</h2>
@@ -79,7 +84,7 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
       </div>
     </div>
     <div role="status" className="space-y-1 text-sm text-slate-600">
-      {!visit && <p>Loading catalog updates…</p>}
+      {needsVisit && !visit && <p>Loading catalog updates…</p>}
       {visit && period === 'since' && visit.previousDate && <p>
         Including changes dated {displayDate.format(new Date(visit.previousDate))} and later.
       </p>}
@@ -87,7 +92,7 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
       {visit && period === 'since' && !visit.previousDate && <p>No previous visit date is available.</p>}
       {watchedOnly && watchedSlugs === null && <p>Your watchlist is unavailable.</p>}
       {watchedOnly && watchedSlugs?.size === 0 && <p>Follow a model on the <Link href="/watchlist" className="underline">watchlist</Link> to filter updates.</p>}
-      {visit && !(period === 'since' && !visit.previousDate) && !(watchedOnly && !watchedSlugs?.size) &&
+      {(!needsVisit || visit) && !(period === 'since' && !visit?.previousDate) && !(watchedOnly && !watchedSlugs?.size) &&
         <p>{visible.length === 0 ? 'No catalog updates match these filters.' : `Showing ${Math.min(limit, visible.length)} of ${visible.length} updates`}</p>}
     </div>
     {visible.length > 0 && <ol className="divide-y divide-slate-200 border-y border-slate-200">

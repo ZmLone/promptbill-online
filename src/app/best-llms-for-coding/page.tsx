@@ -66,7 +66,7 @@ export default function Page() {
     >
       <JsonLd data={jsonLd} />
       <div className="space-y-4">
-        <p data-geo-summary="true" className="text-xs sm:text-sm text-slate-700">
+        <p data-page-summary="true" className="text-xs sm:text-sm text-slate-700">
           Models are ordered by coding score (CO) where available, with missing or unverified metrics displayed as{' '}
           <strong className="font-semibold">N/A</strong> rather than guessed. See{' '}
           <Link href="/methodology" className="font-semibold text-emerald-800 underline">

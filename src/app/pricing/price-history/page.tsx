@@ -16,7 +16,7 @@ import {
 } from '../../../lib/openrouterHistory';
 import { SiteShell } from '../../../components/SiteShell';
 import { PricingSectionNav } from '../../../components/PricingSectionNav';
-import { LazyPriceHistoryClient } from '../../../components/LazyPriceHistoryClient';
+import { PriceHistoryClient } from '../../../components/PriceHistoryClient';
 import { PricingHighlights } from '../../../components/PricingHighlights';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
@@ -34,7 +34,7 @@ function fmtRate(val: number): string {
   return `$${val.toFixed(2)}`;
 }
 
-interface ProviderGeoSummary {
+interface ProviderRateSummary {
   provider: 'OpenAI' | 'Anthropic' | 'Google';
   modelCount: number;
   avgInputChangePct: number;
@@ -43,7 +43,7 @@ interface ProviderGeoSummary {
   summaryText: string;
 }
 
-function buildProviderGeoSummaries(records: ModelHistoryRecord[]): ProviderGeoSummary[] {
+function buildProviderRateSummaries(records: ModelHistoryRecord[]): ProviderRateSummary[] {
   const targets: Array<'OpenAI' | 'Anthropic' | 'Google'> = ['OpenAI', 'Anthropic', 'Google'];
 
   return targets.map((provider) => {
@@ -132,7 +132,7 @@ export default async function Page() {
   const initialRecords = await getInitialHistoryRecords();
   const latestDate =
     initialRecords[0]?.lastUpdated ?? '2026-12-10';
-  const providerSummaries = buildProviderGeoSummaries(initialRecords);
+  const providerSummaries = buildProviderRateSummaries(initialRecords);
   const trackedTextModels = getIncludedCatalogModels().filter(
     (model) =>
       modelSupportsModality(model, 'text') &&
@@ -237,7 +237,7 @@ export default async function Page() {
         </header>
         <PricingHighlights models={trackedTextModels} />
 
-        <LazyPriceHistoryClient models={getIncludedCatalogModels()} initialRecords={initialRecords} />
+        <PriceHistoryClient initialRecords={initialRecords} />
 
         {/* Provider rate-trend summaries computed from tracked snapshots */}
         <section

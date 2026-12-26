@@ -28,14 +28,14 @@ function fmtShortDate(iso: string): string {
 }
 
 export function PriceHistoryClient({
-  models,
+  models = [],
   initialRecords,
 }: {
-  models: CatalogModel[];
+  models?: CatalogModel[];
   initialRecords?: ModelHistoryRecord[];
 }) {
   const fallbackRecords = useMemo(
-    () => initialRecords ?? toModelHistoryRecords({}, models),
+    () => (initialRecords && initialRecords.length > 0 ? initialRecords : toModelHistoryRecords({}, models)),
     [initialRecords, models]
   );
 

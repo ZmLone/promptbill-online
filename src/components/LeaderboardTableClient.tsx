@@ -1850,7 +1850,7 @@ export function LeaderboardTableClient({
 
       {/* 5. Methodology, definitions & provenance overview */}
       <footer
-        data-geo-facts="true"
+        data-key-facts="true"
         className="space-y-4 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-600"
       >
         <div className="space-y-1">

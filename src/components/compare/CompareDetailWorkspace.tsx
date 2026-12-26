@@ -1065,7 +1065,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 1. OVERVIEW & ELABORATE ANSWER */}
             <section
               id="overview"
-              data-geo-facts="true"
+              data-key-facts="true"
               className="pair-overview scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">

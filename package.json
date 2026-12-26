@@ -16,6 +16,7 @@
     "test:alert-webhook": "esbuild worker/__tests__/alertWebhook.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/alert-webhook.test.cjs && node node_modules/.cache/alert-webhook.test.cjs",
     "test:timeline": "esbuild src/lib/__tests__/updateTimeline.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/update-timeline.test.cjs && node node_modules/.cache/update-timeline.test.cjs",
     "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts",
+    "test:pricing-table": "esbuild src/lib/__tests__/pricingTableData.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/pricing-table.test.cjs && node node_modules/.cache/pricing-table.test.cjs",
     "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
     "test:dedupe-verdict": "node --experimental-strip-types src/lib/__tests__/dedupeVerdict.test.ts",
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",
@@ -24,6 +25,7 @@
     "design:app-shell": "node dev/app-shell/serve.mjs",
     "audit:search": "node scripts/audit-search.mjs",
     "audit:structured-data": "node scripts/audit-structured-data.mjs",
+    "audit:visibility": "node scripts/audit-search-visibility.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
     "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"
   },
