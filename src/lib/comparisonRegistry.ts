@@ -158,12 +158,22 @@ export function validateComparisonRegistry(
 export function resolvePublishedComparisons<T extends { slug: string }>(
   registry: ComparisonRegistryFile,
   models: readonly T[],
+  options?: { strict?: boolean },
 ): ResolvedComparisonPair<T>[] {
   const modelBySlug = new Map<string, T>();
   for (const model of models) {
     if (model && typeof model.slug === 'string' && model.slug.trim()) {
       const key = model.slug.trim().toLowerCase();
       if (!modelBySlug.has(key)) modelBySlug.set(key, model);
+    }
+  }
+
+  if (options?.strict) {
+    const validation = validateComparisonRegistry(registry, new Set(modelBySlug.keys()));
+    if (!validation.valid) {
+      throw new Error(
+        `Published comparison registry integrity failure (${validation.errors.length} error(s)):\n- ${validation.errors.join('\n- ')}`,
+      );
     }
   }
 
