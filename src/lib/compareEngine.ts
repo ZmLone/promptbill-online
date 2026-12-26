@@ -23,7 +23,11 @@ import { pricingUnitLabel } from './modelTypes.ts';
 import { CANONICAL_USE_CASE_METADATA, type CanonicalUseCaseId } from './modelUseCases.ts';
 import type { StructuredPricingCategory } from './structuredPricing.ts';
 import {
-  areModalitiesComparable,
+  classifyModelTask,
+  isInputOnlyTokenModel,
+  taskCategoryLabel,
+} from './comparisonModality.ts';
+import {
   arePricingUnitsComparable,
   computeTokenBlended3to1,
   formatEntityKindLabel,
@@ -121,6 +125,8 @@ export interface CompareModelProjection {
   priceHistorySummary: CompactPriceHistorySummary;
   readyCategories: StructuredPricingCategory[];
   endpoints: CompactEndpointRate[];
+  /** Verified modality-specific pricing summary populated only for non-text or non-token models */
+  modalityPricingSummary?: string | null;
 }
 
 export interface CompareWorkloadInput {
@@ -226,12 +232,14 @@ export function evaluateModelForCompareWorkload(
   workload: CompareWorkloadInput,
   endpointMode: EndpointSelectionMode,
 ): EvaluatedCompareModel {
+  const task = classifyModelTask(model);
+  const isInputOnly = isInputOnlyTokenModel(model);
   const monthlyIn = Math.max(0, workload.monthlyInputTokens);
-  const monthlyOut = model.isNonGenerative ? 0 : Math.max(0, workload.monthlyOutputTokens);
+  const monthlyOut = isInputOnly ? 0 : Math.max(0, workload.monthlyOutputTokens);
   const totalMonthlyTokens = monthlyIn + monthlyOut;
   const shape = monthlyWorkloadShape(monthlyIn, monthlyOut);
   const inputTokensPerCall = workload.inputTokensPerCall ?? shape.inputTokensPerCall;
-  const outputTokensPerCall = workload.outputTokensPerCall ?? shape.outputTokensPerCall;
+  const outputTokensPerCall = isInputOnly ? 0 : (workload.outputTokensPerCall ?? shape.outputTokensPerCall);
   const effectiveMonthlyCalls =
     inputTokensPerCall + outputTokensPerCall > 0
       ? totalMonthlyTokens / (inputTokensPerCall + outputTokensPerCall)
@@ -242,6 +250,7 @@ export function evaluateModelForCompareWorkload(
   const evaluateEndpoint = (ep?: CompactEndpointRate): EvaluatedDeploymentQuote => {
     const inputPer1M = ep ? ep.inputPer1M : model.inputPer1M;
     const outputPer1M = ep ? ep.outputPer1M : model.outputPer1M;
+    const epInputOnly = isInputOnlyTokenModel({ ...model, outputPer1M });
     const cachedInputPer1M = ep
       ? (ep.cachedInputPer1M !== undefined ? ep.cachedInputPer1M : model.cachedInputPer1M)
       : model.cachedInputPer1M;
@@ -257,10 +266,15 @@ export function evaluateModelForCompareWorkload(
     const fitsContext =
       epCtxTokens !== null ? epCtxTokens >= inputTokensPerCall + outputTokensPerCall : null;
     const isFreeOffer = Boolean(
-      ep?.isFreeOffer || (inputPer1M === 0 && outputPer1M === 0 && model.hasVerifiedFreeOffer),
+      ep?.isFreeOffer || (inputPer1M === 0 && (outputPer1M === 0 || (epInputOnly && outputPer1M === null)) && model.hasVerifiedFreeOffer),
     );
 
-    if (model.pricingUnit !== 'per_1m_tokens' || inputPer1M === null || outputPer1M === null) {
+    const missingRequiredRate =
+      model.pricingUnit !== 'per_1m_tokens' ||
+      inputPer1M === null ||
+      (!epInputOnly && outputPer1M === null);
+
+    if (missingRequiredRate) {
       return {
         host: ep?.host ?? `${model.provider} API`,
         hostSlug: ep?.hostSlug ?? model.providerSlug,
@@ -294,7 +308,7 @@ export function evaluateModelForCompareWorkload(
         name: model.name,
         provider: model.provider,
         inputPer1M,
-        outputPer1M,
+        outputPer1M: epInputOnly ? (outputPer1M ?? 0) : outputPer1M!,
         cachedInputPer1M,
         cacheWritePer1M,
         batchDiscount,
@@ -307,7 +321,7 @@ export function evaluateModelForCompareWorkload(
       },
       {
         inputTokensPerCall: Math.max(0, inputTokensPerCall),
-        outputTokensPerCall: Math.max(0, outputTokensPerCall),
+        outputTokensPerCall: epInputOnly ? 0 : Math.max(0, outputTokensPerCall),
         reasoningTokensPerCall: 0,
         callsPerDay: Math.max(0, callsPerDay),
         cacheHitPercent: workload.cacheHitPercent,
@@ -366,15 +380,17 @@ export function evaluateModelForCompareWorkload(
       ? officialEndpoint
       : cheapestEndpoint;
 
-  const blended3to1 = computeTokenBlended3to1(
-    model.pricingUnit,
-    activeEndpoint.inputPer1M,
-    activeEndpoint.outputPer1M,
-  );
-  const workloadValueScore =
-    model.pricingUnit === 'per_1m_tokens'
-      ? workloadValue(model.score, activeEndpoint.inputPer1M, activeEndpoint.outputPer1M)
-      : null;
+  const isTextTokenModel = task === 'text' && model.pricingUnit === 'per_1m_tokens';
+  const blended3to1 = isTextTokenModel
+    ? computeTokenBlended3to1(
+        model.pricingUnit,
+        activeEndpoint.inputPer1M,
+        activeEndpoint.outputPer1M,
+      )
+    : null;
+  const workloadValueScore = isTextTokenModel
+    ? workloadValue(model.score, activeEndpoint.inputPer1M, activeEndpoint.outputPer1M)
+    : null;
 
   return {
     model,
@@ -422,9 +438,13 @@ export function buildComparisonMatrix(
 ): ComparisonMatrixResult {
   const incompatibilityNotes: string[] = [];
 
-  const allSameModality =
-    evaluated.length <= 1 ||
-    evaluated.every((e) => areModalitiesComparable(evaluated[0].model.modality, e.model.modality));
+  const tasks = evaluated.map((e) => classifyModelTask(e.model));
+  const allSameTask =
+    evaluated.length <= 1 || tasks.every((t) => t === tasks[0]);
+  const primaryTask = tasks[0] ?? 'text';
+  const isTextTaskSet = allSameTask && primaryTask === 'text';
+  const isEmbeddingTaskSet = allSameTask && primaryTask === 'embedding';
+
   const allSamePricingUnit =
     evaluated.length <= 1 ||
     evaluated.every((e) =>
@@ -433,10 +453,15 @@ export function buildComparisonMatrix(
   const allTokenPriced =
     allSamePricingUnit && evaluated.every((e) => e.model.pricingUnit === 'per_1m_tokens');
 
-  if (!allSameModality) {
-    const mods = Array.from(new Set(evaluated.map((e) => e.model.modality))).join(', ');
+  const costComparable = allTokenPriced && (isTextTaskSet || isEmbeddingTaskSet);
+  const benchmarkComparable = isTextTaskSet;
+  const speedComparable = isTextTaskSet;
+  const valueComparable = isTextTaskSet && allTokenPriced;
+
+  if (!allSameTask) {
+    const taskLabels = Array.from(new Set(tasks.map((t) => taskCategoryLabel(t)))).join(', ');
     incompatibilityNotes.push(
-      `Cross-modality comparison (${mods}): benchmark scores measure different tasks and are not directly comparable.`,
+      `Cross-category comparison (${taskLabels}): workload costs, benchmark scores, and throughput are not directly comparable across different model categories.`,
     );
   }
   if (!allSamePricingUnit) {
@@ -448,39 +473,42 @@ export function buildComparisonMatrix(
     );
   } else if (!allTokenPriced && evaluated.length > 0) {
     incompatibilityNotes.push(
-      `Non-token billing unit (${pricingUnitLabel(evaluated[0].model.pricingUnit)}): use the compatible P05 multimodal calculator for exact workload cost estimates.`,
+      `Non-token billing unit (${pricingUnitLabel(evaluated[0].model.pricingUnit)}): use the compatible multimodal calculator for exact workload cost estimates.`,
+    );
+  } else if (allSameTask && !isTextTaskSet && !isEmbeddingTaskSet && evaluated.length > 0) {
+    incompatibilityNotes.push(
+      `Modality-specific pricing (${taskCategoryLabel(primaryTask)}): unit rates are not ranked using text-token workload totals or text benchmarks.`,
     );
   }
 
-  const costLeaderSlug = allTokenPriced
+  const costLeaderSlug = costComparable
     ? findUniqueLeader(
         evaluated.map((e) => ({ slug: e.model.slug, value: e.activeEndpoint.monthlyCost })),
         'asc',
         true,
       )
     : null;
-  const benchmarkLeaderSlug = allSameModality
+  const benchmarkLeaderSlug = benchmarkComparable
     ? findUniqueLeader(
         evaluated.map((e) => ({ slug: e.model.slug, value: e.model.score })),
         'desc',
         true,
       )
     : null;
-  const speedLeaderSlug = allSameModality
+  const speedLeaderSlug = speedComparable
     ? findUniqueLeader(
         evaluated.map((e) => ({ slug: e.model.slug, value: e.activeEndpoint.tokPerSec })),
         'desc',
         false,
       )
     : null;
-  const valueLeaderSlug =
-    allSameModality && allTokenPriced
-      ? findUniqueLeader(
-          evaluated.map((e) => ({ slug: e.model.slug, value: e.workloadValueScore })),
-          'desc',
-          true,
-        )
-      : null;
+  const valueLeaderSlug = valueComparable
+    ? findUniqueLeader(
+        evaluated.map((e) => ({ slug: e.model.slug, value: e.workloadValueScore })),
+        'desc',
+        true,
+      )
+    : null;
 
   const makeRow = (
     id: string,
@@ -518,7 +546,9 @@ export function buildComparisonMatrix(
       'cost',
       'Estimated Workload Cost',
       (e) => ({
-        display: fmtMonthlyUsd(e.activeEndpoint.monthlyCost, e.activeEndpoint.isFreeOffer),
+        display: costComparable
+          ? fmtMonthlyUsd(e.activeEndpoint.monthlyCost, e.activeEndpoint.isFreeOffer)
+          : 'Not comparable',
         isWinner: costLeaderSlug === e.model.slug,
       }),
       'Re-evaluated for the selected workload volume, cache hit %, batch %, and active endpoint.',
@@ -531,9 +561,11 @@ export function buildComparisonMatrix(
     })),
     makeRow('output_rate', 'cost', 'Standard Output Rate (/1M)', (e) => ({
       display:
-        e.model.pricingUnit === 'per_1m_tokens'
-          ? fmtUsdRate(e.activeEndpoint.outputPer1M, e.activeEndpoint.isFreeOffer)
-          : 'Not token-billed',
+        e.model.pricingUnit !== 'per_1m_tokens'
+          ? 'Not token-billed'
+          : isInputOnlyTokenModel({ ...e.model, outputPer1M: e.activeEndpoint.outputPer1M })
+            ? 'N/A (input-only)'
+            : fmtUsdRate(e.activeEndpoint.outputPer1M, e.activeEndpoint.isFreeOffer),
     })),
     makeRow('cached_input', 'cost', 'Cached Input Rate (/1M)', (e) => ({
       display:
@@ -555,12 +587,16 @@ export function buildComparisonMatrix(
     })),
     makeRow('blended_3to1', 'cost', '3:1 Blended Rate (/1M)', (e) => ({
       display:
-        e.blended3to1 !== null
-          ? fmtUsdRate(e.blended3to1, e.activeEndpoint.isFreeOffer)
-          : 'Unavailable',
+        isInputOnlyTokenModel({ ...e.model, outputPer1M: e.activeEndpoint.outputPer1M })
+          ? 'N/A (input-only)'
+          : classifyModelTask(e.model) !== 'text'
+            ? 'Not applicable'
+            : e.blended3to1 !== null
+              ? fmtUsdRate(e.blended3to1, e.activeEndpoint.isFreeOffer)
+              : 'Unavailable',
     })),
     makeRow('value_score', 'cost', 'Reference Score/$ Value', (e) => ({
-      display: allSameModality && allTokenPriced ? fmtNum(e.workloadValueScore) : 'Not comparable',
+      display: valueComparable ? fmtNum(e.workloadValueScore) : 'Not comparable',
       isWinner: valueLeaderSlug === e.model.slug,
     })),
 
@@ -570,19 +606,19 @@ export function buildComparisonMatrix(
       'benchmarks',
       'Composite Benchmark Score',
       (e) => ({
-        display: allSameModality ? fmtNum(e.model.score) : `${fmtNum(e.model.score)} (not comparable)`,
+        display: benchmarkComparable ? fmtNum(e.model.score) : `${fmtNum(e.model.score)} (not comparable)`,
         isWinner: benchmarkLeaderSlug === e.model.slug,
       }),
-      allSameModality ? undefined : 'Disabled across different modalities.',
+      benchmarkComparable ? undefined : 'Disabled outside same-category text LLM comparisons.',
     ),
     makeRow('coding_score', 'benchmarks', 'Coding (CO)', (e) => ({
-      display: allSameModality ? fmtNum(e.model.co, 0) : 'Not comparable',
+      display: benchmarkComparable ? fmtNum(e.model.co, 0) : 'Not comparable',
     })),
     makeRow('reasoning_score', 'benchmarks', 'Reasoning (RE)', (e) => ({
-      display: allSameModality ? fmtNum(e.model.re, 0) : 'Not comparable',
+      display: benchmarkComparable ? fmtNum(e.model.re, 0) : 'Not comparable',
     })),
     makeRow('agentic_score', 'benchmarks', 'Agentic (AG)', (e) => ({
-      display: allSameModality ? fmtNum(e.model.ag, 0) : 'Not comparable',
+      display: benchmarkComparable ? fmtNum(e.model.ag, 0) : 'Not comparable',
     })),
     makeRow('speed_tps', 'benchmarks', 'Output Throughput (tok/s)', (e) => ({
       display: e.model.isNonGenerative
@@ -737,8 +773,8 @@ export function buildComparisonMatrix(
       speedLeaderSlug,
       benchmarkLeaderSlug,
       valueLeaderSlug,
-      costComparable: allTokenPriced,
-      benchmarkComparable: allSameModality,
+      costComparable,
+      benchmarkComparable,
       incompatibilityNotes,
     },
   };

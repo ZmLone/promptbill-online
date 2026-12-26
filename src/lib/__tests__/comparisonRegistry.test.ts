@@ -220,4 +220,27 @@ describe('persistent comparison lifecycle registry', () => {
       );
     }
   });
+
+  it('throws in strict mode when a published comparison model is removed or renamed (no silent disappearance)', () => {
+    const missingModelCatalog = models.filter((m) => m.slug !== 'claude-haiku-5-5');
+    assert.throws(
+      () => resolvePublishedComparisons(registry, missingModelCatalog, { strict: true }),
+      /missing|not found in catalog/i,
+    );
+  });
+
+  it('removes parseComparisonSlug bypass from compare/[slug]/page.tsx and enforces registry validator in data:build', () => {
+    const compareRoute = fs.readFileSync(
+      path.join(rootDir, 'src/app/compare/[slug]/page.tsx'),
+      'utf8',
+    );
+    assert.equal(compareRoute.includes('parseComparisonSlug'), false);
+    assert.ok(compareRoute.includes('return getPublishedComparisonBySlug(slug);'));
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    assert.ok(pkg.scripts?.['data:build']?.includes('validate-comparison-registry.mjs'));
+    assert.ok(pkg.scripts?.['audit:compare-registry']?.includes('validate-comparison-registry.mjs'));
+  });
 });
