@@ -4,7 +4,7 @@ import { ArrowDown, Scale } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 import {
-  getAutoComparisonPairs,
+  getPublishedComparisonPairs,
   getIncludedCatalogModels,
   getProviderMatchups,
 } from '@/lib/catalog';
@@ -43,7 +43,7 @@ export default function ComparePage() {
   const models = getIncludedCatalogModels();
   const projectedModels = models.map(buildCompareModelProjection);
   const date = getRegistryFreshnessSummary().latestVerifiedDate?.slice(0, 10);
-  const reports = getAutoComparisonPairs(300).map(({ slug, modelA, modelB }) => ({
+  const reports = getPublishedComparisonPairs().map(({ slug, modelA, modelB }) => ({
     slug,
     a: modelA.name,
     b: modelB.name,

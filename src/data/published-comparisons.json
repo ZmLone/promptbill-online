@@ -1,0 +1,3027 @@
+{
+  "schemaVersion": 1,
+  "registryCreatedAt": "2026-12-26",
+  "description": "Persistent registry of published model comparison pages. Published pairs retain stable canonical slugs across catalog updates.",
+  "pairs": [
+    {
+      "pairId": "claude-fable-5-1::claude-opus-5",
+      "slug": "claude-fable-5-1-vs-claude-opus-5",
+      "modelA": "claude-fable-5-1",
+      "modelB": "claude-opus-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-1::claude-sonnet-5-5",
+      "slug": "claude-fable-5-1-vs-claude-sonnet-5-5",
+      "modelA": "claude-fable-5-1",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5::claude-fable-5-2",
+      "slug": "claude-fable-5-2-vs-claude-fable-5",
+      "modelA": "claude-fable-5-2",
+      "modelB": "claude-fable-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-1::claude-fable-5-2",
+      "slug": "claude-fable-5-2-vs-claude-fable-5-1",
+      "modelA": "claude-fable-5-2",
+      "modelB": "claude-fable-5-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-2::claude-haiku-5-5",
+      "slug": "claude-fable-5-2-vs-claude-haiku-5-5",
+      "modelA": "claude-fable-5-2",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-2::claude-opus-5-5",
+      "slug": "claude-fable-5-2-vs-claude-opus-5-5",
+      "modelA": "claude-fable-5-2",
+      "modelB": "claude-opus-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-2::claude-sonnet-5-5",
+      "slug": "claude-fable-5-2-vs-claude-sonnet-5-5",
+      "modelA": "claude-fable-5-2",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-opus-4-6",
+      "slug": "claude-haiku-5-5-vs-claude-opus-4-6",
+      "modelA": "claude-haiku-5-5",
+      "modelB": "claude-opus-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-sonnet-4-6",
+      "slug": "claude-haiku-5-5-vs-claude-sonnet-4-6",
+      "modelA": "claude-haiku-5-5",
+      "modelB": "claude-sonnet-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::gemini-4-carbon",
+      "slug": "claude-haiku-5-5-vs-gemini-4-carbon",
+      "modelA": "claude-haiku-5-5",
+      "modelB": "gemini-4-carbon",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "restored_pair"
+    },
+    {
+      "pairId": "claude-haiku-4-5::claude-opus-4-6",
+      "slug": "claude-opus-4-6-vs-claude-haiku-4-5",
+      "modelA": "claude-opus-4-6",
+      "modelB": "claude-haiku-4-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-6::claude-sonnet-4-6",
+      "slug": "claude-opus-4-6-vs-claude-sonnet-4-6",
+      "modelA": "claude-opus-4-6",
+      "modelB": "claude-sonnet-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-opus-4-8",
+      "slug": "claude-opus-4-8-vs-claude-haiku-5-5",
+      "modelA": "claude-opus-4-8",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-1::claude-opus-4-8",
+      "slug": "claude-opus-4-8-vs-claude-opus-4-1",
+      "modelA": "claude-opus-4-8",
+      "modelB": "claude-opus-4-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-6::claude-opus-4-8",
+      "slug": "claude-opus-4-8-vs-claude-opus-4-6",
+      "modelA": "claude-opus-4-8",
+      "modelB": "claude-opus-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-1::claude-opus-5-5",
+      "slug": "claude-opus-5-5-vs-claude-fable-5-1",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-fable-5-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-opus-5-5",
+      "slug": "claude-opus-5-5-vs-claude-haiku-5-5",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-5::claude-opus-5-5",
+      "slug": "claude-opus-5-5-vs-claude-opus-4-5",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-opus-4-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-7::claude-opus-5-5",
+      "slug": "claude-opus-5-5-vs-claude-opus-4-7",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-opus-4-7",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-5::claude-opus-5-5",
+      "slug": "claude-opus-5-5-vs-claude-opus-5",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-opus-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-5-5::claude-sonnet-5-5",
+      "slug": "claude-opus-5-5-vs-claude-sonnet-5-5",
+      "modelA": "claude-opus-5-5",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-5-5::qwen-3-7-flash",
+      "slug": "claude-opus-5-5-vs-qwen-3-7-flash",
+      "modelA": "claude-opus-5-5",
+      "modelB": "qwen-3-7-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-opus-5",
+      "slug": "claude-opus-5-vs-claude-haiku-5-5",
+      "modelA": "claude-opus-5",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-8::claude-opus-5",
+      "slug": "claude-opus-5-vs-claude-opus-4-8",
+      "modelA": "claude-opus-5",
+      "modelB": "claude-opus-4-8",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::claude-sonnet-5-5",
+      "slug": "claude-sonnet-5-5-vs-claude-haiku-5-5",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-4-8::claude-sonnet-5-5",
+      "slug": "claude-sonnet-5-5-vs-claude-opus-4-8",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "claude-opus-4-8",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-5::claude-sonnet-5-5",
+      "slug": "claude-sonnet-5-5-vs-claude-opus-5",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "claude-opus-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-4-5::claude-sonnet-5-5",
+      "slug": "claude-sonnet-5-5-vs-claude-sonnet-4-5",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "claude-sonnet-4-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-5::claude-sonnet-5-5",
+      "slug": "claude-sonnet-5-5-vs-claude-sonnet-5",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "claude-sonnet-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-5-5::grok-4-6",
+      "slug": "claude-sonnet-5-5-vs-grok-4-6",
+      "modelA": "claude-sonnet-5-5",
+      "modelB": "grok-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-chat-v3-0324::deepseek-v4-pro",
+      "slug": "deepseek-chat-v3-0324-vs-deepseek-v4-pro",
+      "modelA": "deepseek-chat-v3-0324",
+      "modelB": "deepseek-v4-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-chat::deepseek-v4-pro",
+      "slug": "deepseek-chat-vs-deepseek-v4-pro",
+      "modelA": "deepseek-chat",
+      "modelB": "deepseek-v4-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-chat-v3-1::deepseek-v3-2",
+      "slug": "deepseek-v3-2-vs-deepseek-chat-v3-1",
+      "modelA": "deepseek-v3-2",
+      "modelB": "deepseek-chat-v3-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v3-1-terminus::deepseek-v3-2",
+      "slug": "deepseek-v3-2-vs-deepseek-v3-1-terminus",
+      "modelA": "deepseek-v3-2",
+      "modelB": "deepseek-v3-1-terminus",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v3-2::deepseek-v3-2-exp",
+      "slug": "deepseek-v3-2-vs-deepseek-v3-2-exp",
+      "modelA": "deepseek-v3-2",
+      "modelB": "deepseek-v3-2-exp",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-r1-0528::deepseek-v4-1-flash-1017",
+      "slug": "deepseek-v4-1-flash-1017-vs-deepseek-r1-0528",
+      "modelA": "deepseek-v4-1-flash-1017",
+      "modelB": "deepseek-r1-0528",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::deepseek-v4-flash",
+      "slug": "deepseek-v4-1-flash-vs-deepseek-v4-flash",
+      "modelA": "deepseek-v4-1-flash",
+      "modelB": "deepseek-v4-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::deepseek-v4-flash-0731",
+      "slug": "deepseek-v4-1-flash-vs-deepseek-v4-flash-0731",
+      "modelA": "deepseek-v4-1-flash",
+      "modelB": "deepseek-v4-flash-0731",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::deepseek-v4-flash-vision-exp",
+      "slug": "deepseek-v4-1-flash-vs-deepseek-v4-flash-vision-exp",
+      "modelA": "deepseek-v4-1-flash",
+      "modelB": "deepseek-v4-flash-vision-exp",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::deepseek-v4-pro",
+      "slug": "deepseek-v4-1-flash-vs-deepseek-v4-pro",
+      "modelA": "deepseek-v4-1-flash",
+      "modelB": "deepseek-v4-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::kimi-k3",
+      "slug": "deepseek-v4-1-flash-vs-kimi-k3",
+      "modelA": "deepseek-v4-1-flash",
+      "modelB": "kimi-k3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "devstral-2512::mistral-medium-3-5",
+      "slug": "devstral-2512-vs-mistral-medium-3-5",
+      "modelA": "devstral-2512",
+      "modelB": "mistral-medium-3-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::edenai-gpt-6-2-sol-healthcare",
+      "slug": "edenai-gpt-6-2-astra-healthcare-vs-edenai-gpt-6-2-sol-healthcare",
+      "modelA": "edenai-gpt-6-2-astra-healthcare",
+      "modelB": "edenai-gpt-6-2-sol-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-1-terra-pro",
+      "slug": "edenai-gpt-6-2-astra-healthcare-vs-gpt-6-1-terra-pro",
+      "modelA": "edenai-gpt-6-2-astra-healthcare",
+      "modelB": "gpt-6-1-terra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-sol-pro",
+      "slug": "edenai-gpt-6-2-astra-healthcare-vs-gpt-6-sol-pro",
+      "modelA": "edenai-gpt-6-2-astra-healthcare",
+      "modelB": "gpt-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-sol-healthcare::gpt-6-1-terra",
+      "slug": "edenai-gpt-6-2-sol-healthcare-vs-gpt-6-1-terra",
+      "modelA": "edenai-gpt-6-2-sol-healthcare",
+      "modelB": "gpt-6-1-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-sol-healthcare::gpt-6-luna-pro",
+      "slug": "edenai-gpt-6-2-sol-healthcare-vs-gpt-6-luna-pro",
+      "modelA": "edenai-gpt-6-2-sol-healthcare",
+      "modelB": "gpt-6-luna-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-2-5-flash-image::gemini-3-1-flash-lite-image",
+      "slug": "gemini-2-5-flash-image-vs-gemini-3-1-flash-lite-image",
+      "modelA": "gemini-2-5-flash-image",
+      "modelB": "gemini-3-1-flash-lite-image",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-2-5-pro-preview::gemini-3-8-flash",
+      "slug": "gemini-2-5-pro-preview-vs-gemini-3-8-flash",
+      "modelA": "gemini-2-5-pro-preview",
+      "modelB": "gemini-3-8-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-1-flash-image::gemini-3-1-flash-image-preview",
+      "slug": "gemini-3-1-flash-image-vs-gemini-3-1-flash-image-preview",
+      "modelA": "gemini-3-1-flash-image",
+      "modelB": "gemini-3-1-flash-image-preview",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-1-flash-lite::gemini-3-1-flash-lite-preview",
+      "slug": "gemini-3-1-flash-lite-vs-gemini-3-1-flash-lite-preview",
+      "modelA": "gemini-3-1-flash-lite",
+      "modelB": "gemini-3-1-flash-lite-preview",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-5-flash::gemini-3-6-flash",
+      "slug": "gemini-3-5-flash-vs-gemini-3-6-flash",
+      "modelA": "gemini-3-5-flash",
+      "modelB": "gemini-3-6-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-6-flash::gemini-3-8-flash",
+      "slug": "gemini-3-6-flash-vs-gemini-3-8-flash",
+      "modelA": "gemini-3-6-flash",
+      "modelB": "gemini-3-8-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-7-flash::gemini-3-8-flash",
+      "slug": "gemini-3-7-flash-vs-gemini-3-8-flash",
+      "modelA": "gemini-3-7-flash",
+      "modelB": "gemini-3-8-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-pro-image::gemini-3-pro-image-preview",
+      "slug": "gemini-3-pro-image-vs-gemini-3-pro-image-preview",
+      "modelA": "gemini-3-pro-image",
+      "modelB": "gemini-3-pro-image-preview",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::gemini-4-hydrogen",
+      "slug": "gemini-4-hydrogen-vs-claude-haiku-5-5",
+      "modelA": "gemini-4-hydrogen",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-5-5::gemini-4-hydrogen",
+      "slug": "gemini-4-hydrogen-vs-claude-sonnet-5-5",
+      "modelA": "gemini-4-hydrogen",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-3-8-flash::gemini-4-hydrogen",
+      "slug": "gemini-4-hydrogen-vs-gemini-3-8-flash",
+      "modelA": "gemini-4-hydrogen",
+      "modelB": "gemini-3-8-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-hydrogen::grok-4-6",
+      "slug": "gemini-4-hydrogen-vs-grok-4-6",
+      "modelA": "gemini-4-hydrogen",
+      "modelB": "grok-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-hydrogen::qwen-3-7-flash",
+      "slug": "gemini-4-hydrogen-vs-qwen-3-7-flash",
+      "modelA": "gemini-4-hydrogen",
+      "modelB": "qwen-3-7-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "restored_pair"
+    },
+    {
+      "pairId": "claude-haiku-5-5::gemini-4-neon",
+      "slug": "gemini-4-neon-vs-claude-haiku-5-5",
+      "modelA": "gemini-4-neon",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-hydrogen::gemini-4-neon",
+      "slug": "gemini-4-neon-vs-gemini-4-hydrogen",
+      "modelA": "gemini-4-neon",
+      "modelB": "gemini-4-hydrogen",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-neon::grok-4-3",
+      "slug": "gemini-4-neon-vs-grok-4-3",
+      "modelA": "gemini-4-neon",
+      "modelB": "grok-4-3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-omni-1-1-flash::gemini-omni-1-2-flash",
+      "slug": "gemini-omni-1-2-flash-vs-gemini-omni-1-1-flash",
+      "modelA": "gemini-omni-1-2-flash",
+      "modelB": "gemini-omni-1-1-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemma-2-27b-it::gemma-3-27b-it",
+      "slug": "gemma-2-27b-it-vs-gemma-3-27b-it",
+      "modelA": "gemma-2-27b-it",
+      "modelB": "gemma-3-27b-it",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemma-3-12b-it::gemma-4-26b-a4b-it",
+      "slug": "gemma-4-26b-a4b-it-vs-gemma-3-12b-it",
+      "modelA": "gemma-4-26b-a4b-it",
+      "modelB": "gemma-3-12b-it",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemma-3-27b-it::gemma-4-26b-a4b-it",
+      "slug": "gemma-4-26b-a4b-it-vs-gemma-3-27b-it",
+      "modelA": "gemma-4-26b-a4b-it",
+      "modelB": "gemma-3-27b-it",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-4-5v::glm-4-6v",
+      "slug": "glm-4-5v-vs-glm-4-6v",
+      "modelA": "glm-4-5v",
+      "modelB": "glm-4-6v",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-4-5::glm-4-6",
+      "slug": "glm-4-6-vs-glm-4-5",
+      "modelA": "glm-4-6",
+      "modelB": "glm-4-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-5-1::glm-5-2",
+      "slug": "glm-5-1-vs-glm-5-2",
+      "modelA": "glm-5-1",
+      "modelB": "glm-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-4-7-flash::glm-5-3-flash",
+      "slug": "glm-5-3-flash-vs-glm-4-7-flash",
+      "modelA": "glm-5-3-flash",
+      "modelB": "glm-4-7-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-5-3-flash::glm-5-turbo",
+      "slug": "glm-5-3-flash-vs-glm-5-turbo",
+      "modelA": "glm-5-3-flash",
+      "modelB": "glm-5-turbo",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-5-3-flash::glm-5v-turbo",
+      "slug": "glm-5-3-flash-vs-glm-5v-turbo",
+      "modelA": "glm-5-3-flash",
+      "modelB": "glm-5v-turbo",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-5-2::glm-5-3",
+      "slug": "glm-5-3-vs-glm-5-2",
+      "modelA": "glm-5-3",
+      "modelB": "glm-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "glm-5::glm-5-1",
+      "slug": "glm-5-vs-glm-5-1",
+      "modelA": "glm-5",
+      "modelB": "glm-5-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-0613::gpt-3-5-turbo-16k",
+      "slug": "gpt-3-5-turbo-0613-vs-gpt-3-5-turbo-16k",
+      "modelA": "gpt-3-5-turbo-0613",
+      "modelB": "gpt-3-5-turbo-16k",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-0613::gpt-4",
+      "slug": "gpt-3-5-turbo-0613-vs-gpt-4",
+      "modelA": "gpt-3-5-turbo-0613",
+      "modelB": "gpt-4",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-0613::gpt-4o-mini",
+      "slug": "gpt-3-5-turbo-0613-vs-gpt-4o-mini",
+      "modelA": "gpt-3-5-turbo-0613",
+      "modelB": "gpt-4o-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-0613::gpt-chat-latest",
+      "slug": "gpt-3-5-turbo-0613-vs-gpt-chat-latest",
+      "modelA": "gpt-3-5-turbo-0613",
+      "modelB": "gpt-chat-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-0613::gpt-image-2-6-sunburst",
+      "slug": "gpt-3-5-turbo-0613-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-3-5-turbo-0613",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-16k::gpt-4",
+      "slug": "gpt-3-5-turbo-16k-vs-gpt-4",
+      "modelA": "gpt-3-5-turbo-16k",
+      "modelB": "gpt-4",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-16k::gpt-4-1",
+      "slug": "gpt-3-5-turbo-16k-vs-gpt-4-1",
+      "modelA": "gpt-3-5-turbo-16k",
+      "modelB": "gpt-4-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-16k::gpt-4o-mini",
+      "slug": "gpt-3-5-turbo-16k-vs-gpt-4o-mini",
+      "modelA": "gpt-3-5-turbo-16k",
+      "modelB": "gpt-4o-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-3-5-turbo-16k::gpt-image-2-6-sunburst",
+      "slug": "gpt-3-5-turbo-16k-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-3-5-turbo-16k",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-mini::gpt-4-1-nano",
+      "slug": "gpt-4-1-mini-vs-gpt-4-1-nano",
+      "modelA": "gpt-4-1-mini",
+      "modelB": "gpt-4-1-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-mini::gpt-4o",
+      "slug": "gpt-4-1-mini-vs-gpt-4o",
+      "modelA": "gpt-4-1-mini",
+      "modelB": "gpt-4o",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-nano::gpt-4o",
+      "slug": "gpt-4-1-nano-vs-gpt-4o",
+      "modelA": "gpt-4-1-nano",
+      "modelB": "gpt-4o",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-nano::gpt-4o-2024-05-13",
+      "slug": "gpt-4-1-nano-vs-gpt-4o-2024-05-13",
+      "modelA": "gpt-4-1-nano",
+      "modelB": "gpt-4o-2024-05-13",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-nano::gpt-5-6-luna",
+      "slug": "gpt-4-1-nano-vs-gpt-5-6-luna",
+      "modelA": "gpt-4-1-nano",
+      "modelB": "gpt-5-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1::gpt-4-1-mini",
+      "slug": "gpt-4-1-vs-gpt-4-1-mini",
+      "modelA": "gpt-4-1",
+      "modelB": "gpt-4-1-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1::gpt-4-1-nano",
+      "slug": "gpt-4-1-vs-gpt-4-1-nano",
+      "modelA": "gpt-4-1",
+      "modelB": "gpt-4-1-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4::gpt-4-1",
+      "slug": "gpt-4-vs-gpt-4-1",
+      "modelA": "gpt-4",
+      "modelB": "gpt-4-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4::gpt-4-1-mini",
+      "slug": "gpt-4-vs-gpt-4-1-mini",
+      "modelA": "gpt-4",
+      "modelB": "gpt-4-1-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4::gpt-5-6-sol",
+      "slug": "gpt-4-vs-gpt-5-6-sol",
+      "modelA": "gpt-4",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-05-13::gpt-4o-2024-08-06",
+      "slug": "gpt-4o-2024-05-13-vs-gpt-4o-2024-08-06",
+      "modelA": "gpt-4o-2024-05-13",
+      "modelB": "gpt-4o-2024-08-06",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-05-13::gpt-4o-2024-11-20",
+      "slug": "gpt-4o-2024-05-13-vs-gpt-4o-2024-11-20",
+      "modelA": "gpt-4o-2024-05-13",
+      "modelB": "gpt-4o-2024-11-20",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-08-06::gpt-4o-2024-11-20",
+      "slug": "gpt-4o-2024-08-06-vs-gpt-4o-2024-11-20",
+      "modelA": "gpt-4o-2024-08-06",
+      "modelB": "gpt-4o-2024-11-20",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-08-06::gpt-4o-mini-transcribe",
+      "slug": "gpt-4o-2024-08-06-vs-gpt-4o-mini-transcribe",
+      "modelA": "gpt-4o-2024-08-06",
+      "modelB": "gpt-4o-mini-transcribe",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-11-20::gpt-4o-mini-transcribe",
+      "slug": "gpt-4o-2024-11-20-vs-gpt-4o-mini-transcribe",
+      "modelA": "gpt-4o-2024-11-20",
+      "modelB": "gpt-4o-mini-transcribe",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-11-20::gpt-4o-mini-tts",
+      "slug": "gpt-4o-2024-11-20-vs-gpt-4o-mini-tts",
+      "modelA": "gpt-4o-2024-11-20",
+      "modelB": "gpt-4o-mini-tts",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini-2024-07-18::gpt-4o-mini-tts",
+      "slug": "gpt-4o-mini-2024-07-18-vs-gpt-4o-mini-tts",
+      "modelA": "gpt-4o-mini-2024-07-18",
+      "modelB": "gpt-4o-mini-tts",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini-2024-07-18::gpt-5",
+      "slug": "gpt-4o-mini-2024-07-18-vs-gpt-5",
+      "modelA": "gpt-4o-mini-2024-07-18",
+      "modelB": "gpt-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini-2024-07-18::gpt-5-image",
+      "slug": "gpt-4o-mini-2024-07-18-vs-gpt-5-image",
+      "modelA": "gpt-4o-mini-2024-07-18",
+      "modelB": "gpt-5-image",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini-transcribe::gpt-4o-mini-tts",
+      "slug": "gpt-4o-mini-transcribe-vs-gpt-4o-mini-tts",
+      "modelA": "gpt-4o-mini-transcribe",
+      "modelB": "gpt-4o-mini-tts",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini::gpt-4o-mini-2024-07-18",
+      "slug": "gpt-4o-mini-vs-gpt-4o-mini-2024-07-18",
+      "modelA": "gpt-4o-mini",
+      "modelB": "gpt-4o-mini-2024-07-18",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini::gpt-4o-mini-transcribe",
+      "slug": "gpt-4o-mini-vs-gpt-4o-mini-transcribe",
+      "modelA": "gpt-4o-mini",
+      "modelB": "gpt-4o-mini-transcribe",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini::gpt-4o-mini-tts",
+      "slug": "gpt-4o-mini-vs-gpt-4o-mini-tts",
+      "modelA": "gpt-4o-mini",
+      "modelB": "gpt-4o-mini-tts",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini::gpt-5",
+      "slug": "gpt-4o-mini-vs-gpt-5",
+      "modelA": "gpt-4o-mini",
+      "modelB": "gpt-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o::gpt-4o-2024-05-13",
+      "slug": "gpt-4o-vs-gpt-4o-2024-05-13",
+      "modelA": "gpt-4o",
+      "modelB": "gpt-4o-2024-05-13",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o::gpt-4o-2024-08-06",
+      "slug": "gpt-4o-vs-gpt-4o-2024-08-06",
+      "modelA": "gpt-4o",
+      "modelB": "gpt-4o-2024-08-06",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-max::gpt-5-1-codex-mini",
+      "slug": "gpt-5-1-codex-max-vs-gpt-5-1-codex-mini",
+      "modelA": "gpt-5-1-codex-max",
+      "modelB": "gpt-5-1-codex-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-max::gpt-5-2-chat",
+      "slug": "gpt-5-1-codex-max-vs-gpt-5-2-chat",
+      "modelA": "gpt-5-1-codex-max",
+      "modelB": "gpt-5-2-chat",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-max::gpt-5-6-sol",
+      "slug": "gpt-5-1-codex-max-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-1-codex-max",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-mini::gpt-5-2-chat",
+      "slug": "gpt-5-1-codex-mini-vs-gpt-5-2-chat",
+      "modelA": "gpt-5-1-codex-mini",
+      "modelB": "gpt-5-2-chat",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-mini::gpt-5-2-codex",
+      "slug": "gpt-5-1-codex-mini-vs-gpt-5-2-codex",
+      "modelA": "gpt-5-1-codex-mini",
+      "modelB": "gpt-5-2-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex-mini::gpt-5-6-terra",
+      "slug": "gpt-5-1-codex-mini-vs-gpt-5-6-terra",
+      "modelA": "gpt-5-1-codex-mini",
+      "modelB": "gpt-5-6-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex::gpt-5-1-codex-max",
+      "slug": "gpt-5-1-codex-vs-gpt-5-1-codex-max",
+      "modelA": "gpt-5-1-codex",
+      "modelB": "gpt-5-1-codex-max",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex::gpt-5-1-codex-mini",
+      "slug": "gpt-5-1-codex-vs-gpt-5-1-codex-mini",
+      "modelA": "gpt-5-1-codex",
+      "modelB": "gpt-5-1-codex-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex::gpt-5-6-sol",
+      "slug": "gpt-5-1-codex-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-1-codex",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1-codex::gpt-5-pro",
+      "slug": "gpt-5-1-codex-vs-gpt-5-pro",
+      "modelA": "gpt-5-1-codex",
+      "modelB": "gpt-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1::gpt-5-1-codex",
+      "slug": "gpt-5-1-vs-gpt-5-1-codex",
+      "modelA": "gpt-5-1",
+      "modelB": "gpt-5-1-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1::gpt-5-1-codex-max",
+      "slug": "gpt-5-1-vs-gpt-5-1-codex-max",
+      "modelA": "gpt-5-1",
+      "modelB": "gpt-5-1-codex-max",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1::gpt-5-nano",
+      "slug": "gpt-5-1-vs-gpt-5-nano",
+      "modelA": "gpt-5-1",
+      "modelB": "gpt-5-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1::gpt-5-pro",
+      "slug": "gpt-5-1-vs-gpt-5-pro",
+      "modelA": "gpt-5-1",
+      "modelB": "gpt-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-chat::gpt-5-2-codex",
+      "slug": "gpt-5-2-chat-vs-gpt-5-2-codex",
+      "modelA": "gpt-5-2-chat",
+      "modelB": "gpt-5-2-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-chat::gpt-5-3-codex",
+      "slug": "gpt-5-2-chat-vs-gpt-5-3-codex",
+      "modelA": "gpt-5-2-chat",
+      "modelB": "gpt-5-3-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-chat::gpt-5-6-sol",
+      "slug": "gpt-5-2-chat-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-2-chat",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-codex::gpt-5-3-codex",
+      "slug": "gpt-5-2-codex-vs-gpt-5-3-codex",
+      "modelA": "gpt-5-2-codex",
+      "modelB": "gpt-5-3-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-codex::gpt-5-4",
+      "slug": "gpt-5-2-codex-vs-gpt-5-4",
+      "modelA": "gpt-5-2-codex",
+      "modelB": "gpt-5-4",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-codex::gpt-5-6-sol",
+      "slug": "gpt-5-2-codex-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-2-codex",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2::gpt-5-2-pro",
+      "slug": "gpt-5-2-pro-vs-gpt-5-2",
+      "modelA": "gpt-5-2-pro",
+      "modelB": "gpt-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-pro::gpt-6-luna",
+      "slug": "gpt-5-2-pro-vs-gpt-6-luna",
+      "modelA": "gpt-5-2-pro",
+      "modelB": "gpt-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2::gpt-5-4-mini",
+      "slug": "gpt-5-2-vs-gpt-5-4-mini",
+      "modelA": "gpt-5-2",
+      "modelB": "gpt-5-4-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2::gpt-oss-120b",
+      "slug": "gpt-5-2-vs-gpt-oss-120b",
+      "modelA": "gpt-5-2",
+      "modelB": "gpt-oss-120b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-3-codex::gpt-5-4",
+      "slug": "gpt-5-3-codex-vs-gpt-5-4",
+      "modelA": "gpt-5-3-codex",
+      "modelB": "gpt-5-4",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-3-codex::gpt-5-4-image-2",
+      "slug": "gpt-5-3-codex-vs-gpt-5-4-image-2",
+      "modelA": "gpt-5-3-codex",
+      "modelB": "gpt-5-4-image-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-image-2::gpt-5-4-nano",
+      "slug": "gpt-5-4-image-2-vs-gpt-5-4-nano",
+      "modelA": "gpt-5-4-image-2",
+      "modelB": "gpt-5-4-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-image-2::gpt-5-5",
+      "slug": "gpt-5-4-image-2-vs-gpt-5-5",
+      "modelA": "gpt-5-4-image-2",
+      "modelB": "gpt-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-mini::gpt-oss-120b",
+      "slug": "gpt-5-4-mini-vs-gpt-oss-120b",
+      "modelA": "gpt-5-4-mini",
+      "modelB": "gpt-oss-120b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-mini::gpt-oss-20b",
+      "slug": "gpt-5-4-mini-vs-gpt-oss-20b",
+      "modelA": "gpt-5-4-mini",
+      "modelB": "gpt-oss-20b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-nano::gpt-5-5",
+      "slug": "gpt-5-4-nano-vs-gpt-5-5",
+      "modelA": "gpt-5-4-nano",
+      "modelB": "gpt-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-nano::gpt-5-5-pro",
+      "slug": "gpt-5-4-nano-vs-gpt-5-5-pro",
+      "modelA": "gpt-5-4-nano",
+      "modelB": "gpt-5-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-pro::gpt-5-4-pro",
+      "slug": "gpt-5-4-pro-vs-gpt-5-2-pro",
+      "modelA": "gpt-5-4-pro",
+      "modelB": "gpt-5-2-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-pro::gpt-6-luna",
+      "slug": "gpt-5-4-pro-vs-gpt-6-luna",
+      "modelA": "gpt-5-4-pro",
+      "modelB": "gpt-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4::gpt-5-4-image-2",
+      "slug": "gpt-5-4-vs-gpt-5-4-image-2",
+      "modelA": "gpt-5-4",
+      "modelB": "gpt-5-4-image-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4::gpt-5-4-nano",
+      "slug": "gpt-5-4-vs-gpt-5-4-nano",
+      "modelA": "gpt-5-4",
+      "modelB": "gpt-5-4-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5-pro::gpt-5-6-cyber",
+      "slug": "gpt-5-5-pro-vs-gpt-5-6-cyber",
+      "modelA": "gpt-5-5-pro",
+      "modelB": "gpt-5-6-cyber",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5-pro::gpt-5-6-luna",
+      "slug": "gpt-5-5-pro-vs-gpt-5-6-luna",
+      "modelA": "gpt-5-5-pro",
+      "modelB": "gpt-5-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5-pro::gpt-5-6-sol-pro",
+      "slug": "gpt-5-5-pro-vs-gpt-5-6-sol-pro",
+      "modelA": "gpt-5-5-pro",
+      "modelB": "gpt-5-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5::gpt-5-5-pro",
+      "slug": "gpt-5-5-vs-gpt-5-5-pro",
+      "modelA": "gpt-5-5",
+      "modelB": "gpt-5-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5::gpt-5-6-cyber",
+      "slug": "gpt-5-5-vs-gpt-5-6-cyber",
+      "modelA": "gpt-5-5",
+      "modelB": "gpt-5-6-cyber",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-cyber::gpt-5-6-luna",
+      "slug": "gpt-5-6-cyber-vs-gpt-5-6-luna",
+      "modelA": "gpt-5-6-cyber",
+      "modelB": "gpt-5-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-cyber::gpt-5-6-luna-pro",
+      "slug": "gpt-5-6-cyber-vs-gpt-5-6-luna-pro",
+      "modelA": "gpt-5-6-cyber",
+      "modelB": "gpt-5-6-luna-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-luna-pro::gpt-5-6-sol",
+      "slug": "gpt-5-6-luna-pro-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-6-luna-pro",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-luna-pro::gpt-5-6-sol-pro",
+      "slug": "gpt-5-6-luna-pro-vs-gpt-5-6-sol-pro",
+      "modelA": "gpt-5-6-luna-pro",
+      "modelB": "gpt-5-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-luna::gpt-5-6-luna-pro",
+      "slug": "gpt-5-6-luna-vs-gpt-5-6-luna-pro",
+      "modelA": "gpt-5-6-luna",
+      "modelB": "gpt-5-6-luna-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-luna::gpt-5-6-sol",
+      "slug": "gpt-5-6-luna-vs-gpt-5-6-sol",
+      "modelA": "gpt-5-6-luna",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol-pro::gpt-5-6-terra",
+      "slug": "gpt-5-6-sol-pro-vs-gpt-5-6-terra",
+      "modelA": "gpt-5-6-sol-pro",
+      "modelB": "gpt-5-6-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol-pro::gpt-5-6-terra-pro",
+      "slug": "gpt-5-6-sol-pro-vs-gpt-5-6-terra-pro",
+      "modelA": "gpt-5-6-sol-pro",
+      "modelB": "gpt-5-6-terra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol::gpt-5-6-sol-pro",
+      "slug": "gpt-5-6-sol-vs-gpt-5-6-sol-pro",
+      "modelA": "gpt-5-6-sol",
+      "modelB": "gpt-5-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol::gpt-5-6-terra",
+      "slug": "gpt-5-6-sol-vs-gpt-5-6-terra",
+      "modelA": "gpt-5-6-sol",
+      "modelB": "gpt-5-6-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol::gpt-5-pro",
+      "slug": "gpt-5-6-sol-vs-gpt-5-pro",
+      "modelA": "gpt-5-6-sol",
+      "modelB": "gpt-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-terra-pro::gpt-6-astra",
+      "slug": "gpt-5-6-terra-pro-vs-gpt-6-astra",
+      "modelA": "gpt-5-6-terra-pro",
+      "modelB": "gpt-6-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-terra-pro::gpt-6-astra-pro",
+      "slug": "gpt-5-6-terra-pro-vs-gpt-6-astra-pro",
+      "modelA": "gpt-5-6-terra-pro",
+      "modelB": "gpt-6-astra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-terra::gpt-5-6-terra-pro",
+      "slug": "gpt-5-6-terra-vs-gpt-5-6-terra-pro",
+      "modelA": "gpt-5-6-terra",
+      "modelB": "gpt-5-6-terra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-terra::gpt-6-astra",
+      "slug": "gpt-5-6-terra-vs-gpt-6-astra",
+      "modelA": "gpt-5-6-terra",
+      "modelB": "gpt-6-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image-mini::gpt-5-mini",
+      "slug": "gpt-5-image-mini-vs-gpt-5-mini",
+      "modelA": "gpt-5-image-mini",
+      "modelB": "gpt-5-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image-mini::gpt-5-nano",
+      "slug": "gpt-5-image-mini-vs-gpt-5-nano",
+      "modelA": "gpt-5-image-mini",
+      "modelB": "gpt-5-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image-mini::gpt-image-2-6-sunburst",
+      "slug": "gpt-5-image-mini-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-5-image-mini",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image::gpt-5-image-mini",
+      "slug": "gpt-5-image-vs-gpt-5-image-mini",
+      "modelA": "gpt-5-image",
+      "modelB": "gpt-5-image-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image::gpt-5-mini",
+      "slug": "gpt-5-image-vs-gpt-5-mini",
+      "modelA": "gpt-5-image",
+      "modelB": "gpt-5-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-image::gpt-image-2-6-sunburst",
+      "slug": "gpt-5-image-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-5-image",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-mini::gpt-5-nano",
+      "slug": "gpt-5-mini-vs-gpt-5-nano",
+      "modelA": "gpt-5-mini",
+      "modelB": "gpt-5-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-mini::gpt-5-pro",
+      "slug": "gpt-5-mini-vs-gpt-5-pro",
+      "modelA": "gpt-5-mini",
+      "modelB": "gpt-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-nano::gpt-5-pro",
+      "slug": "gpt-5-nano-vs-gpt-5-pro",
+      "modelA": "gpt-5-nano",
+      "modelB": "gpt-5-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5::gpt-5-6-sol",
+      "slug": "gpt-5-vs-gpt-5-6-sol",
+      "modelA": "gpt-5",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5::gpt-5-image",
+      "slug": "gpt-5-vs-gpt-5-image",
+      "modelA": "gpt-5",
+      "modelB": "gpt-5-image",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5::gpt-5-image-mini",
+      "slug": "gpt-5-vs-gpt-5-image-mini",
+      "modelA": "gpt-5",
+      "modelB": "gpt-5-image-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol-pro::gpt-6-astra-pro",
+      "slug": "gpt-6-1-sol-pro-vs-gpt-6-astra-pro",
+      "modelA": "gpt-6-1-sol-pro",
+      "modelB": "gpt-6-astra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol-pro::gpt-oss-safeguard-20b",
+      "slug": "gpt-6-1-sol-pro-vs-gpt-oss-safeguard-20b",
+      "modelA": "gpt-6-1-sol-pro",
+      "modelB": "gpt-oss-safeguard-20b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol-pro::o3",
+      "slug": "gpt-6-1-sol-pro-vs-o3",
+      "modelA": "gpt-6-1-sol-pro",
+      "modelB": "o3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-1-sol-pro",
+      "slug": "gpt-6-1-sol-vs-gpt-6-1-sol-pro",
+      "modelA": "gpt-6-1-sol",
+      "modelB": "gpt-6-1-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-astra",
+      "slug": "gpt-6-1-sol-vs-gpt-6-astra",
+      "modelA": "gpt-6-1-sol",
+      "modelB": "gpt-6-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-astra-pro",
+      "slug": "gpt-6-1-sol-vs-gpt-6-astra-pro",
+      "modelA": "gpt-6-1-sol",
+      "modelB": "gpt-6-astra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-oss-safeguard-20b",
+      "slug": "gpt-6-1-sol-vs-gpt-oss-safeguard-20b",
+      "modelA": "gpt-6-1-sol",
+      "modelB": "gpt-oss-safeguard-20b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-sol-healthcare::gpt-6-1-terra-pro",
+      "slug": "gpt-6-1-terra-pro-vs-edenai-gpt-6-2-sol-healthcare",
+      "modelA": "gpt-6-1-terra-pro",
+      "modelB": "edenai-gpt-6-2-sol-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-terra-pro::gpt-6-2-sol",
+      "slug": "gpt-6-1-terra-pro-vs-gpt-6-2-sol",
+      "modelA": "gpt-6-1-terra-pro",
+      "modelB": "gpt-6-2-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-terra::gpt-6-1-terra",
+      "slug": "gpt-6-1-terra-vs-gpt-5-6-terra",
+      "modelA": "gpt-6-1-terra",
+      "modelB": "gpt-5-6-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-mini::gpt-6-1-terra",
+      "slug": "gpt-6-1-terra-vs-gpt-5-mini",
+      "modelA": "gpt-6-1-terra",
+      "modelB": "gpt-5-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-terra::gpt-6-luna-pro",
+      "slug": "gpt-6-1-terra-vs-gpt-6-luna-pro",
+      "modelA": "gpt-6-1-terra",
+      "modelB": "gpt-6-luna-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-terra::gpt-6-sol",
+      "slug": "gpt-6-1-terra-vs-gpt-6-sol",
+      "modelA": "gpt-6-1-terra",
+      "modelB": "gpt-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-2::gpt-6-2-astra-pro",
+      "slug": "gpt-6-2-astra-pro-vs-claude-fable-5-2",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "claude-fable-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-2-astra-pro",
+      "slug": "gpt-6-2-astra-pro-vs-edenai-gpt-6-2-astra-healthcare",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "edenai-gpt-6-2-astra-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-carbon::gpt-6-2-astra-pro",
+      "slug": "gpt-6-2-astra-pro-vs-gemini-4-carbon",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gemini-4-carbon",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-neon::gpt-6-2-astra-pro",
+      "slug": "gpt-6-2-astra-pro-vs-gemini-4-neon",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gemini-4-neon",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-2-astra-pro",
+      "slug": "gpt-6-2-astra-pro-vs-gpt-6-2-astra",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gpt-6-2-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::gpt-6-2-sol-pro",
+      "slug": "gpt-6-2-astra-pro-vs-gpt-6-2-sol-pro",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gpt-6-2-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::gpt-6-3-astra",
+      "slug": "gpt-6-2-astra-pro-vs-gpt-6-3-astra",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gpt-6-3-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::gpt-6-sol-pro",
+      "slug": "gpt-6-2-astra-pro-vs-gpt-6-sol-pro",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "gpt-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::kilo-google-gemini-neon-latest",
+      "slug": "gpt-6-2-astra-pro-vs-kilo-google-gemini-neon-latest",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "kilo-google-gemini-neon-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::openrouter-google-gemini-carbon-latest",
+      "slug": "gpt-6-2-astra-pro-vs-openrouter-google-gemini-carbon-latest",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "openrouter-google-gemini-carbon-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra-pro::qwen3-8-max-prime",
+      "slug": "gpt-6-2-astra-pro-vs-qwen3-8-max-prime",
+      "modelA": "gpt-6-2-astra-pro",
+      "modelB": "qwen3-8-max-prime",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-opus-5-5::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-claude-opus-5-5",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "claude-opus-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-deepseek-v4-1-flash",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "deepseek-v4-1-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-edenai-gpt-6-2-astra-healthcare",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "edenai-gpt-6-2-astra-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-hydrogen::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-gemini-4-hydrogen",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gemini-4-hydrogen",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-gpt-5-4",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-5-4",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-5::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-gpt-5-5",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-2-astra",
+      "slug": "gpt-6-2-astra-vs-gpt-6-1-sol",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-6-1-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-astra",
+      "slug": "gpt-6-2-astra-vs-gpt-6-astra",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-6-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-sol",
+      "slug": "gpt-6-2-astra-vs-gpt-6-sol",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-sol-pro",
+      "slug": "gpt-6-2-astra-vs-gpt-6-sol-pro",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "gpt-6-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::qwen4-max",
+      "slug": "gpt-6-2-astra-vs-qwen4-max",
+      "modelA": "gpt-6-2-astra",
+      "modelB": "qwen4-max",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-2-sol-pro",
+      "slug": "gpt-6-2-sol-pro-vs-edenai-gpt-6-2-astra-healthcare",
+      "modelA": "gpt-6-2-sol-pro",
+      "modelB": "edenai-gpt-6-2-astra-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-nano::gpt-6-2-sol-pro",
+      "slug": "gpt-6-2-sol-pro-vs-gpt-5-4-nano",
+      "modelA": "gpt-6-2-sol-pro",
+      "modelB": "gpt-5-4-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol-pro::gpt-6-2-sol-pro",
+      "slug": "gpt-6-2-sol-pro-vs-gpt-6-1-sol-pro",
+      "modelA": "gpt-6-2-sol-pro",
+      "modelB": "gpt-6-1-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-2-sol-pro",
+      "slug": "gpt-6-2-sol-pro-vs-gpt-6-2-astra",
+      "modelA": "gpt-6-2-sol-pro",
+      "modelB": "gpt-6-2-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-5-5::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-claude-sonnet-5-5",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "deepseek-v4-1-flash-1017::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-deepseek-v4-1-flash-1017",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "deepseek-v4-1-flash-1017",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-sol-healthcare::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-edenai-gpt-6-2-sol-healthcare",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "edenai-gpt-6-2-sol-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-hydrogen::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-gemini-4-hydrogen",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "gemini-4-hydrogen",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-1::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-gpt-5-1",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "gpt-5-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-3-codex::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-gpt-5-3-codex",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "gpt-5-3-codex",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-gpt-6-1-sol",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "gpt-6-1-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-terra::gpt-6-2-sol",
+      "slug": "gpt-6-2-sol-vs-gpt-6-1-terra",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "gpt-6-1-terra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-sol::o3",
+      "slug": "gpt-6-2-sol-vs-o3",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "o3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-sol::o3-pro",
+      "slug": "gpt-6-2-sol-vs-o3-pro",
+      "modelA": "gpt-6-2-sol",
+      "modelB": "o3-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-fable-5-2::gpt-6-3-astra",
+      "slug": "gpt-6-3-astra-vs-claude-fable-5-2",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "claude-fable-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "edenai-gpt-6-2-astra-healthcare::gpt-6-3-astra",
+      "slug": "gpt-6-3-astra-vs-edenai-gpt-6-2-astra-healthcare",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "edenai-gpt-6-2-astra-healthcare",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gemini-4-neon::gpt-6-3-astra",
+      "slug": "gpt-6-3-astra-vs-gemini-4-neon",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "gemini-4-neon",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-astra::gpt-6-3-astra",
+      "slug": "gpt-6-3-astra-vs-gpt-6-2-astra",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "gpt-6-2-astra",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-sol-pro::gpt-6-3-astra",
+      "slug": "gpt-6-3-astra-vs-gpt-6-2-sol-pro",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "gpt-6-2-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-3-astra::kilo-google-gemini-neon-latest",
+      "slug": "gpt-6-3-astra-vs-kilo-google-gemini-neon-latest",
+      "modelA": "gpt-6-3-astra",
+      "modelB": "kilo-google-gemini-neon-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-astra::gpt-6-astra-pro",
+      "slug": "gpt-6-astra-vs-gpt-6-astra-pro",
+      "modelA": "gpt-6-astra",
+      "modelB": "gpt-6-astra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-nano::gpt-6-luna-pro",
+      "slug": "gpt-6-luna-pro-vs-gpt-5-4-nano",
+      "modelA": "gpt-6-luna-pro",
+      "modelB": "gpt-5-4-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-pro::gpt-6-luna-pro",
+      "slug": "gpt-6-luna-pro-vs-gpt-5-4-pro",
+      "modelA": "gpt-6-luna-pro",
+      "modelB": "gpt-5-4-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-luna-pro::gpt-6-sol",
+      "slug": "gpt-6-luna-pro-vs-gpt-6-sol",
+      "modelA": "gpt-6-luna-pro",
+      "modelB": "gpt-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4-1",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4-1",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4-1-mini::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4-1-mini",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4-1-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4o",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4o",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-08-06::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4o-2024-08-06",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4o-2024-08-06",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-2024-11-20::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4o-2024-11-20",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4o-2024-11-20",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-4o-mini::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-4o-mini",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-4o-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-5-2",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-5-2",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-mini::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-5-4-mini",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-5-4-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-nano::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-5-4-nano",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-5-4-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-luna::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-5-6-luna",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-5-6-luna",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-nano::gpt-6-luna",
+      "slug": "gpt-6-luna-vs-gpt-5-nano",
+      "modelA": "gpt-6-luna",
+      "modelB": "gpt-5-nano",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol-pro::gpt-6-sol-pro",
+      "slug": "gpt-6-sol-pro-vs-gpt-6-1-sol-pro",
+      "modelA": "gpt-6-sol-pro",
+      "modelB": "gpt-6-1-sol-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-terra-pro::gpt-6-sol-pro",
+      "slug": "gpt-6-sol-pro-vs-gpt-6-1-terra-pro",
+      "modelA": "gpt-6-sol-pro",
+      "modelB": "gpt-6-1-terra-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-2-sol::gpt-6-sol-pro",
+      "slug": "gpt-6-sol-pro-vs-gpt-6-2-sol",
+      "modelA": "gpt-6-sol-pro",
+      "modelB": "gpt-6-2-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-2-pro::gpt-6-sol",
+      "slug": "gpt-6-sol-vs-gpt-5-2-pro",
+      "modelA": "gpt-6-sol",
+      "modelB": "gpt-5-2-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-4-pro::gpt-6-sol",
+      "slug": "gpt-6-sol-vs-gpt-5-4-pro",
+      "modelA": "gpt-6-sol",
+      "modelB": "gpt-5-4-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-5-6-sol::gpt-6-sol",
+      "slug": "gpt-6-sol-vs-gpt-5-6-sol",
+      "modelA": "gpt-6-sol",
+      "modelB": "gpt-5-6-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-6-1-sol::gpt-6-sol",
+      "slug": "gpt-6-sol-vs-gpt-6-1-sol",
+      "modelA": "gpt-6-sol",
+      "modelB": "gpt-6-1-sol",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio-1-5::gpt-audio-mini",
+      "slug": "gpt-audio-1-5-vs-gpt-audio-mini",
+      "modelA": "gpt-audio-1-5",
+      "modelB": "gpt-audio-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio-1-5::gpt-chat-latest",
+      "slug": "gpt-audio-1-5-vs-gpt-chat-latest",
+      "modelA": "gpt-audio-1-5",
+      "modelB": "gpt-chat-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio-mini::gpt-chat-latest",
+      "slug": "gpt-audio-mini-vs-gpt-chat-latest",
+      "modelA": "gpt-audio-mini",
+      "modelB": "gpt-chat-latest",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio-mini::gpt-image-2-6-sunburst",
+      "slug": "gpt-audio-mini-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-audio-mini",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio::gpt-audio-1-5",
+      "slug": "gpt-audio-vs-gpt-audio-1-5",
+      "modelA": "gpt-audio",
+      "modelB": "gpt-audio-1-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio::gpt-audio-mini",
+      "slug": "gpt-audio-vs-gpt-audio-mini",
+      "modelA": "gpt-audio",
+      "modelB": "gpt-audio-mini",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-chat-latest::gpt-image-2-6-sunburst",
+      "slug": "gpt-chat-latest-vs-gpt-image-2-6-sunburst",
+      "modelA": "gpt-chat-latest",
+      "modelB": "gpt-image-2-6-sunburst",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio::gpt-oss-120b",
+      "slug": "gpt-oss-120b-vs-gpt-audio",
+      "modelA": "gpt-oss-120b",
+      "modelB": "gpt-audio",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-oss-120b::gpt-oss-20b",
+      "slug": "gpt-oss-120b-vs-gpt-oss-20b",
+      "modelA": "gpt-oss-120b",
+      "modelB": "gpt-oss-20b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio::gpt-oss-20b",
+      "slug": "gpt-oss-20b-vs-gpt-audio",
+      "modelA": "gpt-oss-20b",
+      "modelB": "gpt-audio",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-audio-1-5::gpt-oss-20b",
+      "slug": "gpt-oss-20b-vs-gpt-audio-1-5",
+      "modelA": "gpt-oss-20b",
+      "modelB": "gpt-audio-1-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-oss-safeguard-20b::o3",
+      "slug": "gpt-oss-safeguard-20b-vs-o3",
+      "modelA": "gpt-oss-safeguard-20b",
+      "modelB": "o3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "gpt-oss-safeguard-20b::o3-pro",
+      "slug": "gpt-oss-safeguard-20b-vs-o3-pro",
+      "modelA": "gpt-oss-safeguard-20b",
+      "modelB": "o3-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "grok-4-3::grok-4-6",
+      "slug": "grok-4-6-vs-grok-4-3",
+      "modelA": "grok-4-6",
+      "modelB": "grok-4-3",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "grok-4-5::grok-4-6",
+      "slug": "grok-4-6-vs-grok-4-5",
+      "modelA": "grok-4-6",
+      "modelB": "grok-4-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "grok-4-6::kimi-k2-7-code",
+      "slug": "grok-4-6-vs-kimi-k2-7-code",
+      "modelA": "grok-4-6",
+      "modelB": "kimi-k2-7-code",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "grok-4-6::grok-4-7",
+      "slug": "grok-4-7-vs-grok-4-6",
+      "modelA": "grok-4-7",
+      "modelB": "grok-4-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "kimi-k2-0905::kimi-k2-5",
+      "slug": "kimi-k2-0905-vs-kimi-k2-5",
+      "modelA": "kimi-k2-0905",
+      "modelB": "kimi-k2-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "kimi-k2-5::kimi-k2-6",
+      "slug": "kimi-k2-5-vs-kimi-k2-6",
+      "modelA": "kimi-k2-5",
+      "modelB": "kimi-k2-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "kimi-k2-6::kimi-k3-1-pro",
+      "slug": "kimi-k3-1-pro-vs-kimi-k2-6",
+      "modelA": "kimi-k3-1-pro",
+      "modelB": "kimi-k2-6",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "kimi-k2-7-code::kimi-k3",
+      "slug": "kimi-k3-vs-kimi-k2-7-code",
+      "modelA": "kimi-k3",
+      "modelB": "kimi-k2-7-code",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "llama-3-1-70b-instruct::llama-3-3-70b-instruct",
+      "slug": "llama-3-1-70b-instruct-vs-llama-3-3-70b-instruct",
+      "modelA": "llama-3-1-70b-instruct",
+      "modelB": "llama-3-3-70b-instruct",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "llama-3-1-8b-instruct::llama-3-2-3b-instruct",
+      "slug": "llama-3-1-8b-instruct-vs-llama-3-2-3b-instruct",
+      "modelA": "llama-3-1-8b-instruct",
+      "modelB": "llama-3-2-3b-instruct",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "minimax-m2-5::minimax-m3",
+      "slug": "minimax-m3-vs-minimax-m2-5",
+      "modelA": "minimax-m3",
+      "modelB": "minimax-m2-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "minimax-m2-7::minimax-m3",
+      "slug": "minimax-m3-vs-minimax-m2-7",
+      "modelA": "minimax-m3",
+      "modelB": "minimax-m2-7",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-large-2407::mistral-large-2512",
+      "slug": "mistral-large-2407-vs-mistral-large-2512",
+      "modelA": "mistral-large-2407",
+      "modelB": "mistral-large-2512",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-large::mistral-large-4-0",
+      "slug": "mistral-large-4-0-vs-mistral-large",
+      "modelA": "mistral-large-4-0",
+      "modelB": "mistral-large",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-large-2512::mistral-large-4-0",
+      "slug": "mistral-large-4-0-vs-mistral-large-2512",
+      "modelA": "mistral-large-4-0",
+      "modelB": "mistral-large-2512",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-large-4-0::mistral-medium-3-5",
+      "slug": "mistral-large-4-0-vs-mistral-medium-3-5",
+      "modelA": "mistral-large-4-0",
+      "modelB": "mistral-medium-3-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-small-24b-instruct-2501::mistral-small-3-2-24b-instruct",
+      "slug": "mistral-small-24b-instruct-2501-vs-mistral-small-3-2-24b-instruct",
+      "modelA": "mistral-small-24b-instruct-2501",
+      "modelB": "mistral-small-3-2-24b-instruct",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-nemo::mistral-small-2603",
+      "slug": "mistral-small-2603-vs-mistral-nemo",
+      "modelA": "mistral-small-2603",
+      "modelB": "mistral-nemo",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-saba::mistral-small-2603",
+      "slug": "mistral-small-2603-vs-mistral-saba",
+      "modelA": "mistral-small-2603",
+      "modelB": "mistral-saba",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-small-2603::mistral-small-3-2-24b-instruct",
+      "slug": "mistral-small-2603-vs-mistral-small-3-2-24b-instruct",
+      "modelA": "mistral-small-2603",
+      "modelB": "mistral-small-3-2-24b-instruct",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "mistral-small-3-1-24b-instruct::mistral-small-3-2-24b-instruct",
+      "slug": "mistral-small-3-1-24b-instruct-vs-mistral-small-3-2-24b-instruct",
+      "modelA": "mistral-small-3-1-24b-instruct",
+      "modelB": "mistral-small-3-2-24b-instruct",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "nano-gpt-arnict-sillying-beta::nano-gpt-arnict-sillying-beta-thinking",
+      "slug": "nano-gpt-arnict-sillying-beta-vs-nano-gpt-arnict-sillying-beta-thinking",
+      "modelA": "nano-gpt-arnict-sillying-beta",
+      "modelB": "nano-gpt-arnict-sillying-beta-thinking",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "o3::o3-pro",
+      "slug": "o3-vs-o3-pro",
+      "modelA": "o3",
+      "modelB": "o3-pro",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen-2-5-coder-32b-instruct::qwen3-32b",
+      "slug": "qwen-2-5-coder-32b-instruct-vs-qwen3-32b",
+      "modelA": "qwen-2-5-coder-32b-instruct",
+      "modelB": "qwen3-32b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-haiku-5-5::qwen-3-7-flash",
+      "slug": "qwen-3-7-flash-vs-claude-haiku-5-5",
+      "modelA": "qwen-3-7-flash",
+      "modelB": "claude-haiku-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "claude-sonnet-5-5::qwen-3-7-flash",
+      "slug": "qwen-3-7-flash-vs-claude-sonnet-5-5",
+      "modelA": "qwen-3-7-flash",
+      "modelB": "claude-sonnet-5-5",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-14b::qwen3-30b-a3b-instruct-2507",
+      "slug": "qwen3-14b-vs-qwen3-30b-a3b-instruct-2507",
+      "modelA": "qwen3-14b",
+      "modelB": "qwen3-30b-a3b-instruct-2507",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-6-flash::qwen3-7-flash",
+      "slug": "qwen3-7-flash-vs-qwen3-6-flash",
+      "modelA": "qwen3-7-flash",
+      "modelB": "qwen3-6-flash",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-5-plus-20260420::qwen3-7-plus",
+      "slug": "qwen3-7-plus-vs-qwen3-5-plus-20260420",
+      "modelA": "qwen3-7-plus",
+      "modelB": "qwen3-5-plus-20260420",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-6-plus::qwen3-7-plus",
+      "slug": "qwen3-7-plus-vs-qwen3-6-plus",
+      "modelA": "qwen3-7-plus",
+      "modelB": "qwen3-6-plus",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-7-plus::qwen3-coder-next",
+      "slug": "qwen3-7-plus-vs-qwen3-coder-next",
+      "modelA": "qwen3-7-plus",
+      "modelB": "qwen3-coder-next",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-coder::qwen3-coder-next",
+      "slug": "qwen3-coder-vs-qwen3-coder-next",
+      "modelA": "qwen3-coder",
+      "modelB": "qwen3-coder-next",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "qwen3-6-35b-a3b::qwen4-35b-a3b",
+      "slug": "qwen4-35b-a3b-vs-qwen3-6-35b-a3b",
+      "modelA": "qwen4-35b-a3b",
+      "modelB": "qwen3-6-35b-a3b",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    },
+    {
+      "pairId": "text-embedding-3-large::text-embedding-3-small",
+      "slug": "text-embedding-3-large-vs-text-embedding-3-small",
+      "modelA": "text-embedding-3-large",
+      "modelB": "text-embedding-3-small",
+      "status": "published",
+      "firstPublishedAt": "unknown",
+      "registeredAt": "2026-12-26",
+      "origin": "seed_existing_catalog"
+    }
+  ]
+}

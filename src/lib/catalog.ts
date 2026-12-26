@@ -26,6 +26,12 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import featuredPairsFallback from '../data/featured-compare-pairs.json';
+import publishedComparisonsJson from '../data/published-comparisons.json';
+import {
+  resolvePublishedComparisonBySlug,
+  resolvePublishedComparisons,
+  type ComparisonRegistryFile,
+} from './comparisonRegistry';
 import {
   applyLiveRegistryPricing,
   getAllLiveRegistryRecords,
@@ -1457,6 +1463,22 @@ export function getPinnedComparisonSlugs(): string[] {
   return raw
     .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
     .map((s) => s.trim().toLowerCase());
+}
+
+export function getPublishedComparisonPairs(): ComparisonPair[] {
+  return resolvePublishedComparisons(
+    publishedComparisonsJson as ComparisonRegistryFile,
+    ALL_MODELS,
+  ).map(({ slug, modelA, modelB }) => ({ slug, modelA, modelB }));
+}
+
+export function getPublishedComparisonBySlug(slug: string): ComparisonPair | null {
+  const match = resolvePublishedComparisonBySlug(
+    publishedComparisonsJson as ComparisonRegistryFile,
+    ALL_MODELS,
+    slug,
+  );
+  return match ? { slug: match.slug, modelA: match.modelA, modelB: match.modelB } : null;
 }
 
 export function getAutoComparisonPairs(limit = 120): ComparisonPair[] {

@@ -1,5 +1,8 @@
 import { workloadValue } from '@/lib/ranking';
-import { getAutoComparisonPairs } from '@/lib/catalog';
+import {
+  getPublishedComparisonBySlug,
+  getPublishedComparisonPairs,
+} from '@/lib/catalog';
 import { comparisonLink } from '@/lib/comparisonLinks';
 import { buildCompareModelProjection } from '@/lib/compareModelData';
 import React from 'react';
@@ -25,11 +28,11 @@ import { clampMetaDescription, canonicalUrl } from '../../../lib/seo';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAutoComparisonPairs(300).map(({ slug }) => ({ slug }));
+  return getPublishedComparisonPairs().map(({ slug }) => ({ slug }));
 }
 
 function resolvePair(slug: string): { slug: string; modelA: CatalogModel; modelB: CatalogModel } | null {
-  return parseComparisonSlug(slug);
+  return getPublishedComparisonBySlug(slug) ?? parseComparisonSlug(slug);
 }
 
 function fmtScore(val: number | null): string {
@@ -306,7 +309,7 @@ export default async function ComparePage({
   // full CatalogModel objects and 300 report slugs into every static pair page.
   const slimA = buildCompareModelProjection(modelA);
   const slimB = buildCompareModelProjection(modelB);
-  const reportSlugSet = new Set(getAutoComparisonPairs(300).map((p) => p.slug));
+  const reportSlugSet = new Set(getPublishedComparisonPairs().map((p) => p.slug));
   const activePeers = getActivelyTrackedCatalogModels().filter(
     (m) => m.slug !== modelA.slug && m.slug !== modelB.slug,
   );

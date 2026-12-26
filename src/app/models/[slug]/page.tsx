@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   ALL_MODELS,
-  getAutoComparisonPairs,
+  getPublishedComparisonPairs,
   getIncludedCatalogModels,
   getModelBySlug,
   getModelEvidenceProfile,
@@ -721,7 +721,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     ...MULTIMODAL_CALCULATOR_ROUTES.filter((r) => readyMultimodalCats.has(r.category as never)),
   ];
 
-  const reportSlugSet = new Set(getAutoComparisonPairs(300).map((p) => p.slug));
+  const reportSlugSet = new Set(getPublishedComparisonPairs().map((p) => p.slug));
   const evidenceProfile = getModelEvidenceProfile(model);
   const provenanceRows = [
     { label: 'API Pricing', prov: model.pricingProvenance, fieldEvidence: evidenceProfile.fields.pricing },
