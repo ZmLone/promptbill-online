@@ -7,6 +7,7 @@
 import {
   getModelCanonicalArchitecture,
   getModelCapabilityProfile,
+  getModelStructuredRates,
   getModelUseCaseProfile,
   type CatalogModel,
 } from './catalog';
@@ -18,6 +19,8 @@ import {
   getReadyPricingCategories,
 } from './discoveryProjections';
 import { normalizeCanonicalLifecycle } from './modelLicense';
+import { classifyModelTask, formatVerifiedModelPricing } from './comparisonModality';
+import { formatTokenPrice } from './formatPrice';
 import type { CompareModelProjection } from './compareEngine';
 
 export interface CompareRelatedMatchup {
@@ -35,6 +38,8 @@ export function buildCompareModelProjection(model: CatalogModel): CompareModelPr
   const license = buildCompactLicenseSummary(model);
   const lifecycle = normalizeCanonicalLifecycle(model);
   const evidence = buildCompactEvidenceSummary(model);
+  const isSpecialPricing =
+    classifyModelTask(model) !== 'text' || model.pricingUnit !== 'per_1m_tokens';
 
   return {
     id: model.id,
@@ -110,5 +115,13 @@ export function buildCompareModelProjection(model: CatalogModel): CompareModelPr
     },
     readyCategories: getReadyPricingCategories(model),
     endpoints: buildCompactEndpoints(model),
+    ...(isSpecialPricing
+      ? {
+          modalityPricingSummary: formatVerifiedModelPricing(
+            { ...model, structuredRates: getModelStructuredRates(model.slug) },
+            (n) => formatTokenPrice(n),
+          ),
+        }
+      : {}),
   };
 }

@@ -13,13 +13,16 @@ import {
   getActivelyTrackedCatalogModels,
   getModelEvidenceProfile,
   getModelStatusBadge,
+  getModelStructuredRates,
   type CatalogModel,
 } from '../../../lib/catalog';
 import {
   evaluateComparisonCompatibility,
+  formatVerifiedModelPricing,
   isInputOnlyTokenModel,
   taskCalculatorLink,
 } from '../../../lib/comparisonModality';
+import { pricingUnitLabel } from '../../../lib/modelTypes';
 import { calculateModelCost } from '../../../lib/pricingEngine';
 import { ModelDetailShell } from '../../../components/ModelDetailShell';
 import { ModelStatusBadge } from '../../../components/ModelStatusBadge';
@@ -47,6 +50,13 @@ function fmtRate(val: number | null): string {
   return formatTokenPrice(val);
 }
 
+function fmtVerifiedPrice(model: CatalogModel): string {
+  return formatVerifiedModelPricing(
+    { ...model, structuredRates: getModelStructuredRates(model.slug) },
+    fmtRate,
+  );
+}
+
 function fmtSpeed(val: number | null, isNonGen?: boolean): string {
   if (isNonGen) return 'Single-pass';
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? `${val} tok/s` : 'N/A';
@@ -54,6 +64,7 @@ function fmtSpeed(val: number | null, isNonGen?: boolean): string {
 
 function getBlended3to1Number(m: CatalogModel): number | null {
   if (
+    m.pricingUnit === 'per_1m_tokens' &&
     typeof m.inputPer1M === 'number' &&
     Number.isFinite(m.inputPer1M) &&
     typeof m.outputPer1M === 'number' &&
@@ -96,10 +107,6 @@ function buildSearchTitle(modelA: CatalogModel, modelB: CatalogModel): string {
   return pair;
 }
 
-function fmtOptionalOutput(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? fmtRate(val) : 'Not listed';
-}
-
 function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): string {
   const compat = evaluateComparisonCompatibility(modelA, modelB);
   if (!compat.compatible) {
@@ -113,16 +120,10 @@ function buildSearchDescription(modelA: CatalogModel, modelB: CatalogModel): str
     );
   }
   if (compat.isNonTextSameTask) {
-    const outA =
-      typeof modelA.outputPer1M === 'number' && Number.isFinite(modelA.outputPer1M)
-        ? `${fmtRate(modelA.outputPer1M)} output`
-        : 'unlisted output';
-    const outB =
-      typeof modelB.outputPer1M === 'number' && Number.isFinite(modelB.outputPer1M)
-        ? `${fmtRate(modelB.outputPer1M)} output`
-        : 'unlisted output';
+    const pA = fmtVerifiedPrice(modelA);
+    const pB = fmtVerifiedPrice(modelB);
     return clampMetaDescription(
-      `${modelA.name} vs ${modelB.name} (${compat.labelA}): ${modelA.name} lists ${fmtRate(modelA.inputPer1M)} input / ${outA} vs ${fmtRate(modelB.inputPer1M)} input / ${outB} per 1M tokens.`,
+      `${modelA.name} vs ${modelB.name} (${compat.labelA}): ${pA} vs ${pB}. Compare verified billing units and specifications.`,
     );
   }
   const raw = `${modelA.name} vs ${modelB.name} API costs per million tokens at a 3:1 input/output mix are ${fmtBlended3to1(modelA)} and ${fmtBlended3to1(modelB)} respectively. Compare benchmarks and speed.`;
@@ -219,21 +220,21 @@ export default async function ComparePage({
   const inputOnlyB = isInputOnlyTokenModel(modelB);
   const calcLinkA = taskCalculatorLink(compat.taskA);
   const calcLinkB = taskCalculatorLink(compat.taskB);
+  const verifiedPriceA = fmtVerifiedPrice(modelA);
+  const verifiedPriceB = fmtVerifiedPrice(modelB);
+  const isTokenA = modelA.pricingUnit === 'per_1m_tokens';
+  const isTokenB = modelB.pricingUnit === 'per_1m_tokens';
 
   const blendNumA = compat.isTextPair ? getBlended3to1Number(modelA) : null;
   const blendNumB = compat.isTextPair ? getBlended3to1Number(modelB) : null;
 
   let costVerdictSentence: string;
   if (!compat.compatible) {
-    costVerdictSentence = `${modelA.name} is a ${compat.labelA} model (${fmtRate(modelA.inputPer1M)} input / ${
-      inputOnlyA ? 'input-only' : fmtOptionalOutput(modelA.outputPer1M)
-    } output per 1M tokens) and ${modelB.name} is a ${compat.labelB} model (${fmtRate(modelB.inputPer1M)} input / ${
-      inputOnlyB ? 'input-only' : fmtOptionalOutput(modelB.outputPer1M)
-    } output per 1M tokens). Because these models serve different tasks, blended token costs are not directly comparable.`;
+    costVerdictSentence = `${modelA.name} is a ${compat.labelA} model (${verifiedPriceA}) and ${modelB.name} is a ${compat.labelB} model (${verifiedPriceB}). Because these models serve different tasks, blended token costs are not directly comparable.`;
   } else if (compat.isEmbeddingPair) {
     const inA = typeof modelA.inputPer1M === 'number' && Number.isFinite(modelA.inputPer1M) ? modelA.inputPer1M : null;
     const inB = typeof modelB.inputPer1M === 'number' && Number.isFinite(modelB.inputPer1M) ? modelB.inputPer1M : null;
-    if (inA !== null && inB !== null && inA > 0 && inB > 0) {
+    if (isTokenA && isTokenB && inA !== null && inB !== null && inA > 0 && inB > 0) {
       if (Math.abs(inA - inB) < 1e-6) {
         costVerdictSentence = `${modelA.name} and ${modelB.name} tie on embedding input pricing at ${fmtRate(inA)} per 1M input tokens.`;
       } else {
@@ -245,14 +246,10 @@ export default async function ComparePage({
         costVerdictSentence = `${cheaper.name} (${normalizeProvider(cheaper.provider).name}) is ${pctCheaper}% cheaper on embedding input cost at ${fmtRate(cheapNum)}/1M input tokens versus ${fmtRate(priceNum)}/1M for ${pricier.name} (${normalizeProvider(pricier.provider).name}). Embeddings are billed on input tokens only.`;
       }
     } else {
-      costVerdictSentence = `${modelA.name} lists ${fmtRate(inA)} per 1M input tokens compared to ${fmtRate(inB)} per 1M input tokens for ${modelB.name}.`;
+      costVerdictSentence = `${modelA.name} lists ${verifiedPriceA} compared to ${verifiedPriceB} for ${modelB.name}.`;
     }
   } else if (compat.isNonTextSameTask) {
-    costVerdictSentence = `${modelA.name} (${compat.labelA}) lists ${fmtRate(modelA.inputPer1M)} input / ${fmtOptionalOutput(
-      modelA.outputPer1M,
-    )} output per 1M tokens compared to ${fmtRate(modelB.inputPer1M)} input / ${fmtOptionalOutput(
-      modelB.outputPer1M,
-    )} output per 1M tokens for ${modelB.name}.`;
+    costVerdictSentence = `${modelA.name} (${compat.labelA}) lists ${verifiedPriceA} compared to ${verifiedPriceB} for ${modelB.name}.`;
   } else if (blendNumA !== null && blendNumB !== null && blendNumA > 0 && blendNumB > 0) {
     if (Math.abs(blendNumA - blendNumB) < 1e-6) {
       costVerdictSentence = `${modelA.name} and ${modelB.name} tie on 3:1 blended API pricing at ${fmtBlended3to1(
@@ -271,11 +268,7 @@ export default async function ComparePage({
       }).`;
     }
   } else {
-    costVerdictSentence = `${modelA.name} lists ${fmtRate(modelA.inputPer1M)} input / ${fmtRate(
-      modelA.outputPer1M
-    )} output per 1M tokens compared to ${fmtRate(modelB.inputPer1M)} input / ${fmtRate(
-      modelB.outputPer1M
-    )} output per 1M for ${modelB.name}.`;
+    costVerdictSentence = `${modelA.name} lists ${verifiedPriceA} compared to ${verifiedPriceB} for ${modelB.name}.`;
   }
 
   const qualityAndSpeedBits: string[] = [];
@@ -326,7 +319,8 @@ export default async function ComparePage({
         { metric: 'Status', valA: badgeA?.label ?? 'Active', valB: badgeB?.label ?? 'Active' },
         { metric: 'Provider', valA: provA.name, valB: provB.name },
         { metric: 'Model Category', valA: compat.labelA, valB: compat.labelB },
-        { metric: 'Input Price (USD / 1M)', valA: fmtRate(modelA.inputPer1M), valB: fmtRate(modelB.inputPer1M) },
+        { metric: 'Billing Unit', valA: pricingUnitLabel(modelA.pricingUnit), valB: pricingUnitLabel(modelB.pricingUnit) },
+        { metric: 'Input Price (USD / 1M)', valA: isTokenA ? fmtRate(modelA.inputPer1M) : `Not token-billed (${pricingUnitLabel(modelA.pricingUnit)})`, valB: isTokenB ? fmtRate(modelB.inputPer1M) : `Not token-billed (${pricingUnitLabel(modelB.pricingUnit)})` },
         { metric: 'Batch Discount', valA: fmtBatch(modelA), valB: fmtBatch(modelB) },
         { metric: 'Context Window', valA: modelA.contextWindow || 'N/A', valB: modelB.contextWindow || 'N/A' },
         { metric: 'Processing Mode', valA: 'Single-pass (no output tokens)', valB: 'Single-pass (no output tokens)' },
@@ -336,11 +330,29 @@ export default async function ComparePage({
         { metric: 'Status', valA: badgeA?.label ?? 'Active', valB: badgeB?.label ?? 'Active' },
         { metric: 'Provider', valA: provA.name, valB: provB.name },
         { metric: 'Model Category', valA: compat.labelA, valB: compat.labelB },
-        { metric: 'Input Price (USD / 1M)', valA: fmtRate(modelA.inputPer1M), valB: fmtRate(modelB.inputPer1M) },
+        { metric: 'Billing Unit', valA: pricingUnitLabel(modelA.pricingUnit), valB: pricingUnitLabel(modelB.pricingUnit) },
+        { metric: 'Listed API Rates', valA: verifiedPriceA, valB: verifiedPriceB },
+        {
+          metric: 'Input Price (USD / 1M)',
+          valA: isTokenA ? fmtRate(modelA.inputPer1M) : `Not token-billed (${pricingUnitLabel(modelA.pricingUnit)})`,
+          valB: isTokenB ? fmtRate(modelB.inputPer1M) : `Not token-billed (${pricingUnitLabel(modelB.pricingUnit)})`,
+        },
         {
           metric: 'Output Price (USD / 1M)',
-          valA: inputOnlyA ? 'N/A (input-only)' : fmtOptionalOutput(modelA.outputPer1M),
-          valB: inputOnlyB ? 'N/A (input-only)' : fmtOptionalOutput(modelB.outputPer1M),
+          valA: !isTokenA
+            ? `Not token-billed (${pricingUnitLabel(modelA.pricingUnit)})`
+            : inputOnlyA
+              ? 'N/A (input-only)'
+              : typeof modelA.outputPer1M === 'number' && Number.isFinite(modelA.outputPer1M)
+                ? fmtRate(modelA.outputPer1M)
+                : 'See listed API rates',
+          valB: !isTokenB
+            ? `Not token-billed (${pricingUnitLabel(modelB.pricingUnit)})`
+            : inputOnlyB
+              ? 'N/A (input-only)'
+              : typeof modelB.outputPer1M === 'number' && Number.isFinite(modelB.outputPer1M)
+                ? fmtRate(modelB.outputPer1M)
+                : 'See listed API rates',
         },
         { metric: 'Batch Discount', valA: fmtBatch(modelA), valB: fmtBatch(modelB) },
         { metric: 'Context Window', valA: modelA.contextWindow || 'N/A', valB: modelB.contextWindow || 'N/A' },
@@ -377,11 +389,7 @@ export default async function ComparePage({
         },
         {
           q: `What are the listed API prices for ${modelA.name} and ${modelB.name}?`,
-          a: `${modelA.name} lists ${fmtRate(modelA.inputPer1M)} input / ${
-            inputOnlyA ? 'input-only' : fmtOptionalOutput(modelA.outputPer1M)
-          } output per 1M tokens. ${modelB.name} lists ${fmtRate(modelB.inputPer1M)} input / ${
-            inputOnlyB ? 'input-only' : fmtOptionalOutput(modelB.outputPer1M)
-          } output per 1M tokens.`,
+          a: `${modelA.name} (${compat.labelA}) lists ${verifiedPriceA}. ${modelB.name} (${compat.labelB}) lists ${verifiedPriceB}.`,
         },
         {
           q: `Which tool should I use to estimate costs for each model?`,
@@ -396,7 +404,7 @@ export default async function ComparePage({
     ? [
         {
           q: `How do ${modelA.name} and ${modelB.name} compare in embedding API pricing?`,
-          a: `${modelA.name} lists ${fmtRate(modelA.inputPer1M)} per 1M input tokens and ${modelB.name} lists ${fmtRate(modelB.inputPer1M)} per 1M input tokens. ${costVerdictSentence}`,
+          a: `${modelA.name} lists ${verifiedPriceA} and ${modelB.name} lists ${verifiedPriceB}. ${costVerdictSentence}`,
         },
         {
           q: `Do ${modelA.name} or ${modelB.name} charge for output tokens?`,
@@ -411,7 +419,7 @@ export default async function ComparePage({
     ? [
         {
           q: `How does ${modelA.name} compare to ${modelB.name} in listed API pricing?`,
-          a: `${modelA.name} (${compat.labelA}) lists ${fmtRate(modelA.inputPer1M)} input / ${fmtOptionalOutput(modelA.outputPer1M)} output per 1M tokens, while ${modelB.name} lists ${fmtRate(modelB.inputPer1M)} input / ${fmtOptionalOutput(modelB.outputPer1M)} output per 1M tokens. Text 3:1 blended rates are not applied to ${compat.labelA.toLowerCase()} models.`,
+          a: `${modelA.name} (${compat.labelA}) lists ${verifiedPriceA}, while ${modelB.name} lists ${verifiedPriceB}. Text 3:1 blended rates are not applied to ${compat.labelA.toLowerCase()} models.`,
         },
         {
           q: `Are text benchmark scores available for ${modelA.name} and ${modelB.name}?`,

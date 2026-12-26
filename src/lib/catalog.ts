@@ -996,6 +996,11 @@ export function getModelCapabilityProfile(model: CatalogModel): CanonicalCapabil
   return computed;
 }
 
+/** Lazy accessor for raw verified structuredRates stored outside serialized CatalogModel objects. */
+export function getModelStructuredRates(slug: string): StructuredPriceRate[] | null {
+  return rawCanonicalExtrasBySlug.get(slug)?.structuredRates ?? null;
+}
+
 /** Lazy, WeakMap-memoized P02-03 structured multi-modality & fine-tuning pricing schedule (zero RSC payload cost). */
 export function getModelStructuredPricing(model: CatalogModel): StructuredPricingSchedule {
   const cached = structuredPricingCache.get(model);
