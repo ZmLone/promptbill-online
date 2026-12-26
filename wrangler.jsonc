@@ -17,7 +17,13 @@
       "/calculator",
       "/calculator/",
       "/enquiry",
-      "/enquiry/"
+      "/enquiry/",
+      "/providers/alibaba-qwen",
+      "/providers/alibaba-qwen/",
+      "/models/command-r7b",
+      "/models/command-r7b/",
+      "/news",
+      "/news/"
     ]
   },
   "main": "worker/index.ts",

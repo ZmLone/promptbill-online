@@ -13,6 +13,9 @@ export const PERMANENT_REDIRECTS: readonly PermanentRedirectRule[] = [
   { source: '/deals', targetPath: '/advertise' },
   { source: '/calculator', targetPath: '/', targetHash: '#estimator' },
   { source: '/enquiry', targetPath: '/advertise', targetHash: '#advertise-enquiry-form' },
+  { source: '/providers/alibaba-qwen', targetPath: '/providers/alibaba' },
+  { source: '/models/command-r7b', targetPath: '/models/cohere-command-r7b' },
+  { source: '/news', targetPath: '/updates' },
 ];
 
 export function normalizeRedirectPath(pathname: string): string {
