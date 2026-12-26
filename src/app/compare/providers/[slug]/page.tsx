@@ -255,7 +255,7 @@ export default async function ProviderComparisonPage({
           <div className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-slate-950">{nameA} Lineup</h2>
-              <Link href={`/providers/${provASlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
+              <Link prefetch={false} href={`/providers/${provASlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
                 All {nameA} models →
               </Link>
             </div>
@@ -265,7 +265,7 @@ export default async function ProviderComparisonPage({
                 return (
                   <div key={m.slug} className="py-3 flex items-center justify-between gap-2 text-xs">
                     <div>
-                      <Link href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
+                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
                         {m.name}
                       </Link>
                       <div className="font-mono text-[11px] text-slate-500">
@@ -276,7 +276,7 @@ export default async function ProviderComparisonPage({
                       <div className="font-bold text-slate-900">
                         {b !== null ? `${formatTokenPrice(b)}/1M` : 'N/A'}
                       </div>
-                      <Link href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
                         Cost calc →
                       </Link>
                     </div>
@@ -289,7 +289,7 @@ export default async function ProviderComparisonPage({
           <div className="rounded-3xl border border-slate-200/90 bg-white p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-extrabold text-slate-950">{nameB} Lineup</h2>
-              <Link href={`/providers/${provBSlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
+              <Link prefetch={false} href={`/providers/${provBSlug}`} className="text-xs font-semibold text-emerald-800 hover:underline">
                 All {nameB} models →
               </Link>
             </div>
@@ -299,7 +299,7 @@ export default async function ProviderComparisonPage({
                 return (
                   <div key={m.slug} className="py-3 flex items-center justify-between gap-2 text-xs">
                     <div>
-                      <Link href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
+                      <Link prefetch={false} href={`/models/${m.slug}`} className="font-bold text-slate-900 hover:text-emerald-800">
                         {m.name}
                       </Link>
                       <div className="font-mono text-[11px] text-slate-500">
@@ -310,7 +310,7 @@ export default async function ProviderComparisonPage({
                       <div className="font-bold text-slate-900">
                         {b !== null ? `${formatTokenPrice(b)}/1M` : 'N/A'}
                       </div>
-                      <Link href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${m.slug}`} className="text-[11px] text-emerald-800 hover:underline">
                         Cost calc →
                       </Link>
                     </div>
@@ -384,7 +384,7 @@ export default async function ProviderComparisonPage({
           <h2 className="text-base font-extrabold text-slate-950">More Provider Matchups</h2>
           <div className="flex flex-wrap gap-2 text-xs">
             {otherMatchups.map((item) => (
-              <Link
+              <Link prefetch={false}
                 key={item.slug}
                 href={`/compare/providers/${item.slug}`}
                 className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-semibold text-slate-800 hover:border-emerald-700"

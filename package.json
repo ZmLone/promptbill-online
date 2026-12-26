@@ -26,6 +26,7 @@
     "audit:search": "node scripts/audit-search.mjs",
     "audit:structured-data": "node scripts/audit-structured-data.mjs",
     "audit:visibility": "node scripts/audit-search-visibility.mjs",
+    "audit:compare-quality": "node scripts/audit-compare-quality.mjs",
     "audit:duplicates": "node --experimental-strip-types scripts/audit-duplicates.mjs",
     "audit:catalog": "node --experimental-strip-types scripts/validate-catalog.mjs"
   },

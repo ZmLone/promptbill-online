@@ -482,7 +482,7 @@ export default async function ProviderHubPage({
               {providers.map((p) => {
                 const isCurrent = p.slug === currentProv.slug;
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={p.slug}
                     href={`/providers/${p.slug}`}
                     aria-current={isCurrent ? 'page' : undefined}
@@ -608,7 +608,7 @@ export default async function ProviderHubPage({
                     {thirdPartyHosted.slice(0, 30).map((row) => (
                       <tr key={row.slug}>
                         <td className="font-semibold text-[var(--pb-ink)]">
-                          <Link
+                          <Link prefetch={false}
                             href={`/models/${row.slug}`}
                             className="hover:text-[var(--pb-accent-text)] hover:underline"
                           >
@@ -616,7 +616,7 @@ export default async function ProviderHubPage({
                           </Link>
                         </td>
                         <td>
-                          <Link
+                          <Link prefetch={false}
                             href={`/providers/${row.developerSlug}`}
                             className="text-[var(--pb-ink-secondary)] hover:text-[var(--pb-accent-text)] hover:underline"
                           >
@@ -654,13 +654,13 @@ export default async function ProviderHubPage({
                   against competing labs.
                 </p>
               </div>
-              <Link href="/compare#provider-matchups" className="pb-link text-xs">
+              <Link prefetch={false} href="/compare#provider-matchups" className="pb-link text-xs">
                 All lab matchups →
               </Link>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
               {providerMatchups.map((m) => (
-                <Link
+                <Link prefetch={false}
                   key={m.slug}
                   href={`/compare/providers/${m.slug}`}
                   className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-medium text-[var(--pb-ink-secondary)] transition-colors hover:border-[var(--pb-accent-border)] hover:text-[var(--pb-accent-text)]"
@@ -681,7 +681,7 @@ export default async function ProviderHubPage({
                 Frequently Asked Questions — {currentProv.name} API &amp; Pricing
               </h2>
             </div>
-            <Link href="/methodology" className="pb-link text-xs">
+            <Link prefetch={false} href="/methodology" className="pb-link text-xs">
               Data methodology →
             </Link>
           </div>

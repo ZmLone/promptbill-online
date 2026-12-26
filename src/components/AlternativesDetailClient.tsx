@@ -130,7 +130,7 @@ export function AlternativesDetailClient({
               <span className="text-xs text-slate-600">
                 by{' '}
                 {canLinkProvider(target.providerSlug) ? (
-                  <Link href={`/providers/${target.providerSlug}`} className="font-semibold underline">
+                  <Link prefetch={false} href={`/providers/${target.providerSlug}`} className="font-semibold underline">
                     {target.provider}
                   </Link>
                 ) : (
@@ -270,7 +270,7 @@ export function AlternativesDetailClient({
                 Compare {evaluatedTarget.deployments.length} hosting endpoints for {target.name}
               </h2>
             </div>
-            <Link
+            <Link prefetch={false}
               href={`/models/${target.slug}#hosting-endpoints`}
               className="text-xs font-semibold text-emerald-800 hover:underline"
             >
@@ -325,7 +325,7 @@ export function AlternativesDetailClient({
             {alternatives.length} Compatible Active Alternative
             {alternatives.length === 1 ? '' : 's'} to {target.name}
           </h2>
-          <Link
+          <Link prefetch={false}
             href={`/tools/llm-selector`}
             className="text-xs font-semibold text-emerald-800 hover:underline"
           >
@@ -362,7 +362,7 @@ export function AlternativesDetailClient({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${cand.slug}`}
                           className="text-base font-bold text-slate-950 hover:underline"
                         >
@@ -384,7 +384,7 @@ export function AlternativesDetailClient({
                       <p className="text-xs text-slate-600">
                         Developer:{' '}
                         {canLinkProvider(cand.providerSlug) ? (
-                          <Link
+                          <Link prefetch={false}
                             href={`/providers/${cand.providerSlug}`}
                             className="font-semibold text-slate-800 hover:underline"
                           >

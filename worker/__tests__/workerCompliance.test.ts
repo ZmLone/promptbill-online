@@ -35,6 +35,19 @@ describe('worker compliance: redirects, security headers, and OG image', () => {
       ['https://promptbill.online/calculator/', 'https://promptbill.online/#estimator'],
       ['https://promptbill.online/enquiry?ref=nav', 'https://promptbill.online/advertise?ref=nav#advertise-enquiry-form'],
       ['https://promptbill.online/enquiry/', 'https://promptbill.online/advertise#advertise-enquiry-form'],
+      ['https://promptbill.online/providers/alibaba-qwen', 'https://promptbill.online/providers/alibaba'],
+      ['https://promptbill.online/providers/alibaba-qwen/', 'https://promptbill.online/providers/alibaba'],
+      ['https://promptbill.online/providers/alibaba-qwen?utm_source=test&ref=1', 'https://promptbill.online/providers/alibaba?utm_source=test&ref=1'],
+      // resolvePermanentRedirect normalizes case once invoked by the Worker;
+      // at the edge, wrangler.jsonc run_worker_first matches exact lowercase paths
+      // (verified via wrangler dev --local: /PROVIDERS/ALIBABA-QWEN returns 404 from ASSETS).
+      ['https://promptbill.online/PROVIDERS/ALIBABA-QWEN/', 'https://promptbill.online/providers/alibaba'],
+      ['https://promptbill.online/models/command-r7b', 'https://promptbill.online/models/cohere-command-r7b'],
+      ['https://promptbill.online/models/command-r7b/', 'https://promptbill.online/models/cohere-command-r7b'],
+      ['https://promptbill.online/models/command-r7b/?v=2', 'https://promptbill.online/models/cohere-command-r7b?v=2'],
+      ['https://promptbill.online/news', 'https://promptbill.online/updates'],
+      ['https://promptbill.online/news/', 'https://promptbill.online/updates'],
+      ['https://promptbill.online/news?page=2', 'https://promptbill.online/updates?page=2'],
     ];
 
     for (const [input, expectedLocation] of cases) {
@@ -49,10 +62,29 @@ describe('worker compliance: redirects, security headers, and OG image', () => {
       assert.equal(secondHop, null, `Redirect chain detected at ${expectedLocation}`);
     }
 
-    assert.equal(PERMANENT_REDIRECTS.length, 3);
+    assert.equal(PERMANENT_REDIRECTS.length, 6);
     assert.equal(resolvePermanentRedirect(new URL('https://promptbill.online/pricing')), null);
     assert.equal(resolvePermanentRedirect(new URL('https://promptbill.online/advertise')), null);
     assert.equal(resolvePermanentRedirect(new URL('https://promptbill.online/')), null);
+    assert.equal(resolvePermanentRedirect(new URL('https://promptbill.online/updates')), null);
+  });
+
+  it('keeps wrangler.jsonc run_worker_first in parity with every PERMANENT_REDIRECTS source', () => {
+    const wranglerRaw = fs.readFileSync(path.resolve(process.cwd(), 'wrangler.jsonc'), 'utf8');
+    const wrangler = JSON.parse(wranglerRaw) as {
+      assets?: { run_worker_first?: string[] };
+    };
+    const runWorkerFirst = new Set(wrangler.assets?.run_worker_first ?? []);
+    for (const rule of PERMANENT_REDIRECTS) {
+      assert.ok(
+        runWorkerFirst.has(rule.source),
+        `Missing ${rule.source} in wrangler.jsonc assets.run_worker_first`,
+      );
+      assert.ok(
+        runWorkerFirst.has(`${rule.source}/`),
+        `Missing ${rule.source}/ in wrangler.jsonc assets.run_worker_first`,
+      );
+    }
   });
 
   it('applies CSP, security headers, and HTTPS-only HSTS without Vercel or unsafe-eval', () => {
@@ -119,6 +151,11 @@ describe('worker compliance: redirects, security headers, and OG image', () => {
       'https://promptbill.online/calculator/sub',
       'https://promptbill.online/enquiry-form',
       'https://promptbill.online/tools/cache-batch-calculator',
+      'https://promptbill.online/news/deepseek-r1-0528-price-drop-2026-12-03',
+      'https://promptbill.online/news/minimax-m3-1-flash-new-model-2026-12-03',
+      'https://promptbill.online/models/muse-wonder-full',
+      'https://promptbill.online/compare/claude-haiku-5-5-vs-gemini-4-carbon',
+      'https://promptbill.online/compare/gemini-4-hydrogen-vs-qwen-3-7-flash',
     ]) {
       assert.equal(resolvePermanentRedirect(new URL(nonMatch)), null, `Unexpected match for ${nonMatch}`);
     }

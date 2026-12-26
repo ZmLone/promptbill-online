@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { buildModelSoftwareSchema, buildTechArticleSchema } from '../structured-data.ts';
-import { buildModelSchema } from '../seoSchemas.ts';
+import { buildHomeSchema, buildModelSchema } from '../seoSchemas.ts';
 import { voteInteractionStatistic } from '../votesServer.ts';
 
 test('buildModelSoftwareSchema emits WebAPI without additionalProperty or fabricated ratings', () => {
@@ -217,3 +217,18 @@ test('audit-structured-data flags invalid schemas and passes valid WebAPI + Data
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('buildHomeSchema emits WebSite and Organization without obsolete SearchAction or search_term_string', () => {
+  const schema = buildHomeSchema();
+  const serialized = JSON.stringify(schema);
+  assert.equal(serialized.includes('SearchAction'), false);
+  assert.equal(serialized.includes('search_term_string'), false);
+  assert.equal(serialized.includes('potentialAction'), false);
+
+  const graph = schema['@graph'] as Array<Record<string, unknown>>;
+  const types = graph.map((node) => node['@type']);
+  assert.deepEqual(types, ['WebSite', 'Organization']);
+  assert.equal(graph[0]['@id'], 'https://promptbill.online/#website');
+  assert.equal(graph[1]['@id'], 'https://promptbill.online/#organization');
+});
+

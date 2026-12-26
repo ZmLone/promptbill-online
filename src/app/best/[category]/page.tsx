@@ -213,11 +213,11 @@ export default async function BestWorkloadPage({
           <p>{cfg.methodologyNote}</p>
           <p className="text-xs text-slate-600">
             Non-text, non-generative, and deprecated/retired models are excluded. Check{' '}
-            <Link href="/methodology" className="font-semibold text-emerald-800 underline">
+            <Link prefetch={false} href="/methodology" className="font-semibold text-emerald-800 underline">
               Methodology
             </Link>{' '}
             or run your own workload in the{' '}
-            <Link href="/tools/llm-selector" className="font-semibold text-emerald-800 underline">
+            <Link prefetch={false} href="/tools/llm-selector" className="font-semibold text-emerald-800 underline">
               Intelligent Model Finder
             </Link>
             .
@@ -226,7 +226,7 @@ export default async function BestWorkloadPage({
 
         <div className="flex flex-wrap gap-2 text-xs">
           {Object.entries(BEST_CATEGORIES).map(([slug, item]) => (
-            <Link
+            <Link prefetch={false}
               key={slug}
               href={`/best/${slug}`}
               className={`rounded-full px-3 py-1.5 font-semibold ${
@@ -270,7 +270,7 @@ export default async function BestWorkloadPage({
                     <td className="py-3 px-3 font-mono font-bold text-slate-500">{idx + 1}</td>
                     <th scope="row" className="py-3 px-3 font-normal">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="font-semibold text-slate-950 hover:underline"
                         >
@@ -284,7 +284,7 @@ export default async function BestWorkloadPage({
                         ) : null}
                       </div>
                       <div className="text-[11px] text-slate-600">
-                        <Link href={`/providers/${m.providerSlug}`} className="hover:underline">
+                        <Link prefetch={false} href={`/providers/${m.providerSlug}`} className="hover:underline">
                           {m.provider}
                         </Link>{' '}
                         · Pricing: {ev.fields.pricing.verificationStatus} · Benchmarks:{' '}
@@ -308,7 +308,7 @@ export default async function BestWorkloadPage({
                           : formatTokenPrice(blended)}
                     </td>
                     <td className="py-3 px-3 text-right text-xs font-semibold whitespace-nowrap">
-                      <Link
+                      <Link prefetch={false}
                         href={`/alternatives/${m.slug}`}
                         className="text-emerald-800 hover:underline"
                       >

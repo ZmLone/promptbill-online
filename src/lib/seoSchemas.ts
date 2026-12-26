@@ -22,11 +22,6 @@ export function buildHomeSchema() {
         name: 'PromptBill',
         description:
           'Live LLM API token pricing reference, evidence-aware benchmark leaderboard, token counter, and hybrid model routing simulator.',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: 'https://promptbill.online/models?q={search_term_string}',
-          'query-input': 'required name=search_term_string',
-        },
       },
       {
         '@type': 'Organization',

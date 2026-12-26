@@ -387,7 +387,7 @@ export default async function ComparePage({
       <JsonLd data={jsonLd} />
       <div className="bg-slate-50 px-4 pt-4 sm:px-8 sm:pt-5 lg:pr-8">
         <div className="mx-auto max-w-[1292px] lg:pl-[268px]">
-          <Link href={`/compare?a=${modelA.slug}&b=${modelB.slug}`} className="detail-back">← Edit comparison</Link>
+          <Link prefetch={false} href={`/compare?a=${modelA.slug}&b=${modelB.slug}`} className="detail-back">← Edit comparison</Link>
           <h1 data-hero-heading="true" className="text-2xl font-extrabold tracking-tight text-stone-950 sm:text-3xl">{modelA.name} <span className="text-emerald-700">vs</span> {modelB.name}</h1>
           {badgeA || badgeB ? (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
@@ -444,12 +444,12 @@ export default async function ComparePage({
                     Metric
                   </th>
                   <th scope="col" className="px-4 py-3">
-                    <Link href={`/models/${modelA.slug}`} className="text-stone-950 hover:underline">
+                    <Link prefetch={false} href={`/models/${modelA.slug}`} className="text-stone-950 hover:underline">
                       {modelA.name}
                     </Link>
                   </th>
                   <th scope="col" className="px-4 py-3">
-                    <Link href={`/models/${modelB.slug}`} className="text-stone-950 hover:underline">
+                    <Link prefetch={false} href={`/models/${modelB.slug}`} className="text-stone-950 hover:underline">
                       {modelB.name}
                     </Link>
                   </th>
@@ -659,10 +659,10 @@ export default async function ComparePage({
                       </li>
                     </ul>
                     <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                      <Link href={`/cost/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${modelA.slug}`} className="text-emerald-800 hover:underline">
                         {modelA.name} cost breakdown →
                       </Link>
-                      <Link href={`/alternatives/${modelA.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/alternatives/${modelA.slug}`} className="text-emerald-800 hover:underline">
                         Alternatives →
                       </Link>
                     </div>
@@ -683,10 +683,10 @@ export default async function ComparePage({
                       </li>
                     </ul>
                     <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                      <Link href={`/cost/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/cost/${modelB.slug}`} className="text-emerald-800 hover:underline">
                         {modelB.name} cost breakdown →
                       </Link>
-                      <Link href={`/alternatives/${modelB.slug}`} className="text-emerald-800 hover:underline">
+                      <Link prefetch={false} href={`/alternatives/${modelB.slug}`} className="text-emerald-800 hover:underline">
                         Alternatives →
                       </Link>
                     </div>

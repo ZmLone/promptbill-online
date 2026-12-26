@@ -669,13 +669,13 @@ export function ProviderHubClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-[var(--pb-border-hairline)] pt-3 text-xs">
-            <Link
+            <Link prefetch={false}
               href={`/models?lab=${encodeURIComponent(providerSlug)}`}
               className="pb-link"
             >
               Open in full catalog →
             </Link>
-            <Link href="/compare" className="pb-link">
+            <Link prefetch={false} href="/compare" className="pb-link">
               Compare side-by-side →
             </Link>
           </div>
@@ -801,7 +801,7 @@ export function ProviderHubClient({
             >
               Clear
             </button>
-            <Link
+            <Link prefetch={false}
               href={`/compare?models=${encodeURIComponent(compareSlugs.join(','))}`}
               className="pb-btn-primary pb-btn-sm"
             >
@@ -878,7 +878,7 @@ export function ProviderHubClient({
                             <div className="flex items-start justify-between gap-2.5">
                               <div className="min-w-0 space-y-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <Link
+                                  <Link prefetch={false}
                                     href={`/models/${m.slug}`}
                                     onClick={(e) => e.stopPropagation()}
                                     className="text-sm font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)]"
@@ -893,7 +893,7 @@ export function ProviderHubClient({
                                 {modelSuccessorName(m, models) ? (
                                   <p className="text-[11px] text-[var(--pb-ink-muted)]">
                                     Replaced by{' '}
-                                    <Link
+                                    <Link prefetch={false}
                                       href={`/models/${m.successorSlug}`}
                                       onClick={(e) => e.stopPropagation()}
                                       className="pb-link"
@@ -965,7 +965,7 @@ export function ProviderHubClient({
                                   </span>
                                 ) : null}
                               </div>
-                              <Link
+                              <Link prefetch={false}
                                 href={`/models/${m.slug}`}
                                 className="pb-btn-secondary pb-btn-sm"
                               >
@@ -1019,7 +1019,7 @@ export function ProviderHubClient({
                               >
                                 <td className="whitespace-nowrap">
                                   <div className="flex items-center gap-1.5">
-                                    <Link
+                                    <Link prefetch={false}
                                       href={`/models/${m.slug}`}
                                       onClick={(e) => e.stopPropagation()}
                                       className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline"
@@ -1031,7 +1031,7 @@ export function ProviderHubClient({
                                   {modelSuccessorName(m, models) ? (
                                     <div className="mt-0.5 text-[11px] text-[var(--pb-ink-muted)]">
                                       Replaced by{' '}
-                                      <Link
+                                      <Link prefetch={false}
                                         href={`/models/${m.successorSlug}`}
                                         onClick={(e) => e.stopPropagation()}
                                         className="pb-link"
@@ -1090,7 +1090,7 @@ export function ProviderHubClient({
                                       />
                                       <span>Compare</span>
                                     </label>
-                                    <Link
+                                    <Link prefetch={false}
                                       href={`/models/${m.slug}`}
                                       className="pb-btn-secondary pb-btn-sm !min-h-[30px]"
                                     >
