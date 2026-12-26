@@ -226,12 +226,15 @@ export function evaluateModelForCompareWorkload(
   workload: CompareWorkloadInput,
   endpointMode: EndpointSelectionMode,
 ): EvaluatedCompareModel {
+  const isInputOnly =
+    model.pricingUnit === 'per_1m_tokens' &&
+    (model.isNonGenerative || model.modality === 'embedding');
   const monthlyIn = Math.max(0, workload.monthlyInputTokens);
-  const monthlyOut = model.isNonGenerative ? 0 : Math.max(0, workload.monthlyOutputTokens);
+  const monthlyOut = isInputOnly ? 0 : Math.max(0, workload.monthlyOutputTokens);
   const totalMonthlyTokens = monthlyIn + monthlyOut;
   const shape = monthlyWorkloadShape(monthlyIn, monthlyOut);
   const inputTokensPerCall = workload.inputTokensPerCall ?? shape.inputTokensPerCall;
-  const outputTokensPerCall = workload.outputTokensPerCall ?? shape.outputTokensPerCall;
+  const outputTokensPerCall = isInputOnly ? 0 : (workload.outputTokensPerCall ?? shape.outputTokensPerCall);
   const effectiveMonthlyCalls =
     inputTokensPerCall + outputTokensPerCall > 0
       ? totalMonthlyTokens / (inputTokensPerCall + outputTokensPerCall)
@@ -257,10 +260,15 @@ export function evaluateModelForCompareWorkload(
     const fitsContext =
       epCtxTokens !== null ? epCtxTokens >= inputTokensPerCall + outputTokensPerCall : null;
     const isFreeOffer = Boolean(
-      ep?.isFreeOffer || (inputPer1M === 0 && outputPer1M === 0 && model.hasVerifiedFreeOffer),
+      ep?.isFreeOffer || (inputPer1M === 0 && (outputPer1M === 0 || (isInputOnly && outputPer1M === null)) && model.hasVerifiedFreeOffer),
     );
 
-    if (model.pricingUnit !== 'per_1m_tokens' || inputPer1M === null || outputPer1M === null) {
+    const missingRequiredRate =
+      model.pricingUnit !== 'per_1m_tokens' ||
+      inputPer1M === null ||
+      (!isInputOnly && outputPer1M === null);
+
+    if (missingRequiredRate) {
       return {
         host: ep?.host ?? `${model.provider} API`,
         hostSlug: ep?.hostSlug ?? model.providerSlug,
@@ -294,7 +302,7 @@ export function evaluateModelForCompareWorkload(
         name: model.name,
         provider: model.provider,
         inputPer1M,
-        outputPer1M,
+        outputPer1M: isInputOnly ? (outputPer1M ?? 0) : outputPer1M,
         cachedInputPer1M,
         cacheWritePer1M,
         batchDiscount,
@@ -307,7 +315,7 @@ export function evaluateModelForCompareWorkload(
       },
       {
         inputTokensPerCall: Math.max(0, inputTokensPerCall),
-        outputTokensPerCall: Math.max(0, outputTokensPerCall),
+        outputTokensPerCall: isInputOnly ? 0 : Math.max(0, outputTokensPerCall),
         reasoningTokensPerCall: 0,
         callsPerDay: Math.max(0, callsPerDay),
         cacheHitPercent: workload.cacheHitPercent,
@@ -366,13 +374,15 @@ export function evaluateModelForCompareWorkload(
       ? officialEndpoint
       : cheapestEndpoint;
 
-  const blended3to1 = computeTokenBlended3to1(
-    model.pricingUnit,
-    activeEndpoint.inputPer1M,
-    activeEndpoint.outputPer1M,
-  );
+  const blended3to1 = isInputOnly
+    ? null
+    : computeTokenBlended3to1(
+        model.pricingUnit,
+        activeEndpoint.inputPer1M,
+        activeEndpoint.outputPer1M,
+      );
   const workloadValueScore =
-    model.pricingUnit === 'per_1m_tokens'
+    !isInputOnly && model.pricingUnit === 'per_1m_tokens'
       ? workloadValue(model.score, activeEndpoint.inputPer1M, activeEndpoint.outputPer1M)
       : null;
 

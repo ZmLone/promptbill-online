@@ -32,6 +32,7 @@ import {
   resolvePublishedComparisons,
   type ComparisonRegistryFile,
 } from './comparisonRegistry';
+import { evaluateComparisonCompatibility } from './comparisonModality';
 import {
   applyLiveRegistryPricing,
   getAllLiveRegistryRecords,
@@ -1437,7 +1438,7 @@ export function isEligibleForAutoCompare(m: CatalogModel): boolean {
 }
 
 function isSameModality(a: CatalogModel, b: CatalogModel): boolean {
-  return Boolean(a.isNonGenerative) === Boolean(b.isNonGenerative);
+  return evaluateComparisonCompatibility(a, b).compatible;
 }
 
 function loadFeaturedPairs(): { pinnedPairs?: unknown } {
@@ -1469,6 +1470,7 @@ export function getPublishedComparisonPairs(): ComparisonPair[] {
   return resolvePublishedComparisons(
     publishedComparisonsJson as ComparisonRegistryFile,
     ALL_MODELS,
+    { strict: true },
   ).map(({ slug, modelA, modelB }) => ({ slug, modelA, modelB }));
 }
 

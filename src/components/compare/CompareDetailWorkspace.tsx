@@ -10,6 +10,10 @@ import {
   evaluateModelForCompareWorkload,
   type CompareModelProjection,
 } from "@/lib/compareEngine";
+import {
+  evaluateComparisonCompatibility,
+  isInputOnlyTokenModel,
+} from "@/lib/comparisonModality";
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
 import { FixedSideRail } from "@/components/models/FixedSideRail";
@@ -292,7 +296,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const provA = normalizeProvider(modelA.provider);
   const provB = normalizeProvider(modelB.provider);
   const sameProvider = provA.slug === provB.slug;
-  const sameModality = modelA.modality === modelB.modality;
+  const compat = evaluateComparisonCompatibility(modelA, modelB);
+  const sameModality = compat.compatible;
+  const inputOnlyA = isInputOnlyTokenModel(modelA);
+  const inputOnlyB = isInputOnlyTokenModel(modelB);
 
   const [endpointMode, setEndpointMode] = useState<EndpointSelectionMode>("cheapest");
   const [activePreset, setActivePreset] = useState<WorkloadPresetId>("rag");
@@ -430,21 +437,23 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   const outB = effB.outputPer1M ?? modelB.outputPer1M;
 
   const blendA =
+    compat.isTextPair &&
     modelA.pricingUnit === "per_1m_tokens" &&
     typeof inA === "number" &&
     typeof outA === "number"
       ? (3 * inA + outA) / 4
       : null;
   const blendB =
+    compat.isTextPair &&
     modelB.pricingUnit === "per_1m_tokens" &&
     typeof inB === "number" &&
     typeof outB === "number"
       ? (3 * inB + outB) / 4
       : null;
 
-  const valA = sameModality && modelA.pricingUnit === "per_1m_tokens"
+  const valA = compat.isTextPair && modelA.pricingUnit === "per_1m_tokens"
     ? workloadValue(modelA.score, inA, outA) : null;
-  const valB = sameModality && modelB.pricingUnit === "per_1m_tokens"
+  const valB = compat.isTextPair && modelB.pricingUnit === "per_1m_tokens"
     ? workloadValue(modelB.score, inB, outB) : null;
 
   const rawSpeedA = !modelA.isNonGenerative ? (effA.tokPerSec ?? modelA.tokPerSec) : null;
@@ -452,16 +461,16 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
 
   const raceSpeedA = typeof rawSpeedA === "number" && rawSpeedA > 0 ? rawSpeedA : 0;
   const raceSpeedB = typeof rawSpeedB === "number" && rawSpeedB > 0 ? rawSpeedB : 0;
-  const canRace = sameModality && raceSpeedA > 0 && raceSpeedB > 0;
+  const canRace = compat.isTextPair && raceSpeedA > 0 && raceSpeedB > 0;
 
   const ctxNumA = parseContextNum(modelA.contextWindow);
   const ctxNumB = parseContextNum(modelB.contextWindow);
 
   const analysis = useMemo(() => {
     const scoreA =
-      sameModality && typeof modelA.score === "number" ? modelA.score : null;
+      compat.isTextPair && typeof modelA.score === "number" ? modelA.score : null;
     const scoreB =
-      sameModality && typeof modelB.score === "number" ? modelB.score : null;
+      compat.isTextPair && typeof modelB.score === "number" ? modelB.score : null;
 
     const qualityWinner = higherPair(scoreA, scoreB, modelA, modelB);
 
@@ -476,7 +485,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       scoreA !== null && scoreB !== null ? Math.abs(scoreA - scoreB).toFixed(1) : null;
 
     const qualityProof = !sameModality
-      ? `Benchmark scores are not compared across different modalities (${modelA.modality} and ${modelB.modality}).`
+      ? `Benchmark scores are not compared across different model categories (${compat.labelA} and ${compat.labelB}).`
+      : compat.isNonTextSameTask
+      ? `Composite text-LLM benchmarks do not apply to ${compat.labelA.toLowerCase()} models.`
       : qualityWinner && qualityRunnerUp && scoreGap && Number(scoreGap) > 0
         ? `${qualityWinner.name} leads by +${scoreGap} composite points (${fmtScore(
             qualityWinner.score
@@ -493,12 +504,15 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             scoreB
           )} for ${modelB.name}.`;
 
+    const cmpA = compat.isEmbeddingPair ? (typeof inA === "number" ? inA : null) : blendA;
+    const cmpB = compat.isEmbeddingPair ? (typeof inB === "number" ? inB : null) : blendB;
+
     const blendedTie =
-      blendA !== null && blendB !== null && Math.abs(blendA - blendB) < 0.0001;
+      cmpA !== null && cmpB !== null && Math.abs(cmpA - cmpB) < 0.0001;
     const costWinner = blendedTie
       ? null
-      : blendA !== null && blendB !== null
-      ? blendA < blendB
+      : cmpA !== null && cmpB !== null
+      ? cmpA < cmpB
         ? modelA
         : modelB
       : null;
@@ -510,16 +524,31 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         ? modelA
         : null;
 
-    const winBlend = costWinner?.slug === modelA.slug ? blendA : blendB;
-    const loseBlend = costWinner?.slug === modelA.slug ? blendB : blendA;
+    const winBlend = costWinner?.slug === modelA.slug ? cmpA : cmpB;
+    const loseBlend = costWinner?.slug === modelA.slug ? cmpB : cmpA;
     const pctCheaper =
       winBlend !== null && loseBlend !== null && loseBlend > 0 && winBlend < loseBlend
         ? Math.round(((loseBlend - winBlend) / loseBlend) * 100)
         : null;
 
-    const costProof = blendedTie
-      ? `${modelA.name} and ${modelB.name} tie on 3:1 blended pricing at ${formatCurrency(blendA ?? loseBlend ?? 0)}/1M. Neither model is cheaper on this basis; compare cached-input and batch rates below.`
-      : costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
+    const fmtOut = (val: number | null, isInOnly: boolean) =>
+      isInOnly ? "input-only" : typeof val === "number" ? formatCurrency(val) : "Not listed";
+
+    let costProof: string;
+    if (!sameModality) {
+      costProof = `${modelA.name} (${compat.labelA}) lists ${typeof inA === "number" ? formatCurrency(inA) : "N/A"} input / ${fmtOut(outA, inputOnlyA)} output per 1M tokens and ${modelB.name} (${compat.labelB}) lists ${typeof inB === "number" ? formatCurrency(inB) : "N/A"} input / ${fmtOut(outB, inputOnlyB)} output per 1M tokens. Blended token cost is not comparable across different categories.`;
+    } else if (compat.isEmbeddingPair) {
+      costProof = blendedTie
+        ? `${modelA.name} and ${modelB.name} tie on embedding input pricing at ${formatCurrency(cmpA ?? 0)}/1M input tokens.`
+        : costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
+        ? `${costWinner.name} costs ${formatCurrency(winBlend)}/1M input tokens versus ${formatCurrency(loseBlend)}/1M for ${costRunnerUp.name}${pctCheaper ? ` (${pctCheaper}% lower input token spend)` : ""}. Embeddings have no output tokens.`
+        : `Embedding input pricing is ${typeof inA === "number" ? formatCurrency(inA) : "N/A"}/1M for ${modelA.name} and ${typeof inB === "number" ? formatCurrency(inB) : "N/A"}/1M for ${modelB.name}.`;
+    } else if (compat.isNonTextSameTask) {
+      costProof = `${modelA.name} lists ${typeof inA === "number" ? formatCurrency(inA) : "N/A"} input / ${fmtOut(outA, inputOnlyA)} output per 1M tokens, while ${modelB.name} lists ${typeof inB === "number" ? formatCurrency(inB) : "N/A"} input / ${fmtOut(outB, inputOnlyB)} output per 1M tokens.`;
+    } else {
+      costProof = blendedTie
+        ? `${modelA.name} and ${modelB.name} tie on 3:1 blended pricing at ${formatCurrency(blendA ?? loseBlend ?? 0)}/1M. Neither model is cheaper on this basis; compare cached-input and batch rates below.`
+        : costWinner && costRunnerUp && winBlend !== null && loseBlend !== null
         ? `${costWinner.name} costs ${formatCurrency(winBlend)}/1M on a 3:1 blended basis versus ${formatCurrency(
             loseBlend
           )}/1M for ${costRunnerUp.name}${
@@ -528,8 +557,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
         : `3:1 blended API pricing is ${blendA !== null ? formatCurrency(blendA) : "N/A"}/1M for ${
             modelA.name
           } and ${blendB !== null ? formatCurrency(blendB) : "N/A"}/1M for ${modelB.name}.`;
+    }
 
-    const speedWinner = sameModality ? higherPair(rawSpeedA, rawSpeedB, modelA, modelB) : null;
+    const speedWinner = compat.isTextPair ? higherPair(rawSpeedA, rawSpeedB, modelA, modelB) : null;
 
     const speedRunnerUp =
       speedWinner?.slug === modelA.slug
@@ -556,14 +586,16 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             modelA.name
           } versus ${fmtSpeed(rawSpeedB, modelB.isNonGenerative)} for ${modelB.name}.`;
 
-    const coA = sameModality && typeof modelA.co === "number" ? modelA.co : null;
-    const coB = sameModality && typeof modelB.co === "number" ? modelB.co : null;
-    const reA = sameModality && typeof modelA.re === "number" ? modelA.re : null;
-    const reB = sameModality && typeof modelB.re === "number" ? modelB.re : null;
+    const coA = compat.isTextPair && typeof modelA.co === "number" ? modelA.co : null;
+    const coB = compat.isTextPair && typeof modelB.co === "number" ? modelB.co : null;
+    const reA = compat.isTextPair && typeof modelA.re === "number" ? modelA.re : null;
+    const reB = compat.isTextPair && typeof modelB.re === "number" ? modelB.re : null;
 
     const codingWinner = higherPair(coA, coB, modelA, modelB);
     const codingProof = !sameModality
-      ? "Domain benchmark scores are not compared across different modalities."
+      ? "Domain benchmark scores are not compared across different model categories."
+      : compat.isNonTextSameTask
+      ? `Text coding benchmarks do not apply to ${compat.labelA.toLowerCase()} models.`
       : `Coding scores are ${fmtMetric(coA)} for ${modelA.name} and ${fmtMetric(coB)} for ${modelB.name}. Reasoning scores are shown separately at ${fmtMetric(reA)} and ${fmtMetric(reB)}.`;
 
     const contextProof =
@@ -575,11 +607,20 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           } max output) for ${modelB.name}.`
         : "Context window specifications are listed in the technical table below.";
 
-    // Elaborate, helpful, SEO & GEO-ready answer without a label header
+    // Plain-language comparison summary tailored to model compatibility
     let elaborateLead = "";
     let elaborateDetail = "";
 
-    if (qualityWinner && costWinner && qualityWinner.slug === costWinner.slug) {
+    if (!sameModality) {
+      elaborateLead = compat.compatibilityNotice ?? `${modelA.name} and ${modelB.name} belong to different model categories.`;
+      elaborateDetail = costProof;
+    } else if (compat.isEmbeddingPair) {
+      elaborateLead = costProof;
+      elaborateDetail = `${modelA.name} lists a ${modelA.contextWindow ?? "unlisted"} context window and ${modelB.name} lists a ${modelB.contextWindow ?? "unlisted"} context window. Evaluate embedding quality on your own retrieval corpus before migrating.`;
+    } else if (compat.isNonTextSameTask) {
+      elaborateLead = costProof;
+      elaborateDetail = `Composite text-LLM benchmarks and 3:1 text blended rates do not apply to ${compat.labelA.toLowerCase()} models. Check each model's page for unit-specific billing details.`;
+    } else if (qualityWinner && costWinner && qualityWinner.slug === costWinner.slug) {
       const other = qualityWinner.slug === modelA.slug ? modelB : modelA;
       elaborateLead = `${qualityWinner.name} is the stronger overall choice over ${other.name} for most production workloads, combining higher benchmark accuracy (${fmtScore(
         qualityWinner.score
@@ -645,7 +686,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
   }, [
     modelA,
     modelB,
+    compat,
     sameModality,
+    inputOnlyA,
+    inputOnlyB,
     provA.name,
     provB.name,
     inA,
@@ -860,7 +904,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       a: typeof inA === "number" ? formatCurrency(inA) : "N/A",
       b: typeof inB === "number" ? formatCurrency(inB) : "N/A",
       win:
-        typeof inA === "number" && typeof inB === "number" && inA !== inB
+        compat.compatible && typeof inA === "number" && typeof inB === "number" && inA !== inB
           ? inA < inB
             ? "A"
             : "B"
@@ -870,23 +914,31 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       label: "Output Token Rate (per 1M)",
       meaning:
         "Cost per 1,000,000 generated completion and reasoning tokens (lower is cheaper).",
-      a: typeof outA === "number" ? formatCurrency(outA) : "N/A",
-      b: typeof outB === "number" ? formatCurrency(outB) : "N/A",
+      a: inputOnlyA ? "N/A (input-only)" : typeof outA === "number" ? formatCurrency(outA) : "Not listed",
+      b: inputOnlyB ? "N/A (input-only)" : typeof outB === "number" ? formatCurrency(outB) : "Not listed",
       win:
-        typeof outA === "number" && typeof outB === "number" && outA !== outB
+        compat.compatible && !inputOnlyA && !inputOnlyB && typeof outA === "number" && typeof outB === "number" && outA !== outB
           ? outA < outB
             ? "A"
             : "B"
           : "none",
     },
-    {
-      label: "3:1 Blended Rate (per 1M)",
-      meaning:
-        "Weighted average assuming 3 input tokens per 1 output token: (3 × Input + Output) ÷ 4.",
-      a: blendA !== null ? formatCurrency(blendA) : "N/A",
-      b: blendB !== null ? formatCurrency(blendB) : "N/A",
-      win: blendA !== null && blendB !== null && blendA !== blendB ? (blendA < blendB ? "A" : "B") : "none",
-    },
+    ...(compat.isTextPair
+      ? [
+          {
+            label: "3:1 Blended Rate (per 1M)",
+            meaning:
+              "Weighted average assuming 3 input tokens per 1 output token: (3 × Input + Output) ÷ 4.",
+            a: blendA !== null ? formatCurrency(blendA) : "N/A",
+            b: blendB !== null ? formatCurrency(blendB) : "N/A",
+            win: (blendA !== null && blendB !== null && blendA !== blendB
+              ? blendA < blendB
+                ? "A"
+                : "B"
+              : "none") as "A" | "B" | "none",
+          },
+        ]
+      : []),
     {
       label: "Cached Input Rate (per 1M)",
       meaning:
@@ -900,6 +952,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
           ? formatCurrency(modelB.cachedInputPer1M)
           : "N/A",
       win:
+        compat.compatible &&
         typeof modelA.cachedInputPer1M === "number" &&
         typeof modelB.cachedInputPer1M === "number" &&
         modelA.cachedInputPer1M !== modelB.cachedInputPer1M
@@ -915,6 +968,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       a: fmtSpeed(modelA.tokPerSec, modelA.isNonGenerative),
       b: fmtSpeed(modelB.tokPerSec, modelB.isNonGenerative),
       win:
+        compat.compatible &&
         !modelA.isNonGenerative &&
         !modelB.isNonGenerative &&
         typeof modelA.tokPerSec === "number" &&
@@ -932,7 +986,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       a: modelA.contextWindow ?? "N/A",
       b: modelB.contextWindow ?? "N/A",
       win:
-        ctxNumA !== null && ctxNumB !== null && ctxNumA !== ctxNumB
+        compat.compatible && ctxNumA !== null && ctxNumB !== null && ctxNumA !== ctxNumB
           ? ctxNumA > ctxNumB
             ? "A"
             : "B"
@@ -959,6 +1013,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       a: `${effA.monthlyTotalCost !== null ? formatCurrency(effA.monthlyTotalCost) : "N/A"} cached · ${effA.batchDiscount !== null && effA.batchDiscount !== undefined ? `batch −${Math.round(effA.batchDiscount * 100)}%` : "no batch discount"}`,
       b: `${effB.monthlyTotalCost !== null ? formatCurrency(effB.monthlyTotalCost) : "N/A"} cached · ${effB.batchDiscount !== null && effB.batchDiscount !== undefined ? `batch −${Math.round(effB.batchDiscount * 100)}%` : "no batch discount"}`,
       win:
+        compat.compatible &&
         effA.monthlyTotalCost !== null &&
         effB.monthlyTotalCost !== null &&
         Math.abs(effA.monthlyTotalCost - effB.monthlyTotalCost) >= 0.01
@@ -1056,13 +1111,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 role="alert"
                 className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
               >
-                <strong>Different modalities:</strong> {modelA.name} is {modelA.modality} and{' '}
-                {modelB.name} is {modelB.modality}. Benchmark scores and domain metrics are not
-                compared across modalities.
+                <strong>Different model categories:</strong> {modelA.name} is {compat.labelA} and{' '}
+                {modelB.name} is {compat.labelB}. Benchmark scores, throughput, and blended token costs
+                are not directly comparable across categories.
               </div>
             ) : null}
 
-            {/* 1. OVERVIEW & ELABORATE ANSWER */}
+            {/* 1. OVERVIEW & SUMMARY */}
             <section
               id="overview"
               data-key-facts="true"
@@ -1097,19 +1152,34 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    ["Benchmark", sameModality ? fmtScore(modelA.score) : "N/A", sameModality ? fmtScore(modelB.score) : "N/A"],
-                    ["Input / 1M", modelA.pricingUnit === "per_1m_tokens" && inA != null ? formatCurrency(inA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && inB != null ? formatCurrency(inB) : "N/A"],
-                    ["Output / 1M", modelA.pricingUnit === "per_1m_tokens" && outA != null ? formatCurrency(outA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && outB != null ? formatCurrency(outB) : "N/A"],
-                    ["3:1 blend / 1M", blendA == null ? "N/A" : formatCurrency(blendA), blendB == null ? "N/A" : formatCurrency(blendB)],
-                    ["Throughput", fmtSpeed(rawSpeedA, modelA.isNonGenerative), fmtSpeed(rawSpeedB, modelB.isNonGenerative)],
-                    ["Context", modelA.contextWindow ?? "N/A", modelB.contextWindow ?? "N/A"],
-                  ].map(([label, a, b]) => (
+                  {(compat.isEmbeddingPair
+                    ? [
+                        ["Category", compat.labelA, compat.labelB],
+                        ["Input / 1M (embeddings)", modelA.pricingUnit === "per_1m_tokens" && inA != null ? formatCurrency(inA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && inB != null ? formatCurrency(inB) : "N/A"],
+                        ["Processing", "Single-pass", "Single-pass"],
+                        ["Context", modelA.contextWindow ?? "N/A", modelB.contextWindow ?? "N/A"],
+                      ]
+                    : !compat.compatible || compat.isNonTextSameTask
+                    ? [
+                        ["Category", compat.labelA, compat.labelB],
+                        ["Input / 1M", modelA.pricingUnit === "per_1m_tokens" && inA != null ? formatCurrency(inA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && inB != null ? formatCurrency(inB) : "N/A"],
+                        ["Output / 1M", inputOnlyA ? "N/A (input-only)" : modelA.pricingUnit === "per_1m_tokens" && outA != null ? formatCurrency(outA) : "Not listed", inputOnlyB ? "N/A (input-only)" : modelB.pricingUnit === "per_1m_tokens" && outB != null ? formatCurrency(outB) : "Not listed"],
+                        ["Context", modelA.contextWindow ?? "N/A", modelB.contextWindow ?? "N/A"],
+                      ]
+                    : [
+                        ["Benchmark", fmtScore(modelA.score), fmtScore(modelB.score)],
+                        ["Input / 1M", modelA.pricingUnit === "per_1m_tokens" && inA != null ? formatCurrency(inA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && inB != null ? formatCurrency(inB) : "N/A"],
+                        ["Output / 1M", modelA.pricingUnit === "per_1m_tokens" && outA != null ? formatCurrency(outA) : "N/A", modelB.pricingUnit === "per_1m_tokens" && outB != null ? formatCurrency(outB) : "N/A"],
+                        ["3:1 blend / 1M", blendA == null ? "N/A" : formatCurrency(blendA), blendB == null ? "N/A" : formatCurrency(blendB)],
+                        ["Throughput", fmtSpeed(rawSpeedA, modelA.isNonGenerative), fmtSpeed(rawSpeedB, modelB.isNonGenerative)],
+                        ["Context", modelA.contextWindow ?? "N/A", modelB.contextWindow ?? "N/A"],
+                      ]
+                  ).map(([label, a, b]) => (
                     <tr key={label}><th scope="row">{label}</th><td>{a}</td><td>{b}</td></tr>
                   ))}
                 </tbody>
               </table>
-              {!sameModality && <p>Benchmark scores use different modalities and cannot be compared directly.</p>}
+              {!sameModality && <p>Model categories differ ({compat.labelA} vs {compat.labelB}); benchmark scores and blended costs are not directly comparable.</p>}
               {isActivelyTrackedModel(modelA) && isActivelyTrackedModel(modelB) && <Link prefetch={false} className="detail-back" href={`/playground?models=${modelA.slug},${modelB.slug}`}>Try both in Playground →</Link>}
               <div className="insight">
                 <p className="font-semibold">{analysis.elaborateLead}</p>
@@ -1194,7 +1264,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   Dimension-by-Dimension Breakdown
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                  Each winner below is backed by benchmark scores, 3:1 blended token pricing, and measured throughput.
+                  {compat.isEmbeddingPair
+                    ? "Comparison based on verified per-1M input token pricing and context windows."
+                    : !compat.compatible
+                    ? "Side-by-side summary of listed rates and specifications. Metrics across different categories are not ranked."
+                    : compat.isNonTextSameTask
+                    ? `Comparison based on listed ${compat.labelA.toLowerCase()} API rates and specifications.`
+                    : "Each winner below is backed by benchmark scores, 3:1 blended token pricing, and measured throughput."}
                 </p>
               </div>
 
@@ -1206,7 +1282,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Overall Benchmark Winner
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {!sameModality
+                      {!compat.isTextPair
                         ? "Not comparable"
                         : analysis.qualityWinner
                         ? analysis.qualityWinner.name
@@ -1222,10 +1298,16 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
                       <DollarSign className="w-4 h-4 text-emerald-700" />
-                      Lower 3:1 blended price
+                      {compat.isEmbeddingPair
+                        ? "Lower input token price"
+                        : !compat.compatible || compat.isNonTextSameTask
+                        ? "Listed API pricing"
+                        : "Lower 3:1 blended price"}
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {analysis.blendedTie
+                      {!compat.compatible || compat.isNonTextSameTask && !compat.isEmbeddingPair
+                        ? "Not comparable"
+                        : analysis.blendedTie
                         ? "Tied pricing"
                         : analysis.costWinner
                         ? analysis.costWinner.name
@@ -1259,7 +1341,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       Coding benchmark leader
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
-                      {!sameModality
+                      {!compat.isTextPair
                         ? "Not comparable"
                         : analysis.codingWinner
                         ? analysis.codingWinner.name
@@ -1297,7 +1379,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     1. Token Economics &amp; Scaling Cost
                   </h3>
                   <p>
-                    {analysis.costProof} In production workloads where prompt-to-completion ratios exceed 3:1 (such as RAG pipelines, document review, and multi-turn agents), input token efficiency and prompt caching discounts dominate monthly infrastructure spend. {analysis.contextProof}
+                    {analysis.costProof}{' '}
+                    {compat.isTextPair
+                      ? "In production workloads where prompt-to-completion ratios exceed 3:1 (such as RAG pipelines, document review, and multi-turn agents), input token efficiency and prompt caching discounts dominate monthly infrastructure spend. "
+                      : compat.isEmbeddingPair
+                      ? "Total indexing spend scales linearly with input token volume and any recorded Batch API discount. "
+                      : ""}
+                    {analysis.contextProof}
                   </p>
                 </article>
 
