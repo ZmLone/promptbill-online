@@ -239,4 +239,26 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventor
 - Adds workload cost and recorded benchmark visualization, arbitrary whole-number cache and batch inputs, a keyboard-friendly model picker, and selectable provider deployments with source and verification details.
 - Adds benchmark source links and a verified benchmark filter to rankings, plus modality filtering and pagination to alternatives discovery. The screens read the current registry, pricing, compatibility, ranking, and evidence projections.
 - All 302 published pair IDs and paths are present. Lifecycle Phases 3 and 4 remain pending.
-- **Gate:** Review desktop and mobile screenshots for visual approval. Merge and deployment require explicit approval.
+
+### Verification
+
+- Baseline `de7bfb7` and implementation `8fcffa8` both exported **1,373/1,373** static pages. TypeScript, ESLint (eight existing warnings), pricing, pricing-table parity, comparison registry (7), modality (7), discovery (9), and design system (9) passed.
+- Catalog, search, visibility, structured-data, comparison quality, and registry audits passed. The quality audit retained 26 historical cross-task pairs and 10 pairs with missing price fields. Both counts match the baseline.
+- **643/643** affected routes matched the baseline's title, H1, description, robots, canonical, social metadata, JSON-LD and historical pair links. `sitemap.xml` matched byte for byte across 1,358 URLs. Registry source data and IDs were identical.
+- Chromium checked light and dark at 320, 390, 768, 1024, 1440 and 1920 px across seven representative pages. The 84 layouts had zero horizontal overflow or clipped panels. Verified six-model selection and restoration, local saves, CSV download, custom percentages, workload costs, unavailable scores, incompatible categories, ranking and alternative filters, skip link, picker focus restoration and mobile navigation.
+- Provider deployment selection uses featured text models and a fixed 3:1 reference mix at 1M, 10M or 100M tokens. Current leaderboard records have no scored models that qualify for the verified benchmark filter, so the filter displays an empty state. Community counts used a read-only fixture during static browser checks. A proxy HTTP 403 blocked direct production verification.
+- First Load JS (baseline → Stage 8C), in kB.
+
+| Route | Baseline | Stage 8C |
+| --- | ---: | ---: |
+| `/compare` | 149 | 154 |
+| `/compare/[slug]` | 151 | 156 |
+| `/compare/providers/[slug]` | 127 | 139 |
+| `/leaderboard` | 141 | 145 |
+| `/alternatives` | 129 | 130 |
+| `/alternatives/[slug]` | 142 | 144 |
+| Shared | 103 | 103 |
+
+### Gate
+
+Review desktop and mobile screenshots from `design/stage-8c-comparison-intelligence` and approve the Stage 8C visuals. Merge and deployment require explicit approval.
