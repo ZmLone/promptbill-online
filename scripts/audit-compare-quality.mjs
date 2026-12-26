@@ -58,15 +58,45 @@ function hasScore(m) {
   return typeof m.score === 'number' && Number.isFinite(m.score);
 }
 
+function primaryModality(m) {
+  const mods = Array.isArray(m.modalities)
+    ? m.modalities.map((x) => String(x || '').trim().toLowerCase()).filter(Boolean)
+    : typeof m.modality === 'string' && m.modality.trim()
+      ? [m.modality.trim().toLowerCase()]
+      : [];
+  const slug = String(m.slug || '').toLowerCase();
+
+  if (mods.includes('embedding') || slug.includes('embedding')) return 'embedding';
+  if (mods.length === 1 && mods[0] === 'image') return 'image';
+  if (mods.length === 1 && mods[0] === 'video') return 'video';
+  if (mods.length === 1 && mods[0] === 'audio') {
+    if (slug.includes('transcribe') || slug.includes('stt') || slug.includes('whisper')) return 'audio_stt';
+    if (slug.includes('tts')) return 'audio_tts';
+    return 'audio';
+  }
+  if (!mods.includes('text')) {
+    if (/-image(?:-|$)/.test(slug)) return 'image';
+    if (/-tts(?:-|$)/.test(slug)) return 'audio_tts';
+    if (/-transcribe(?:-|$)/.test(slug)) return 'audio_stt';
+    if (/-audio(?:-|$)/.test(slug)) return 'audio';
+    if (/-video(?:-|$)/.test(slug)) return 'video';
+  }
+  return 'text';
+}
+
+function isInputOnlyModel(m) {
+  const mod = primaryModality(m);
+  if (mod === 'embedding') return true;
+  if (m.isNonGenerative === true) return true;
+  return false;
+}
+
 function hasPrice(m) {
   const inp = m.inputPer1M ?? m.inputPricePer1M;
   const out = m.outputPer1M ?? m.outputPricePer1M;
-  return (
-    typeof inp === 'number' &&
-    Number.isFinite(inp) &&
-    typeof out === 'number' &&
-    Number.isFinite(out)
-  );
+  if (typeof inp !== 'number' || !Number.isFinite(inp)) return false;
+  if (isInputOnlyModel(m)) return true;
+  return typeof out === 'number' && Number.isFinite(out);
 }
 
 function resolvePairFromSlug(slug, modelBySlug, allSlugsSorted) {
@@ -166,6 +196,7 @@ function main() {
   const counts = {
     totalPages: htmlFiles.length,
     missingPriceAny: 0,
+    crossModalityMismatches: 0,
     bothActive: 0,
     oneActiveOneNonActive: 0,
     oneActiveOneNonActiveSuccessor: 0,
@@ -182,6 +213,16 @@ function main() {
     tierC: 0,
   };
 
+  const tierCSubcategories = {
+    crossModalityMismatch: 0,
+    sameModalityNonTextUnscored: 0,
+    bothActiveTextUnscored: 0,
+    bothNonActiveBothScored: 0,
+    bothNonActiveOneScored: 0,
+    legacyOrMixedTextUnscored: 0,
+  };
+
+  const crossModalitySamples = [];
   const wordCounts = [];
   const sampleTexts = [];
   const tierSamples = { tierA: [], tierB: [], tierC: [] };
@@ -215,6 +256,14 @@ function main() {
       reverseDuplicates.push({ slug, existing: seenUnordered.get(key) });
     } else {
       seenUnordered.set(key, slug);
+    }
+
+    const modA = primaryModality(modelA);
+    const modB = primaryModality(modelB);
+    const isCrossModality = modA !== modB;
+    if (isCrossModality) {
+      counts.crossModalityMismatches += 1;
+      crossModalitySamples.push(`${slug} [${modA} vs ${modB}]`);
     }
 
     const aActive = isActiveModel(modelA);
@@ -255,11 +304,26 @@ function main() {
     // Tier A: both Active AND both scored (or explicit Active/Legacy successor pair with prices)
     // Tier B: remaining one-Active pairs with at least one score, OR both-Active with one missing score
     // Tier C: both non-Active non-successor pairs OR both missing benchmark scores
+    // Tier C is further broken down into evidence-based subcategories so
+    // retired-model or non-text pairs are not assumed low quality.
     let tier = 'tierB';
     if ((aActive && bActive && aScored && bScored) || (aActive !== bActive && successor && hasPrice(modelA) && hasPrice(modelB))) {
       tier = 'tierA';
     } else if ((!aActive && !bActive && !successor) || (!aScored && !bScored)) {
       tier = 'tierC';
+      if (isCrossModality) {
+        tierCSubcategories.crossModalityMismatch += 1;
+      } else if (!aScored && !bScored && modA !== 'text') {
+        tierCSubcategories.sameModalityNonTextUnscored += 1;
+      } else if (!aScored && !bScored && aActive && bActive) {
+        tierCSubcategories.bothActiveTextUnscored += 1;
+      } else if (!aActive && !bActive && aScored && bScored) {
+        tierCSubcategories.bothNonActiveBothScored += 1;
+      } else if (!aActive && !bActive && (aScored || bScored)) {
+        tierCSubcategories.bothNonActiveOneScored += 1;
+      } else {
+        tierCSubcategories.legacyOrMixedTextUnscored += 1;
+      }
     }
     counts[tier] += 1;
     if (tierSamples[tier].length < 5) {
@@ -335,7 +399,9 @@ function main() {
       invalidHtml: invalidHtml.length,
       unresolvedSlugs: unresolvedSlugs.length,
       missingPriceAny: counts.missingPriceAny,
+      crossModalityMismatches: counts.crossModalityMismatches,
     },
+    crossModalitySamples,
     lifecycleMix: {
       bothActive: counts.bothActive,
       oneActiveOneNonActive: counts.oneActiveOneNonActive,
@@ -373,6 +439,7 @@ function main() {
       tierA: counts.tierA,
       tierB: counts.tierB,
       tierC: counts.tierC,
+      tierCSubcategories,
       samples: tierSamples,
     },
     droppedSampleChecks: droppedSamples,
@@ -385,8 +452,12 @@ function main() {
     console.log(`=== Compare Page Quality Audit (${report.outDir}/compare) ===`);
     console.log(`Total static pages: ${counts.totalPages}`);
     console.log(
-      `Technical defects: reverseDuplicates=${reverseDuplicates.length}, canonicalMismatches=${canonicalMismatches.length}, invalidHtml=${invalidHtml.length}, unresolvedSlugs=${unresolvedSlugs.length}, missingPriceAny=${counts.missingPriceAny}`,
+      `Technical defects: reverseDuplicates=${reverseDuplicates.length}, canonicalMismatches=${canonicalMismatches.length}, invalidHtml=${invalidHtml.length}, unresolvedSlugs=${unresolvedSlugs.length}, missingPriceAny=${counts.missingPriceAny}, crossModalityMismatches=${counts.crossModalityMismatches}`,
     );
+    if (crossModalitySamples.length > 0) {
+      console.log('Cross-modality mismatch samples:');
+      for (const s of crossModalitySamples) console.log(`  - ${s}`);
+    }
     console.log('\nLifecycle mix:');
     console.log(`  Both Active:                       ${counts.bothActive} (${pct(counts.bothActive)})`);
     console.log(
@@ -415,6 +486,10 @@ function main() {
     console.log(`  Tier A (both Active & scored, or Active/non-Active successor): ${counts.tierA} (${pct(counts.tierA)})`);
     console.log(`  Tier B (partial active/scored pairs):                          ${counts.tierB} (${pct(counts.tierB)})`);
     console.log(`  Tier C (both non-Active non-successor, or both unscored):      ${counts.tierC} (${pct(counts.tierC)})`);
+    console.log('  Tier C evidence-based subcategories:');
+    for (const [sub, val] of Object.entries(tierCSubcategories)) {
+      console.log(`    - ${sub}: ${val}`);
+    }
     for (const [tier, items] of Object.entries(tierSamples)) {
       console.log(`  Samples (${tier}):`);
       for (const it of items) {

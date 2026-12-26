@@ -37,11 +37,17 @@ describe('worker compliance: redirects, security headers, and OG image', () => {
       ['https://promptbill.online/enquiry/', 'https://promptbill.online/advertise#advertise-enquiry-form'],
       ['https://promptbill.online/providers/alibaba-qwen', 'https://promptbill.online/providers/alibaba'],
       ['https://promptbill.online/providers/alibaba-qwen/', 'https://promptbill.online/providers/alibaba'],
+      ['https://promptbill.online/providers/alibaba-qwen?utm_source=test&ref=1', 'https://promptbill.online/providers/alibaba?utm_source=test&ref=1'],
+      // resolvePermanentRedirect normalizes case once invoked by the Worker;
+      // at the edge, wrangler.jsonc run_worker_first matches exact lowercase paths
+      // (verified via wrangler dev --local: /PROVIDERS/ALIBABA-QWEN returns 404 from ASSETS).
       ['https://promptbill.online/PROVIDERS/ALIBABA-QWEN/', 'https://promptbill.online/providers/alibaba'],
       ['https://promptbill.online/models/command-r7b', 'https://promptbill.online/models/cohere-command-r7b'],
       ['https://promptbill.online/models/command-r7b/', 'https://promptbill.online/models/cohere-command-r7b'],
+      ['https://promptbill.online/models/command-r7b/?v=2', 'https://promptbill.online/models/cohere-command-r7b?v=2'],
       ['https://promptbill.online/news', 'https://promptbill.online/updates'],
       ['https://promptbill.online/news/', 'https://promptbill.online/updates'],
+      ['https://promptbill.online/news?page=2', 'https://promptbill.online/updates?page=2'],
     ];
 
     for (const [input, expectedLocation] of cases) {
