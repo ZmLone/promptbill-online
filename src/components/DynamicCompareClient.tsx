@@ -26,6 +26,7 @@ import { ModelStatusBadge } from './ModelStatusBadge';
 import type { EndpointSelectionMode } from '../lib/endpointPricing';
 import { normalizeProvider } from '../lib/taxonomy';
 import { EndpointModeSwitcher } from './EndpointModeSwitcher';
+import { CostPerformance } from './compare/CostPerformance';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 import {
   buildComparisonCsv,
@@ -112,6 +113,12 @@ function SearchableModelSelect({
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  function closePicker() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
 
   const selectedModel = useMemo(
     () => models.find((m) => m.slug === value),
@@ -141,12 +148,6 @@ function SearchableModelSelect({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) setQuery('');
-  }
-
   useEffect(() => {
     if (open) {
       requestAnimationFrame(() => inputRef.current?.focus());
@@ -158,9 +159,18 @@ function SearchableModelSelect({
     : 'Select a model...';
 
   return (
-    <div ref={containerRef} className="relative min-w-0 space-y-1">
+    <div
+      ref={containerRef}
+      className="relative min-w-0 space-y-1"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation();
+          closePicker();
+        }
+      }}
+    >
       {label ? (
-        <label htmlFor={id} className="block text-[11px] font-semibold text-slate-600">
+        <label htmlFor={id} className="block text-[11px] font-semibold text-[var(--pb-ink-muted)]">
           {label}
         </label>
       ) : null}
@@ -168,20 +178,19 @@ function SearchableModelSelect({
       <button
         id={id}
         type="button"
-        aria-haspopup="listbox"
+        ref={triggerRef}
+        aria-controls={open ? `${id}-options` : undefined}
         aria-expanded={open}
         onClick={() => {
-          setOpen((prev) => {
-            if (!prev) {
-              setQuery('');
-              setLimit(24);
-            }
-            return !prev;
-          });
+          if (!open) {
+            setQuery('');
+            setLimit(24);
+          }
+          setOpen(!open);
         }}
         className={`${
           compact ? 'min-h-[40px] px-2.5 text-xs' : 'min-h-[44px] px-3 text-xs'
-        } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 hover:border-slate-300 focus:border-slate-400 focus:outline-none cursor-pointer text-left`}
+        } w-full inline-flex items-center justify-between gap-2 rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface)] font-medium text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)] focus:border-[var(--pb-border-strong)] focus:outline-none cursor-pointer text-left`}
       >
         <span className="min-w-0 [overflow-wrap:anywhere] py-2 sm:hidden">
           {selectedModel?.name ?? 'Select a model'}
@@ -190,39 +199,38 @@ function SearchableModelSelect({
           {selectedModel?.name ?? displayLabel}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 text-slate-500 transition-transform ${
+          className={`w-3.5 h-3.5 shrink-0 text-[var(--pb-ink-muted)] transition-transform ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {open ? (
-        <div className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2 bg-slate-50/70">
-            <Search className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+        <div id={`${id}-options`} className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] shadow-xl overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-[var(--pb-border)] px-3 py-2 bg-[var(--pb-surface-subtle)]">
+            <Search className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] shrink-0" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') setOpen(false);
                 if (e.key === 'Enter' && filtered.length > 0) {
                   e.preventDefault();
                   onChange(filtered[0].slug);
-                  setOpen(false);
+                  closePicker();
                 }
               }}
               placeholder={placeholder}
               aria-label={placeholder}
-              className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none"
+              className="w-full bg-transparent text-xs text-[var(--pb-ink)] placeholder:text-[var(--pb-ink-muted)] focus:outline-none"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer"
+                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -238,40 +246,39 @@ function SearchableModelSelect({
                 setLimit((n) => n + 24);
               }
             }}
-            role="listbox"
-            className="max-h-64 overflow-y-auto divide-y divide-slate-50 py-1 text-xs"
+            className="max-h-64 overflow-y-auto divide-y divide-[var(--pb-border)] py-1 text-xs"
           >
             {filtered.length === 0 ? (
-              <li className="px-3 py-4 text-center text-slate-500">
+              <li className="px-3 py-4 text-center text-[var(--pb-ink-muted)]">
                 No models matching &ldquo;{query}&rdquo;
               </li>
             ) : (
               filtered.slice(0, limit).map((m) => {
                 const isSelected = m.slug === value;
                 return (
-                  <li key={m.slug} role="option" aria-selected={isSelected}>
+                  <li key={m.slug}>
                     <button
                       type="button"
                       onClick={() => {
                         onChange(m.slug);
-                        setOpen(false);
+                        closePicker();
                       }}
                       className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-emerald-50/80 font-semibold text-emerald-950'
-                          : 'text-slate-800 hover:bg-slate-50'
+                          ? 'bg-[var(--pb-accent-soft)] font-semibold text-[var(--pb-accent-text)]'
+                          : 'text-[var(--pb-ink)] hover:bg-[var(--pb-surface-subtle)]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="truncate font-semibold text-slate-900">{m.name}</div>
-                        <div className="text-[11px] text-slate-600">
+                        <div className="truncate font-semibold text-[var(--pb-ink)]">{m.name}</div>
+                        <div className="text-[11px] text-[var(--pb-ink-muted)]">
                           {m.provider} · {m.modality} · Score {fmtScore(m.score)} ·{' '}
                           {m.pricingUnit === 'per_1m_tokens'
                             ? `${fmtPrice(m.inputPer1M)}/${fmtPrice(m.outputPer1M)}`
                             : m.pricingUnit.replace(/_/g, ' ')}
                         </div>
                       </div>
-                      {isSelected ? <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> : null}
+                      {isSelected ? <Check className="w-3.5 h-3.5 text-[var(--pb-accent-text)] shrink-0" /> : null}
                     </button>
                   </li>
                 );
@@ -462,7 +469,7 @@ export function DynamicCompareClient({
   const syncUrl = useCallback(
     (overrides?: Parameters<typeof buildCurrentCompareHref>[0]) => {
       if (typeof window === 'undefined') return;
-      window.history.replaceState(null, '', buildCurrentCompareHref(overrides));
+      window.history.replaceState(window.history.state, '', buildCurrentCompareHref(overrides));
     },
     [buildCurrentCompareHref],
   );
@@ -509,17 +516,6 @@ export function DynamicCompareClient({
   const reports = useMemo(() => new Set(reportSlugs), [reportSlugs]);
   const dedicatedCanonicalHref =
     modelA && modelB ? reportLink(reports, modelA.slug, modelB.slug) : null;
-
-  const maxCost = useMemo(
-    () =>
-      Math.max(
-        0,
-        ...evaluatedModels.map((e) =>
-          e.activeEndpoint.monthlyCost !== null ? e.activeEndpoint.monthlyCost : 0,
-        ),
-      ),
-    [evaluatedModels],
-  );
 
   function handleSwapModels() {
     setModelASlug(modelBSlug);
@@ -608,7 +604,11 @@ export function DynamicCompareClient({
   return (
     <section className="comparison bench space-y-5">
       {/* Selector & Mode Toolbar */}
-      <div className="compare-controls space-y-3 border border-slate-200 bg-white">
+      <div className="compare-controls pb-panel space-y-4 p-3 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2>Model selection</h2>
+          <span className="pb-badge-neutral">{activeSlugs.length} of 6 selected</span>
+        </div>
         <div className="bench-tools">
           <div className="model-pickers min-w-0 flex-1">
             <SearchableModelSelect
@@ -630,7 +630,7 @@ export function DynamicCompareClient({
               onClick={handleSwapModels}
               aria-label="Swap Model A and Model B"
               title="Swap Model A and Model B"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--pb-border)] bg-[var(--pb-surface)] text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)] hover:text-[var(--pb-ink)] transition-colors cursor-pointer"
             >
               <ArrowLeftRight className="w-4 h-4" />
             </button>
@@ -663,7 +663,7 @@ export function DynamicCompareClient({
               type="button"
               aria-expanded={showAddRow}
               onClick={() => setShowAddRow((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[var(--pb-accent)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--pb-accent-hover)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{showAddRow ? 'Hide extras' : `Add model (${activeSlugs.length}/6)`}</span>
@@ -673,21 +673,21 @@ export function DynamicCompareClient({
 
         {/* Add up to 4 extra models (6 total) */}
         {showAddRow ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--pb-border)] text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
               {extraSlugs.map((slug) => {
                 const found = models.find((m) => m.slug === slug);
                 return (
                   <span
                     key={slug}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-800"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--pb-surface-subtle)] px-2.5 py-1 font-medium text-[var(--pb-ink)]"
                   >
                     <span>{found?.name || slug}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveExtraModel(slug)}
                       aria-label={`Remove ${found?.name || slug}`}
-                      className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-slate-500 hover:text-slate-950 font-bold cursor-pointer"
+                      className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] font-bold cursor-pointer"
                     >
                       ×
                     </button>
@@ -695,7 +695,7 @@ export function DynamicCompareClient({
                 );
               })}
               {extraSlugs.length === 0 ? (
-                <span className="text-slate-500">Add up to 4 extra models (6 total):</span>
+                <span className="text-[var(--pb-ink-muted)]">Add up to 4 extra models (6 total):</span>
               ) : null}
             </div>
             <div className="flex w-full max-w-sm items-center gap-2">
@@ -713,7 +713,7 @@ export function DynamicCompareClient({
                 type="button"
                 disabled={extraSlugs.length >= 4}
                 onClick={() => handleAddExtraModel(pickerSlug)}
-                className="min-h-[40px] rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer shrink-0 disabled:opacity-50"
+                className="min-h-[40px] rounded-lg bg-[var(--pb-accent)] px-3 text-xs font-semibold text-white hover:bg-[var(--pb-accent-hover)] cursor-pointer shrink-0 disabled:opacity-50"
               >
                 {extraSlugs.length >= 4 ? 'Limit reached' : 'Add'}
               </button>
@@ -722,46 +722,44 @@ export function DynamicCompareClient({
         ) : null}
 
         {/* P03-02 / P03-04 Action Bar: Cache/Batch assumptions, Saved Comparisons, Share, CSV */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pb-border)] pt-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+            <label className="inline-flex items-center gap-1.5 font-medium text-[var(--pb-ink-muted)]">
               <span>Cache hit:</span>
-              <select
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
                 aria-label="Prompt cache hit percentage"
                 value={cacheHitPercent}
                 onChange={(e) => {
-                  const next = Number(e.target.value) || 0;
+                  const next = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0)));
                   setCacheHitPercent(next);
                   syncUrl({ cache: next });
                 }}
-                className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-mono"
-              >
-                {Array.from(new Set([0, 25, 50, 75, 90, cacheHitPercent])).sort((a, b) => a - b).map((v) => (
-                  <option key={v} value={v}>
-                    {v}%
-                  </option>
-                ))}
-              </select>
+                className="min-h-9 w-[4.5rem] rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-2 text-xs font-mono"
+              />
+              <span aria-hidden="true">%</span>
             </label>
 
-            <label className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+            <label className="inline-flex items-center gap-1.5 font-medium text-[var(--pb-ink-muted)]">
               <span>Batch share:</span>
-              <select
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="1"
                 aria-label="Batch API share percentage"
                 value={batchPercent}
                 onChange={(e) => {
-                  const next = Number(e.target.value) || 0;
+                  const next = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0)));
                   setBatchPercent(next);
                   syncUrl({ batch: next });
                 }}
-                className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-mono"
-              >
-                {Array.from(new Set([0, 25, 50, 75, 100, batchPercent])).sort((a, b) => a - b).map((v) => (
-                  <option key={v} value={v}>
-                    {v}%
-                  </option>
-                ))}
-              </select>
+                className="min-h-9 w-[4.5rem] rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-2 text-xs font-mono"
+              />
+              <span aria-hidden="true">%</span>
             </label>
 
             <button
@@ -774,8 +772,8 @@ export function DynamicCompareClient({
               }}
               className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 font-semibold transition-colors ${
                 diffOnly
-                  ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[var(--pb-accent)] bg-[var(--pb-accent-soft)] text-[var(--pb-accent-text)]'
+                  : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)]'
               }`}
             >
               <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -790,7 +788,7 @@ export function DynamicCompareClient({
               type="button"
               onClick={() => setShowSavedPanel((v) => !v)}
               aria-expanded={showSavedPanel}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-2.5 font-semibold text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)]"
             >
               <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
               Saved ({savedList.length})
@@ -798,7 +796,7 @@ export function DynamicCompareClient({
             <button
               type="button"
               onClick={() => void handleCopyShareLink()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-2.5 font-semibold text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)]"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
               Share link
@@ -806,7 +804,7 @@ export function DynamicCompareClient({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-800 px-3 font-semibold text-white hover:bg-emerald-900"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--pb-accent)] px-3 font-semibold text-white hover:bg-[var(--pb-accent-hover)]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export CSV
@@ -815,14 +813,14 @@ export function DynamicCompareClient({
         </div>
 
         {statusMessage ? (
-          <p role="status" className="text-xs font-medium text-emerald-800">
+          <p role="status" className="text-xs font-medium text-[var(--pb-accent-text)]">
             {statusMessage}
           </p>
         ) : null}
 
         {/* Saved Comparisons Drawer */}
         {showSavedPanel ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-3 text-xs">
+          <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3.5 space-y-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
@@ -830,33 +828,33 @@ export function DynamicCompareClient({
                 onChange={(e) => setSaveLabel(e.target.value)}
                 placeholder="Name this comparison (optional)"
                 aria-label="Name for saved comparison"
-                className="min-h-9 flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900"
+                className="min-h-9 flex-1 min-w-[200px] rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-xs text-[var(--pb-ink)]"
               />
               <button
                 type="button"
                 onClick={handleSaveComparison}
-                className="min-h-9 rounded-lg bg-slate-900 px-3 font-semibold text-white hover:bg-slate-800"
+                className="min-h-9 rounded-lg bg-[var(--pb-accent)] px-3 font-semibold text-white hover:bg-[var(--pb-accent-hover)]"
               >
                 Save current comparison
               </button>
             </div>
             {savedList.length === 0 ? (
-              <p className="text-slate-600">
+              <p className="text-[var(--pb-ink-muted)]">
                 No saved comparisons yet. Saved comparisons stay locally in your browser.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-200">
+              <ul className="divide-y divide-[var(--pb-border)]">
                 {savedList.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <div className="min-w-0">
                       <button
                         type="button"
                         onClick={() => handleLoadSaved(item)}
-                        className="font-semibold text-slate-900 hover:text-emerald-800 hover:underline text-left"
+                        className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline text-left"
                       >
                         {item.name}
                       </button>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-[var(--pb-ink-muted)]">
                         {item.labels.join(' vs ')} · {item.endpointMode} · cache {item.cacheHitPercent}% · batch {item.batchPercent}%
                       </p>
                     </div>
@@ -868,7 +866,7 @@ export function DynamicCompareClient({
                         }
                       }}
                       aria-label={`Delete saved comparison ${item.name}`}
-                      className="inline-flex min-h-8 min-w-8 items-center justify-center rounded text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                      className="inline-flex min-h-8 min-w-8 items-center justify-center rounded text-[var(--pb-ink-muted)] hover:bg-[var(--pb-danger-soft)] hover:text-[var(--pb-danger)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -884,7 +882,7 @@ export function DynamicCompareClient({
       {matrix.leaders.incompatibilityNotes.length > 0 ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 space-y-1"
+          className="rounded-xl border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] px-4 py-3 text-xs sm:text-sm text-[var(--pb-estimated)] space-y-1"
         >
           {matrix.leaders.incompatibilityNotes.map((note) => (
             <p key={note}>{note}</p>
@@ -892,26 +890,27 @@ export function DynamicCompareClient({
         </div>
       ) : null}
 
-      {/* Workload Cost Bar Chart (re-evaluated per endpoint for THIS workload) */}
-      <section className="cost-chart" aria-label="Workload-evaluated API cost estimates">
+      <section className="cost-chart pb-panel space-y-4 p-3 sm:p-5" aria-labelledby="cost-performance-heading">
         <div className="chart-top">
           <div>
-            <h2>Estimated API cost ({endpointMode === 'first-party' ? 'Official API' : 'Cheapest endpoint for this workload'})</h2>
+            <h2 id="cost-performance-heading">Workload cost &amp; benchmark evidence</h2>
             <p>
-              {workload ? 'Saved monthly workload' : 'USD'} for{' '}
-              {(compareWorkload.monthlyInputTokens / 1e6).toLocaleString('en-US')}M input and{' '}
+              {workload ? 'Saved monthly workload' : 'Reference workload'} ·{' '}
+              {(compareWorkload.monthlyInputTokens / 1e6).toLocaleString('en-US')}M input /{' '}
               {(compareWorkload.monthlyOutputTokens / 1e6).toLocaleString('en-US')}M output tokens
+              {' · '}{endpointMode === 'first-party' ? 'First-party API' : 'Cheapest endpoint'}
               {cacheHitPercent > 0 ? ` · ${cacheHitPercent}% cache hit` : ''}
               {batchPercent > 0 ? ` · ${batchPercent}% batch` : ''}
             </p>
           </div>
-          {!workload ? (
-            <div role="group" aria-label="Total tokens">
+          {!workload && (
+            <div className="flex gap-1" role="group" aria-label="Total tokens">
               {[1, 10, 100].map((n) => (
                 <button
                   type="button"
                   key={n}
                   aria-pressed={volume === n}
+                  className={volume === n ? 'pb-btn-primary pb-btn-sm' : 'pb-btn-secondary pb-btn-sm'}
                   onClick={() => {
                     setVolume(n);
                     syncUrl({ vol: n });
@@ -921,39 +920,16 @@ export function DynamicCompareClient({
                 </button>
               ))}
             </div>
-          ) : null}
+          )}
         </div>
-        <div aria-live="polite">
-          {evaluatedModels.map((ev) => {
-            const cost = ev.activeEndpoint.monthlyCost;
-            return (
-              <div key={ev.model.slug} className="cost-line">
-                <div className="min-w-0">
-                  <Link prefetch={false} href={`/models/${ev.model.slug}`}>
-                    {ev.model.name} <ModelStatusBadge record={ev.model} />
-                  </Link>
-                  <span className="block text-[11px] font-normal text-teal-100/80">
-                    via {ev.activeEndpoint.host} ({ev.activeEndpoint.providerType})
-                  </span>
-                </div>
-                <div aria-hidden="true">
-                  <i style={{ width: maxCost && cost !== null ? `${(100 * cost) / maxCost}%` : '0%' }} />
-                </div>
-                <strong>
-                  {cost === null
-                    ? 'Unavailable'
-                    : cost === 0 && ev.activeEndpoint.isFreeOffer
-                      ? '$0 (Free)'
-                      : fmtPrice(cost)}
-                </strong>
-              </div>
-            );
-          })}
-        </div>
+        <CostPerformance
+          models={evaluatedModels}
+          costComparable={matrix.leaders.costComparable}
+          benchmarkComparable={matrix.leaders.benchmarkComparable}
+        />
         <p>
-          Deployments are re-evaluated for the selected workload and cache/batch percentages.
-          Unavailable indicates missing rates or non-token billing units (never treated as $0).{' '}
-          <Link prefetch={false} href="/tools/cache-batch-calculator">
+          Cost estimates use the selected workload and each endpoint’s supported cache and batch terms.{' '}
+          <Link prefetch={false} className="text-[var(--pb-accent-text)]" href="/tools/cache-batch-calculator">
             Open Cache &amp; Batch calculator →
           </Link>
         </p>
@@ -969,41 +945,41 @@ export function DynamicCompareClient({
           className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs"
         >
           {matrix.leaders.costLeaderSlug ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-              <div className="flex items-center gap-1.5 font-bold text-emerald-900">
+            <div className="rounded-xl border border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)] p-3">
+              <div className="flex items-center gap-1.5 font-bold text-[var(--pb-accent-text)]">
                 <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Lowest Workload Cost
               </div>
-              <p className="mt-1 font-semibold text-slate-900">
+              <p className="mt-1 font-semibold text-[var(--pb-ink)]">
                 {leaderLookup(matrix.leaders.costLeaderSlug)}
               </p>
             </div>
           ) : null}
           {matrix.leaders.valueLeaderSlug ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <Trophy className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Highest Score/$ Value
+            <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3">
+              <div className="flex items-center gap-1.5 font-bold text-[var(--pb-ink)]">
+                <Trophy className="h-3.5 w-3.5 text-[var(--pb-accent-text)]" aria-hidden="true" /> Highest Score/$ Value
               </div>
-              <p className="mt-1 font-semibold text-slate-900">
+              <p className="mt-1 font-semibold text-[var(--pb-ink)]">
                 {leaderLookup(matrix.leaders.valueLeaderSlug)}
               </p>
             </div>
           ) : null}
           {matrix.leaders.benchmarkLeaderSlug ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <Trophy className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Highest Composite Score
+            <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3">
+              <div className="flex items-center gap-1.5 font-bold text-[var(--pb-ink)]">
+                <Trophy className="h-3.5 w-3.5 text-[var(--pb-accent-text)]" aria-hidden="true" /> Highest Recorded Composite Score
               </div>
-              <p className="mt-1 font-semibold text-slate-900">
+              <p className="mt-1 font-semibold text-[var(--pb-ink)]">
                 {leaderLookup(matrix.leaders.benchmarkLeaderSlug)}
               </p>
             </div>
           ) : null}
           {matrix.leaders.speedLeaderSlug ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <Trophy className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Fastest Measured Speed
+            <div className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3">
+              <div className="flex items-center gap-1.5 font-bold text-[var(--pb-ink)]">
+                <Trophy className="h-3.5 w-3.5 text-[var(--pb-accent-text)]" aria-hidden="true" /> Highest Listed Throughput
               </div>
-              <p className="mt-1 font-semibold text-slate-900">
+              <p className="mt-1 font-semibold text-[var(--pb-ink)]">
                 {leaderLookup(matrix.leaders.speedLeaderSlug)}
               </p>
             </div>
@@ -1015,7 +991,7 @@ export function DynamicCompareClient({
       <div className="bench-title">
         <div>
           <h2>Model specifications &amp; evidence</h2>
-          <p className="text-xs text-slate-600 mt-1">
+          <p className="text-xs text-[var(--pb-ink-muted)] mt-1">
             Showing {matrix.rows.length} metrics
             {matrix.hiddenIdenticalCount > 0
               ? ` (${matrix.hiddenIdenticalCount} identical rows hidden)`
@@ -1028,13 +1004,13 @@ export function DynamicCompareClient({
             type="button"
             onClick={() => setShowDeployments((v) => !v)}
             aria-expanded={showDeployments}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-xs font-semibold text-[var(--pb-ink)] hover:bg-[var(--pb-surface-subtle)]"
           >
             <Server className="h-3.5 w-3.5" aria-hidden="true" />
             {showDeployments ? 'Hide all deployments' : 'Compare deployments / hosts'}
           </button>
           {dedicatedCanonicalHref ? (
-            <Link prefetch={false} className="report-link text-xs font-semibold text-emerald-800 inline-flex items-center gap-1 hover:underline" href={dedicatedCanonicalHref}>
+            <Link prefetch={false} className="pb-btn-secondary pb-btn-sm" href={dedicatedCanonicalHref}>
               View A vs B report <ArrowRight size={15} />
             </Link>
           ) : null}
@@ -1058,8 +1034,8 @@ export function DynamicCompareClient({
             }}
             className={`min-h-9 rounded-full px-3 py-1 font-semibold transition-colors ${
               priority === opt.id
-                ? 'bg-slate-900 text-white'
-                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'bg-[var(--pb-accent)] text-white'
+                : 'border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)]'
             }`}
           >
             {opt.label}
@@ -1071,13 +1047,13 @@ export function DynamicCompareClient({
       {showDeployments ? (
         <section
           aria-label="Deployment comparison by hosting provider"
-          className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
+          className="pb-panel p-4 sm:p-5 space-y-4"
         >
           <div>
-            <h3 className="text-sm font-bold text-slate-950">
+            <h3 className="text-sm font-bold text-[var(--pb-ink)]">
               Same-Model Deployment Comparison (Re-evaluated for This Workload)
             </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-[var(--pb-ink-muted)] mt-0.5">
               Compare official APIs, inference clouds, and routers hosting each compared model by
               sourced price, throughput, latency, evidence status, and workload total.
             </p>
@@ -1086,21 +1062,21 @@ export function DynamicCompareClient({
             {evaluatedModels.map((ev) => (
               <div key={ev.model.slug} className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-xs font-bold text-slate-900">
+                  <h4 className="text-xs font-bold text-[var(--pb-ink)]">
                     {ev.model.name} ({ev.deployments.length} deployment
                     {ev.deployments.length === 1 ? '' : 's'})
                   </h4>
                   <Link
                     prefetch={false}
                     href={`/models/${ev.model.slug}#hosting-endpoints`}
-                    className="text-xs font-semibold text-emerald-800 hover:underline"
+                    className="text-xs font-semibold text-[var(--pb-accent-text)] hover:underline"
                   >
                     Full endpoint details →
                   </Link>
                 </div>
-                <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200">
+                <div className="overflow-x-auto table-scroll-x rounded-xl border border-[var(--pb-border)]">
                   <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-                    <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                    <thead className="bg-[var(--pb-surface-subtle)] text-[11px] font-semibold uppercase tracking-wide text-[var(--pb-ink-muted)]">
                       <tr>
                         <th scope="col" className="px-3 py-2">Serving Host</th>
                         <th scope="col" className="px-3 py-2">Type</th>
@@ -1110,7 +1086,7 @@ export function DynamicCompareClient({
                         <th scope="col" className="px-3 py-2 text-right">Workload Cost</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--pb-border)]">
                       {ev.deployments.map((dep, idx) => {
                         const isActive =
                           dep.host === ev.activeEndpoint.host &&
@@ -1118,31 +1094,31 @@ export function DynamicCompareClient({
                         return (
                           <tr
                             key={`${dep.host}-${idx}`}
-                            className={isActive ? 'bg-emerald-50/50' : 'bg-white'}
+                            className={isActive ? 'bg-[var(--pb-accent-soft)]' : 'bg-[var(--pb-surface)]'}
                           >
-                            <th scope="row" className="px-3 py-2 font-semibold text-slate-900">
+                            <th scope="row" className="px-3 py-2 font-semibold text-[var(--pb-ink)]">
                               {dep.host}
                               {isActive ? (
-                                <span className="ml-1.5 rounded bg-emerald-800 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                <span className="ml-1.5 rounded bg-[var(--pb-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                                   Active
                                 </span>
                               ) : null}
                             </th>
-                            <td className="px-3 py-2 text-slate-700">{dep.providerType}</td>
+                            <td className="px-3 py-2 text-[var(--pb-ink-muted)]">{dep.providerType}</td>
                             <td className="px-3 py-2 text-right font-mono">
                               {dep.inputPer1M !== null && dep.outputPer1M !== null
                                 ? `${fmtPrice(dep.inputPer1M)} / ${fmtPrice(dep.outputPer1M)}`
                                 : 'Unknown'}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono text-slate-700">
+                            <td className="px-3 py-2 text-right font-mono text-[var(--pb-ink-muted)]">
                               {dep.tokPerSec !== null ? `${dep.tokPerSec} tok/s` : '—'} ·{' '}
                               {dep.latencyMs !== null ? `${dep.latencyMs} ms` : '—'}
                             </td>
-                            <td className="px-3 py-2 text-slate-600">
+                            <td className="px-3 py-2 text-[var(--pb-ink-muted)]">
                               {dep.evidenceStatus}
                               {dep.lastVerified ? ` · ${dep.lastVerified.slice(0, 10)}` : ''}
                             </td>
-                            <td className="px-3 py-2 text-right font-mono font-semibold text-slate-900">
+                            <td className="px-3 py-2 text-right font-mono font-semibold text-[var(--pb-ink)]">
                               {dep.monthlyCost === null
                                 ? 'Unavailable'
                                 : dep.monthlyCost === 0 && dep.isFreeOffer
@@ -1162,15 +1138,15 @@ export function DynamicCompareClient({
       ) : null}
 
       {/* Responsive Comparison Matrix Table */}
-      <div className="matrix overflow-x-auto table-scroll-x rounded-2xl border border-slate-200 bg-white">
+      <div className="matrix pb-scroll-x pb-panel" tabIndex={0} role="region" aria-label="Model specifications comparison">
         <table
           className="w-full text-left border-collapse text-xs sm:text-sm"
           style={{ minWidth: 220 + evaluatedModels.length * 165 }}
         >
           <caption className="sr-only">Side-by-side canonical model comparison matrix</caption>
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80">
-              <th scope="col" className="p-3 sm:p-4 font-bold text-slate-700 w-52">
+            <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)]">
+              <th scope="col" className="p-3 sm:p-4 font-bold text-[var(--pb-ink-muted)] w-52">
                 Metric
               </th>
               {evaluatedModels.map((ev) => (
@@ -1185,11 +1161,11 @@ export function DynamicCompareClient({
                       <Link
                         prefetch={false}
                         href={`/models/${ev.model.slug}`}
-                        className="block font-bold text-slate-950 hover:underline truncate"
+                        className="block font-bold text-[var(--pb-ink)] hover:underline truncate"
                       >
                         {ev.model.name}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-slate-600">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-[var(--pb-ink-muted)]">
                         <Link
                           prefetch={false}
                           href={`/providers/${ev.model.providerSlug}`}
@@ -1205,13 +1181,13 @@ export function DynamicCompareClient({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--pb-border)]">
             {matrix.rows.map((row) => (
               <tr key={row.id}>
-                <th scope="row" className="p-3 sm:p-4 font-semibold text-slate-800 align-top">
+                <th scope="row" className="p-3 sm:p-4 font-semibold text-[var(--pb-ink)] align-top">
                   <span>{row.label}</span>
                   {row.note ? (
-                    <span className="block text-[11px] font-normal text-slate-500 mt-0.5">
+                    <span className="block text-[11px] font-normal text-[var(--pb-ink-muted)] mt-0.5">
                       {row.note}
                     </span>
                   ) : null}
@@ -1221,10 +1197,10 @@ export function DynamicCompareClient({
                     key={cell.slug}
                     className={`p-3 sm:p-4 align-top font-mono text-xs ${
                       cell.isWinner
-                        ? 'bg-emerald-50/70 font-bold text-emerald-950'
+                        ? 'bg-[var(--pb-accent-soft)] font-bold text-[var(--pb-accent-text)]'
                         : cell.isWarning
-                          ? 'bg-amber-50/60 text-amber-950'
-                          : 'text-slate-800'
+                          ? 'bg-[var(--pb-estimated-soft)] text-[var(--pb-estimated)]'
+                          : 'text-[var(--pb-ink)]'
                     }`}
                   >
                     {cell.display}
@@ -1234,8 +1210,8 @@ export function DynamicCompareClient({
             ))}
 
             {/* Navigation & Compatible P05 Calculator Links Row */}
-            <tr className="bg-slate-50/50">
-              <th scope="row" className="p-3 sm:p-4 font-semibold text-slate-800 align-top">
+            <tr className="bg-[var(--pb-surface-subtle)]">
+              <th scope="row" className="p-3 sm:p-4 font-semibold text-[var(--pb-ink)] align-top">
                 Model Links &amp; Calculators
               </th>
               {evaluatedModels.map((ev) => {
@@ -1255,21 +1231,21 @@ export function DynamicCompareClient({
                       <Link
                         prefetch={false}
                         href={`/models/${ev.model.slug}`}
-                        className="text-slate-900 hover:underline"
+                        className="text-[var(--pb-ink)] hover:underline"
                       >
                         Specs
                       </Link>
                       <Link
                         prefetch={false}
                         href={`/alternatives/${ev.model.slug}`}
-                        className="text-emerald-800 hover:underline"
+                        className="text-[var(--pb-accent-text)] hover:underline"
                       >
                         Alternatives
                       </Link>
                       <Link
                         prefetch={false}
                         href={`/providers/${ev.model.providerSlug}`}
-                        className="text-slate-700 hover:underline"
+                        className="text-[var(--pb-ink-muted)] hover:underline"
                       >
                         Provider
                       </Link>
@@ -1281,7 +1257,7 @@ export function DynamicCompareClient({
                             key={c.id}
                             prefetch={false}
                             href={c.href}
-                            className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:border-emerald-700 hover:text-emerald-900"
+                            className="rounded border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--pb-ink-muted)] hover:border-[var(--pb-accent)] hover:text-[var(--pb-accent-text)]"
                           >
                             {c.label}
                           </Link>

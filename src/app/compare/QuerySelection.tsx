@@ -55,6 +55,8 @@ export default function QuerySelection(props: Props) {
   const output = amount('workloadOutput');
   const workload = input !== null && output !== null ? { input, output } : undefined;
   const mode = params.get('mode');
+  const initialMode = mode === 'first-party' || mode === 'official' ? 'first-party' : 'cheapest';
+  const initialVolume = [10, 100].includes(volume) ? volume : 1;
   const rawPriority = params.get('priority')?.trim() ?? 'all';
   const initialPriority: ComparisonPriority = VALID_PRIORITIES.has(rawPriority)
     ? (rawPriority as ComparisonPriority)
@@ -74,17 +76,19 @@ export default function QuerySelection(props: Props) {
   return (
     <DynamicCompareClient
       {...props}
-      initialVolume={[10, 100].includes(volume) ? volume : 1}
+      initialVolume={initialVolume}
       key={JSON.stringify([
         slugs,
         workload,
+        initialMode,
+        initialVolume,
         initialCachePercent,
         initialBatchPercent,
         initialDiffOnly,
         initialPriority,
       ])}
       workload={workload}
-      initialMode={mode === 'first-party' || mode === 'official' ? 'first-party' : 'cheapest'}
+      initialMode={initialMode}
       initialCachePercent={initialCachePercent}
       initialBatchPercent={initialBatchPercent}
       initialDiffOnly={initialDiffOnly}

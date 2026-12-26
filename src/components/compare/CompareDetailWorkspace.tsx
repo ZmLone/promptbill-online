@@ -18,7 +18,6 @@ import {
 import { pricingUnitLabel } from "@/lib/modelTypes";
 import { formatCurrency } from "@/lib/pricingEngine";
 import { normalizeProvider } from "@/lib/taxonomy";
-import { FixedSideRail } from "@/components/models/FixedSideRail";
 import { ModelStickyNav, type NavItem } from "@/components/models/ModelStickyNav";
 import { LazyProviderLogo as ProviderLogo } from "../LazyProviderLogo";
 import { EndpointModeSwitcher } from "@/components/EndpointModeSwitcher";
@@ -802,8 +801,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "CO",
       meaning:
         "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
-      a: sameModality ? modelA.co : null,
-      b: sameModality ? modelB.co : null,
+      a: compat.isTextPair ? modelA.co : null,
+      b: compat.isTextPair ? modelB.co : null,
     },
     {
       key: "re",
@@ -811,8 +810,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "RE",
       meaning:
         "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
-      a: sameModality ? modelA.re : null,
-      b: sameModality ? modelB.re : null,
+      a: compat.isTextPair ? modelA.re : null,
+      b: compat.isTextPair ? modelB.re : null,
     },
     {
       key: "ag",
@@ -820,8 +819,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "AG",
       meaning:
         "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
-      a: sameModality ? modelA.ag : null,
-      b: sameModality ? modelB.ag : null,
+      a: compat.isTextPair ? modelA.ag : null,
+      b: compat.isTextPair ? modelB.ag : null,
     },
     {
       key: "ma",
@@ -829,8 +828,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MA",
       meaning:
         "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
-      a: sameModality ? modelA.ma : null,
-      b: sameModality ? modelB.ma : null,
+      a: compat.isTextPair ? modelA.ma : null,
+      b: compat.isTextPair ? modelB.ma : null,
     },
     {
       key: "mm",
@@ -838,8 +837,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MM",
       meaning:
         "Document layout parsing, chart interpretation, and visual-text reasoning.",
-      a: sameModality ? modelA.mm : null,
-      b: sameModality ? modelB.mm : null,
+      a: compat.isTextPair ? modelA.mm : null,
+      b: compat.isTextPair ? modelB.mm : null,
     },
     {
       key: "kn",
@@ -847,8 +846,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "KN",
       meaning:
         "Factual recall across science, medicine, law, finance, and technical domains.",
-      a: sameModality ? modelA.kn : null,
-      b: sameModality ? modelB.kn : null,
+      a: compat.isTextPair ? modelA.kn : null,
+      b: compat.isTextPair ? modelB.kn : null,
     },
     {
       key: "ml",
@@ -856,8 +855,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "ML",
       meaning:
         "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
-      a: sameModality ? modelA.ml : null,
-      b: sameModality ? modelB.ml : null,
+      a: compat.isTextPair ? modelA.ml : null,
+      b: compat.isTextPair ? modelB.ml : null,
     },
     {
       key: "if",
@@ -865,8 +864,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "IF",
       meaning:
         "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
-      a: sameModality ? modelA.if : null,
-      b: sameModality ? modelB.if : null,
+      a: compat.isTextPair ? modelA.if : null,
+      b: compat.isTextPair ? modelB.if : null,
     },
   ];
 
@@ -1074,78 +1073,43 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       : null;
 
   return (
-    <div className="bg-slate-50 text-stone-900">
-      {/* Sticky section sub-nav on mobile/tablet (single-row scroll);
-          the desktop side rail below carries the same sections. */}
-      <div className="sticky top-[calc(4rem+var(--site-banner-offset))] z-30 border-b border-stone-200/80 bg-slate-50/95 backdrop-blur-md lg:hidden">
+    <div className="min-w-0 space-y-5">
+      <div className="pb-intelligence-section-nav">
         <ModelStickyNav items={NAV_ITEMS} ariaLabel="Comparison sections" />
       </div>
-      <div className="mx-auto flex flex-col lg:flex-row">
-        {/* Left Navigation Rail matching /models/[slug] */}
-        <FixedSideRail className="hidden lg:block">
-          <div className="space-y-3">
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2.5">
-              <div className="flex items-center justify-between gap-1">
-                <ProviderMark provider={provA.name} providerSlug={provA.slug} size="sm" />
-                {!sameProvider ? (
-                  <>
-                    <span className="font-mono text-[10px] font-bold text-stone-600">/</span>
-                    <ProviderMark provider={provB.name} providerSlug={provB.slug} size="sm" />
-                  </>
-                ) : null}
-              </div>
-              <div className="text-xs font-extrabold text-stone-900 leading-snug">
-                {modelA.name} vs {modelB.name}
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-stone-500">
-                <span>Score {fmtScore(modelA.score)}</span>
-                <span>Score {fmtScore(modelB.score)}</span>
-              </div>
-            </div>
-
-            <ModelStickyNav items={NAV_ITEMS} variant="rail" ariaLabel="Comparison sections" />
-
-            <div className="hidden rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs lg:block space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                Inspect Models
-              </div>
-              <div className="flex flex-col gap-1.5 text-xs">
+      <div className="min-w-0">
+        <div className="min-w-0">
+          <div className="min-w-0 space-y-6">
+              <div className="flex flex-wrap gap-2">
                 <Link prefetch={false}
                   href={`/models/${modelA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-amber-400 hover:bg-[var(--pb-estimated-soft)]"
                 >
                   {modelA.name} Specs →
                 </Link>
                 <Link prefetch={false}
                   href={`/models/${modelB.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-amber-400 hover:bg-[var(--pb-estimated-soft)]"
                 >
                   {modelB.name} Specs →
                 </Link>
                 <Link prefetch={false}
                   href={`/cost/${modelA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-amber-400 hover:bg-[var(--pb-estimated-soft)]"
                 >
                   {modelA.name} Cost Calculator →
                 </Link>
                 <Link prefetch={false}
                   href={`/cost/${modelB.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-1.5 font-semibold text-stone-800 hover:border-amber-400 hover:bg-amber-50/60"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-amber-400 hover:bg-[var(--pb-estimated-soft)]"
                 >
                   {modelB.name} Cost Calculator →
                 </Link>
               </div>
-            </div>
-          </div>
-        </FixedSideRail>
-
-        {/* Main Content Column */}
-        <div className="w-full flex-1 px-4 py-6 sm:px-8 lg:pl-[268px] lg:pr-8">
-          <div className="mx-auto max-w-5xl space-y-8">
             {!sameModality ? (
               <div
                 role="alert"
-                className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+                className="rounded-2xl border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] px-4 py-3 text-sm text-[var(--pb-estimated)]"
               >
                 <strong>Different model categories:</strong> {modelA.name} is {compat.labelA} and{' '}
                 {modelB.name} is {compat.labelB}. Benchmark scores, throughput, and blended token costs
@@ -1157,24 +1121,25 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             <section
               id="overview"
               data-key-facts="true"
-              className="pair-overview scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
+              className="pair-overview scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <ProviderMark provider={provA.name} providerSlug={provA.slug} size="md" />
                   {!sameProvider ? (
                     <>
-                      <span className="font-mono text-xs font-bold text-stone-600">/</span>
+                      <span className="font-mono text-xs font-bold text-[var(--pb-ink-muted)]">/</span>
                       <ProviderMark provider={provB.name} providerSlug={provB.slug} size="md" />
                     </>
                   ) : null}
-                  <span className="rounded-full border border-stone-200 bg-stone-50 px-3 py-0.5 font-mono text-[11px] font-semibold text-stone-700">
+                  <span className="rounded-full border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3 py-0.5 font-mono text-[11px] font-semibold text-[var(--pb-ink-muted)]">
                     Head-to-Head Comparison
                   </span>
                 </div>
                 <EndpointModeSwitcher mode={endpointMode} onChange={mode => { resetRace(); setEndpointMode(mode); }} />
               </div>
 
+              <div className="pb-scroll-x" tabIndex={0} role="region" aria-label="Pricing and performance by model">
               <table className="pair-table">
                 <caption className="sr-only">Pricing and performance by model</caption>
                 <thead>
@@ -1216,28 +1181,32 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   ))}
                 </tbody>
               </table>
+              </div>
               {!sameModality && <p>Model categories differ ({compat.labelA} vs {compat.labelB}); benchmark scores and blended costs are not directly comparable.</p>}
               {isActivelyTrackedModel(modelA) && isActivelyTrackedModel(modelB) && <Link prefetch={false} className="detail-back" href={`/playground?models=${modelA.slug},${modelB.slug}`}>Try both in Playground →</Link>}
-              <div className="insight">
+              <div className="pb-panel space-y-2 p-4 text-sm">
                 <p className="font-semibold">{analysis.elaborateLead}</p>
-                <details><summary>More analysis</summary><p>{analysis.elaborateDetail}</p></details>
+                <details>
+                  <summary className="cursor-pointer font-medium text-[var(--pb-accent-text)]">More analysis</summary>
+                  <p className="mt-2 text-[var(--pb-ink-muted)]">{analysis.elaborateDetail}</p>
+                </details>
               </div>
 
               {/* Interactive Challenger Swapper */}
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 font-bold text-stone-700">
-                    <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="inline-flex items-center gap-1 font-bold text-[var(--pb-ink-muted)]">
+                    <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--pb-accent-text)]" />
                     Swap model:
                   </span>
                   <button
                     type="button"
                     aria-pressed={swapTarget === "A"}
                     onClick={() => setSwapTarget("A")}
-                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                       swapTarget === "A"
-                        ? "bg-stone-900 text-white"
-                        : "bg-white text-stone-700 border border-stone-200"
+                        ? "bg-[var(--pb-accent)] text-white"
+                        : "bg-[var(--pb-surface)] text-[var(--pb-ink-muted)] border border-[var(--pb-border)]"
                     }`}
                   >
                     {modelA.name}
@@ -1246,10 +1215,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     type="button"
                     aria-pressed={swapTarget === "B"}
                     onClick={() => setSwapTarget("B")}
-                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                    className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
                       swapTarget === "B"
-                        ? "bg-stone-900 text-white"
-                        : "bg-white text-stone-700 border border-stone-200"
+                        ? "bg-[var(--pb-accent)] text-white"
+                        : "bg-[var(--pb-surface)] text-[var(--pb-ink-muted)] border border-[var(--pb-border)]"
                     }`}
                   >
                     {modelB.name}
@@ -1258,7 +1227,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-stone-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[var(--pb-ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={swapQuery}
@@ -1269,7 +1238,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       }}
                       placeholder="Filter models..."
                       aria-label="Filter models to swap"
-                      className="min-h-[40px] w-full sm:w-48 rounded-xl border border-stone-300 bg-white pl-8 pr-3 text-xs text-stone-900"
+                      className="min-h-[40px] w-full sm:w-48 rounded-xl border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] pl-8 pr-3 text-xs text-[var(--pb-ink)]"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1278,7 +1247,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         key={c.slug}
                         type="button"
                         onClick={() => handleSwapSelect(c.slug)}
-                        className="min-h-[40px] rounded-xl border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-800 hover:border-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        className="min-h-[40px] rounded-xl border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-xs font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-accent)] hover:text-[var(--pb-accent-text)] cursor-pointer"
                       >
                         vs {c.name}
                       </button>
@@ -1291,16 +1260,16 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 2. MULTI-DIMENSIONAL WINNERS WITH PROOF */}
             <section
               id="winners"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-accent-text)]">
                   Category Winners &amp; Proof
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--pb-ink)]">
                   Dimension-by-Dimension Breakdown
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                <p className="text-xs sm:text-sm text-[var(--pb-ink-muted)] mt-1">
                   {compat.isEmbeddingPair
                     ? "Comparison based on verified per-1M input token pricing and context windows."
                     : !compat.compatible
@@ -1312,13 +1281,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                      <Trophy className="w-4 h-4 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--pb-ink-muted)]">
+                      <Trophy className="w-4 h-4 text-[var(--pb-accent-text)]" />
                       Overall Benchmark Winner
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                    <span className="rounded-full bg-[var(--pb-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--pb-accent-text)]">
                       {!compat.isTextPair
                         ? "Not comparable"
                         : analysis.qualityWinner
@@ -1326,22 +1295,22 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         : "No clear winner"}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--pb-ink)] leading-relaxed">
                     <strong>Evidence:</strong> {analysis.qualityProof}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                      <DollarSign className="w-4 h-4 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--pb-ink-muted)]">
+                      <DollarSign className="w-4 h-4 text-[var(--pb-accent-text)]" />
                       {compat.isEmbeddingPair
                         ? "Lower input token price"
                         : !compat.compatible || compat.isNonTextSameTask
                         ? "Listed API pricing"
                         : "Lower 3:1 blended price"}
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                    <span className="rounded-full bg-[var(--pb-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--pb-accent-text)]">
                       {!compat.compatible || compat.isNonTextSameTask && !compat.isEmbeddingPair
                         ? "Not comparable"
                         : analysis.blendedTie
@@ -1351,33 +1320,33 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         : "No clear winner"}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--pb-ink)] leading-relaxed">
                     <strong>Evidence:</strong> {analysis.costProof}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                      <Gauge className="w-4 h-4 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--pb-ink-muted)]">
+                      <Gauge className="w-4 h-4 text-[var(--pb-accent-text)]" />
                       Throughput &amp; Speed Winner
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                    <span className="rounded-full bg-[var(--pb-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--pb-accent-text)]">
                       {analysis.speedWinner ? analysis.speedWinner.name : "No clear winner"}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--pb-ink)] leading-relaxed">
                     <strong>Evidence:</strong> {analysis.speedProof}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-slate-50 p-5 space-y-2">
+                <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-stone-600">
-                      <Code2 className="w-4 h-4 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--pb-ink-muted)]">
+                      <Code2 className="w-4 h-4 text-[var(--pb-accent-text)]" />
                       Coding benchmark leader
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
+                    <span className="rounded-full bg-[var(--pb-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--pb-accent-text)]">
                       {!compat.isTextPair
                         ? "Not comparable"
                         : analysis.codingWinner
@@ -1385,7 +1354,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         : "No clear winner"}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--pb-ink)] leading-relaxed">
                     <strong>Evidence:</strong> {analysis.codingProof}
                   </p>
                 </div>
@@ -1395,24 +1364,24 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 3. DETAILED EDITORIAL & TECHNICAL ANALYSIS */}
             <section
               id="analysis"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-emerald-800" />
+                <BookOpen className="w-5 h-5 text-[var(--pb-accent-text)]" />
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                     In-Depth Evaluation
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--pb-ink)]">
                     Detailed Analysis: {modelA.name} vs {modelB.name}
                   </h2>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs sm:text-sm text-stone-800 leading-relaxed">
-                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
-                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
-                    <Scale className="w-4 h-4 text-emerald-800" />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs sm:text-sm text-[var(--pb-ink)] leading-relaxed">
+                <article className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--pb-ink)] flex items-center gap-1.5">
+                    <Scale className="w-4 h-4 text-[var(--pb-accent-text)]" />
                     1. Token Economics &amp; Scaling Cost
                   </h3>
                   <p>
@@ -1426,9 +1395,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </article>
 
-                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
-                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-emerald-800" />
+                <article className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--pb-ink)] flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-[var(--pb-accent-text)]" />
                     2. Reasoning, Coding &amp; Agent Reliability
                   </h3>
                   <p>
@@ -1436,9 +1405,9 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </p>
                 </article>
 
-                <article className="rounded-2xl border border-stone-200/80 bg-slate-50 p-5 space-y-2">
-                  <h3 className="text-sm sm:text-base font-extrabold text-stone-950 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-800" />
+                <article className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-5 space-y-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--pb-ink)] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--pb-accent-text)]" />
                     3. Deployment &amp; Workload Fit
                   </h3>
                   <p>
@@ -1463,17 +1432,17 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 4. INTERACTIVE SIMULATORS & LIVE STREAMING RACE */}
             <section
               id="live-arena"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-6"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-6"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--pb-border)] pb-4">
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-accent-text)]">
                     Interactive Simulators
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--pb-ink)]">
                     Throughput simulation &amp; 30-day API spend
                   </h2>
-                  <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  <p className="text-xs sm:text-sm text-[var(--pb-ink-muted)] mt-1">
                     Speed is simulated from listed throughput with scaled timing. No live API requests are sent.
                     {!canRace && " The simulation requires measured speeds for both models in the same modality."}
                   </p>
@@ -1484,7 +1453,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                     type="button"
                     disabled={!canRace || isRacing}
                     onClick={startRace}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--pb-accent)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--pb-accent-hover)] cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{isRacing ? "Running..." : "Simulate speed"}</span>
@@ -1492,7 +1461,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={resetRace}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 py-2 text-xs font-semibold text-[var(--pb-ink-muted)] hover:bg-[var(--pb-surface-subtle)] cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -1512,43 +1481,43 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       }}
                       className={`inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                         scenarioId === sc.id
-                          ? "bg-stone-900 text-white"
-                          : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                          ? "bg-[var(--pb-accent)] text-white"
+                          : "bg-[var(--pb-surface-subtle)] text-[var(--pb-ink-muted)] hover:bg-[var(--pb-border)]"
                       }`}
                     >
                       {sc.title}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-stone-600">
+                <p className="text-xs text-[var(--pb-ink-muted)]">
                   <strong>Simulated Activity ({scenario.title}):</strong> {scenario.workloadSummary}
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-slate-50 border border-stone-200/80 px-4 py-3 text-xs text-stone-700">
-                <span className="font-bold text-stone-900">Benchmark Task Prompt:</span>{" "}
+              <div className="rounded-2xl bg-[var(--pb-surface-subtle)] border border-[var(--pb-border)] px-4 py-3 text-xs text-[var(--pb-ink-muted)]">
+                <span className="font-bold text-[var(--pb-ink)]">Benchmark Task Prompt:</span>{" "}
                 {scenario.prompt}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-stone-200 p-4 space-y-3 bg-white">
+                <div className="rounded-2xl border border-[var(--pb-border)] p-4 space-y-3 bg-[var(--pb-surface)]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-stone-900">{modelA.name}</span>
-                    <span className="font-mono text-xs font-bold text-emerald-800">
+                    <span className="text-sm font-extrabold text-[var(--pb-ink)]">{modelA.name}</span>
+                    <span className="font-mono text-xs font-bold text-[var(--pb-accent-text)]">
                       {fmtSpeed(rawSpeedA, modelA.isNonGenerative)}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                     <div
-                      className="h-full bg-emerald-700 transition-all duration-75"
+                      className="h-full bg-[var(--pb-accent)] transition-all duration-75"
                       style={{ width: `${Math.round(progressA * 100)}%` }}
                     />
                   </div>
-                  <div className="min-h-[84px] rounded-xl bg-stone-50 p-3 font-mono text-xs text-stone-800 leading-relaxed">
+                  <div className="min-h-[84px] rounded-xl bg-[var(--pb-surface-subtle)] p-3 font-mono text-xs text-[var(--pb-ink)] leading-relaxed">
                     {scenario.sampleTokens.slice(0, visibleTokensA).join("")}
                     {isRacing && progressA < 1 ? <span className="animate-pulse">▍</span> : null}
                   </div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--pb-ink-muted)]">
                     <span>
                       Output: {Math.round(progressA * scenario.outputTokens)} /{" "}
                       {scenario.outputTokens} tokens
@@ -1559,24 +1528,24 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 p-4 space-y-3 bg-white">
+                <div className="rounded-2xl border border-[var(--pb-border)] p-4 space-y-3 bg-[var(--pb-surface)]">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-stone-900">{modelB.name}</span>
-                    <span className="font-mono text-xs font-bold text-stone-800">
+                    <span className="text-sm font-extrabold text-[var(--pb-ink)]">{modelB.name}</span>
+                    <span className="font-mono text-xs font-bold text-[var(--pb-ink)]">
                       {fmtSpeed(rawSpeedB, modelB.isNonGenerative)}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                     <div
-                      className="h-full bg-stone-800 transition-all duration-75"
+                      className="h-full bg-[var(--pb-accent)] transition-all duration-75"
                       style={{ width: `${Math.round(progressB * 100)}%` }}
                     />
                   </div>
-                  <div className="min-h-[84px] rounded-xl bg-stone-50 p-3 font-mono text-xs text-stone-800 leading-relaxed">
+                  <div className="min-h-[84px] rounded-xl bg-[var(--pb-surface-subtle)] p-3 font-mono text-xs text-[var(--pb-ink)] leading-relaxed">
                     {scenario.sampleTokens.slice(0, visibleTokensB).join("")}
                     {isRacing && progressB < 1 ? <span className="animate-pulse">▍</span> : null}
                   </div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-stone-600">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--pb-ink-muted)]">
                     <span>
                       Output: {Math.round(progressB * scenario.outputTokens)} /{" "}
                       {scenario.outputTokens} tokens
@@ -1589,13 +1558,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               </div>
 
               {/* 30-Day Workload Calculator */}
-              <div className="pt-5 border-t border-stone-100 space-y-4">
+              <div className="pt-5 border-t border-[var(--pb-border)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-base sm:text-lg font-extrabold text-stone-900">
+                    <h3 className="text-base sm:text-lg font-extrabold text-[var(--pb-ink)]">
                       30-Day Production API Cost Simulator ({modelA.name} vs {modelB.name})
                     </h3>
-                    <p className="text-xs text-stone-600 mt-0.5">
+                    <p className="text-xs text-[var(--pb-ink-muted)] mt-0.5">
                       {WORKLOAD_PRESETS.find((p) => p.id === activePreset)?.description}
                     </p>
                   </div>
@@ -1613,8 +1582,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         }}
                         className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
                           activePreset === p.id
-                            ? "bg-emerald-800 text-white"
-                            : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                            ? "bg-[var(--pb-accent)] text-white"
+                            : "bg-[var(--pb-surface-subtle)] text-[var(--pb-ink-muted)] hover:bg-[var(--pb-border)]"
                         }`}
                       >
                         {p.label}
@@ -1624,7 +1593,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
+                  <label className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Calls / Day</span>
                       <span className="font-mono">{callsPerDay.toLocaleString('en-US')}</span>
@@ -1636,10 +1605,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       step={100}
                       value={callsPerDay}
                       onChange={(e) => setCallsPerDay(Number(e.target.value))}
-                      className="w-full accent-emerald-800"
+                      className="w-full accent-[var(--pb-accent)]"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
+                  <label className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Input Tokens / Call</span>
                       <span className="font-mono">{inputTokensPerCall.toLocaleString('en-US')}</span>
@@ -1651,10 +1620,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       step={500}
                       value={inputTokensPerCall}
                       onChange={(e) => setInputTokensPerCall(Number(e.target.value))}
-                      className="w-full accent-emerald-800"
+                      className="w-full accent-[var(--pb-accent)]"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
+                  <label className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Output Tokens / Call</span>
                       <span className="font-mono">{outputTokensPerCall.toLocaleString('en-US')}</span>
@@ -1666,10 +1635,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       step={100}
                       value={outputTokensPerCall}
                       onChange={(e) => setOutputTokensPerCall(Number(e.target.value))}
-                      className="w-full accent-emerald-800"
+                      className="w-full accent-[var(--pb-accent)]"
                     />
                   </label>
-                  <label className="rounded-xl border border-stone-200 bg-slate-50 p-3 space-y-1.5">
+                  <label className="rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3 space-y-1.5">
                     <div className="flex justify-between font-semibold">
                       <span>Prompt Cache Hit %</span>
                       <span className="font-mono">{cacheHitPercent}%</span>
@@ -1681,37 +1650,37 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       step={5}
                       value={cacheHitPercent}
                       onChange={(e) => setCacheHitPercent(Number(e.target.value))}
-                      className="w-full accent-emerald-800"
+                      className="w-full accent-[var(--pb-accent)]"
                     />
                   </label>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4">
-                    <div className="text-xs font-bold text-stone-600">{modelA.name} (30-Day Spend)</div>
-                    <div className="mt-1 font-mono text-2xl font-black text-stone-950">
+                  <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4">
+                    <div className="text-xs font-bold text-[var(--pb-ink-muted)]">{modelA.name} (30-Day Spend)</div>
+                    <div className="mt-1 font-mono text-2xl font-black text-[var(--pb-ink)]">
                       {monthlyCostComparable && effA.monthlyTotalCost !== null
                         ? formatCurrency(effA.monthlyTotalCost)
                         : monthlyCostComparable
                           ? "N/A"
                           : "Not comparable"}
                     </div>
-                    <div className="text-[11px] text-stone-500 mt-0.5">routed via {effA.host}</div>
+                    <div className="text-[11px] text-[var(--pb-ink-muted)] mt-0.5">routed via {effA.host}</div>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4">
-                    <div className="text-xs font-bold text-stone-600">{modelB.name} (30-Day Spend)</div>
-                    <div className="mt-1 font-mono text-2xl font-black text-stone-950">
+                  <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4">
+                    <div className="text-xs font-bold text-[var(--pb-ink-muted)]">{modelB.name} (30-Day Spend)</div>
+                    <div className="mt-1 font-mono text-2xl font-black text-[var(--pb-ink)]">
                       {monthlyCostComparable && effB.monthlyTotalCost !== null
                         ? formatCurrency(effB.monthlyTotalCost)
                         : monthlyCostComparable
                           ? "N/A"
                           : "Not comparable"}
                     </div>
-                    <div className="text-[11px] text-stone-500 mt-0.5">routed via {effB.host}</div>
+                    <div className="text-[11px] text-[var(--pb-ink-muted)] mt-0.5">routed via {effB.host}</div>
                   </div>
-                  <div className="rounded-2xl border border-stone-200 bg-slate-50 p-4 border-l-4 border-l-emerald-700">
-                    <div className="text-xs font-bold text-emerald-950">30-Day Cost Summary</div>
-                    <p className="mt-1 text-xs font-semibold text-stone-900 leading-relaxed">
+                  <div className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-4 border-l-4 border-l-emerald-700">
+                    <div className="text-xs font-bold text-[var(--pb-accent-text)]">30-Day Cost Summary</div>
+                    <p className="mt-1 text-xs font-semibold text-[var(--pb-ink)] leading-relaxed">
                       {!monthlyCostComparable
                         ? "The text-token workload simulator does not rank different model categories or non-text billing units. Use each model's category calculator for unit-specific estimates."
                         : cheaperMonthlyModel && monthlyDiff !== null
@@ -1728,60 +1697,64 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 5. BENCHMARKS */}
             <section
               id="benchmarks"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-5"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-5"
             >
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                   Evaluated Capabilities
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--pb-ink)]">
                   Domain Benchmark Comparison (What Each Score Measures)
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                  {sameModality
-                    ? `Every domain metric below is normalized on a 0–100 scale so engineering teams can see where ${modelA.name} or ${modelB.name} holds an advantage.`
-                    : "Domain benchmark scores are omitted because these models use different modalities."}
+                <p className="text-xs sm:text-sm text-[var(--pb-ink-muted)] mt-1">
+                  {compat.isTextPair
+                    ? "Domain bars use a 0–100 scale. Values are recorded catalog scores."
+                    : "Domain benchmark scores are available for compatible text model pairs."}
                 </p>
               </div>
 
+              {compat.isTextPair && (
+                <p className="text-xs text-[var(--pb-ink-muted)]">
+                  Catalog benchmark evidence · {modelA.name} ({modelA.benchmarkStatus}) · {modelB.name} ({modelB.benchmarkStatus})
+                </p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {benchmarkDims.map((d) => {
                   const vA = typeof d.a === "number" && Number.isFinite(d.a) ? d.a : null;
                   const vB = typeof d.b === "number" && Number.isFinite(d.b) ? d.b : null;
-                  const maxD = Math.max(vA ?? 0, vB ?? 0, 100);
-                  const wA = vA !== null ? Math.min(100, Math.max(4, (vA / maxD) * 100)) : 0;
-                  const wB = vB !== null ? Math.min(100, Math.max(4, (vB / maxD) * 100)) : 0;
+                  const wA = Math.min(100, Math.max(0, vA ?? 0));
+                  const wB = Math.min(100, Math.max(0, vB ?? 0));
 
                   return (
                     <div
                       key={d.key}
-                      className="rounded-2xl border border-stone-200/80 p-4 space-y-2.5"
+                      className="rounded-2xl border border-[var(--pb-border)] p-4 space-y-2.5"
                     >
-                      <div className="flex items-center justify-between text-xs font-bold text-stone-900">
+                      <div className="flex items-center justify-between text-xs font-bold text-[var(--pb-ink)]">
                         <span>
-                          {d.label} <span className="font-mono text-stone-500">({d.code})</span>
+                          {d.label} <span className="font-mono text-[var(--pb-ink-muted)]">({d.code})</span>
                         </span>
-                        <span className="font-mono text-stone-800">
+                        <span className="font-mono text-[var(--pb-ink)]">
                           {vA ?? "N/A"} vs {vB ?? "N/A"}
                         </span>
                       </div>
-                      <p className="text-[11px] text-stone-600 leading-relaxed">{d.meaning}</p>
+                      <p className="text-[11px] text-[var(--pb-ink-muted)] leading-relaxed">{d.meaning}</p>
                       <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-stone-700">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-[var(--pb-ink-muted)]">
                           <span>{modelA.name}</span>
                           <span>{vA ?? "N/A"}</span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+                        <div aria-hidden="true" className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-emerald-700"
+                            className="h-full rounded-full bg-[var(--pb-accent)]"
                             style={{ width: `${wA}%` }}
                           />
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono text-stone-700">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-[var(--pb-ink-muted)]">
                           <span>{modelB.name}</span>
                           <span>{vB ?? "N/A"}</span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+                        <div aria-hidden="true" className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-stone-700"
                             style={{ width: `${wB}%` }}
@@ -1797,27 +1770,27 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 6. SPECS & PRICING TABLE */}
             <section
               id="specs"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-4"
             >
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--pb-ink-muted)]">
                   Technical &amp; Billing Matrix
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-stone-950">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--pb-ink)]">
                   Full Specifications, Pricing &amp; Metric Definitions
                 </h2>
-                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                <p className="text-xs sm:text-sm text-[var(--pb-ink-muted)] mt-1">
                   Each row below defines the exact billing or performance metric alongside verified values for {modelA.name} and {modelB.name}.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-stone-300">
+              <div className="rounded-2xl border border-[var(--pb-border-strong)]">
                 <table className="pair-table w-full text-left border-collapse">
                   <caption className="sr-only">
                     Detailed comparison of {modelA.name} and {modelB.name} specifications, API token pricing, and metric definitions.
                   </caption>
                   <thead>
-                    <tr className="border-b border-stone-200 bg-slate-50 text-xs font-bold text-stone-900">
+                    <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-xs font-bold text-[var(--pb-ink)]">
                       <th scope="col" className="py-3.5 px-4">
                         Metric &amp; Definition
                       </th>
@@ -1829,25 +1802,25 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-200/80 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-[var(--pb-border)] text-xs sm:text-sm">
                     {specRows.map((r) => (
                       <tr key={r.label}>
                         <th scope="row" className="py-3.5 px-4 font-sans text-left align-top">
-                          <div className="font-bold text-stone-900">{r.label}</div>
-                          <div className="mt-0.5 text-[11px] font-normal text-stone-600 leading-snug max-w-md">
+                          <div className="font-bold text-[var(--pb-ink)]">{r.label}</div>
+                          <div className="mt-0.5 text-[11px] font-normal text-[var(--pb-ink-muted)] leading-snug max-w-md">
                             {r.meaning}
                           </div>
                         </th>
                         <td
                           className={`py-3.5 px-4 font-mono align-top ${
                             r.win === "A"
-                              ? "bg-emerald-50/70 font-bold text-emerald-950"
-                              : "text-stone-900"
+                              ? "bg-[var(--pb-accent-soft)] font-bold text-[var(--pb-accent-text)]"
+                              : "text-[var(--pb-ink)]"
                           }`}
                         >
                           {r.a}
                           {r.win === "A" ? (
-                            <span className="ml-2 inline-block rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
+                            <span className="ml-2 inline-block rounded-full bg-[var(--pb-accent)] px-2 py-0.5 font-sans text-[10px] font-bold text-white">
                               Better
                             </span>
                           ) : null}
@@ -1855,13 +1828,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                         <td
                           className={`py-3.5 px-4 font-mono align-top ${
                             r.win === "B"
-                              ? "bg-emerald-50/70 font-bold text-emerald-950"
-                              : "text-stone-900"
+                              ? "bg-[var(--pb-accent-soft)] font-bold text-[var(--pb-accent-text)]"
+                              : "text-[var(--pb-ink)]"
                           }`}
                         >
                           {r.b}
                           {r.win === "B" ? (
-                            <span className="ml-2 inline-block rounded-full bg-emerald-800 px-2 py-0.5 font-sans text-[10px] font-bold text-white">
+                            <span className="ml-2 inline-block rounded-full bg-[var(--pb-accent)] px-2 py-0.5 font-sans text-[10px] font-bold text-white">
                               Better
                             </span>
                           ) : null}
@@ -1876,13 +1849,13 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
             {/* 7. RELATED COMPARISONS & PROVIDER HUBS */}
             <section
               id="peers"
-              className="scroll-mt-subnav rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-2xs space-y-4"
+              className="scroll-mt-subnav pb-card p-5 sm:p-8 shadow-2xs space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-extrabold text-stone-950">
+                <h2 className="text-xl font-extrabold text-[var(--pb-ink)]">
                   Related Comparisons &amp; Provider Hubs
                 </h2>
-                <Link prefetch={false} href="/compare" className="text-xs font-bold text-emerald-800 hover:underline">
+                <Link prefetch={false} href="/compare" className="text-xs font-bold text-[var(--pb-accent-text)] hover:underline">
                   All comparisons →
                 </Link>
               </div>
@@ -1892,10 +1865,10 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   <Link prefetch={false}
                     key={rel.slug}
                     href={rel.href}
-                    className="rounded-2xl border border-stone-200 bg-slate-50 p-3.5 hover:border-emerald-700 transition-colors"
+                    className="rounded-2xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] p-3.5 hover:border-[var(--pb-accent)] transition-colors"
                   >
-                    <div className="text-xs font-bold text-stone-900">{rel.label}</div>
-                    <div className="mt-1 font-mono text-[11px] text-stone-600">{rel.meta}</div>
+                    <div className="text-xs font-bold text-[var(--pb-ink)]">{rel.label}</div>
+                    <div className="mt-1 font-mono text-[11px] text-[var(--pb-ink-muted)]">{rel.meta}</div>
                   </Link>
                 ))}
               </div>
@@ -1903,63 +1876,63 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
               <div className="flex flex-wrap gap-2 pt-2 text-xs">
                 <Link prefetch={false}
                   href={`/alternatives/${modelA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)] px-3.5 py-1.5 font-semibold text-[var(--pb-accent-text)] hover:border-emerald-400"
                 >
                   {modelA.name} Alternatives
                 </Link>
                 <Link prefetch={false}
                   href={`/alternatives/${modelB.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 font-semibold text-emerald-900 hover:border-emerald-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-accent-border)] bg-[var(--pb-accent-soft)] px-3.5 py-1.5 font-semibold text-[var(--pb-accent-text)] hover:border-emerald-400"
                 >
                   {modelB.name} Alternatives
                 </Link>
                 <Link prefetch={false}
                   href={`/providers/${provA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   {provA.name} API Pricing
                 </Link>
                 {!sameProvider ? (
                   <Link prefetch={false}
                     href={`/providers/${provB.slug}`}
-                    className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                    className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                   >
                     {provB.name} API Pricing
                   </Link>
                 ) : null}
                 <Link prefetch={false}
                   href={`/models/${modelA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   {modelA.name} Specs
                 </Link>
                 <Link prefetch={false}
                   href={`/models/${modelB.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   {modelB.name} Specs
                 </Link>
                 <Link prefetch={false}
                   href={`/cost/${modelA.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   {modelA.name} Cost Calculator
                 </Link>
                 <Link prefetch={false}
                   href={`/cost/${modelB.slug}`}
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   {modelB.name} Cost Calculator
                 </Link>
                 <Link prefetch={false}
                   href="/leaderboard"
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   Full Leaderboard
                 </Link>
                 <Link prefetch={false}
                   href="/pricing"
-                  className="inline-flex min-h-[40px] items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 font-semibold text-stone-800 hover:border-stone-400"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] px-3.5 py-1.5 font-semibold text-[var(--pb-ink)] hover:border-[var(--pb-border-strong)]"
                 >
                   Cost Calculator
                 </Link>

@@ -230,5 +230,43 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventor
 - Production deployment (`promptbill.online`) remains unverified until PR approval and Cloudflare deployment.
 
 ### Gate
-- **Stage 8B:** Complete and verified locally on `design/stage-8b-model-intelligence`. **Stop and wait for explicit visual approval before pushing, opening a PR, merging, deploying, or starting Stage 8C.**
+- **Stage 8B:** Merged in PR #46 at `97ad91e`. The verification above records the historical branch checkpoint.
 
+
+## Stage 8C — Comparison and Benchmark Intelligence
+
+- Migrates `/compare`, model pair reports, provider matchups, `/leaderboard`, and both alternatives routes to Precision and `ProductionAppShell`.
+- Adds workload cost and recorded benchmark visualization, arbitrary whole-number cache and batch inputs, a keyboard-friendly model picker, and selectable provider deployments with source and verification details.
+- Adds benchmark source links and a verified benchmark filter to rankings, plus modality filtering and pagination to alternatives discovery. The screens read the current registry, pricing, compatibility, ranking, and evidence projections.
+- All 302 published pair IDs and paths are present. Lifecycle Phases 3 and 4 remain pending.
+
+### Verification
+
+- Baseline `de7bfb7` and implementation `8fcffa8` both exported **1,373/1,373** static pages. TypeScript, ESLint (eight existing warnings), pricing, pricing-table parity, comparison registry (7), modality (7), discovery (9), and design system (9) passed.
+- Catalog, search, visibility, structured-data, comparison quality, and registry audits passed. The quality audit retained 26 historical cross-task pairs and 10 pairs with missing price fields. Both counts match the baseline.
+- **643/643** affected routes matched the baseline's title, H1, description, robots, canonical, social metadata, JSON-LD and historical pair links. `sitemap.xml` matched byte for byte across 1,358 URLs. Registry source data and IDs were identical.
+- Chromium checked light and dark at 320, 390, 768, 1024, 1440 and 1920 px across seven representative pages. The 84 layouts had zero horizontal overflow or clipped panels. Verified six-model selection and restoration, local saves, CSV download, custom percentages, workload costs, unavailable scores, incompatible categories, ranking and alternative filters, skip link, picker focus restoration and mobile navigation.
+- Provider deployment selection uses featured text models and a fixed 3:1 reference mix at 1M, 10M or 100M tokens. Current leaderboard records have no scored models that qualify for the verified benchmark filter, so the filter displays an empty state. Community counts used a read-only fixture during static browser checks. A proxy HTTP 403 blocked direct production verification.
+- First Load JS (baseline → Stage 8C), in kB.
+
+| Route | Baseline | Stage 8C |
+| --- | ---: | ---: |
+| `/compare` | 149 | 154 |
+| `/compare/[slug]` | 151 | 156 |
+| `/compare/providers/[slug]` | 127 | 139 |
+| `/leaderboard` | 141 | 145 |
+| `/alternatives` | 129 | 130 |
+| `/alternatives/[slug]` | 142 | 144 |
+| Shared | 103 | 103 |
+
+### Final release review (2026-12-26)
+
+- Founder's desktop and mobile design approval is recorded for [PR #53](https://github.com/ZmLone/promptbill-online/pull/53). The release review compared the PR with the latest remote `main` at `de7bfb7`.
+- Leaderboard rate cells use `formatTokenPrice`, including cached prices and mobile cards. Tests confirmed Command R7B's `$0.0375` input rate on desktop and mobile. Modality changes reset sorts whose metric is unavailable in the new view.
+- Benchmark bars identify their denominators and show the evidence beside the scores. The leaderboard labels its catalog scale, the workload comparison labels the highest selected score and cost, and pair reports use a fixed 0–100 domain scale. Missing and incompatible scores remain unavailable.
+- Verified 259 tests across 47 test files, TypeScript, ESLint with eight pre-existing warnings, 1,373 generated pages, six successful audits, 84 responsive layouts and 14 browser interactions. The release fixes leave First Load JS at the visual-review measurements above. Browser checks use the local export and a read-only votes fixture.
+- All 1,365 exported HTML files match the baseline route inventory, checked metadata, H1, JSON-LD and historical comparison links. All 302 registry pairs are published with no retired pairs. Sitemap, robots, ads.txt and static headers match byte for byte. Worker, registry, catalog, consent and advertising configuration match main. The static export contains zero live ad elements.
+
+### Gate
+
+The founder approved the Stage 8C desktop and mobile visuals on 2026-12-26. [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) proceeds through final review. Merge and deployment require explicit authorization. Stage 8D remains pending.

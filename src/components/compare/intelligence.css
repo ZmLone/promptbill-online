@@ -1,0 +1,115 @@
+.pb-intelligence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pb-intelligence-header {
+  display: grid;
+  gap: .625rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--pb-border);
+}
+
+.pb-intelligence-header h1 {
+  font-size: clamp(1.625rem, 3vw, 2.35rem);
+  font-weight: 650;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  color: var(--pb-ink);
+}
+
+.pb-intelligence-header p {
+  max-width: 76ch;
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--pb-ink-muted);
+}
+
+.pb-intelligence-section-nav {
+  position: sticky;
+  top: calc(var(--pb-header-h) + var(--site-banner-offset, 0px));
+  z-index: 20;
+  min-width: 0;
+  padding: .25rem .5rem;
+  background: var(--pb-header-bg);
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-md);
+}
+
+.pb-intelligence .table-scroll-x,
+.pb-intelligence .overflow-x-auto {
+  position: relative;
+  max-width: 100%;
+}
+
+.pb-intelligence .pair-table {
+  width: 100%;
+  font-size: .8125rem;
+  text-align: left;
+}
+
+.pb-intelligence .pair-table :is(th, td) {
+  padding: .625rem .75rem;
+  border-bottom: 1px solid var(--pb-border);
+}
+
+.pb-intelligence .pair-table thead {
+  color: var(--pb-ink);
+  background: var(--pb-surface-subtle);
+}
+
+.pb-intelligence :is(button, a, summary, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--pb-accent-text);
+  outline-offset: 2px;
+}
+
+.pb-intelligence [role="group"][aria-label="Pricing endpoint mode"] {
+  max-width: 100%;
+  border-color: var(--pb-border);
+  background: var(--pb-surface-subtle);
+}
+
+.pb-intelligence [role="group"][aria-label="Pricing endpoint mode"] button {
+  white-space: normal;
+  color: var(--pb-ink-muted);
+}
+
+.pb-intelligence [role="group"][aria-label="Pricing endpoint mode"] button[aria-pressed="true"] {
+  color: var(--pb-accent-text);
+  background: var(--pb-accent-soft);
+}
+
+.pb-intelligence input[type=range] {
+  accent-color: var(--pb-accent);
+}
+
+.pb-intelligence .pair-table tbody td {
+  color: var(--pb-ink);
+}
+
+.pb-intelligence .pair-table thead th,
+.pb-intelligence .matrix thead th {
+  background: var(--pb-surface-subtle);
+  color: var(--pb-ink);
+}
+
+.pb-intelligence .pair-table tbody th {
+  color: var(--pb-ink-muted);
+}
+
+.pb-intelligence select,
+.pb-intelligence input[type="number"] {
+  color-scheme: light;
+}
+
+[data-pb-theme="dark"] .pb-intelligence :is(select, input[type="number"]) {
+  color-scheme: dark;
+}
+
+.pb-intelligence .pb-input {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -41,6 +41,8 @@ HYBRID.md contains runtime integration and operational guidance. It is complemen
 | Pricing and endpoint selection | components/LlmPricingTableClient.tsx, PricingHighlights.tsx, app/pricing |
 | Compare hub and shared query | app/compare/QuerySelection.tsx, components/DynamicCompareClient.tsx |
 | Pair reports | app/compare/[slug]/page.tsx, components/compare/CompareDetailWorkspace.tsx |
+| Provider deployment comparisons | app/compare/providers/[slug]/page.tsx, components/compare/ProviderDeployments.tsx |
+| Alternatives | app/alternatives, components/AlternativesHubClient.tsx, components/AlternativesDetailClient.tsx |
 | Rankings | app/leaderboard/page.tsx, components/LeaderboardTableClient.tsx, lib/leaderboardData.ts |
 | Tools (text & multimodal calculators) | app/tools/page.tsx, lib/multimodalPricingEngine.ts, lib/multimodalToolData.ts, lib/calculatorShare.ts, components/CalculatorActionBar.tsx, MultimodalModelSelector.tsx, MultimodalEvidencePanel.tsx, Embeddings/ImageCost/VideoCost/AudioVoice/FineTuningCalculatorClient.tsx |
 | Inference | components/LLMPlayground.tsx, lib/playgroundEngine.ts, app/_api/playground/route.ts |
@@ -57,6 +59,8 @@ Paths in the table are relative to src except worker paths. See PROGRESS for bra
 
 ## Discovery modules (P03)
 `src/lib/discoveryFoundation.ts` (shared tri-state/lifecycle/pricing semantics), `discoveryProjections.ts` (slim lazy projections from P02 accessors), `discoveryDirectory.ts` (/models filter/URL state), `llmSelectorEngine.ts` (/tools/llm-selector), `compareEngine.ts` + `compareModelData.ts` (/compare, workload endpoint re-evaluation, CSV), `alternativesEngine.ts` (/alternatives), `savedComparisons.ts` (browser-local saves). Routes `/alternatives`, `/alternatives/[slug]`.
+
+The Stage 8C surfaces use `ProductionAppShell` and share route-scoped styles in `components/compare/intelligence.css`. The model workspace and provider deployment view both evaluate quotes through `compareEngine.ts`. The comparison registry continues to own published pair paths and IDs.
 
 ## Personal data contracts
 lib/savedWorkloads.ts validates saved workload records for the workload page and dashboard count. Records contain an ID, name, model slug, per-request token counts, daily calls and the original 30-day cost estimate and assumptions. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
