@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
   getAllProviderSlugs,
-  getAutoComparisonPairs,
+  getPublishedComparisonPairs,
   getIncludedCatalogModels,
   getModelBySlug,
   getModelEvidenceProfile,
@@ -39,7 +39,7 @@ export function generateStaticParams() {
 }
 
 function getComparisonSlugSet(): Set<string> {
-  return new Set(getAutoComparisonPairs(300).map((p) => p.slug));
+  return new Set(getPublishedComparisonPairs().map((p) => p.slug));
 }
 
 function getValidProviderSlugSet(): Set<string> {

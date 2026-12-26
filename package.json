@@ -17,6 +17,7 @@
     "test:timeline": "esbuild src/lib/__tests__/updateTimeline.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/update-timeline.test.cjs && node node_modules/.cache/update-timeline.test.cjs",
     "test:pricing": "node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts",
     "test:pricing-table": "esbuild src/lib/__tests__/pricingTableData.test.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/pricing-table.test.cjs && node node_modules/.cache/pricing-table.test.cjs",
+    "test:compare-registry": "node --experimental-strip-types --test src/lib/__tests__/comparisonRegistry.test.ts",
     "test:dedupe": "node --experimental-strip-types src/lib/__tests__/modelDedupe.test.ts",
     "test:dedupe-verdict": "node --experimental-strip-types src/lib/__tests__/dedupeVerdict.test.ts",
     "test:name-cleanup": "node --experimental-strip-types src/lib/__tests__/modelNameCleanup.test.ts",

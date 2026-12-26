@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import {
   ALL_MODELS,
-  getAutoComparisonPairs,
+  getPublishedComparisonPairs,
   getProviderMatchups,
   getModelLifecycleKey,
 } from '@/lib/catalog';
@@ -174,7 +174,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.76,
   }));
 
-  const compareRoutes: MetadataRoute.Sitemap = getAutoComparisonPairs(300).map((pair) => {
+  const compareRoutes: MetadataRoute.Sitemap = getPublishedComparisonPairs().map((pair) => {
     const modA = resolveModelLastModified(pair.modelA as unknown as CatalogModelEntry);
     const modB = resolveModelLastModified(pair.modelB as unknown as CatalogModelEntry);
     const latest =
