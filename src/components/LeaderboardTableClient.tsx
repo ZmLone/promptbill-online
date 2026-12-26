@@ -1,5 +1,6 @@
 'use client';
 import { taskScore, workloadValue, rankMetric } from '../lib/ranking';
+import { formatTokenPrice } from '@/lib/formatPrice';
 
 import { formatIsoDateUpper, isoDateOnly } from '../lib/deterministicFormat';
 
@@ -54,12 +55,6 @@ function BenchmarkEvidence({ model }: { model: Pick<LeaderboardModel, 'benchmark
       {label}
     </a>
   ) : <span className="text-[var(--pb-ink-muted)]">{label}</span>;
-}
-
-function formatPrice(val: number | null | undefined): string {
-  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
-  if (val > 0 && val < 0.1) return `$${val.toFixed(2)}`;
-  return `$${val.toFixed(2)}`;
 }
 
 function normalizeSearchText(raw: string): string {
@@ -628,7 +623,8 @@ export function LeaderboardTableClient({
           </p>
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--pb-ink-muted)] sm:text-sm">
             Prices use each model&apos;s native billing unit; switch endpoint mode to compare official
-            vs. cheapest-host rates. Models without a benchmark score stay unbenchmarked.
+            vs. cheapest-host rates. Benchmark bars use a 0–{maxScore} scale for the selected task
+            across the catalog. Evidence is labeled beside each score.
           </p>
         </div>
 
@@ -769,6 +765,11 @@ export function LeaderboardTableClient({
                 aria-pressed={active}
                 onClick={() => {
                   setModalityFilter(modality);
+                  if (modality !== 'text' && modality !== 'all' &&
+                      (sortBy === 'value' || sortBy === 'speed' || sortBy === 'context' || sortBy === 'elo')) {
+                    setSortBy('score');
+                    setSortDir('desc');
+                  }
                   setCurrentPage(1);
                 }}
                 className={`inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent)] ${
@@ -1150,7 +1151,7 @@ export function LeaderboardTableClient({
                     const { dynamicRank } = m;
                     const scorePct =
                       typeof m.score === 'number'
-                        ? Math.max(4, Math.min(100, Math.round((m.score / maxScore) * 100)))
+                        ? Math.max(0, Math.min(100, (m.score / maxScore) * 100))
                         : 0;
                     const isSelected = selectedSlugs.includes(m.slug);
                     const isCompareAnchor = quickCompareBase === m.slug;
@@ -1264,9 +1265,9 @@ export function LeaderboardTableClient({
                         <td className="py-4 px-3">
                           {typeof m.score === 'number' ? (
                             <div className="flex items-center gap-3">
-                              <div className="h-2 w-20 overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]">
+                              <div aria-hidden="true" className="h-2 w-20 overflow-hidden rounded-full bg-[var(--pb-surface-subtle)]">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[var(--pb-chart-1)] to-[var(--pb-chart-1)] transition-all duration-500"
+                                  className="h-full rounded-full bg-[var(--pb-chart-1)] motion-safe:transition-[width] motion-safe:duration-500"
                                   style={{ width: `${scorePct}%` }}
                                 />
                               </div>
@@ -1301,14 +1302,14 @@ export function LeaderboardTableClient({
                         ) : null}
 
                         <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
-                          <div>{formatPrice(m.inputPer1M)}</div>
+                          <div>{formatTokenPrice(m.inputPer1M)}</div>
                           <div className="font-sans text-[9px] font-normal text-[var(--pb-ink-muted)]">
                             {pricingUnitLabel(m.pricingUnit)}
                           </div>
                         </td>
 
                         <td className="py-4 px-3 text-right font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
-                          <div>{formatPrice(m.outputPer1M)}</div>
+                          <div>{formatTokenPrice(m.outputPer1M)}</div>
                           <div className="font-sans text-[9px] font-normal text-[var(--pb-ink-muted)]">
                             {pricingUnitLabel(m.pricingUnit)}
                           </div>
@@ -1349,7 +1350,7 @@ export function LeaderboardTableClient({
 
                         {visibleCols.breakdown ? (
                           <td className="py-4 px-3 font-mono text-xs font-semibold text-[var(--pb-ink)] whitespace-nowrap">
-                            <div>Cache read {formatPrice(m.cachedInputPer1M)}</div>
+                            <div>Cache read {formatTokenPrice(m.cachedInputPer1M)}</div>
                             <div className="font-sans text-[10px] font-normal text-[var(--pb-ink-muted)]">
                               {typeof m.batchDiscount === 'number' && m.batchDiscount > 0
                                 ? `Batch −${Math.round(m.batchDiscount * 100)}%`
@@ -1443,7 +1444,7 @@ export function LeaderboardTableClient({
                           In / Out ({pricingUnitLabel(m.pricingUnit)})
                         </div>
                         <div className="font-mono font-bold text-[var(--pb-ink)] mt-0.5">
-                          {formatPrice(m.inputPer1M)} / {formatPrice(m.outputPer1M)}
+                          {formatTokenPrice(m.inputPer1M)} / {formatTokenPrice(m.outputPer1M)}
                         </div>
                       </div>
                       <div>

@@ -801,8 +801,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "CO",
       meaning:
         "Code generation, multi-file debugging, refactoring, and automated unit test synthesis.",
-      a: sameModality ? modelA.co : null,
-      b: sameModality ? modelB.co : null,
+      a: compat.isTextPair ? modelA.co : null,
+      b: compat.isTextPair ? modelB.co : null,
     },
     {
       key: "re",
@@ -810,8 +810,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "RE",
       meaning:
         "Logical deduction, chain-of-thought planning, and complex constraint satisfaction.",
-      a: sameModality ? modelA.re : null,
-      b: sameModality ? modelB.re : null,
+      a: compat.isTextPair ? modelA.re : null,
+      b: compat.isTextPair ? modelB.re : null,
     },
     {
       key: "ag",
@@ -819,8 +819,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "AG",
       meaning:
         "Autonomous function calling, API orchestration, and multi-turn workflow execution.",
-      a: sameModality ? modelA.ag : null,
-      b: sameModality ? modelB.ag : null,
+      a: compat.isTextPair ? modelA.ag : null,
+      b: compat.isTextPair ? modelB.ag : null,
     },
     {
       key: "ma",
@@ -828,8 +828,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MA",
       meaning:
         "Symbolic math, quantitative modeling, and formal step-by-step problem solving.",
-      a: sameModality ? modelA.ma : null,
-      b: sameModality ? modelB.ma : null,
+      a: compat.isTextPair ? modelA.ma : null,
+      b: compat.isTextPair ? modelB.ma : null,
     },
     {
       key: "mm",
@@ -837,8 +837,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "MM",
       meaning:
         "Document layout parsing, chart interpretation, and visual-text reasoning.",
-      a: sameModality ? modelA.mm : null,
-      b: sameModality ? modelB.mm : null,
+      a: compat.isTextPair ? modelA.mm : null,
+      b: compat.isTextPair ? modelB.mm : null,
     },
     {
       key: "kn",
@@ -846,8 +846,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "KN",
       meaning:
         "Factual recall across science, medicine, law, finance, and technical domains.",
-      a: sameModality ? modelA.kn : null,
-      b: sameModality ? modelB.kn : null,
+      a: compat.isTextPair ? modelA.kn : null,
+      b: compat.isTextPair ? modelB.kn : null,
     },
     {
       key: "ml",
@@ -855,8 +855,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "ML",
       meaning:
         "Cross-lingual comprehension, translation fidelity, and non-English reasoning.",
-      a: sameModality ? modelA.ml : null,
-      b: sameModality ? modelB.ml : null,
+      a: compat.isTextPair ? modelA.ml : null,
+      b: compat.isTextPair ? modelB.ml : null,
     },
     {
       key: "if",
@@ -864,8 +864,8 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
       code: "IF",
       meaning:
         "Strict adherence to JSON schemas, formatting rules, and negative constraints.",
-      a: sameModality ? modelA.if : null,
-      b: sameModality ? modelB.if : null,
+      a: compat.isTextPair ? modelA.if : null,
+      b: compat.isTextPair ? modelB.if : null,
     },
   ];
 
@@ -1707,19 +1707,23 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                   Domain Benchmark Comparison (What Each Score Measures)
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--pb-ink-muted)] mt-1">
-                  {sameModality
-                    ? `Every domain metric below is normalized on a 0–100 scale so engineering teams can see where ${modelA.name} or ${modelB.name} holds an advantage.`
-                    : "Domain benchmark scores are omitted because these models use different modalities."}
+                  {compat.isTextPair
+                    ? "Domain bars use a 0–100 scale. Values are recorded catalog scores."
+                    : "Domain benchmark scores are available for compatible text model pairs."}
                 </p>
               </div>
 
+              {compat.isTextPair && (
+                <p className="text-xs text-[var(--pb-ink-muted)]">
+                  Catalog benchmark evidence · {modelA.name} ({modelA.benchmarkStatus}) · {modelB.name} ({modelB.benchmarkStatus})
+                </p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {benchmarkDims.map((d) => {
                   const vA = typeof d.a === "number" && Number.isFinite(d.a) ? d.a : null;
                   const vB = typeof d.b === "number" && Number.isFinite(d.b) ? d.b : null;
-                  const maxD = Math.max(vA ?? 0, vB ?? 0, 100);
-                  const wA = vA !== null ? Math.min(100, Math.max(4, (vA / maxD) * 100)) : 0;
-                  const wB = vB !== null ? Math.min(100, Math.max(4, (vB / maxD) * 100)) : 0;
+                  const wA = Math.min(100, Math.max(0, vA ?? 0));
+                  const wB = Math.min(100, Math.max(0, vB ?? 0));
 
                   return (
                     <div
@@ -1740,7 +1744,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                           <span>{modelA.name}</span>
                           <span>{vA ?? "N/A"}</span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
+                        <div aria-hidden="true" className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-[var(--pb-accent)]"
                             style={{ width: `${wA}%` }}
@@ -1750,7 +1754,7 @@ export const CompareDetailWorkspace: React.FC<CompareDetailWorkspaceProps> = ({
                           <span>{modelB.name}</span>
                           <span>{vB ?? "N/A"}</span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
+                        <div aria-hidden="true" className="h-2 w-full rounded-full bg-[var(--pb-surface-subtle)] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-stone-700"
                             style={{ width: `${wB}%` }}

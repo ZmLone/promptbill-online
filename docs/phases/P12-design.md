@@ -259,6 +259,14 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventor
 | `/alternatives/[slug]` | 142 | 144 |
 | Shared | 103 | 103 |
 
+### Final release review (2026-12-26)
+
+- Founder's desktop and mobile design approval is recorded for [PR #53](https://github.com/ZmLone/promptbill-online/pull/53). The release review compared the PR with the latest remote `main` at `de7bfb7`.
+- Leaderboard rate cells use `formatTokenPrice`, including cached prices and mobile cards. Tests confirmed Command R7B's `$0.0375` input rate on desktop and mobile. Modality changes reset sorts whose metric is unavailable in the new view.
+- Benchmark bars identify their denominators and show the evidence beside the scores. The leaderboard labels its catalog scale, the workload comparison labels the highest selected score and cost, and pair reports use a fixed 0–100 domain scale. Missing and incompatible scores remain unavailable.
+- Verified 259 tests across 47 test files, TypeScript, ESLint with eight pre-existing warnings, 1,373 generated pages, six successful audits, 84 responsive layouts and 14 browser interactions. The release fixes leave First Load JS at the visual-review measurements above. Browser checks use the local export and a read-only votes fixture.
+- All 1,365 exported HTML files match the baseline route inventory, checked metadata, H1, JSON-LD and historical comparison links. All 302 registry pairs are published with no retired pairs. Sitemap, robots, ads.txt and static headers match byte for byte. Worker, registry, catalog, consent and advertising configuration match main. The static export contains zero live ad elements.
+
 ### Gate
 
-Review desktop and mobile screenshots from `design/stage-8c-comparison-intelligence` and approve the Stage 8C visuals. Merge and deployment require explicit approval.
+The founder approved the Stage 8C desktop and mobile visuals on 2026-12-26. [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) proceeds through final review. Merge and deployment require explicit authorization. Stage 8D remains pending.
