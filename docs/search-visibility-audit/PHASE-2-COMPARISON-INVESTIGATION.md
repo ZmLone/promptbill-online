@@ -126,3 +126,42 @@ Because Google Search Console data is not accessible from this repository, pleas
 3. **Pages → Discovered - currently not indexed:** full CSV (`621` URLs) to confirm `/compare/` share.
 4. **Pages → Alternate page with proper canonical tag:** full CSV (`10` URLs).
 5. **Settings → Crawl stats:** sample URLs for `DNS errors (2%)`, `5xx (<1%)`, and `Other file type (53%)`.
+
+---
+
+## 5. Phase 2 Implementation Log (Branch `feat/phase2-compare-hardening-pricing`, from `5d0a680`)
+
+**Status:** Implemented on branch; **zero URLs retired, deleted, noindexed, or redirected** (`302/302` published comparison URLs preserved).
+
+### A. Registry Hardening (Stage 2)
+- Removed `parseComparisonSlug()` fallback bypass in `src/app/compare/[slug]/page.tsx` so `/compare/[slug]` resolves strictly through `getPublishedComparisonBySlug(slug)`.
+- Added `{ strict?: boolean }` option to `resolvePublishedComparisons()` in `src/lib/comparisonRegistry.ts`; `getPublishedComparisonPairs()` in `src/lib/catalog.ts` now passes `{ strict: true }`, throwing on missing/renamed models, duplicate/reversed `pairId`, mismatched `slug`, or invalid dates instead of silently dropping published URLs.
+- Added zero-dependency `scripts/validate-comparison-registry.mjs` (`npm run audit:compare-registry`), wired into `data:build` so production builds fail fast on registry corruption.
+- Extended `src/lib/__tests__/comparisonRegistry.test.ts` with strict-mode removal and static-wiring regression assertions.
+
+### B. Non-Text Pricing, Embedding Math & Modality Compatibility (Stage 3)
+- Created pure shared module `src/lib/comparisonModality.ts` (`classifyModelTask`, `taskCategoryLabel`, `taskCalculatorLink`, `isInputOnlyTokenModel`, `evaluateComparisonCompatibility`) — zero Node/`fs` imports.
+- Updated `isSameModality(a, b)` in `src/lib/catalog.ts` to delegate to `evaluateComparisonCompatibility(a, b).compatible`, blocking future cross-modality or opposite-direction (`audio_stt vs audio_tts`) candidates in `getAutoComparisonPairs(300)` (`0` mismatches) while keeping all `302` locked published pairs intact.
+- Exact classification of the `302` published pairs using `evaluateComparisonCompatibility`:
+  - `266` text LLM pairs
+  - `1` embedding pair (`text-embedding-3-large-vs-text-embedding-3-small`)
+  - `9` other valid same-task non-text pairs (`6` image + `3` audio_general — **note:** 4 additional pairs [`gemini-3-1-flash-image-vs-gemini-3-1-flash-image-preview`, `gemini-3-pro-image-vs-gemini-3-pro-image-preview`, `gpt-audio-1-5-vs-gpt-audio-mini`, `gpt-audio-vs-gpt-audio-1-5`] are valid same-task non-text pairs alongside the 5 image/audio pairs listed earlier in Section 2B, making **10** total valid non-text same-task pairs)
+  - `26` incompatible cross-modality / opposite-task pairs (all retained with an explicit SSR `role="note"` compatibility notice banner and links to each model page + applicable modality calculator).
+- Fixed input-only embedding pricing in `src/lib/compareEngine.ts`, `src/app/compare/[slug]/page.tsx`, and `src/components/compare/CompareDetailWorkspace.tsx`:
+  - Forces `monthlyOut = 0` and `outputTokensPerCall = 0` for input-only token models while preserving real `outputPer1M: null`, `blended3to1: null`, and `workloadValueScore: null` (never fabricating output rates or 3:1 blends).
+  - Meta descriptions, `TechArticle.description`, visible cost verdict sentences, comparison overview rows, FAQPage JSON-LD answers, and scenario cards now branch cleanly by modality (incompatible / embedding input-only / same-task non-text generative / text LLM).
+  - Renamed internal HTML ID `compare-geo-summary-heading` → `compare-summary-heading` and removed stale `SEO & GEO-ready` code comment.
+- Added `src/lib/__tests__/comparisonModality.test.ts` (`npm run test:compare-modality`, bundled via `esbuild`).
+
+---
+
+## 6. Forensic Investigation: Missing `/models/muse-wonder-full`
+
+- **Observed GSC symptom:** `/models/muse-wonder-full` appears in the HTTP `404` URL list.
+- **Git & catalog evidence (verified):**
+  - `muse-wonder-full` exists **only** as an unused entry in `src/data/leaderboard.json:691-733` (`rank: 14`, `provider: "Meta"`, `name: "Muse Wonder Full"`, `score: 77.1`, `$5/$25`), present since initial repo import (`abc6960` / `a6db93b`, Dec 1, 2026).
+  - `src/lib/catalog.ts` reads only `src/data/models.json` (verified back to `a6db93b`); `src/data/leaderboard.json` is never consumed by Next.js routes/runtime (referenced only by `scripts/migrate-to-turso.mjs:86`).
+  - Checked `src/data/models.json` across Dec 1–14 commits: `a6db93b: []`, `0cd4e99: []`, `95c61fb: []`, `ce0992e: []`, `aa02e70: ['meta-muse-ember-1-1']` (and current HEAD has zero `muse-wonder*` entries). `muse-wonder-full` is distinct from `meta-muse-ember-1-1`.
+- **Root-cause conclusion:** Not an accidentally broken or renamed `models.json` route in this repository; likely entered Search Console from a pre-Dec-1 deployment or legacy list.
+- **Disposition recommendation (no change applied):** Keep clean HTTP **`404`**. Do **not** redirect to `meta-muse-ember-1-1` or `/`. Owner decision required only if you want `muse-wonder-full` formally researched with official Meta pricing/specs and added to `models.json` as a new model.
+
