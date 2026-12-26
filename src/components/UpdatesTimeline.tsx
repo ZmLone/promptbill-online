@@ -38,16 +38,16 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
   }, []);
 
   const needsVisit = period !== 'all' || watchedOnly;
-  const visible = !needsVisit
-    ? events.filter(event => category === 'all' || event.category === category)
-    : visit
-      ? filterTimeline(events, {
-          now: visit.now,
-          previousDate: visit.previousDate,
-          period,
-          category,
-          watchedSlugs: watchedOnly ? watchedSlugs ?? new Set<string>() : null,
-        })
+  const visible = visit
+    ? filterTimeline(events, {
+        now: visit.now,
+        previousDate: visit.previousDate,
+        period,
+        category,
+        watchedSlugs: watchedOnly ? watchedSlugs ?? new Set<string>() : null,
+      })
+    : !needsVisit
+      ? events.filter(event => category === 'all' || event.category === category)
       : [];
 
   return <section aria-labelledby="catalog-timeline" className="space-y-4">

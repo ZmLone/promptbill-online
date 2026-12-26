@@ -21,7 +21,8 @@ Key remediation outcomes achieved on this branch (combined with PR #48 structure
   - `/updates`: SSR words `85` → **`655`** (`20` catalog timeline items rendered in initial HTML; `"Loading catalog updates…"` skeleton removed).
 - **Orphaned indexable hub pages:** `7` → **`0`** (`/best/*` and `/tiers/*` linked contextually from `/leaderboard`, `/models`, and `/pricing`).
 - **Missing OG/Twitter cards:** `323` (`/alternatives/[slug]`) → **`0`**.
-- **Titles > 65 decoded chars & duplicate titles:** `108` long titles → **`0`**, `0` duplicate titles/descriptions/H1s.
+- **Titles & identifiers:** Removed boilerplate suffixes where needed while keeping full canonical model identifiers intact (`0` unbalanced parentheses, `0` truncated `vs` pairs, `0` duplicate titles/descriptions/H1s; non-entity titles `<= 65` chars, entity titles `<= 110` chars).
+- **Pre-merge review fix (`UpdatesTimeline.tsx`):** Ensured `filterTimeline` (including `event.date <= today`) always runs post-hydration even when `period === 'all' && !watchedOnly`.
 - **Sitemap & crawler directives:** Added missing `<lastmod>` on `/tools`, added `X-Robots-Tag: noindex, nofollow` on `/admin` (`public/_headers`) and JSON `/api/*` (`worker/index.ts`, excluding `/api/og/race`).
 - **Public-content hygiene:** `data-geo-summary` / `data-geo-facts` removed across 19 source files (975 exported pages → **`0`**), verified **`0` SEO/GEO/AEO/optimization-term leaks** across HTML, `llms*.txt`, `robots.txt`, and `public/data/*.json`.
 
@@ -91,7 +92,7 @@ Google Search Console access is **not available** in this environment. Do not cl
 | SSR-03 | High | `/updates` served `85` words behind `"Loading catalog updates…"` | Static export HTML inspection | **Fixed** (immediate SSR for default `all` view) |
 | IA-01 | High | `7` indexable hubs (`/best/*`, `/tiers/*`) completely orphaned (`0` inbound links from `/`) | BFS crawl graph in `audit:visibility` | **Fixed** (contextual links on `/leaderboard`, `/models`, `/pricing`) |
 | META-01 | High | `323` `/alternatives/[slug]` pages missing `og:image`, `twitter:*`, and `max-video-preview: -1` | Static export scan | **Fixed** |
-| META-02 | Medium | `108` indexable pages had decoded `<title>` > 65 chars | Static export scan (`/compare`: 51, `/cost`: 36, `/models`: 21) | **Fixed** (progressive suffix shortening, unique suffixes kept) |
+| META-02 | Medium | `108` indexable pages had oversized boilerplate suffixes in decoded `<title>` (and initial clamping truncated 12 long entity names/parens) | Static export scan (`/compare`: 51, `/cost`: 36, `/models`: 21) | **Fixed** (suffix-only shortening; full model names preserved, `0` unbalanced parens, `0` truncated `vs` pairs) |
 | HDR-01 | Medium | Live `/admin` returned `200` without `X-Robots-Tag`; JSON `/api/*` endpoints lacked `X-Robots-Tag` | Live `curl -I` + `public/_headers` + `worker/index.ts` | **Fixed** (takes effect after deploy) |
 | SM-01 | Medium | `/tools` missing `<lastmod>` in `sitemap.xml` | `sitemap.xml` inspection | **Fixed** |
 | HYG-01 | Medium | `data-geo-summary` / `data-geo-facts` attributes exposed on `975` exported pages | `rg` + HTML scan | **Fixed** (renamed to `data-page-summary` / `data-key-facts`) |
@@ -116,7 +117,7 @@ Google Search Console access is **not available** in this environment. Do not cl
 | `/leaderboard` JSON-LD payload | 85.61 KiB | **65.75 KiB** | −23.2% |
 | Unreachable orphan indexable pages | 7 | **0** | −100% |
 | Pages missing OG / Twitter cards | 323 | **0** | −100% |
-| Pages with decoded `<title>` > 65 chars | 108 | **0** | −100% |
+| Non-entity `<title>` > 65 / broken entity titles | 108 oversized suffixes | **0 unbalanced / 0 broken / 0 dup** | Intact model names |
 | Pages with `data-geo-*` attributes | 975 | **0** | −100% |
 | Missing sitemap `<lastmod>` | 1 | **0** | −100% |
 | Broken / trailing-slash internal links | 0 / 0 | **0 / 0** | Clean |

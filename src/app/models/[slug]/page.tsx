@@ -35,7 +35,7 @@ import {
 import { getReadyMultimodalCategoriesForModel } from '@/lib/multimodalToolData';
 import { normalizeProvider, humanizeInlineTagsInText, stripIngestionArtifacts } from '@/lib/taxonomy';
 import { cleanModelCopy } from '@/lib/cleanText';
-import { clampMetaDescription, clampPageTitle, canonicalUrl } from '@/lib/seo';
+import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 import { MarkdownContent } from '@/components/MarkdownContent';
@@ -194,9 +194,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? `${model.name} API Pricing & Benchmarks`
       : `${model.name} API Pricing`.length <= 52
       ? `${model.name} API Pricing`
-      : `${model.name} Pricing`.length <= 52
-      ? `${model.name} Pricing`
-      : `${clampPageTitle(model.name, 44)} Pricing`;
+      : `${model.name} Pricing`;
   const description = clampMetaDescription(
     `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );

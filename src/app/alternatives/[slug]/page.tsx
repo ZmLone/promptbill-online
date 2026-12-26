@@ -12,7 +12,7 @@ import { getUniqueProviders } from '../../../lib/hubs';
 import { SiteShell } from '../../../components/SiteShell';
 import { AlternativesDetailClient } from '../../../components/AlternativesDetailClient';
 import { JsonLd } from '../../../components/JsonLd';
-import { canonicalUrl, clampMetaDescription, clampPageTitle, SITE_URL } from '../../../lib/seo';
+import { canonicalUrl, clampMetaDescription, SITE_URL } from '../../../lib/seo';
 
 export const dynamicParams = false;
 
@@ -36,9 +36,7 @@ export async function generateMetadata({
   const title =
     `${model.name} Alternatives — Cost & Trade-Offs`.length <= 52
       ? `${model.name} Alternatives — Cost & Trade-Offs`
-      : `${model.name} Alternatives`.length <= 52
-      ? `${model.name} Alternatives`
-      : `${clampPageTitle(model.name, 39)} Alternatives`;
+      : `${model.name} Alternatives`;
   const description = clampMetaDescription(
     `Compare active alternatives and alternative deployments for ${model.name} (${model.provider}) by workload API cost, benchmark score, throughput, context window, license, and required capabilities.`,
   );

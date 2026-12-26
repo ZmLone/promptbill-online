@@ -187,7 +187,23 @@ for (const [route, file] of routeToFile.entries()) {
     if (imgsMissingAlt > 0) fail('IMG_MISSING_ALT', `${route}: ${imgsMissingAlt} imgs`);
     if (!title) fail('MISSING_TITLE', route);
     else {
-      if (title.length > 65) fail('TITLE_TOO_LONG', `${route} (${title.length}): ${title}`);
+      const isEntityRoute =
+        route.startsWith('/models/') ||
+        route.startsWith('/cost/') ||
+        route.startsWith('/compare/') ||
+        route.startsWith('/alternatives/');
+      const maxTitleLen = isEntityRoute ? 110 : 65;
+      if (title.length > maxTitleLen) fail('TITLE_TOO_LONG', `${route} (${title.length} > ${maxTitleLen}): ${title}`);
+      const openParens = (title.match(/\(/g) || []).length;
+      const closeParens = (title.match(/\)/g) || []).length;
+      if (openParens !== closeParens) fail('UNBALANCED_TITLE_PARENS', `${route}: "${title}"`);
+      if (route.startsWith('/compare/') && !route.startsWith('/compare/providers/')) {
+        const base = title.replace(/\s*\|\s*PromptBill$/, '').replace(/\s*–\s*(?:Price & Speed|Pricing)$/, '');
+        const parts = base.split(' vs ');
+        if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim() || parts[0].trim() === parts[1].trim()) {
+          fail('BROKEN_COMPARE_TITLE', `${route}: "${title}"`);
+        }
+      }
       if (titles.has(title)) fail('DUPLICATE_TITLE', `${route} duplicates ${titles.get(title)} ("${title}")`);
       else titles.set(title, route);
     }

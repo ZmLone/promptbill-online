@@ -16,7 +16,7 @@ import {
 import { ModelStatusBadge } from '@/components/ModelStatusBadge';
 import { formatTokenPrice } from '@/lib/formatPrice';
 import { normalizeProvider } from '@/lib/taxonomy';
-import { clampMetaDescription, clampPageTitle, canonicalUrl as buildCanonicalUrl } from '@/lib/seo';
+import { clampMetaDescription, canonicalUrl as buildCanonicalUrl } from '@/lib/seo';
 import { SiteShell } from '@/components/SiteShell';
 import { JsonLd } from '@/components/JsonLd';
 import {
@@ -141,9 +141,7 @@ export async function generateMetadata({
       ? `${model.name} API Cost & Pricing Breakdown`
       : `${model.name} API Cost & Pricing`.length <= 52
       ? `${model.name} API Cost & Pricing`
-      : `${model.name} API Cost`.length <= 52
-      ? `${model.name} API Cost`
-      : `${clampPageTitle(model.name, 47)} Cost`;
+      : `${model.name} API Cost`;
   let desc: string;
   if (analysis.pricingMode === 'structured_multimodal' && analysis.structuredExamples.length > 0) {
     const first = analysis.structuredExamples[0];
