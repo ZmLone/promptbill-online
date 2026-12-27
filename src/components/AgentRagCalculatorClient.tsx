@@ -319,22 +319,19 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => applyPreset(preset.id)}
                   className={`rounded-2xl border p-3.5 text-left transition-colors ${
                     active
-                      ? 'border-teal-600 bg-teal-900 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-teal-500'
+                      ? 'border-[var(--pb-accent)] bg-white text-slate-950 ring-1 ring-[var(--pb-accent)]'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-[var(--pb-accent)]'
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-bold">
                     {presetIcons[preset.id]}
                     <span>{preset.label}</span>
                   </div>
-                  <p
-                    className={`mt-1 text-xs leading-relaxed ${
-                      active ? 'text-teal-100' : 'text-slate-600'
-                    }`}
-                  >
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     {preset.description}
                   </p>
                 </button>

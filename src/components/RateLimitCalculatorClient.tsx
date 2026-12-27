@@ -608,13 +608,6 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
   return (
     <>
       <div className="min-w-0 space-y-6">
-        <CalculatorActionBar
-          currentToolId="rate-limit"
-          modelSlug={selectedEval?.model.slug ?? null}
-          getShareUrl={getShareUrl}
-          getExportPayload={getExportPayload}
-          urlNotice={urlNotice}
-        />
         {/* Hero */}
         <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
@@ -637,6 +630,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => applyPreset(preset.id)}
                   className={`rounded-2xl border p-3.5 text-left transition-colors ${
                     active
@@ -706,6 +700,14 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
             )}
           </div>
         </header>
+
+        <CalculatorActionBar
+          currentToolId="rate-limit"
+          modelSlug={selectedEval?.model.slug ?? null}
+          getShareUrl={getShareUrl}
+          getExportPayload={getExportPayload}
+          urlNotice={urlNotice}
+        />
 
         {/* Main 2-column layout */}
         <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
