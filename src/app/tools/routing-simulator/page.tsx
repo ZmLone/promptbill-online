@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import { pageMetadata } from '@/lib/seo';
@@ -41,9 +42,13 @@ export default function RoutingSimulatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace
+      path="/tools/routing-simulator"
+      title="Hybrid LLM Routing Simulator"
+      description="Compare monthly costs when you route simple calls to a secondary model."
+    >
       <JsonLd data={jsonLd} />
       <LazyRoutingSimulatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('routing-simulator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

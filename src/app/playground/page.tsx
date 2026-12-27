@@ -1,4 +1,3 @@
-import { SquareTerminal } from 'lucide-react';
 import type { Metadata } from 'next';
 import {
   getActivelyTrackedCatalogModels,
@@ -8,7 +7,7 @@ import {
 import { clampMetaDescription, pageMetadata } from '@/lib/seo';
 import { getRegistryFreshnessSummary } from '@/lib/freshness';
 import type { CatalogIndexEntry } from '@/lib/catalogClient';
-import { SiteShell } from '@/components/SiteShell';
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { JsonLd } from '@/components/JsonLd';
 import { Suspense } from 'react';
 import QuerySelection from './QuerySelection';
@@ -162,11 +161,10 @@ export default async function PlaygroundPage() {
   };
 
   return (
-    <SiteShell currentPath="/playground" hidePageHeader>
+    <ToolWorkspace path="/playground">
       <JsonLd data={jsonLd} />
-      <div className="studio">
-        <header className="studio-title">
-          <SquareTerminal size={25} aria-hidden="true"/>
+      <div className="pb-playground studio">
+        <header className="pb-tool-heading">
           <div>
             <h1 data-hero-heading="true">Playground</h1>
             <p data-summary="true">Send one prompt to up to four models. Compare answers, latency and cost.</p>
@@ -178,7 +176,7 @@ export default async function PlaygroundPage() {
           </Suspense>
         </div>
 
-        <section aria-labelledby="playground-data-use-heading" className="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 text-xs sm:text-sm text-slate-700 space-y-1.5">
+        <section aria-labelledby="playground-data-use-heading" className="pb-panel space-y-1.5 p-4 text-sm sm:p-5">
           <h2 id="playground-data-use-heading" className="font-bold text-slate-900">
             Data Processing &amp; Acceptable Use
           </h2>
@@ -195,8 +193,8 @@ export default async function PlaygroundPage() {
           </p>
         </section>
 
-        <section aria-labelledby="playground-faq-heading" className="mx-auto w-full max-w-3xl border-t border-slate-200 pt-6">
-          <h2 id="playground-faq-heading" className="text-center text-lg font-extrabold tracking-tight text-slate-950">
+        <section aria-labelledby="playground-faq-heading" className="border-t border-[var(--pb-border)] pt-6">
+          <h2 id="playground-faq-heading" className="pb-h2">
             Frequently asked questions
           </h2>
           <div className="mt-4 divide-y divide-slate-200">
@@ -209,6 +207,6 @@ export default async function PlaygroundPage() {
           </div>
         </section>
       </div>
-    </SiteShell>
+    </ToolWorkspace>
   );
 }

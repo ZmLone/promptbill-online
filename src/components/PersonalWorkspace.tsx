@@ -90,16 +90,15 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
         </Link>
         <UpdatesTimeline events={events} watchedSlugs={ready ? new Set(watches.map(watch => watch.slug)) : null} />
       </>
-      : <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>}
+      : view === 'watchlist' && <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>}
     {error && <p role="alert" className="text-rose-700">{error}</p>}
     {!ready && !error && <p>Loading your workspace…</p>}
-    {view === 'dashboard' && <WorkspaceBackup />}
     {view === 'dashboard' && ready && <>
       {workloads === null && <p role="alert" className="text-rose-700">Unable to count saved workloads. Saved data has been preserved.</p>}
-      <div className="grid grid-cols-3 gap-3 border-y border-slate-200 py-6">
-        <Link href="/workloads"><strong className="block text-3xl">{workloads === null ? 'N/A' : workloads.length}</strong><span className="text-sm">Saved workloads</span></Link>
-        <Link href="/watchlist"><strong className="block text-3xl">{watches.length}</strong><span className="text-sm">Watched models</span></Link>
-        <Link href="/updates#saved-snapshot"><strong className="block text-3xl">{changes.length}</strong><span className="text-sm">Watchlist changes</span></Link>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Link className="pb-panel p-3 hover:underline sm:p-4" href="/workloads"><strong className="pb-mono block text-2xl">{workloads === null ? 'N/A' : workloads.length}</strong><span className="text-sm">Saved workloads</span></Link>
+        <Link className="pb-panel p-3 hover:underline sm:p-4" href="/watchlist"><strong className="pb-mono block text-2xl">{watches.length}</strong><span className="text-sm">Watched models</span></Link>
+        <Link className="pb-panel p-3 hover:underline sm:p-4" href="/updates#saved-snapshot"><strong className="pb-mono block text-2xl">{changes.length}</strong><span className="text-sm">Watchlist changes</span></Link>
       </div>
       <DashboardSummary
         models={models}
@@ -148,6 +147,7 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
         </div>
       </article>)}
     </section>
+    {view === 'dashboard' && <WorkspaceBackup />}
     <p className="text-xs text-slate-500">Model-level catalog rates are estimates. Confirm serving provider, eligibility and effective price dates before switching.</p>
   </div>;
 }

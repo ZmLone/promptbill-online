@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
-import { SiteShell } from './SiteShell';
 import {
   BUDGET_MARGIN_PRESETS,
   DAYS_PER_MONTH,
@@ -308,14 +307,14 @@ export default function BudgetMarginCalculatorClient({ models, guideSlot }: { mo
   });
 
   return (
-    <SiteShell currentPath="/tools/budget-margin-calculator" hidePageHeader>
-      <div className="mx-auto max-w-6xl space-y-6 py-4">
+    <>
+      <div className="min-w-0 space-y-5">
         {/* Header */}
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
+        <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
             PromptBill · Tools · Unit Economics
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             AI Budget, Break-Even &amp; SaaS Margin Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -972,6 +971,6 @@ export default function BudgetMarginCalculatorClient({ models, guideSlot }: { mo
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

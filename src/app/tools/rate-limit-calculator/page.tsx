@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -50,9 +51,9 @@ export default function RateLimitCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/rate-limit-calculator">
       <JsonLd data={jsonLd} />
       <RateLimitCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('rate-limit-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

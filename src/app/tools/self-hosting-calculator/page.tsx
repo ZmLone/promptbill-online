@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -50,9 +51,9 @@ export default function SelfHostingCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/self-hosting-calculator">
       <JsonLd data={jsonLd} />
       <SelfHostingCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('self-hosting-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

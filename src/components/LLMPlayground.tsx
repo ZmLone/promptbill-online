@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTokenPrice } from '@/lib/formatPrice';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { recordPlaygroundSession } from '@/lib/workspaceActivity';
@@ -124,16 +125,9 @@ function fmtCost(value: number | null): string {
   return `$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 }
 
-function fmtPer1M(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return 'N/A';
-  if (value < 0.01) return `$${value.toFixed(4)}`;
-  if (value < 1) return `$${value.toFixed(2)}`;
-  return `$${value.toFixed(2)}`;
-}
-
 function priceLabel(model: PlaygroundModelView): string {
   const blended = blendedPer1M(model);
-  return blended !== null ? `${fmtPer1M(blended)}/1M` : 'N/A';
+  return blended !== null ? formatTokenPrice(blended, { suffix: '/1M' }) : 'N/A';
 }
 
 type SpeedTierId = 'fast' | 'balanced' | 'deep' | 'economy';

@@ -17,7 +17,6 @@ import {
   ShieldAlert,
   Zap,
 } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { RateLimitToolModelData } from '@/lib/toolModelData';
 import { formatCurrency } from '@/lib/pricingEngine';
@@ -605,7 +604,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
   });
 
   return (
-    <SiteShell currentPath="/tools/rate-limit-calculator" hidePageHeader>
+    <>
       <div className="mx-auto max-w-6xl space-y-8 py-4">
         <CalculatorActionBar
           currentToolId="rate-limit"
@@ -615,11 +614,11 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
           urlNotice={urlNotice}
         />
         {/* Hero */}
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
+        <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
             PromptBill · Capacity &amp; Concurrency Calculator
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             LLM Rate-Limit, Throughput &amp; Concurrency Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -707,9 +706,9 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
         </header>
 
         {/* Main 2-column layout */}
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
           {/* Left: Inputs */}
-          <section className="space-y-5 lg:col-span-5">
+          <section className="space-y-5 xl:col-span-5">
             {/* Traffic & Burst Profile */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-950">
@@ -1014,7 +1013,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
           </section>
 
           {/* Right: Selected Model Analysis */}
-          <section className="space-y-5 lg:col-span-7">
+          <section className="space-y-5 xl:col-span-7">
             {selectedEval ? (
               <>
                 {/* Model selector + status */}
@@ -1381,8 +1380,8 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
           </div>
 
           {filteredRankings.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
-              No models match your current filters. Clear search, disable &ldquo;Verified fit&rdquo;,
+            <div role="status" className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
+          No models match your current filters. Clear search, disable &ldquo;Verified fit&rdquo;,
               or set/raise your custom RPM &amp; TPM tier limits above.
             </div>
           ) : (
@@ -1527,6 +1526,6 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

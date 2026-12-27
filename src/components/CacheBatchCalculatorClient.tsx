@@ -1,9 +1,10 @@
 'use client';
 
+import { formatTokenPrice } from '@/lib/formatPrice';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
-import { SiteShell } from './SiteShell';
 import {
   CACHE_BATCH_PRESETS,
   DEFAULT_CACHE_BATCH_INPUTS,
@@ -23,10 +24,6 @@ import {
   parseCalculatorParams,
   type CalculatorExportPayload,
 } from '../lib/calculatorShare';
-
-function fmtRate(val: number | null | undefined): string {
-  return typeof val === 'number' && Number.isFinite(val) ? formatCurrency(val) : 'N/A';
-}
 
 function fmtUsd(val: number | null): string {
   return val === null ? 'N/A' : formatCurrency(val);
@@ -271,11 +268,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
   });
 
   return (
-    <SiteShell
-      title="Prompt Cache, Batch API & Context-Fit Calculator"
-      subtitle="COST TOOLS · SHARED PRICING ENGINE"
-      currentPath="/tools/cache-batch-calculator"
-    >
+    <>
       <div className="space-y-6">
         <CalculatorActionBar
           currentToolId="cache-batch"
@@ -284,7 +277,9 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
           getExportPayload={getExportPayload}
           urlNotice={urlNotice}
         />
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
+        <div className="pb-calculation-split">
+        <section aria-labelledby="cache-workload-heading" className="pb-panel space-y-4 p-4">
+          <h2 id="cache-workload-heading" className="pb-h2">Workload assumptions</h2>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-1">
             <p>
               <strong>Shared catalog rates:</strong> Calculations use the same 30-day pricing engine (per 1M tokens) as PromptBill&apos;s estimator and saved workloads. Models without documented cache or batch rates show $0 savings rather than assumed discounts.
@@ -368,7 +363,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
             </p>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
             <label className="grid gap-1 text-xs font-semibold text-slate-700">
               <span>Input tokens / call</span>
               <input
@@ -460,8 +455,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
         </section>
 
         {evaluation && (
-          <>
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <section aria-label="Monthly cost estimates" className="grid content-start gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Standard baseline
@@ -519,7 +513,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
                 </p>
               </div>
 
-              <div className="rounded-xl border border-teal-300 bg-teal-50/50 p-4">
+              <div className="pb-primary-result">
                 <p className="text-xs font-semibold uppercase tracking-wide text-teal-900">
                   Combined estimate
                 </p>
@@ -539,7 +533,10 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
                 </p>
               </div>
             </section>
+        )}
+        </div>
 
+        {evaluation && (
             <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-950">
@@ -608,12 +605,12 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
                 <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5 text-xs text-slate-700">
                   <p className="font-semibold text-slate-800">Catalog rates (USD / 1M tokens)</p>
                   <p>
-                    Input: <strong>{fmtRate(evaluation.model.inputPer1M)}</strong> · Output:{' '}
-                    <strong>{fmtRate(evaluation.model.outputPer1M)}</strong>
+                    Input: <strong>{formatTokenPrice(evaluation.model.inputPer1M)}</strong> · Output:{' '}
+                    <strong>{formatTokenPrice(evaluation.model.outputPer1M)}</strong>
                   </p>
                   <p>
-                    Cache read: <strong>{fmtRate(evaluation.model.cachedInputPer1M)}</strong> · Cache
-                    write: <strong>{fmtRate(evaluation.model.cacheWritePer1M)}</strong>
+                    Cache read: <strong>{formatTokenPrice(evaluation.model.cachedInputPer1M)}</strong> · Cache
+                    write: <strong>{formatTokenPrice(evaluation.model.cacheWritePer1M)}</strong>
                   </p>
                   <p>
                     Batch discount:{' '}
@@ -622,12 +619,11 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
                         ? `${Math.round(evaluation.combined.batchDiscountRate * 100)}%`
                         : 'Not documented'}
                     </strong>{' '}
-                    · Effective input: <strong>{fmtRate(evaluation.combined.effectiveInputRatePer1M)}</strong>
+                    · Effective input: <strong>{formatTokenPrice(evaluation.combined.effectiveInputRatePer1M)}</strong>
                   </p>
                 </div>
               </div>
             </section>
-          </>
         )}
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
@@ -746,6 +742,6 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

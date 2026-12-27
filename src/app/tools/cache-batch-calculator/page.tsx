@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -50,9 +51,13 @@ export default function CacheBatchCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace
+      path="/tools/cache-batch-calculator"
+      title="Prompt Cache, Batch API & Context-Fit Calculator"
+      description="Estimate how caching, batch pricing and context limits affect 30-day API spend."
+    >
       <JsonLd data={jsonLd} />
       <CacheBatchCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('cache-batch-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

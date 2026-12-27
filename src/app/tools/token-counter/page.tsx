@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import { pageMetadata } from '@/lib/seo';
@@ -41,9 +42,13 @@ export default function TokenCounterPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace
+      path="/tools/token-counter"
+      title="Estimated LLM Token Counter & Input Cost Estimator"
+      description="Count prompt tokens locally and estimate input cost at your chosen volume."
+    >
       <JsonLd data={jsonLd} />
       <LazyTokenCounterClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('token-counter')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

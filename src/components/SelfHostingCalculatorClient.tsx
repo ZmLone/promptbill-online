@@ -14,7 +14,6 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
 import {
   calculateSelfHostingComparison,
@@ -455,11 +454,11 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
 
   if (!selectedModel || !result) {
     return (
-      <SiteShell currentPath="/tools/self-hosting-calculator">
-        <div className="mx-auto max-w-4xl py-12 text-center text-slate-600">
+      <>
+        <div role="status" className="mx-auto max-w-4xl py-12 text-center text-slate-600">
           No catalog models available for self-hosting comparison.
         </div>
-      </SiteShell>
+      </>
     );
   }
 
@@ -485,13 +484,13 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
       : 'border-slate-200 bg-slate-50';
 
   return (
-    <SiteShell currentPath="/tools/self-hosting-calculator" hidePageHeader>
-      <div className="mx-auto max-w-6xl space-y-6 py-4">
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
+    <>
+      <div className="min-w-0 space-y-5">
+        <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
             PromptBill · Self-Hosting vs. API
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             Self-Hosting vs. API Cost &amp; Break-Even Calculator
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -507,9 +506,9 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
           urlNotice={urlNotice}
         />
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
           {/* Left column: Inputs */}
-          <div className="space-y-5 lg:col-span-5">
+          <div className="space-y-5 xl:col-span-5">
             {/* Model & Workload Card */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -846,7 +845,7 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
           </div>
 
           {/* Right column: Results */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-5 xl:col-span-7">
             {/* Capacity-Adjusted Verdict Banner */}
             <section className={`rounded-2xl border p-5 shadow-xs ${verdictBannerClasses}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1145,6 +1144,6 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
         </div>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

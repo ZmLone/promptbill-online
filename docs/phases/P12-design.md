@@ -269,4 +269,9 @@ See [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for updated route migration inventor
 
 ### Gate
 
-The founder approved the Stage 8C desktop and mobile visuals on 2026-12-26. [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) proceeds through final review. Merge and deployment require explicit authorization. Stage 8D remains pending.
+The founder approved the Stage 8C desktop and mobile visuals on 2026-12-26. [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) merged at `a9b6141956e4a6d6d7ccb207d5b1227e23cd495e`. The founder confirmed production deployment.
+
+
+## Stage 8D — Professional Tools, Calculators and Playground
+
+Scope covers the 15 Tools and Playground routes in the [design inventory](../DESIGN_SYSTEM.md), plus content work on `/pricing` and `/dashboard`. The initial implementation and baseline were recovered after interruption. Browser comparisons matched 13 calculator exports and share contracts, and the candidate passed all 259 repository tests. The responsive sweep found clipped Agent + RAG and Rate Limit controls. The next checkpoint will integrate current main and resolve those layouts.

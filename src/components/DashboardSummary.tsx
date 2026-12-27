@@ -70,7 +70,7 @@ export function DashboardSummary({
   return (
     <div className="space-y-7">
       {/* Spend distinction & budget warnings */}
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+      <section className="pb-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xl font-semibold">Spend &amp; budget overview</h2>
           <Link href="/workloads" className="text-sm font-semibold text-emerald-800 underline">
@@ -78,17 +78,17 @@ export function DashboardSummary({
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Estimated monthly spend</p>
+          <div className="pb-primary-result">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--pb-accent-text)]">Estimated monthly spend</p>
             <strong className="mt-1 block text-2xl font-bold text-slate-900">
-              {spend === null ? 'Unavailable' : spend.pricedCount > 0 ? `${formatCurrency(spend.estimatedMonthlyUsd)}/mo` : '$0.00/mo'}
+              {spend === null ? 'Unavailable' : spend.pricedCount > 0 ? `${formatCurrency(spend.estimatedMonthlyUsd)}/mo` : 'No priced workloads'}
             </strong>
             <p className="mt-1 text-xs text-slate-600">
               {spend === null
                 ? 'Saved workloads could not be read.'
                 : spend.pricedCount > 0
                   ? `Estimated from ${spend.pricedCount} saved workload${spend.pricedCount === 1 ? '' : 's'} at current catalog rates${spend.unpricedCount > 0 ? ` (${spend.unpricedCount} unpriced)` : ''}.`
-                  : 'Save a workload to estimate 30-day API spend.'}
+                  : 'A saved workload with a priced endpoint is needed for an estimate.'}
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-4">
