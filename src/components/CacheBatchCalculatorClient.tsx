@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import { formatTokenPrice } from '@/lib/formatPrice';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -664,7 +666,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <DataTableContainer label="Model cost comparisons">
             <table className="w-full min-w-[640px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-600">
@@ -738,7 +740,7 @@ export default function CacheBatchCalculatorClient({ models, guideSlot }: { mode
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}

@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image as ImageIcon, Layers, Sparkles } from 'lucide-react';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
@@ -238,7 +240,7 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
           urlNotice={urlNotice}
         />
 
-        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Controls */}
           <div className="space-y-4 xl:col-span-5">
             <MultimodalModelSelector
@@ -593,7 +595,7 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
               {inputs.imageOutputTokensPerImage.toLocaleString('en-US')} tokens/image).
             </p>
           </div>
-          <div className="overflow-x-auto">
+          <DataTableContainer label="Image model cost comparisons">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -646,7 +648,7 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
                 })}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}

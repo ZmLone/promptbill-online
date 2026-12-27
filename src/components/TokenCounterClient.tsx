@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import { formatTokenPrice } from '@/lib/formatPrice';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -433,7 +435,7 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
               className="size-4 accent-emerald-700" />
             Hide free / contributor models
           </label>
-          <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
+          <DataTableContainer label="Model input price estimates">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <caption className="sr-only">
                 Estimated input token cost for ~{estTokens} estimated tokens across models
@@ -505,7 +507,7 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}

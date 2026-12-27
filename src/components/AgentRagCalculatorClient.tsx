@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -295,7 +297,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
 
   return (
     <>
-      <div className="mx-auto max-w-6xl space-y-8 py-4">
+      <div className="min-w-0 space-y-6">
         {/* Hero */}
         <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
@@ -350,7 +352,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
         />
 
         {/* Controls + Selected Model Summary */}
-        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Inputs Panel */}
           <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs xl:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -871,7 +873,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <DataTableContainer label="Agent workload model comparisons" className="mt-4">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
                 <tr>
@@ -978,7 +980,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
 
         {/* Methodology & Disclosures */}

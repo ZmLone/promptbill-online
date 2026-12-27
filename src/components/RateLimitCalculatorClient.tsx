@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -605,7 +607,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
 
   return (
     <>
-      <div className="mx-auto max-w-6xl space-y-8 py-4">
+      <div className="min-w-0 space-y-6">
         <CalculatorActionBar
           currentToolId="rate-limit"
           modelSlug={selectedEval?.model.slug ?? null}
@@ -706,7 +708,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
         </header>
 
         {/* Main 2-column layout */}
-        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Left: Inputs */}
           <section className="space-y-5 xl:col-span-5">
             {/* Traffic & Burst Profile */}
@@ -1385,7 +1387,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
               or set/raise your custom RPM &amp; TPM tier limits above.
             </div>
           ) : (
-            <div className="mt-4 overflow-x-auto">
+            <DataTableContainer label="Model rate-limit comparisons" className="mt-4">
               <table className="w-full min-w-[760px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wide text-slate-500">
@@ -1469,7 +1471,7 @@ export default function RateLimitCalculatorClient({ models, guideSlot }: Props) 
                   })}
                 </tbody>
               </table>
-            </div>
+            </DataTableContainer>
           )}
 
           {filteredRankings.length > 40 ? (

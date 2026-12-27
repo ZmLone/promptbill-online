@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
@@ -843,7 +845,7 @@ export default function BudgetMarginCalculatorClient({ models, guideSlot }: { mo
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <DataTableContainer label="Model budget and margin comparisons" className="mt-4">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -939,7 +941,7 @@ export default function BudgetMarginCalculatorClient({ models, guideSlot }: { mo
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
 
         {/* Formulas & Disclosures */}

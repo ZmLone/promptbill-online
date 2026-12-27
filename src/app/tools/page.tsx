@@ -49,6 +49,7 @@ const groups = [
   ]],
 ] as const;
 
+const browseOrder = [2, 1, 3, 0, 4] as const;
 const categoryIds = ['workspace-tools', 'multimodal-tools', 'text-cost-tools', 'model-tools', 'pricing-views'] as const;
 
 export default function ToolsPage() {
@@ -69,31 +70,31 @@ export default function ToolsPage() {
           <p className="mt-3 max-w-xl leading-relaxed text-slate-700">Estimate what a workload will cost, find a model that fits your budget and test it with your own prompts.</p>
         </header>
         <nav aria-label="Tool categories" className="flex flex-wrap gap-2">
-          {[2, 1, 3, 0, 4].map(index => (
+          {browseOrder.map(index => (
             <a key={index} href={`#${categoryIds[index]}`} className="pb-btn-secondary pb-btn-sm">{groups[index][0]}</a>
           ))}
         </nav>
-        {[2, 1, 3, 0, 4].map(index => {
+        {browseOrder.map(index => {
           const [label, tools] = groups[index];
           return (
-          <section key={label} id={categoryIds[index]} aria-labelledby={`${categoryIds[index]}-heading`} className="pb-tool-category">
+            <section key={label} id={categoryIds[index]} aria-labelledby={`${categoryIds[index]}-heading`} className="pb-tool-category">
 
-            <h2 id={`${categoryIds[index]}-heading`} className="pb-h2 mb-3">{label}</h2>
-            <ul className="pb-panel grid gap-px overflow-hidden sm:grid-cols-2">
-              {tools.map(([href, name, detail, Icon]) => (
-                <li key={href} className="min-w-0">
-                  <Link href={href} prefetch={false} className="pb-tool-link">
-                    <Icon size={18} aria-hidden="true" />
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold">{name}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--pb-ink-muted)]">{detail}</p>
-                    </div>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+              <h2 id={`${categoryIds[index]}-heading`} className="pb-h2 mb-3">{label}</h2>
+              <ul className="pb-panel grid gap-px overflow-hidden sm:grid-cols-2">
+                {tools.map(([href, name, detail, Icon]) => (
+                  <li key={href} className="min-w-0">
+                    <Link href={href} prefetch={false} className="pb-tool-link">
+                      <Icon size={18} aria-hidden="true" />
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold">{name}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--pb-ink-muted)]">{detail}</p>
+                      </div>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           );
         })}
       </div>

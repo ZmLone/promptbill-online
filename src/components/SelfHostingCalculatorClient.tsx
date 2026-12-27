@@ -506,7 +506,7 @@ export default function SelfHostingCalculatorClient({ models, guideSlot }: SelfH
           urlNotice={urlNotice}
         />
 
-        <div className="pb-calculation-grid grid gap-4 xl:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Left column: Inputs */}
           <div className="space-y-5 xl:col-span-5">
             {/* Model & Workload Card */}
