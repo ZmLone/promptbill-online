@@ -1,8 +1,9 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, BookmarkCheck, Info, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
 import MultimodalModelSelector from '@/components/MultimodalModelSelector';
 import MultimodalEvidencePanel from '@/components/MultimodalEvidencePanel';
@@ -244,11 +245,11 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
 
   if (!selectedModel || !scheduleInfo || !result) {
     return (
-      <SiteShell currentPath="/tools/fine-tuning-calculator">
-        <div className="mx-auto max-w-4xl py-10 text-center text-sm text-slate-600">
+      <>
+        <div role="status" className="mx-auto max-w-4xl py-10 text-center text-sm text-slate-600">
           No models with verified fine-tuning schedules are currently available in the catalog.
         </div>
-      </SiteShell>
+      </>
     );
   }
 
@@ -257,14 +258,14 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
   const deprecatedCount = models.length - activeCount;
 
   return (
-    <SiteShell currentPath="/tools/fine-tuning-calculator" hidePageHeader>
-      <div className="mx-auto max-w-6xl space-y-6 py-4">
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white p-6 sm:p-8">
+    <>
+      <div className="min-w-0 space-y-5">
+        <header className="pb-tool-heading">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-800">
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>PromptBill · Scoped Fine-Tuning Calculator</span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             Fine-Tuning Cost Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
@@ -295,9 +296,9 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
           urlNotice={urlNotice}
         />
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Controls */}
-          <div className="space-y-4 lg:col-span-5">
+          <div className="space-y-4 xl:col-span-5">
             <MultimodalModelSelector
               models={models}
               selectedSlug={selectedModel.slug}
@@ -550,7 +551,7 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
           </div>
 
           {/* Results */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-5 xl:col-span-7">
             {m.isDeprecated && (
               <div
                 role="alert"
@@ -641,7 +642,7 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
               reference schedules.
             </p>
           </div>
-          <div className="overflow-x-auto">
+          <DataTableContainer label="Fine-tuning model comparisons">
             <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -702,10 +703,10 @@ export default function FineTuningCalculatorClient({ models, guideSlot }: FineTu
                 })}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

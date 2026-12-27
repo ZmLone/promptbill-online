@@ -1,8 +1,9 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image as ImageIcon, Layers, Sparkles } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
 import MultimodalModelSelector from '@/components/MultimodalModelSelector';
 import MultimodalEvidencePanel from '@/components/MultimodalEvidencePanel';
@@ -201,11 +202,11 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
 
   if (!selectedModel || !modelCaps || !result) {
     return (
-      <SiteShell currentPath="/tools/image-cost-calculator">
-        <div className="mx-auto max-w-4xl py-10 text-center text-sm text-slate-600">
+      <>
+        <div role="status" className="mx-auto max-w-4xl py-10 text-center text-sm text-slate-600">
           No verified image generation models are currently available in the catalog.
         </div>
-      </SiteShell>
+      </>
     );
   }
 
@@ -214,14 +215,14 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
     modelCaps.outputOptions.find((o) => o.id === m.selectedOptionId) ?? modelCaps.outputOptions[0];
 
   return (
-    <SiteShell currentPath="/tools/image-cost-calculator" hidePageHeader>
-      <div className="mx-auto max-w-6xl space-y-6 py-4">
-        <header className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-sky-50/70 to-white p-6 sm:p-8">
+    <>
+      <div className="min-w-0 space-y-5">
+        <header className="pb-tool-heading">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-800">
             <ImageIcon className="h-4 w-4" aria-hidden="true" />
             <span>PromptBill · Image Generation Calculator</span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             Image Generation Cost Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
@@ -239,9 +240,9 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
           urlNotice={urlNotice}
         />
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Controls */}
-          <div className="space-y-4 lg:col-span-5">
+          <div className="space-y-4 xl:col-span-5">
             <MultimodalModelSelector
               models={models}
               selectedSlug={selectedModel.slug}
@@ -512,7 +513,7 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
           </div>
 
           {/* Results */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-5 xl:col-span-7">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 shadow-xs">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-indigo-800">
@@ -594,7 +595,7 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
               {inputs.imageOutputTokensPerImage.toLocaleString('en-US')} tokens/image).
             </p>
           </div>
-          <div className="overflow-x-auto">
+          <DataTableContainer label="Image model cost comparisons">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
@@ -647,10 +648,10 @@ export default function ImageCostCalculatorClient({ models, guideSlot }: ImageCo
                 })}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

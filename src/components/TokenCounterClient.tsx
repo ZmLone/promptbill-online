@@ -1,9 +1,12 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
+import { formatTokenPrice } from '@/lib/formatPrice';
+
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
-import { SiteShell } from './SiteShell';
 import CalculatorActionBar from './CalculatorActionBar';
 import { estimatePromptTokensFromText, formatCurrency } from '../lib/pricingEngine';
 import {
@@ -30,10 +33,6 @@ const DEFAULT_TOKEN_COUNTER_SHARE_INPUTS: TokenCounterShareInputs = {
   callsVolume: 100_000,
   hideFree: true,
 };
-
-function fmtRate(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
-}
 
 const subscribeOnce = () => () => {};
 
@@ -250,10 +249,7 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
   ]);
 
   return (
-    <SiteShell
-      title="Estimated LLM Token Counter & Input Cost Estimator"
-      subtitle="COST TOOLS · LOCAL TOKENIZATION & HEURISTIC ESTIMATES"
-    >
+    <>
       <div className="space-y-6">
         <CalculatorActionBar
           currentToolId="token-counter"
@@ -431,12 +427,15 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
             </div>
           </div>
 
+        </section>
+        <section aria-labelledby="token-costs-heading" className="pb-panel space-y-3 p-4 sm:p-5">
+          <h2 id="token-costs-heading" className="pb-h2">Input cost estimates</h2>
           <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
             <input type="checkbox" checked={hideFree} onChange={event => setHideFree(event.target.checked)}
               className="size-4 accent-emerald-700" />
             Hide free / contributor models
           </label>
-          <div className="overflow-x-auto table-scroll-x rounded-lg border border-slate-200">
+          <DataTableContainer label="Model input price estimates">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <caption className="sr-only">
                 Estimated input token cost for ~{estTokens} estimated tokens across models
@@ -492,10 +491,10 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
                         </div>
                       </th>
                       <td className="py-2.5 px-3 text-slate-800">
-                        {fmtRate(m.inputPer1M)}
+                        {formatTokenPrice(m.inputPer1M)}
                       </td>
                       <td className="py-2.5 px-3 text-emerald-800">
-                        {fmtRate(m.cachedInputPer1M)}
+                        {formatTokenPrice(m.cachedInputPer1M)}
                         {cachedVolumeCost !== null
                           ? ` (${formatCurrency(cachedVolumeCost)} at vol)`
                           : ''}
@@ -508,10 +507,10 @@ function TokenCounterForm({ models, query, guideSlot }: { models: ToolModelData[
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

@@ -1,5 +1,5 @@
-import { RouteSkeleton } from '../../components/RouteSkeleton';
+import { AppShellLoading } from '@/components/shell/AppShellStates';
 
 export default function Loading() {
-  return <RouteSkeleton variant="playground" />;
+  return <AppShellLoading currentPath="/playground" label="Loading Playground" />;
 }

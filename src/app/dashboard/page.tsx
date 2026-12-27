@@ -1,3 +1,4 @@
+import '@/components/tools/workbench.css';
 import Link from 'next/link';
 import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
 import { PersonalWorkspace } from '@/components/PersonalWorkspace';
@@ -22,7 +23,7 @@ export default function Page() {
     <ProductionAppShell
       currentPath="/dashboard"
       pageTitle="Your PromptBill dashboard"
-      pageSubtitle="Local-first workspace · Track watched models, saved workloads, budget warnings, and catalog changes."
+      pageSubtitle="Review saved workloads, budget warnings and watched models from this browser."
       pageActions={
         <>
           <Link prefetch={false} href="/models" className="pb-btn-secondary pb-btn-sm">
@@ -34,12 +35,14 @@ export default function Page() {
         </>
       }
     >
-      <PersonalWorkspace
-        models={buildWorkspaceModelData(models)}
-        view="dashboard"
-        releases={releases}
-        alternativeChanges={alternativeChanges}
-      />
+      <div className="pb-workbench">
+        <PersonalWorkspace
+          models={buildWorkspaceModelData(models)}
+          view="dashboard"
+          releases={releases}
+          alternativeChanges={alternativeChanges}
+        />
+      </div>
     </ProductionAppShell>
   );
 }

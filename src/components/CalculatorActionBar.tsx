@@ -166,18 +166,18 @@ export default function CalculatorActionBar({
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm space-y-2.5">
+    <div className="pb-tool-actions space-y-2.5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-100"
+            className="pb-btn-secondary pb-btn-sm"
           >
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                <span className="text-emerald-700">Copied share link</span>
+                <span role="status" className="text-[var(--pb-verified)]">Copied share link</span>
               </>
             ) : (
               <>
@@ -190,7 +190,7 @@ export default function CalculatorActionBar({
           <button
             type="button"
             onClick={handleDownloadJson}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            className="pb-btn-ghost pb-btn-sm"
           >
             <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             <span>Export JSON</span>
@@ -199,7 +199,7 @@ export default function CalculatorActionBar({
           <button
             type="button"
             onClick={handleDownloadCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            className="pb-btn-ghost pb-btn-sm"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             <span>Export CSV</span>

@@ -1,3 +1,4 @@
+import '@/components/tools/workbench.css';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -133,24 +134,20 @@ export default function Page() {
 
   return (
     <ProductionAppShell currentPath="/pricing">
-      <div className="w-full space-y-8 pb-8">
+      <div className="pb-workbench">
         <JsonLd data={jsonLd} />
 
-        <PricingSectionNav active="llm-pricing" />
-        <header data-pricing-hero="true" className="text-center mx-auto space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-            PromptBill · LLM API Token Rates
-          </p>
+        <header data-pricing-hero="true" className="pb-tool-heading">
           <h1 data-hero-heading="true" className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
             LLM API Token Pricing
           </h1>
           <p
             data-page-summary="true"
-            className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto"
+            className="max-w-2xl text-sm leading-relaxed text-[var(--pb-ink-muted)]"
           >
             Normalized per-1M input, cached read, output, and blended token rates across official APIs and router/cloud inference endpoints.
           </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-800 tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium tabular-nums">
             <span>{activeModels.length} Models</span>
             <span>
               {verifiedCount} Pricing Cited ({primaryPricingCount} official · {secondaryPricingCount} router/feed)
@@ -160,13 +157,15 @@ export default function Page() {
           </div>
         </header>
 
+        <PricingSectionNav active="llm-pricing" />
+
         <PricingHighlights models={activeModels} />
 
         <div className="min-w-0">
           <LlmPricingTableClient models={buildPricingTableModels(activeModels)} defaultTier="all" />
         </div>
 
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-3 text-xs text-slate-600">
+        <footer className="pb-panel space-y-3 p-4 text-sm text-[var(--pb-ink-muted)] sm:p-5">
           <h2 className="text-sm font-semibold text-slate-950">
             Blended LLM Token Pricing Methodology
           </h2>

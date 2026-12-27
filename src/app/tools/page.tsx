@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, AudioLines, Bot, Calculator, ChartNoAxesCombined, Coins, Cpu, Database, Film, Gauge, GitBranch, History, Image, Layers, ListFilter, Play, Scale, Server, SlidersHorizontal, TextCursorInput, Trophy, Video } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata, canonicalUrl } from '@/lib/seo';
 
@@ -49,10 +49,13 @@ const groups = [
   ]],
 ] as const;
 
+const browseOrder = [2, 1, 3, 0, 4] as const;
+const categoryIds = ['workspace-tools', 'multimodal-tools', 'text-cost-tools', 'model-tools', 'pricing-views'] as const;
+
 export default function ToolsPage() {
   const items = groups.flatMap(([, tools]) => [...tools]);
   return (
-    <SiteShell currentPath="/tools" hidePageHeader>
+    <ToolWorkspace path="/tools">
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description,
         url: canonicalUrl('/tools'), mainEntity: {
@@ -61,31 +64,40 @@ export default function ToolsPage() {
           })),
         },
       }} />
-      <div className="mx-auto max-w-6xl space-y-9 py-4">
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-800">PromptBill · Tools</p>
+      <div className="space-y-8">
+        <header className="pb-tool-heading">
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">AI tools &amp; cost calculators</h1>
           <p className="mt-3 max-w-xl leading-relaxed text-slate-700">Estimate what a workload will cost, find a model that fits your budget and test it with your own prompts.</p>
         </header>
-        {groups.map(([label, tools]) => (
-          <section key={label}>
-            <h2 className="mb-4 text-xl font-bold tracking-tight text-slate-950">{label}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {tools.map(([href, name, detail, Icon]) => (
-                <Link key={href} href={href} prefetch={false}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-teal-500 active:bg-teal-50">
-                  <div className="flex items-center justify-between text-teal-800">
-                    <Icon className="size-10 rounded-xl bg-emerald-50 p-2.5" aria-hidden="true"/>
-                    <ArrowRight size={18} className="motion-safe:transition-transform group-hover:translate-x-1" aria-hidden="true"/>
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-950">{name}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{detail}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        ))}
+        <nav aria-label="Tool categories" className="flex flex-wrap gap-2">
+          {browseOrder.map(index => (
+            <a key={index} href={`#${categoryIds[index]}`} className="pb-btn-secondary pb-btn-sm">{groups[index][0]}</a>
+          ))}
+        </nav>
+        {browseOrder.map(index => {
+          const [label, tools] = groups[index];
+          return (
+            <section key={label} id={categoryIds[index]} aria-labelledby={`${categoryIds[index]}-heading`} className="pb-tool-category">
+
+              <h2 id={`${categoryIds[index]}-heading`} className="pb-h2 mb-3">{label}</h2>
+              <ul className="pb-panel grid gap-px overflow-hidden sm:grid-cols-2">
+                {tools.map(([href, name, detail, Icon]) => (
+                  <li key={href} className="min-w-0">
+                    <Link href={href} prefetch={false} className="pb-tool-link">
+                      <Icon size={18} aria-hidden="true" />
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold">{name}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--pb-ink-muted)]">{detail}</p>
+                      </div>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
-    </SiteShell>
+    </ToolWorkspace>
   );
 }

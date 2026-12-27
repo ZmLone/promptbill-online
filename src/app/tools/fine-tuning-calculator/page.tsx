@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -49,9 +50,9 @@ export default function FineTuningCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/fine-tuning-calculator">
       <JsonLd data={jsonLd} />
       <FineTuningCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('fine-tuning-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

@@ -62,6 +62,8 @@ Paths in the table are relative to src except worker paths. See PROGRESS for bra
 
 The Stage 8C surfaces use `ProductionAppShell` and share route-scoped styles in `components/compare/intelligence.css`. The model workspace and provider deployment view both evaluate quotes through `compareEngine.ts`. The comparison registry continues to own published pair paths and IDs.
 
+Stage 8D tools and Playground use `components/tools/ToolWorkspace.tsx` for the application shell and `components/tools/workbench.css` for scoped layouts. Pricing and Dashboard opt into the same styles within their existing production shells. Calculator clients still call the canonical engines and `calculatorShare.ts`. Playground still submits to the existing Worker endpoint.
+
 ## Personal data contracts
 lib/savedWorkloads.ts validates saved workload records for the workload page and dashboard count. Records contain an ID, name, model slug, per-request token counts, daily calls and the original 30-day cost estimate and assumptions. QuerySelection reads workloadInput/workloadOutput monthly totals into DynamicCompareClient. Totals persist in comparison URLs without application names or prompts.
 Workspace storage lives in src/lib/workspaceStorage.ts. The browser-local promptbill-workspace-v2 record falls back to promptbill-watchlist-v1 and promptbill-workloads-v1 independently until each collection is written. Writes read current storage under a Web Lock where supported. Browser storage events refresh other tabs. A validated backup restore replaces both collections in one write. The Dashboard downloads, previews and restores local JSON backups. No account backend exists for these features.

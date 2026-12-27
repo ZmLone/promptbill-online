@@ -1,5 +1,7 @@
 'use client';
 
+import { DataTableContainer } from '@/design-system/components/DataTable';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -13,7 +15,6 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { SiteShell } from '@/components/SiteShell';
 import CalculatorActionBar from '@/components/CalculatorActionBar';
 import type { ToolModelData } from '@/lib/toolModelData';
 import {
@@ -295,14 +296,14 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
   };
 
   return (
-    <SiteShell currentPath="/tools/agent-rag-calculator" hidePageHeader>
-      <div className="mx-auto max-w-6xl space-y-8 py-4">
+    <>
+      <div className="min-w-0 space-y-6">
         {/* Hero */}
-        <header className="rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-100 via-teal-50 to-white p-6 sm:p-8">
+        <header className="pb-tool-heading">
           <p className="text-xs font-bold uppercase tracking-widest text-teal-800">
             PromptBill · Workflow Calculator
           </p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 data-hero-heading="true" className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
             Agent, Chatbot &amp; RAG Cost Calculator
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
@@ -318,22 +319,19 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => applyPreset(preset.id)}
                   className={`rounded-2xl border p-3.5 text-left transition-colors ${
                     active
-                      ? 'border-teal-600 bg-teal-900 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-teal-500'
+                      ? 'border-[var(--pb-accent)] bg-white text-slate-950 ring-1 ring-[var(--pb-accent)]'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-[var(--pb-accent)]'
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-bold">
                     {presetIcons[preset.id]}
                     <span>{preset.label}</span>
                   </div>
-                  <p
-                    className={`mt-1 text-xs leading-relaxed ${
-                      active ? 'text-teal-100' : 'text-slate-600'
-                    }`}
-                  >
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     {preset.description}
                   </p>
                 </button>
@@ -351,9 +349,9 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
         />
 
         {/* Controls + Selected Model Summary */}
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="pb-calculation-grid grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Inputs Panel */}
-          <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
+          <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs xl:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-950">Workflow assumptions</h2>
               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
@@ -611,7 +609,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
           </section>
 
           {/* Focused Model Summary */}
-          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs xl:col-span-5">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                 Focused model
@@ -872,7 +870,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <DataTableContainer label="Agent workload model comparisons" className="mt-4">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
                 <tr>
@@ -979,7 +977,7 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
                 )}
               </tbody>
             </table>
-          </div>
+          </DataTableContainer>
         </section>
 
         {/* Methodology & Disclosures */}
@@ -1025,6 +1023,6 @@ export default function AgentRagCalculatorClient({ models, guideSlot }: Props) {
         </section>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -49,9 +50,9 @@ export default function VideoCostCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/video-cost-calculator">
       <JsonLd data={jsonLd} />
       <VideoCostCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('video-cost-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

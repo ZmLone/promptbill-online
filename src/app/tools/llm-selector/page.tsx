@@ -5,7 +5,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getIncludedCatalogModels } from '../../../lib/catalog';
 import { buildLlmSelectorData } from '../../../lib/llmSelectorData';
-import { SiteShell } from '../../../components/SiteShell';
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { LazyLlmSelectorClient } from '../../../components/LazyLlmSelectorClient';
 import { JsonLd } from '../../../components/JsonLd';
 import { clampMetaDescription } from '../../../lib/seo';
@@ -92,9 +92,9 @@ export default function LlmSelectorPage() {
   };
 
   return (
-    <SiteShell currentPath="/tools/llm-selector"
+    <ToolWorkspace path="/tools/llm-selector"
       title="Interactive LLM Selector: Find the Best AI Model by Task, Price & Speed"
-      subtitle="COST TOOLS · MODEL FINDER"
+      description="Filter the catalog by workload, budget, benchmark and deployment requirements."
     >
       <JsonLd data={jsonLdGraph} />
 
@@ -133,6 +133,6 @@ export default function LlmSelectorPage() {
         </article>
       </div>
       <CalculatorGuideSection guide={getCalculatorGuide('llm-selector')} />
-    </SiteShell>
+    </ToolWorkspace>
   );
 }

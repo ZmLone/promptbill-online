@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -50,9 +51,9 @@ export default function BudgetMarginCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/budget-margin-calculator">
       <JsonLd data={jsonLd} />
       <BudgetMarginCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('budget-margin-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }

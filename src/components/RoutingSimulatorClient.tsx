@@ -1,9 +1,10 @@
 'use client';
 
+import { formatTokenPrice } from '@/lib/formatPrice';
+
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import type { ToolModelData } from '../lib/toolModelData';
-import { SiteShell } from './SiteShell';
 import { estimateRouting, formatCurrency } from '../lib/pricingEngine';
 import { MAX_CALLS_PER_DAY } from '../lib/cacheBatchCalculator';
 import CalculatorActionBar from './CalculatorActionBar';
@@ -14,10 +15,6 @@ import {
   type CalculatorExportPayload,
   type RoutingSimulatorShareInputs,
 } from '../lib/calculatorShare';
-
-function fmtRateLabel(val: number | null): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
-}
 
 export default function RoutingSimulatorClient({ models, guideSlot }: { models: ToolModelData[]; guideSlot?: React.ReactNode }) {
   const defaultFlagshipSlug = models[0]?.slug ?? '';
@@ -176,26 +173,20 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
 
   if (!flagship || !economy) {
     return (
-      <SiteShell
-        title="Hybrid LLM Routing Simulator"
-        subtitle="COST TOOLS · TRAFFIC SPLIT SIMULATOR"
-      >
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
+      <>
+        <div role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
           Model data is unavailable. Visit{' '}
           <Link href="/models" className="font-semibold text-emerald-800 underline">
             /models
           </Link>
           .
         </div>
-      </SiteShell>
+      </>
     );
   }
 
   return (
-    <SiteShell
-      title="Hybrid LLM Routing Simulator"
-      subtitle="COST TOOLS · TRAFFIC SPLIT SIMULATOR"
-    >
+    <>
       <div className="space-y-6">
         <CalculatorActionBar
           currentToolId="routing-simulator"
@@ -205,12 +196,14 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
           urlNotice={urlNotice}
         />
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
+        <div className="pb-calculation-split">
+        <section aria-labelledby="routing-assumptions-heading" className="pb-panel space-y-4 p-4 sm:p-5">
+          <h2 id="routing-assumptions-heading" className="pb-h2">Routing assumptions</h2>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
             <strong>Routing Estimate Disclaimer:</strong> Both estimates use the same 30-day workload. Simple calls use 2,400 input and 320 output tokens. Complex calls use 6,000 input and 800 output tokens. Only simple calls switch models. Actual accuracy, latency, and API invoices depend on your workload and prompt complexity.
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <label className="space-y-1.5">
               <span className="text-slate-800 font-medium block">Primary / Complex Model</span>
               <select
@@ -220,7 +213,7 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.slug}>
-                    {m.name} ({fmtRateLabel(m.inputPer1M)}/{fmtRateLabel(m.outputPer1M)})
+                    {m.name} ({formatTokenPrice(m.inputPer1M)}/{formatTokenPrice(m.outputPer1M)})
                   </option>
                 ))}
               </select>
@@ -235,7 +228,7 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.slug}>
-                    {m.name} ({fmtRateLabel(m.inputPer1M)}/{fmtRateLabel(m.outputPer1M)})
+                    {m.name} ({formatTokenPrice(m.inputPer1M)}/{formatTokenPrice(m.outputPer1M)})
                   </option>
                 ))}
               </select>
@@ -305,7 +298,10 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono">
+        </section>
+        <section aria-labelledby="routing-estimates-heading" className="pb-panel space-y-3 p-4 sm:p-5">
+          <h2 id="routing-estimates-heading" className="pb-h2">Monthly estimates</h2>
+          <div className="grid gap-3">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
               <div className="text-[11px] font-sans text-slate-700">100% {flagship.name}</div>
               <div className="text-lg font-bold text-slate-900 mt-0.5">
@@ -320,7 +316,7 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
                 {stats.routedCost !== null ? `${formatCurrency(stats.routedCost)}/mo` : 'N/A'}
               </div>
             </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5">
+            <div className="pb-primary-result">
               <div className="text-[11px] font-sans font-semibold text-emerald-900">
                 {stats.savings === null ? 'Monthly difference' : stats.savings < 0 ? 'Monthly cost increase' : stats.savings > 0 ? 'Monthly savings' : 'No cost change'}
               </div>
@@ -332,8 +328,9 @@ export default function RoutingSimulatorClient({ models, guideSlot }: { models: 
             </div>
           </div>
         </section>
+        </div>
       </div>
       {guideSlot}
-    </SiteShell>
+    </>
   );
 }

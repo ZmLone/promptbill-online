@@ -1,3 +1,4 @@
+import { ToolWorkspace } from '@/components/tools/ToolWorkspace';
 import { CalculatorGuideSection } from '@/components/CalculatorGuideSection';
 import { getCalculatorGuide } from '@/lib/calculatorGuidesServer';
 import type { Metadata } from 'next';
@@ -50,9 +51,9 @@ export default function AgentRagCalculatorPage() {
   };
 
   return (
-    <>
+    <ToolWorkspace path="/tools/agent-rag-calculator">
       <JsonLd data={jsonLd} />
       <AgentRagCalculatorClient models={models} guideSlot={<CalculatorGuideSection guide={getCalculatorGuide('agent-rag-calculator')} />} />
-    </>
+    </ToolWorkspace>
   );
 }
