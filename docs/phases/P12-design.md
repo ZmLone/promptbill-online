@@ -274,10 +274,12 @@ The founder approved the Stage 8C desktop and mobile visuals on 2026-12-26. [PR 
 
 ## Stage 8D — Professional Tools, Calculators and Playground
 
-Scope covers the 15 Tools and Playground routes in the [design inventory](../DESIGN_SYSTEM.md), plus `/pricing` and `/dashboard`. The final application code is at `8afc6c8` on main `96e2f9e`. Tools and Playground use the Precision production shell. Calculators still use the existing pricing, evidence, persistence and export contracts. Pricing and Dashboard complete the content work in their Stage 8A shells.
+Scope covers the 15 Tools and Playground routes in the [design inventory](../DESIGN_SYSTEM.md), plus `/pricing` and `/dashboard`. The design implementation was verified at `8afc6c8` against main `96e2f9e`. Tools and Playground use the Precision production shell. Calculators still use the existing pricing, evidence, persistence and export contracts. Pricing and Dashboard complete the content work in their Stage 8A shells.
 
 The implementation corrects clipped Agent + RAG and Rate Limit controls, improves keyboard access to wide tables, restores selected-preset contrast, preserves sub-cent token-rate display and distinguishes unavailable Dashboard spend from zero. No calculation engine changes were needed.
 
 Verification passed for both static exports, TypeScript, ESLint, 259 tests, seven audits, 204 responsive layouts and 19 browser workflows. All 1,365 HTML files retain checked SEO fields and historical comparison links. The registry remains at 302 published and zero retired pairs. Playground browser interactions used mocked responses and the existing Worker compliance suite passed.
 
 The [review report and screenshots](../stage-8d-review/README.md) cover the route inventory, performance comparison and founder visual checklist. Founder visual review is the next action. Merge and deployment require explicit authorization.
+
+The final performance pass at `12272fd` defers the legacy root 404 shell while keeping the exported 404 available without JavaScript. The [performance review](../stage-8d-review/PERFORMANCE.md) records the chunk trace, cold browser measurements and visual parity checks. [PR #54](https://github.com/ZmLone/promptbill-online/pull/54) remains a draft at the founder visual-review gate.

@@ -45,6 +45,8 @@ Worker, registry, catalog, ad, consent and workflow sources match main. Worker t
 
 ## Performance and route inventory
 
+The [final performance review](PERFORMANCE.md) measures main, this original visual-review build, and the updated draft after isolating the 404 assets. The figures below describe the original draft so the visual-review measurements remain reproducible.
+
 First Load JS is the rounded Next.js build estimate. The local JS-transfer column uses the median of the four screenshot conditions with browser caching disabled and external requests suppressed. The transfer count includes JavaScript loaded through shared navigation and other local assets. It does not measure real-user latency.
 
 | Route | First Load JS before | First Load JS after | Local JS transfer before | Local JS transfer after |
