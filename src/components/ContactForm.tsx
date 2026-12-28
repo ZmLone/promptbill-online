@@ -24,6 +24,7 @@ export function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setStatus('idle');
     setFeedback('');
@@ -93,7 +94,7 @@ export function ContactForm() {
     <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
       <div className="grid grid-cols-1 md:grid-cols-12">
         {/* Left teal-emerald panel inspired by reference card */}
-        <div className="md:col-span-4 bg-gradient-to-br from-[#0f766e] via-[#0d9488] to-[#059669] p-6 sm:p-7 text-white flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-4 bg-[#115e59] p-6 sm:p-7 text-white flex flex-col justify-between relative overflow-hidden">
           <div className="space-y-2.5 relative z-10">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight">
               Direct Contact
@@ -114,15 +115,10 @@ export function ContactForm() {
             </div>
           </div>
 
-          {/* Decorative corner arc */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 -right-10 w-36 h-36 rounded-full bg-white/10"
-          />
         </div>
 
         {/* Right clean underline form (phone number intentionally removed) */}
-        <form onSubmit={handleSubmit} className="md:col-span-8 p-5 sm:p-7 md:p-8 space-y-5 bg-white" noValidate>
+        <form onSubmit={handleSubmit} className="md:col-span-8 p-5 sm:p-7 md:p-8 space-y-5 bg-white" aria-busy={submitting}>
           <div className="hidden" aria-hidden="true">
             <label htmlFor="pb-contact-website">Website</label>
             <input
@@ -199,10 +195,10 @@ export function ContactForm() {
             <label htmlFor="pb-contact-message" className="block text-xs font-semibold text-slate-700 mb-1">
               Message *
             </label>
-            <input
+            <textarea
               id="pb-contact-message"
               name="message"
-              type="text"
+              rows={4}
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -243,7 +239,7 @@ export function ContactForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-[#0d9488] hover:bg-[#0f766e] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs disabled:opacity-60 transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-[#0f766e] hover:bg-[#115e59] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? (
                 <>

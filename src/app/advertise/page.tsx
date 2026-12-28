@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell } from '@/components/editorial/EditorialShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { EnquiryForm } from '../../components/EnquiryForm';
 import {
@@ -102,7 +102,7 @@ const OTHER_WAYS = [
 
 export default function AdvertisePage() {
   return (
-    <SiteShell
+    <EditorialShell
       title="Advertise on PromptBill"
       subtitle="promptbill.online · Sponsorships, Placements & Partnerships"
     
@@ -331,6 +331,6 @@ export default function AdvertisePage() {
           </p>
         </section>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

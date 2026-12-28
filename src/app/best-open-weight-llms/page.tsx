@@ -12,7 +12,7 @@ import {
   formatSelfHostabilityLabel,
 } from '../../lib/discoveryFoundation';
 import { formatTokenPrice } from '../../lib/formatPrice';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
@@ -81,7 +81,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell
+    <EditorialShell
       title="Best Open-Weight LLMs"
       subtitle="promptbill.online/best-open-weight-llms · Canonical Open-Weight & License Filter"
       currentPath="/best-open-weight-llms"
@@ -120,7 +120,7 @@ export default function Page() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
+          <EditorialTable label="Open-weight model rankings">
             <table className="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
               <caption className="sr-only">
                 Open-weight LLMs ranked by measured composite score with canonical license category,
@@ -182,9 +182,9 @@ export default function Page() {
                 })}
               </tbody>
             </table>
-          </div>
+          </EditorialTable>
         )}
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

@@ -45,6 +45,7 @@ export function EnquiryForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     setStatus('idle');
     setFeedback('');
 
@@ -53,7 +54,11 @@ export function EnquiryForm() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) nextErrors.email = 'Please enter a valid email address.';
     if (!message.trim()) nextErrors.message = 'Please enter your enquiry or campaign details.';
     setFieldErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    const firstError = Object.keys(nextErrors)[0];
+    if (firstError) {
+      e.currentTarget.querySelector<HTMLElement>(`#pb-enq-${firstError}`)?.focus();
+      return;
+    }
 
     setSubmitting(true);
 
@@ -137,6 +142,7 @@ export function EnquiryForm() {
     <form
       onSubmit={handleSubmit}
       className="rounded-2xl bg-[#f4f5f7] p-5 sm:p-7 md:p-8 space-y-5"
+      aria-busy={submitting}
       noValidate
     >
       <div className="hidden" aria-hidden="true">

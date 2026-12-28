@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell } from '@/components/editorial/EditorialShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import {
   Calculator,
@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <SiteShell
+    <EditorialShell
       title="About PromptBill"
       subtitle="promptbill.online · LLM API Pricing & Token Cost Transparency"
       currentPath="/about"
@@ -179,6 +179,6 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

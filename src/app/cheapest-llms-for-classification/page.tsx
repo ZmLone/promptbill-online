@@ -12,7 +12,7 @@ import {
   isVerifiedFreeTokenOffer,
 } from '../../lib/discoveryFoundation';
 import { formatTokenPrice } from '../../lib/formatPrice';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
@@ -95,7 +95,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell
+    <EditorialShell
       title="Lowest-Cost LLMs for Classification & High-Volume Workloads"
       subtitle="promptbill.online/cheapest-llms-for-classification · Reference 500 in / 100 out Workload"
       currentPath="/cheapest-llms-for-classification"
@@ -125,7 +125,7 @@ export default function Page() {
           </p>
         </div>
 
-        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
+        <EditorialTable label="Classification workload estimates">
           <table className="w-full min-w-[740px] text-left border-collapse text-xs sm:text-sm">
             <caption className="sr-only">
               Active text LLMs sorted by estimated cost per 1,000 short classification calls
@@ -200,8 +200,8 @@ export default function Page() {
               })}
             </tbody>
           </table>
-        </div>
+        </EditorialTable>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

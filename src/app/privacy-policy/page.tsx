@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { ConsentPreferencesButton } from '../../components/ConsentPreferencesButton';
 import { FileLock2, ArrowRight } from 'lucide-react';
@@ -32,9 +32,21 @@ function StatusTag({ status }: { status: 'Active' | 'Optional' | 'Disabled' | 'P
   );
 }
 
+const sections = [
+  { id: "information-we-process", title: "Browsing Without an Account & Information We Process" },
+  { id: "browser-storage", title: "Cookies & Browser Storage Inventory" },
+  { id: "third-party-processors", title: "Third-Party Services & Processors" },
+  { id: "consent-and-ads", title: "Consent Mode v2, Analytics Choices & Planned Advertising" },
+  { id: "regional-rights", title: "Regional Privacy Rights" },
+  { id: "retention-and-security", title: "Retention & Security" },
+  { id: "email-alert-privacy", title: "Email Alerts (Currently Disabled in Production)" },
+  { id: "privacy-contact", title: "Privacy Contact & Operator Notice" },
+];
+
 export default function PrivacyPolicyPage() {
   return (
-    <SiteShell
+    <EditorialShell
+      sections={sections}
       title="Privacy Policy"
       subtitle="promptbill.online · Data, Cookies, Storage & Third-Party Disclosures"
       currentPath="/privacy-policy"
@@ -56,7 +68,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </div>
 
-          <section className="space-y-2">
+          <section id="information-we-process" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">1. Browsing Without an Account &amp; Information We Process</h3>
             <p>
               You can browse PromptBill&apos;s pricing tables, calculators, comparisons, and leaderboards without creating an account. Depending on the features you choose to use, data processed may include:
@@ -80,19 +92,19 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          <section className="space-y-3">
+          <section id="browser-storage" className="space-y-3">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Cookies &amp; Browser Storage Inventory</h3>
             <p className="text-slate-600 text-xs sm:text-sm">
               Most workspace features are local-first and stay inside your own browser until you clear site data.
             </p>
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <EditorialTable label="Browser storage inventory">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   <tr>
-                    <th className="px-3.5 py-2.5">Name / Key</th>
-                    <th className="px-3.5 py-2.5">Type &amp; Status</th>
-                    <th className="px-3.5 py-2.5">Purpose</th>
-                    <th className="px-3.5 py-2.5">Retention</th>
+                    <th scope="col" className="px-3.5 py-2.5">Name / Key</th>
+                    <th scope="col" className="px-3.5 py-2.5">Type &amp; Status</th>
+                    <th scope="col" className="px-3.5 py-2.5">Purpose</th>
+                    <th scope="col" className="px-3.5 py-2.5">Retention</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -152,18 +164,18 @@ export default function PrivacyPolicyPage() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </EditorialTable>
           </section>
 
-          <section className="space-y-3">
+          <section id="third-party-processors" className="space-y-3">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">3. Third-Party Services &amp; Processors</h3>
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <EditorialTable label="Third-party processors">
               <table className="w-full min-w-[640px] text-left text-xs">
                 <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   <tr>
-                    <th className="px-3.5 py-2.5">Service / Provider</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5">Role &amp; Data Processed</th>
+                    <th scope="col" className="px-3.5 py-2.5">Service / Provider</th>
+                    <th scope="col" className="px-3.5 py-2.5">Status</th>
+                    <th scope="col" className="px-3.5 py-2.5">Role &amp; Data Processed</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -214,7 +226,7 @@ export default function PrivacyPolicyPage() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </EditorialTable>
           </section>
 
           <section id="consent-and-ads" className="space-y-2.5">
@@ -271,7 +283,7 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
-          <section className="space-y-3">
+          <section id="regional-rights" className="space-y-3">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">5. Regional Privacy Rights</h3>
             <div className="space-y-3 text-slate-700 text-xs sm:text-sm">
               <div>
@@ -295,7 +307,7 @@ export default function PrivacyPolicyPage() {
             </div>
           </section>
 
-          <section className="space-y-2">
+          <section id="retention-and-security" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Retention &amp; Security</h3>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-700 text-xs sm:text-sm">
               <li><strong>Voter cookie (<code>promptbill_voter</code>):</strong> 90-day expiry on browser; hashed voter sets in Upstash Redis persist while vote deduplication records are retained.</li>
@@ -350,6 +362,6 @@ export default function PrivacyPolicyPage() {
           </div>
         </article>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

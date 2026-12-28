@@ -1,7 +1,7 @@
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell } from '@/components/editorial/EditorialShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { getRegistryFreshnessSummary } from '../../lib/freshness';
 
@@ -12,11 +12,20 @@ export const metadata: Metadata = pageMetadata({
   path: '/methodology',
 });
 
+const sections = [
+  { id: "evidence-provenance", title: "Evidence & Provenance Rules" },
+  { id: "official-and-hosted-pricing", title: "Official API vs. Third-Party Hosting & Router Pricing" },
+  { id: "collection-and-gaps", title: "Automated Collection, Validation & Known Gaps" },
+  { id: "benchmarks-and-formulas", title: "Benchmark Scores, Speed & Calculator Formulas" },
+  { id: "corrections-and-independence", title: "Corrections Policy & Commercial Independence" },
+];
+
 export default function MethodologyPage() {
   const freshness = getRegistryFreshnessSummary();
 
   return (
-    <SiteShell
+    <EditorialShell
+      sections={sections}
       title="Methodology, Data Provenance & Limitations"
       subtitle="promptbill.online/methodology · Pricing Sources, Evidence Rules & Evaluation Caveats"
       currentPath="/methodology"
@@ -24,7 +33,7 @@ export default function MethodologyPage() {
       <div className="space-y-6 text-sm text-slate-700">
         <BreadcrumbSchema items={[{ name: 'Methodology', href: '/methodology' }]} />
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <section id="evidence-provenance" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">1. Evidence &amp; Provenance Rules</h2>
           <p className="leading-relaxed">
             PromptBill separates data by field and hosting source rather than assigning a single blanket label to an entire model. Every pricing, benchmark, and throughput value is categorized as:
@@ -53,7 +62,7 @@ export default function MethodologyPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <section id="official-and-hosted-pricing" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">2. Official API vs. Third-Party Hosting &amp; Router Pricing</h2>
           <p className="leading-relaxed">
             A price listed on an API router or third-party inference host is not treated as the model creator&apos;s official direct API price. Official provider rates and third-party/router endpoints are stored separately with their own rates, batch discount terms, and verification status.
@@ -63,7 +72,7 @@ export default function MethodologyPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <section id="collection-and-gaps" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">3. Automated Collection, Validation &amp; Known Gaps</h2>
           <p className="leading-relaxed">
             Catalog updates combine automated catalog-schema checks, deduplication tests, public feed ingestion scripts (such as OpenRouter metadata), and curated updates. Before static builds publish, PromptBill runs automated catalog audits validating identity mappings, structured pricing units, source URL syntax, and metric consistency.
@@ -73,7 +82,7 @@ export default function MethodologyPage() {
           </p>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <section id="benchmarks-and-formulas" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">4. Benchmark Scores, Speed &amp; Calculator Formulas</h2>
           <p className="leading-relaxed">
             No single benchmark score or tokens-per-second (tok/s) number measures general intelligence or predicts how a model will perform on your specific prompts, schemas, languages, or latency budgets.
@@ -100,7 +109,7 @@ export default function MethodologyPage() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
+        <section id="corrections-and-independence" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-slate-900">5. Corrections Policy &amp; Commercial Independence</h2>
           <p className="leading-relaxed">
             Spot an incorrect rate, broken source link, or misleading lifecycle badge? Report it through{' '}
@@ -132,6 +141,6 @@ export default function MethodologyPage() {
           </div>
         </section>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

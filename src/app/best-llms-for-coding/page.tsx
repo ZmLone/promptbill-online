@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getActivelyTrackedCatalogModels, type CatalogModel } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
@@ -58,7 +58,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell
+    <EditorialShell
       title="Best LLMs for Coding"
       subtitle="promptbill.online/best-llms-for-coding · Coding Scores, Official API Rates & Speed"
     
@@ -75,7 +75,7 @@ export default function Page() {
           for evidence and provenance rules.
         </p>
 
-        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
+        <EditorialTable label="Coding benchmark rankings">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <caption className="sr-only">
               LLMs ordered for coding workflows with score, coding score, official API price per 1M tokens, and speed
@@ -121,8 +121,8 @@ export default function Page() {
               ))}
             </tbody>
           </table>
-        </div>
+        </EditorialTable>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }
