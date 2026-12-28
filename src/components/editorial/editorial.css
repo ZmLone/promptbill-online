@@ -329,3 +329,20 @@
   background: var(--pb-danger-soft);
   color: var(--pb-danger);
 }
+
+[data-pb-surface="editorial"][data-pb-theme="dark"] { color-scheme: dark; }
+
+[data-pb-surface="editorial"] .pb-editorial-search > div:first-child {
+  background: var(--pb-surface-subtle);
+  border-color: var(--pb-border-strong);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-search > div:first-child:focus-within {
+  border-color: var(--pb-accent-text);
+  box-shadow: 0 0 0 2px var(--pb-accent-text);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-search input::placeholder,
+[data-pb-surface="editorial"] .pb-editorial-main :is(input, textarea)::placeholder {
+  color: var(--pb-ink-muted);
+}
