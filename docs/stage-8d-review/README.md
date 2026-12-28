@@ -1,5 +1,7 @@
 # Stage 8D implementation and founder review
 
+The founder approved all 17 routes at `ecbb49c` and accepted the documented performance trade-offs. See the [release verification](RELEASE.md) for the merge record and final checks.
+
 Stage 8D moves Tools and Playground into Precision and completes the content redesign of the existing Pricing and Dashboard pilots. The comparison baseline is main at `96e2f9ea42dcba0c0dbf3229db1e388c868c1742`. Stage 8C shipped through PR #53 at `a9b6141`, with deployment confirmed by the founder.
 
 ## What changed

@@ -2,7 +2,7 @@
 
 ## Current task
 
-- **P12 Stage 8D · Professional Tools, Calculators and Playground** — `design/stage-8d-tools-calculator-experience`, code checkpoint `12272fd` against main `96e2f9e`. All 17 routes implemented. Static export, 259 repository tests, seven audits, 204 responsive checks and 19 browser workflows passed. SEO parity covers 1,365 HTML files and all 302 published pair routes. The next action is founder visual review of [draft PR #54](https://github.com/ZmLone/promptbill-online/pull/54) and the [before-and-after screenshots and implementation report](stage-8d-review/README.md). The [final performance review](stage-8d-review/PERFORMANCE.md) passed after isolating the legacy 404 shell. A production release requires explicit authorization.
+- **P12 Stage 8D · Professional Tools, Calculators and Playground** — Founder approved all 17 routes and accepted the documented performance trade-offs at `ecbb49c`. GitHub shows [PR #54](https://github.com/ZmLone/promptbill-online/pull/54) owner-merged at `3fa5d45` before the final verification. The merge tree matches the approved revision. The [release verification](stage-8d-review/RELEASE.md) records the results. Stage 8E awaits explicit authorization.
 - **P12 Stage 8C · Comparison and Benchmark Intelligence** — founder visually approved, merged in [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) at `a9b6141956e4a6d6d7ccb207d5b1227e23cd495e`, and founder-confirmed deployed.
 - **Comparison lifecycle Phase 2 · merged in PR #52** (`60a4368ca741bc6b3f626547a0bd56eacd9ba8e7`, Workers Builds passed). Baseline validation confirms 302 published pairs, zero retired, strict registry resolution, input-only embedding billing, and cross-task comparison guards. See [investigation](search-visibility-audit/PHASE-2-COMPARISON-INVESTIGATION.md). Lifecycle Phases 3 and 4 remain pending.
 - **Phase 1 Comparison Lifecycle Registry — MERGED in PR #51 (`5d0a68050115c38c4836851bd7b212e8421cdd3d`, owner-merged; Cloudflare deploy `9522efa2-3b92-46a4-a6b6-9eda687c76d0` SUCCESS `2026-12-26T05:57:22Z`; Stage 1 post-merge live verification PASS):**
@@ -47,13 +47,13 @@
 - **Known issues / constraints:**
   - `npm run lint` and `next build` report pre-existing ESLint warnings (0 errors; 9 warnings reported in `next build` output, 13 in `npm run lint` confirmed in PR #20).
   - Batch 5 reduced comparison output from 828 MB to 64 MB and total output from 983 MB to 303 MB. Large hub payloads remain a P11 follow-up.
-  - Live checks against `promptbill.online` returned HTTP 403 on proxy CONNECT in prior remote sessions; production deployment and live behavior remain unverified from this environment.
+  - Stage 8D live production smoke testing is **UNVERIFIED**. The workspace proxy blocked the connection to `promptbill.online` before the origin could respond. See the [release verification](stage-8d-review/RELEASE.md).
   - Legacy root docs/artifacts (`README.md`, `SETUP_README.md`, `CLEANUP_GUIDE.md`, `SEO_GEO_CLEANUP_NOTES.md`, `vercel.json`, old `*error*.txt`) are historical; use `AGENTS.md`, `docs/ARCHITECTURE.md` and `HYBRID.md`.
   - Two older local stashes from prior P04 work remain unavailable; open PR #33 (`feat/p03-02-comparison-csv`) is separate from Batches 3–4.
 
 ## Integration and handoff baseline
 
-- **Verified remote `main`:** `de7bfb749d6d081c1cc86ca4e0da0d3098d407c5` follows PR #52 (`60a4368`), PR #51 (`5d0a680`), and the Stage 8A and 8B merges. Stage 8C is on the feature branch above.
+- **Verified remote `main` at Stage 8D closure:** `3fa5d450ea77d6868722feebb053cef088a74a6a` is the merge commit for [PR #54](https://github.com/ZmLone/promptbill-online/pull/54) (Stage 8D). Stage 8C merged through [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) at `a9b6141956e4a6d6d7ccb207d5b1227e23cd495e`, and the founder confirmed its production deployment.
 - **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
 - **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
 - **P03 corrections:** PR #40 merged at `11133f1`. See [P03](phases/P03-discovery.md) for historical verification.
