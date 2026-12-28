@@ -125,7 +125,7 @@ export default function AdvertisePage() {
             </div>
             <a
               href="#advertise-enquiry-form"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#22d38a] hover:bg-[#19be7a] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg pb-editorial-action px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors"
             >
               <span>Jump to Enquiry Form</span>
               <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
@@ -252,37 +252,37 @@ export default function AdvertisePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-slate-900 text-white p-5 sm:p-7 shadow-xs flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-7 shadow-xs flex flex-col justify-between space-y-5">
             <div className="space-y-3">
-              <span className="inline-block rounded-full bg-emerald-400/15 border border-emerald-400/30 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+              <span className="inline-block rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-700">
                 Simple 3-Step Process
               </span>
-              <h2 className="text-lg sm:text-xl font-bold text-white">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                 How Advertising Works
               </h2>
-              <ol className="space-y-3 text-xs sm:text-sm text-slate-300">
+              <ol className="space-y-3 text-xs sm:text-sm text-slate-700">
                 <li className="flex gap-2.5">
-                  <span className="font-bold text-emerald-400">1.</span>
+                  <span className="font-bold text-slate-900">1.</span>
                   <span>
-                    <strong className="text-white">Send your enquiry below:</strong> Pick Company or Individual, choose your preferred placement and budget tier, and share your campaign goal.
+                    <strong className="text-slate-900">Send your enquiry below:</strong> Pick Company or Individual, choose your preferred placement and budget tier, and share your campaign goal.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
-                  <span className="font-bold text-emerald-400">2.</span>
+                  <span className="font-bold text-slate-900">2.</span>
                   <span>
-                    <strong className="text-white">Confirm slot &amp; creative:</strong> We reply by email with available dates, placement details, and simple copy/link specs.
+                    <strong className="text-slate-900">Confirm slot &amp; creative:</strong> We reply by email with available dates, placement details, and simple copy/link specs.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
-                  <span className="font-bold text-emerald-400">3.</span>
+                  <span className="font-bold text-slate-900">3.</span>
                   <span>
-                    <strong className="text-white">Go live on PromptBill:</strong> Your sponsored placement goes live cleanly across desktop and mobile without intrusive pop-ups.
+                    <strong className="text-slate-900">Go live on PromptBill:</strong> Your sponsored placement goes live cleanly across desktop and mobile without intrusive pop-ups.
                   </span>
                 </li>
               </ol>
             </div>
 
-            <div className="pt-4 border-t border-slate-800 text-xs text-slate-400">
+            <div className="pt-4 border-t border-slate-200 text-xs text-slate-600">
               Need general support or a rate correction instead? Visit{' '}
               <Link href="/contact" className="font-semibold text-emerald-400 hover:underline">
                 /contact
@@ -295,7 +295,7 @@ export default function AdvertisePage() {
         {/* Embedded Enquiry & Advertise Form */}
         <section
           id="advertise-enquiry-form"
-          className="scroll-mt-6 rounded-2xl sm:rounded-3xl bg-[#22d38a] p-2 sm:p-4 md:p-6 shadow-xs"
+          className="pb-editorial-enquiry scroll-mt-6 border border-slate-200 rounded-xl"
         >
           <div className="rounded-xl sm:rounded-2xl bg-white px-4 py-6 sm:px-8 sm:py-9 md:px-10 md:py-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">

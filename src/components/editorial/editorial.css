@@ -259,10 +259,6 @@
   scroll-margin-block-start: 1rem;
 }
 
-[data-pb-surface="editorial"] :is(.pb-editorial-content, .pb-editorial-copy, .pb-editorial-search) {
-  --editorial-evidence: var(--pb-verified);
-}
-
 [data-pb-surface="editorial"] :is(.bg-white, .bg-slate-50\/70, .bg-slate-50\/80) { background: var(--pb-surface); }
 [data-pb-surface="editorial"] :is(.bg-slate-50, .bg-slate-100, thead) { background: var(--pb-surface-subtle); }
 [data-pb-surface="editorial"] :is(.border-slate-100, .border-slate-200, .border-slate-300) { border-color: var(--pb-border); }
@@ -308,4 +304,28 @@
   border-inline: 0;
   padding-inline: 0;
   background: transparent;
+}
+
+[data-pb-surface="editorial"] .pb-editorial-action {
+  background: var(--pb-accent);
+  color: white;
+}
+
+[data-pb-surface="editorial"] .pb-editorial-action:hover {
+  background: var(--pb-accent-hover);
+  color: white;
+}
+
+[data-pb-surface="editorial"] .pb-editorial-enquiry > div {
+  min-width: 0;
+}
+
+[data-pb-surface="editorial"] .pb-editorial-main :is(.bg-emerald-50, .bg-emerald-100) {
+  background: var(--pb-verified-soft);
+  color: var(--pb-verified);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-main .bg-red-50 {
+  background: var(--pb-danger-soft);
+  color: var(--pb-danger);
 }
