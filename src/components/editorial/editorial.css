@@ -346,3 +346,24 @@
 [data-pb-surface="editorial"] .pb-editorial-main :is(input, textarea)::placeholder {
   color: var(--pb-ink-muted);
 }
+
+[data-pb-surface="editorial"] .pb-editorial-main a:not(.pb-editorial-action) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+[data-pb-surface="editorial"] :is(.bg-white\/70, .bg-white\/85) {
+  background-color: var(--pb-surface);
+}
+
+[data-pb-surface="editorial"] :is(.bg-slate-50\/60, .bg-slate-100\/80, .bg-slate-100\/90, .bg-slate-200) {
+  background-color: var(--pb-surface-subtle);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-main .bg-emerald-50\/50 {
+  background-color: var(--pb-verified-soft);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-main .text-emerald-800:not(a) {
+  color: var(--pb-verified);
+}
