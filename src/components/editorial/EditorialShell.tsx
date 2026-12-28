@@ -165,7 +165,7 @@ export function EditorialShell({ title, subtitle, currentPath, sections, childre
     <EditorialTheme suppressAds={currentPath === '/privacy-policy'}>
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <NavigationProgress />
-      <a className="pb-editorial-skip" href="#editorial-main">Skip to content</a>
+      <Link className="pb-editorial-skip" href="#editorial-main" prefetch={false}>Skip to content</Link>
       <EditorialHeader currentPath={currentPath} />
       <main id="editorial-main" tabIndex={-1} className="pb-editorial-frame pb-editorial-main">
         <header className="pb-editorial-heading">
@@ -190,7 +190,7 @@ export function EditorialShell({ title, subtitle, currentPath, sections, childre
             <nav aria-label="On this page" className="pb-editorial-toc">
               <p>On this page</p>
               <ol>
-                {sections.map(section => <li key={section.id}><a href={'#' + section.id}>{section.title}</a></li>)}
+                {sections.map(section => <li key={section.id}><Link href={'#' + section.id} prefetch={false}>{section.title}</Link></li>)}
               </ol>
             </nav>
           )}
