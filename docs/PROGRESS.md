@@ -47,13 +47,13 @@
 - **Known issues / constraints:**
   - `npm run lint` and `next build` report pre-existing ESLint warnings (0 errors; 9 warnings reported in `next build` output, 13 in `npm run lint` confirmed in PR #20).
   - Batch 5 reduced comparison output from 828 MB to 64 MB and total output from 983 MB to 303 MB. Large hub payloads remain a P11 follow-up.
-  - Live checks against `promptbill.online` returned HTTP 403 on proxy CONNECT in prior remote sessions; production deployment and live behavior remain unverified from this environment.
+  - Stage 8D live production smoke testing is **UNVERIFIED**. The workspace proxy blocked the connection to `promptbill.online` before the origin could respond. See the [release verification](stage-8d-review/RELEASE.md).
   - Legacy root docs/artifacts (`README.md`, `SETUP_README.md`, `CLEANUP_GUIDE.md`, `SEO_GEO_CLEANUP_NOTES.md`, `vercel.json`, old `*error*.txt`) are historical; use `AGENTS.md`, `docs/ARCHITECTURE.md` and `HYBRID.md`.
   - Two older local stashes from prior P04 work remain unavailable; open PR #33 (`feat/p03-02-comparison-csv`) is separate from Batches 3–4.
 
 ## Integration and handoff baseline
 
-- **Verified remote `main`:** `de7bfb749d6d081c1cc86ca4e0da0d3098d407c5` follows PR #52 (`60a4368`), PR #51 (`5d0a680`), and the Stage 8A and 8B merges. Stage 8C is on the feature branch above.
+- **Verified remote `main` at Stage 8D closure:** `3fa5d450ea77d6868722feebb053cef088a74a6a` is the merge commit for [PR #54](https://github.com/ZmLone/promptbill-online/pull/54) (Stage 8D). Stage 8C merged through [PR #53](https://github.com/ZmLone/promptbill-online/pull/53) at `a9b6141956e4a6d6d7ccb207d5b1227e23cd495e`, and the founder confirmed its production deployment.
 - **Environment:** `.agents/environment.json` is validated in PR #20; do not repeat remote env setup unless `node_modules` is missing or `package-lock.json` changed.
 - **Feature enablement:** Tracked `wrangler.jsonc` leaves email/webhook enable flags, dedicated D1 bindings and Cron Triggers unset. No live delivery is enabled.
 - **P03 corrections:** PR #40 merged at `11133f1`. See [P03](phases/P03-discovery.md) for historical verification.

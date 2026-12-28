@@ -24,6 +24,10 @@ The local preview ran with Wrangler and local asset bindings only. It served all
 | SEO | All 1,365 HTML files preserve route inventory, checked metadata, H1s, JSON-LD and historical comparison links. Two existing Pricing History JSON-LD timestamps advanced with the UTC build date and were verified individually. All 302 comparison pages retain exact canonicals. |
 | Security and AdSense | The sitemap, robots.txt, ads.txt and static security headers are byte-identical to pre-Stage 8D main. The Worker, consent and AdSense sources match. Browser checks confirmed persistent rejection and no analytics or ad requests before consent. The export contains zero live ad elements. |
 
+## Live production smoke test
+
+**UNVERIFIED.** The closure review could not reach `promptbill.online` from the workspace. The proxy rejected HTTPS CONNECT, and Chrome reported a tunnel connection error. The review received no origin response. The successful Cloudflare main build and PR preview checks establish build status. Live behavior and the revision serving production traffic still need verification.
+
 ## Verdict and limits
 
 **PASS.** The release checks passed for the exact approved code. GitHub had already marked PR #54 merged, so changing its review status no longer applies. This verification used a local Worker and mocked Playground interactions. Live inference, provider credentials, production persistence and the live site were outside the test scope. The founder-accepted performance results remain in the [performance report](PERFORMANCE.md). Stage 8E awaits explicit authorization.
