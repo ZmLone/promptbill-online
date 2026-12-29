@@ -1,13 +1,12 @@
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, clampMetaDescription } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getActivelyTrackedCatalogModels } from '../../../lib/catalog';
-import { clampMetaDescription } from '../../../lib/seo';
-import { SiteShell } from '../../../components/SiteShell';
-import { PricingSectionNav } from '../../../components/PricingSectionNav';
 import { LlmPricingTableClient } from '../../../components/LlmPricingTableClient';
 import { buildPricingTableModels } from '../../../lib/pricingTableData';
 import { PricingHighlights } from '../../../components/PricingHighlights';
+import { PricingFrame } from '../../../components/pricing/PricingFrame';
+import { PricingMethodologySection } from '../../../components/pricing/PricingPrimitives';
 import { modelSupportsModality } from '../../../lib/modelTypes';
 
 const BASE_URL = 'https://promptbill.online';
@@ -88,66 +87,72 @@ export default function Page() {
   };
 
   return (
-    <SiteShell currentPath="/pricing" hidePageHeader>
-      <div className="max-w-6xl mx-auto space-y-8 pb-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    <PricingFrame
+      currentPath="/pricing/cheapest-models"
+      active="cheapest-models"
+      eyebrow="Economy Tier · Under $0.50 / 1M Input USD"
+      title="Cheapest LLM API Models"
+      description="High-efficiency active text-token API models strictly below $0.50 per 1M input tokens (USD), ranked by blended cost, cached read rate, and output price."
+      metaItems={[
+        `${economyModels.length} Economy Models`,
+        'Sorted by Blended / 1M',
+        'USD / 1M Tokens Standard',
+      ]}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <p className="pb-pricing-callout">
+        <strong className="font-semibold text-[var(--pb-ink)]">Eligibility scope:</strong>{' '}
+        Active text-token models priced strictly below $0.50 per 1M input tokens in USD.
+        Models at or above $0.50/1M, deprecated/retired models, and non-token billing units
+        (per-image, per-second, per-minute) are excluded to avoid incomparable rankings.
+        Missing rates are shown as Unavailable and never treated as $0.
+      </p>
+
+      <PricingHighlights models={economyModels} />
+
+      <div className="min-w-0">
+        <LlmPricingTableClient
+          models={buildPricingTableModels(economyModels)}
+          defaultTier="economy"
+          hideTierPills
         />
-
-        <PricingSectionNav active="cheapest-models" />
-        <header data-pricing-hero="true" className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-            PromptBill · Economy Tier (&lt;$0.50 / 1M Input USD)
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
-            Cheapest LLM API Models
-          </h1>
-          <p data-page-summary="true" className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            High-efficiency API models under $0.50 per 1M input tokens ranked by blended cost, cached read rate, and output price in USD.
-          </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-800 tabular-nums">
-            <span>{economyModels.length} Economy Models</span>
-            <span>Sorted by Blended / 1M</span>
-            <span>USD / 1M Standard</span>
-          </div>
-        </header>
-
-        <PricingHighlights models={economyModels} />
-
-        <div className="min-w-0">
-          <LlmPricingTableClient models={buildPricingTableModels(economyModels)} defaultTier="economy" hideTierPills />
-        </div>
-
-        <section className="border-t border-slate-200 pt-6 max-w-3xl mx-auto space-y-3">
-          <h2 className="text-base font-bold text-slate-950">Frequently Asked Questions</h2>
-          <dl className="space-y-2 text-xs sm:text-sm">
-            {faqItems.map((item) => (
-              <div key={item.question} className="space-y-1">
-                <dt className="font-semibold text-slate-900">{item.question}</dt>
-                <dd className="text-slate-600 leading-relaxed">{item.answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
-          <h2 className="text-sm font-semibold text-slate-950">
-            Evaluating Low-Cost Models for Production
-          </h2>
-          <p className="leading-relaxed">
-            Compare economy model costs against quality scores on the{' '}
-            <Link href="/leaderboard" className="underline underline-offset-2 text-slate-900 font-medium">
-              Leaderboard
-            </Link>{' '}
-            or review rate provenance in{' '}
-            <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
-              Methodology
-            </Link>
-            .
-          </p>
-        </footer>
       </div>
-    </SiteShell>
+
+      <section aria-labelledby="cheapest-faq-heading" className="pb-pricing-methodology space-y-3 max-w-3xl">
+        <h2 id="cheapest-faq-heading" className="text-sm font-semibold text-[var(--pb-ink)]">
+          Frequently Asked Questions
+        </h2>
+        <dl className="space-y-2 text-sm">
+          {faqItems.map((item) => (
+            <div key={item.question} className="space-y-1">
+              <dt className="font-semibold text-[var(--pb-ink)]">{item.question}</dt>
+              <dd className="text-[var(--pb-ink-secondary)] leading-relaxed">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <PricingMethodologySection title="Evaluating Low-Cost Models for Production">
+        <p>
+          Compare economy model costs against quality scores on the{' '}
+          <Link prefetch={false} href="/leaderboard" className="pb-pricing-link">
+            Leaderboard
+          </Link>
+          , browse the full{' '}
+          <Link prefetch={false} href="/tiers/under-1-dollar-per-1m" className="pb-pricing-link">
+            Under $1 / 1M Output tier
+          </Link>
+          , or review rate provenance in{' '}
+          <Link prefetch={false} href="/methodology" className="pb-pricing-link">
+            Methodology
+          </Link>
+          .
+        </p>
+      </PricingMethodologySection>
+    </PricingFrame>
   );
 }
