@@ -353,6 +353,18 @@ export function PriceHistoryClient({
     [computedSeries],
   );
 
+  const handleToggleInspect = useCallback((id: string) => {
+    setSelectedId((prev) => (prev === id ? null : id));
+  }, []);
+
+  const handleHoverEnter = useCallback((id: string) => {
+    setHoveredId(id);
+  }, []);
+
+  const handleHoverLeave = useCallback(() => {
+    setHoveredId(null);
+  }, []);
+
   return (
     <div className="space-y-6">
       {loadError ? (
@@ -568,11 +580,9 @@ export function PriceHistoryClient({
                   return (
                     <g
                       key={series.id}
-                      onMouseEnter={() => setHoveredId(series.id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      onClick={() =>
-                        setSelectedId((prev) => (prev === series.id ? null : series.id))
-                      }
+                      onMouseEnter={() => handleHoverEnter(series.id)}
+                      onMouseLeave={handleHoverLeave}
+                      onClick={() => handleToggleInspect(series.id)}
                       className="cursor-pointer"
                     >
                       {cmds.length > 0 ? (
@@ -746,104 +756,17 @@ export function PriceHistoryClient({
                   </td>
                 </tr>
               ) : (
-                visibleRows.map((row) => {
-                  const isPinned = selectedId === row.id;
-                  const canLinkModel = catalogSlugSet.has(row.slug);
-                  return (
-                    <tr
-                      key={row.id}
-                      data-selected={isPinned ? 'true' : undefined}
-                      onMouseEnter={() => setHoveredId(row.id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                    >
-                      <th scope="row" className="font-sans font-normal text-left">
-                        <div className="flex items-start gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className="mt-1.5 inline-block h-2.5 w-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: row.color }}
-                          />
-                          <span className="pb-logo-chip-inline inline-flex shrink-0 mt-0.5">
-                            <ProviderLogo
-                              provider={row.provider}
-                              modelId={row.id}
-                              modelSlug={row.slug}
-                              modelName={row.name}
-                              size="sm"
-                            />
-                          </span>
-                          <div className="min-w-0">
-                            {canLinkModel ? (
-                              <Link
-                                prefetch={false}
-                                href={`/models/${row.slug}`}
-                                className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline underline-offset-2"
-                              >
-                                {row.name}
-                              </Link>
-                            ) : (
-                              <span className="font-semibold text-[var(--pb-ink)]">{row.name}</span>
-                            )}
-                            <div className="mt-0.5 text-[11px] text-[var(--pb-ink-muted)]">
-                              <span className="font-mono">{row.id}</span> ·{' '}
-                              {row.sourceInfo.labels.join(', ') || 'Catalog snapshot'}
-                            </div>
-                          </div>
-                        </div>
-                      </th>
-                      <td className="font-sans text-xs text-[var(--pb-ink-secondary)] whitespace-nowrap">
-                        {row.provider}
-                      </td>
-                      <td className="text-right text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
-                        {formatPricingRate(row.metricStart)}
-                      </td>
-                      <td className="text-right font-semibold text-[var(--pb-ink)] tabular-nums whitespace-nowrap">
-                        {formatPricingRate(row.metricCurrent)}
-                      </td>
-                      <td className="text-right font-sans text-xs tabular-nums whitespace-nowrap">
-                        {row.isSinglePoint ? (
-                          <span className="text-[var(--pb-ink-muted)]">Single snapshot</span>
-                        ) : (
-                          <span
-                            className={
-                              row.metricChange.kind === 'decrease'
-                                ? 'font-semibold text-[var(--pb-verified)]'
-                                : row.metricChange.kind === 'increase'
-                                ? 'font-semibold text-[var(--pb-danger)]'
-                                : row.metricChange.kind === 'from-zero'
-                                ? 'font-semibold text-[var(--pb-estimated)]'
-                                : 'text-[var(--pb-ink-muted)]'
-                            }
-                          >
-                            {row.metricChange.label}
-                          </span>
-                        )}
-                      </td>
-                      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
-                        {row.observationCount}
-                      </td>
-                      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
-                        {row.lastUpdated}
-                      </td>
-                      <td className="text-right font-sans whitespace-nowrap">
-                        <button
-                          type="button"
-                          aria-pressed={isPinned}
-                          onClick={() =>
-                            setSelectedId((prev) => (prev === row.id ? null : row.id))
-                          }
-                          className={`min-h-8 rounded-md border px-2.5 text-xs font-medium cursor-pointer transition-colors ${
-                            isPinned
-                              ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-[var(--pb-accent-ink)]'
-                              : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink-secondary)] hover:bg-[var(--pb-surface-subtle)]'
-                          }`}
-                        >
-                          {isPinned ? 'Pinned' : 'Inspect'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
+                visibleRows.map((row) => (
+                  <HistoryTableRow
+                    key={row.id}
+                    row={row}
+                    isPinned={selectedId === row.id}
+                    canLinkModel={catalogSlugSet.has(row.slug)}
+                    onHoverEnter={handleHoverEnter}
+                    onHoverLeave={handleHoverLeave}
+                    onToggleInspect={handleToggleInspect}
+                  />
+                ))
               )}
             </tbody>
           </table>
@@ -866,3 +789,126 @@ export function PriceHistoryClient({
     </div>
   );
 }
+
+interface HistoryTableRowData {
+  id: string;
+  slug: string;
+  name: string;
+  provider: string;
+  color: string;
+  metricStart: number | null;
+  metricCurrent: number | null;
+  metricChange: ReturnType<typeof formatPriceChangePct>;
+  isSinglePoint: boolean;
+  observationCount: number;
+  lastUpdated: string;
+  sourceInfo: ReturnType<typeof classifyHistorySources>;
+}
+
+const HistoryTableRow = React.memo(function HistoryTableRow({
+  row,
+  isPinned,
+  canLinkModel,
+  onHoverEnter,
+  onHoverLeave,
+  onToggleInspect,
+}: {
+  row: HistoryTableRowData;
+  isPinned: boolean;
+  canLinkModel: boolean;
+  onHoverEnter: (id: string) => void;
+  onHoverLeave: () => void;
+  onToggleInspect: (id: string) => void;
+}) {
+  return (
+    <tr
+      data-selected={isPinned ? 'true' : undefined}
+      onMouseEnter={() => onHoverEnter(row.id)}
+      onMouseLeave={onHoverLeave}
+    >
+      <th scope="row" className="font-sans font-normal text-left">
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="mt-1.5 inline-block h-2.5 w-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: row.color }}
+          />
+          <span className="pb-logo-chip-inline inline-flex shrink-0 mt-0.5">
+            <ProviderLogo
+              provider={row.provider}
+              modelId={row.id}
+              modelSlug={row.slug}
+              modelName={row.name}
+              size="sm"
+            />
+          </span>
+          <div className="min-w-0">
+            {canLinkModel ? (
+              <Link
+                prefetch={false}
+                href={`/models/${row.slug}`}
+                className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline underline-offset-2"
+              >
+                {row.name}
+              </Link>
+            ) : (
+              <span className="font-semibold text-[var(--pb-ink)]">{row.name}</span>
+            )}
+            <div className="mt-0.5 text-[11px] text-[var(--pb-ink-muted)]">
+              <span className="font-mono">{row.id}</span> ·{' '}
+              {row.sourceInfo.labels.join(', ') || 'Catalog snapshot'}
+            </div>
+          </div>
+        </div>
+      </th>
+      <td className="font-sans text-xs text-[var(--pb-ink-secondary)] whitespace-nowrap">
+        {row.provider}
+      </td>
+      <td className="text-right text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {formatPricingRate(row.metricStart)}
+      </td>
+      <td className="text-right font-semibold text-[var(--pb-ink)] tabular-nums whitespace-nowrap">
+        {formatPricingRate(row.metricCurrent)}
+      </td>
+      <td className="text-right font-sans text-xs tabular-nums whitespace-nowrap">
+        {row.isSinglePoint ? (
+          <span className="text-[var(--pb-ink-muted)]">Single snapshot</span>
+        ) : (
+          <span
+            className={
+              row.metricChange.kind === 'decrease'
+                ? 'font-semibold text-[var(--pb-verified)]'
+                : row.metricChange.kind === 'increase'
+                ? 'font-semibold text-[var(--pb-danger)]'
+                : row.metricChange.kind === 'from-zero'
+                ? 'font-semibold text-[var(--pb-estimated)]'
+                : 'text-[var(--pb-ink-muted)]'
+            }
+          >
+            {row.metricChange.label}
+          </span>
+        )}
+      </td>
+      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {row.observationCount}
+      </td>
+      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {row.lastUpdated}
+      </td>
+      <td className="text-right font-sans whitespace-nowrap">
+        <button
+          type="button"
+          aria-pressed={isPinned}
+          onClick={() => onToggleInspect(row.id)}
+          className={`min-h-8 rounded-md border px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+            isPinned
+              ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-[var(--pb-accent-ink)]'
+              : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink-secondary)] hover:bg-[var(--pb-surface-subtle)]'
+          }`}
+        >
+          {isPinned ? 'Pinned' : 'Inspect'}
+        </button>
+      </td>
+    </tr>
+  );
+});

@@ -59,7 +59,7 @@ export function PricingEvidenceBadge({
           href={safeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[11px] font-medium text-[var(--pb-accent-text)] underline underline-offset-2 hover:text-[var(--pb-ink)]"
+          className="whitespace-nowrap text-[11px] font-medium text-[var(--pb-accent-text)] underline underline-offset-2 hover:text-[var(--pb-ink)]"
         >
           {sourceLabel ?? host ?? 'Source'}
         </a>
