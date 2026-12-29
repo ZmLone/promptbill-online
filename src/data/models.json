@@ -20,11 +20,11 @@
     "cachedInputPer1M": 0.4,
     "cacheWritePer1M": 10,
     "outputPer1M": 40,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": 16384,
+    "maxOutputTokens": 128000,
     "tokPerSec": 66,
     "tokensPerSecond": 66,
     "speedTokensPerSecond": null,
@@ -42,14 +42,14 @@
     "batchDiscount": 0.5,
     "tier": null,
     "bestFor": "Real-world engineering, scientific research, visual reasoning, and complex agentic workflows.",
-    "notes": "Added manually via PromptBill Admin.",
+    "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": null,
-      "lastVerified": "2026-12-19T18:54:53.466Z",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Pricing imported via PromptBill Admin Bulk Importer"
+      "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -90,7 +90,7 @@
         "notes": "Standard routing on OpenAI API",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-astra",
+        "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
         "lastVerified": "2026-12-19T18:54:53.466Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 8,
@@ -218,10 +218,10 @@
     "batchOutputPricePer1M": 20,
     "status": "Active",
     "capabilities": {
-      "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "reasoning": true,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "blogPost": null,
@@ -306,11 +306,11 @@
     "cachedInputPer1M": 0.1,
     "cacheWritePer1M": 2.5,
     "outputPer1M": 10,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": 16384,
+    "maxOutputTokens": 128000,
     "tokPerSec": 88,
     "tokensPerSecond": 88,
     "speedTokensPerSecond": null,
@@ -328,14 +328,14 @@
     "batchDiscount": 0.5,
     "tier": null,
     "bestFor": "Everyday coding, multistep agentic workflows, and natural technical/non-technical writing.",
-    "notes": "Added manually via PromptBill Admin.",
+    "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": null,
-      "lastVerified": "2026-12-04T08:37:04.692Z",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Pricing imported via PromptBill Admin Bulk Importer"
+      "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -375,7 +375,7 @@
         "notes": "Standard routing on OpenAI API",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/openai/gpt-6.2-sol",
+        "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
         "lastVerified": "2026-12-04T08:37:04.692Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 2,
@@ -482,7 +482,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -493,8 +494,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -589,7 +590,7 @@
     "longContextMultiplierOutput": 1.5,
     "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 168,
     "tokensPerSecond": 168,
     "speedTokensPerSecond": null,
@@ -607,14 +608,14 @@
     "batchDiscount": 0.5,
     "tier": "Economy",
     "bestFor": "High-volume agentic coding, screenshot/UI understanding, and cost-efficient everyday tasks.",
-    "notes": "Cheapest frontier-class OpenAI tier for high-volume pipelines",
+    "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "lastVerified": "2026-12-22T18:20:00.000Z",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Primary provider source: verified against official OpenAI API pricing documentation ($1.00/$5.00 per 1M tokens)."
+      "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -654,7 +655,7 @@
         "notes": "Native Batch 50% off",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+        "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
         "lastVerified": "2026-12-22T18:20:00.000Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 1,
@@ -704,7 +705,7 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -778,7 +779,7 @@
     "longContextMultiplierOutput": 1,
     "longContextThresholdTokens": 400000,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 215,
     "tokensPerSecond": 215,
     "speedTokensPerSecond": null,
@@ -881,7 +882,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -891,9 +893,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -939,6 +941,12 @@
       "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
       "lastVerified": "2026-12-22T18:20:00.000Z",
       "notes": "Proprietary hosted OpenAI API model."
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Apr 1, 2027."
     }
   },
   {
@@ -966,7 +974,7 @@
     "longContextMultiplierOutput": 1,
     "longContextThresholdTokens": 1000000,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 110,
     "tokensPerSecond": 110,
     "speedTokensPerSecond": null,
@@ -1190,7 +1198,7 @@
     "longContextMultiplierOutput": 1,
     "longContextThresholdTokens": 1000000,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 115,
     "tokensPerSecond": 115,
     "speedTokensPerSecond": null,
@@ -1413,7 +1421,7 @@
     "longContextMultiplierOutput": 1,
     "longContextThresholdTokens": 1000000,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 152,
     "tokensPerSecond": 152,
     "speedTokensPerSecond": null,
@@ -1632,11 +1640,11 @@
     "cachedInputPer1M": 0.01,
     "cacheWritePer1M": 0.125,
     "outputPer1M": 0.5,
-    "longContextMultiplierInput": 1,
-    "longContextMultiplierOutput": 1,
-    "longContextThresholdTokens": 1000000,
+    "longContextMultiplierInput": 5,
+    "longContextMultiplierOutput": 5,
+    "longContextThresholdTokens": 100000,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 250,
     "tokensPerSecond": 250,
     "speedTokensPerSecond": null,
@@ -1653,15 +1661,15 @@
     "tpdLimit": null,
     "batchDiscount": 0.5,
     "tier": "Economy",
-    "bestFor": "Sub-second Anthropic model for fast routing, support & RAG reranking",
-    "notes": "Sub-second Anthropic model for fast routing, support & RAG reranking",
+    "bestFor": "Classification, extraction and routing",
+    "notes": "Up to 100,000 prompt tokens at base rates. Above that, 5× input, output and cache rates apply to the whole request.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
-      "lastVerified": "2026-12-22T18:20:00.000Z",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Primary provider source: verified against official Anthropic Claude Haiku 5.5 model documentation ($0.10/$0.50 per 1M tokens)."
+      "notes": "Up to 100,000 prompt tokens at base rates. Above that, 5× input, output and cache rates apply to the whole request."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -1698,10 +1706,10 @@
         "batchDiscount": 0.5,
         "latencyMs": 175,
         "tokPerSec": 195,
-        "notes": "Fastest Anthropic tier with prompt caching",
+        "notes": "5-minute cache writes. Check prompt length including cached input.",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+        "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
         "lastVerified": "2026-12-22T18:20:00.000Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 0.1,
@@ -1853,12 +1861,12 @@
     "elo": null,
     "inputPer1M": 3,
     "cachedInputPer1M": 0.15,
-    "cacheWritePer1M": 3,
+    "cacheWritePer1M": null,
     "outputPer1M": 15,
-    "longContextMultiplierInput": 2,
-    "longContextMultiplierOutput": 1.5,
-    "longContextThresholdTokens": 200000,
-    "contextWindow": "1M",
+    "longContextMultiplierInput": null,
+    "longContextMultiplierOutput": null,
+    "longContextThresholdTokens": null,
+    "contextWindow": "1048576",
     "maxOutputTokens": null,
     "tokPerSec": 97,
     "tokensPerSecond": 97,
@@ -1877,14 +1885,14 @@
     "batchDiscount": 0.5,
     "tier": "Flagship",
     "bestFor": "Fast repository/terminal coding, web builds, multi-turn tool use, and multimodal STEM problems.",
-    "notes": "High-reasoning multimodal model; >200K prompts trigger 2x input / 1.5x output tier",
+    "notes": "Gemini API standard pricing. Shared context of 1,048,576 tokens. Synchronous default output limit is 65,536 tokens. Long decode has separate constraints.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "lastVerified": "2026-12-22T18:20:00.000Z",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Primary provider source: verified against official Google Gemini API pricing documentation ($3.00/$15.00 per 1M tokens)."
+      "notes": "Gemini API standard text rate. No separate long-prompt surcharge listed. Cache storage is not included in this quote."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -1917,14 +1925,14 @@
         "inputPer1M": 3,
         "outputPer1M": 15,
         "cachedInputPer1M": 0.15,
-        "cacheWritePer1M": 3,
+        "cacheWritePer1M": null,
         "batchDiscount": 0.5,
         "latencyMs": 310,
         "tokPerSec": 115,
         "notes": "Context caching + 50% Batch API",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+        "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-neon",
         "lastVerified": "2026-12-22T18:20:00.000Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 3,
@@ -1964,7 +1972,8 @@
     "modalities": [
       "text",
       "image",
-      "video"
+      "video",
+      "audio"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -1975,7 +1984,7 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -2043,12 +2052,12 @@
     "elo": null,
     "inputPer1M": 4,
     "cachedInputPer1M": 0.2,
-    "cacheWritePer1M": 0.1875,
+    "cacheWritePer1M": null,
     "outputPer1M": 20,
-    "longContextMultiplierInput": 2,
-    "longContextMultiplierOutput": 1.5,
-    "longContextThresholdTokens": 200000,
-    "contextWindow": "1M",
+    "longContextMultiplierInput": null,
+    "longContextMultiplierOutput": null,
+    "longContextThresholdTokens": null,
+    "contextWindow": "1048576",
     "maxOutputTokens": null,
     "tokPerSec": 58,
     "tokensPerSecond": 58,
@@ -2067,14 +2076,14 @@
     "batchDiscount": 0.5,
     "tier": "Balanced",
     "bestFor": "Cybersecurity,Engineering,Long-Context,Frontier Reasoning",
-    "notes": "Strong quality-to-cost efficiency; >200K prompts trigger long-context pricing tier",
+    "notes": "Gemini API standard pricing. Shared context of 1,048,576 tokens. Synchronous default output limit is 65,536 tokens. Long decode has separate constraints.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "lastVerified": "2026-12-22T18:20:00.000Z",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Primary provider source: verified against official Google Gemini API pricing documentation ($4.00/$20.00 per 1M tokens)."
+      "notes": "Gemini API standard text rate. No separate long-prompt surcharge listed. Cache storage is not included in this quote."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -2107,14 +2116,14 @@
         "inputPer1M": 4,
         "outputPer1M": 20,
         "cachedInputPer1M": 0.2,
-        "cacheWritePer1M": 0.1875,
+        "cacheWritePer1M": null,
         "batchDiscount": 0.5,
         "latencyMs": 235,
         "tokPerSec": 155,
         "notes": "Native Vertex AI & Gemini API",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+        "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-carbon",
         "lastVerified": "2026-12-22T18:20:00.000Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 4,
@@ -2152,7 +2161,10 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image",
+      "video",
+      "audio"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -2163,8 +2175,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -2231,12 +2243,12 @@
     "elo": null,
     "inputPer1M": 1.5,
     "cachedInputPer1M": 0.075,
-    "cacheWritePer1M": 1.875,
+    "cacheWritePer1M": null,
     "outputPer1M": 7.5,
-    "longContextMultiplierInput": 1,
-    "longContextMultiplierOutput": 1,
-    "longContextThresholdTokens": 1000000,
-    "contextWindow": "1M",
+    "longContextMultiplierInput": null,
+    "longContextMultiplierOutput": null,
+    "longContextThresholdTokens": null,
+    "contextWindow": "1048576",
     "maxOutputTokens": null,
     "tokPerSec": 210,
     "tokensPerSecond": 210,
@@ -2255,14 +2267,14 @@
     "batchDiscount": 0.5,
     "tier": "Economy",
     "bestFor": "High-throughput agentic workflows, coding, and multi-model routing at lower cost and latency.",
-    "notes": "High-speed 1M context workhorse for massive document ingestion",
+    "notes": "Gemini API standard pricing. Shared context of 1,048,576 tokens. Synchronous default output limit is 65,536 tokens. Long decode has separate constraints.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "lastVerified": "2026-12-22T18:20:00.000Z",
+      "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Primary provider source: verified against official Google Gemini API pricing documentation ($1.50/$7.50 per 1M tokens)."
+      "notes": "Gemini API standard text rate. No separate long-prompt surcharge listed. Cache storage is not included in this quote."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -2295,14 +2307,14 @@
         "inputPer1M": 1.5,
         "outputPer1M": 7.5,
         "cachedInputPer1M": 0.075,
-        "cacheWritePer1M": 1.875,
+        "cacheWritePer1M": null,
         "batchDiscount": 0.5,
         "latencyMs": 170,
         "tokPerSec": 210,
         "notes": "Low-cost 1M context ingestion",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+        "sourceUrl": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
         "lastVerified": "2026-12-22T18:20:00.000Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 1.5,
@@ -2340,7 +2352,10 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image",
+      "video",
+      "audio"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -2351,8 +2366,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -6813,11 +6828,11 @@
     "cachedInputPer1M": 0.1,
     "cacheWritePer1M": 2.5,
     "outputPer1M": 10,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 44,
     "tokensPerSecond": 44,
     "speedTokensPerSecond": null,
@@ -6920,7 +6935,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -6931,8 +6947,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -7555,11 +7571,11 @@
     "cachedInputPer1M": 0.01,
     "cacheWritePer1M": 0.125,
     "outputPer1M": 0.5,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 139,
     "tokensPerSecond": 139,
     "speedTokensPerSecond": null,
@@ -7577,14 +7593,14 @@
     "batchDiscount": 0.5,
     "tier": null,
     "bestFor": "Ultra-low-cost, high-throughput classification, routing, and lightweight agent steps.",
-    "notes": "Discovered via OpenRouter (openai/gpt-6-luna); review official API pricing and benchmarks before publishing.",
+    "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "lastVerified": "2026-12-04T08:47:40.899Z",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Pricing imported via PromptBill Admin Bulk Importer"
+      "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -7624,7 +7640,7 @@
         "notes": "Approved via PromptBill Admin",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://openrouter.ai/openai/gpt-6-luna",
+        "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6-luna",
         "lastVerified": "2026-12-04T08:47:40.899Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 0.1,
@@ -7662,7 +7678,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -7673,8 +7690,8 @@
     "capabilities": {
       "reasoning": false,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -7907,11 +7924,11 @@
     "cachedInputPer1M": 0.2,
     "cacheWritePer1M": 2.5,
     "outputPer1M": 10,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -8014,7 +8031,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -8025,8 +8043,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Legacy",
@@ -8438,11 +8456,11 @@
     "cachedInputPer1M": 1,
     "cacheWritePer1M": 12.5,
     "outputPer1M": 50,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 42,
     "tokensPerSecond": 42,
     "speedTokensPerSecond": null,
@@ -8591,7 +8609,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -8602,8 +8621,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -9251,7 +9270,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 66,
     "tokensPerSecond": 66,
     "speedTokensPerSecond": null,
@@ -10744,7 +10763,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 62,
     "tokensPerSecond": 62,
     "speedTokensPerSecond": null,
@@ -11483,11 +11502,11 @@
     "cachedInputPer1M": 0.02,
     "cacheWritePer1M": 0.25,
     "outputPer1M": 1.2,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 89,
     "tokensPerSecond": 89,
     "speedTokensPerSecond": null,
@@ -11590,7 +11609,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -11601,8 +11621,8 @@
     "capabilities": {
       "reasoning": false,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -12046,11 +12066,11 @@
     "cachedInputPer1M": 0.2,
     "cacheWritePer1M": 2.5,
     "outputPer1M": 12,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 84,
     "tokensPerSecond": 84,
     "speedTokensPerSecond": null,
@@ -12153,7 +12173,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -12164,8 +12185,8 @@
     "capabilities": {
       "reasoning": false,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -12526,7 +12547,7 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -12764,7 +12785,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 75,
     "tokensPerSecond": 75,
     "speedTokensPerSecond": null,
@@ -13830,7 +13851,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 57,
     "tokensPerSecond": 57,
     "speedTokensPerSecond": null,
@@ -14182,7 +14203,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -16030,7 +16051,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 17,
     "tokensPerSecond": 17,
     "speedTokensPerSecond": null,
@@ -16133,7 +16154,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -16144,8 +16166,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -16202,11 +16224,11 @@
     "cachedInputPer1M": 0.5,
     "cacheWritePer1M": 6.25,
     "outputPer1M": 30,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 98,
     "tokensPerSecond": 98,
     "speedTokensPerSecond": null,
@@ -16321,7 +16343,7 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -17078,7 +17100,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 60,
     "tokensPerSecond": 60,
     "speedTokensPerSecond": null,
@@ -18651,7 +18673,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 201,
     "tokensPerSecond": 201,
     "speedTokensPerSecond": null,
@@ -18754,7 +18776,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -18764,9 +18787,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -19297,11 +19320,11 @@
     "cachedInputPer1M": 3,
     "cacheWritePer1M": 37.5,
     "outputPer1M": 180,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 74,
     "tokensPerSecond": 74,
     "speedTokensPerSecond": null,
@@ -19404,7 +19427,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -19416,7 +19440,7 @@
       "reasoning": true,
       "toolCall": true,
       "structuredOutput": false,
-      "vision": false,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -19473,11 +19497,11 @@
     "cachedInputPer1M": 0.25,
     "cacheWritePer1M": null,
     "outputPer1M": 15,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 89,
     "tokensPerSecond": 89,
     "speedTokensPerSecond": null,
@@ -19580,7 +19604,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -19591,8 +19616,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Superseded",
@@ -20925,7 +20950,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 80,
     "tokensPerSecond": 80,
     "speedTokensPerSecond": null,
@@ -21028,7 +21053,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -21038,9 +21064,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -21074,6 +21100,12 @@
         "lastVerified": "2026-12-05T11:54:52.498Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Apr 1, 2027."
     }
   },
   {
@@ -21279,7 +21311,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 47,
     "tokensPerSecond": 47,
     "speedTokensPerSecond": null,
@@ -21879,7 +21911,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 43,
     "tokensPerSecond": 43,
     "speedTokensPerSecond": null,
@@ -22636,6 +22668,12 @@
         "lastVerified": "2026-12-05T11:54:52.498Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 20, 2027."
     }
   },
   {
@@ -22812,6 +22850,12 @@
         "lastVerified": "2026-12-05T11:54:52.498Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 20, 2027."
     }
   },
   {
@@ -22839,7 +22883,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 117,
     "tokensPerSecond": 117,
     "speedTokensPerSecond": null,
@@ -22942,7 +22986,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -22952,9 +22997,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Retired",
@@ -23404,7 +23449,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 9,
     "tokensPerSecond": 9,
     "speedTokensPerSecond": null,
@@ -23507,7 +23552,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -23517,9 +23563,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": true,
-      "toolCall": false,
+      "toolCall": true,
       "structuredOutput": false,
-      "vision": false,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -23580,7 +23626,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 80,
     "tokensPerSecond": 80,
     "speedTokensPerSecond": null,
@@ -23683,7 +23729,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -23694,8 +23741,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -23934,7 +23981,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -24037,7 +24084,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -24047,9 +24095,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Retired",
@@ -25124,7 +25172,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 64000,
     "tokPerSec": 52,
     "tokensPerSecond": 52,
     "speedTokensPerSecond": null,
@@ -25445,7 +25493,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 82,
     "tokensPerSecond": 82,
     "speedTokensPerSecond": null,
@@ -25548,7 +25596,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -25558,9 +25607,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": true,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -25596,6 +25645,12 @@
           "lastVerified": "2026-12-05T11:55:35.382Z"
         }
       ]
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Apr 1, 2027."
     }
   },
   {
@@ -25623,7 +25678,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 126,
     "tokensPerSecond": 126,
     "speedTokensPerSecond": null,
@@ -25726,7 +25781,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -25736,9 +25792,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": true,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Retired",
@@ -25801,7 +25857,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 150,
     "tokensPerSecond": 150,
     "speedTokensPerSecond": null,
@@ -25904,7 +25960,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -25915,8 +25972,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Retired",
@@ -26575,7 +26632,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 64000,
     "tokPerSec": 78,
     "tokensPerSecond": 78,
     "speedTokensPerSecond": null,
@@ -27490,7 +27547,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 272000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -27593,7 +27650,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -27603,9 +27661,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -27668,7 +27726,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 64000,
     "tokPerSec": 52,
     "tokensPerSecond": 52,
     "speedTokensPerSecond": null,
@@ -28927,7 +28985,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 94,
     "tokensPerSecond": 94,
     "speedTokensPerSecond": null,
@@ -29041,8 +29099,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -29106,7 +29164,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 86,
     "tokensPerSecond": 86,
     "speedTokensPerSecond": null,
@@ -29220,8 +29278,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -29285,7 +29343,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": 137,
     "tokensPerSecond": 137,
     "speedTokensPerSecond": null,
@@ -29388,7 +29446,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -29398,9 +29457,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -29462,8 +29521,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "131K",
-    "maxOutputTokens": null,
+    "contextWindow": "131072",
+    "maxOutputTokens": 131072,
     "tokPerSec": 202,
     "tokensPerSecond": 202,
     "speedTokensPerSecond": null,
@@ -29569,8 +29628,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": false,
       "openWeight": true
     },
@@ -29621,8 +29680,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "131K",
-    "maxOutputTokens": null,
+    "contextWindow": "131072",
+    "maxOutputTokens": 131072,
     "tokPerSec": 82,
     "tokensPerSecond": 82,
     "speedTokensPerSecond": null,
@@ -29728,8 +29787,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": false,
       "openWeight": true
     },
@@ -29781,7 +29840,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 32000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -30444,11 +30503,11 @@
     "notes": "Verified via OpenRouter & Artificial Analysis (Nov 28–30, 2026). Decision Index v2.1: 76.43 (#1 of 27), AA-Omniscience-Decision: 66.25, avg cost $133/1M tasks, 191ms avg latency. Input-only billing ($0.042/1M in, $0/1M out).",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": null,
-      "lastVerified": "2026-12-05T11:56:07.986Z",
+      "sourceUrl": "https://www.liquid.ai/pricing?view=api",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Pricing imported via PromptBill Admin Bulk Importer"
+      "notes": "Liquid API decision model. Billed by input tokens."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -30488,7 +30547,7 @@
         "notes": "Input-only billing (probability output unbilled); AA Decision Index avg latency 191ms",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://www.liquid.ai/",
+        "sourceUrl": "https://www.liquid.ai/pricing?view=api",
         "lastVerified": "2026-12-05T11:56:07.986Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 0.042,
@@ -31183,7 +31242,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 100000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -31263,7 +31322,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -31273,9 +31333,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -32195,7 +32255,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "200K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 100000,
     "tokPerSec": 118,
     "tokensPerSecond": 118,
     "speedTokensPerSecond": null,
@@ -32275,7 +32335,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -32285,9 +32346,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -32337,8 +32398,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "1.0M",
-    "maxOutputTokens": null,
+    "contextWindow": "1047576",
+    "maxOutputTokens": 32768,
     "tokPerSec": 155,
     "tokensPerSecond": 155,
     "speedTokensPerSecond": null,
@@ -32418,7 +32479,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -32428,9 +32490,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Deprecated",
@@ -32532,6 +32594,12 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "lastVerified": "2026-12-22T18:20:00.000Z",
       "notes": "Supervised fine-tuning pricing and eligibility conditions verified from official OpenAI pricing docs."
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -32558,8 +32626,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "1.0M",
-    "maxOutputTokens": null,
+    "contextWindow": "1047576",
+    "maxOutputTokens": 32768,
     "tokPerSec": 72,
     "tokensPerSecond": 72,
     "speedTokensPerSecond": null,
@@ -32650,8 +32718,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -32754,6 +32822,12 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "lastVerified": "2026-12-22T18:20:00.000Z",
       "notes": "Supervised fine-tuning pricing and eligibility conditions verified from official OpenAI pricing docs."
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -32780,8 +32854,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "1.0M",
-    "maxOutputTokens": null,
+    "contextWindow": "1047576",
+    "maxOutputTokens": 32768,
     "tokPerSec": 72,
     "tokensPerSecond": 72,
     "speedTokensPerSecond": null,
@@ -32861,7 +32935,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -32871,9 +32946,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Retired",
@@ -35284,6 +35359,12 @@
         "lastVerified": "2026-12-05T12:17:00.295Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -36440,6 +36521,12 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "lastVerified": "2026-12-22T18:20:00.000Z",
       "notes": "Supervised fine-tuning pricing and eligibility conditions verified from official OpenAI pricing docs."
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -36896,7 +36983,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "128K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 16384,
     "tokPerSec": 33,
     "tokensPerSecond": 33,
     "speedTokensPerSecond": null,
@@ -36977,9 +37064,7 @@
     "subBenchmarks": null,
     "modalities": [
       "text",
-      "image",
-      "video",
-      "audio"
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -36989,8 +37074,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -37015,6 +37100,12 @@
         "lastVerified": "2026-12-05T12:17:00.295Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -37161,6 +37252,12 @@
         "lastVerified": "2026-12-05T12:18:21.970Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -37331,7 +37428,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "128K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 16384,
     "tokPerSec": 160,
     "tokensPerSecond": 160,
     "speedTokensPerSecond": null,
@@ -37412,9 +37509,7 @@
     "subBenchmarks": null,
     "modalities": [
       "text",
-      "image",
-      "video",
-      "audio"
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -37424,8 +37519,8 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
+      "toolCall": true,
+      "structuredOutput": true,
       "vision": true,
       "openWeight": false
     },
@@ -37450,6 +37545,12 @@
         "lastVerified": "2026-12-05T12:18:21.970Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 14, 2027."
     }
   },
   {
@@ -38202,8 +38303,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": "8K",
-    "maxOutputTokens": null,
+    "contextWindow": "8192",
+    "maxOutputTokens": 8192,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -43019,7 +43120,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -43295,11 +43396,11 @@
     "cachedInputPer1M": 1.25,
     "cacheWritePer1M": 15.625,
     "outputPer1M": 75,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "400K",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -43425,7 +43526,8 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -43435,9 +43537,9 @@
     "blogPost": null,
     "capabilities": {
       "reasoning": false,
-      "toolCall": false,
-      "structuredOutput": false,
-      "vision": false,
+      "toolCall": true,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -43511,7 +43613,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -43757,7 +43859,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 128000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -53704,13 +53806,13 @@
     "elo": null,
     "inputPer1M": 8,
     "cachedInputPer1M": 0.4,
-    "cacheWritePer1M": 0,
+    "cacheWritePer1M": 10,
     "outputPer1M": 40,
-    "longContextMultiplierInput": null,
-    "longContextMultiplierOutput": null,
-    "longContextThresholdTokens": null,
+    "longContextMultiplierInput": 2,
+    "longContextMultiplierOutput": 1.5,
+    "longContextThresholdTokens": 272000,
     "contextWindow": "1.05M",
-    "maxOutputTokens": 16384,
+    "maxOutputTokens": 128000,
     "tokPerSec": 50,
     "tokensPerSecond": 50,
     "speedTokensPerSecond": null,
@@ -53727,15 +53829,15 @@
     "tpdLimit": null,
     "batchDiscount": 0.5,
     "tier": null,
-    "bestFor": "Agentic coding, native audio-video understanding, 24h persistent tasks, complex reasoning",
-    "notes": "Official pricing verified from OpenAI docs ($8/$40 up to 272K input; $16/$60 above 272K). Supports native audio/video comprehension, Fast mode (2x), and 24-hour Persistent mode. Knowledge cutoff: May 18, 2026.",
+    "bestFor": "Agentic coding, visual design and research",
+    "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes. Audio input is supported. Video analysis uses a Responses API tool.",
     "pricingProvenance": {
       "status": "Verified",
-      "sourceUrl": null,
-      "lastVerified": "2026-12-11T20:18:58.622Z",
+      "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "lastVerified": "2026-12-29",
       "currency": "USD",
       "pricingUnit": "per 1M tokens",
-      "notes": "Official pricing verified from OpenAI docs ($8/$40 up to 272K input; $16/$60 above 272K). Supports native audio/video comprehension, Fast mode (2x), and 24-hour Persistent mode. Knowledge cutoff: May 18, 2026."
+      "notes": "Standard API text rates. Over 272,000 input tokens the entire request uses long-context pricing. Cache writes shown for 30 minutes."
     },
     "benchmarkProvenance": {
       "status": "Estimated",
@@ -53760,14 +53862,14 @@
         "inputPer1M": 8,
         "outputPer1M": 40,
         "cachedInputPer1M": 0.4,
-        "cacheWritePer1M": 0,
+        "cacheWritePer1M": 10,
         "batchDiscount": 0.5,
         "latencyMs": 450,
         "tokPerSec": null,
         "notes": "Added via PromptBill Admin",
         "currency": "USD",
         "pricingUnit": "per 1M tokens",
-        "sourceUrl": "https://platform.openai.com/docs/pricing",
+        "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
         "lastVerified": "2026-12-11T20:18:58.622Z",
         "evidenceStatus": "Verified",
         "inputPricePer1M": 8,
@@ -53782,7 +53884,9 @@
     "pricingUnit": "per_1m_tokens",
     "subBenchmarks": null,
     "modalities": [
-      "text"
+      "text",
+      "image",
+      "audio"
     ],
     "logoUrl": null,
     "iconKey": null,
@@ -53794,8 +53898,8 @@
     "capabilities": {
       "reasoning": true,
       "toolCall": true,
-      "structuredOutput": false,
-      "vision": false,
+      "structuredOutput": true,
+      "vision": true,
       "openWeight": false
     },
     "status": "Active",
@@ -54299,7 +54403,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "8,191",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -54475,7 +54579,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "8,191",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -54651,7 +54755,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "2,048",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -54813,7 +54917,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "8,192",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -55032,7 +55136,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": null,
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -55194,7 +55298,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": null,
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -55359,7 +55463,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "32,000",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -55521,7 +55625,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "32,000",
-    "maxOutputTokens": "0",
+    "maxOutputTokens": null,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -57575,7 +57679,7 @@
     "family": "GPT-4o Audio",
     "license": "Proprietary",
     "evidence": "Verified",
-    "lifecycleStatus": "Active",
+    "lifecycleStatus": "Deprecated",
     "successorSlug": null,
     "archived": false,
     "score": null,
@@ -57589,8 +57693,8 @@
     "longContextMultiplierInput": null,
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
-    "contextWindow": null,
-    "maxOutputTokens": null,
+    "contextWindow": "16K",
+    "maxOutputTokens": 2000,
     "tokPerSec": null,
     "tokensPerSecond": null,
     "speedTokensPerSecond": null,
@@ -57741,13 +57845,19 @@
       "vision": false,
       "openWeight": false
     },
-    "status": "Active",
+    "status": "Deprecated",
     "inputPricePer1M": 1.25,
     "outputPricePer1M": 5,
     "cachedInputPricePer1M": null,
     "batchInputPricePer1M": null,
     "batchOutputPricePer1M": null,
-    "throughputTokPerSec": null
+    "throughputTokPerSec": null,
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Feb 26, 2027."
+    }
   },
   {
     "id": "deepgram-nova-3",
@@ -58124,7 +58234,7 @@
     "family": "GPT-4o Audio",
     "license": "Proprietary",
     "evidence": "Verified",
-    "lifecycleStatus": "Active",
+    "lifecycleStatus": "Deprecated",
     "successorSlug": null,
     "archived": false,
     "score": null,
@@ -58277,13 +58387,19 @@
       "vision": false,
       "openWeight": false
     },
-    "status": "Active",
+    "status": "Deprecated",
     "inputPricePer1M": 0.6,
     "outputPricePer1M": null,
     "cachedInputPricePer1M": null,
     "batchInputPricePer1M": null,
     "batchOutputPricePer1M": null,
-    "throughputTokPerSec": null
+    "throughputTokPerSec": null,
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://developers.openai.com/api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "OpenAI API shutdown scheduled for Jan 6, 2027."
+    }
   },
   {
     "id": "gemini-3-8-flash-tts",
