@@ -21,3 +21,16 @@ Run `node scripts/build-model-profiles.mjs`, then `node --experimental-strip-typ
 Offline import accepted all 229 mapped IDs, with no host details in the test feed. The original private snapshot retained its 210 routes. The profile and assertion suites passed 17/17. [Before](verification-before.csv) covers all 323 records, 72,025 indexed leaves and zero independent measurements. Counts include repeated host parameters and are not distinct facts. All original 75 deltas remain for reconciliation.
 
 Next step — Reconcile the 75 router amounts, batch fields and histories against archived source snapshots.
+
+## 9E.2 · Reconcile the OpenRouter snapshot, batch prices and mixed histories
+
+Parent `0d35ef04145a541e1c22dd67a4da1c9d90574633`.
+
+Replacement draft [#60](https://github.com/ZmLone/promptbill-online/pull/60) follows the external merge of #59.
+
+- The [75 original differences](router-differences.csv) across 46 listings now match the pinned December 29 feed. [Before and after amounts](reconciled.csv) include compatibility mirrors. The host record carries its OpenRouter ID. Only 12 defaults with an explicit matching router provenance, latest history host and input/output pair were synchronized. Other direct and hosting prices remain separate. These are observations of listed base prices. [Native units](https://openrouter.ai/docs/guides/overview/models) distinguish an absent cache price from zero. The new DeepSeek V3.2 price invalidates the old December 6 latest-price alert through its existing guard. Its original two router events remain. No new alert was manufactured.
+- Cleared all arithmetic conflicts across 23 models. Replaced with matching revision-specific batch quotes when available, otherwise withheld the conflicting price and discount. A uniform discount requires equal input/output proportions and no conditional bands. [Batch terms](https://openrouter.ai/docs/guides/features/batch-api) do not warrant universal half-price treatment. Untested legacy discounts still require review.
+- Preserved every original observation from [18 mixed histories](history-by-host.json) by host. The legacy flat view retains the last recorded host only. Private chart approval still requires comparable cited observations.
+- Split data, 302 comparison pairs, 323 model exports, engine, profile and evidence checks passed (18 tests including 282 cost comparisons). Catalog errors 0, existing warnings 3. Index 357,730 bytes, full data 1,447,882 bytes. Replayed offline triage against the three saved discovery feeds. 219 comparable router matches, 10 noncomparable, zero residual router differences. Five models.dev and six LiteLLM differences remain leads.
+
+Next step — Review shared listing identities, missing gateway sources, publisher evidence and intake candidates.

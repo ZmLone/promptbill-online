@@ -67,8 +67,13 @@ test('host-specific output limits remain separate from developer specification',
   assert.equal(mini.shutdown.replacementId,'gpt-6-luna');
 });
 test('host variation and rolling aliases never silently replace a direct quote',()=>{
-  assert.equal(haiku.routerDifferences[0].observed,0.01);
-  assert.equal(haiku.routerDifferences[0].prior,0.05);
+  assert.deepEqual(haiku.routerDifferences,[]);
+  const sample=structuredClone(models.find(m=>m.slug===haiku.slug));
+  sample.hostingEndpoints.find(e=>e.host==='OpenRouter').cachedInputPer1M=0.05;
+  const replay=buildProfile(sample,read('src/data/modelProfiles/direct-2026-12-29.json'),
+    read('src/data/modelProfiles/router-2026-12-29.json'));
+  assert.equal(replay.routerDifferences[0].observed,0.01);
+  assert.equal(replay.routerDifferences[0].prior,0.05);
   assert.equal(haiku.direct.quote.standard[0].read,0.01);
   assert.equal(d['gemini-4-argon'].redirect.replacementId,'gemini-4-carbon');
   assert(!d['gemini-4-argon'].shutdown);
@@ -123,4 +128,22 @@ test('reject stale references and changed native rates',()=>{
   assert.throws(()=>buildProfile(model,a,{...r,observed:'2020-01-01'}));
   model.structuredRates[0].amountUsd=42;
   assert.throws(()=>buildProfile(model,a,r));
+});
+
+test('reconciled rates, batch arithmetic and segregated history',()=>{
+  for(const m of models){
+    const p=d[m.slug];
+    assert.equal(p.routerDifferences?.length??0,0,m.slug);
+    assert(new Set((m.priceHistory??[]).map(h=>h.host)).size<=1,m.slug);
+    for(const a of [m,...m.hostingEndpoints]){
+      for(const k of ['Input','Output']){
+        const b=a['batch'+k+'PricePer1M'],price=a[k.toLowerCase()+'Per1M'];
+        if([price,b,a.batchDiscount].every(Number.isFinite))close(price*(1-a.batchDiscount),b,1e-7);
+      }
+      if(a.host==='OpenRouter' && p.router && a.modelId===p.router.id && p.router.batch && a.lastVerified===p.observed){
+        if(a.batchInputPricePer1M!=null)close(a.batchInputPricePer1M,1e6*Number(p.router.batch.tariff.base.prompt));
+        if(a.batchOutputPricePer1M!=null)close(a.batchOutputPricePer1M,1e6*Number(p.router.batch.tariff.base.completion));
+      }
+    }
+  }
 });

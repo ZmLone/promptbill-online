@@ -1,0 +1,502 @@
+{
+  "kimi-k3": {
+    "Moonshot AI API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 3,
+        "outputPer1M": 15,
+        "source": "catalog",
+        "host": "Moonshot AI API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 3,
+        "outputPer1M": 15,
+        "source": "catalog",
+        "host": "Moonshot AI API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.910Z",
+        "inputPer1M": 0.192,
+        "outputPer1M": 15.9,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "deepseek-v4-1-flash": {
+    "DeepSeek API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 0.3,
+        "outputPer1M": 1.2,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.0503,
+        "outputPer1M": 0.48,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "kimi-k3-1-pro": {
+    "Moonshot AI API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 2,
+        "outputPer1M": 10,
+        "source": "catalog",
+        "host": "Moonshot AI API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T05:45:54.785Z",
+        "inputPer1M": 0.253,
+        "outputPer1M": 8.1,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "deepseek-v4-flash-0731": {
+    "DeepSeek API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.047,
+        "outputPer1M": 0.3,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 0.0458,
+        "outputPer1M": 0.27,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T05:45:54.787Z",
+        "inputPer1M": 0.06,
+        "outputPer1M": 0.18,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "qwen3-6-35b-a3b": {
+    "Qwen API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.05,
+        "outputPer1M": 0.69,
+        "source": "catalog",
+        "host": "Qwen API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 0.248,
+        "outputPer1M": 1.485,
+        "source": "catalog",
+        "host": "Qwen API"
+      },
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T21:28:02.303Z",
+        "inputPer1M": 0.113,
+        "outputPer1M": 0.845,
+        "source": "catalog",
+        "host": "Qwen API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.103,
+        "outputPer1M": 0.775,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "deepseek-v4-pro": {
+    "DeepSeek API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T20:48:23.340Z",
+        "inputPer1M": 0.7961,
+        "outputPer1M": 1.551,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      },
+      {
+        "date": "2026-12-02",
+        "timestamp": "2026-12-02T13:30:55.038Z",
+        "inputPer1M": 0.8882,
+        "outputPer1M": 1.5082,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 0.8587,
+        "outputPer1M": 1.522,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.2604,
+        "outputPer1M": 1.5638,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      },
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T05:45:54.787Z",
+        "inputPer1M": 0.89,
+        "outputPer1M": 1.5069,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "kimi-k2-6": {
+    "Moonshot AI API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.95,
+        "outputPer1M": 4,
+        "source": "catalog",
+        "host": "Moonshot AI API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.95,
+        "outputPer1M": 4,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "gemma-4-26b-a4b-it": {
+    "Google Gemini API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T20:30:41.992Z",
+        "inputPer1M": 0.0765,
+        "outputPer1M": 0.255,
+        "source": "catalog",
+        "host": "Google Gemini API"
+      },
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 0,
+        "outputPer1M": 0,
+        "source": "catalog",
+        "host": "Google Gemini API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.0675,
+        "outputPer1M": 0.225,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "deepseek-v3-2": {
+    "DeepSeek API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.26,
+        "outputPer1M": 0.38,
+        "source": "catalog",
+        "host": "DeepSeek API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.259,
+        "outputPer1M": 0.8,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      },
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T05:45:54.787Z",
+        "inputPer1M": 0.28,
+        "outputPer1M": 0.42,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "gpt-oss-120b": {
+    "OpenAI API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.05,
+        "outputPer1M": 0.25,
+        "source": "catalog",
+        "host": "OpenAI API"
+      },
+      {
+        "date": "2026-12-02",
+        "timestamp": "2026-12-02T13:30:55.038Z",
+        "inputPer1M": 0.03,
+        "outputPer1M": 0.187,
+        "source": "catalog",
+        "host": "OpenAI API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.09,
+        "outputPer1M": 0.36,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "gpt-oss-20b": {
+    "OpenAI API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T19:16:31.043Z",
+        "inputPer1M": 0.17,
+        "outputPer1M": 0.36,
+        "source": "catalog",
+        "host": "OpenAI API"
+      },
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T11:56:07.986Z",
+        "inputPer1M": 0.017,
+        "outputPer1M": 0.085,
+        "source": "catalog",
+        "host": "OpenAI API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T05:45:54.787Z",
+        "inputPer1M": 0.03,
+        "outputPer1M": 0.13,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "command-r-08-2024": {
+    "Cohere API": [
+      {
+        "date": "2026-12-01",
+        "timestamp": "2026-12-01T20:48:23.340Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "catalog",
+        "host": "Cohere API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "minimax-m3-1-flash": {
+    "MiniMax API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T21:30:56.729Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "catalog",
+        "host": "MiniMax API"
+      },
+      {
+        "date": "2026-12-06",
+        "timestamp": "2026-12-06T22:51:09.781Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "catalog",
+        "host": "MiniMax API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.15,
+        "outputPer1M": 0.6,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "glm-5-2": {
+    "Z.ai API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 0.007,
+        "outputPer1M": 5.8,
+        "source": "catalog",
+        "host": "Z.ai API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 0.007,
+        "outputPer1M": 5.8,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "glm-5-1": {
+    "Z.ai API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 1.4,
+        "outputPer1M": 4.4,
+        "source": "catalog",
+        "host": "Z.ai API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.911Z",
+        "inputPer1M": 1.4,
+        "outputPer1M": 4.4,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "glm-5": {
+    "Z.ai API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 1,
+        "outputPer1M": 3.2,
+        "source": "catalog",
+        "host": "Z.ai API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.912Z",
+        "inputPer1M": 1,
+        "outputPer1M": 3.2,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "glm-4-6": {
+    "Z.ai API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 0.5,
+        "outputPer1M": 2,
+        "source": "catalog",
+        "host": "Z.ai API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.912Z",
+        "inputPer1M": 0.5,
+        "outputPer1M": 2,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  },
+  "glm-4-5-air": {
+    "Z.ai API": [
+      {
+        "date": "2026-12-04",
+        "timestamp": "2026-12-04T09:37:38.325Z",
+        "inputPer1M": 0.2,
+        "outputPer1M": 1.1,
+        "source": "catalog",
+        "host": "Z.ai API"
+      }
+    ],
+    "OpenRouter": [
+      {
+        "date": "2026-12-05",
+        "timestamp": "2026-12-05T17:12:14.912Z",
+        "inputPer1M": 0.2,
+        "outputPer1M": 1.1,
+        "source": "openrouter-live",
+        "host": "OpenRouter"
+      }
+    ]
+  }
+}
