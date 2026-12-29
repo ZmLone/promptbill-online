@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell } from '@/components/editorial/EditorialShell';
 import { BreadcrumbSchema } from '../../components/BreadcrumbSchema';
 import { FileText, ArrowRight } from 'lucide-react';
 
@@ -16,9 +16,19 @@ export const metadata: Metadata = pageMetadata({
 const EFFECTIVE_DATE = 'December 25, 2026';
 const SUPPORT_EMAIL = 'contact@promptbill.online';
 
+const sections = [
+  { id: "pricing-disclaimer", title: "Informational Estimates & Pricing Disclaimer" },
+  { id: "acceptable-use", title: "Acceptable Use & Playground Sessions" },
+  { id: "intellectual-property", title: "Intellectual Property, Open-Source Licenses & Third-Party Marks" },
+  { id: "advertising", title: "Advertising & Commercial Relationships" },
+  { id: "warranties-and-liability", title: "No Warranties & Limitation of Liability" },
+  { id: "terms-contact", title: "Contact" },
+];
+
 export default function TermsPage() {
   return (
-    <SiteShell
+    <EditorialShell
+      sections={sections}
       title="Terms of Use"
       subtitle="promptbill.online · Service Terms, Disclaimers & Attribution"
       currentPath="/terms"
@@ -40,7 +50,7 @@ export default function TermsPage() {
             </p>
           </div>
 
-          <section className="space-y-2">
+          <section id="pricing-disclaimer" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">1. Informational Estimates &amp; Pricing Disclaimer</h3>
             <p className="text-slate-600">
               All LLM token pricing, prompt caching rates, batch discounts, multimodal unit rates, throughput/latency figures, benchmark scores, model comparisons, and cost calculator outputs on PromptBill are provided strictly for <strong>informational and planning purposes</strong>.
@@ -50,7 +60,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
+          <section id="acceptable-use" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">2. Acceptable Use &amp; Playground Sessions</h3>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
               <li>Use PromptBill lawfully and do not attempt to disrupt, overload, scrape abusively, or bypass security controls, Turnstile checks, or rate limits.</li>
@@ -59,7 +69,7 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          <section className="space-y-2">
+          <section id="intellectual-property" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">3. Intellectual Property, Open-Source Licenses &amp; Third-Party Marks</h3>
             <p className="text-slate-600">
               Original site interface, calculators, prose, and documentation belong to PromptBill. Open-source components and typography are used under their respective licenses, including <code>@lobehub/icons</code> (MIT), <code>lucide-react</code> (ISC), and Inter font (SIL Open Font License 1.1). Selected pricing/leaderboard dataset metadata references Creative Commons Attribution 4.0 (CC BY 4.0).
@@ -69,21 +79,21 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2">
+          <section id="advertising" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">4. Advertising &amp; Commercial Relationships</h3>
             <p className="text-slate-600">
               Live programmatic advertising is not currently enabled on PromptBill. Any direct sponsorship or future advertising placement will be clearly labeled (&ldquo;Sponsored&rdquo; or &ldquo;Advertisements&rdquo;) and kept separate from pricing tables, benchmark scores, and rankings.
             </p>
           </section>
 
-          <section className="space-y-2">
+          <section id="warranties-and-liability" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">5. No Warranties &amp; Limitation of Liability</h3>
             <p className="text-slate-600">
               PromptBill is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind, express or implied, including accuracy, completeness, or fitness for a particular purpose. To the fullest extent permitted by law, PromptBill is not liable for indirect, incidental, special, or consequential damages, or any API billing overruns or business losses arising from reliance on site data or calculators.
             </p>
           </section>
 
-          <section className="space-y-2">
+          <section id="terms-contact" className="space-y-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900">6. Contact</h3>
             <p className="text-slate-600">
               Questions about these terms, trademark attribution notices, or pricing corrections can be sent to{' '}
@@ -113,6 +123,6 @@ export default function TermsPage() {
           </div>
         </article>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

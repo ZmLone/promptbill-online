@@ -45,6 +45,7 @@ export function EnquiryForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     setStatus('idle');
     setFeedback('');
 
@@ -53,7 +54,11 @@ export function EnquiryForm() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) nextErrors.email = 'Please enter a valid email address.';
     if (!message.trim()) nextErrors.message = 'Please enter your enquiry or campaign details.';
     setFieldErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    const firstError = Object.keys(nextErrors)[0];
+    if (firstError) {
+      e.currentTarget.querySelector<HTMLElement>(`#pb-enq-${firstError}`)?.focus();
+      return;
+    }
 
     setSubmitting(true);
 
@@ -136,7 +141,8 @@ export function EnquiryForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-[#f4f5f7] p-5 sm:p-7 md:p-8 space-y-5"
+      className="rounded-xl border border-slate-200 bg-slate-50 p-5 sm:p-7 md:p-8 space-y-5"
+      aria-busy={submitting}
       noValidate
     >
       <div className="hidden" aria-hidden="true">
@@ -168,7 +174,7 @@ export function EnquiryForm() {
                 aria-pressed={active}
                 className={`min-h-[36px] px-4 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#22d38a] text-slate-950'
+                    ? 'pb-editorial-action text-white'
                     : 'bg-transparent text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -385,7 +391,7 @@ export function EnquiryForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-[#22d38a] hover:bg-[#19be7a] active:bg-[#15a86b] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs disabled:opacity-60 transition-colors cursor-pointer"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] pb-editorial-action px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs disabled:opacity-60 transition-colors cursor-pointer"
         >
           {submitting ? (
             <>

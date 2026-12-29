@@ -17,7 +17,7 @@ import {
   isVerifiedFreeTokenOffer,
 } from '@/lib/discoveryFoundation';
 import { clampMetaDescription, clampPageTitle } from '@/lib/seo';
-import { SiteShell } from '@/components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { JsonLd } from '@/components/JsonLd';
 
 interface BestCategoryConfig {
@@ -198,7 +198,7 @@ export default async function BestWorkloadPage({
   };
 
   return (
-    <SiteShell
+    <EditorialShell
       currentPath={`/best/${category}`}
       title={cfg.title}
       subtitle={`RANKINGS · ${cfg.label.toUpperCase()} · ACTIVE TEXT MODELS ONLY`}
@@ -240,7 +240,7 @@ export default async function BestWorkloadPage({
           ))}
         </div>
 
-        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
+        <EditorialTable label="Category rankings">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs sm:text-sm">
             <caption className="sr-only">{cfg.title}</caption>
             <thead className="border-b border-slate-200 bg-slate-100/80 text-xs font-semibold text-slate-700">
@@ -320,8 +320,8 @@ export default async function BestWorkloadPage({
               })}
             </tbody>
           </table>
-        </div>
+        </EditorialTable>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }

@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getActivelyTrackedCatalogModels, type CatalogModel } from '../../lib/catalog';
-import { SiteShell } from '../../components/SiteShell';
+import { EditorialShell, EditorialTable } from '@/components/editorial/EditorialShell';
 import { JsonLd } from '../../components/JsonLd';
 import { clampMetaDescription } from '../../lib/seo';
 
@@ -58,7 +58,7 @@ export default function Page() {
   };
 
   return (
-    <SiteShell
+    <EditorialShell
       title="Fastest LLMs by Tokens Per Second"
       subtitle="promptbill.online/fastest-llms-tokens-per-second · Throughput & Provenance Notes"
     
@@ -71,7 +71,7 @@ export default function Page() {
           <strong className="font-semibold">N/A</strong> at the bottom. Speed varies by prompt length, concurrency, and endpoint hardware.
         </p>
 
-        <div className="overflow-x-auto table-scroll-x rounded-xl border border-slate-200 bg-white">
+        <EditorialTable label="Recorded throughput rankings">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <caption className="sr-only">
               LLMs ordered by output tokens per second with benchmark score, coding score, and official API price
@@ -89,7 +89,7 @@ export default function Page() {
               {list.map((m, idx) => (
                 <tr key={m.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                   <th scope="row" className="py-3 px-3.5 font-normal text-left">
-                    <Link
+                    <Link prefetch={false}
                       href={`/models/${m.slug}`}
                       className="font-semibold text-slate-900 underline-offset-2 hover:underline"
                     >
@@ -117,8 +117,8 @@ export default function Page() {
               ))}
             </tbody>
           </table>
-        </div>
+        </EditorialTable>
       </div>
-    </SiteShell>
+    </EditorialShell>
   );
 }
