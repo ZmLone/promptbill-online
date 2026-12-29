@@ -89,7 +89,7 @@ export default function Page() {
               {list.map((m, idx) => (
                 <tr key={m.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                   <th scope="row" className="py-3 px-3.5 font-normal text-left">
-                    <Link
+                    <Link prefetch={false}
                       href={`/models/${m.slug}`}
                       className="font-semibold text-slate-900 underline-offset-2 hover:underline"
                     >

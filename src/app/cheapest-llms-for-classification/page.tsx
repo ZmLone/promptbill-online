@@ -154,7 +154,7 @@ export default function Page() {
                   <tr key={m.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                     <th scope="row" className="py-3 px-3.5 font-normal text-left">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
+                        <Link prefetch={false}
                           href={`/models/${m.slug}`}
                           className="font-semibold text-slate-900 underline-offset-2 hover:underline"
                         >
@@ -167,7 +167,7 @@ export default function Page() {
                         ) : null}
                       </div>
                       <div className="text-xs text-slate-600">
-                        <Link href={`/providers/${m.providerSlug}`} className="hover:underline">
+                        <Link prefetch={false} href={`/providers/${m.providerSlug}`} className="hover:underline">
                           {m.provider}
                         </Link>{' '}
                         · Pricing: {ev.fields.pricing.verificationStatus}
