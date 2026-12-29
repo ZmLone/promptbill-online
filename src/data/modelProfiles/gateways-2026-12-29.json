@@ -1,0 +1,1306 @@
+{
+  "observed": "2026-12-29",
+  "gateway": {
+    "opencode-go-subq-savant-1-4-free": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/opencode-go/models/subq-savant-1.4-free.toml",
+      "blob": "375677de1b07908071dd94373d0cbdea1f533e09",
+      "gateway": "opencode-go",
+      "listing": "subq-savant-1.4-free",
+      "baseModel": "subquadratic/subq-savant-1.4",
+      "lastReportedRelease": "2026-12-06",
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "choice": [
+            "auto",
+            "none"
+          ]
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "high",
+            "max"
+          ],
+          "default": {
+            "type": "effort",
+            "value": "high"
+          }
+        },
+        "structured_output": true,
+        "cache": {
+          "implicit": true
+        }
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 0,
+          "cache": {
+            "read": 0
+          }
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "venice-qwen-4-35b-a3b": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/venice/models/qwen-4-35b-a3b.toml",
+      "blob": "e0208c793d06e5d157e88c90ca303a24ddefccf0",
+      "gateway": "venice",
+      "listing": "qwen-4-35b-a3b",
+      "baseModel": "alibaba/qwen4-35b-a3b",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "context": 500000,
+        "output": 65536
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.04
+        },
+        "output": {
+          "price": 0.3
+        }
+      }
+    },
+    "llmgateway-providers-morph-ergo-1-0-abliterated": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/llmgateway-providers/models/morph/ergo-1.0-abliterated.toml",
+      "blob": "128755db4255f190896ae1117120e256713d6a26",
+      "gateway": "llmgateway-providers",
+      "listing": "morph/ergo-1.0-abliterated",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-05",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 2,
+          "cache": {
+            "read": 0.06
+          }
+        },
+        "output": {
+          "price": 6
+        }
+      }
+    },
+    "llmgateway-providers-fireworks-deepseek-v4-1-flash-1017-ultrafast": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/llmgateway-providers/models/fireworks/deepseek-v4.1-flash-1017-ultrafast.toml",
+      "blob": "1ed4589c3e97c876ef727e03a063d9bd87e37a19",
+      "gateway": "llmgateway-providers",
+      "listing": "fireworks/deepseek-v4.1-flash-1017-ultrafast",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-03",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 393216
+      },
+      "textPrice": {
+        "input": {
+          "price": 1.2,
+          "cache": {
+            "read": 0.024
+          }
+        },
+        "output": {
+          "price": 4.8
+        }
+      }
+    },
+    "nano-gpt-orca-orcacyber-ergo-1-0": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/orca/orcacyber-ergo-1.0.toml",
+      "blob": "e3681e5cd1aba89d8ad15d707b2cf12ac88c039e",
+      "gateway": "nano-gpt",
+      "listing": "orca/orcacyber-ergo-1.0",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-03",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048064,
+        "input": 1048064,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 1.5,
+          "cache": {
+            "read": 0.054
+          }
+        },
+        "output": {
+          "price": 4.5
+        }
+      }
+    },
+    "kilo-minimax-minimax-m4": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/kilo/models/minimax/minimax-m4.toml",
+      "blob": "3c6c3585f6231f627904d82f1627c8656a9cf02e",
+      "gateway": "kilo",
+      "listing": "minimax/minimax-m4",
+      "baseModel": "minimax/MiniMax-M4",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": null,
+      "limits": {
+        "context": 1048576
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.8,
+          "cache": {
+            "read": 0.05
+          }
+        },
+        "output": {
+          "price": 3.1
+        }
+      }
+    },
+    "vercel-recursive-flint-v1-1": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/vercel/models/recursive/flint-v1.1.toml",
+      "blob": "8a32415517fe349c73c594cfa97ab5808c750a71",
+      "gateway": "vercel",
+      "listing": "recursive/flint-v1.1",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-02",
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ]
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "output": 262144
+      },
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "nano-gpt-inclusionai-ling-3-2-air": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/inclusionai/ling-3.2-air.toml",
+      "blob": "938443b025729a56dd1cf93e851eaff284922441",
+      "gateway": "nano-gpt",
+      "listing": "inclusionai/ling-3.2-air",
+      "baseModel": "inclusionai/ling-3.2-air",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "input": 262144
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.5275,
+          "cache": {
+            "read": 0.05275
+          }
+        },
+        "output": {
+          "price": 1.055
+        }
+      }
+    },
+    "stepfun-step-plan-step-5": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/stepfun-step-plan/models/step-5.toml",
+      "blob": "bdb1b539fdb321b95d1e13f9beeb7fa3245c594b",
+      "gateway": "stepfun-step-plan",
+      "listing": "step-5",
+      "baseModel": "stepfun/step-5",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "cache": {
+          "implicit": {
+            "min_tokens": 256
+          }
+        }
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": null
+    },
+    "llmgateway-providers-reka-ai-ergo-1-0": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/llmgateway-providers/models/reka-ai/ergo-1.0.toml",
+      "blob": "d7bc3466bf652a0eba559622848271dcabf51c09",
+      "gateway": "llmgateway-providers",
+      "listing": "reka-ai/ergo-1.0",
+      "baseModel": "amazon/ergo-1.0",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 1,
+          "cache": {
+            "read": 0.03
+          }
+        },
+        "output": {
+          "price": 3
+        }
+      }
+    },
+    "kilo-recursive-flint-v1-1-free": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/kilo/models/recursive/flint-v1.1:free.toml",
+      "blob": "f310726a703bd4396a34ff4d878940d107c4656c",
+      "gateway": "kilo",
+      "listing": "recursive/flint-v1.1:free",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-02",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "high"
+          ]
+        },
+        "structured_output": false,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "output": 235929
+      },
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "kilo-stepfun-step-5": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/kilo/models/stepfun/step-5.toml",
+      "blob": "2d168c0934006d651e6c59b65c37aefd9f5250c2",
+      "gateway": "kilo",
+      "listing": "stepfun/step-5",
+      "baseModel": "stepfun/step-5",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "output": 64000
+      },
+      "textPrice": {
+        "input": {
+          "price": 1,
+          "cache": {
+            "read": 0.1
+          }
+        },
+        "output": {
+          "price": 2.7
+        }
+      }
+    },
+    "opencode-go-beam-contributor": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/opencode-go/models/beam-contributor.toml",
+      "blob": "3c695b87b77211fc9253fbff53e2fec05fa79fa8",
+      "gateway": "opencode-go",
+      "listing": "beam-contributor",
+      "baseModel": "reflection/beam-1.0-501b-a23b",
+      "lastReportedRelease": "2026-12-01",
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "strict": true,
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ]
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 0,
+          "cache": {
+            "read": 0
+          }
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "kilo-reflection-beam-contributor": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/kilo/models/reflection/beam-contributor.toml",
+      "blob": "b057e732455c302a5b60c3c86f590810a8d5ab05",
+      "gateway": "kilo",
+      "listing": "reflection/beam-contributor",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-01",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "kilo-scaledown-toolcall": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/kilo/models/scaledown/toolcall.toml",
+      "blob": "30e8467ebfbb8c9728acbb314499ac95fb6769b4",
+      "gateway": "kilo",
+      "listing": "scaledown/toolcall",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-01",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": false
+        },
+        "structured_output": false,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1000000,
+        "output": 0
+      },
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "vercel-reflection-beam-contributor": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/vercel/models/reflection/beam-contributor.toml",
+      "blob": "c2845076ce4496eb81083410e0e8b18628fd28e2",
+      "gateway": "vercel",
+      "listing": "reflection/beam-contributor",
+      "baseModel": "reflection/beam-1.0-501b-a23b",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ]
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "cache": {
+          "implicit": true
+        }
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "vercel-scaledown-toolcall": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/vercel/models/scaledown/toolcall.toml",
+      "blob": "8f6b6d527a008ffee8ea33fe97440787d70a48d8",
+      "gateway": "vercel",
+      "listing": "scaledown/toolcall",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-01",
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ]
+        },
+        "reasoning": {
+          "supported": false
+        }
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1000000,
+        "output": 0
+      },
+      "textPrice": {
+        "input": {
+          "price": 0
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "opencode-go-hy4-flash": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/opencode-go/models/hy4-flash.toml",
+      "blob": "79799ced6b7be3edffdf4b72bcceab887cd93d1d",
+      "gateway": "opencode-go",
+      "listing": "hy4-flash",
+      "baseModel": "tencent/hy4-flash",
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "high"
+          ]
+        },
+        "structured_output": true,
+        "cache": {
+          "implicit": true
+        }
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 0.07,
+          "cache": {
+            "read": 0.003
+          }
+        },
+        "output": {
+          "price": 0.281
+        }
+      }
+    },
+    "nano-gpt-routerhub-gemma-4-26b-uncensored": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/routerhub/gemma-4-26b-uncensored.toml",
+      "blob": "5455bb8ddc048a67ac473d26b5407d9191120c2d",
+      "gateway": "nano-gpt",
+      "listing": "routerhub/gemma-4-26b-uncensored",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-07",
+      "capabilities": {
+        "tools": {
+          "supported": false
+        },
+        "reasoning": {
+          "supported": false
+        },
+        "structured_output": false
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "input": 262144,
+        "output": 65536
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.19,
+          "cache": {
+            "read": 0.19
+          }
+        },
+        "output": {
+          "price": 0.88
+        }
+      }
+    },
+    "nano-gpt-routerhub-glm-5-3-flash-uncensored-roleplay": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/routerhub/glm-5.3-flash-uncensored-roleplay.toml",
+      "blob": "d1300acd8c4e150b02fefa15ff34e5bb8ed2ad69",
+      "gateway": "nano-gpt",
+      "listing": "routerhub/glm-5.3-flash-uncensored-roleplay",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-07",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "high",
+            "max"
+          ]
+        },
+        "structured_output": false
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 524288,
+        "input": 524288,
+        "output": 128000
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.3,
+          "cache": {
+            "read": 0.12
+          }
+        },
+        "output": {
+          "price": 1
+        }
+      }
+    },
+    "nano-gpt-routerhub-qwen4-abliterated": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/routerhub/qwen4-abliterated.toml",
+      "blob": "5df11941bf7e3bbca47b5e46a609195b198d7155",
+      "gateway": "nano-gpt",
+      "listing": "routerhub/qwen4-abliterated",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-07",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1000000,
+        "input": 1000000,
+        "output": 128000
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.25,
+          "cache": {
+            "read": 0.025
+          }
+        },
+        "output": {
+          "price": 1.5
+        }
+      }
+    },
+    "nano-gpt-routerhub-qwen4-uncensored-roleplay": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/routerhub/qwen4-uncensored-roleplay.toml",
+      "blob": "cc87cb9a018feb7532abc52976aaec374e603592",
+      "gateway": "nano-gpt",
+      "listing": "routerhub/qwen4-uncensored-roleplay",
+      "baseModel": null,
+      "lastReportedRelease": "2026-12-07",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1000000,
+        "input": 1000000,
+        "output": 128000
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.25,
+          "cache": {
+            "read": 0.025
+          }
+        },
+        "output": {
+          "price": 1.5
+        }
+      }
+    },
+    "nano-gpt-heabsy-qwen4-35b-a3b-unc-fast": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/heabsy/qwen4-35b-a3b-unc-fast.toml",
+      "blob": "69071154cdbf6e76b6a16515ccb45c02e0f6855a",
+      "gateway": "nano-gpt",
+      "listing": "heabsy/qwen4-35b-a3b-unc-fast",
+      "baseModel": "alibaba/qwen4-35b-a3b",
+      "lastReportedRelease": "2026-12-07",
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "high"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image/png",
+          "image/jpeg",
+          "image/webp"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "input": 1048576,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.181,
+          "cache": {
+            "read": 0.0181
+          }
+        },
+        "output": {
+          "price": 1.0952
+        }
+      }
+    },
+    "nano-gpt-hemmingway-hemmingway-1": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/hemmingway/hemmingway-1.toml",
+      "blob": "c844a6fe98fd61da8d5464b22bfca6ff2b0e36ba",
+      "gateway": "nano-gpt",
+      "listing": "hemmingway/hemmingway-1",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "input": 262144,
+        "output": 32768
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.72
+        },
+        "output": {
+          "price": 2.7
+        }
+      }
+    },
+    "nano-gpt-hemmingway-hemmingway-1-5": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/hemmingway/hemmingway-1.5.toml",
+      "blob": "e669048b31e8d88953cf346e21fa2b8191583b1c",
+      "gateway": "nano-gpt",
+      "listing": "hemmingway/hemmingway-1.5",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "input": 262144,
+        "output": 32768
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.72
+        },
+        "output": {
+          "price": 2.7
+        }
+      }
+    },
+    "opencode-seaglass-alpha-free": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/opencode/models/seaglass-alpha-free.toml",
+      "blob": "8774a1a8492d9723047201ae438b1f0462abc85c",
+      "gateway": "opencode",
+      "listing": "seaglass-alpha-free",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-26",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 0,
+          "cache": {
+            "read": 0
+          }
+        },
+        "output": {
+          "price": 0
+        }
+      }
+    },
+    "nano-gpt-upstage-solar-pro-4-contributor": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/nano-gpt/models/upstage/solar-pro-4-contributor.toml",
+      "blob": "fec8d16f0728502a8b8c0707555c2b5b19f3d474",
+      "gateway": "nano-gpt",
+      "listing": "upstage/solar-pro-4-contributor",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-25",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": false
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 524288,
+        "input": 524288,
+        "output": 131072
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.09,
+          "cache": {
+            "read": 0.018
+          }
+        },
+        "output": {
+          "price": 0.36
+        }
+      }
+    },
+    "edenai-gpt-6-2-astra-healthcare": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/edenai/models/gpt-6.2-astra-healthcare.toml",
+      "blob": "8d1ce2fe9eb79c3aa47c5f9f759b17b97cadd39e",
+      "gateway": "edenai",
+      "listing": "gpt-6.2-astra-healthcare",
+      "baseModel": "openai/gpt-6.2-astra-healthcare",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "context": 922000
+      },
+      "textPrice": {
+        "input": {
+          "price": 8,
+          "cache": {
+            "read": 0.4,
+            "write": 10
+          },
+          "overrides": [
+            {
+              "when": {
+                "context": {
+                  "gt": 272000
+                }
+              },
+              "price": 16,
+              "cache": {
+                "read": 0.8,
+                "write": 20
+              }
+            }
+          ]
+        },
+        "output": {
+          "price": 40,
+          "overrides": [
+            {
+              "when": {
+                "context": {
+                  "gt": 272000
+                }
+              },
+              "price": 60
+            }
+          ]
+        }
+      }
+    },
+    "edenai-gpt-6-2-sol-healthcare": {
+      "source": "https://github.com/anomalyco/models.dev/blob/main/providers/edenai/models/gpt-6.2-sol-healthcare.toml",
+      "blob": "9bc9aec1aa98d86f68092769a8bb876ac0a9195e",
+      "gateway": "edenai",
+      "listing": "gpt-6.2-sol-healthcare",
+      "baseModel": "openai/gpt-6.2-sol-healthcare",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "context": 922000
+      },
+      "textPrice": {
+        "input": {
+          "price": 2,
+          "cache": {
+            "read": 0.1,
+            "write": 2.5
+          },
+          "overrides": [
+            {
+              "when": {
+                "context": {
+                  "gt": 272000
+                }
+              },
+              "price": 4,
+              "cache": {
+                "read": 0.2,
+                "write": 5
+              }
+            }
+          ]
+        },
+        "output": {
+          "price": 10,
+          "overrides": [
+            {
+              "when": {
+                "context": {
+                  "gt": 272000
+                }
+              },
+              "price": 15
+            }
+          ]
+        }
+      }
+    }
+  },
+  "withdrawn": {
+    "devstral-2512": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-05",
+      "url": "https://openrouter.ai/mistralai/devstral-2512"
+    },
+    "gpt-5-image-mini": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-01",
+      "url": "https://openrouter.ai/openai/gpt-5-image-mini"
+    },
+    "gpt-5-image": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-11",
+      "url": "https://openrouter.ai/openai/gpt-5-image"
+    },
+    "kimi-k2-0905": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-02",
+      "url": "https://openrouter.ai/moonshotai/kimi-k2-0905"
+    },
+    "gemini-2-5-pro-preview": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-01",
+      "url": "https://openrouter.ai/google/gemini-2.5-pro-preview"
+    },
+    "mistral-saba": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-05",
+      "url": "https://openrouter.ai/mistralai/mistral-saba"
+    },
+    "mixtral-8x22b-instruct": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-05",
+      "url": "https://openrouter.ai/mistralai/mixtral-8x22b-instruct"
+    },
+    "gpt-3-5-turbo-0613": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-05",
+      "url": "https://openrouter.ai/openai/gpt-3.5-turbo-0613"
+    },
+    "glm-5-turbo": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-19",
+      "url": "https://openrouter.ai/z-ai/glm-5-turbo"
+    },
+    "glm-4-5v": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-19",
+      "url": "https://openrouter.ai/z-ai/glm-4.5v"
+    },
+    "glm-4-5": {
+      "host": "OpenRouter",
+      "inactiveSince": "2026-12-19",
+      "url": "https://openrouter.ai/z-ai/glm-4.5"
+    }
+  }
+}

@@ -1,0 +1,4844 @@
+{
+  "observed": "2026-12-29",
+  "entries": {
+    "gpt-6-2-astra": {
+      "direct": {
+        "apiId": "gpt-6.2-astra",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-05-18",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 8,
+              "output": 40,
+              "read": 0.4,
+              "writes": {
+                "30m": 10,
+                "12h": 20
+              }
+            },
+            {
+              "above": 272000,
+              "input": 16,
+              "output": 60,
+              "read": 0.8,
+              "writes": {
+                "30m": 20,
+                "12h": 40
+              }
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-6.2-astra",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      }
+    },
+    "gpt-6-2-sol": {
+      "direct": {
+        "apiId": "gpt-6.2-sol",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.1,
+              "writes": {
+                "30m": 2.5,
+                "12h": 5
+              }
+            },
+            {
+              "above": 272000,
+              "input": 4,
+              "output": 15,
+              "read": 0.2,
+              "writes": {
+                "30m": 5,
+                "12h": 10
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5,
+              "read": 0.05,
+              "writes": {
+                "30m": 1.25,
+                "12h": 2.5
+              }
+            },
+            {
+              "above": 272000,
+              "input": 2,
+              "output": 7.5,
+              "read": 0.1,
+              "writes": {
+                "30m": 2.5,
+                "12h": 5
+              }
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-6.2-sol",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      }
+    },
+    "gpt-6-1-terra": {
+      "direct": {
+        "apiId": "gpt-6.1-terra",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5,
+              "read": 0.05,
+              "writes": {
+                "30m": 1.25,
+                "12h": 2.5
+              }
+            },
+            {
+              "above": 272000,
+              "input": 2,
+              "output": 7.5,
+              "read": 0.1,
+              "writes": {
+                "30m": 2.5,
+                "12h": 5
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.5,
+              "output": 2.5,
+              "read": 0.025,
+              "writes": {
+                "30m": 0.625,
+                "12h": 1.25
+              }
+            },
+            {
+              "above": 272000,
+              "input": 1,
+              "output": 3.75,
+              "read": 0.05,
+              "writes": {
+                "30m": 1.25,
+                "12h": 2.5
+              }
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-6.1-terra",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      }
+    },
+    "gpt-5-4-nano": {
+      "direct": {
+        "apiId": "gpt-5.4-nano",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.4-nano-2026-03-17",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.2,
+              "output": 1.25,
+              "read": 0.02
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-5.4-nano",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      },
+      "shutdown": {
+        "date": "2027-04-01",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      },
+      "release": {
+        "date": "2026-03-17",
+        "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-Bench Pro (Public)",
+          "value": 52.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Terminal-Bench 2.0",
+          "value": 46.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Toolathlon",
+          "value": 35.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "GPQA Diamond",
+          "value": 82.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "OSWorld-Verified",
+          "value": 39,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        }
+      ]
+    },
+    "gpt-6-1-sol": {
+      "direct": {
+        "apiId": "gpt-6.1-sol",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-04-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000
+          }
+        ]
+      }
+    },
+    "gpt-6-luna": {
+      "direct": {
+        "apiId": "gpt-6-luna",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-05-18",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.1,
+              "output": 0.5,
+              "read": 0.01,
+              "writes": {
+                "30m": 0.125,
+                "12h": 0.25
+              }
+            },
+            {
+              "above": 272000,
+              "input": 0.2,
+              "output": 0.75,
+              "read": 0.02,
+              "writes": {
+                "30m": 0.25,
+                "12h": 0.5
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.05,
+              "output": 0.25,
+              "read": 0.005,
+              "writes": {
+                "30m": 0.0625,
+                "12h": 0.125
+              }
+            },
+            {
+              "above": 272000,
+              "input": 0.1,
+              "output": 0.375,
+              "read": 0.01,
+              "writes": {
+                "30m": 0.125,
+                "12h": 0.25
+              }
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-6-luna",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      }
+    },
+    "gpt-6-sol": {
+      "direct": {
+        "apiId": "gpt-6-sol",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-04-20",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-6-astra": {
+      "direct": {
+        "apiId": "gpt-6-astra",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-04-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-6-luna": {
+      "direct": {
+        "apiId": "gpt-5.6-luna",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-02-16",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-6-terra": {
+      "direct": {
+        "apiId": "gpt-5.6-terra",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-02-16",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-6-sol": {
+      "direct": {
+        "apiId": "gpt-5.6-sol",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-02-16",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-5-pro": {
+      "direct": {
+        "apiId": "gpt-5.5-pro",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.5-pro",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.5-pro-2026-04-23",
+        "cutoff": "2025-12-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 500,
+            "tpm": 200000,
+            "batchQueue": 1000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 1000,
+            "tpm": 1000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 2000,
+            "tpm": 4000000,
+            "batchQueue": 1500000000
+          }
+        ]
+      }
+    },
+    "gpt-5-5": {
+      "direct": {
+        "apiId": "gpt-5.5",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.5",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.5-2026-04-23",
+        "cutoff": "2025-12-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-4-mini": {
+      "direct": {
+        "apiId": "gpt-5.4-mini",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.4-mini-2026-03-17",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 4.5,
+              "read": 0.075
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-5.4-mini",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      },
+      "release": {
+        "date": "2026-03-17",
+        "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-Bench Pro (Public)",
+          "value": 54.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Terminal-Bench 2.0",
+          "value": 60,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Toolathlon",
+          "value": 42.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "GPQA Diamond",
+          "value": 88,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "OSWorld-Verified",
+          "value": 72.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        }
+      ]
+    },
+    "gpt-5-4-pro": {
+      "direct": {
+        "apiId": "gpt-5.4-pro",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-pro",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.4-pro-2026-03-05",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 500,
+            "tpm": 100000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 1000,
+            "tpm": 400000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 1500,
+            "tpm": 4000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-4": {
+      "direct": {
+        "apiId": "gpt-5.4",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.4-2026-03-05",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "release": {
+        "date": "2026-03-05",
+        "url": "https://openai.com/index/introducing-gpt-5-4/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-Bench Pro (Public)",
+          "value": 57.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Terminal-Bench 2.0",
+          "value": 75.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Toolathlon",
+          "value": 54.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "GPQA Diamond",
+          "value": 93,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "OSWorld-Verified",
+          "value": 75,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort xhigh.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        }
+      ]
+    },
+    "gpt-5-3-codex": {
+      "direct": {
+        "apiId": "gpt-5.3-codex",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.3-codex",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "shutdown": {
+        "date": "2027-04-01",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      }
+    },
+    "gpt-audio": {
+      "shutdown": {
+        "date": "2027-01-20",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      }
+    },
+    "gpt-audio-mini": {
+      "shutdown": {
+        "date": "2027-01-20",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      }
+    },
+    "gpt-5-2-codex": {
+      "direct": {
+        "apiId": "gpt-5.2-codex",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-2-pro": {
+      "direct": {
+        "apiId": "gpt-5.2-pro",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.2-pro-2025-12-11",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-2": {
+      "direct": {
+        "apiId": "gpt-5.2",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.2-2025-12-11",
+        "cutoff": "2025-08-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-1-codex-max": {
+      "direct": {
+        "apiId": "gpt-5.1-codex-max",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-max",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-1": {
+      "direct": {
+        "apiId": "gpt-5.1",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5.1-2025-11-13",
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "shutdown": {
+        "date": "2027-04-01",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      }
+    },
+    "gpt-5-1-codex": {
+      "direct": {
+        "apiId": "gpt-5.1-codex",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-1-codex-mini": {
+      "direct": {
+        "apiId": "gpt-5.1-codex-mini",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-mini",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-5-pro": {
+      "direct": {
+        "apiId": "gpt-5-pro",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-pro",
+        "context": 400000,
+        "outputLimit": 272000,
+        "snapshot": "gpt-5-pro-2025-10-06",
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ]
+      }
+    },
+    "gpt-5": {
+      "direct": {
+        "apiId": "gpt-5",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5-2025-08-07",
+        "cutoff": "2024-09-30",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "release": {
+        "date": "2025-08-07",
+        "url": "https://openai.com/index/introducing-gpt-5/"
+      },
+      "evaluations": [
+        {
+          "name": "AIME 2025",
+          "value": 94.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "No tools. Launch evaluation.",
+          "url": "https://openai.com/index/introducing-gpt-5/",
+          "date": "2025-08-07"
+        }
+      ]
+    },
+    "gpt-5-mini": {
+      "direct": {
+        "apiId": "gpt-5-mini",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-mini",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5-mini-2025-08-07",
+        "cutoff": "2024-05-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "evaluations": [
+        {
+          "name": "SWE-Bench Pro (Public)",
+          "value": 45.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort high.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Terminal-Bench 2.0",
+          "value": 38.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort high.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "Toolathlon",
+          "value": 26.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort high.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "GPQA Diamond",
+          "value": 81.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort high.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        },
+        {
+          "name": "OSWorld-Verified",
+          "value": 42,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Reported in the GPT-5.4 mini and nano evaluation table. Reasoning effort high.",
+          "url": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+          "date": "2026-03-17"
+        }
+      ]
+    },
+    "gpt-5-nano": {
+      "direct": {
+        "apiId": "gpt-5-nano",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-nano",
+        "context": 400000,
+        "outputLimit": 128000,
+        "snapshot": "gpt-5-nano-2025-08-07",
+        "cutoff": "2024-05-31",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 180000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-oss-120b": {
+      "direct": {
+        "apiId": "gpt-oss-120b",
+        "url": "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+        "context": 131072,
+        "outputLimit": 131072,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "release": {
+        "date": "2025-08-05",
+        "url": "https://openai.com/index/introducing-gpt-oss/"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://openai.com/index/introducing-gpt-oss/",
+        "scope": "model weights"
+      }
+    },
+    "gpt-oss-20b": {
+      "direct": {
+        "apiId": "gpt-oss-20b",
+        "url": "https://developers.openai.com/api/docs/models/gpt-oss-20b",
+        "context": 131072,
+        "outputLimit": 131072,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "release": {
+        "date": "2025-08-05",
+        "url": "https://openai.com/index/introducing-gpt-oss/"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://openai.com/index/introducing-gpt-oss/",
+        "scope": "model weights"
+      }
+    },
+    "o3-pro": {
+      "direct": {
+        "apiId": "o3-pro",
+        "url": "https://developers.openai.com/api/docs/models/o3-pro",
+        "context": 200000,
+        "outputLimit": 100000,
+        "snapshot": "o3-pro-2025-06-10",
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ]
+      }
+    },
+    "o3": {
+      "direct": {
+        "apiId": "o3",
+        "url": "https://developers.openai.com/api/docs/models/o3",
+        "context": 200000,
+        "outputLimit": 100000,
+        "snapshot": "o3-2025-04-16",
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ]
+      }
+    },
+    "gpt-4-1": {
+      "direct": {
+        "apiId": "gpt-4.1",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1",
+        "context": 1047576,
+        "outputLimit": 32768,
+        "snapshot": "gpt-4.1-2025-04-14",
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-4.1",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 8,
+              "read": 0.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-4.1",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      },
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      },
+      "release": {
+        "date": "2025-04-14",
+        "url": "https://openai.com/index/gpt-4-1/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-bench Verified",
+          "value": 54.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "OpenAI run excluding 23 unrunnable tasks out of 500. Counting them as failures gives 52.1%.",
+          "url": "https://openai.com/index/gpt-4-1/",
+          "date": "2025-04-14"
+        }
+      ]
+    },
+    "gpt-4-1-mini": {
+      "direct": {
+        "apiId": "gpt-4.1-mini",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+        "context": 1047576,
+        "outputLimit": 32768,
+        "snapshot": "gpt-4.1-mini-2025-04-14",
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 150000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.4,
+              "output": 1.6,
+              "read": 0.1
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-4.1-mini",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      },
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      },
+      "release": {
+        "date": "2025-04-14",
+        "url": "https://openai.com/index/gpt-4-1/"
+      }
+    },
+    "gpt-4-1-nano": {
+      "direct": {
+        "apiId": "gpt-4.1-nano",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1-nano",
+        "context": 1047576,
+        "outputLimit": 32768,
+        "snapshot": "gpt-4.1-nano-2025-04-14",
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 150000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      },
+      "release": {
+        "date": "2025-04-14",
+        "url": "https://openai.com/index/gpt-4-1/"
+      },
+      "evaluations": [
+        {
+          "name": "MMLU",
+          "value": 80.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. Subset and prompting details are incomplete. Do not rank across sources.",
+          "url": "https://openai.com/index/gpt-4-1/",
+          "date": "2025-04-14"
+        },
+        {
+          "name": "GPQA",
+          "value": 50.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. Subset and prompting details are incomplete. Do not rank across sources.",
+          "url": "https://openai.com/index/gpt-4-1/",
+          "date": "2025-04-14"
+        },
+        {
+          "name": "Aider Polyglot",
+          "value": 9.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. Subset and prompting details are incomplete. Do not rank across sources.",
+          "url": "https://openai.com/index/gpt-4-1/",
+          "date": "2025-04-14"
+        }
+      ]
+    },
+    "gpt-4o-2024-11-20": {
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      }
+    },
+    "gpt-4o-2024-08-06": {
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      }
+    },
+    "gpt-4o-mini": {
+      "direct": {
+        "apiId": "gpt-4o-mini",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+        "context": 128000,
+        "outputLimit": 16384,
+        "snapshot": "gpt-4o-mini-2024-07-18",
+        "cutoff": "2023-10-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 2000000,
+            "batchQueue": 20000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 10000000,
+            "batchQueue": 1000000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 30000,
+            "tpm": 150000000,
+            "batchQueue": 15000000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.15,
+              "output": 0.6,
+              "read": 0.075
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-4o-mini",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      },
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      },
+      "release": {
+        "date": "2024-07-18",
+        "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/"
+      },
+      "evaluations": [
+        {
+          "name": "MMLU",
+          "value": 82,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. No normalization to later benchmark releases.",
+          "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+          "date": "2024-07-18"
+        },
+        {
+          "name": "MGSM",
+          "value": 87,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. No normalization to later benchmark releases.",
+          "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+          "date": "2024-07-18"
+        },
+        {
+          "name": "HumanEval",
+          "value": 87.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. No normalization to later benchmark releases.",
+          "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+          "date": "2024-07-18"
+        },
+        {
+          "name": "MMMU",
+          "value": 59.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Launch report. No normalization to later benchmark releases.",
+          "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+          "date": "2024-07-18"
+        }
+      ]
+    },
+    "gpt-4o-mini-2024-07-18": {
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      }
+    },
+    "gpt-4o": {
+      "direct": {
+        "apiId": "gpt-4o",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o",
+        "context": 128000,
+        "outputLimit": 16384,
+        "cutoff": "2023-10-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 450000,
+            "batchQueue": 1350000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 2000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 30000000,
+            "batchQueue": 5000000000
+          }
+        ]
+      },
+      "shutdown": {
+        "date": "2027-01-14",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-6-luna"
+      }
+    },
+    "gpt-4": {
+      "direct": {
+        "apiId": "gpt-4",
+        "url": "https://developers.openai.com/api/docs/models/gpt-4",
+        "context": 8192,
+        "outputLimit": 8192,
+        "cutoff": "2023-12-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 40000,
+            "batchQueue": 200000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 300000,
+            "batchQueue": 30000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 10000,
+            "tpm": 1000000,
+            "batchQueue": 150000000
+          }
+        ]
+      }
+    },
+    "gpt-5-6-cyber": {
+      "direct": {
+        "apiId": "gpt-5.6-cyber",
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+        "context": 400000,
+        "outputLimit": 128000,
+        "cutoff": "2026-02-16",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000,
+            "batchQueue": 3000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000,
+            "batchQueue": 200000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000,
+            "batchQueue": 15000000000
+          }
+        ]
+      }
+    },
+    "gpt-6-3-astra": {
+      "direct": {
+        "apiId": "gpt-6.3-astra",
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "context": 1050000,
+        "outputLimit": 128000,
+        "cutoff": "2026-05-18",
+        "inputs": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Build",
+            "rpm": 5000,
+            "tpm": 1000000
+          },
+          {
+            "tier": "Launch",
+            "rpm": 10000,
+            "tpm": 4000000
+          },
+          {
+            "tier": "Grow",
+            "rpm": 15000,
+            "tpm": 40000000
+          }
+        ],
+        "quote": {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 8,
+              "output": 40,
+              "read": 0.4,
+              "writes": {
+                "30m": 10,
+                "12h": 20
+              }
+            },
+            {
+              "above": 272000,
+              "input": 16,
+              "output": 60,
+              "read": 0.8,
+              "writes": {
+                "30m": 20,
+                "12h": 40
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20,
+              "read": 0.2,
+              "writes": {
+                "30m": 5,
+                "12h": 10
+              }
+            },
+            {
+              "above": 272000,
+              "input": 8,
+              "output": 30,
+              "read": 0.4,
+              "writes": {
+                "30m": 10,
+                "12h": 20
+              }
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/responses",
+          "documentation": "https://developers.openai.com/api/docs/quickstart",
+          "body": {
+            "model": "gpt-6.3-astra",
+            "input": "Explain the water cycle in two sentences."
+          }
+        }
+      }
+    },
+    "gpt-4o-mini-transcribe": {
+      "shutdown": {
+        "date": "2027-02-26",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Audio input tokens",
+          "amount": 3,
+          "unit": "per_1m_audio_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Prompt text input tokens",
+          "amount": 1.25,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+          "tier": "Standard"
+        },
+        {
+          "index": 2,
+          "metric": "Transcript text output tokens",
+          "amount": 5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "gpt-4o-mini-tts": {
+      "shutdown": {
+        "date": "2027-01-06",
+        "url": "https://developers.openai.com/api/docs/deprecations"
+      }
+    },
+    "gemini-4-carbon": {
+      "direct": {
+        "apiId": "gemini-4-carbon",
+        "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "context": 1048576,
+        "outputLimit": 65536,
+        "outputMode": "default synchronous",
+        "longDecodeLimit": 1048576,
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20,
+              "read": 0.2
+            }
+          ]
+        }
+      },
+      "release": {
+        "date": "2026-11-10",
+        "apiId": "gemini-4-carbon",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-4-neon": {
+      "direct": {
+        "apiId": "gemini-4-neon",
+        "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "context": 1048576,
+        "outputLimit": 65536,
+        "outputMode": "default synchronous",
+        "longDecodeLimit": 1048576,
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 3,
+              "output": 15,
+              "read": 0.15
+            }
+          ]
+        }
+      },
+      "release": {
+        "date": "2026-11-18",
+        "apiId": "gemini-4-neon",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-4-hydrogen": {
+      "direct": {
+        "apiId": "gemini-4-hydrogen",
+        "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "context": 1048576,
+        "outputLimit": 65536,
+        "outputMode": "default synchronous",
+        "longDecodeLimit": 1048576,
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 7.5,
+              "read": 0.075
+            }
+          ]
+        }
+      },
+      "release": {
+        "date": "2026-11-12",
+        "apiId": "gemini-4-hydrogen",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "text-embedding-3-small": {
+      "direct": {
+        "apiId": "text-embedding-3-small",
+        "url": "https://developers.openai.com/api/docs/guides/embeddings",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "vector"
+        ],
+        "context": 8192,
+        "defaultDimensions": 1536,
+        "supportsShortening": true,
+        "example": {
+          "method": "POST",
+          "path": "/v1/embeddings",
+          "documentation": "https://developers.openai.com/api/docs/guides/embeddings",
+          "body": {
+            "model": "text-embedding-3-small",
+            "input": "A short document about the water cycle."
+          }
+        }
+      },
+      "release": {
+        "date": "2024-01-25",
+        "url": "https://openai.com/index/new-embedding-models-and-api-updates/"
+      },
+      "evaluations": [
+        {
+          "name": "MTEB",
+          "value": 62.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Provider-reported average at release. No comparison with newer benchmark revisions.",
+          "url": "https://openai.com/index/new-embedding-models-and-api-updates/",
+          "date": "2024-01-25"
+        },
+        {
+          "name": "MIRACL",
+          "value": 44,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Provider-reported average at release. No comparison with newer benchmark revisions.",
+          "url": "https://openai.com/index/new-embedding-models-and-api-updates/",
+          "date": "2024-01-25"
+        }
+      ],
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens (Standard)",
+          "amount": 0.02,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "text-embedding-3-large": {
+      "direct": {
+        "apiId": "text-embedding-3-large",
+        "url": "https://developers.openai.com/api/docs/guides/embeddings",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "vector"
+        ],
+        "context": 8192,
+        "defaultDimensions": 3072,
+        "supportsShortening": true,
+        "example": {
+          "method": "POST",
+          "path": "/v1/embeddings",
+          "documentation": "https://developers.openai.com/api/docs/guides/embeddings",
+          "body": {
+            "model": "text-embedding-3-large",
+            "input": "A short document about the water cycle."
+          }
+        }
+      },
+      "release": {
+        "date": "2024-01-25",
+        "url": "https://openai.com/index/new-embedding-models-and-api-updates/"
+      },
+      "evaluations": [
+        {
+          "name": "MTEB",
+          "value": 64.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Provider-reported average at release. No comparison with newer benchmark revisions.",
+          "url": "https://openai.com/index/new-embedding-models-and-api-updates/",
+          "date": "2024-01-25"
+        },
+        {
+          "name": "MIRACL",
+          "value": 54.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "OpenAI",
+          "type": "vendor",
+          "method": "Provider-reported average at release. No comparison with newer benchmark revisions.",
+          "url": "https://openai.com/index/new-embedding-models-and-api-updates/",
+          "date": "2024-01-25"
+        }
+      ],
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens (Standard)",
+          "amount": 0.13,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/text-embedding-3-large",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "voyage-3-5": {
+      "direct": {
+        "apiId": "voyage-3.5",
+        "url": "https://docs.voyageai.com/docs/embeddings",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "vector"
+        ],
+        "context": 32000,
+        "defaultDimensions": 1024,
+        "dimensions": [
+          256,
+          512,
+          1024,
+          2048
+        ]
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens",
+          "amount": 0.06,
+          "unit": "per_1m_input_tokens",
+          "source": "https://blog.voyageai.com/2025/05/20/voyage-3-5/",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "voyage-3-5-lite": {
+      "direct": {
+        "apiId": "voyage-3.5-lite",
+        "url": "https://docs.voyageai.com/docs/embeddings",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "vector"
+        ],
+        "context": 32000,
+        "defaultDimensions": 1024,
+        "dimensions": [
+          256,
+          512,
+          1024,
+          2048
+        ]
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens",
+          "amount": 0.02,
+          "unit": "per_1m_input_tokens",
+          "source": "https://blog.voyageai.com/2025/05/20/voyage-3-5/",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "claude-fable-5-2": {
+      "direct": {
+        "apiId": "claude-fable-5-2",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 8,
+              "output": 40,
+              "read": 0.2,
+              "writes": {
+                "5m": 10,
+                "1h": 16
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-fable-5-2",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-5-5": {
+      "direct": {
+        "apiId": "claude-opus-5-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20,
+              "read": 0.2,
+              "writes": {
+                "5m": 5,
+                "1h": 8
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-opus-5-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-sonnet-5-5": {
+      "direct": {
+        "apiId": "claude-sonnet-5-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.1,
+              "writes": {
+                "5m": 2.5,
+                "1h": 4
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-sonnet-5-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-haiku-5-5": {
+      "direct": {
+        "apiId": "claude-haiku-5-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.1,
+              "output": 0.5,
+              "read": 0.01,
+              "writes": {
+                "5m": 0.125,
+                "1h": 0.2
+              }
+            },
+            {
+              "above": 100000,
+              "input": 0.5,
+              "output": 2.5,
+              "read": 0.05,
+              "writes": {
+                "5m": 0.625,
+                "1h": 1
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.05,
+              "output": 0.25
+            },
+            {
+              "above": 100000,
+              "input": 0.25,
+              "output": 1.25
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-haiku-5-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "release": {
+        "date": "2026-10-07",
+        "url": "https://www.anthropic.com/news/claude-haiku-5-5"
+      }
+    },
+    "claude-fable-5-1": {
+      "direct": {
+        "apiId": "claude-fable-5-1",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 10,
+              "output": 50,
+              "read": 0.25,
+              "writes": {
+                "5m": 12.5,
+                "1h": 20
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-fable-5-1",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-5": {
+      "direct": {
+        "apiId": "claude-opus-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25,
+              "read": 0.5,
+              "writes": {
+                "5m": 6.25,
+                "1h": 10
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 12.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-opus-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-sonnet-5": {
+      "direct": {
+        "apiId": "claude-sonnet-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.2,
+              "writes": {
+                "5m": 2.5,
+                "1h": 4
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-sonnet-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-fable-5": {
+      "direct": {
+        "apiId": "claude-fable-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 10,
+              "output": 50,
+              "read": 1,
+              "writes": {
+                "5m": 12.5,
+                "1h": 20
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-fable-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-4-8": {
+      "direct": {
+        "apiId": "claude-opus-4-8",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25,
+              "read": 0.5,
+              "writes": {
+                "5m": 6.25,
+                "1h": 10
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 12.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-opus-4-8",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-4-7": {
+      "direct": {
+        "apiId": "claude-opus-4-7",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25,
+              "read": 0.5,
+              "writes": {
+                "5m": 6.25,
+                "1h": 10
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 12.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-opus-4-7",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-sonnet-4-6": {
+      "direct": {
+        "apiId": "claude-sonnet-4-6",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 3,
+              "output": 15,
+              "read": 0.3,
+              "writes": {
+                "5m": 3.75,
+                "1h": 6
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 7.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-sonnet-4-6",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-4-6": {
+      "direct": {
+        "apiId": "claude-opus-4-6",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25,
+              "read": 0.5,
+              "writes": {
+                "5m": 6.25,
+                "1h": 10
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 12.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-opus-4-6",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-4-5": {
+      "direct": {
+        "apiId": "claude-opus-4-5-20251101",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 200000,
+        "outputLimit": 64000
+      },
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "shutdown": {
+        "date": "2027-01-22",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-haiku-4-5": {
+      "direct": {
+        "apiId": "claude-haiku-4-5-20251001",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 200000,
+        "outputLimit": 64000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5,
+              "read": 0.1,
+              "writes": {
+                "5m": 1.25,
+                "1h": 2
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.5,
+              "output": 2.5
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-haiku-4-5-20251001",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-sonnet-4-5": {
+      "direct": {
+        "apiId": "claude-sonnet-4-5-20250929",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 200000,
+        "outputLimit": 64000
+      },
+      "availability": {
+        "status": "Retired",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "shutdown": {
+        "date": "2026-11-30",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-opus-4-1": {
+      "direct": {
+        "apiId": "claude-opus-4-1-20250805",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 200000,
+        "outputLimit": 32000
+      },
+      "availability": {
+        "status": "Retired",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "shutdown": {
+        "date": "2026-08-05",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-mythos-5-2": {
+      "direct": {
+        "apiId": "claude-mythos-5-2",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 8,
+              "output": 40,
+              "read": 0.2,
+              "writes": {
+                "5m": 10,
+                "1h": 16
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-mythos-5-2",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-mythos-5": {
+      "direct": {
+        "apiId": "claude-mythos-5",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 10,
+              "output": 50,
+              "read": 1,
+              "writes": {
+                "5m": 12.5,
+                "1h": 20
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-mythos-5",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "claude-mythos-5-1": {
+      "direct": {
+        "apiId": "claude-mythos-5-1",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 10,
+              "output": 50,
+              "read": 0.25,
+              "writes": {
+                "5m": 12.5,
+                "1h": 20
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 5,
+              "output": 25
+            }
+          ]
+        },
+        "example": {
+          "method": "POST",
+          "path": "/v1/messages",
+          "documentation": "https://platform.claude.com/docs/en/api/messages/create",
+          "body": {
+            "model": "claude-mythos-5-1",
+            "max_tokens": 256,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain the water cycle in two sentences."
+              }
+            ]
+          }
+        }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      }
+    },
+    "gemini-nano-banana-2-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 30,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "1K image output (1,120 tokens)",
+          "amount": 0.0336,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard (1K)"
+        },
+        {
+          "index": 2,
+          "metric": "2K image output (1,680 tokens)",
+          "amount": 0.0504,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard (2K)"
+        },
+        {
+          "index": 3,
+          "metric": "4K image output (3,780 tokens)",
+          "amount": 0.113,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard (4K)"
+        },
+        {
+          "index": 4,
+          "metric": "Text input tokens",
+          "amount": 1.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard"
+        },
+        {
+          "index": 5,
+          "metric": "Text output tokens",
+          "amount": 7.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2026-10-06",
+        "apiId": "gemini-nano-banana-2.1",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-1-flash-lite-image": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 30,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "1K image output (1,120 tokens)",
+          "amount": 0.0336,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+          "tier": "Standard (1K)"
+        },
+        {
+          "index": 2,
+          "metric": "Text input tokens",
+          "amount": 0.25,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 3,
+          "metric": "Text output tokens",
+          "amount": 1.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2026-06-30",
+        "apiId": "gemini-3.1-flash-lite-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-1-flash-image": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 60,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "0.5K image output (747 tokens)",
+          "amount": 0.045,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard (0.5K)"
+        },
+        {
+          "index": 2,
+          "metric": "1K image output (1,120 tokens)",
+          "amount": 0.067,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard (1K)"
+        },
+        {
+          "index": 3,
+          "metric": "2K image output (1,680 tokens)",
+          "amount": 0.101,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard (2K)"
+        },
+        {
+          "index": 4,
+          "metric": "4K image output (2,520 tokens)",
+          "amount": 0.151,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard (4K)"
+        },
+        {
+          "index": 5,
+          "metric": "Text input tokens",
+          "amount": 0.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 6,
+          "metric": "Text output tokens",
+          "amount": 3,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2026-05-28",
+        "apiId": "gemini-3.1-flash-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-pro-image": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 120,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "1K / 2K image output (1,120 tokens)",
+          "amount": 0.134,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard (1K/2K)"
+        },
+        {
+          "index": 2,
+          "metric": "4K image output (2,000 tokens)",
+          "amount": 0.24,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard (4K)"
+        },
+        {
+          "index": 3,
+          "metric": "Image input (560 tokens)",
+          "amount": 0.0011,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard (Input)"
+        },
+        {
+          "index": 4,
+          "metric": "Text input tokens",
+          "amount": 2,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 5,
+          "metric": "Text output tokens",
+          "amount": 12,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2026-05-28",
+        "apiId": "gemini-3-pro-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "voxtral-small-24b-2507": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Audio input (transcription / understanding)",
+          "amount": 0.004,
+          "unit": "per_minute",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Text output tokens",
+          "amount": 0.3,
+          "unit": "per_1m_output_tokens",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "gemini-2-5-flash-image": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 30,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "1K image output (1,290 tokens, Standard)",
+          "amount": 0.039,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 2,
+          "metric": "1K image output (Batch / Flex)",
+          "amount": 0.0195,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Batch / Flex"
+        },
+        {
+          "index": 3,
+          "metric": "1K image output (Priority)",
+          "amount": 0.0702,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Priority"
+        },
+        {
+          "index": 4,
+          "metric": "Text / image input tokens",
+          "amount": 0.3,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Standard"
+        },
+        {
+          "index": 5,
+          "metric": "Text output tokens",
+          "amount": 2.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2025-10-02",
+        "apiId": "gemini-2.5-flash-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-03-15",
+        "replacementId": "gemini-3.1-flash-lite-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gpt-audio-1-5": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Audio input tokens",
+          "amount": 32,
+          "unit": "per_1m_audio_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Audio output tokens",
+          "amount": 64,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+          "tier": "Standard"
+        },
+        {
+          "index": 2,
+          "metric": "Text input tokens (audio endpoint)",
+          "amount": 2.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+          "tier": "Standard"
+        },
+        {
+          "index": 3,
+          "metric": "Text output tokens (audio endpoint)",
+          "amount": 10,
+          "unit": "per_1m_output_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "gpt-image-2-6-sunburst": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens",
+          "amount": 30,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Image input tokens",
+          "amount": 8,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+          "tier": "Standard"
+        },
+        {
+          "index": 2,
+          "metric": "Cached image input tokens",
+          "amount": 2,
+          "unit": "per_1m_cached_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+          "tier": "Standard (Cached)"
+        },
+        {
+          "index": 3,
+          "metric": "Text prompt input tokens",
+          "amount": 5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+          "tier": "Standard"
+        },
+        {
+          "index": 4,
+          "metric": "Cached text prompt input tokens",
+          "amount": 1.25,
+          "unit": "per_1m_cached_input_tokens",
+          "source": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+          "tier": "Standard (Cached)"
+        }
+      ]
+    },
+    "gemini-embedding-001": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens (Paid Tier)",
+          "amount": 0.15,
+          "unit": "per_1m_input_tokens",
+          "source": "https://ai.google.dev/gemini-api/docs/models/gemini-embedding-001",
+          "tier": "Paid Tier"
+        }
+      ],
+      "release": {
+        "date": "2025-07-14",
+        "apiId": "gemini-embedding-001",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2028-05-14",
+        "replacementId": "gemini-embedding-2",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-embedding-2": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text embedding tokens",
+          "amount": 0.2,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-embedding-2",
+          "tier": "Paid Tier (Text)"
+        },
+        {
+          "index": 1,
+          "metric": "Image embedding tokens",
+          "amount": 0.45,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-embedding-2",
+          "tier": "Paid Tier (Image)"
+        },
+        {
+          "index": 2,
+          "metric": "Audio embedding tokens",
+          "amount": 6.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-embedding-2",
+          "tier": "Paid Tier (Audio)"
+        },
+        {
+          "index": 3,
+          "metric": "Video embedding tokens",
+          "amount": 12,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-embedding-2",
+          "tier": "Paid Tier (Video)"
+        }
+      ],
+      "release": {
+        "date": "2026-04-22",
+        "apiId": "gemini-embedding-2",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "mistral-embed": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Embedding input tokens",
+          "amount": 0.1,
+          "unit": "per_1m_input_tokens",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "codestral-embed": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Code embedding input tokens",
+          "amount": 0.15,
+          "unit": "per_1m_input_tokens",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "gemini-nano-banana-3": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Image output tokens (Standard)",
+          "amount": 30,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Image output tokens (Batch)",
+          "amount": 15,
+          "unit": "per_1m_image_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Batch"
+        },
+        {
+          "index": 2,
+          "metric": "1K image output",
+          "amount": 0.0336,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard (1K)"
+        },
+        {
+          "index": 3,
+          "metric": "2K image output",
+          "amount": 0.0504,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard (2K)"
+        },
+        {
+          "index": 4,
+          "metric": "4K image output",
+          "amount": 0.113,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard (4K)"
+        },
+        {
+          "index": 5,
+          "metric": "8K image output",
+          "amount": 0.3402,
+          "unit": "per_image",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard (8K)"
+        },
+        {
+          "index": 6,
+          "metric": "Text output tokens",
+          "amount": 7.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+          "tier": "Standard"
+        }
+      ],
+      "release": {
+        "date": "2026-12-08",
+        "apiId": "gemini-nano-banana-3",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "flux-1-1-pro": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Standard image output",
+          "amount": 0.04,
+          "unit": "per_image",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Ultra image output (up to 4 MP)",
+          "amount": 0.06,
+          "unit": "per_image",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Ultra"
+        }
+      ]
+    },
+    "genie-4": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Interactive video output (24 fps 16:9 w/ 48 kHz stereo audio)",
+          "amount": 0.1,
+          "unit": "per_second",
+          "source": "https://aistudio.google.com/docs/models/genie-4",
+          "tier": "Standard"
+        },
+        {
+          "index": 1,
+          "metric": "Video output tokens",
+          "amount": 17.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/genie-4",
+          "tier": "Standard"
+        },
+        {
+          "index": 2,
+          "metric": "Prompt input tokens",
+          "amount": 1.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/genie-4",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "flux-3-video": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "T2V / I2V Draft",
+          "amount": 0.06,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "T2V / I2V Draft"
+        },
+        {
+          "index": 1,
+          "metric": "T2V / I2V HD",
+          "amount": 0.17,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "T2V / I2V HD"
+        },
+        {
+          "index": 2,
+          "metric": "T2V / I2V Full HD",
+          "amount": 0.29,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "T2V / I2V FHD"
+        },
+        {
+          "index": 3,
+          "metric": "V2V Draft",
+          "amount": 0.12,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "V2V Draft"
+        },
+        {
+          "index": 4,
+          "metric": "V2V HD",
+          "amount": 0.43,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "V2V HD"
+        },
+        {
+          "index": 5,
+          "metric": "V2V Full HD",
+          "amount": 0.54,
+          "unit": "per_second",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "V2V FHD"
+        }
+      ]
+    },
+    "runway-gen-4-5": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Video output",
+          "amount": 0.12,
+          "unit": "per_second",
+          "source": "https://docs.dev.runwayml.com/guides/pricing/",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "runway-gen-4-turbo": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Video output",
+          "amount": 0.05,
+          "unit": "per_second",
+          "source": "https://docs.dev.runwayml.com/guides/pricing/",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "voxtral-mini-transcribe-3-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Speech transcription",
+          "amount": 0.0035,
+          "unit": "per_minute",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "gemini-transcribe-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Audio input tokens",
+          "amount": 1.25,
+          "unit": "per_1m_audio_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-transcribe-1",
+          "tier": "Paid Tier"
+        },
+        {
+          "index": 1,
+          "metric": "Transcript text output tokens",
+          "amount": 7.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-transcribe-1",
+          "tier": "Paid Tier"
+        }
+      ],
+      "release": {
+        "date": "2026-12-10",
+        "apiId": "gemini-transcribe-1",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "deepgram-nova-3": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Monolingual STT (Pay-as-you-go)",
+          "amount": 0.0048,
+          "unit": "per_minute",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Pay-as-you-go (Monolingual)"
+        },
+        {
+          "index": 1,
+          "metric": "Monolingual STT (Growth)",
+          "amount": 0.0042,
+          "unit": "per_minute",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Growth (Monolingual)"
+        },
+        {
+          "index": 2,
+          "metric": "Multilingual STT (Pay-as-you-go)",
+          "amount": 0.0058,
+          "unit": "per_minute",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Pay-as-you-go (Multilingual)"
+        },
+        {
+          "index": 3,
+          "metric": "Multilingual STT (Growth)",
+          "amount": 0.005,
+          "unit": "per_minute",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Growth (Multilingual)"
+        }
+      ]
+    },
+    "lyria-4": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Full generated song",
+          "amount": 0.1,
+          "unit": "per_song",
+          "source": "https://aistudio.google.com/docs/models/lyria-4",
+          "tier": "Paid Tier"
+        }
+      ]
+    },
+    "gemini-3-8-flash-tts": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text input tokens (through 2026-12-31)",
+          "amount": 0.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts",
+          "tier": "Introductory (through 2026-12-31)",
+          "until": "2026-12-31"
+        },
+        {
+          "index": 1,
+          "metric": "Audio output tokens (through 2026-12-31)",
+          "amount": 9,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts",
+          "tier": "Introductory (through 2026-12-31)",
+          "until": "2026-12-31"
+        },
+        {
+          "index": 2,
+          "metric": "Text input tokens (scheduled 2027-01-01)",
+          "amount": 1,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts",
+          "tier": "Standard (effective 2027-01-01)"
+        },
+        {
+          "index": 3,
+          "metric": "Audio output tokens (scheduled 2027-01-01)",
+          "amount": 18,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts",
+          "tier": "Standard (effective 2027-01-01)"
+        }
+      ],
+      "release": {
+        "date": "2026-09-22",
+        "apiId": "gemini-3.8-flash-tts",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-8-flash-lite-tts": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text input tokens (through 2026-12-31)",
+          "amount": 0.5,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts",
+          "tier": "Introductory (through 2026-12-31)",
+          "until": "2026-12-31"
+        },
+        {
+          "index": 1,
+          "metric": "Audio output tokens (through 2026-12-31)",
+          "amount": 6,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts",
+          "tier": "Introductory (through 2026-12-31)",
+          "until": "2026-12-31"
+        },
+        {
+          "index": 2,
+          "metric": "Text input tokens (scheduled 2027-01-01)",
+          "amount": 1,
+          "unit": "per_1m_input_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts",
+          "tier": "Standard (effective 2027-01-01)"
+        },
+        {
+          "index": 3,
+          "metric": "Audio output tokens (scheduled 2027-01-01)",
+          "amount": 12,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts",
+          "tier": "Standard (effective 2027-01-01)"
+        }
+      ],
+      "release": {
+        "date": "2026-09-22",
+        "apiId": "gemini-3.8-flash-lite-tts",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-live-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Audio input tokens",
+          "amount": 3,
+          "unit": "per_1m_audio_input_tokens",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier"
+        },
+        {
+          "index": 1,
+          "metric": "Audio output tokens",
+          "amount": 12,
+          "unit": "per_1m_audio_output_tokens",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier"
+        },
+        {
+          "index": 2,
+          "metric": "Audio input (effective per-minute)",
+          "amount": 0.005,
+          "unit": "per_minute",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier (Input)"
+        },
+        {
+          "index": 3,
+          "metric": "Audio output (effective per-minute)",
+          "amount": 0.018,
+          "unit": "per_minute",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier (Output)"
+        },
+        {
+          "index": 4,
+          "metric": "Text input tokens",
+          "amount": 0.75,
+          "unit": "per_1m_input_tokens",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier"
+        },
+        {
+          "index": 5,
+          "metric": "Text output tokens",
+          "amount": 4.5,
+          "unit": "per_1m_output_tokens",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "tier": "Paid Tier"
+        }
+      ],
+      "release": {
+        "date": "2026-12-16",
+        "apiId": "gemini-live-1",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "deepgram-aura-2": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "TTS output (Pay-as-you-go)",
+          "amount": 30,
+          "unit": "per_1m_chars",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Pay-as-you-go"
+        },
+        {
+          "index": 1,
+          "metric": "TTS output (Growth)",
+          "amount": 27,
+          "unit": "per_1m_chars",
+          "source": "https://deepgram.com/pricing",
+          "tier": "Growth"
+        }
+      ]
+    },
+    "deepseek-v3-2": {
+      "observations": [
+        {
+          "date": "2026-12-05",
+          "input": 0.259,
+          "output": 0.8,
+          "host": "OpenRouter",
+          "id": "deepseek/deepseek-v3.2",
+          "revision": "router listing",
+          "tier": "base",
+          "region": "unspecified",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "url": "https://github.com/ZmLone/promptbill-online/commit/2a90869e4cdae20e9eacf7fdbd556b54d4cd213e"
+        },
+        {
+          "date": "2026-12-06",
+          "input": 0.28,
+          "output": 0.42,
+          "host": "OpenRouter",
+          "id": "deepseek/deepseek-v3.2",
+          "revision": "router listing",
+          "tier": "base",
+          "region": "unspecified",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "url": "https://github.com/ZmLone/promptbill-online/commit/8ac3cc3d446880ae8c8103b0f765f86d7da36e2f"
+        }
+      ]
+    },
+    "qwen-3-7-flash": {
+      "identityReview": "qwen3-7-flash"
+    },
+    "qwen3-7-flash": {
+      "identityReview": "qwen-3-7-flash"
+    },
+    "cohere-command-r7b": {
+      "identityReview": "command-r7b-12-2024"
+    },
+    "command-r7b-12-2024": {
+      "identityReview": "cohere-command-r7b"
+    },
+    "gemini-4-argon": {
+      "release": {
+        "date": "2026-10-13",
+        "apiId": "gemini-4-argon",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "redirect": {
+        "apiId": "gemini-4-argon",
+        "replacementId": "gemini-4-carbon",
+        "effective": "2026-12-15",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+        "scope": "existing projects only"
+      }
+    },
+    "gemini-3-8-flash": {
+      "release": {
+        "date": "2026-09-02",
+        "apiId": "gemini-3.8-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-7-flash": {
+      "release": {
+        "date": "2026-08-13",
+        "apiId": "gemini-3.7-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "redirect": {
+        "apiId": "gemini-3.7-flash",
+        "replacementId": "gemini-3.8-flash",
+        "effective": null,
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+        "scope": "Gemini API"
+      }
+    },
+    "gemini-3-6-flash": {
+      "release": {
+        "date": "2026-07-21",
+        "apiId": "gemini-3.6-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-5-flash-lite": {
+      "release": {
+        "date": "2026-07-21",
+        "apiId": "gemini-3.5-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-5-flash": {
+      "release": {
+        "date": "2026-05-19",
+        "apiId": "gemini-3.5-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "redirect": {
+        "apiId": "gemini-3.5-flash",
+        "replacementId": "gemini-3.6-flash",
+        "effective": null,
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+        "scope": "Gemini API"
+      }
+    },
+    "gemini-3-1-flash-lite": {
+      "release": {
+        "date": "2026-05-07",
+        "apiId": "gemini-3.1-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-05-07",
+        "replacementId": "gemini-3.5-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-1-pro-preview": {
+      "release": {
+        "date": "2026-02-19",
+        "apiId": "gemini-3.1-pro-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-flash-preview": {
+      "release": {
+        "date": "2025-12-17",
+        "apiId": "gemini-3-flash-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-1-flash-lite-preview": {
+      "release": {
+        "date": "2026-03-03",
+        "apiId": "gemini-3.1-flash-lite-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "shutdown": {
+        "date": "2026-05-25",
+        "replacementId": "gemini-3.1-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-2-5-flash-lite": {
+      "release": {
+        "date": "2025-07-22",
+        "apiId": "gemini-2.5-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-1-flash-image-preview": {
+      "release": {
+        "date": "2026-02-26",
+        "apiId": "gemini-3.1-flash-image-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "shutdown": {
+        "date": "2026-06-25",
+        "replacementId": "gemini-nano-banana-3",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-3-pro-image-preview": {
+      "release": {
+        "date": "2025-11-20",
+        "apiId": "gemini-3-pro-image-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "shutdown": {
+        "date": "2026-06-25",
+        "replacementId": "gemini-3-pro-image",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-omni-1-2-flash": {
+      "release": {
+        "date": "2026-11-05",
+        "apiId": "gemini-omni-1.2-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      }
+    },
+    "gemini-omni-1-1-flash": {
+      "release": {
+        "date": "2026-08-27",
+        "apiId": "gemini-omni-1.1-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "redirect": {
+        "apiId": "gemini-omni-1.1-flash",
+        "replacementId": "gemini-omni-1.2-flash",
+        "effective": "2026-12-10",
+        "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+        "scope": "Gemini API"
+      }
+    },
+    "voxtral-mini-tts-3-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text-to-speech characters",
+          "amount": 13,
+          "unit": "per_1m_chars",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "liquid-d1-3-ultra": {
+      "decisionRate": {
+        "model": "d1.3-ultra",
+        "url": "https://www.liquid.ai/pricing?view=api",
+        "currency": "USD",
+        "unit": "1M tokens",
+        "input": 0.042,
+        "output": 0
+      }
+    },
+    "flux-2-pro": {
+      "priceFloors": {
+        "url": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+        "currency": "USD",
+        "unit": "megapixel",
+        "generation": 0.03,
+        "editing": 0.045,
+        "mode": "starting prices only"
+      }
+    },
+    "mistral-large-2407": {
+      "routeReview": {
+        "url": "https://openrouter.ai/mistralai/mistral-large-2407",
+        "resolvedListing": "mistralai/mistral-large-2512",
+        "action": "Do not transfer terms from a different model revision"
+      }
+    },
+    "mistral-large": {
+      "routeReview": {
+        "url": "https://openrouter.ai/mistralai/mistral-large",
+        "resolvedListing": "mistralai/mistral-large-4-0",
+        "action": "Do not transfer terms from a different model revision"
+      }
+    }
+  }
+}

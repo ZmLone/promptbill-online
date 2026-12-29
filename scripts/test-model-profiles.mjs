@@ -1,0 +1,126 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {quoteText,quoteUnit,priceSeries,performanceSeries,compareTextCosts,buildProfile} from '../src/lib/modelProfile.mjs';
+import {calculateModelCost} from '../src/lib/pricingEngine.ts';
+const read=path=>JSON.parse(readFileSync(path,'utf8'));
+const d=read('node_modules/.cache/model-review/_audit.json');
+const models=read('src/data/models.json');
+const values=Object.values(d);
+const haiku=d['claude-haiku-5-5'], mini=d['gpt-4-1-mini'], astra=d['gpt-6-3-astra'];
+const ask={input:100000,output:1000,calls:3000};
+const close=(a,b,tolerance=1e-9)=>assert(Math.abs(a-b)<=tolerance, a+' vs '+b);
+test('exactly one profile per source slug, never an inferred rank or latency',()=>{
+  assert.equal(values.length,models.length);
+  for (const m of models) {
+    const p=d[m.slug];
+    assert.equal(p.slug,m.slug);
+    assert(!('score' in p || 'tokPerSec' in p || 'rank' in p));
+    assert.deepEqual(p.performanceSeries,[]);
+    if (p.direct?.example) assert.equal(p.direct.example.body.model,p.direct.apiId);
+  }
+});
+test('quote each reviewed direct rate through independent pricing paths',()=>{
+  let cases=0;
+  for (const m of models) {
+    const p=d[m.slug];
+    if(!p.direct?.quote) continue;
+    for (const input of [1,100000,100001,272000,272001]) for(const cache of [0,100]){
+      if(input+1000>p.direct.context) continue;
+      const a=quoteText(p,{...ask,input,reads:input*cache/100});
+      const b=calculateModelCost(m,{inputTokensPerCall:input,outputTokensPerCall:1000,callsPerDay:100,
+        cacheHitPercent:cache,batchPercent:0});
+      close(a.total,b.monthlyTotalCost,0.00006);
+      cases++;
+    }
+  }
+  assert(cases>250);
+  console.log('Direct cost comparisons', cases);
+});
+test('full-request tiers, exact thresholds and explicit batch prices',()=>{
+  close(quoteText(haiku,ask).total,31.5);
+  assert.equal(quoteText(haiku,ask).nextTierStartsAt,100001);
+  close(quoteText(haiku,{...ask,input:100001}).total,157.5015);
+  close(quoteText(haiku,{...ask,mode:'batch'}).total,15.75);
+  close(quoteText(astra,{input:272000,output:1000}).total,2.216);
+  close(quoteText(astra,{input:272001,output:1000}).total,4.412016);
+});
+test('no double count of reads or writes, explicit TTL',()=>{
+  close(quoteText(haiku,{input:1000,reads:500,writes:200,ttl:'5m',output:0}).total,0.00006);
+  close(quoteText(haiku,{input:1000,reads:500,writes:200,ttl:'1h',output:0}).total,0.000075);
+  assert.throws(()=>quoteText(haiku,{...ask,mode:'batch',reads:50}));
+  assert.throws(()=>quoteText(haiku,{...ask,writes:10,ttl:'12h'}));
+});
+test('no silent fallback on invalid quantities or unsupported modes',()=>{
+  for(const patch of [{input:0},{calls:0},{reads:100001},{reads:99999,writes:2},{input:2.5},
+    {output:128001},{output:-1},{input:1000000},{calls:Infinity},{mode:'priority'}])
+    assert.throws(()=>quoteText(haiku,{...ask,...patch}));
+  assert.throws(()=>quoteText(d['text-embedding-3-small'],ask));
+  assert.throws(()=>quoteText({...mini,observed:'2027-01-14'},ask));
+});
+test('host-specific output limits remain separate from developer specification',()=>{
+  assert.equal(mini.direct.outputLimit,32768);
+  const azure=mini.routes.find(r=>r.host==='Azure');
+  assert(azure.review.includes('exceeds_direct_output'));
+  assert.throws(()=>quoteText(mini,{...ask,output:32769}));
+  assert.equal(mini.direct.snapshot,'gpt-4.1-mini-2025-04-14');
+  assert.equal(mini.shutdown.replacementId,'gpt-6-luna');
+});
+test('host variation and rolling aliases never silently replace a direct quote',()=>{
+  assert.equal(haiku.routerDifferences[0].observed,0.01);
+  assert.equal(haiku.routerDifferences[0].prior,0.05);
+  assert.equal(haiku.direct.quote.standard[0].read,0.01);
+  assert.equal(d['gemini-4-argon'].redirect.replacementId,'gemini-4-carbon');
+  assert(!d['gemini-4-argon'].shutdown);
+  assert(!d['gemini-embedding-001'].shutdown);
+  assert.equal(d['gemini-embedding-001'].earliestShutdown.date,'2028-05-14');
+  assert.equal(d['cohere-command-r7b'].identityReview,'command-r7b-12-2024');
+  assert.equal(d['auto'].router.variableRate,true);
+});
+test('conditional prices, precision and source lineage survive projection',()=>{
+  assert.deepEqual(d['qwen3-7-flash'].router.tariff.overrides.map(x=>x.boundary),[32000,256000]);
+  assert.equal(d['minimax-m3-1-flash'].router.tariff.overrides[0].kind,'time');
+  assert.equal(haiku.router.batch.id,'anthropic/claude-haiku-5.5:batch');
+  assert.equal(d['kilo-minimax-minimax-m4'].gateway.listing,'minimax/minimax-m4');
+  assert.equal(d['glm-4-5'].inactiveRoute.host,'OpenRouter');
+});
+test('media and embedding line items use native quantities and effective dates',()=>{
+  close(quoteUnit(d['text-embedding-3-large'],0,1000000).charge,0.13);
+  close(quoteUnit(d['runway-gen-4-turbo'],0,10).charge,0.5);
+  close(quoteUnit(d['flux-1-1-pro'],1,5).charge,0.3);
+  close(quoteUnit(d['deepgram-aura-2'],0,1000).charge,0.03);
+  const tts=d['gemini-3-8-flash-tts'];
+  assert.throws(()=>quoteUnit(tts,2,1000));
+  assert.throws(()=>quoteUnit({...tts,observed:'2027-01-01'},0,1000));
+  close(quoteUnit({...tts,observed:'2027-01-01'},2,1000000).charge,1);
+});
+test('same revision and host required for price charts',()=>{
+  const [a,b]=d['deepseek-v3-2'].histories[0].points;
+  assert.equal(priceSeries([b,a])[0].points[0].date,a.date);
+  for(const key of ['host','tier','region','currency','id','unit','revision'])
+    assert.equal(priceSeries([a,{...b,[key]:'other'}]).length,0);
+  assert.throws(()=>priceSeries([a,a]));
+  assert.throws(()=>priceSeries([{...a,url:null}]));
+});
+test('synthetic performance fixtures require compatible method and sufficient fields',()=>{
+  const a={...d['deepseek-v3-2'].histories[0].points[0],metric:'ttft',unit:'ms',value:200,sampleCount:100,
+    percentile:'p50',windowMinutes:30,inputTokens:1000,outputTokens:50,concurrency:1,reasoningEffort:'none',method:'test fixture'};
+  const b={...a,date:'2026-12-06'};
+  assert.equal(performanceSeries([a,b]).length,1);
+  assert.equal(performanceSeries([a,{...b,percentile:'p95'}]).length,0);
+  assert.throws(()=>performanceSeries([{...a,sampleCount:0}]));
+});
+test('comparison excludes unknowns, incompatible features and sunsets',()=>{
+  const {priced,excluded}=compareTextCosts([haiku,mini,d['claude-opus-5-5']],ask,{tools:true});
+  assert.equal(priced[0].slug,haiku.slug);
+  assert.equal(excluded[0].slug,mini.slug);
+  assert.equal(compareTextCosts([haiku],ask,{jsonSchema:true}).priced.length,0);
+});
+test('reject stale references and changed native rates',()=>{
+  const a=read('src/data/modelProfiles/direct-2026-12-29.json');
+  const r=read('src/data/modelProfiles/router-2026-12-29.json');
+  const model=models.find(m=>m.slug==='text-embedding-3-small');
+  assert.throws(()=>buildProfile(model,a,{...r,observed:'2020-01-01'}));
+  model.structuredRates[0].amountUsd=42;
+  assert.throws(()=>buildProfile(model,a,r));
+});
