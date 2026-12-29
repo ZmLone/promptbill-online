@@ -2391,6 +2391,14 @@
               "output": 20,
               "read": 0.2
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.1
+            }
           ]
         }
       },
@@ -2398,6 +2406,10 @@
         "date": "2026-11-10",
         "apiId": "gemini-4-carbon",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
     },
     "gemini-4-neon": {
@@ -2432,6 +2444,14 @@
               "output": 15,
               "read": 0.15
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 7.5,
+              "read": 0.075
+            }
           ]
         }
       },
@@ -2439,6 +2459,10 @@
         "date": "2026-11-18",
         "apiId": "gemini-4-neon",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
     },
     "gemini-4-hydrogen": {
@@ -2473,6 +2497,14 @@
               "output": 7.5,
               "read": 0.075
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 3.75,
+              "read": 0.0375
+            }
           ]
         }
       },
@@ -2480,6 +2512,10 @@
         "date": "2026-11-12",
         "apiId": "gemini-4-hydrogen",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
     },
     "text-embedding-3-small": {
@@ -3789,6 +3825,28 @@
         "date": "2026-06-30",
         "apiId": "gemini-3.1-flash-lite-image",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-flash-lite-image",
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+        "context": 65536,
+        "outputLimit": 4096,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "document"
+        ],
+        "outputs": [
+          "image",
+          "text"
+        ],
+        "tools": false,
+        "jsonSchema": false
       }
     },
     "gemini-3-1-flash-image": {
@@ -3931,7 +3989,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-2-5-flash-image": {
       "unitRates": [
@@ -4148,7 +4210,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "codestral-embed": {
       "unitRates": [
@@ -4160,7 +4226,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-nano-banana-3": {
       "unitRates": [
@@ -4361,7 +4431,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-transcribe-1": {
       "unitRates": [
@@ -4627,7 +4701,16 @@
           "unit": "1M text tokens",
           "url": "https://github.com/ZmLone/promptbill-online/commit/8ac3cc3d446880ae8c8103b0f765f86d7da36e2f"
         }
-      ]
+      ],
+      "release": {
+        "date": "2025-12-01",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+        "scope": "model weights"
+      }
     },
     "qwen-3-7-flash": {
       "identityReview": "qwen3-7-flash",
@@ -4884,6 +4967,43 @@
         "date": "2026-09-02",
         "apiId": "gemini-3.8-flash",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      "direct": {
+        "apiId": "gemini-3.8-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "validThrough": "2026-12-31",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 3.75,
+              "read": 0.075
+            }
+          ]
+        }
       }
     },
     "gemini-3-7-flash": {
@@ -4912,6 +5032,28 @@
         "date": "2026-07-21",
         "apiId": "gemini-3.5-flash-lite",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite"
+      },
+      "direct": {
+        "apiId": "gemini-3.5-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
       }
     },
     "gemini-3-5-flash": {
@@ -4938,6 +5080,42 @@
         "date": "2027-05-07",
         "replacementId": "gemini-3.5-flash-lite",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.25,
+              "output": 1.5,
+              "read": 0.025
+            }
+          ]
+        }
       }
     },
     "gemini-3-1-pro-preview": {
@@ -4945,6 +5123,28 @@
         "date": "2026-02-19",
         "apiId": "gemini-3.1-pro-preview",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-pro-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
       }
     },
     "gemini-3-flash-preview": {
@@ -4971,6 +5171,42 @@
         "date": "2025-07-22",
         "apiId": "gemini-2.5-flash-lite",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-lite"
+      },
+      "direct": {
+        "apiId": "gemini-2.5-flash-lite",
+        "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.01
+            }
+          ]
+        }
       }
     },
     "gemini-3-1-flash-image-preview": {
@@ -5002,6 +5238,28 @@
         "date": "2026-11-05",
         "apiId": "gemini-omni-1.2-flash",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-omni-flash"
+      },
+      "direct": {
+        "apiId": "gemini-omni-1.2-flash",
+        "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+        "context": 131072,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ]
       }
     },
     "gemini-omni-1-1-flash": {
@@ -5028,7 +5286,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/voxtral-mini-tts-3-1"
+      }
     },
     "liquid-d1-3-ultra": {
       "decisionRate": {
@@ -5308,6 +5570,975 @@
           "tier": "Quality (1 MP)"
         }
       ]
+    },
+    "deepseek-v4-1-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-flash",
+        "snapshot": "DeepSeek-V4.1-Flash-1214",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 4.1",
+          "value": 61.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "Terminal Bench Science 0.1",
+          "value": 46.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "SWE-sweep",
+          "value": 13.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "OSWorld V2.1 (offline subset)",
+          "value": 83.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Official offline subset (82 tasks without internet access).",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "THU-ResearchMath",
+          "value": 65.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Private test set of 65 research-level mathematics problems from Tsinghua University.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        }
+      ]
+    },
+    "deepseek-v4-1-flash-1017": {
+      "release": {
+        "date": "2026-10-17",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-flash",
+        "snapshot": "DeepSeek-V4.1-Flash-1017",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "evaluations": [
+        {
+          "name": "HLE (without tools)",
+          "value": 42.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1017 full HLE without tools (44.0% on pure-text subset).",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "value": 42.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Claude Code framework.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "value": 77,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Mini-SWE-V2 framework.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "Chartography (with tools)",
+          "value": 83,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Reported in DeepSeek-V4.1-Flash-1017 update.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "BabyVision (with tools)",
+          "value": 92.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Reported in DeepSeek-V4.1-Flash-1017 update.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "ZeroBench-main (with tools, Pass@5)",
+          "value": 51,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Pass@5.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        }
+      ]
+    },
+    "deepseek-v4-pro-0813": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-08-13",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-v4-pro",
+        "snapshot": "DeepSeek-V4-Pro-0813",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "evaluations": [
+        {
+          "name": "HLE (without tools)",
+          "value": 42.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "HLE (with tools)",
+          "value": 60,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 87.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 62.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "Toolathlon-Verified",
+          "value": 74.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        }
+      ]
+    },
+    "deepseek-v4-pro": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-04-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-v4-pro",
+        "snapshot": "DeepSeek-V4-Pro-0813",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-08-21",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 83.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 59.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        },
+        {
+          "name": "Chartography",
+          "value": 64.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4-Flash-Vision-Exp multimodal agent benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        }
+      ]
+    },
+    "deepseek-v4-flash-0731": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-07-31",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 82.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 54.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        },
+        {
+          "name": "Toolathlon-Verified",
+          "value": 70.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        }
+      ]
+    },
+    "deepseek-v4-flash": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-04-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      }
+    },
+    "deepseek-chat": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-07-24",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      }
+    },
+    "deepseek-v3-2-exp": {
+      "release": {
+        "date": "2025-09-29",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
+        "scope": "model weights"
+      }
+    },
+    "deepseek-v3-1-terminus": {
+      "release": {
+        "date": "2025-09-22",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://github.com/deepseek-ai/deepseek-v3",
+        "scope": "code and weights (check repo model license)"
+      }
+    },
+    "deepseek-chat-v3-1": {
+      "release": {
+        "date": "2025-08-21",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-bench Verified",
+          "value": 66,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        },
+        {
+          "name": "SWE-bench Multilingual",
+          "value": 54.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        },
+        {
+          "name": "Terminal-bench",
+          "value": 31.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        }
+      ]
+    },
+    "deepseek-r1-0528": {
+      "release": {
+        "date": "2025-05-28",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+        "scope": "model weights"
+      },
+      "evaluations": [
+        {
+          "name": "AIME 2025",
+          "value": 87.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "GPQA",
+          "value": 81,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "LiveCodeBench v6",
+          "value": 73.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "Aider",
+          "value": 71.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        }
+      ]
+    },
+    "deepseek-chat-v3-0324": {
+      "release": {
+        "date": "2025-03-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "evaluations": [
+        {
+          "name": "MMLU-Pro",
+          "value": 81.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "GPQA",
+          "value": 68.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "AIME",
+          "value": 59.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "LiveCodeBench",
+          "value": 49.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        }
+      ]
+    },
+    "grok-4-7": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/grok-4-7"
+      },
+      "release": {
+        "date": "2026-09-21",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.7",
+        "url": "https://docs.x.ai/developers/grok-4-7",
+        "context": 500000,
+        "cutoff": "2026-05",
+        "outputLimitNote": "No separate text output limit; bounded by 500,000-token context window.",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "grok-4-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/models/grok-4.6"
+      },
+      "release": {
+        "date": "2026-08-12",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.6",
+        "url": "https://docs.x.ai/developers/models/grok-4.6",
+        "context": 500000,
+        "outputLimitNote": "No separate text output limit; bounded by 500,000-token context window.",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Standard",
+            "rps": 150,
+            "tpm": 50000000
+          }
+        ]
+      }
+    },
+    "grok-4-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/models/grok-4.5"
+      },
+      "release": {
+        "date": "2026-07-08",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.5",
+        "url": "https://docs.x.ai/developers/models/grok-4.5",
+        "context": 500000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Standard",
+            "rps": 150,
+            "tpm": 50000000
+          }
+        ]
+      }
+    },
+    "grok-4-3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/models/grok-4.3"
+      },
+      "direct": {
+        "apiId": "grok-4.3",
+        "url": "https://docs.grok.com/developers/models/grok-4.3",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "grok-4-20": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/models/grok-4.20"
+      },
+      "release": {
+        "date": "2026-03-10",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.20",
+        "url": "https://docs.grok.com/developers/models/grok-4.20",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "grok-4-20-multi-agent": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/pricing"
+      },
+      "release": {
+        "date": "2026-03-10",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.20-multi-agent-0309",
+        "url": "https://docs.grok.com/developers/pricing",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "mistral-large-4-0": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0"
+      },
+      "license": {
+        "name": "Mistral Ecosystem Open Weight License",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-large-4-0",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "mistral-small-2603": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-small-2603",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-14b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-14b-2512",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-8b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-8b-2512",
+        "url": "https://docs.mistral.ai/models",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-3b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-3b-2512",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "codestral-2508": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-12-31",
+        "url": "https://docs.mistral.ai/models"
+      }
+    },
+    "mistral-large-2512": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2027-04-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-4-0"
+      }
+    },
+    "mistral-medium-3-5": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2027-04-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-4-0"
+      }
+    },
+    "devstral-2512": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-medium-3-5"
+      }
+    },
+    "mistral-nemo": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "ministral-8b-2512"
+      }
+    },
+    "mistral-small-3-2-24b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mixtral-8x22b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-03-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-small-3-1-24b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-11-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-small-24b-instruct-2501": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-11-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-saba": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-09-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
     }
   }
 }

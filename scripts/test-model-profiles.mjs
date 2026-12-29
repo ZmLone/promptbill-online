@@ -175,3 +175,22 @@ test('Stage 9E.3 shared identities, gateway coverage, Cohere fixes and BFL unit 
   close(quoteUnit(d['flux-2-pro'],1,4).charge,0.18);
 });
 
+test('Stage 9E.4 DeepSeek, xAI, Google Gemini and Mistral direct specs and lifecycle',()=>{
+  assert.equal(d['deepseek-v4-1-flash'].direct.outputLimit,393216);
+  assert.equal(d['deepseek-v4-1-flash'].evaluations.length,5);
+  assert.equal(d['deepseek-v4-pro-0813'].availability.status,'Active');
+  assert.equal(d['deepseek-v3-2'].license.name,'MIT');
+  assert.equal(d['grok-4-7'].direct.context,500000);
+  assert.equal(d['grok-4-7'].release.date,'2026-09-21');
+  close(quoteText(d['gemini-4-carbon'],{...ask,mode:'batch'}).total,630);
+  close(quoteText(d['gemini-3-8-flash'],ask).total,236.25);
+  close(quoteText(d['gemini-3-1-flash-lite'],ask).total,79.5);
+  close(quoteText(d['gemini-2-5-flash-lite'],ask).total,31.2);
+  assert.equal(d['gemini-omni-1-2-flash'].direct.context,131072);
+  assert.equal(d['mistral-large-4-0'].license.name,'Mistral Ecosystem Open Weight License');
+  assert.equal(d['mistral-small-2603'].license.name,'Apache-2.0');
+  assert.equal(d['codestral-2508'].shutdown.date,'2026-12-31');
+  assert.equal(d['devstral-2512'].shutdown.date,'2026-07-31');
+});
+
+
