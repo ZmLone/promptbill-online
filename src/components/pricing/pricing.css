@@ -125,6 +125,7 @@
   border-radius: var(--pb-radius-lg);
   background: var(--pb-surface);
   scrollbar-color: var(--pb-border-strong) transparent;
+  contain: layout style;
 }
 
 [data-pb-surface="app"] .pb-pricing .pb-pricing-scroll:focus-visible {
@@ -268,5 +269,10 @@
 @media (prefers-reduced-motion: reduce) {
   [data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr {
     transition: none;
+  }
+
+  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg,
+  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg * {
+    transition: none !important;
   }
 }

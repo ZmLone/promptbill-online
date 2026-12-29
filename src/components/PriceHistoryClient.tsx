@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import type { CatalogModel } from '../lib/catalog';
 import {
@@ -16,6 +16,15 @@ import {
   historySourceLabel,
 } from '../lib/pricingDisplay';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
+
+const CHART_WIDTH = 940;
+const CHART_HEIGHT = 310;
+const CHART_PAD_LEFT = 60;
+const CHART_PAD_RIGHT = 24;
+const CHART_PAD_TOP = 24;
+const CHART_PAD_BOTTOM = 40;
+const CHART_PLOT_W = CHART_WIDTH - CHART_PAD_LEFT - CHART_PAD_RIGHT;
+const CHART_PLOT_H = CHART_HEIGHT - CHART_PAD_TOP - CHART_PAD_BOTTOM;
 
 function fmtShortDate(iso: string): string {
   const parts = iso.split('-');
@@ -262,14 +271,13 @@ export function PriceHistoryClient({
     return { yMin: lower, yMax: finalUpper, yTicks: ticks };
   }, [computedSeries]);
 
-  const width = 940;
-  const height = 310;
-  const padLeft = 60;
-  const padRight = 24;
-  const padTop = 24;
-  const padBottom = 40;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const width = CHART_WIDTH;
+  const height = CHART_HEIGHT;
+  const padLeft = CHART_PAD_LEFT;
+  const padRight = CHART_PAD_RIGHT;
+  const padTop = CHART_PAD_TOP;
+  const plotW = CHART_PLOT_W;
+  const plotH = CHART_PLOT_H;
 
   const getX = (dateStr: string) => {
     const idx = dateIndexMap.get(dateStr) ?? 0;
@@ -353,15 +361,70 @@ export function PriceHistoryClient({
     [computedSeries],
   );
 
+  const chartLines = useMemo<ChartLineData[]>(() => {
+    const totalDates = timelineDates.length;
+    const xOf = (dateStr: string) => {
+      const idx = dateIndexMap.get(dateStr) ?? 0;
+      if (totalDates <= 1) return CHART_PAD_LEFT + CHART_PLOT_W / 2;
+      return CHART_PAD_LEFT + (idx / (totalDates - 1)) * CHART_PLOT_W;
+    };
+    const ySpan = yMax - yMin || 1;
+    const yOf = (pct: number) => {
+      const ratio = (pct - yMin) / ySpan;
+      return CHART_PAD_TOP + CHART_PLOT_H - Math.max(0, Math.min(1, ratio)) * CHART_PLOT_H;
+    };
+
+    return chartSeries.map((series, sIdx) => {
+      const microOffset = series.metricChange.kind === 'flat' ? ((sIdx % 5) - 2) * 0.6 : 0;
+      const cmds: string[] = [];
+      if (series.normalizedPts.length > 1) {
+        series.normalizedPts.forEach((pt, idx) => {
+          const x = xOf(pt.date);
+          const y = yOf(pt.pctFromStart) + microOffset;
+          if (idx === 0) {
+            cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
+          } else {
+            const prevY = yOf(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
+            cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
+            cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+          }
+        });
+      }
+      const points = series.normalizedPts.map((pt) => ({
+        date: pt.date,
+        cx: xOf(pt.date),
+        cy: yOf(pt.pctFromStart) + microOffset,
+      }));
+      return {
+        id: series.id,
+        color: series.color,
+        pathD: cmds.length > 0 ? cmds.join(' ') : null,
+        points,
+      };
+    });
+  }, [chartSeries, dateIndexMap, timelineDates.length, yMin, yMax]);
+
+  const activeChartLine = useMemo(
+    () => (activeId ? chartLines.find((l) => l.id === activeId) ?? null : null),
+    [chartLines, activeId],
+  );
+
+  const selectedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
   const handleToggleInspect = useCallback((id: string) => {
     setSelectedId((prev) => (prev === id ? null : id));
   }, []);
 
   const handleHoverEnter = useCallback((id: string) => {
+    if (selectedIdRef.current !== null) return;
     setHoveredId(id);
   }, []);
 
   const handleHoverLeave = useCallback(() => {
+    if (selectedIdRef.current !== null) return;
     setHoveredId(null);
   }, []);
 
@@ -554,64 +617,41 @@ export function PriceHistoryClient({
                   );
                 })}
 
-                {chartSeries.map((series, sIdx) => {
-                  if (series.normalizedPts.length === 0) return null;
-                  const isActive = activeId === series.id;
-                  const isDimmed = activeId !== null && !isActive;
-                  const microOffset =
-                    series.metricChange.kind === 'flat' ? ((sIdx % 5) - 2) * 0.6 : 0;
+                <g style={{ opacity: activeId ? 0.2 : 1 }}>
+                  <HistoryChartBaseLayer
+                    lines={chartLines}
+                    onHoverEnter={handleHoverEnter}
+                    onHoverLeave={handleHoverLeave}
+                    onToggleInspect={handleToggleInspect}
+                  />
+                </g>
 
-                  const cmds: string[] = [];
-                  if (series.normalizedPts.length > 1) {
-                    series.normalizedPts.forEach((pt, idx) => {
-                      const x = getX(pt.date);
-                      const y = getY(pt.pctFromStart) + microOffset;
-                      if (idx === 0) {
-                        cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
-                      } else {
-                        const prevY =
-                          getY(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
-                        cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
-                        cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
-                      }
-                    });
-                  }
-
-                  return (
-                    <g
-                      key={series.id}
-                      onMouseEnter={() => handleHoverEnter(series.id)}
-                      onMouseLeave={handleHoverLeave}
-                      onClick={() => handleToggleInspect(series.id)}
-                      className="cursor-pointer"
-                    >
-                      {cmds.length > 0 ? (
-                        <path
-                          d={cmds.join(' ')}
-                          fill="none"
-                          stroke={series.color}
-                          strokeWidth={isActive ? 3 : 1.75}
-                          strokeDasharray={isActive ? undefined : '4 3'}
-                          strokeOpacity={isDimmed ? 0.16 : isActive ? 1 : 0.72}
-                        />
-                      ) : null}
-                      {series.normalizedPts.map((pt) => {
-                        const cx = getX(pt.date);
-                        const cy = getY(pt.pctFromStart) + microOffset;
-                        return (
-                          <circle
-                            key={`${series.id}-${pt.date}`}
-                            cx={cx}
-                            cy={cy}
-                            r={isActive ? 4.5 : 2.8}
-                            fill={series.color}
-                            fillOpacity={isDimmed ? 0.16 : 1}
-                          />
-                        );
-                      })}
-                    </g>
-                  );
-                })}
+                {activeChartLine ? (
+                  <g
+                    onClick={() => handleToggleInspect(activeChartLine.id)}
+                    className="cursor-pointer"
+                  >
+                    {activeChartLine.pathD ? (
+                      <path
+                        d={activeChartLine.pathD}
+                        fill="none"
+                        stroke={activeChartLine.color}
+                        strokeWidth={3}
+                        strokeOpacity={1}
+                      />
+                    ) : null}
+                    {activeChartLine.points.map((pt) => (
+                      <circle
+                        key={`active-${activeChartLine.id}-${pt.date}`}
+                        cx={pt.cx}
+                        cy={pt.cy}
+                        r={4.5}
+                        fill={activeChartLine.color}
+                        fillOpacity={1}
+                      />
+                    ))}
+                  </g>
+                ) : null}
               </svg>
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--pb-ink-muted)]">
@@ -789,6 +829,60 @@ export function PriceHistoryClient({
     </div>
   );
 }
+
+interface ChartLineData {
+  id: string;
+  color: string;
+  pathD: string | null;
+  points: Array<{ date: string; cx: number; cy: number }>;
+}
+
+const HistoryChartBaseLayer = React.memo(function HistoryChartBaseLayer({
+  lines,
+  onHoverEnter,
+  onHoverLeave,
+  onToggleInspect,
+}: {
+  lines: ChartLineData[];
+  onHoverEnter: (id: string) => void;
+  onHoverLeave: () => void;
+  onToggleInspect: (id: string) => void;
+}) {
+  return (
+    <>
+      {lines.map((line) => (
+        <g
+          key={line.id}
+          onMouseEnter={() => onHoverEnter(line.id)}
+          onMouseLeave={onHoverLeave}
+          onClick={() => onToggleInspect(line.id)}
+          className="cursor-pointer"
+        >
+          {line.pathD ? (
+            <path
+              d={line.pathD}
+              fill="none"
+              stroke={line.color}
+              strokeWidth={1.75}
+              strokeDasharray="4 3"
+              strokeOpacity={0.72}
+            />
+          ) : null}
+          {line.points.map((pt) => (
+            <circle
+              key={`${line.id}-${pt.date}`}
+              cx={pt.cx}
+              cy={pt.cy}
+              r={2.8}
+              fill={line.color}
+              fillOpacity={1}
+            />
+          ))}
+        </g>
+      ))}
+    </>
+  );
+});
 
 interface HistoryTableRowData {
   id: string;

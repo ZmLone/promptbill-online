@@ -10,7 +10,7 @@ Scope covers the five approved Stage 8F.2 pricing intelligence routes confirmed 
 | Cloudflare production build for PR #57 | [`f83ec526-3a79-4d7b-8af3-ccf81e555297`](https://dash.cloudflare.com/49c92e0771fc4c0e047fa5530b56bea3/workers/services/view/promptbill-online/production/builds/f83ec526-3a79-4d7b-8af3-ccf81e555297) (completed `2026-12-29T12:56:41Z`) | **SUCCESS** |
 | Live production smoke (all 4 Stage 8F.1 routes) | Read-only GET probes on `https://promptbill.online` (`/workloads`, `/watchlist`, `/alerts`, `/updates`) | **4/4 PASS** (HTTP `200`, `data-pb-surface="app"`, `legacy_shell=False`, single `<h1>`, exact canonicals, all 5 security headers: `HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Referrer-Policy`) |
 | Frozen Stage 8F integrated baseline | `13c68fe81e65d084139f3f62cd19ee5a782be8c5` (PR #56) | Recorded for traceability |
-| Candidate branch & source checkpoint | `design/stage-8f2-pricing-intelligence` (impl `ec16639`, polish/memo `d41e75f90c83cec688efa69aefde3b2827a0f3db`) | Ready for founder review |
+| Candidate branch & review pass | `design/stage-8f2-pricing-intelligence` (impl `ec16639`, polish/memo `d41e75f`, review packet `a808923`, plus final targeted Price History performance fix commit on Draft PR #58) | Ready for founder review |
 
 **Build fixture:** Both baseline (`3655b54`) and candidate (`d41e75f`) built with identical deterministic settings: Redis environment variables unset and `openrouter.ai/api/v1/models` intercepted to return HTTP `503` via an external preload shim so both exports exercised the built-in catalog fallback identically.
 
@@ -62,9 +62,9 @@ Reuses `ProductionAppShell`, Precision tokens, and existing canonical engines wi
 | Route | HTML-linked gzip JS (KiB) | Delta | HTML gzip (KiB) | Delta |
 | --- | ---: | ---: | ---: | ---: |
 | `/pricing/cheapest-models` | 197.5 → **187.7** | **-9.8** | 30.2 → **31.3** | +1.1 |
-| `/pricing/price-history` | 200.0 → **189.7** | **-10.2** | 34.2 → **37.2** | +3.0 |
+| `/pricing/price-history` | 200.0 → **190.0** | **-9.9** | 34.2 → **37.2** | +3.0 |
 | `/pricing/ai-subscriptions` | 209.8 → **194.1** | **-15.8** | 15.8 → **16.7** | +0.9 |
-| `/pricing/image-models` | 209.8 → **194.1** | **-15.8** | 47.4 → **57.2** | +9.9 |
+| `/pricing/image-models` | 209.8 → **194.1** | **-15.8** | 47.4 → **57.2** | +9.8 |
 | `/pricing/video-models` | 209.8 → **194.1** | **-15.8** | 23.5 → **28.5** | +4.9 |
 | `/pricing` *(shared hub)* | 186.1 → **187.7** | +1.6 | 49.8 → **52.2** | +2.5 |
 | `/` *(unaffected control)* | 207.6 → **207.1** | -0.4 | — | — |
@@ -72,24 +72,78 @@ Reuses `ProductionAppShell`, Precision tokens, and existing canonical engines wi
 
 ### Paired Cold Chromium Performance ([PERFORMANCE.csv](PERFORMANCE.csv))
 
-Measured across alternating fresh contexts (`n=5` paired runs per profile on the 5 Stage 8F.2 routes; `n=3` on controls `/pricing`, `/`, `/workloads`, `/about`), cache disabled, exact `promptbill-consent-v1` declined seed, desktop `1440×900` unthrottled, mobile `390×844` with `4×` CPU slowdown + `40 ms` RTT / `10 Mbps` down / `5 Mbps` up:
+Measured across alternating fresh contexts (`n=5` paired runs per profile on the 5 Stage 8F.2 routes; `n=3` on controls `/pricing`, `/`, `/workloads`, `/about`), cache disabled, exact `promptbill-consent-v1` declined seed, desktop `1440×900` unthrottled, mobile `390×844` with `4×` CPU slowdown + `40 ms` RTT / `10 Mbps` down / `5 Mbps` up (`/pricing/price-history` and `/pricing` refreshed after the targeted performance fix):
 
 - **Speculative prefetch requests (`PF`):** **`0.0 KiB`** across all **36/36** profiles.
 - **CLS (p75):** **`0.0000`** across all **36/36** profiles.
 - **Cold compressed JS (`JSgz`):** dropped on ALL 5 Stage 8F.2 routes:
   - `/pricing/cheapest-models`: **-30.9 to -110.2 KiB**
-  - `/pricing/price-history`: **-46.5 to -145.1 KiB**
+  - `/pricing/price-history`: **-50.9 to -144.2 KiB**
   - `/pricing/ai-subscriptions`: **-112.3 to -156.8 KiB**
   - `/pricing/image-models`: **-283.3 to -345.4 KiB**
   - `/pricing/video-models`: **-280.0 to -342.0 KiB**
-  - Unaffected controls (`/`, `/workloads`, `/about`): **+0.0 to +0.1 KiB**; shared `/pricing`: **+7.1 KiB** (within `<= +12 KiB`).
-- **Peak p75 LCP:** **`1,204 ms`** across all 36 profiles (far below the `2,500 ms` budget).
-- **Measurement note on `PERFORMANCE.csv` total transfer column:** Playwright's `resp.body()` returns decoded response bytes when local Wrangler serves compressed HTML/RSC payloads, while JS assets gzipped cleanly. That is why `/pricing` shows `+59.5 KiB` decoded total in `PERFORMANCE.csv` whereas actual gzipped `pricing.html` grew by **`+2.5 KiB`** (`49.8 → 52.2 KiB`).
+  - Unaffected controls (`/`, `/workloads`, `/about`): **+0.0 to +0.1 KiB**; shared `/pricing`: **+4.0 to +7.1 KiB** (within `<= +12 KiB`).
+- **Peak p75 LCP:** **`1,204 ms`** across all 36 profiles (`/pricing/price-history` `<= 1,188 ms`, `/pricing` `<= 896 ms` — far below the `2,500 ms` budget).
+- **Price History `Inspect` Event Timing (post-fix):** mobile `4×` CPU **`120 ms` med / `144 ms` p75** (down from `264 ms` med / `272 ms` p75); desktop **`48 ms` med / `56 ms` p75** (down from `72 ms`).
+- **Measurement note on `PERFORMANCE.csv` total transfer column:** Playwright's `resp.body()` returns decoded response bytes when local Wrangler serves compressed HTML/RSC payloads, while JS assets gzipped cleanly. That is why `/pricing` shows decoded total overhead in `PERFORMANCE.csv` whereas actual gzipped `pricing.html` grew by **`+2.5 KiB`** (`49.8 → 52.2 KiB`).
 
-### Reviewable Timing Trade-Offs
+### Reviewable Timing Notes
 
-1. **`/pricing/price-history` mobile light `Inspect` Event Timing:** `264 ms` median (`p75 272 ms`; desktop `72 ms`). Memoizing `HistoryTableRow` improved this from `312 ms → 264 ms`; the remaining time comes from re-rendering the 80-series SVG highlight state under `4×` CPU throttling. Kept intact to preserve interactive line highlighting.
-2. **Non-blocking LCP shifts (all `<= 1,204 ms`, well under `2,500 ms`):** `/pricing/price-history` desktop (`180 → 496 ms` light, `192 → 504 ms` dark), `/pricing/image-models` desktop dark (`176 → 500 ms`), and `/pricing/video-models` mobile dark (`392 → 832 ms`).
+- **Non-blocking LCP shifts (all `<= 1,204 ms`, well under `2,500 ms`):** `/pricing/price-history` desktop (`188 → 528 ms` light, `176 → 516 ms` dark), `/pricing/image-models` desktop dark (`176 → 500 ms`), and `/pricing/video-models` mobile dark (`392 → 832 ms`).
+- The prior mobile `4×` CPU `PriceHistory` `Inspect` Event Timing exception (`264 ms` med / `272 ms` p75) is **resolved** (see Section 6A below).
+
+### 6A. Targeted Performance Review, Pricing Integrity & Visual Assessment
+
+**Root Cause of the Prior `264 ms / 272 ms` `Inspect` Delay**
+Controlled Blink `devtools.timeline` traces and `prefers-reduced-motion` A/B runs on mobile `390×844` (`4×` CPU) isolated three compounding causes:
+1. **315 individual SVG DOM mutations per hover/inspect** in `src/components/PriceHistoryClient.tsx`: every `hoveredId`/`selectedId` update recomputed path strings and mutated `strokeOpacity`/`fillOpacity`/`strokeWidth`/`r` across 80 `<path>` + ~235 `<circle>` elements.
+2. **Compounding interaction with `src/design-system/tokens.css:291-300` under `prefers-reduced-motion: reduce`**: `[data-pb-surface] * { transition-duration: 0.01ms !important; }` turns default `transition: all 0s` into `0.01ms`. Mutating 315 SVG nodes fired **944 DOM transition events** (`315 transitionrun`, `315 transitionstart`, `314 transitionend`; `113.3 ms` `EventDispatch`, `85.8 ms` `UpdateLayoutTree`, `120.1 ms` `Paint`), adding **`~104 ms`** (`rm=reduce: 280 ms med / 288 ms p75` vs. `rm=no-preference: 176 ms med / 184 ms p75`).
+3. **Uncontained 150-row table repaint & redundant hover state updates while pinned**: mounting the Observation History panel above the table repainted the entire table scroll wrapper, and `HistoryTableRow` hover callbacks fired even when `selectedId` was already pinned.
+
+**Minimal Corrections Applied (2 files only)**
+- `src/components/PriceHistoryClient.tsx`: hoisted chart layout constants, precomputed `chartLines` in `useMemo`, extracted `React.memo` `HistoryChartBaseLayer` wrapped in a single `<g style={{ opacity: activeId ? 0.2 : 1 }}>` with a single `activeChartLine` overlay `<g>`, and guarded `handleHoverEnter`/`handleHoverLeave` via `selectedIdRef` synced in `useEffect`.
+- `src/components/pricing/pricing.css`: added `contain: layout style;` to `.pb-pricing-scroll` (preserving unclipped `2px solid` keyboard `:focus-visible` outline) and added `transition: none !important;` for `.pb-history-chart svg` and descendants inside `@media (prefers-reduced-motion: reduce)`.
+- Zero edits to `src/design-system/tokens.css`, `src/data/*`, canonical pricing engines, `worker/*`, `wrangler.jsonc`, or `package.json`.
+
+**Controlled Paired Interaction Measurements (`n=5`, baseline `3655b54` vs. pre-fix `a808923` vs. post-fix)**
+
+| Profile | Interaction | Baseline `3655b54` | Pre-fix `a808923` | Post-fix Candidate |
+| --- | --- | --- | --- | --- |
+| Mobile `4×` `reduce` | `Price changes only` checkbox | `224 ms` med / `232 ms` p75 | — | **`136 ms` med / `144 ms` p75** |
+| Mobile `4×` `reduce` | Row `hover` | `48 ms` med / `48 ms` p75 | — | **`48 ms` med / `48 ms` p75** |
+| Mobile `4×` `reduce` | `Inspect` pin | *(N/A on baseline)* | `264 / 272 ms` (`perf`); `280 / 288 ms` (trace A/B) | **`120 ms` med / `120 ms` p75** (`120 / 144 ms` in `perf`) |
+| Mobile `4×` `reduce` | `Inspect` unpin | *(N/A on baseline)* | — | **`72 ms` med / `72 ms` p75** |
+| Mobile `4×` `no-preference` | `Price changes only` checkbox | `240 ms` med / `248 ms` p75 | — | **`136 ms` med / `144 ms` p75** |
+| Mobile `4×` `no-preference` | Row `hover` | `48 ms` med / `48 ms` p75 | — | **`40 ms` med / `40 ms` p75** |
+| Mobile `4×` `no-preference` | `Inspect` pin | *(N/A on baseline)* | `176 / 184 ms` (trace A/B) | **`128 ms` med / `128 ms` p75** |
+| Mobile `4×` `no-preference` | `Inspect` unpin | *(N/A on baseline)* | — | **`72 ms` med / `72 ms` p75** |
+| Desktop `1×` `reduce` | `Inspect` pin / unpin | *(N/A on baseline)* | `72 ms` med / `72 ms` p75 (pin) | **`48 / 48 ms` pin** (`48 / 56 ms` in `perf`); **`32 / 32 ms` unpin** |
+| Desktop `1×` `no-preference` | Row `hover` | `32 ms` med / `32 ms` p75 | — | **`16 ms` med / `16 ms` p75** |
+
+*Notes:* Transition events dropped **`944 → 20`** (`UpdateLayoutTree` `89.6 → 12.1 ms`, `EventDispatch` `113.3 → 33.4 ms`, `FunctionCall` `78.3 → 31.1 ms`, `Paint` `120.1 → 79.5 ms`). Programmatic `<select>` `select_option` emits `0` pointer Event Timing entries. Baseline `Price changes only` (`232–248 ms` p75) was already slower than post-fix candidate (`144 ms` p75), confirming no interaction regression against `3655b54`.
+
+**Independent Pricing Integrity Audit (9/9 criteria PASS)**
+1. **Free vs. unavailable:** Verified `$0.00` displays `Free` when `paidOnly` is unchecked (`Auto Code` on Cheapest Models); `null`/`undefined`/non-finite always display `Unavailable`.
+2. **Sub-cent & tiny positive:** `$0.0356`, `$0.0375`, `$0.0399`, `$0.0011`, `$0.023`, `$0.104`, `$0.209` preserved; positive `< 0.00005` renders `<$0.0001`.
+3. **Cheapest Models boundaries:** Strict `< $0.50 / 1M input` (`98` economy models, `4` exact-`$0.50` models with `0` leaked slugs, `78` paid-only default).
+4. **Zero-to-positive historical changes:** **`2`** real catalog models (`Reflection: Beam 1.0 Contributor`, `ScaleDown: Toolcall`) render `From $0 (N/A %)` with chronological observations in the pinned panel.
+5. **Single-point series:** Verified `Single snapshot` handling via deterministic fixture; all `179` static catalog series carry `>= 2` recorded points.
+6. **Non-interpolated charts:** `80` SVG `<path>` elements use orthogonal step lines only (`0` Bezier curves `C/Q/S/T/A`, `0` synthetic `2026-11-28` dates).
+7. **Subscription verification limits:** All 4 plans display `Unverified date`, explicit non-unlimited usage notes, and remain separated from the illustrative 3:1 API token equivalent.
+8. **Incompatible image/video unit separation:** Image (`10` structured / `5` unscheduled / `87` token-billed); Video (`5` per-second / `32` token-billed w/ `18` active / `14` deprecated or retired).
+9. **Source & calculator links:** **`283`** internal links across all 5 routes checked against `out/` with **`0` broken**; no broken `/providers/perplexity` link; `/tools/image-cost-calculator`, `/tools/video-cost-calculator`, and `/#estimator` verified.
+
+**Visual Review (all 46 screenshots + 6 refreshed Price History captures + live overlay check)**
+- **Confirmed defects:** **`0`**.
+- **Optional polish suggestions (non-blocking, Stage 8F.4 candidates):**
+  1. Global `src/design-system/tokens.css:298`: change `transition-duration: 0.01ms !important` to `0s` / `transition: none` under `prefers-reduced-motion: reduce` so unrelated Precision surfaces also avoid spurious DOM transition events.
+  2. Mobile `390px` `PricingSectionNav`: add a subtle horizontal scroll edge-fade cue where adjacent tab labels clip at the viewport edge.
+  3. Desktop `/pricing/price-history`: optionally tighten above-the-fold vertical spacing so more of the SVG chart sits above `900px`.
+  4. Reconcile `app-compat.css` vs. `pricing.css` hero/nav selector specificity when `/pricing` is finalized.
+  5. Pre-existing behavior: when inspecting a row at index `>= 80` in `computedSeries` (e.g. `Kimi Pro Latest`), the chart dims the 80 plotted series without rendering a solid overlay line for that model (the pinned Observation History panel still shows all observations); consider appending the pinned series to the overlay in a future polish pass.
+
+**Final Assessment Verdict:** **PASS (pending founder visual approval on Draft PR #58).**
+
 
 ## 7. Visual Evidence
 
@@ -132,4 +186,4 @@ Measured across alternating fresh contexts (`n=5` paired runs per profile on the
 - [ ] Review `/pricing/ai-subscriptions` separation between flat monthly plans (`Unverified date`, non-unlimited notice) and illustrative 3:1 API token equivalent.
 - [ ] Review `/pricing/image-models` 3-group unit separation (`10` structured / `5` unscheduled / `87` token-billed), unwrapped source links, and `/tools/image-cost-calculator` CTA.
 - [ ] Review `/pricing/video-models` 2-group unit separation (`5` per-second schedules w/ conditions / `32` token-billed w/ accurate active count) and `/tools/video-cost-calculator` CTA.
-- [ ] Confirm acceptance of the mobile `4×` CPU `Inspect` Event Timing (`264 ms` med / `272 ms` p75) and non-blocking LCP shifts (`<= 1,204 ms`) before authorizing merge/deployment or Stage 8F.3.
+- [ ] Confirm acceptance of the resolved mobile `4×` CPU `Inspect` Event Timing (`120 ms` med / `144 ms` p75; desktop `48 ms` med / `56 ms` p75) and non-blocking LCP shifts (`<= 1,204 ms`) before authorizing merge/deployment or Stage 8F.3.
