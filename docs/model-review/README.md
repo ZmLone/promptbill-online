@@ -2,6 +2,8 @@
 
 29 December 2026 · baseline 45522ec · /models/[slug] · post-Stage 8 proposal
 
+**Current pass** · [Data coverage and implementation](implementation.md) · [Section requirements](requirements.md) · [Research queue by slug](coverage.csv). The original audit below is retained as the earlier baseline.
+
 ## What should a visit resolve?
 
 A developer pasting a model ID needs to know whether it is usable, what the same request costs through a particular endpoint, where the estimate stops being valid and what to change if the model is going away. Pricing alone rarely resolves this. A useful return visit shows what changed since the last quote.

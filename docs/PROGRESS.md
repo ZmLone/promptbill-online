@@ -2,7 +2,7 @@
 
 ## Current task
 
-- **Post-Stage 8 model detail research** · [Draft PR #59](https://github.com/ZmLone/promptbill-online/pull/59) on `research/post-stage8-model-pages`, base `45522ec` (PR #58 merged), implementation checkpoint `92f9a7f`. [Research, checks and blockers](model-review/README.md). Targeted catalog, split, pricing, evidence and registry checks passed. No production route edits. Next resolve host-specific differences on the 53 flagged rows, then complete field review and full export before UI integration after Stage 8. No merge or deployment.
+- **Post-Stage 8 model detail data** · [Draft PR #59](https://github.com/ZmLone/promptbill-online/pull/59), `research/post-stage8-model-pages` at `81bb47a` before this note, base `45522ec` (#58 merged). [Coverage, checks and next actions](model-review/implementation.md). Private projection built for all 323 rows, 13 new tests passed including 282 comparisons. Production UI untouched. Next reconcile the 75 field differences across 46 OpenRouter listings, then the remaining gateway evidence. No merge or deployment. Keep Stage 8F.3 and 8F.4 independent.
 
 ### Prior checkpoint (PR #58 merged on main)
 
