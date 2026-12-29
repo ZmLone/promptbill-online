@@ -35,3 +35,15 @@ mkdirSync(dest,{recursive:true});
 for(const [slug,profile] of Object.entries(profiles)) writeFileSync(join(dest,slug+'.json'), JSON.stringify(profile));
 writeFileSync(join(dest,'_audit.json'),JSON.stringify(profiles));
 console.log('Private review profiles:',Object.keys(profiles).length,'in',dest);
+
+const changes = Object.values(profiles).flatMap(p=>(p.routerDifferences??[]).map(rate=>({
+  slug:p.slug, route:p.router.id, revision:p.router.revision, field:rate.field,
+  priorUSDperMillion:rate.prior, observedUSDperMillion:rate.observed, observationDate:p.observed,
+  conditional:p.router.tariff.overrides.length>0, evidence:p.router.url
+})));
+if (changes.length) {
+  const csv = v => '"' + String(v).replaceAll('"','""') + '"';
+  writeFileSync(join(dest,'router-differences.csv'),[Object.keys(changes[0]).join(','),
+    ...changes.map(row=>Object.values(row).map(csv).join(','))].join('\n')+'\n');
+}
+console.log(changes.length,'field changes across',new Set(changes.map(c=>c.slug)).size,'router listings');

@@ -95,10 +95,12 @@ export function buildProfile(model, primary, feed) {
   const observed=primary.observed;
   const {unitRates=[],observations=[],measurements=[],...facts}=primary.entries[slug] ?? {};
   const {direct,release,shutdown,evaluations=[]}=facts;
-  for(const item of [direct,release,shutdown,facts.earliestShutdown,facts.redirect,facts.availability,facts.license,direct?.quote,...evaluations]){
+  for(const item of [direct,release,shutdown,facts.decisionRate,facts.priceFloors,facts.routeReview,facts.earliestShutdown,facts.redirect,facts.availability,facts.license,direct?.quote,...evaluations]){
     if(item) requireValue(secure(item.url),'Missing reference for '+slug);
   }
   if (release) requireValue(release.date===model.releaseDate && day(release.date) && release.date<=observed,'Bad release date');
+  if (facts.earliestShutdown) requireValue(day(facts.earliestShutdown.date),'Invalid earliest shutdown');
+  if (facts.redirect?.effective) requireValue(day(facts.redirect.effective),'Invalid alias date');
   if (shutdown) requireValue(day(shutdown.date),'Bad shutdown date');
   if (direct) {
     requireValue(direct.apiId && count(direct.context) && direct.context>0,'Invalid API specification');
@@ -120,6 +122,7 @@ export function buildProfile(model, primary, feed) {
     requireValue(raw && raw.metric===r.metric && raw.unit===r.unit && raw.currency==='USD'
       && raw.amountUsd===r.amount && raw.pricingTier===r.tier && amount(r.amount)
       && raw.sourceUrl===r.source && secure(r.source),'Offer changed, review '+slug);
+    requireValue((!raw.effectiveDate || day(raw.effectiveDate)) && (!r.until || day(r.until)),'Invalid rate date');
     return {...r,from:raw.effectiveDate ?? observed,until:r.until ?? null,conditions:raw.conditions};
   });
   const listing=feed.entries[slug];
@@ -129,7 +132,18 @@ export function buildProfile(model, primary, feed) {
     const {router,routes}=listing;
     requireValue(router.id && router.revision && Array.isArray(routes),'Missing router identity');
     profile.router={...router,url:feed.source};
-    profile.routes=routes;
+    // Status, a rate and a technical limit are separate assertions. Quarantine conflicts at field level.
+    profile.routes=routes.map(r=>({
+      ...r, observed,
+      review:[
+        ...(r.statusCode !== 0 ? ['provider_status'] : []),
+        ...(r.maxOutput>0 && direct?.outputLimit && r.maxOutput>direct.outputLimit &&
+          !direct.longDecodeLimit ? ['exceeds_direct_output'] : []),
+        ...(r.maxOutput>r.context && r.context>0 ? ['exceeds_route_context'] : []),
+        ...(Object.values(r.tariff.base).some(v=>Number(v)<0) ? ['variable_rate'] : [])
+      ]
+    }));
+    if (Object.values(router.tariff.base).some(v=>Number(v)<0)) profile.router.variableRate=true;
     if(routes.length) profile.routeSource=feed.source+'/'+router.id+'/endpoints';
     // Compare only like-for-like router base prices. Never substitute them into direct charges.
     const legacy=model.hostingEndpoints.find(e=>e.host==='OpenRouter');
@@ -145,4 +159,34 @@ export function buildProfile(model, primary, feed) {
     profile.routerDifferences=changes;
   }
   return profile;
+}
+
+// Text bill comparison is a scenario only. Do not turn it into quality ranking or a global recommendation.
+export function compareTextCosts(profiles,request,required={}) {
+  const priced=[], excluded=[];
+  for (const p of profiles) {
+    if (p.modality!=='text') continue;
+    if(required.input && required.input!=='text') {
+      excluded.push({slug:p.slug,reason:'Use native modality pricing'});
+      continue;
+    }
+    const d=p.direct;
+    if (!d?.quote || p.shutdown || p.redirect || p.identityReview || p.availability?.status!=='Active') {
+      excluded.push({slug:p.slug,reason:'Requires reviewed current availability and direct pricing'});
+      continue;
+    }
+    if ((required.tools && !d.tools) || (required.jsonSchema && !d.jsonSchema)
+       || (required.input && !d.inputs?.includes(required.input))) {
+      excluded.push({slug:p.slug,reason:'Required capability is unconfirmed'});
+      continue;
+    }
+    try {
+      const bill=quoteText(p,request);
+      priced.push({slug:p.slug,...bill});
+    } catch(error) {
+      excluded.push({slug:p.slug,reason:error.message});
+    }
+  }
+  requireValue(new Set(priced.map(p=>p.asOf)).size<=1,'Different observation dates');
+  return {priced:priced.sort((a,b)=>a.total-b.total),excluded};
 }

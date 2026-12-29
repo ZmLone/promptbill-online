@@ -4793,6 +4793,52 @@
         "url": "https://ai.google.dev/gemini-api/docs/deprecations",
         "scope": "Gemini API"
       }
+    },
+    "voxtral-mini-tts-3-1": {
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text-to-speech characters",
+          "amount": 13,
+          "unit": "per_1m_chars",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "tier": "Standard"
+        }
+      ]
+    },
+    "liquid-d1-3-ultra": {
+      "decisionRate": {
+        "model": "d1.3-ultra",
+        "url": "https://www.liquid.ai/pricing?view=api",
+        "currency": "USD",
+        "unit": "1M tokens",
+        "input": 0.042,
+        "output": 0
+      }
+    },
+    "flux-2-pro": {
+      "priceFloors": {
+        "url": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+        "currency": "USD",
+        "unit": "megapixel",
+        "generation": 0.03,
+        "editing": 0.045,
+        "mode": "starting prices only"
+      }
+    },
+    "mistral-large-2407": {
+      "routeReview": {
+        "url": "https://openrouter.ai/mistralai/mistral-large-2407",
+        "resolvedListing": "mistralai/mistral-large-2512",
+        "action": "Do not transfer terms from a different model revision"
+      }
+    },
+    "mistral-large": {
+      "routeReview": {
+        "url": "https://openrouter.ai/mistralai/mistral-large",
+        "resolvedListing": "mistralai/mistral-large-4-0",
+        "action": "Do not transfer terms from a different model revision"
+      }
     }
   }
 }

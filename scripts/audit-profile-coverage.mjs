@@ -29,6 +29,10 @@ const rows = models.map(m => {
     sourceHasHistoryCitations: h.length > 0 && h.every(x=>hasUrl(x.sourceUrl)),
     sourceHasUnitRates: !!m.structuredRates?.length,
     sourceHasMeasuredPerformance: m.speedProvenance?.status === 'Verified' && hasUrl(m.speedProvenance?.sourceUrl) && !!m.speedProvenance.conditions,
+    routeRevisionConflict: !!p.routeReview,
+    decisionRate: !!p.decisionRate,
+    startingPricesOnly: !!p.priceFloors,
+    routeWarnings: routes.some(r=>r.review?.length),
     gatewayListing: !!p.gateway,
     inactiveRoute: !!p.inactiveRoute,
     identityConflict: !!p.identityReview,
@@ -57,6 +61,9 @@ const rows = models.map(m => {
     rateLimits: !!direct?.usageTiers?.length
   };
   const tasks = [];
+  if(row.routeRevisionConflict) tasks.push('resolve_route_version');
+  if(row.routeWarnings) tasks.push('review_endpoint_conflicts');
+  if(row.startingPricesOnly) tasks.push('verify_resolution_formula');
   if (row.identityConflict) tasks.push('resolve_shared_route');
   if (row.hostRateDifference) tasks.push('reconcile_router_rate');
   if (row.inactiveRoute) tasks.push('suppress_inactive_host');
@@ -67,7 +74,7 @@ const rows = models.map(m => {
   if (!row.comparableHistory) tasks.push('collect_history');
   if (m.modality === 'text') {
     if (!row.sourceScopedOutput) tasks.push('verify_output_limit');
-    if (!row.directQuote) tasks.push('verify_text_tariff');
+    if (!row.directQuote && !row.decisionRate) tasks.push('verify_text_tariff');
     if (!row.datedVendorTests) tasks.push('collect_named_tests');
     if (!row.performanceChart) tasks.push('measure_speed_and_latency');
   } else if (!row.mediaOffer) tasks.push('review_native_units');
