@@ -306,4 +306,4 @@ Branch `design/stage-8f2-pricing-intelligence` (Draft [PR #58](https://github.co
 
 ## Model detail follow-up
 
-**Stage 9E · 9E.2** Reconcile the OpenRouter snapshot, batch prices and mixed histories. [Draft PR #60](https://github.com/ZmLone/promptbill-online/pull/60) on `research/post-stage8-model-pages`. Resume at remote head above `0d35ef041` ([batch record](../model-review/stage9e.md)). Review shared listing identities, missing gateway sources, publisher evidence and intake candidates. No merge, deployment, polling or production UI. 8F.3–4 remain separate.
+**Stage 9E · 9E.3** Resolved shared listing identities, all 22 unbacked records (0 unbacked across 323 slugs), Cohere pricing/context corrections and Anthropic 5.6 intake candidate audit on [Draft PR #60](https://github.com/ZmLone/promptbill-online/pull/60) (`research/post-stage8-model-pages`, [batch record](../model-review/stage9e.md)). Next: Batch 9E.4 direct publisher verification for DeepSeek, Google Gemini, xAI and Mistral AI. No merge, deployment, polling or production UI. 8F.3–4 remain separate.

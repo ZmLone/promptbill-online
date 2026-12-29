@@ -4630,16 +4630,240 @@
       ]
     },
     "qwen-3-7-flash": {
-      "identityReview": "qwen3-7-flash"
+      "identityReview": "qwen3-7-flash",
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.7-flash",
+        "snapshot": "qwen3.7-flash-2026-07-15",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+        "context": 1000000,
+        "maxInputTokens": 991808,
+        "maxInputTokensThinking": 983616,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Singapore / Global / US",
+            "rpm": 15000,
+            "tpm": 5000000
+          },
+          {
+            "tier": "China (Beijing)",
+            "rpm": 30000,
+            "tpm": 5000000
+          }
+        ],
+        "quote": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "region": "Singapore (International) / US",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.03,
+              "output": 0.13,
+              "read": 0.006,
+              "writes": {
+                "explicit": 0.038
+              }
+            },
+            {
+              "above": 32000,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.02,
+              "writes": {
+                "explicit": 0.125
+              }
+            },
+            {
+              "above": 256000,
+              "input": 0.2,
+              "output": 0.8,
+              "read": 0.04,
+              "writes": {
+                "explicit": 0.25
+              }
+            }
+          ]
+        }
+      }
     },
     "qwen3-7-flash": {
-      "identityReview": "qwen-3-7-flash"
+      "identityReview": "qwen-3-7-flash",
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.7-flash",
+        "snapshot": "qwen3.7-flash-2026-07-15",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+        "context": 1000000,
+        "maxInputTokens": 991808,
+        "maxInputTokensThinking": 983616,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Singapore / Global / US",
+            "rpm": 15000,
+            "tpm": 5000000
+          },
+          {
+            "tier": "China (Beijing)",
+            "rpm": 30000,
+            "tpm": 5000000
+          }
+        ],
+        "quote": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "region": "Singapore (International) / US",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.03,
+              "output": 0.13,
+              "read": 0.006,
+              "writes": {
+                "explicit": 0.038
+              }
+            },
+            {
+              "above": 32000,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.02,
+              "writes": {
+                "explicit": 0.125
+              }
+            },
+            {
+              "above": 256000,
+              "input": 0.2,
+              "output": 0.8,
+              "read": 0.04,
+              "writes": {
+                "explicit": 0.25
+              }
+            }
+          ]
+        }
+      }
     },
     "cohere-command-r7b": {
-      "identityReview": "command-r7b-12-2024"
+      "identityReview": "command-r7b-12-2024",
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-12-13",
+        "url": "https://docs.cohere.com/changelog/command-r-7b"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r7b-12-2024",
+        "url": "https://docs.cohere.com/docs/command-r7b",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/docs/command-r7b",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.0375,
+              "output": 0.15
+            }
+          ]
+        }
+      }
     },
     "command-r7b-12-2024": {
-      "identityReview": "cohere-command-r7b"
+      "identityReview": "cohere-command-r7b",
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-12-13",
+        "url": "https://docs.cohere.com/changelog/command-r-7b"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r7b-12-2024",
+        "url": "https://docs.cohere.com/docs/command-r7b",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/docs/command-r7b",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.0375,
+              "output": 0.15
+            }
+          ]
+        }
+      }
     },
     "gemini-4-argon": {
       "release": {
@@ -4814,6 +5038,27 @@
         "unit": "1M tokens",
         "input": 0.042,
         "output": 0
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.liquid.ai/api/models"
+      },
+      "release": {
+        "date": "2026-12-01",
+        "url": "https://www.liquid.ai/api"
+      },
+      "direct": {
+        "apiId": "d1.3-ultra",
+        "url": "https://docs.liquid.ai/api/models",
+        "context": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "outputs": [
+          "decision"
+        ]
       }
     },
     "flux-2-pro": {
@@ -4824,13 +5069,65 @@
         "generation": 0.03,
         "editing": 0.045,
         "mode": "starting prices only"
-      }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.bfl.ai/quick_start/pricing"
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text-to-image output",
+          "amount": 0.03,
+          "unit": "per_megapixel",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Text-to-Image"
+        },
+        {
+          "index": 1,
+          "metric": "Image editing output",
+          "amount": 0.045,
+          "unit": "per_megapixel",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Image Editing"
+        }
+      ]
     },
     "mistral-large-2407": {
       "routeReview": {
         "url": "https://openrouter.ai/mistralai/mistral-large-2407",
         "resolvedListing": "mistralai/mistral-large-2512",
         "action": "Do not transfer terms from a different model revision"
+      },
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07"
+      },
+      "release": {
+        "date": "2024-07-24",
+        "url": "https://docs.mistral.ai/resources/release-notes/2024-07-24-mistral-large-2-release"
+      },
+      "shutdown": {
+        "date": "2025-03-30",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "replacementId": "mistral-large-3"
+      },
+      "license": {
+        "name": "Mistral Research License (MRL)",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-large-2407",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "context": 131072,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true
       }
     },
     "mistral-large": {
@@ -4838,7 +5135,179 @@
         "url": "https://openrouter.ai/mistralai/mistral-large",
         "resolvedListing": "mistralai/mistral-large-4-0",
         "action": "Do not transfer terms from a different model revision"
+      },
+      "release": {
+        "date": "2024-02-26",
+        "url": "https://docs.mistral.ai/resources/release-note/2024-02-26-mistral-large-and-mistral-small-api-endpoints"
+      },
+      "shutdown": {
+        "date": "2025-06-16",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-3"
       }
+    },
+    "command-r-08-2024": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-08-30",
+        "url": "https://docs.cohere.com/changelog/command-gets-refreshed"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r-08-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r-08-2024",
+        "url": "https://docs.cohere.com/docs/command-r",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/changelog/command-gets-refreshed",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.15,
+              "output": 0.6
+            }
+          ]
+        }
+      }
+    },
+    "command-r-plus-08-2024": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-08-30",
+        "url": "https://docs.cohere.com/changelog/command-gets-refreshed"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r-plus-08-2024",
+        "url": "https://docs.cohere.com/docs/models",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://cohere.com/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 10
+            }
+          ]
+        }
+      }
+    },
+    "command-a-plus": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2026-05-20",
+        "url": "https://docs.cohere.com/changelog/command-a-plus-05-2026"
+      },
+      "direct": {
+        "apiId": "command-a-plus-05-2026",
+        "url": "https://docs.cohere.com/docs/command-a-plus",
+        "context": 128000,
+        "outputLimit": 64000,
+        "cutoff": "2025-04-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "gpt-3-5-turbo-16k": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo-16k-0613"
+      },
+      "shutdown": {
+        "date": "2024-09-13",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-4o-mini"
+      },
+      "direct": {
+        "apiId": "gpt-3.5-turbo-16k-0613",
+        "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo-16k-0613",
+        "context": 16385,
+        "outputLimit": 4096,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    },
+    "flux-3-1-image": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.bfl.ai/flux_3_1/flux31_image_overview"
+      },
+      "release": {
+        "date": "2026-12-03",
+        "url": "https://bfl.ai/blog/flux-3-1"
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Fast mode (1 MP image)",
+          "amount": 0.015,
+          "unit": "per_image",
+          "source": "https://docs.bfl.ai/quick_start/pricing",
+          "tier": "Fast (1 MP)"
+        },
+        {
+          "index": 1,
+          "metric": "Quality mode (1 MP image)",
+          "amount": 0.03,
+          "unit": "per_image",
+          "source": "https://bfl.ai/blog/flux-3-1",
+          "tier": "Quality (1 MP)"
+        }
+      ]
     }
   }
 }

@@ -25,8 +25,16 @@ test('quote each reviewed direct rate through independent pricing paths',()=>{
   for (const m of models) {
     const p=d[m.slug];
     if(!p.direct?.quote) continue;
+    if(p.identityReview) {
+      assert.throws(()=>quoteText(p,ask));
+      continue;
+    }
     for (const input of [1,100000,100001,272000,272001]) for(const cache of [0,100]){
       if(input+1000>p.direct.context) continue;
+      if(cache && p.direct.quote.standard[0].read===undefined) {
+        assert.throws(()=>quoteText(p,{...ask,input,reads:input}));
+        continue;
+      }
       const a=quoteText(p,{...ask,input,reads:input*cache/100});
       const b=calculateModelCost(m,{inputTokensPerCall:input,outputTokensPerCall:1000,callsPerDay:100,
         cacheHitPercent:cache,batchPercent:0});
@@ -147,3 +155,23 @@ test('reconciled rates, batch arithmetic and segregated history',()=>{
     }
   }
 });
+
+test('Stage 9E.3 shared identities, gateway coverage, Cohere fixes and BFL unit offers',()=>{
+  const unbacked=models.filter(m=>{
+    const p=d[m.slug];
+    return !p.direct && !p.router && !p.gateway && !p.inactiveRoute && !(p.unitOffers?.length) && !p.release && !p.shutdown && !p.availability;
+  });
+  assert.equal(unbacked.length,0,'Unbacked slugs remain: '+unbacked.map(m=>m.slug).join(','));
+  close(quoteText(d['command-r-08-2024'],{input:100000,output:1000,calls:3000}).total,46.8);
+  assert.equal(d['command-a-plus'].direct.context,128000);
+  assert.equal(d['command-a-plus'].direct.outputLimit,64000);
+  assert.equal(d['qwen-3-7-flash'].direct.outputLimit,131072);
+  assert.throws(()=>quoteText(d['qwen-3-7-flash'],ask));
+  assert.throws(()=>quoteText(d['cohere-command-r7b'],ask));
+  assert.equal(d['venice-amazon-ergo-1-0'].gateway.blob,'13e34d8cd9b7618a7071a76d74bed8c97468d860');
+  assert.equal(d['vercel-stealth-tinsel-alpha'].inactiveRoute.inactiveSince,'2026-12-08');
+  assert.equal(d['openrouter-google-gemini-hydrogen-latest'].inactiveRoute.inactiveSince,'2026-12-19');
+  close(quoteUnit(d['flux-3-1-image'],0,10).charge,0.15);
+  close(quoteUnit(d['flux-2-pro'],1,4).charge,0.18);
+});
+
