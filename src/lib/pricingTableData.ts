@@ -40,7 +40,11 @@ export interface PricingTableModel {
   score: number | null;
   tokPerSec: number | null;
   isNonGenerative: boolean;
-  pricingProvenance: { status: CatalogModel['pricingProvenance']['status'] };
+  pricingProvenance: {
+    status: CatalogModel['pricingProvenance']['status'];
+    lastVerified?: string | null;
+    sourceUrl?: string | null;
+  };
   archived?: boolean | null;
   lifecycleStatus?: string | null;
   status?: string | null;
@@ -71,7 +75,11 @@ export function buildPricingTableModels(models: CatalogModel[]): PricingTableMod
     score: m.score,
     tokPerSec: m.tokPerSec,
     isNonGenerative: Boolean(m.isNonGenerative),
-    pricingProvenance: { status: m.pricingProvenance.status },
+    pricingProvenance: {
+      status: m.pricingProvenance.status,
+      ...(m.pricingProvenance.lastVerified ? { lastVerified: m.pricingProvenance.lastVerified } : {}),
+      ...(m.pricingProvenance.sourceUrl ? { sourceUrl: m.pricingProvenance.sourceUrl } : {}),
+    },
     ...(m.archived !== undefined ? { archived: m.archived } : {}),
     ...(m.lifecycleStatus !== undefined ? { lifecycleStatus: m.lifecycleStatus } : {}),
     ...(m.status !== undefined ? { status: m.status } : {}),

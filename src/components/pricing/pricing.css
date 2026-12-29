@@ -1,0 +1,278 @@
+/* Scoped Stage 8F.2 Pricing Intelligence styles under [data-pb-surface="app"] */
+
+[data-pb-surface="app"] .pb-pricing {
+  color: var(--pb-ink);
+  min-width: 0;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-header {
+  padding: 0.25rem 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--pb-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  max-width: 100%;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pb-accent-text);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--pb-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-meta > span + span::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--pb-border-strong);
+  margin-right: 0.625rem;
+}
+
+/* Pricing section tab navigation — single cohesive Precision pattern */
+[data-pb-surface="app"] .pb-pricing-nav,
+[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--pb-border);
+  border-radius: 0;
+  padding: 0;
+}
+
+[data-pb-surface="app"] .pb-pricing-nav a,
+[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--pb-radius-sm) var(--pb-radius-sm) 0 0;
+  color: var(--pb-ink-muted);
+  background-color: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+[data-pb-surface="app"] .pb-pricing-nav a:hover,
+[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a:hover {
+  color: var(--pb-ink);
+  background-color: var(--pb-surface-hover);
+}
+
+[data-pb-surface="app"] .pb-pricing-nav a[aria-current="page"],
+[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a[aria-current="page"] {
+  color: var(--pb-accent-text);
+  background-color: var(--pb-accent-soft);
+  border-bottom-color: var(--pb-accent);
+  box-shadow: none;
+}
+
+/* Clean panel and callout rhythm */
+[data-pb-surface="app"] .pb-pricing .pb-pricing-panel {
+  min-width: 0;
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-lg);
+  background: var(--pb-surface);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-callout {
+  min-width: 0;
+  border: 1px solid var(--pb-border);
+  border-inline-start: 3px solid var(--pb-accent);
+  border-radius: var(--pb-radius-md);
+  background: var(--pb-surface-subtle);
+  padding: 0.875rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--pb-ink-secondary);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-callout-warn {
+  border-color: var(--pb-estimated-border);
+  border-inline-start-color: var(--pb-estimated);
+  background: var(--pb-estimated-soft);
+  color: var(--pb-ink);
+}
+
+/* Named keyboard-focusable horizontal scroll region for dense tables & charts */
+[data-pb-surface="app"] .pb-pricing .pb-pricing-scroll {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-lg);
+  background: var(--pb-surface);
+  scrollbar-color: var(--pb-border-strong) transparent;
+  contain: layout style;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-scroll:focus-visible {
+  outline: 2px solid var(--pb-accent-text);
+  outline-offset: 2px;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table thead tr {
+  border-bottom: 1px solid var(--pb-border-strong);
+  background: var(--pb-surface-subtle);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table thead th {
+  padding: 0.6875rem 0.875rem;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pb-ink-secondary);
+  vertical-align: bottom;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr {
+  border-bottom: 1px solid var(--pb-border);
+  transition: background-color 140ms var(--pb-ease-out);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr:hover {
+  background: var(--pb-surface-subtle);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr[data-selected="true"] {
+  background: var(--pb-accent-soft);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-table :is(th, td) {
+  padding: 0.75rem 0.875rem;
+  vertical-align: top;
+}
+
+/* Evidence & status pills */
+[data-pb-surface="app"] .pb-pricing .pb-ev-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--pb-border);
+  background: var(--pb-surface-subtle);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--pb-ink-secondary);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-ev-verified {
+  border-color: var(--pb-verified-border);
+  background: var(--pb-verified-soft);
+  color: var(--pb-verified);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-ev-estimated {
+  border-color: var(--pb-estimated-border);
+  background: var(--pb-estimated-soft);
+  color: var(--pb-estimated);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-ev-free {
+  border-color: var(--pb-accent-border);
+  background: var(--pb-accent-soft);
+  color: var(--pb-accent-text);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-ev-unavailable {
+  border-color: var(--pb-border);
+  background: var(--pb-surface-subtle);
+  color: var(--pb-ink-muted);
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-ev-danger {
+  border-color: var(--pb-danger-border);
+  background: var(--pb-danger-soft);
+  color: var(--pb-danger);
+}
+
+/* Links inside pricing content */
+[data-pb-surface="app"] .pb-pricing .pb-pricing-link {
+  color: var(--pb-accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+[data-pb-surface="app"] .pb-pricing .pb-pricing-link:hover {
+  color: var(--pb-ink);
+}
+
+/* Inline history chart colors */
+[data-pb-surface="app"] .pb-pricing .pb-history-chart {
+  --pb-hist-grid: var(--pb-border);
+  --pb-hist-zero: var(--pb-border-strong);
+  --pb-hist-axis: var(--pb-ink-muted);
+}
+
+/* Methodology section (uses <section>, never nested <footer>) */
+[data-pb-surface="app"] .pb-pricing .pb-pricing-methodology {
+  border-top: 1px solid var(--pb-border);
+  padding-top: 1.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--pb-ink-secondary);
+}
+
+/* Keep logo chips legible in dark theme */
+[data-pb-theme="dark"] .pb-pricing .pb-logo-chip-inline {
+  background: var(--pb-logo-chip-bg);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+@media (max-width: 639px) {
+  [data-pb-surface="app"] .pb-pricing .pb-pricing-meta > span + span::before {
+    display: none;
+  }
+
+  [data-pb-surface="app"] .pb-pricing .pb-pricing-table :is(th, td) {
+    padding: 0.625rem 0.6875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr {
+    transition: none;
+  }
+
+  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg,
+  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg * {
+    transition: none !important;
+  }
+}

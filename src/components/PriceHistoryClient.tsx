@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import type { CatalogModel } from '../lib/catalog';
 import {
@@ -9,13 +9,22 @@ import {
   type ModelHistoryRecord,
   type PriceMetricKey,
 } from '../lib/openrouterHistory';
+import {
+  classifyHistorySources,
+  formatPriceChangePct,
+  formatPricingRate,
+  historySourceLabel,
+} from '../lib/pricingDisplay';
 import { LazyProviderLogo as ProviderLogo } from './LazyProviderLogo';
 
-function fmtRate(val: number | null | undefined): string {
-  if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
-  if (val > 0 && val < 0.01) return `$${val.toFixed(4)}`;
-  return `$${val.toFixed(2)}`;
-}
+const CHART_WIDTH = 940;
+const CHART_HEIGHT = 310;
+const CHART_PAD_LEFT = 60;
+const CHART_PAD_RIGHT = 24;
+const CHART_PAD_TOP = 24;
+const CHART_PAD_BOTTOM = 40;
+const CHART_PLOT_W = CHART_WIDTH - CHART_PAD_LEFT - CHART_PAD_RIGHT;
+const CHART_PLOT_H = CHART_HEIGHT - CHART_PAD_TOP - CHART_PAD_BOTTOM;
 
 function fmtShortDate(iso: string): string {
   const parts = iso.split('-');
@@ -30,33 +39,52 @@ function fmtShortDate(iso: string): string {
 export function PriceHistoryClient({
   models = [],
   initialRecords,
+  catalogSlugs = [],
 }: {
   models?: CatalogModel[];
   initialRecords?: ModelHistoryRecord[];
+  catalogSlugs?: string[];
 }) {
   const fallbackRecords = useMemo(
-    () => (initialRecords && initialRecords.length > 0 ? initialRecords : toModelHistoryRecords({}, models)),
-    [initialRecords, models]
+    () =>
+      initialRecords && initialRecords.length > 0
+        ? initialRecords
+        : toModelHistoryRecords({}, models),
+    [initialRecords, models],
   );
+
+  const catalogSlugSet = useMemo(() => new Set(catalogSlugs), [catalogSlugs]);
 
   const [records, setRecords] = useState<ModelHistoryRecord[]>(fallbackRecords);
   const [selectedProvider, setSelectedProvider] = useState<string>('all');
   const [metric, setMetric] = useState<PriceMetricKey>('input');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filterText, setFilterText] = useState<string>('');
   const [onlyChanged, setOnlyChanged] = useState<boolean>(false);
+  const [showAllRows, setShowAllRows] = useState<boolean>(false);
   const [syncing, setSyncing] = useState<boolean>(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadHistory = useCallback(() => {
     fetch('/api/pricing-history')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((payload) => {
-        if (!payload || !Array.isArray(payload.series)) return;
+        if (!payload || !Array.isArray(payload.series)) {
+          throw new Error('Malformed history response');
+        }
         setRecords(payload.series);
+        setLoadError(null);
       })
       .catch(() => {
-        // Keep current records
+        setLoadError(
+          'Live price history endpoint is currently unavailable. Showing the retained snapshot.',
+        );
       });
   }, []);
 
@@ -69,19 +97,23 @@ export function PriceHistoryClient({
   const handleManualSync = async () => {
     setSyncing(true);
     setSyncStatus(null);
+    setSyncError(false);
     try {
       const res = await fetch('/api/cron/sync-openrouter-prices?source=ui');
       const data = await res.json();
       if (res.ok && data.ok) {
         setSyncStatus(
-          `Synced ${data.trackedModels} models · ${data.changesDetected} rate updates · ${data.newModelsAdded} new`
+          `Synced ${data.trackedModels} models · ${data.changesDetected} rate updates · ${data.newModelsAdded} new`,
         );
+        setSyncError(false);
         loadHistory();
       } else {
         setSyncStatus(data.error || 'Sync failed');
+        setSyncError(true);
       }
     } catch {
       setSyncStatus('Network error during OpenRouter sync');
+      setSyncError(true);
     } finally {
       setSyncing(false);
     }
@@ -102,49 +134,102 @@ export function PriceHistoryClient({
       .filter(
         (r) =>
           selectedProvider === 'all' ||
-          formatProviderName(r.provider) === selectedProvider
+          formatProviderName(r.provider) === selectedProvider,
       )
       .map((r) => {
-        const pts = r.points.map((pt) => ({
-          date: pt.date,
-          val: metric === 'input' ? pt.inputPer1M : pt.outputPer1M,
-        }));
-        const firstVal = pts[0]?.val ?? 0;
-        const lastVal = pts[pts.length - 1]?.val ?? 0;
-        const rawPct =
-          firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
-        const pctChange = Math.max(-100, Math.min(300, rawPct));
-
-        const normalizedPts = pts.map((pt) => {
-          const rawPtPct = firstVal > 0 ? ((pt.val - firstVal) / firstVal) * 100 : 0;
+        const sortedPoints = [...(r.points ?? [])].sort((a, b) =>
+          a.date.localeCompare(b.date),
+        );
+        const pts = sortedPoints.map((pt) => {
+          const val = metric === 'input' ? pt.inputPer1M : pt.outputPer1M;
           return {
             date: pt.date,
-            val: pt.val,
-            pctFromStart: Math.max(-100, Math.min(300, rawPtPct)),
+            val: typeof val === 'number' && Number.isFinite(val) ? val : null,
+            source: pt.source,
+            host: pt.host,
           };
         });
+
+        const validPts = pts.filter(
+          (p): p is { date: string; val: number; source: typeof p.source; host: string | undefined } =>
+            p.val !== null,
+        );
+        const firstVal = validPts[0]?.val ?? null;
+        const lastVal = validPts[validPts.length - 1]?.val ?? null;
+        const change =
+          validPts.length > 1
+            ? formatPriceChangePct(firstVal, lastVal, { clampMin: -100, clampMax: 300 })
+            : formatPriceChangePct(null, null);
+
+        const isSinglePoint = validPts.length <= 1;
+        const canPlotPct = validPts.length > 0 && firstVal !== null && firstVal > 0;
+
+        const normalizedPts = canPlotPct
+          ? validPts.map((pt) => {
+              const ptChange = formatPriceChangePct(firstVal, pt.val, {
+                clampMin: -100,
+                clampMax: 300,
+              });
+              return {
+                date: pt.date,
+                val: pt.val,
+                source: pt.source,
+                host: pt.host,
+                pctFromStart: ptChange.displayPct ?? 0,
+                clamped: ptChange.clamped,
+              };
+            })
+          : [];
+
+        const sourceInfo = classifyHistorySources(sortedPoints);
 
         return {
           ...r,
           provider: formatProviderName(r.provider),
+          points: sortedPoints,
           metricStart: firstVal,
           metricCurrent: lastVal,
-          metricPctChange: pctChange,
+          metricChange: change,
+          metricPctSort:
+            change.displayPct !== null
+              ? change.displayPct
+              : change.kind === 'from-zero'
+              ? Number.POSITIVE_INFINITY
+              : Number.POSITIVE_INFINITY,
+          isSinglePoint,
+          observationCount: validPts.length,
           normalizedPts,
+          sourceInfo,
         };
       });
   }, [records, selectedProvider, metric]);
 
   const totalDataPoints = useMemo(
-    () => computedSeries.reduce((acc, s) => acc + s.normalizedPts.length, 0),
-    [computedSeries]
+    () => computedSeries.reduce((acc, s) => acc + s.observationCount, 0),
+    [computedSeries],
+  );
+
+  const comparableSeries = useMemo(
+    () =>
+      computedSeries.filter(
+        (s) => !s.isSinglePoint && s.metricChange.displayPct !== null,
+      ),
+    [computedSeries],
   );
 
   const avgChange = useMemo(() => {
-    if (computedSeries.length === 0) return 0;
-    const sum = computedSeries.reduce((acc, s) => acc + s.metricPctChange, 0);
-    return sum / computedSeries.length;
-  }, [computedSeries]);
+    if (comparableSeries.length === 0) return null;
+    const sum = comparableSeries.reduce(
+      (acc, s) => acc + (s.metricChange.displayPct ?? 0),
+      0,
+    );
+    return sum / comparableSeries.length;
+  }, [comparableSeries]);
+
+  const zeroStartCount = useMemo(
+    () => computedSeries.filter((s) => s.metricChange.kind === 'from-zero').length,
+    [computedSeries],
+  );
 
   const timelineDates = useMemo(() => {
     const set = new Set<string>();
@@ -153,9 +238,10 @@ export function PriceHistoryClient({
         set.add(pt.date);
       }
     }
-    const sorted = Array.from(set).sort((a, b) => a.localeCompare(b));
-    return sorted.length > 0 ? sorted : ['2026-11-28'];
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [computedSeries]);
+
+  const hasChartData = timelineDates.length > 0 && computedSeries.some((s) => s.normalizedPts.length > 0);
 
   const dateIndexMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -185,14 +271,13 @@ export function PriceHistoryClient({
     return { yMin: lower, yMax: finalUpper, yTicks: ticks };
   }, [computedSeries]);
 
-  const width = 940;
-  const height = 310;
-  const padLeft = 60;
-  const padRight = 24;
-  const padTop = 24;
-  const padBottom = 40;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const width = CHART_WIDTH;
+  const height = CHART_HEIGHT;
+  const padLeft = CHART_PAD_LEFT;
+  const padRight = CHART_PAD_RIGHT;
+  const padTop = CHART_PAD_TOP;
+  const plotW = CHART_PLOT_W;
+  const plotH = CHART_PLOT_H;
 
   const getX = (dateStr: string) => {
     const idx = dateIndexMap.get(dateStr) ?? 0;
@@ -215,16 +300,27 @@ export function PriceHistoryClient({
     return Array.from(new Set(result));
   }, [timelineDates]);
 
-  const hoveredItem = useMemo(
-    () => computedSeries.find((s) => s.id === hoveredId) ?? null,
-    [computedSeries, hoveredId]
+  const activeId = selectedId ?? hoveredId;
+  const activeItem = useMemo(
+    () => computedSeries.find((s) => s.id === activeId) ?? null,
+    [computedSeries, activeId],
+  );
+  const pinnedItem = useMemo(
+    () => computedSeries.find((s) => s.id === selectedId) ?? null,
+    [computedSeries, selectedId],
   );
 
   const tableRows = useMemo(() => {
     const q = filterText.trim().toLowerCase();
     return computedSeries
       .filter((s) => {
-        if (onlyChanged && Math.abs(s.metricPctChange) < 0.05 && s.changeCount === 0) {
+        if (
+          onlyChanged &&
+          s.metricChange.kind !== 'decrease' &&
+          s.metricChange.kind !== 'increase' &&
+          s.metricChange.kind !== 'from-zero' &&
+          s.changeCount === 0
+        ) {
           return false;
         }
         if (!q) return true;
@@ -234,43 +330,146 @@ export function PriceHistoryClient({
           s.id.toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => a.metricPctChange - b.metricPctChange);
+      .sort(
+        (a, b) =>
+          a.metricPctSort - b.metricPctSort ||
+          a.name.localeCompare(b.name) ||
+          a.id.localeCompare(b.id),
+      );
   }, [computedSeries, filterText, onlyChanged]);
+
+  const visibleRows = showAllRows ? tableRows : tableRows.slice(0, 150);
 
   const providerTitle = selectedProvider === 'all' ? 'All Providers' : selectedProvider;
   const metricTitle = metric === 'input' ? 'Input Price' : 'Output Price';
 
-  const avgLabel = `${avgChange > 0 ? '+' : ''}${avgChange.toFixed(1)}%`;
+  const avgLabel =
+    avgChange === null
+      ? 'Unavailable'
+      : `${avgChange > 0 ? '+' : ''}${avgChange.toFixed(1)}%`;
   const avgColor =
-    avgChange < -0.05
-      ? 'text-emerald-700'
+    avgChange === null
+      ? 'text-[var(--pb-ink-muted)]'
+      : avgChange < -0.05
+      ? 'text-[var(--pb-verified)]'
       : avgChange > 0.05
-      ? 'text-rose-600'
-      : 'text-slate-950';
+      ? 'text-[var(--pb-danger)]'
+      : 'text-[var(--pb-ink)]';
 
-  const chartSeries = useMemo(() => computedSeries.slice(0, 80), [computedSeries]);
+  const chartSeries = useMemo(
+    () => computedSeries.filter((s) => s.normalizedPts.length > 0).slice(0, 80),
+    [computedSeries],
+  );
+
+  const chartLines = useMemo<ChartLineData[]>(() => {
+    const totalDates = timelineDates.length;
+    const xOf = (dateStr: string) => {
+      const idx = dateIndexMap.get(dateStr) ?? 0;
+      if (totalDates <= 1) return CHART_PAD_LEFT + CHART_PLOT_W / 2;
+      return CHART_PAD_LEFT + (idx / (totalDates - 1)) * CHART_PLOT_W;
+    };
+    const ySpan = yMax - yMin || 1;
+    const yOf = (pct: number) => {
+      const ratio = (pct - yMin) / ySpan;
+      return CHART_PAD_TOP + CHART_PLOT_H - Math.max(0, Math.min(1, ratio)) * CHART_PLOT_H;
+    };
+
+    return chartSeries.map((series, sIdx) => {
+      const microOffset = series.metricChange.kind === 'flat' ? ((sIdx % 5) - 2) * 0.6 : 0;
+      const cmds: string[] = [];
+      if (series.normalizedPts.length > 1) {
+        series.normalizedPts.forEach((pt, idx) => {
+          const x = xOf(pt.date);
+          const y = yOf(pt.pctFromStart) + microOffset;
+          if (idx === 0) {
+            cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
+          } else {
+            const prevY = yOf(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
+            cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
+            cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+          }
+        });
+      }
+      const points = series.normalizedPts.map((pt) => ({
+        date: pt.date,
+        cx: xOf(pt.date),
+        cy: yOf(pt.pctFromStart) + microOffset,
+      }));
+      return {
+        id: series.id,
+        color: series.color,
+        pathD: cmds.length > 0 ? cmds.join(' ') : null,
+        points,
+      };
+    });
+  }, [chartSeries, dateIndexMap, timelineDates.length, yMin, yMax]);
+
+  const activeChartLine = useMemo(
+    () => (activeId ? chartLines.find((l) => l.id === activeId) ?? null : null),
+    [chartLines, activeId],
+  );
+
+  const selectedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
+  const handleToggleInspect = useCallback((id: string) => {
+    setSelectedId((prev) => (prev === id ? null : id));
+  }, []);
+
+  const handleHoverEnter = useCallback((id: string) => {
+    if (selectedIdRef.current !== null) return;
+    setHoveredId(id);
+  }, []);
+
+  const handleHoverLeave = useCallback(() => {
+    if (selectedIdRef.current !== null) return;
+    setHoveredId(null);
+  }, []);
 
   return (
-    <div className="space-y-8">
-      <section
-        className="border border-slate-200 rounded-xl bg-white p-5 sm:p-8"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-950 tracking-tight">
-              OpenRouter &amp; LLM Pricing History
+    <div className="space-y-6">
+      {loadError ? (
+        <div role="status" className="pb-pricing-callout pb-pricing-callout-warn">
+          {loadError}
+        </div>
+      ) : null}
+
+      <section className="pb-pricing-panel p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--pb-border)]">
+          <div className="space-y-1">
+            <h2 className="text-base sm:text-lg font-semibold text-[var(--pb-ink)] tracking-tight">
+              Recorded Token Rate Timeline
             </h2>
-            {syncStatus && (
-              <p className="mt-1 text-xs text-emerald-700 font-medium">{syncStatus}</p>
-            )}
+            <p aria-live="polite" className="text-xs min-h-[1rem]">
+              {syncStatus ? (
+                <span
+                  className={
+                    syncError
+                      ? 'font-medium text-[var(--pb-danger)]'
+                      : 'font-medium text-[var(--pb-verified)]'
+                  }
+                >
+                  {syncStatus}
+                </span>
+              ) : (
+                <span className="text-[var(--pb-ink-muted)]">
+                  Manual refresh fetches OpenRouter rates using the existing sync contract.
+                </span>
+              )}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               aria-label="Select provider"
               value={selectedProvider}
-              onChange={(e) => setSelectedProvider(e.target.value)}
-              className="h-10 min-w-[165px] rounded-lg border-2 border-emerald-500 bg-white px-3 text-sm font-medium text-slate-900 focus:outline-none"
+              onChange={(e) => {
+                setSelectedProvider(e.target.value);
+                setSelectedId(null);
+              }}
+              className="h-10 min-w-[160px] rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-sm font-medium text-[var(--pb-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent-text)]"
             >
               {providers.map((p) => (
                 <option key={p} value={p}>
@@ -283,7 +482,7 @@ export function PriceHistoryClient({
               aria-label="Select price metric"
               value={metric}
               onChange={(e) => setMetric(e.target.value as PriceMetricKey)}
-              className="h-10 min-w-[155px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-slate-950 focus:outline-none"
+              className="h-10 min-w-[145px] rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-sm font-medium text-[var(--pb-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent-text)]"
             >
               <option value="input">Input Price</option>
               <option value="output">Output Price</option>
@@ -293,175 +492,259 @@ export function PriceHistoryClient({
               type="button"
               onClick={handleManualSync}
               disabled={syncing}
-              className="h-10 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 px-3.5 text-xs font-semibold text-slate-900 transition-colors cursor-pointer"
+              className="h-10 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface-subtle)] hover:bg-[var(--pb-surface-hover)] disabled:opacity-50 px-3.5 text-xs font-semibold text-[var(--pb-ink)] transition-colors cursor-pointer"
             >
               {syncing ? 'Syncing...' : 'Sync OpenRouter Now'}
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 py-7 text-center">
+        <div className="grid grid-cols-3 gap-4 py-1 text-center">
           <div>
-            <div className="text-2xl sm:text-3xl font-bold text-slate-950 tabular-nums">
+            <div className="text-2xl sm:text-3xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
               {computedSeries.length}
             </div>
-            <div className="mt-1 text-xs sm:text-sm text-slate-500">Models</div>
+            <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">Tracked Series</div>
           </div>
 
           <div>
-            <div className="text-2xl sm:text-3xl font-bold text-slate-950 tabular-nums">
+            <div className="text-2xl sm:text-3xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
               {totalDataPoints}
             </div>
-            <div className="mt-1 text-xs sm:text-sm text-slate-500">Data Points</div>
+            <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">Observations</div>
           </div>
 
           <div>
-            <div className={`text-2xl sm:text-3xl font-bold tabular-nums ${avgColor}`}>
+            <div className={`text-2xl sm:text-3xl font-semibold tabular-nums font-mono ${avgColor}`}>
               {avgLabel}
             </div>
-            <div className="mt-1 text-xs sm:text-sm text-slate-500">Avg Change</div>
+            <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
+              Avg Change ({comparableSeries.length} comparable)
+            </div>
           </div>
         </div>
 
-        <div className="text-center pb-3">
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900">
-            {providerTitle} - {metricTitle} Changes Over Time
+        <div className="space-y-1 text-center">
+          <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
+            {providerTitle} — {metricTitle} Change from Earliest Recorded Snapshot
           </h3>
-          <p className="mt-1 text-xs text-slate-500 min-h-[18px]">
-            {hoveredItem
-              ? `${hoveredItem.name} (${hoveredItem.provider}): ${fmtRate(
-                  hoveredItem.metricStart
-                )} → ${fmtRate(hoveredItem.metricCurrent)} / 1M (${
-                  hoveredItem.metricPctChange > 0 ? '+' : ''
-                }${hoveredItem.metricPctChange.toFixed(1)}%)`
-              : 'Auto-synced daily from OpenRouter API · Hover any line or row to inspect rate shifts'}
+          <p className="text-xs text-[var(--pb-ink-muted)] min-h-[1.25rem]">
+            {activeItem
+              ? `${activeItem.name} (${activeItem.provider}): ${formatPricingRate(
+                  activeItem.metricStart,
+                )} → ${formatPricingRate(activeItem.metricCurrent)} / 1M tokens (${
+                  activeItem.isSinglePoint ? 'Single snapshot' : activeItem.metricChange.label
+                })`
+              : 'Hover a line or use Inspect on any table row for exact observation dates and USD / 1M rates.'}
           </p>
         </div>
 
-        <div className="w-full overflow-x-auto table-scroll-x">
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            role="img"
-            aria-label={`${providerTitle} ${metricTitle} changes over time`}
-            className="h-auto w-full min-w-[620px] max-w-none select-none sm:min-w-0 sm:max-w-full"
-          >
-            <text
-              x={15}
-              y={padTop + plotH / 2}
-              transform={`rotate(-90 15 ${padTop + plotH / 2})`}
-              textAnchor="middle"
-              className="fill-slate-500 text-[11px]"
+        {!hasChartData ? (
+          <div className="rounded-xl border border-dashed border-[var(--pb-border-strong)] bg-[var(--pb-surface-subtle)] py-12 px-4 text-center space-y-1.5">
+            <p className="text-sm font-semibold text-[var(--pb-ink)]">
+              No chartable positive-baseline price history available
+            </p>
+            <p className="text-xs text-[var(--pb-ink-muted)] max-w-xl mx-auto">
+              Percentage-change lines require at least one recorded observation with a positive starting rate.
+              Zero-priced and missing records remain listed in the table below without fabricated dates or points.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div
+              role="region"
+              aria-label={`${providerTitle} ${metricTitle} historical chart`}
+              tabIndex={0}
+              className="pb-history-chart w-full overflow-x-auto table-scroll-x rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent-text)]"
             >
-              Price Change (%)
-            </text>
-
-            {yTicks.map((tick) => {
-              const y = getY(tick);
-              return (
-                <g key={tick}>
-                  <line
-                    x1={padLeft}
-                    y1={y}
-                    x2={width - padRight}
-                    y2={y}
-                    stroke={tick === 0 ? '#cbd5e1' : '#e2e8f0'}
-                    strokeWidth={tick === 0 ? 1.25 : 1}
-                  />
-                  <text
-                    x={padLeft - 10}
-                    y={y + 4}
-                    textAnchor="end"
-                    className="fill-slate-500 text-[11px] font-mono"
-                  >
-                    {tick}%
-                  </text>
-                </g>
-              );
-            })}
-
-            {visibleAxisDates.map((d) => {
-              const x = getX(d);
-              return (
+              <svg
+                viewBox={`0 0 ${width} ${height}`}
+                role="img"
+                aria-label={`${providerTitle} ${metricTitle} discrete price change observations over time`}
+                className="h-auto w-full min-w-[620px] max-w-none select-none sm:min-w-0 sm:max-w-full"
+              >
                 <text
-                  key={d}
-                  x={x}
-                  y={height - 10}
+                  x={15}
+                  y={padTop + plotH / 2}
+                  transform={`rotate(-90 15 ${padTop + plotH / 2})`}
                   textAnchor="middle"
-                  className="fill-slate-500 text-[11px]"
+                  style={{ fill: 'var(--pb-hist-axis)' }}
+                  className="text-[11px]"
                 >
-                  {fmtShortDate(d)}
+                  Change (%)
                 </text>
-              );
-            })}
 
-            {chartSeries.map((series, sIdx) => {
-              if (series.normalizedPts.length === 0) return null;
-              const isHovered = hoveredId === series.id;
-              const isDimmed = hoveredId !== null && !isHovered;
-              const microOffset =
-                Math.abs(series.metricPctChange) < 0.05 ? ((sIdx % 5) - 2) * 0.6 : 0;
-
-              const cmds: string[] = [];
-              series.normalizedPts.forEach((pt, idx) => {
-                const x = getX(pt.date);
-                const y = getY(pt.pctFromStart) + microOffset;
-                if (idx === 0) {
-                  cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
-                } else {
-                  const prevY =
-                    getY(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
-                  cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
-                  cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
-                }
-              });
-
-              return (
-                <g
-                  key={series.id}
-                  onMouseEnter={() => setHoveredId(series.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  className="cursor-pointer"
-                >
-                  <path
-                    d={cmds.join(' ')}
-                    fill="none"
-                    stroke={series.color}
-                    strokeWidth={isHovered ? 3.5 : 2}
-                    strokeOpacity={isDimmed ? 0.2 : 0.85}
-                  />
-                  {series.normalizedPts.map((pt) => {
-                    const cx = getX(pt.date);
-                    const cy = getY(pt.pctFromStart) + microOffset;
-                    return (
-                      <circle
-                        key={`${series.id}-${pt.date}`}
-                        cx={cx}
-                        cy={cy}
-                        r={isHovered ? 4.2 : 2.6}
-                        fill={series.color}
-                        fillOpacity={isDimmed ? 0.2 : 1}
+                {yTicks.map((tick) => {
+                  const y = getY(tick);
+                  return (
+                    <g key={tick}>
+                      <line
+                        x1={padLeft}
+                        y1={y}
+                        x2={width - padRight}
+                        y2={y}
+                        style={{
+                          stroke: tick === 0 ? 'var(--pb-hist-zero)' : 'var(--pb-hist-grid)',
+                        }}
+                        strokeWidth={tick === 0 ? 1.25 : 1}
                       />
-                    );
-                  })}
+                      <text
+                        x={padLeft - 10}
+                        y={y + 4}
+                        textAnchor="end"
+                        style={{ fill: 'var(--pb-hist-axis)' }}
+                        className="text-[11px] font-mono"
+                      >
+                        {tick}%
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {visibleAxisDates.map((d) => {
+                  const x = getX(d);
+                  return (
+                    <text
+                      key={d}
+                      x={x}
+                      y={height - 10}
+                      textAnchor="middle"
+                      style={{ fill: 'var(--pb-hist-axis)' }}
+                      className="text-[11px]"
+                    >
+                      {fmtShortDate(d)}
+                    </text>
+                  );
+                })}
+
+                <g style={{ opacity: activeId ? 0.2 : 1 }}>
+                  <HistoryChartBaseLayer
+                    lines={chartLines}
+                    onHoverEnter={handleHoverEnter}
+                    onHoverLeave={handleHoverLeave}
+                    onToggleInspect={handleToggleInspect}
+                  />
                 </g>
-              );
-            })}
-          </svg>
-        </div>
+
+                {activeChartLine ? (
+                  <g
+                    onClick={() => handleToggleInspect(activeChartLine.id)}
+                    className="cursor-pointer"
+                  >
+                    {activeChartLine.pathD ? (
+                      <path
+                        d={activeChartLine.pathD}
+                        fill="none"
+                        stroke={activeChartLine.color}
+                        strokeWidth={3}
+                        strokeOpacity={1}
+                      />
+                    ) : null}
+                    {activeChartLine.points.map((pt) => (
+                      <circle
+                        key={`active-${activeChartLine.id}-${pt.date}`}
+                        cx={pt.cx}
+                        cy={pt.cy}
+                        r={4.5}
+                        fill={activeChartLine.color}
+                        fillOpacity={1}
+                      />
+                    ))}
+                  </g>
+                ) : null}
+              </svg>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--pb-ink-muted)]">
+              Discrete recorded snapshots only — missing dates are not interpolated. Chart y-axis shows
+              percentage change from each model&apos;s earliest positive observation (clamped to -100%..+300%
+              for readability).
+              {zeroStartCount > 0
+                ? ` ${zeroStartCount} series starting at $0.00 are excluded from percentage lines and shown in the table below.`
+                : ''}
+            </p>
+          </div>
+        )}
       </section>
 
-      <section className="space-y-4">
+      {/* Keyboard-accessible observation detail panel */}
+      {pinnedItem ? (
+        <section
+          aria-label={`Recorded observations for ${pinnedItem.name}`}
+          className="pb-pricing-panel p-4 sm:p-5 space-y-3"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-0.5">
+              <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
+                Observation History — {pinnedItem.name} ({pinnedItem.provider})
+              </h3>
+              <p className="text-xs text-[var(--pb-ink-muted)]">
+                Sources: {pinnedItem.sourceInfo.labels.join(' · ') || 'Catalog snapshot'} ·{' '}
+                {pinnedItem.isSinglePoint
+                  ? 'Single recorded snapshot'
+                  : `${pinnedItem.metricChange.label} (${metricTitle})`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedId(null)}
+              className="min-h-9 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-xs font-semibold text-[var(--pb-ink-secondary)] hover:bg-[var(--pb-surface-subtle)] cursor-pointer"
+            >
+              Clear selection
+            </button>
+          </div>
+
+          <div
+            role="region"
+            aria-label={`${pinnedItem.name} chronological price observations`}
+            tabIndex={0}
+            className="pb-pricing-scroll"
+          >
+            <table className="pb-pricing-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col" className="text-right">Input (USD / 1M)</th>
+                  <th scope="col" className="text-right">Output (USD / 1M)</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pinnedItem.points.map((pt) => (
+                  <tr key={`${pt.date}-${pt.source}-${pt.host ?? ''}`}>
+                    <td className="font-mono tabular-nums whitespace-nowrap text-[var(--pb-ink)]">
+                      {pt.date}
+                    </td>
+                    <td className="text-right font-mono tabular-nums whitespace-nowrap text-[var(--pb-ink)]">
+                      {formatPricingRate(pt.inputPer1M)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums whitespace-nowrap text-[var(--pb-ink)]">
+                      {formatPricingRate(pt.outputPer1M)}
+                    </td>
+                    <td className="text-xs text-[var(--pb-ink-secondary)]">
+                      {historySourceLabel(pt.source)}
+                      {pt.host ? ` · ${pt.host}` : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Filterable Data Table */}
+      <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold text-slate-950">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base font-semibold text-[var(--pb-ink)]">
               Tracked Models ({tableRows.length})
             </h2>
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+            <label className="inline-flex min-h-9 items-center gap-1.5 text-xs text-[var(--pb-ink-secondary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyChanged}
                 onChange={(e) => setOnlyChanged(e.target.checked)}
-                className="accent-slate-950"
+                className="size-4 accent-[var(--pb-accent)]"
               />
               <span>Price changes only</span>
             </label>
@@ -473,102 +756,253 @@ export function PriceHistoryClient({
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter by model, ID, or provider..."
             aria-label="Filter by model, ID, or provider"
-            className="h-9 w-full sm:w-72 border border-slate-300 bg-white px-3 text-sm text-slate-950 placeholder:text-slate-500 focus:border-slate-950 focus:outline-none"
+            className="h-10 w-full sm:w-72 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3 text-sm text-[var(--pb-ink)] placeholder:text-[var(--pb-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-accent-text)]"
           />
         </div>
 
-        <div className="overflow-x-auto table-scroll-x border border-slate-300 bg-white">
-          <table className="w-full text-left border-collapse text-sm">
+        <div
+          role="region"
+          aria-label="Tracked model price history table"
+          tabIndex={0}
+          className="pb-pricing-scroll"
+        >
+          <table className="pb-pricing-table font-mono">
             <thead>
-              <tr className="border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-800">
-                <th scope="col" className="py-3 px-4">Model</th>
-                <th scope="col" className="py-3 px-4">Provider</th>
-                <th scope="col" className="py-3 px-4 text-right">Initial {metricTitle}</th>
-                <th scope="col" className="py-3 px-4 text-right">Current {metricTitle}</th>
-                <th scope="col" className="py-3 px-4 text-right">Change</th>
-                <th scope="col" className="py-3 px-4 text-right">Points</th>
-                <th scope="col" className="py-3 px-4 text-right">Last Checked</th>
+              <tr className="font-sans">
+                <th scope="col" className="min-w-[230px]">Model</th>
+                <th scope="col">Provider</th>
+                <th scope="col" className="text-right whitespace-nowrap">
+                  Initial {metricTitle}
+                  <div className="text-[10px] font-normal text-[var(--pb-ink-muted)]">USD / 1M</div>
+                </th>
+                <th scope="col" className="text-right whitespace-nowrap">
+                  Current {metricTitle}
+                  <div className="text-[10px] font-normal text-[var(--pb-ink-muted)]">USD / 1M</div>
+                </th>
+                <th scope="col" className="text-right whitespace-nowrap">Change</th>
+                <th scope="col" className="text-right whitespace-nowrap">Points</th>
+                <th scope="col" className="text-right whitespace-nowrap">Last Checked</th>
+                <th scope="col" className="text-right whitespace-nowrap">History</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 font-mono">
-              {tableRows.length === 0 ? (
+            <tbody>
+              {visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 px-4 text-center font-sans text-sm text-slate-600">
+                  <td
+                    colSpan={8}
+                    className="py-10 px-4 text-center font-sans text-sm text-[var(--pb-ink-muted)]"
+                  >
                     No matching model history records found.
                   </td>
                 </tr>
               ) : (
-                tableRows.slice(0, 150).map((row, idx) => (
-                  <tr
+                visibleRows.map((row) => (
+                  <HistoryTableRow
                     key={row.id}
-                    onMouseEnter={() => setHoveredId(row.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    className={`h-14 align-middle transition-colors ${
-                      hoveredId === row.id
-                        ? 'bg-emerald-50/50'
-                        : idx % 2 === 0
-                        ? 'bg-white'
-                        : 'bg-slate-50/50'
-                    }`}
-                  >
-                    <th scope="row" className="py-3 px-4 font-sans font-normal text-left">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: row.color }}
-                        />
-                        <ProviderLogo
-                          provider={row.provider}
-                          modelId={row.id}
-                          modelSlug={row.slug}
-                          modelName={row.name}
-                          size="sm"
-                        />
-                        <div>
-                          <Link
-                            href="/pricing"
-                            className="font-semibold text-slate-950 hover:underline underline-offset-2"
-                          >
-                            {row.name}
-                          </Link>
-                          <div className="text-[11px] font-mono text-slate-500">{row.id}</div>
-                        </div>
-                      </div>
-                    </th>
-                    <td className="py-3 px-4 font-sans text-xs text-slate-700">{row.provider}</td>
-                    <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
-                      {fmtRate(row.metricStart)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-semibold text-slate-950 tabular-nums">
-                      {fmtRate(row.metricCurrent)}
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs tabular-nums">
-                      <span
-                        className={
-                          row.metricPctChange < -0.05
-                            ? 'font-semibold text-emerald-700'
-                            : row.metricPctChange > 0.05
-                            ? 'font-semibold text-rose-700'
-                            : 'text-slate-600'
-                        }
-                      >
-                        {`${row.metricPctChange > 0 ? '+' : ''}${row.metricPctChange.toFixed(1)}%`}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs text-slate-700 tabular-nums">
-                      {row.normalizedPts.length}
-                    </td>
-                    <td className="py-3 px-4 text-right text-xs text-slate-800 tabular-nums">
-                      {row.lastUpdated}
-                    </td>
-                  </tr>
+                    row={row}
+                    isPinned={selectedId === row.id}
+                    canLinkModel={catalogSlugSet.has(row.slug)}
+                    onHoverEnter={handleHoverEnter}
+                    onHoverLeave={handleHoverLeave}
+                    onToggleInspect={handleToggleInspect}
+                  />
                 ))
               )}
             </tbody>
           </table>
         </div>
+
+        {tableRows.length > 150 ? (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setShowAllRows((prev) => !prev)}
+              className="min-h-10 rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-4 text-xs font-semibold text-[var(--pb-accent-text)] hover:bg-[var(--pb-surface-subtle)] cursor-pointer"
+            >
+              {showAllRows
+                ? 'Show first 150 models'
+                : `Show all ${tableRows.length} tracked models`}
+            </button>
+          </div>
+        ) : null}
       </section>
     </div>
   );
 }
+
+interface ChartLineData {
+  id: string;
+  color: string;
+  pathD: string | null;
+  points: Array<{ date: string; cx: number; cy: number }>;
+}
+
+const HistoryChartBaseLayer = React.memo(function HistoryChartBaseLayer({
+  lines,
+  onHoverEnter,
+  onHoverLeave,
+  onToggleInspect,
+}: {
+  lines: ChartLineData[];
+  onHoverEnter: (id: string) => void;
+  onHoverLeave: () => void;
+  onToggleInspect: (id: string) => void;
+}) {
+  return (
+    <>
+      {lines.map((line) => (
+        <g
+          key={line.id}
+          onMouseEnter={() => onHoverEnter(line.id)}
+          onMouseLeave={onHoverLeave}
+          onClick={() => onToggleInspect(line.id)}
+          className="cursor-pointer"
+        >
+          {line.pathD ? (
+            <path
+              d={line.pathD}
+              fill="none"
+              stroke={line.color}
+              strokeWidth={1.75}
+              strokeDasharray="4 3"
+              strokeOpacity={0.72}
+            />
+          ) : null}
+          {line.points.map((pt) => (
+            <circle
+              key={`${line.id}-${pt.date}`}
+              cx={pt.cx}
+              cy={pt.cy}
+              r={2.8}
+              fill={line.color}
+              fillOpacity={1}
+            />
+          ))}
+        </g>
+      ))}
+    </>
+  );
+});
+
+interface HistoryTableRowData {
+  id: string;
+  slug: string;
+  name: string;
+  provider: string;
+  color: string;
+  metricStart: number | null;
+  metricCurrent: number | null;
+  metricChange: ReturnType<typeof formatPriceChangePct>;
+  isSinglePoint: boolean;
+  observationCount: number;
+  lastUpdated: string;
+  sourceInfo: ReturnType<typeof classifyHistorySources>;
+}
+
+const HistoryTableRow = React.memo(function HistoryTableRow({
+  row,
+  isPinned,
+  canLinkModel,
+  onHoverEnter,
+  onHoverLeave,
+  onToggleInspect,
+}: {
+  row: HistoryTableRowData;
+  isPinned: boolean;
+  canLinkModel: boolean;
+  onHoverEnter: (id: string) => void;
+  onHoverLeave: () => void;
+  onToggleInspect: (id: string) => void;
+}) {
+  return (
+    <tr
+      data-selected={isPinned ? 'true' : undefined}
+      onMouseEnter={() => onHoverEnter(row.id)}
+      onMouseLeave={onHoverLeave}
+    >
+      <th scope="row" className="font-sans font-normal text-left">
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="mt-1.5 inline-block h-2.5 w-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: row.color }}
+          />
+          <span className="pb-logo-chip-inline inline-flex shrink-0 mt-0.5">
+            <ProviderLogo
+              provider={row.provider}
+              modelId={row.id}
+              modelSlug={row.slug}
+              modelName={row.name}
+              size="sm"
+            />
+          </span>
+          <div className="min-w-0">
+            {canLinkModel ? (
+              <Link
+                prefetch={false}
+                href={`/models/${row.slug}`}
+                className="font-semibold text-[var(--pb-ink)] hover:text-[var(--pb-accent-text)] hover:underline underline-offset-2"
+              >
+                {row.name}
+              </Link>
+            ) : (
+              <span className="font-semibold text-[var(--pb-ink)]">{row.name}</span>
+            )}
+            <div className="mt-0.5 text-[11px] text-[var(--pb-ink-muted)]">
+              <span className="font-mono">{row.id}</span> ·{' '}
+              {row.sourceInfo.labels.join(', ') || 'Catalog snapshot'}
+            </div>
+          </div>
+        </div>
+      </th>
+      <td className="font-sans text-xs text-[var(--pb-ink-secondary)] whitespace-nowrap">
+        {row.provider}
+      </td>
+      <td className="text-right text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {formatPricingRate(row.metricStart)}
+      </td>
+      <td className="text-right font-semibold text-[var(--pb-ink)] tabular-nums whitespace-nowrap">
+        {formatPricingRate(row.metricCurrent)}
+      </td>
+      <td className="text-right font-sans text-xs tabular-nums whitespace-nowrap">
+        {row.isSinglePoint ? (
+          <span className="text-[var(--pb-ink-muted)]">Single snapshot</span>
+        ) : (
+          <span
+            className={
+              row.metricChange.kind === 'decrease'
+                ? 'font-semibold text-[var(--pb-verified)]'
+                : row.metricChange.kind === 'increase'
+                ? 'font-semibold text-[var(--pb-danger)]'
+                : row.metricChange.kind === 'from-zero'
+                ? 'font-semibold text-[var(--pb-estimated)]'
+                : 'text-[var(--pb-ink-muted)]'
+            }
+          >
+            {row.metricChange.label}
+          </span>
+        )}
+      </td>
+      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {row.observationCount}
+      </td>
+      <td className="text-right text-xs text-[var(--pb-ink-secondary)] tabular-nums whitespace-nowrap">
+        {row.lastUpdated}
+      </td>
+      <td className="text-right font-sans whitespace-nowrap">
+        <button
+          type="button"
+          aria-pressed={isPinned}
+          onClick={() => onToggleInspect(row.id)}
+          className={`min-h-8 rounded-md border px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+            isPinned
+              ? 'border-[var(--pb-accent)] bg-[var(--pb-accent)] text-[var(--pb-accent-ink)]'
+              : 'border-[var(--pb-border-strong)] bg-[var(--pb-surface)] text-[var(--pb-ink-secondary)] hover:bg-[var(--pb-surface-subtle)]'
+          }`}
+        >
+          {isPinned ? 'Pinned' : 'Inspect'}
+        </button>
+      </td>
+    </tr>
+  );
+});

@@ -14,12 +14,10 @@ import {
   type ModelHistoryRecord,
   type StoredModelHistory,
 } from '../../../lib/openrouterHistory';
-import { SiteShell } from '../../../components/SiteShell';
-import { PricingSectionNav } from '../../../components/PricingSectionNav';
+import { formatPricingRate, historySourceLabel } from '../../../lib/pricingDisplay';
 import { PriceHistoryClient } from '../../../components/PriceHistoryClient';
-import { PricingHighlights } from '../../../components/PricingHighlights';
-import { modelSupportsModality } from '../../../lib/modelTypes';
-
+import { PricingFrame } from '../../../components/pricing/PricingFrame';
+import { PricingMethodologySection } from '../../../components/pricing/PricingPrimitives';
 
 const BASE_URL = 'https://promptbill.online';
 const TITLE = 'LLM API Pricing History & Rate Changes';
@@ -27,12 +25,6 @@ const DESCRIPTION =
   'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, DeepSeek, Mistral, and OpenRouter models, updated daily.';
 
 export const metadata: Metadata = pageMetadata({ title: 'LLM API Pricing History & Rate Changes', description: 'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, and other providers, updated daily.', path: '/pricing/price-history' });
-
-function fmtRate(val: number): string {
-  if (!Number.isFinite(val)) return 'N/A';
-  if (val > 0 && val < 0.01) return `$${val.toFixed(4)}`;
-  return `$${val.toFixed(2)}`;
-}
 
 interface ProviderRateSummary {
   provider: 'OpenAI' | 'Anthropic' | 'Google';
@@ -59,7 +51,7 @@ function buildProviderRateSummaries(records: ModelHistoryRecord[]): ProviderRate
       .sort((a, b) => a.currentPrice - b.currentPrice)[0];
 
     const lowestInputModel = cheapest?.name ?? `${provider} models`;
-    const lowestInputRate = cheapest ? `${fmtRate(cheapest.currentPrice)} / 1M` : 'N/A';
+    const lowestInputRate = cheapest ? `${formatPricingRate(cheapest.currentPrice)} / 1M` : 'Unavailable';
     const changePhrase =
       avgInputChangePct < -0.05
         ? `an average input rate change of ${avgInputChangePct.toFixed(1)}%`
@@ -96,10 +88,7 @@ async function getInitialHistoryRecords() {
   if (url && token) {
     try {
       // CRITICAL: this payload is ~5.9MB (> Next.js 2MB Data Cache limit).
-      // `next: { revalidate: 3600 }` made Next try to cache it and log
-      // "items over 2MB can not be cached". `cache: 'no-store'` opts out of
-      // the Data Cache entirely; page freshness still comes from ISR
-      // (`export const revalidate = 3600` above) + the live OpenRouter merge.
+      // `cache: 'no-store'` opts out of the Data Cache entirely.
       const res = await fetch(`${url}/get/${encodeURIComponent(REDIS_HISTORY_KEY)}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
@@ -107,8 +96,6 @@ async function getInitialHistoryRecords() {
       if (res.ok) {
         const data = (await res.json()) as { result?: string | null };
         if (data.result) {
-          // One clean parse (+ legacy double-encode unwrap); corrupted or
-          // character-indexed payloads reset to {} instead of being merged.
           stored = trimStoredHistoryMap(assertPlainHistoryMap(safeJsonParse(data.result)));
         }
       }
@@ -129,15 +116,22 @@ async function getInitialHistoryRecords() {
 }
 
 export default async function Page() {
+  const includedModels = getIncludedCatalogModels();
   const initialRecords = await getInitialHistoryRecords();
   const latestDate =
-    initialRecords[0]?.lastUpdated ?? '2026-12-10';
+    initialRecords.length > 0
+      ? [...initialRecords].map((r) => r.lastUpdated).sort().at(-1) ?? initialRecords[0].lastUpdated
+      : '2026-12-10';
   const providerSummaries = buildProviderRateSummaries(initialRecords);
-  const trackedTextModels = getIncludedCatalogModels().filter(
-    (model) =>
-      modelSupportsModality(model, 'text') &&
-      model.pricingUnit === 'per_1m_tokens'
-  );
+
+  const sourceCounts = new Map<'archive' | 'openrouter-live' | 'catalog', number>();
+  let totalPoints = 0;
+  for (const record of initialRecords) {
+    for (const pt of record.points) {
+      totalPoints += 1;
+      sourceCounts.set(pt.source, (sourceCounts.get(pt.source) ?? 0) + 1);
+    }
+  }
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -166,7 +160,7 @@ export default async function Page() {
         '@type': 'Dataset',
         name: 'PromptBill LLM API Pricing History Dataset',
         description:
-    'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, and other providers, updated daily.',
+          'Historical LLM API pricing changes per 1 million input and output tokens across OpenAI, Anthropic, Google, and other providers, updated daily.',
         url: `${BASE_URL}/pricing/price-history`,
         dateModified: latestDate,
         creator: {
@@ -204,89 +198,104 @@ export default async function Page() {
     ],
   };
 
+  const catalogSlugs = includedModels.map((m) => m.slug);
+
   return (
-    <SiteShell currentPath="/pricing" hidePageHeader>
-      <div className="max-w-6xl mx-auto space-y-6 pb-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-
-        <PricingSectionNav active="price-history" />
-        {/* Centered page intro heading and summary */}
-        <header data-pricing-hero="true" className="text-center max-w-3xl mx-auto space-y-2.5 pt-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
-            LLM API Price History &amp; Token Rate Shifts
-          </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Track how per-1M input and output token prices have changed over time across Anthropic, OpenAI, Google, DeepSeek, Mistral, and OpenRouter models—combining historical rate milestones with automated daily price snapshots.
-          </p>
-          <div className="pt-1 space-y-1">
-            <div>
-              <Link
-                href="/pricing"
-                className="text-sm font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-4"
-              >
-                Click here to see the current prices for the major LLM APIs
-              </Link>
-            </div>
-            <p className="text-xs text-slate-500">
-              Last updated: {latestDate} · Auto-synced daily with OpenRouter Models API
-            </p>
-          </div>
-        </header>
-        <PricingHighlights models={trackedTextModels} />
-
-        <PriceHistoryClient initialRecords={initialRecords} />
-
-        {/* Provider rate-trend summaries computed from tracked snapshots */}
-        <section
-          className="border-t border-slate-200 pt-8 space-y-4"
+    <PricingFrame
+      currentPath="/pricing/price-history"
+      active="price-history"
+      eyebrow="Historical Rate Ledger · USD / 1M Tokens"
+      title="LLM API Price History & Token Rate Shifts"
+      description="Track recorded per-1M input and output token prices over time across Anthropic, OpenAI, Google, DeepSeek, Mistral, and OpenRouter models—combining discrete catalog snapshots, archive milestones, and OpenRouter observations."
+      metaItems={[
+        `${initialRecords.length} Tracked Series`,
+        `${totalPoints} Recorded Observations`,
+        `Latest observation: ${latestDate}`,
+      ]}
+      action={
+        <Link
+          prefetch={false}
+          href="/pricing"
+          className="inline-flex min-h-10 items-center rounded-lg border border-[var(--pb-border-strong)] bg-[var(--pb-surface)] px-3.5 text-xs font-semibold text-[var(--pb-ink)] hover:bg-[var(--pb-surface-subtle)] whitespace-nowrap"
         >
-          <div className="text-center max-w-2xl mx-auto space-y-1">
-            <h2 className="text-base sm:text-lg font-semibold text-slate-950">
-              Major Provider Rate Trends: OpenAI, Anthropic &amp; Google
-            </h2>
-            <p className="text-xs text-slate-500">
-              Live summary computed from tracked per-1M input token snapshots as of {latestDate}.
-            </p>
-          </div>
+          View current prices
+        </Link>
+      }
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            {providerSummaries.map((item) => (
-              <article
-                key={item.provider}
-                className="border-t-2 border-slate-900 pt-3 space-y-1.5"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-950">
-                    {item.provider} API Price History
-                  </h3>
-                  <span className="text-xs font-mono text-slate-600">
-                    {item.modelCount} models
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {item.summaryText}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+      {/* Coverage & Source Breakdown */}
+      <section aria-label="Observation coverage and sources" className="pb-pricing-callout space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <strong className="font-semibold text-[var(--pb-ink)]">Source breakdown:</strong>
+          {(['catalog', 'archive', 'openrouter-live'] as const).map((src) => (
+            <span key={src} className="tabular-nums">
+              {historySourceLabel(src)}: <strong className="font-mono text-[var(--pb-ink)]">{sourceCounts.get(src) ?? 0}</strong>
+            </span>
+          ))}
+        </div>
+        <p className="text-xs text-[var(--pb-ink-muted)]">
+          Coverage reflects discrete stored observations only. Missing dates are left blank and never interpolated.
+          Zero-priced starting observations show <span className="font-medium text-[var(--pb-ink)]">From $0 (N/A %)</span> instead of a misleading percentage.
+        </p>
+      </section>
 
-        <footer className="border-t border-slate-200 pt-6 text-center max-w-2xl mx-auto space-y-2 text-xs text-slate-600">
-          <h2 className="text-sm font-semibold text-slate-950">
-            LLM API Price History Methodology &amp; Data Sources
+      <PriceHistoryClient
+        initialRecords={initialRecords}
+        catalogSlugs={catalogSlugs}
+      />
+
+      {/* Provider rate-trend summaries computed from tracked snapshots */}
+      <section className="space-y-4 border-t border-[var(--pb-border)] pt-6">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-[var(--pb-ink)]">
+            Major Provider Rate Trends: OpenAI, Anthropic &amp; Google
           </h2>
-          <p className="leading-relaxed">
-            All historical charts normalize per-1M input or output token rates to percentage shifts from each model&apos;s earliest recorded rate and append new snapshots automatically when prices change. See{' '}
-            <Link href="/methodology" className="underline underline-offset-2 text-slate-900 font-medium">
-              Methodology
-            </Link>
-            .
+          <p className="text-xs text-[var(--pb-ink-muted)]">
+            Summary computed from tracked per-1M input token snapshots as of {latestDate}.
           </p>
-        </footer>
-      </div>
-    </SiteShell>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {providerSummaries.map((item) => (
+            <article
+              key={item.provider}
+              className="pb-pricing-panel p-4 space-y-1.5"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
+                  {item.provider} API Price History
+                </h3>
+                <span className="text-xs font-mono text-[var(--pb-ink-muted)] tabular-nums">
+                  {item.modelCount} models
+                </span>
+              </div>
+              <p className="text-xs text-[var(--pb-ink-secondary)] leading-relaxed">
+                {item.summaryText}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <PricingMethodologySection title="LLM API Price History Methodology & Data Sources">
+        <p>
+          All historical charts normalize per-1M input or output token rates to percentage shifts from
+          each model&apos;s earliest positive recorded observation and append new snapshots when updated.
+          Read more in{' '}
+          <Link prefetch={false} href="/methodology" className="pb-pricing-link">
+            Methodology
+          </Link>
+          , or inspect live endpoint quotes on{' '}
+          <Link prefetch={false} href="/pricing" className="pb-pricing-link">
+            LLM API Token Pricing
+          </Link>
+          .
+        </p>
+      </PricingMethodologySection>
+    </PricingFrame>
   );
 }
