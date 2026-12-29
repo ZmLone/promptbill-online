@@ -73,16 +73,16 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
           setLimit(pageSize);
         }} />
       </label>
-      <label className="ws-control">Date range
-        <select className={control} value={period} onChange={event => {
+      <label className="ws-control"><span id="updatestimeline-date-range">Date range</span>
+        <select aria-labelledby="updatestimeline-date-range" className={control} value={period} onChange={event => {
           setPeriod(event.target.value as UpdatePeriod);
           setLimit(pageSize);
         }}>
           {Object.entries(updatePeriods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      <label className="ws-control">Change type
-        <select className={control} value={category} onChange={event => {
+      <label className="ws-control"><span id="updatestimeline-change-type">Change type</span>
+        <select aria-labelledby="updatestimeline-change-type" className={control} value={category} onChange={event => {
           setCategory(event.target.value as UpdateCategory | 'all');
           setLimit(pageSize);
         }}>
@@ -90,8 +90,8 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
           {Object.entries(updateCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      <label className="ws-control">Models
-        <select className={control} value={watchedOnly ? 'watched' : 'all'} onChange={event => {
+      <label className="ws-control"><span id="updatestimeline-models">Models</span>
+        <select aria-labelledby="updatestimeline-models" className={control} value={watchedOnly ? 'watched' : 'all'} onChange={event => {
           setWatchedOnly(event.target.value === 'watched');
           setLimit(pageSize);
         }}>
@@ -99,8 +99,8 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
           <option value="watched">Watched models</option>
         </select>
       </label>
-      <label className="ws-control">Sort updates
-        <select className={control} value={order} onChange={event => {
+      <label className="ws-control"><span id="updatestimeline-sort-updates">Sort updates</span>
+        <select aria-labelledby="updatestimeline-sort-updates" className={control} value={order} onChange={event => {
           setOrder(event.target.value);
           setLimit(pageSize);
         }}>

@@ -96,8 +96,8 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs, successorAlertS
         Choose one alert type per email address. Use the link in any alert or confirmation email to manage it.
       </p>
       <form onSubmit={enroll} className="max-w-md space-y-3">
-        <label className="ws-control">Alert type
-          <select className="pb-select w-full" name="category" value={category}
+        <label className="ws-control"><span id="emailalerts-alert-type">Alert type</span>
+          <select aria-labelledby="emailalerts-alert-type" className="pb-select w-full" name="category" value={category}
             onChange={event => {
               setCategory(event.target.value as AlertCategory);
               setWorkloadId('');
@@ -111,8 +111,8 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs, successorAlertS
         </label>
         {category === 'budget' ? (
           budgets.length > 0 ? <>
-            <label className="ws-control">Saved workload
-              <select className="pb-select w-full" value={workloadId} required
+            <label className="ws-control"><span id="emailalerts-saved-workload">Saved workload</span>
+              <select aria-labelledby="emailalerts-saved-workload" className="pb-select w-full" value={workloadId} required
                 onChange={event => { setWorkloadId(event.target.value); setConsent(null); }}>
                 <option value="" disabled>Choose a workload</option>
                 {budgets.map(({ workload }) => <option key={workload.id} value={workload.id}>
@@ -130,8 +130,8 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs, successorAlertS
             and standard rates. Workloads using cached input or batch pricing are ineligible.
           </p>
         ) : (
-          options.length > 0 ? <label className="ws-control">Model
-            <select className="pb-select w-full" name="slug" key={category === 'successor' ? 'successor' : 'active'} defaultValue="" onChange={() => setConsent(null)} required>
+          options.length > 0 ? <label className="ws-control"><span id="emailalerts-model">Model</span>
+            <select aria-labelledby="emailalerts-model" className="pb-select w-full" name="slug" key={category === 'successor' ? 'successor' : 'active'} defaultValue="" onChange={() => setConsent(null)} required>
               <option value="" disabled>Choose a model</option>
               {options.map(({ slug }) => <option key={slug} value={slug}>{slug}</option>)}
             </select>
@@ -153,8 +153,8 @@ export function EmailAlerts({ watches, workloads, eligibleSlugs, successorAlertS
             Enter 0 to include any reviewed change.
           </p>
         </> : category === 'deprecation' && <>
-          <label className="ws-control">Email delivery
-            <select className="pb-select w-full" name="frequency" defaultValue="as-published" onChange={() => setConsent(null)}>
+          <label className="ws-control"><span id="emailalerts-email-delivery">Email delivery</span>
+            <select aria-labelledby="emailalerts-email-delivery" className="pb-select w-full" name="frequency" defaultValue="as-published" onChange={() => setConsent(null)}>
               <option value="as-published">As published in the catalog</option>
               <option value="weekly">Weekly digest</option>
             </select>

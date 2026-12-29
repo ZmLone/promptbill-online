@@ -211,8 +211,8 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
           <h2 id="alert-inbox" className="pb-h3" ref={inboxHeading} tabIndex={-1}>Alert inbox</h2>
           <p className="ws-muted">Recent changes with a catalog revision or rate source.</p>
         </div>
-        {settings?.status === 'active' && alerts.length > 0 && <label className="ws-control">Alert type
-          <select className="pb-select" value={category} onChange={event => setCategory(event.target.value as keyof typeof categories)}>
+        {settings?.status === 'active' && alerts.length > 0 && <label className="ws-control"><span id="workspacealerts-alert-type">Alert type</span>
+          <select aria-labelledby="workspacealerts-alert-type" className="pb-select" value={category} onChange={event => setCategory(event.target.value as keyof typeof categories)}>
             {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </label>}

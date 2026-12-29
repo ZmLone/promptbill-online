@@ -160,14 +160,14 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
           <label className="ws-control">Search saved workloads
             <input className={field} type="search" placeholder="Application or model" value={query} onChange={event => setQuery(event.target.value)} />
           </label>
-          <label className="ws-control">Filter by model
-            <select className={select} value={savedModels.includes(modelFilter) ? modelFilter : ''} onChange={event => setModelFilter(event.target.value)}>
+          <label className="ws-control"><span id="workloads-filter-by-model">Filter by model</span>
+            <select aria-labelledby="workloads-filter-by-model" className={select} value={savedModels.includes(modelFilter) ? modelFilter : ''} onChange={event => setModelFilter(event.target.value)}>
               <option value="">All models</option>
               {savedModels.map(slug => <option key={slug} value={slug}>{modelNames.get(slug) ?? slug}</option>)}
             </select>
           </label>
-          <label className="ws-control">Sort workloads
-            <select className={select} value={sort} onChange={event => setSort(event.target.value)}>
+          <label className="ws-control"><span id="workloads-sort-workloads">Sort workloads</span>
+            <select aria-labelledby="workloads-sort-workloads" className={select} value={sort} onChange={event => setSort(event.target.value)}>
               <option value="saved">Saved order</option>
               <option value="newest">Newest first</option>
               <option value="name">Application name</option>
@@ -232,8 +232,8 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
         <label className="ws-control">Application name
           <input ref={formName} className={field} required maxLength={80} value={name} onChange={event => setName(event.target.value)} placeholder="Customer support" />
         </label>
-        <label className="ws-control">Model
-          <select className={select} value={usage.slug} onChange={event => setUsage({ ...usage, slug: event.target.value })}>
+        <label className="ws-control"><span id="workloads-model">Model</span>
+          <select aria-labelledby="workloads-model" className={select} value={usage.slug} onChange={event => setUsage({ ...usage, slug: event.target.value })}>
             {usage.slug && !modelNames.has(usage.slug) && <option value={usage.slug}>{usage.slug} (unavailable)</option>}
             {models.map(model => <option key={model.slug} value={model.slug}>{model.name}</option>)}
           </select>
@@ -250,8 +250,8 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
       <fieldset className="min-w-0">
         <legend className="pb-h3 mb-2">Budget and currency</legend>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="ws-control">Display currency
-            <select className={select} value={currency} onChange={event => {
+          <label className="ws-control"><span id="workloads-display-currency">Display currency</span>
+            <select aria-labelledby="workloads-display-currency" className={select} value={currency} onChange={event => {
               setCurrency(event.target.value as WorkloadMoney['currency']);
               setExchangeRate('');
               setBudget('');

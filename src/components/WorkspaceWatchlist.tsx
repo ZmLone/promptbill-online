@@ -145,16 +145,16 @@ export function WorkspaceWatchlist(props:
         <label className="ws-control">Search watched models
           <input type="search" className="pb-input w-full" value={savedQuery} onChange={event => setSavedQuery(event.target.value)} placeholder="Model or provider" />
         </label>
-        <label className="ws-control">Filter watchlist
-          <select className="pb-select w-full" value={filter} onChange={event => setFilter(event.target.value)}>
+        <label className="ws-control"><span id="workspacewatchlist-filter-watchlist">Filter watchlist</span>
+          <select aria-labelledby="workspacewatchlist-filter-watchlist" className="pb-select w-full" value={filter} onChange={event => setFilter(event.target.value)}>
             <option value="all">All watched models</option>
             <option value="changed">Changed rates or availability</option>
             <option value="inactive">Inactive catalog models</option>
             <option value="unavailable">Unavailable for tracking</option>
           </select>
         </label>
-        <label className="ws-control">Sort watchlist
-          <select className="pb-select w-full" value={sort} onChange={event => setSort(event.target.value)}>
+        <label className="ws-control"><span id="workspacewatchlist-sort-watchlist">Sort watchlist</span>
+          <select aria-labelledby="workspacewatchlist-sort-watchlist" className="pb-select w-full" value={sort} onChange={event => setSort(event.target.value)}>
             <option value="saved">Saved order</option>
             <option value="name">Model name</option>
             <option value="reviewed">Latest snapshot</option>
