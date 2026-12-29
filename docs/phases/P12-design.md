@@ -293,4 +293,8 @@ The owner merged PR #56 into `main` at `13c68fe81e65d084139f3f62cd19ee5a782be8c5
 
 ## Stage 8F — Complete Precision Migration
 
-The [implementation plan and verification matrix](../stage-8f-plan/README.md) cover 11 public templates, including 323 model-cost and three tier pages. Workspace, pricing intelligence, and generated pages are proposed as three implementation PRs followed by an integrated design check. The plan is pinned to the Stage 8E merge SHA and awaits founder approval. The staged `qwen-plus` issue remains a separate catalog follow-up.
+The [implementation plan and verification matrix](../stage-8f-plan/README.md) cover 11 public templates, including 323 model-cost and three tier pages. Workspace, pricing intelligence, and generated pages are proposed as three implementation PRs followed by an integrated design check. The founder approved the plan pinned to the Stage 8E merge SHA and authorized Stage 8F.1. The staged `qwen-plus` issue remains a separate catalog follow-up.
+
+### Stage 8F.1 — Workspace experience
+
+The dedicated branch `design/stage-8f1-workspace-experience` migrates `/workloads`, `/watchlist`, `/alerts` and `/updates` to the Precision app shell. Workspace controls use the browser's existing storage keys and alerts continue to use the current availability endpoint. The checkpoint includes search, filters, stable sort options, a workload duplicate flow and accessible comparison tables for saved model rates. Local candidate export, regression checks and founder review follow this implementation checkpoint.

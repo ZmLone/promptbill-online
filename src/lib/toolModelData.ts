@@ -1,6 +1,6 @@
 import { getSuccessorAlertSlugs } from './catalogAlternativeAlerts';
 import type { CatalogModel } from './catalog';
-import { isActivelyTrackedModel } from './catalogClient';
+import { getModelLifecycleKey, isActivelyTrackedModel } from './catalogClient';
 import type { LLMModel } from './pricingEngine';
 
 export type ToolModelData = Pick<
@@ -34,10 +34,29 @@ export function buildToolModelData(models: CatalogModel[]): ToolModelData[] {
   return models.filter(isTextTokenCalculatorModel).map(toToolModelData);
 }
 
-export function buildWorkspaceModelData(models: CatalogModel[]): ToolModelData[] {
+function workspaceModels(models: CatalogModel[]): CatalogModel[] {
   const watchedOriginals = new Set(getSuccessorAlertSlugs(models));
   return models.filter(model => model.modality === 'text' && model.pricingUnit === 'per_1m_tokens' &&
-    (isActivelyTrackedModel(model) || watchedOriginals.has(model.slug))).map(toToolModelData);
+    (isActivelyTrackedModel(model) || watchedOriginals.has(model.slug)));
+}
+
+export function buildWorkspaceModelData(models: CatalogModel[]): ToolModelData[] {
+  return workspaceModels(models).map(toToolModelData);
+}
+
+export type WorkspaceWatchModel = Pick<CatalogModel, 'slug' | 'name' | 'provider' | 'inputPer1M' | 'outputPer1M'> & {
+  lifecycle?: ReturnType<typeof getModelLifecycleKey>;
+};
+
+export function buildWorkspaceWatchData(models: CatalogModel[]): WorkspaceWatchModel[] {
+  return workspaceModels(models).map(model => ({
+    slug: model.slug,
+    name: model.name,
+    provider: model.provider,
+    inputPer1M: model.inputPer1M,
+    outputPer1M: model.outputPer1M,
+    lifecycle: getModelLifecycleKey(model),
+  }));
 }
 
 function toToolModelData(model: CatalogModel): ToolModelData {

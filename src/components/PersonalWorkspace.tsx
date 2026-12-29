@@ -8,18 +8,17 @@ import type { SavedWorkload } from '@/lib/savedWorkloads';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, updateWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
 import { DashboardSummary } from './DashboardSummary';
 import { WorkspaceBackup } from './WorkspaceBackup';
-import { UpdatesTimeline } from './UpdatesTimeline';
 import { WorkspaceNav } from './WorkspaceNav';
 import type { TimelineEvent } from '@/lib/updateTimeline';
 import type { ObservedAlternativeChange } from '@/lib/workspaceAlerts';
 
 const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold';
 
-export function PersonalWorkspace({ models, view, events, releases, alternativeChanges }: { models: ToolModelData[] } & (
-  { view: 'dashboard'; events?: never; releases?: TimelineEvent[]; alternativeChanges?: ObservedAlternativeChange[] }
-  | { view: 'watchlist'; events?: never; releases?: never; alternativeChanges?: never }
-  | { view: 'updates'; events: TimelineEvent[]; releases?: never; alternativeChanges?: never }
-)) {
+export function PersonalWorkspace({ models, releases, alternativeChanges }: {
+  models: ToolModelData[];
+  releases?: TimelineEvent[];
+  alternativeChanges?: ObservedAlternativeChange[];
+}) {
   const [watches, setWatches] = useState<Watch[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -37,14 +36,12 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
       setError('Unable to read the watchlist. Saved data has been preserved.');
     }
 
-    if (view === 'dashboard') {
-      try {
-        setWorkloads(readWorkspace(localStorage, 'workloads'));
-      } catch {
-        setWorkloads(null);
-      }
+    try {
+      setWorkloads(readWorkspace(localStorage, 'workloads'));
+    } catch {
+      setWorkloads(null);
     }
-  }), [view]);
+  }), []);
 
   async function save(change: (current: Watch[]) => Watch[]) {
     try {
@@ -74,7 +71,6 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
     return { saved, current, changed };
   });
   const changes = watched.filter(item => item.changed);
-  const visible = view === 'updates' ? changes : watched;
   const search = query.trim().toLowerCase();
   const matches = search ? models.filter(model =>
     model.slug && (model.name + ' ' + model.provider).toLowerCase().includes(search)
@@ -82,18 +78,10 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
   ).slice(0, 8) : [];
 
   return <div className="space-y-7">
-    <WorkspaceNav current={view} />
-    {view === 'updates'
-      ? <>
-        <Link href="#saved-snapshot" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline">
-          Review saved snapshots
-        </Link>
-        <UpdatesTimeline events={events} watchedSlugs={ready ? new Set(watches.map(watch => watch.slug)) : null} />
-      </>
-      : view === 'watchlist' && <p className="max-w-2xl leading-7 text-slate-600">Follow models and review catalog prices against your last saved snapshot. Data stays in this browser. Checks happen when you visit. Listed rates may reflect catalog corrections as well as provider price changes.</p>}
+    <WorkspaceNav current="dashboard" />
     {error && <p role="alert" className="text-rose-700">{error}</p>}
     {!ready && !error && <p>Loading your workspace…</p>}
-    {view === 'dashboard' && ready && <>
+    {ready && <>
       {workloads === null && <p role="alert" className="text-rose-700">Unable to count saved workloads. Saved data has been preserved.</p>}
       <div className="grid gap-2 sm:grid-cols-3">
         <Link className="pb-panel p-3 hover:underline sm:p-4" href="/workloads"><strong className="pb-mono block text-2xl">{workloads === null ? 'N/A' : workloads.length}</strong><span className="text-sm">Saved workloads</span></Link>
@@ -108,7 +96,7 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
         alternativeChanges={alternativeChanges ?? []}
       />
     </>}
-    {view !== 'updates' && <section className="space-y-3">
+    <section className="space-y-3">
       <h2 className="text-xl font-semibold">Follow a model</h2>
       <label className="block">
         <span className="sr-only">Search models to follow</span>
@@ -125,14 +113,11 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
           }}>Follow {model.name}</button>
         </li>)}
       </ul>}
-    </section>}
-    <section id={view === 'updates' ? 'saved-snapshot' : undefined} className="scroll-mt-24 space-y-3">
-      <h2 className="text-xl font-semibold">{view === 'updates' ? 'Changes since your saved snapshot' : 'Watched models'}</h2>
-      {view === 'updates' && <p className="text-sm text-slate-600">Review changes to watched models against snapshots saved in this browser.</p>}
-      {ready && visible.length === 0 && <p className="text-slate-600">
-        {view === 'updates' ? 'No changes detected. Follow models to start tracking.' : 'Follow your first model using search above.'}
-      </p>}
-      {visible.map(({ saved, current, changed }) => <article key={saved.slug} className="flex flex-wrap justify-between gap-4 border-b border-slate-200 py-4">
+    </section>
+    <section className="scroll-mt-24 space-y-3">
+      <h2 className="text-xl font-semibold">Watched models</h2>
+      {ready && watched.length === 0 && <p className="text-slate-600">Follow your first model using search above.</p>}
+      {watched.map(({ saved, current, changed }) => <article key={saved.slug} className="flex flex-wrap justify-between gap-4 border-b border-slate-200 py-4">
         <div className="min-w-0">
           <h3 className="break-words font-semibold">{current ? <Link href={'/models/' + saved.slug}>{current.name}</Link> : saved.slug}</h3>
           <p className="text-sm text-slate-600">Snapshot saved {saved.seen.slice(0, 10)} · USD per 1M tokens</p>
@@ -147,7 +132,7 @@ export function PersonalWorkspace({ models, view, events, releases, alternativeC
         </div>
       </article>)}
     </section>
-    {view === 'dashboard' && <WorkspaceBackup />}
+    <WorkspaceBackup />
     <p className="text-xs text-slate-500">Model-level catalog rates are estimates. Confirm serving provider, eligibility and effective price dates before switching.</p>
   </div>;
 }

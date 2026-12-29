@@ -38,7 +38,6 @@ export default function Page() {
       <div className="pb-workbench">
         <PersonalWorkspace
           models={buildWorkspaceModelData(models)}
-          view="dashboard"
           releases={releases}
           alternativeChanges={alternativeChanges}
         />

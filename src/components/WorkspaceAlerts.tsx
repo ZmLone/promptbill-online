@@ -1,16 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { TimelineEvent } from '@/lib/updateTimeline';
 import { formatCurrency } from '@/lib/pricingEngine';
 import { formatWorkloadAmount, nonnegative, type SavedWorkload } from '@/lib/savedWorkloads';
 import { alternativeAlerts, deprecationAlerts, priceAlerts, readAlertSettings, workspaceAlertsKey, type AlertSettings, type ObservedAlternativeChange, type ObservedPriceChange } from '@/lib/workspaceAlerts';
 import { readWorkspace, saveWorkspace, subscribeToWorkspace, WorkspaceConflict, type Watch } from '@/lib/workspaceStorage';
-import { WorkspaceNav } from './WorkspaceNav';
 import { EmailAlerts } from './EmailAlerts';
 
-const button = 'inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60';
+const button = 'pb-btn-secondary pb-btn-sm';
+const categories = {
+  all: 'All alerts',
+  deprecation: 'Deprecations',
+  successor: 'Successor changes',
+  price: 'Price changes',
+  budget: 'Budget crossings',
+} as const;
 
 export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alternativeChanges, emailSlugs, successorAlertSlugs }: {
   events: TimelineEvent[];
@@ -27,6 +33,9 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [category, setCategory] = useState<keyof typeof categories>('all');
+  const settingsHeading = useRef<HTMLHeadingElement>(null);
+  const inboxHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => subscribeToWorkspace(() => {
     try {
@@ -48,7 +57,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
   }, [workspaceAlertsKey]), []);
 
   async function update(change: (current: AlertSettings) => AlertSettings, success = '') {
-    if (!settings || saving) return;
+    if (!settings || saving) return false;
     setSaving(true);
     setError('');
     setFeedback('');
@@ -59,16 +68,22 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         storage.setItem(workspaceAlertsKey, JSON.stringify(change(current)));
       });
       setFeedback(success);
+      return true;
     } catch (error) {
       setError(error instanceof WorkspaceConflict
         ? 'Alert settings changed in another tab. Review the current settings and try again.'
         : 'Browser storage could not save that change. Try again.');
+      return false;
     } finally {
       setSaving(false);
     }
   }
 
-  const changeStatus = (status: AlertSettings['status']) => update(current => ({ ...current, status }));
+  async function changeStatus(status: AlertSettings['status']) {
+    if (await update(current => ({ ...current, status }), 'In-app preferences updated.')) {
+      settingsHeading.current?.focus();
+    }
+  }
   function saveThreshold(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const raw = new FormData(event.currentTarget).get('priceThreshold');
@@ -89,10 +104,12 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
   const alternatives = settings ? alternativeAlerts(alternativeChanges, watchedSlugs, workloads ?? [], settings, now) : [];
   const alerts = [
     ...deprecations.map(alert => ({
-      ...alert, sourceLabel: 'View catalog revision', extra: null,
+      ...alert, category: 'deprecation' as const, budget: false, sourceLabel: 'View catalog revision', extra: null,
     })),
     ...alternatives.map(change => ({
       id: change.id,
+      category: 'successor' as const,
+      budget: false,
       date: change.date,
       dateLabel: 'Catalog revision',
       title: `${change.modelName} · Listed successor changed`,
@@ -101,7 +118,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
       sourceUrl: change.sourceUrl,
       sourceLabel: 'View catalog revision',
       extra: <p className="text-sm">
-        <Link href={'/models/' + change.successorSlug} className="underline">{change.successorName}</Link>
+        <Link prefetch={false} href={'/models/' + change.successorSlug} className="ws-link">{change.successorName}</Link>
         {change.maxOutput === null
           ? ' · Output limit is unverified. Check the endpoint before switching.'
           : ` · Listed output limit ${change.maxOutput.toLocaleString('en-US')} tokens. Check your request requirements before switching.`}
@@ -109,6 +126,8 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
     })),
     ...prices.map(({ change, impacts }) => ({
       id: change.id,
+      category: 'price' as const,
+      budget: impacts.some(({ estimate }) => Boolean(estimate?.crossing)),
       date: change.after.date,
       dateLabel: 'Quote observed',
       title: `${change.modelName} · ${change.host} price change`,
@@ -117,7 +136,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
       sourceUrl: change.after.sourceUrl,
       sourceLabel: 'View later quote source',
       extra: <>
-        <p className="text-sm"><a className="underline" href={change.before.sourceUrl}>View earlier quote source</a>
+        <p className="text-sm"><a className="ws-link" href={change.before.sourceUrl}>View earlier quote source</a>
           {' · '}<time dateTime={change.before.date}>{change.before.date}</time></p>
         {impacts.length > 0 && <ul className="space-y-2 pt-2 text-sm">
           {impacts.map(({ workload, estimate }) => <li key={workload.id} className="break-words">
@@ -140,71 +159,97 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
     })),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 
-  return <div className="space-y-7">
-    <WorkspaceNav current="alerts" />
-    <section aria-labelledby="in-app-alerts" className="space-y-3">
-      <h2 id="in-app-alerts" className="text-xl font-semibold">In-app alerts</h2>
-      <p className="max-w-2xl text-slate-600">See 30 days of documented deprecations, successor changes, price changes and budget crossings relevant to your watchlist or saved workloads. Preferences stay in this browser.</p>
-      {!loaded && <p role="status">Loading alert settings…</p>}
-      {loaded && !settings && <p role="alert" className="text-rose-700">Unable to read alert settings from browser storage.</p>}
-      {error && <p role="alert" className="text-rose-700">{error}</p>}
-      {feedback && <p role="status" className="text-sm">{feedback}</p>}
+  const visible = alerts.filter(alert => category === 'all' || category === alert.category || (category === 'budget' && alert.budget));
+  const status = settings?.status === 'active' ? 'On' : settings?.status === 'paused' ? 'Paused' : 'Off';
+
+  return <div className="space-y-5">
+    <section aria-labelledby="in-app-alerts" className="pb-card ws-panel space-y-4">
+      <div className="ws-panel-head">
+        <div className="max-w-2xl space-y-1">
+          <h2 id="in-app-alerts" ref={settingsHeading} tabIndex={-1} className="pb-h3">In-app alerts</h2>
+          <p className="ws-muted">See 30 days of documented changes related to your watchlist or saved workloads. These preferences apply to the inbox on this browser.</p>
+        </div>
+        {settings && <span className={settings.status === 'active' ? 'pb-badge-verified' : 'pb-badge-neutral'} role="status">In-app alerts {status}</span>}
+      </div>
+      {!loaded && <p className="ws-empty ws-muted" role="status">Loading alert settings…</p>}
+      {loaded && !settings && <p role="alert" className="ws-callout text-sm">Unable to read alert settings from browser storage.</p>}
+      {error && <p role="alert" className="ws-callout text-sm">{error}</p>}
+      {feedback && <p role="status" className="ws-muted">{feedback}</p>}
       {settings && <>
-        <p role="status" className="text-sm">Status {settings.status === 'off' ? 'Off' : settings.status === 'active' ? 'On' : 'Paused'}</p>
-        <div className="flex flex-wrap gap-3">
-          {settings.status === 'off' && <button className={button} disabled={saving} onClick={() => changeStatus('active')}>
+        <div className="flex flex-wrap gap-2">
+          {settings.status === 'off' && <button type="button" className="pb-btn-primary pb-btn-sm" disabled={saving} onClick={() => changeStatus('active')}>
             Turn on alerts
           </button>}
-          {settings.status === 'active' && <button className={button} disabled={saving} onClick={() => changeStatus('paused')}>
+          {settings.status === 'active' && <button type="button" className={button} disabled={saving} onClick={() => changeStatus('paused')}>
             Pause alerts
           </button>}
-          {settings.status === 'paused' && <button className={button} disabled={saving} onClick={() => changeStatus('active')}>
+          {settings.status === 'paused' && <button type="button" className="pb-btn-primary pb-btn-sm" disabled={saving} onClick={() => changeStatus('active')}>
             Resume alerts
           </button>}
-          {settings.status !== 'off' && <button className={button} disabled={saving} onClick={() => changeStatus('off')}>
+          {settings.status !== 'off' && <button type="button" className={button} disabled={saving} onClick={() => changeStatus('off')}>
             Unsubscribe
           </button>}
         </div>
-        {settings.status !== 'off' && <form onSubmit={saveThreshold} className="space-y-2">
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm font-semibold">Minimum price change (%)
-              <input key={settings.priceThresholdPercent} className="min-h-11 w-40 rounded-lg border border-slate-300 px-3 font-normal"
+        {settings.status !== 'off' && <form onSubmit={saveThreshold} className="ws-estimate space-y-2">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="ws-control">Minimum price change (%)
+              <input key={settings.priceThresholdPercent} className="pb-input w-full sm:w-44"
                 name="priceThreshold" type="number" min="0" step="any" required
                 aria-describedby="price-threshold-help" defaultValue={settings.priceThresholdPercent} />
             </label>
             <button className={button} disabled={saving}>Save threshold</button>
           </div>
-          <p id="price-threshold-help" className="max-w-2xl text-sm text-slate-600">
+          <p id="price-threshold-help" className="ws-muted">
             Applies to either input or output rates. A free rate becoming paid or a standard-rate estimate crossing a saved budget can also trigger an alert.
           </p>
         </form>}
       </>}
     </section>
-    {settings?.status === 'active' && <section aria-labelledby="alert-inbox" className="space-y-3">
-      <h2 id="alert-inbox" className="text-xl font-semibold">Alert inbox</h2>
-      {!watches && <p role="alert" className="text-rose-700">Unable to read your watchlist.</p>}
-      {!workloads && <p role="alert" className="text-rose-700">Unable to read saved workloads.</p>}
-      {watches?.length === 0 && workloads?.length === 0 &&
-        <p>Follow a model on your <Link href="/watchlist" className="underline">watchlist</Link> or <Link href="/workloads" className="underline">save a workload</Link> to receive alerts here.</p>}
-      {Boolean(watches?.length || workloads?.length) && alerts.length === 0 && <p>No recent alerts match your workspace.</p>}
-      {alerts.length > 0 && <ul className="divide-y divide-slate-200 border-y border-slate-200">
-        {alerts.map(alert => <li key={alert.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm text-slate-600">{alert.dateLabel} · <time dateTime={alert.date}>{alert.date}</time></p>
-            <h3 className="break-words font-semibold">{alert.modelHref
-              ? <Link href={alert.modelHref} className="underline">{alert.title}</Link>
-              : alert.title}</h3>
-            <p className="text-sm">{alert.detail}</p>
-            <a href={alert.sourceUrl} aria-label={`${alert.sourceLabel} for ${alert.title}`} className="text-sm underline">{alert.sourceLabel}</a>
-            {alert.extra}
-          </div>
-          <button className={button} disabled={saving} aria-label={`Dismiss ${alert.title}`}
-            onClick={() => update(current => ({ ...current, dismissed: [...new Set([...current.dismissed, alert.id])] }))}>
-            Dismiss
-          </button>
-        </li>)}
-      </ul>}
-    </section>}
+    <section aria-labelledby="alert-inbox" className="pb-card ws-panel space-y-4">
+      <div className="ws-panel-head">
+        <div className="space-y-1">
+          <h2 id="alert-inbox" className="pb-h3" ref={inboxHeading} tabIndex={-1}>Alert inbox</h2>
+          <p className="ws-muted">Recent changes with a catalog revision or rate source.</p>
+        </div>
+        {settings?.status === 'active' && alerts.length > 0 && <label className="ws-control">Alert type
+          <select className="pb-select" value={category} onChange={event => setCategory(event.target.value as keyof typeof categories)}>
+            {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>}
+      </div>
+      {settings?.status !== 'active' && <p className="ws-empty ws-muted">{settings?.status === 'paused'
+        ? 'The inbox is paused. Resume alerts to see recent changes.'
+        : settings ? 'Turn on in-app alerts to see recent changes here.' : 'The inbox is available when alert preferences have loaded.'}</p>}
+      {settings?.status === 'active' && <>
+        {!watches && <p role="alert" className="ws-callout text-sm">Unable to read your watchlist.</p>}
+        {!workloads && <p role="alert" className="ws-callout text-sm">Unable to read saved workloads.</p>}
+        {watches?.length === 0 && workloads?.length === 0 &&
+          <p className="ws-empty ws-muted">Follow a model on your <Link prefetch={false} href="/watchlist" className="ws-link">watchlist</Link> or <Link prefetch={false} href="/workloads" className="ws-link">save a workload</Link> to receive alerts here.</p>}
+        {Boolean(watches?.length || workloads?.length) && alerts.length === 0 && <p className="ws-empty ws-muted">No recent alerts match your workspace.</p>}
+        {alerts.length > 0 && <p className="ws-muted" role="status">{visible.length ? `${visible.length} of ${alerts.length} alerts` : 'No recent alerts match this type.'}</p>}
+        {visible.length > 0 && <ul className="ws-divider">
+          {visible.map(alert => <li key={alert.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="pb-badge-info">{alert.budget ? 'Budget crossing' : categories[alert.category]}</span>
+                <p className="ws-muted">{alert.dateLabel} · <time dateTime={alert.date}>{alert.date}</time></p>
+              </div>
+              <h3 className="break-words font-semibold">{alert.modelHref
+                ? <Link prefetch={false} href={alert.modelHref} className="ws-link">{alert.title}</Link>
+                : alert.title}</h3>
+              <p className="text-sm">{alert.detail}</p>
+              {alert.sourceUrl && <a href={alert.sourceUrl} aria-label={`${alert.sourceLabel} for ${alert.title}`} className="ws-link text-sm">{alert.sourceLabel}</a>}
+              {alert.extra}
+            </div>
+            <button type="button" className={button} disabled={saving} aria-label={`Dismiss ${alert.title}`} onClick={async () => {
+              if (await update(current => ({ ...current, dismissed: [...new Set([...current.dismissed, alert.id])] }), 'Alert dismissed.')) {
+                inboxHeading.current?.focus();
+              }
+            }}>Dismiss</button>
+          </li>)}
+        </ul>}
+      </>}
+    </section>
     <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} successorAlertSlugs={successorAlertSlugs} />
   </div>;
 }
