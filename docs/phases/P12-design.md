@@ -283,3 +283,8 @@ Verification passed for both static exports, TypeScript, ESLint, 259 tests, seve
 The [review report and screenshots](../stage-8d-review/README.md) cover the route inventory, performance comparison and founder visual checklist. The founder approved all 17 routes and accepted the documented performance trade-offs at `ecbb49c`.
 
 The final performance pass at `12272fd` defers the legacy root 404 shell while keeping the exported 404 available without JavaScript. The [performance review](../stage-8d-review/PERFORMANCE.md) records the chunk trace, cold browser measurements and visual parity checks. GitHub recorded the owner merge of [PR #54](https://github.com/ZmLone/promptbill-online/pull/54) at `3fa5d45` before the final verification. The merged tree matches the approved revision. See the [release verification](../stage-8d-review/RELEASE.md) for the final check results.
+
+
+## Stage 8E — Editorial, Research and Trust
+
+Draft [PR #56](https://github.com/ZmLone/promptbill-online/pull/56) introduces the Precision editorial shell for 14 public documents across 11 templates and preserves the existing enquiry redirect. The shared shell uses server-rendered article content, scoped tokens, light and dark themes, research tables and keyboard-accessible navigation. The [founder review report](../stage-8e-review/README.md) includes the route inventory, visual comparisons, build evidence, audits, performance and limitations. Founder visual approval is pending.

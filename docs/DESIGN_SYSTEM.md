@@ -6,6 +6,7 @@ Source of truth: Approved Stage 6B unified homepage (`94dd1a5`, merged via PR #4
 
 All styles and tokens are strictly scoped to `[data-pb-surface]`:
 - Public homepage: `data-pb-surface="unified-home"`
+- Editorial, research and trust pages: `data-pb-surface="editorial"`
 - Future Stage 7B application shell: `data-pb-surface="app"`
 - Development-only component showcase: `data-pb-surface="showcase"`
 
@@ -108,23 +109,23 @@ Stage 7B foundations (PR #44, `c9b2b6a`) and Stage 8A production shell integrati
 - **Safe unmount cleanup (`shouldClearDocumentTheme`):** `useTheme()` tracks active consumers and inspects `document.querySelector('[data-pb-surface]')` on unmount. Navigating between migrated surfaces (`/` ↔ `/models` ↔ `/models/[slug]` ↔ `/providers/[provider]` ↔ `/pricing` ↔ `/dashboard`) preserves `html[data-pb-active-theme]` without flicker; navigating to any legacy `SiteShell` route removes `data-pb-active-theme` and `data-pb-home-theme` cleanly so legacy pages stay 100% light and isolated.
 - **Scroll-container containment:** `.pb-scroll-x` sets `position: relative` so `.sr-only` spans inside wide scrollable tables never escape into `documentElement.scrollWidth`.
 
-## 5. Complete Route Classification & Migration Inventory (53 `src/app/**/page.tsx` Routes)
+## 5. Complete Route Classification & Migration Inventory (50 `src/app/**/page.tsx` Routes)
 
-| Category | Shell Target | Routes (53 total) | Status |
+| Category | Shell Target | Routes (50 templates total) | Status |
 |---|---|---|---|
-| **1. Public Marketing & Trust (7)** | Editorial Public Shell (`unified-home` / future editorial shell) | `/` (`UnifiedHomeShell`), `/about`, `/advertise`, `/contact`, `/enquiry`, `/privacy-policy` (`data-ads-suppressed="true"`), `/terms` | `/` live (Stage 6B); 6 trust/commercial pages stay on `SiteShell` until Stage 8E. |
+| **1. Public Marketing & Trust (6)** | `UnifiedHomeShell` / `EditorialShell` | `/` (`UnifiedHomeShell`), `/about`, `/advertise`, `/contact`, `/privacy-policy` (`data-ads-suppressed="true"`), `/terms` | Home shipped in Stage 6B. Five trust and marketing pages are in Stage 8E founder review. |
 | **2. Professional Application — Model & Provider Intelligence (3)** | `ProductionAppShell` (`data-pb-surface="app"`) | `/models`, `/models/[slug]` (`323` pages), `/providers/[provider]` (`28` pages) (+ `loading.tsx` / `error.tsx`) | **Stage 8B merged** in PR #46. |
 | **2. Professional Application — Stage 8A Pilots (2)** | `ProductionAppShell` (`data-pb-surface="app"`) | `/pricing`, `/dashboard` (+ `loading.tsx` / `error.tsx`) | **Shell migrated in Stage 8A**. Stage 8D content redesign approved and merged in PR #54. |
 | **2. Professional Application — Comparison, Leaderboard & Alternatives (6)** | `ProductionAppShell` | `/leaderboard`, `/compare`, `/compare/[slug]`, `/compare/providers/[slug]`, `/alternatives`, `/alternatives/[slug]` | **Stage 8C** merged in PR #53, with founder approval and confirmed production deployment. |
 | **2. Professional Application — Model Cost & Price Tiers (2)** | `SiteShell` | `/cost/[slug]`, `/tiers/[tier]` | Future migration. |
 | **2. Professional Application — Workspace & Pricing Suite (9)** | `ProductionAppShell` | `/workloads`, `/watchlist`, `/alerts`, `/updates`, `/pricing/cheapest-models`, `/pricing/price-history`, `/pricing/ai-subscriptions`, `/pricing/image-models`, `/pricing/video-models` | Legacy `SiteShell`. Outside Stage 8D scope. |
 | **2. Professional Application — Tools & Playground (15)** | `ProductionAppShell` | `/tools`, `/tools/llm-selector`, `/tools/token-counter`, `/tools/routing-simulator`, `/tools/cache-batch-calculator`, `/tools/budget-margin-calculator`, `/tools/agent-rag-calculator`, `/tools/rate-limit-calculator`, `/tools/self-hosting-calculator`, `/tools/embeddings-calculator`, `/tools/image-cost-calculator`, `/tools/video-cost-calculator`, `/tools/audio-voice-calculator`, `/tools/fine-tuning-calculator`, `/playground` | **Stage 8D** approved and merged in PR #54. |
-| **3. Research & Documentation Guides (6)** | Editorial / Research Shell (reading container) | `/methodology`, `/best/[category]`, `/best-llms-for-coding`, `/best-open-weight-llms`, `/cheapest-llms-for-classification`, `/fastest-llms-tokens-per-second` | Planned **Stage 8E** (legacy `SiteShell`). |
+| **3. Research & Documentation Guides (6)** | `EditorialShell` (reading container) | `/methodology`, `/best/[category]`, `/best-llms-for-coding`, `/best-open-weight-llms`, `/cheapest-llms-for-classification`, `/fastest-llms-tokens-per-second` | **Stage 8E** founder review. Six templates produce nine documents. |
 | **4. Special-Purpose Isolated (1 + 404)** | Standalone isolated layout | `/admin` (`src/app/admin/layout.tsx`, `noindex, nofollow`), plus `src/app/not-found.tsx` | Keep `/admin` permanently isolated. |
-| **5. Redirects & Compatibility (2)** | Static `permanentRedirect` | `/calculator` (`→ /#estimator`), `/deals` (`→ /advertise`), plus legacy alias redirects inside `/models/[slug]` and `/compare/[slug]` | Preserve permanently without shell wrapping. |
+| **5. Redirects & Compatibility** | Worker 301 and existing alias rules | `/calculator` → `/#estimator`, `/deals` → `/advertise`, `/enquiry` → `/advertise#advertise-enquiry-form`. See `worker/redirects.ts` for the remaining Worker rules. | Redirect destinations are part of compatibility coverage. |
 
 ### Route Inventory & Persistence Notes
-- **Actual `src/app/.../page.tsx` routes:** 53 verified routes. Zero invented URLs (`test:design-system` asserts every sidebar, mobile, and command-search `href` exists in `src/app/`).
+- **Actual `src/app/.../page.tsx` templates:** 50. The three former compatibility page templates are Worker redirects. Zero invented URLs (`test:design-system` asserts every sidebar, mobile, and command-search `href` exists in `src/app/`).
 - **Local persistence keys:** `promptbill-theme-v1` and `promptbill-shell-prefs-v1`.
 - **Mobile bottom-nav:** Opt-in and OFF by default (toggleable via Workspace Preferences).
 - **Tailwind v4 unlayered CSS note:** `.pb-sidebar` uses `display: none` by default with `@media (min-width: 1024px) { display: flex; }`, and `.pb-input-search` sets `padding-inline: 2.35rem`. Wrap `.pb-btn-*` or `.pb-icon-btn` in responsive wrapper spans (`<span className="hidden xl:inline-flex">`, `<span className="lg:hidden">`).
@@ -134,4 +135,4 @@ Stage 7B foundations (PR #44, `c9b2b6a`) and Stage 8A production shell integrati
 - **Component showcase:** `npm run design:showcase` (`http://127.0.0.1:3107/`, `dev/design-system/`).
 - **Stage 7B application shell prototype:** `npm run design:app-shell` (`http://127.0.0.1:3108/`, `dev/app-shell/`).
 - **Isolation:** Both live strictly outside `src/app/`, `public/`, and `worker/`, serve `X-Robots-Tag: noindex, nofollow, noarchive` and `robots.txt: Disallow: /`. Verified zero files in `out/` and zero entries in `out/sitemap.xml`.
-- **Unit tests:** `npm run test:design-system` (**9/9**: WCAG AA light/dark contrast, theme resolvers, focus-trap wrap math, zero-invented-routes check across all 53 routes, longest-prefix active matching, shell preference persistence/resilience, theme unmount cleanup guard, and route-aware breadcrumb resolution).
+- **Unit tests:** `npm run test:design-system` (**9/9**: WCAG AA light/dark contrast, theme resolvers, focus-trap wrap math, zero-invented-routes check against the route inventory, longest-prefix active matching, shell preference persistence/resilience, theme unmount cleanup guard, and route-aware breadcrumb resolution).
