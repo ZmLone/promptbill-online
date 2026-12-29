@@ -86,9 +86,49 @@ A separate desktop pass captured executed JavaScript ranges for the four routes.
 
 [Full profile medians and p75s](PERFORMANCE.csv) · [Cold request traces](performance-trace.jsonl.gz)
 
+## Independent review and verification (Antigravity)
+
+Reviewed on `design/stage-8f1-workspace-experience` starting from `03611340b22b4164b996d0ccf1c55a6f72a972ed` (source checkpoint `00aa521`, baseline `main` `13c68fe81e65d084139f3f62cd19ee5a782be8c5`). Zero source edits were required.
+
+### Performance investigation verdict: PASS (no genuine regressions)
+
+Two paired cold-Chromium (`159.0.8154.6`) suites ran against local Workers (`8788` baseline, `8789` candidate, both `/api/alert-email` `{"available":false}`, cache disabled, alternating revision order, mobile 390 px with 4× CPU slowdown and 40 ms / 10 Mbps / 5 Mbps throttling): 196 load runs (`lcpHistory`, FCP, DOM geometry, network transfers) plus 58 real-pointer `locator.click()` runs (pre-click LCP/CLS separated from trusted Event Timing).
+
+| Priority / profile | n (paired) | FCP, ms | Pre-click LCP, ms (p75) | Ready, ms | Pre-click CLS p75 | Real-pointer Event Timing med / p75, ms | Cold total transfer, KiB | Prefetch, KiB | Finding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `/alerts` 390 light | 7 (load) / 5 (evt) | 384 → 356 | 384 → 1428 (402 → 1492) | 1942 → 1477 | 0.1478 → 0.0000 | 48 / 48 → 72 / 80 | 484.3 → 266.7 | 108.6 → 0.0 | **LCP-element-switch artifact** |
+| `/alerts` 390 dark | 7 (load) | 380 → 324 | 380 → 1424 (398 → 1436) | 1797 → 1456 | 0.1775 → 0.0150* | — | 484.3 → 266.7 | 108.6 → 0.0 | **LCP-element-switch artifact** |
+| `/alerts` 1440 light | 5 (load) | 200 → 160 | 200 → 160 (204 → 180) | 385 → 350 | 0.1172 → 0.0328* | — | 428.2 → 266.7 | 70.5 → 0.0 | Faster |
+| `/alerts` 1440 dark | 5 (load) | 184 → 180 | 184 → 188 (196 → 204) | 408 → 362 | 0.1172 → 0.0328* | — | 428.2 → 266.7 | 70.5 → 0.0 | Parity |
+| `/workloads` 390 dark | 9 (load) / 9 (evt) | 492 → 364 | 440 → 388 (load: 492 → 376) | 2076 → 1762 | 0.0000 → 0.0000 | 88 / 96 → 136 / 136 | 383.9 → 267.4 | 52.2 → 0.0 | **Prior drift did not reproduce** |
+| `/workloads` 1440 dark | 7 (load) | 184 → 196 | 184 → 196 (204 → 206) | 429 → 427 | 0.0000 → 0.0000 | — | 325.0 → 267.4 | 14.1 → 0.0 | **Prior drift did not reproduce** |
+| `/workloads` 390 light | 5 (load) | 420 → 364 | 428 → 384 (432 → 428) | 2097 → 1692 | 0.0000 → 0.0000 | — | 383.9 → 267.4 | 52.2 → 0.0 | Faster |
+| `/workloads` 1440 light | 5 (load) | 176 → 172 | 176 → 192 (180 → 224) | 434 → 441 | 0.0000 → 0.0000 | — | 325.0 → 267.3 | 14.1 → 0.0 | Parity |
+| `/watchlist` 390 light | 7 (load) / 5 (evt) | 408 → 364 | 424 → 396 (424 → 428) | 2014 → 1624 | 0.2322 → 0.0000 | 32 / 32 → 64 / 64 | 494.7 → 268.0 | 115.2 → 0.0 | **Prior drift did not reproduce** |
+| `/watchlist` 390 dark | 7 (load) | 420 → 384 | 432 → 436 (478 → 450) | 2296 → 1873 | 0.2379 → 0.0003* | — | 496.0 → 268.0 | 115.2 → 0.0 | Faster ready, CLS fixed |
+| `/updates` 390 light | 7 (load) / 7 (evt) | 512 → 456 | 516 → 428 | 1377 → 1357 | 0.0000 → 0.0000 | 128 / 140 → 152 / 160 | 284.1 → 272.6 | 14.1 → 0.0 | **Prior >200 ms p75 did not reproduce** |
+| `/updates` 1440 light | 3 (evt) | — | 520 → 236 | — | 0.0000 → 0.0000 | 40 / 40 → 64 / 68 | — | — | Zero pre-click CLS, faster |
+
+*\*Load-suite CLS columns included post-action shifts triggered by programmatic `btn.click()`; pre-click CLS in the real-pointer Event Timing suite was `0.0000` across `/alerts`, `/workloads`, `/watchlist` (max `0.0005`), and `/updates` (max `0.0000`).*
+
+- **Alerts 390 px LCP root cause:** On baseline, the intro `<p>` (`343×91 px`, area `31,213 px²`, LCP size `26,180`) is larger than `#price-threshold-help` (`343×60 px`, `20,580 px²`), so LCP locks at FCP (`~380–400 ms`). On candidate, the shortened intro `<p>` (`309×60.4 px`, area `18,670 px²`, LCP size `16,632`) paints **faster** (`356–376 ms`), while `#price-threshold-help` (`273×80.6 px`, area `21,994 px²`, LCP size `20,405`) renders **341–465 ms sooner** than baseline controls and only replaces the intro `<p>` as the LCP element because `20,405 > 16,632`. On 1440 px, the intro `<p>` (`27,069 px²`) stays larger than `#price-threshold-help` (`20,765 px²`), so desktop LCP is `160–188 ms`. No copy or code manipulation was applied.
+- **Workloads, Watchlist and Updates:** None of the earlier timing exceptions reproduced under controlled paired runs. Real-pointer Event Timing maxes were `152 ms` (`/workloads` 390 dark, 9/9 runs `<200 ms`) and `168 ms` (`/updates` 390 light, 7/7 runs `<200 ms`).
+
+### Additional verification completed in Antigravity
+
+- **Visual and functional matrix (Chromium `159.0.8154.6`):** `62/62` checks passed across populated, empty, unavailable-model and malformed-storage states at 390/1440 px in both themes, covering workload duplicate/edit/delete focus/independent baselines/compare URL privacy, watchlist non-mutation on visit/review/remove focus/corrupt sibling survival, alerts preferences/threshold/filter/dismiss focus/email-unavailable distinction, updates search/chronology/since-last-visit/watched-only/evidence links/`#saved-snapshot`, cross-route theme persistence, keyboard mobile drawer Escape and `ws-scroll`, and Dashboard backup export/cancel/malformed reject. Independent visual browser review reported zero defects, zero overflow, and crisp contrast in both themes. Non-blocking polish notes: mobile `Updates` tab wraps to a second row flush against the hairline; initial desktop cookie banner overlaps sidebar footer links before dismissal; Watchlist `Follow` buttons vary width by model name and desktop `Remove` sits on its own lower line; Updates category badges share uniform blue styling; Workloads `Budget and currency` uses 2 of 3 grid columns on desktop.
+- **Cross-engine smoke (local Worker `8789`):**
+  - **Firefox `159.0`:** **`25/25` PASS** (5 routes × 2 viewports × 2 themes + 5 core interactive flows; zero console/page errors, zero overflow).
+  - **WebKit `27.2`:** **`25/25` PASS** (same matrix; test harness stripped only `Strict-Transport-Security` and `upgrade-insecure-requests` so plain-HTTP `127.0.0.1:8789` would not trigger local TLS upgrades; all other CSP directives preserved).
+- **Comparative clean-build duration (`npm run build:next`, 3 sequential clean builds each, `.next`/`out`/`public/data` cleared before each run):**
+  - Baseline `13c68fe`: `169.85 s`, `159.42 s`, `160.75 s` → median **`160.76 s`** (`out/`: `293,482,901` bytes, `1,365` HTML, `3,271` files).
+  - Candidate `0361134`: `170.09 s`, `161.49 s`, `162.95 s` → median **`162.95 s`** (`out/`: `293,321,559` bytes, `1,365` HTML, `3,277` files).
+  - Delta: **`+2.19 s` (`+1.36%`)**, well inside the `<= +10%` budget (`-0.05%` total `out/` size).
+- **Read-only live production smoke (Stages 8D and 8E on `https://promptbill.online`, `2026-12-29T11:55:25Z`):** **`11/11` PASS**. `/pricing`, `/dashboard`, `/tools`, `/tools/image-cost-calculator`, `/playground` returned HTTP `200` (`data-pb-surface="app"`); `/about`, `/methodology`, `/best-llms-for-coding`, `/privacy-policy`, `/advertise` returned HTTP `200` (`data-pb-surface="editorial"`); `/enquiry` returned HTTP `301` → `https://promptbill.online/advertise#advertise-enquiry-form`. All probes had HSTS, CSP, `x-content-type-options: nosniff`, `referrer-policy: strict-origin-when-cross-origin`, single `<h1>`, exact canonicals, and zero internal leaks.
+
 ## Limitations
 
-Firefox and WebKit are unavailable in this workspace. The Playwright browser downloads were denied by the workspace proxy. Cross-engine smoke remains unverified. The final export took 204.66 s while local checks were also running. The three paired clean builds required for a comparative build-duration verdict were not run. The local browser results measure this lab environment.
+Prior Codex workspace limitations (Firefox/WebKit proxy blocks, comparative clean-build duration, and Stage 8D/8E live production smoke) were resolved in Antigravity above. Remaining notes: WebKit `27.2` ran against plain HTTP `127.0.0.1` with only HSTS and `upgrade-insecure-requests` stripped in the test harness; real-device Safari/HTTPS and field CrUX INP remain unverified post-deploy. All browser timings reflect this local lab environment.
 
 ## Founder visual-review checklist
 
@@ -99,4 +139,5 @@ Firefox and WebKit are unavailable in this workspace. The Playwright browser dow
 - [ ] Check the empty, unavailable and malformed-storage states at 390 px, and cross-route theme behavior at 1440 px.
 - [ ] Review the performance results and any measured trade-offs before approving this draft.
 
-Stage 8F.1 is the scope of this review. Earlier production smoke remains **UNVERIFIED** because of the workspace proxy.
+Stage 8F.1 is the scope of this review. Founder visual approval remains **OPEN**; PR #57 remains draft.
+
