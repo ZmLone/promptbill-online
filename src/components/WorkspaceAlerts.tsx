@@ -159,13 +159,6 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
     })),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 
-  if (!loaded) return (
-    <section aria-labelledby="in-app-alerts" className="pb-card ws-panel space-y-4">
-      <h2 id="in-app-alerts" className="pb-h3">In-app alerts</h2>
-      <p className="ws-empty ws-muted" role="status">Loading alert settings…</p>
-    </section>
-  );
-
   const visible = alerts.filter(alert => category === 'all' || category === alert.category || (category === 'budget' && alert.budget));
   const status = settings?.status === 'active' ? 'On' : settings?.status === 'paused' ? 'Paused' : 'Off';
 
@@ -176,9 +169,11 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
           <h2 id="in-app-alerts" ref={settingsHeading} tabIndex={-1} className="pb-h3">In-app alerts</h2>
           <p className="ws-muted">See 30 days of documented changes related to your watchlist or saved workloads. These preferences apply to the inbox on this browser.</p>
         </div>
-        {settings && <span className={settings.status === 'active' ? 'pb-badge-verified' : 'pb-badge-neutral'} role="status">In-app alerts {status}</span>}
+        <span className={settings?.status === 'active' ? 'pb-badge-verified' : 'pb-badge-neutral'} role="status">
+          {!loaded ? 'Loading preferences…' : settings ? `In-app alerts ${status}` : 'Preferences unavailable'}
+        </span>
       </div>
-      {!settings && <p role="alert" className="ws-callout text-sm">Unable to read alert settings from browser storage.</p>}
+      {loaded && !settings && <p role="alert" className="ws-callout text-sm">Unable to read alert settings from browser storage.</p>}
       {error && <p role="alert" className="ws-callout text-sm">{error}</p>}
       {feedback && <p role="status" className="ws-muted">{feedback}</p>}
       {settings && <>
@@ -211,51 +206,53 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         </form>}
       </>}
     </section>
-    <section aria-labelledby="alert-inbox" className="pb-card ws-panel space-y-4">
-      <div className="ws-panel-head">
-        <div className="space-y-1">
-          <h2 id="alert-inbox" className="pb-h3" ref={inboxHeading} tabIndex={-1}>Alert inbox</h2>
-          <p className="ws-muted">Recent changes with a catalog revision or rate source.</p>
+    {loaded && <>
+      <section aria-labelledby="alert-inbox" className="pb-card ws-panel space-y-4">
+        <div className="ws-panel-head">
+          <div className="space-y-1">
+            <h2 id="alert-inbox" className="pb-h3" ref={inboxHeading} tabIndex={-1}>Alert inbox</h2>
+            <p className="ws-muted">Recent changes with a catalog revision or rate source.</p>
+          </div>
+          {settings?.status === 'active' && alerts.length > 0 && <label className="ws-control"><span id="workspacealerts-alert-type">Alert type</span>
+            <select aria-labelledby="workspacealerts-alert-type" className="pb-select" value={category} onChange={event => setCategory(event.target.value as keyof typeof categories)}>
+              {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>}
         </div>
-        {settings?.status === 'active' && alerts.length > 0 && <label className="ws-control"><span id="workspacealerts-alert-type">Alert type</span>
-          <select aria-labelledby="workspacealerts-alert-type" className="pb-select" value={category} onChange={event => setCategory(event.target.value as keyof typeof categories)}>
-            {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>}
-      </div>
-      {settings?.status !== 'active' && <p className="ws-empty ws-muted">{settings?.status === 'paused'
-        ? 'The inbox is paused. Resume alerts to see recent changes.'
-        : settings ? 'Turn on in-app alerts to see recent changes here.' : 'The inbox is unavailable until alert preferences can be read.'}</p>}
-      {settings?.status === 'active' && <>
-        {!watches && <p role="alert" className="ws-callout text-sm">Unable to read your watchlist.</p>}
-        {!workloads && <p role="alert" className="ws-callout text-sm">Unable to read saved workloads.</p>}
-        {watches?.length === 0 && workloads?.length === 0 &&
-          <p className="ws-empty ws-muted">Follow a model on your <Link prefetch={false} href="/watchlist" className="ws-link">watchlist</Link> or <Link prefetch={false} href="/workloads" className="ws-link">save a workload</Link> to receive alerts here.</p>}
-        {Boolean(watches?.length || workloads?.length) && alerts.length === 0 && <p className="ws-empty ws-muted">No recent alerts match your workspace.</p>}
-        {alerts.length > 0 && <p className="ws-muted" role="status">{visible.length ? `${visible.length} of ${alerts.length} alerts` : 'No recent alerts match this type.'}</p>}
-        {visible.length > 0 && <ul className="ws-divider">
-          {visible.map(alert => <li key={alert.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="pb-badge-info">{alert.budget ? 'Budget crossing' : categories[alert.category]}</span>
-                <p className="ws-muted">{alert.dateLabel} · <time dateTime={alert.date}>{alert.date}</time></p>
+        {settings?.status !== 'active' && <p className="ws-empty ws-muted">{settings?.status === 'paused'
+          ? 'The inbox is paused. Resume alerts to see recent changes.'
+          : settings ? 'Turn on in-app alerts to see recent changes here.' : 'The inbox is unavailable until alert preferences can be read.'}</p>}
+        {settings?.status === 'active' && <>
+          {!watches && <p role="alert" className="ws-callout text-sm">Unable to read your watchlist.</p>}
+          {!workloads && <p role="alert" className="ws-callout text-sm">Unable to read saved workloads.</p>}
+          {watches?.length === 0 && workloads?.length === 0 &&
+            <p className="ws-empty ws-muted">Follow a model on your <Link prefetch={false} href="/watchlist" className="ws-link">watchlist</Link> or <Link prefetch={false} href="/workloads" className="ws-link">save a workload</Link> to receive alerts here.</p>}
+          {Boolean(watches?.length || workloads?.length) && alerts.length === 0 && <p className="ws-empty ws-muted">No recent alerts match your workspace.</p>}
+          {alerts.length > 0 && <p className="ws-muted" role="status">{visible.length ? `${visible.length} of ${alerts.length} alerts` : 'No recent alerts match this type.'}</p>}
+          {visible.length > 0 && <ul className="ws-divider">
+            {visible.map(alert => <li key={alert.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="pb-badge-info">{alert.budget ? 'Budget crossing' : categories[alert.category]}</span>
+                  <p className="ws-muted">{alert.dateLabel} · <time dateTime={alert.date}>{alert.date}</time></p>
+                </div>
+                <h3 className="break-words font-semibold">{alert.modelHref
+                  ? <Link prefetch={false} href={alert.modelHref} className="ws-link">{alert.title}</Link>
+                  : alert.title}</h3>
+                <p className="text-sm">{alert.detail}</p>
+                {alert.sourceUrl && <a href={alert.sourceUrl} aria-label={`${alert.sourceLabel} for ${alert.title}`} className="ws-link text-sm">{alert.sourceLabel}</a>}
+                {alert.extra}
               </div>
-              <h3 className="break-words font-semibold">{alert.modelHref
-                ? <Link prefetch={false} href={alert.modelHref} className="ws-link">{alert.title}</Link>
-                : alert.title}</h3>
-              <p className="text-sm">{alert.detail}</p>
-              {alert.sourceUrl && <a href={alert.sourceUrl} aria-label={`${alert.sourceLabel} for ${alert.title}`} className="ws-link text-sm">{alert.sourceLabel}</a>}
-              {alert.extra}
-            </div>
-            <button type="button" className={button} disabled={saving} aria-label={`Dismiss ${alert.title}`} onClick={async () => {
-              if (await update(current => ({ ...current, dismissed: [...new Set([...current.dismissed, alert.id])] }), 'Alert dismissed.')) {
-                inboxHeading.current?.focus();
-              }
-            }}>Dismiss</button>
-          </li>)}
-        </ul>}
-      </>}
-    </section>
-    <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} successorAlertSlugs={successorAlertSlugs} />
+              <button type="button" className={button} disabled={saving} aria-label={`Dismiss ${alert.title}`} onClick={async () => {
+                if (await update(current => ({ ...current, dismissed: [...new Set([...current.dismissed, alert.id])] }), 'Alert dismissed.')) {
+                  inboxHeading.current?.focus();
+                }
+              }}>Dismiss</button>
+            </li>)}
+          </ul>}
+        </>}
+      </section>
+      <EmailAlerts watches={watches} workloads={workloads} eligibleSlugs={emailSlugs} successorAlertSlugs={successorAlertSlugs} />
+    </>}
   </div>;
 }
