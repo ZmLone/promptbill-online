@@ -55,7 +55,7 @@ export function WorkspaceBackup() {
     }
   }
 
-  return <section className="space-y-3 border-b border-slate-200 pb-5">
+  return <section id="workspace-backup" className="scroll-mt-24 space-y-3 border-b border-slate-200 pb-5">
     <h2 className="text-xl font-semibold">Workspace backup</h2>
     <p className="max-w-2xl text-sm leading-6 text-slate-600">Download your workloads and watchlist to keep a copy or move them to another browser. The file includes application names. Keep it private.</p>
     <div className="flex flex-wrap items-start gap-3">

@@ -1,8 +1,8 @@
-import { SiteShell } from '@/components/SiteShell';
-import { PersonalWorkspace } from '@/components/PersonalWorkspace';
+import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
+import { WorkspaceWatchlist } from '@/components/WorkspaceWatchlist';
 import { getIncludedCatalogModels } from '@/lib/catalog';
 import { buildCatalogTimeline } from '@/lib/catalogUpdates';
-import { buildWorkspaceModelData } from '@/lib/toolModelData';
+import { buildWorkspaceWatchData } from '@/lib/toolModelData';
 import { JsonLd } from '@/components/JsonLd';
 import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
@@ -23,8 +23,9 @@ const updatesJsonLd = {
 
 export default function Page() {
   const models = getIncludedCatalogModels();
-  return <SiteShell title="Catalog updates" subtitle="YOUR WORKSPACE" currentPath="/updates">
+  return <WorkspaceFrame page="updates" title="Catalog updates"
+    description="Browse dated changes to models, prices and endpoints, with links to the underlying evidence.">
     <JsonLd data={updatesJsonLd} />
-    <PersonalWorkspace models={buildWorkspaceModelData(models)} view="updates" events={buildCatalogTimeline(models)} />
-  </SiteShell>;
+    <WorkspaceWatchlist models={buildWorkspaceWatchData(models)} view="updates" events={buildCatalogTimeline(models)} />
+  </WorkspaceFrame>;
 }

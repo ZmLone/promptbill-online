@@ -91,7 +91,7 @@ Stage 7B foundations (PR #44, `c9b2b6a`) and Stage 8A production shell integrati
 | File | Responsibility |
 |---|---|
 | `src/design-system/shell/AppShellTypes.ts` | Typed `AppNavItem`, `AppNavGroup`, `AppShellWidthMode`, `AppCommandCatalogEntry`, `AppShellProps` (including `onCommandNavigate` and `contentClassName`). |
-| `src/design-system/shell/appNavigation.ts` | Verified 53-route `PROMPTBILL_ROUTE_INVENTORY`, 5 expandable `APP_NAV_GROUPS`, `APP_MOBILE_BOTTOM_NAV_ITEMS`, `APP_EXTRA_COMMAND_ITEMS`, longest-prefix `resolveActiveNavHref` / `isNavItemActive`, and route-aware `resolveAppBreadcrumbs`. |
+| `src/design-system/shell/appNavigation.ts` | 50-template `PROMPTBILL_ROUTE_INVENTORY`, 5 expandable `APP_NAV_GROUPS`, `APP_MOBILE_BOTTOM_NAV_ITEMS`, `APP_EXTRA_COMMAND_ITEMS`, longest-prefix `resolveActiveNavHref` / `isNavItemActive`, and route-aware `resolveAppBreadcrumbs`. |
 | `src/design-system/shell/shellPreferencesStore.ts` | Pure, Node-testable schema/parser/serializer for `promptbill-shell-prefs-v1` (`collapsed`, `widthMode`, `expandedGroups`, `showMobileBottomNav`). |
 | `src/design-system/shell/useShellPreferences.ts` | Hydration-safe `useSyncExternalStore` hook with `localStorage` persistence and cross-tab `storage` sync. |
 | `src/design-system/shell/AppCommandSearch.tsx` | Accessible `⌘K` / `Ctrl+K` modal built on `Dialog`; searches real nav destinations and catalog index (`findMatchedAlias` / `getModelStatusBadge` dedupe). |
@@ -113,18 +113,20 @@ Stage 7B foundations (PR #44, `c9b2b6a`) and Stage 8A production shell integrati
 
 | Category | Shell Target | Routes (50 templates total) | Status |
 |---|---|---|---|
-| **1. Public Marketing & Trust (6)** | `UnifiedHomeShell` / `EditorialShell` | `/` (`UnifiedHomeShell`), `/about`, `/advertise`, `/contact`, `/privacy-policy` (`data-ads-suppressed="true"`), `/terms` | Home shipped in Stage 6B. Five trust and marketing pages received Stage 8E founder visual approval. |
+| **1. Public Marketing & Trust (6)** | `UnifiedHomeShell` / `EditorialShell` | `/` (`UnifiedHomeShell`), `/about`, `/advertise`, `/contact`, `/privacy-policy` (`data-ads-suppressed="true"`), `/terms` | Home shipped in Stage 6B. Five trust and marketing pages merged in Stage 8E PR #56 after founder review. |
 | **2. Professional Application — Model & Provider Intelligence (3)** | `ProductionAppShell` (`data-pb-surface="app"`) | `/models`, `/models/[slug]` (`323` pages), `/providers/[provider]` (`28` pages) (+ `loading.tsx` / `error.tsx`) | **Stage 8B merged** in PR #46. |
 | **2. Professional Application — Stage 8A Pilots (2)** | `ProductionAppShell` (`data-pb-surface="app"`) | `/pricing`, `/dashboard` (+ `loading.tsx` / `error.tsx`) | **Shell migrated in Stage 8A**. Stage 8D content redesign approved and merged in PR #54. |
 | **2. Professional Application — Comparison, Leaderboard & Alternatives (6)** | `ProductionAppShell` | `/leaderboard`, `/compare`, `/compare/[slug]`, `/compare/providers/[slug]`, `/alternatives`, `/alternatives/[slug]` | **Stage 8C** merged in PR #53, with founder approval and confirmed production deployment. |
-| **2. Professional Application — Model Cost & Price Tiers (2)** | `SiteShell` | `/cost/[slug]`, `/tiers/[tier]` | Future migration. |
-| **2. Professional Application — Workspace & Pricing Suite (9)** | `ProductionAppShell` | `/workloads`, `/watchlist`, `/alerts`, `/updates`, `/pricing/cheapest-models`, `/pricing/price-history`, `/pricing/ai-subscriptions`, `/pricing/image-models`, `/pricing/video-models` | Legacy `SiteShell`. Outside Stage 8D scope. |
+| **2. Professional Application — Model Cost & Price Tiers (2)** | `SiteShell` | `/cost/[slug]`, `/tiers/[tier]` | Legacy shell. Planned for 8F.3, with 323 cost and three tier URLs. |
+| **2. Professional Application — Workspace (4)** | `ProductionAppShell` | `/workloads`, `/watchlist`, `/alerts`, `/updates` | Stage 8F.1 workspace migration in founder review. |
+| **2. Professional Application — Pricing Suite (5)** | `SiteShell` | `/pricing/cheapest-models`, `/pricing/price-history`, `/pricing/ai-subscriptions`, `/pricing/image-models`, `/pricing/video-models` | Planned for 8F.2. |
 | **2. Professional Application — Tools & Playground (15)** | `ProductionAppShell` | `/tools`, `/tools/llm-selector`, `/tools/token-counter`, `/tools/routing-simulator`, `/tools/cache-batch-calculator`, `/tools/budget-margin-calculator`, `/tools/agent-rag-calculator`, `/tools/rate-limit-calculator`, `/tools/self-hosting-calculator`, `/tools/embeddings-calculator`, `/tools/image-cost-calculator`, `/tools/video-cost-calculator`, `/tools/audio-voice-calculator`, `/tools/fine-tuning-calculator`, `/playground` | **Stage 8D** approved and merged in PR #54. |
-| **3. Research & Documentation Guides (6)** | `EditorialShell` (reading container) | `/methodology`, `/best/[category]`, `/best-llms-for-coding`, `/best-open-weight-llms`, `/cheapest-llms-for-classification`, `/fastest-llms-tokens-per-second` | **Stage 8E** founder visual approval recorded. Six templates produce nine documents. |
+| **3. Research & Documentation Guides (6)** | `EditorialShell` (reading container) | `/methodology`, `/best/[category]`, `/best-llms-for-coding`, `/best-open-weight-llms`, `/cheapest-llms-for-classification`, `/fastest-llms-tokens-per-second` | **Stage 8E** merged in PR #56 after founder review. Six templates produce nine documents. |
 | **4. Special-Purpose Isolated (1 + 404)** | Standalone isolated layout | `/admin` (`src/app/admin/layout.tsx`, `noindex, nofollow`), plus `src/app/not-found.tsx` | Keep `/admin` permanently isolated. |
 | **5. Redirects & Compatibility** | Worker 301 and existing alias rules | `/calculator` → `/#estimator`, `/deals` → `/advertise`, `/enquiry` → `/advertise#advertise-enquiry-form`. See `worker/redirects.ts` for the remaining Worker rules. | Redirect destinations are part of compatibility coverage. |
 
 ### Route Inventory & Persistence Notes
+- **Planning checkpoint:** [Stage 8F audit and implementation plan](stage-8f-plan/README.md) reconciles the 50 templates and identifies the 11 remaining public legacy instances. The optimized root 404 continues to use the isolated legacy shell.
 - **Actual `src/app/.../page.tsx` templates:** 50. The three former compatibility page templates are Worker redirects. Zero invented URLs (`test:design-system` asserts every sidebar, mobile, and command-search `href` exists in `src/app/`).
 - **Local persistence keys:** `promptbill-theme-v1` and `promptbill-shell-prefs-v1`.
 - **Mobile bottom-nav:** Opt-in and OFF by default (toggleable via Workspace Preferences).

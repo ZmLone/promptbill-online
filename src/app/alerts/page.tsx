@@ -1,4 +1,4 @@
-import { SiteShell } from '@/components/SiteShell';
+import { WorkspaceFrame } from '@/components/workspace/WorkspaceFrame';
 import { WorkspaceAlerts } from '@/components/WorkspaceAlerts';
 import { getIncludedCatalogModels, getModelLifecycleKey, isActivelyTrackedModel } from '@/lib/catalog';
 import { buildCatalogAlternativeChanges, getSuccessorAlertSlugs } from '@/lib/catalogAlternativeAlerts';
@@ -21,9 +21,10 @@ export default function Page() {
   }).map(model => model.slug);
   const events = buildCatalogTimeline(models).filter(event => event.category === 'deprecation');
 
-  return <SiteShell title="Model alerts" currentPath="/alerts" subtitle="YOUR WORKSPACE">
+  return <WorkspaceFrame page="alerts" title="Model alerts"
+    description="Manage browser-local preferences for changes to your watched models and saved workloads.">
     <WorkspaceAlerts events={events} deprecatedSlugs={deprecatedSlugs}
       emailSlugs={models.filter(isActivelyTrackedModel).map(model => model.slug)} successorAlertSlugs={getSuccessorAlertSlugs(models)}
       priceChanges={buildCatalogPriceChanges(models)} alternativeChanges={buildCatalogAlternativeChanges(models)} />
-  </SiteShell>;
+  </WorkspaceFrame>;
 }
