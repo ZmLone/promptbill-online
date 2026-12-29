@@ -93,3 +93,11 @@ The standalone coding guide exposed a prefetch regression during the recheck. In
 HTML-linked compressed JavaScript fell by about 2.4–2.5 KiB per page. On the measured contact, methodology and privacy pages, overall cold transfer rose by about 14–16 KiB. Local CSS transfer increased by about 33 KiB with the editorial and design-system styles, partly offset by smaller HTML and JavaScript. The total export grew by about 0.125%. Privacy Policy showed a 32 ms median LCP increase in the final local run. These measurements are local samples, with no production field data.
 
 The responsive and accessibility results cover the visual checkpoint. The last prefetch change was checked with a new full export and targeted link, layout, SEO and audit runs.
+
+## Final release verification baseline
+
+The founder authorized the final release gate for [PR #56](https://github.com/ZmLone/promptbill-online/pull/56). GitHub reported a successful Cloudflare Workers preview on `1c37e0ff6908e76742502eec2f823b0a2cdbe122`. The local release checks use merge tree `055edb696a3dd13c3dc8e6d637b6d28f107e1cd617`, combining that approved revision with main `38e8f3abba063e8da208cc0fb57a4a820eb9b6d2`. Only documentation changes after the approved revision are part of this record.
+
+The only intervening main commit refreshed the admin pending registry. The queue grew from 59 to 67 entries, with 11 additions, three removals and 49 updates. The admin chunk import and export verification passed. The duplicate audit flags the pending `qwen-plus` new-model candidate because the live catalog already contains that slug. The existing admin bulk-approval path excludes flagged candidates, individual approval requires an override and server-side catalog validation rejects duplicate slugs. This is a pending-entry approval issue. The live catalog, published comparison registry and admin code match main. The queue requires separate review before the flagged item can be published.
+
+Production smoke remains **UNVERIFIED**. The Cloudflare check covers a branch preview, and the browser checks use local assets and mocked submissions. The release verdict and current check status are recorded on PR #56. Merge and deployment require separate authorization.

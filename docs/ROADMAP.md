@@ -16,7 +16,7 @@ PromptBill helps developers choose models, estimate spend, validate alternatives
 | [P09](phases/P09-developers.md) | Public API, MCP and integrations | Stable data/engine, demonstrated demand | PENDING |
 | [P10](phases/P10-search.md) | SEO/GEO with useful, sourced pages | Ongoing per release | PARTIAL |
 | [P11](phases/P11-quality.md) | Mobile, performance and regression coverage | Ongoing per release | PARTIAL |
-| [P12](phases/P12-design.md) | Precision design and application shell | Staged route migrations | Stages 8A–8D merged. The founder approved all 17 Stage 8D routes and accepted the measured trade-offs. The founder approved Stage 8E in draft PR #56. The final release gate awaits authorization. |
+| [P12](phases/P12-design.md) | Precision design and application shell | Staged route migrations | Stages 8A–8D merged. The founder approved all 17 Stage 8D routes and accepted the measured trade-offs. The founder approved Stage 8E and authorized its final release gate. See PR #56 for the result. |
 
 Task counts are not completion percentages because tasks differ greatly in scope. P05 tasks (P05-01..03) are complete within verified P02 catalog pricing coverage; additional fine-tuning and multimodal models flow in automatically as P02 coverage expands.
 
