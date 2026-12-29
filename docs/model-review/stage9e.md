@@ -97,5 +97,124 @@ Parent `1e2a7c86b50ff162773044108225d0121ddae874` (Draft [#60](https://github.co
 
 Next step — Batch 9E.6: Conflict triage across all remaining disputes, non-breaking schema expansion recommendations, full regression validation (`type-check`, `src/lib/__tests__`, `npm run test:*`), and complete Codex handover checkpoint.
 
+## 9E.6 · Conflict triage, schema expansion analysis, full regression and Codex handover
+
+Parent `c3e36761bade62540842398019d0a4c1829751ef` (Draft [#60](https://github.com/ZmLone/promptbill-online/pull/60), branch `research/post-stage8-model-pages`).
+
+### Complete conflict triage (`976` ledger conflicts + non-ledger disputes)
+
+Every `Conflicting evidence` row in `node_modules/.cache/model-review/fields.jsonl` (`976/976`) is accounted for and intentionally quarantined rather than overwritten:
+
+| Category | Slugs / Routes | Ledger Rows | Root Cause & Disposition |
+|---|---|---:|---|
+| `exceeds_direct_output` (DeepSeek) | `deepseek-v4-1-flash` (`19` routes, `623` rows), `deepseek-v4-pro-0813` (`7` routes, `237` rows) | `860` | Third-party OpenRouter routes report synthetic `maxOutput: 943,718` (`0.9 × 1M`) vs DeepSeek official `393,216` (`384K`) cap. Keep quarantined; never copy third-party `maxOutput` into direct specs. |
+| `exceeds_direct_output` (Azure/OpenAI) | `gpt-4-1-mini` (`22` rows), `gpt-4-1` (`21` rows) | `43` | Azure OpenRouter route reports `maxOutput: 942,818` vs OpenAI official `32,768`. Keep quarantined. |
+| `provider_status` (Vertex degraded) | `gemini-3-8-flash` (`google-vertex/global/flex`, status `-2`, `30` rows), `gpt-6-2-sol` (`google-vertex/global`, status `-5`, `29` rows) | `59` | Non-zero OpenRouter provider route status flags. Keep quarantined until route recovers in a future pinned feed. |
+| `variable_rate` (Meta-routers) | `auto`, `auto-code`, `fusion`, `pareto-code`, `bodybuilder` (`2` rows each) | `10` | OpenRouter dynamic routing endpoints emit `-1` sentinel prompt/completion base tariffs. Exclude from deterministic cost quotes. |
+| `routeReview` (Retired redirect) | `mistral-large-2407` (`2` rows), `mistral-large` (`2` rows) | `4` | OpenRouter `mistralai/mistral-large*` endpoints resolve to newer revisions than retired `2407`/`2402`. Keep `routeReview` guard. |
+| **Total ledger conflicts** | **13 slugs (`30` route warnings)** | **`976`** | **100% reconciled and quarantined** |
+
+Non-ledger catalog / gateway / legacy disputes preserved for explicit review:
+- **Shared listing identity pairs (2 pairs / 4 slugs):** `qwen-3-7-flash` ↔ `qwen3-7-flash` (`qwen3.7-flash`) and `cohere-command-r7b` ↔ `command-r7b-12-2024` (`command-r7b-12-2024`). Both pairs are primary-backed and retain `identityReview` blocking direct quotes while preserving all indexed URLs and `302` comparison pairs until canonical consolidation policy is approved.
+- **`liquid-d1-3-ultra`:** legacy `models.json` carries `maxOutputTokens: 16384`, whereas official [Liquid AI docs](https://docs.liquid.ai/api/models) state decision models never generate tokens. Flagged in `direct` note rather than deleting a legacy field unreviewed.
+- **`mistral-small-2603`:** legacy `models.json` carries `cachedInputPer1M: 0.015`, whereas Mistral direct API pricing lists `-` (no prompt caching). Keep direct vs OpenRouter rates separated.
+- **Aggregator leads (`models.dev`):** `4` newly documented gateway price diffs (`chutes-amazon-fmr-ergo-tee`, `kilo-moonshotai-kimi-pro-latest`, `kilo-google-gemini-neon-latest`, `nano-gpt-upstage-solar-mini-4-5`) plus `5` prior `models.dev` leads from 9E.2 remain leads only — never auto-overwrite catalog rates without direct host verification.
+- **Pre-existing `validate-catalog` warnings (`3`):** unitless `tpdLimit: "14400"` on `gemma-4-26b-a4b-it`, `gemma-3-27b-it` and `nano-gpt-tee-gemma4-31b-heretic` (untouched per Stage 9E scope).
+
+### Non-breaking schema expansion recommendations (for founder/architecture review)
+
+Observed publisher pricing and technical contracts revealed **6 real-world patterns** that the current legacy `models.json` and `direct.quote` schemas cannot represent natively without future approved extensions (currently captured accurately in `claims-2026-12-29.json` and `direct.note`):
+1. **Time-of-day / holiday tariff windows:** DeepSeek Peak/Off-Peak UTC (`01:00–04:00` & `06:00–10:00 UTC` Mon–Fri excl. Chinese holidays) and MiniMax off-peak router schedules need structured UTC schedule objects rather than single flat rates.
+2. **Inclusive (`>=`) vs strict (`>`) long-context band boundaries:** `quoteText` / `pricingEngine` treat thresholds as `input > above` (`> 200K`), whereas xAI bills `2×` starting at `>= 200,000` tokens (`grok-4-7`/`4-6`/`4-5`/`4-3`). Add an explicit `inclusive?: boolean` flag on tier bands.
+3. **Scheduled future effective rate transitions on text quotes:** `unitOffers` already supports `from`/`until`, but `direct.quote` lacks effective-date windows needed for `gemini-3-8-flash` (`2027-01-01` rate doubling & cache storage `$0.50 → $1.00 / token-million-hour`) and Gemini 4 (`2027-01-12` `1.25×` cache writes).
+4. **Regional / hosting-tier pricing & quota matrices:** Alibaba Cloud (International/Virginia vs Global/Beijing + Beijing-only Batch), xAI (`+10%` US regional), MiniMax (Global vs `api-us.minimax.io` vs Highspeed), and Google Priority (`1.8×`) require first-class `region` and `serviceTier` dimensions on quotes and rate limits.
+5. **"No separate output cap" limit semantics:** Grok 4.6/4.7 publish total context windows with no separate text output cap (unlike `null` meaning "unverified"). Distinguish `outputLimitMode: "fixed" | "shared_with_context" | "not_applicable" | "unknown"` (also cleanly resolving `liquid-d1-3-ultra` decision models).
+6. **Structured API parameter deprecations & benchmark provenance:** Extend `direct` with optional structured `deprecatedParameters[]` (e.g., Anthropic `2026-10-21` removal of `temperature`/`top_p`/`top_k`) and separate `vendorEvaluations[]` vs `independentBenchmarks[]` with harness/version/sample-size fields.
+
+---
+
+## Codex Handover Checkpoint (Stage 9E · 2026-12-29)
+
+- **Branch:** `research/post-stage8-model-pages` (pushed to `origin/research/post-stage8-model-pages`)
+- **Draft PR:** [#60](https://github.com/ZmLone/promptbill-online/pull/60) (reused existing Codex replacement PR after PR #59 merged externally at `78f8447`)
+- **Base commit (`main`):** `78f8447d80c26e02062c6b8db8c5c3110b820123`
+- **Commit sequence on `research/post-stage8-model-pages`:**
+  - `0d35ef04145a541e1c22dd67a4da1c9d90574633` — `9E.1 Re-audit model contracts and index scoped evidence` (Codex)
+  - `23012527c60f6941ff9b5995a9b605ab449ba4a4` — `9E.2 Reconcile the OpenRouter snapshot, batch prices and mixed histories` (Codex)
+  - `eccf9ebe0c64f49898a8d1e5c79f53381eae1312` — `9E.3 Resolve shared identities, missing gateways, Cohere pricing and intake candidates` (Antigravity)
+  - `1e2a7c86b50ff162773044108225d0121ddae874` — `9E.4 Verify direct publisher specs, pricing schedules, lifecycle and benchmarks for DeepSeek, xAI, Google and Mistral` (Antigravity)
+  - `c3e36761bade62540842398019d0a4c1829751ef` — `9E.5 Verify Anthropic retirement floors, open-weight licenses, and Qwen/GLM/MiniMax/Kimi direct specs` (Antigravity)
+  - *Latest commit (9E.6 docs/handover):* see `git rev-parse HEAD` on `origin/research/post-stage8-model-pages`.
+
+### Models researched & catalog coverage (`323` catalog models · `0` unbacked)
+
+| Provider | Catalog Models | `firstPartySpec` | `directQuote` | `releaseEvent` | `licenseEvidence` | `datedShutdown` | `earliestShutdown` | `datedVendorTests` | `router` / `gateway` / `inactive` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| OpenAI | 72 | 43 | 10 | 12 | 2 | 15 | 0 | 10 | 56 / 2 / 3 |
+| Anthropic | 19 | 19 | 16 | 1 | 0 | 3 | 16 | 0 | 19 / 0 / 0 |
+| Google (Gemini + Gemma) | 47 | 10 | 6 | 32 | 6 | 3 | 3 | 0 | 31 / 3 / 3 |
+| Alibaba (Qwen) | 42 | 4 | 4 | 0 | 4 | 0 | 0 | 0 | 40 / 1 / 0 |
+| Mistral + Mistral AI | 23 | 6 | 0 | 2 | 6 | 12 | 0 | 0 | 14 / 0 / 3 |
+| Z.ai (GLM) | 19 | 1 | 1 | 0 | 2 | 0 | 0 | 0 | 15 / 1 / 3 |
+| DeepSeek | 15 | 4 | 0 | 13 | 4 | 4 | 0 | 8 | 14 / 1 / 0 |
+| Meta (Llama) | 7 | 0 | 0 | 7 | 7 | 0 | 0 | 0 | 7 / 0 / 0 |
+| xAI (Grok) | 6 | 6 | 0 | 5 | 0 | 0 | 0 | 0 | 6 / 0 / 0 |
+| MiniMax | 6 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 5 / 1 / 0 |
+| Moonshot AI (Kimi) | 6 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 5 / 0 / 1 |
+| Cohere | 5 | 5 | 4 | 5 | 4 | 0 | 0 | 0 | 4 / 0 / 0 |
+| Media & Embeddings (BFL, Runway, Deepgram, Voyage AI, Liquid AI) | 11 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 / 0 / 0 (`34` unit offers) |
+| Gateway / Stealth / Independent (Amazon, Stealth, Independent/Stealth, Reflection, etc.) | 45 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 13 / 27 / 5 |
+| **Total** | **323** | **106** | **41** | **79** | **37** | **37** | **19** | **18** | **229 / 36 / 18** |
+
+### Fields verified (9E.2 baseline → 9E.6 checkpoint)
+- **Unbacked catalog models:** `22` → **`0`** (`323/323` slugs backed by primary spec, router listing, gateway TOML blob, withdrawn commit SHA, or verified unit offers)
+- **`direct-2026-12-29.json` entries:** `206` slugs; **`claims-2026-12-29.json`:** `0` → **`133`** verified scoped publisher assertions
+- **`firstPartySpec`:** `82` → **`106`** · **`directQuote`:** `33` → **`41`** (`282` → **`343`** independent cost comparisons)
+- **`releaseEvent`:** `43` → **`79`** · **`licenseEvidence`:** `6` → **`37`** · **`datedShutdown`:** `24` → **`37`** · **`earliestShutdown`:** `3` → **`19`** · **`datedVendorTests`:** `10` → **`18`** (`+33` DeepSeek evaluations)
+- **Field ledger (`review-fields.mjs 2026-12-29`):** `323` models, `73,062` indexed leaves — **`19,054`** `Verified`, `0` `Independently measured`, **`976`** `Conflicting evidence` (all triaged above), `2,879` `Estimated`, `18,204` `Unavailable`, `8` `Not applicable`, `31,941` `Stale or requiring reverification`.
+
+### Sources collected (`167` unique primary HTTPS URLs across `28` domains)
+- `developers.openai.com` (`50`), `huggingface.co` (`30`), `aistudio.google.com` (`17`), `docs.mistral.ai` (`10`), `openai.com` (`7`), `ai.google.dev` (`7`), `docs.cohere.com` (`7`), `platform.claude.com` (`4`), `docs.grok.com` (`4`), `docs.x.ai` (`3`), `www.alibabacloud.com` (`3`), `github.com` (`3`), `api-docs.deepseek.com` (`2`), `docs.bfl.ai` (`2`), `docs.z.ai` (`2`), `platform.minimax.io` (`2`), `www.liquid.ai` (`2`), `openrouter.ai` (`2`), plus `www.anthropic.com`, `platform.moonshot.ai`, `docs.voyageai.com`, `blog.voyageai.com`, `docs.liquid.ai`, `cohere.com`, `bfl.ai`, `help.bfl.ai`, `docs.dev.runwayml.com`, `deepgram.com` (`1` each) — plus `anomalyco/models.dev` (`dev` branch blob SHAs & removal commit SHAs in `gateways-2026-12-29.json`).
+
+### Data corrections applied (9E.3–9E.5)
+- `command-r-08-2024`: fixed official pricing `$2.50/$10.00` → **`$0.15/$0.60`**, added `releaseDate: "2024-08-30"` & `maxOutputTokens: 4000`.
+- `command-a-plus`: fixed context window `"192K"` → **`"128K"`**, added `maxOutputTokens: 64000` & `releaseDate: "2026-05-20"`.
+- `grok-4-7`: fixed context window `"524K"` → **`"500K"`**; added `200K` `2×` long-context pricing tiers to `grok-4-7`, `grok-4-6`, `grok-4-5`, `grok-4-3`.
+- `gemini-omni-1-2-flash`: restored missing `"131K"` context window & `maxOutputTokens: 65536`.
+- `devstral-2512`, `mistral-nemo`, `mistral-small-3-2-24b-instruct` (retired `2026-07-31`) & `mixtral-8x22b-instruct` (retired `2025-03-30`): updated stale `Deprecated` → **`Retired`**.
+- Added verified `releaseDate` across `36` models (Cohere, DeepSeek, xAI, Liquid AI, BFL, Mistral, Google Gemma 4, Meta Llama 4/3.x) and verified `maxOutputTokens` across `15` models (Cohere, DeepSeek, Google Gemini, Alibaba Qwen4-Max/Qwen3.8-Flash, Z.ai GLM-5.4).
+
+### Staged intake leads discovered (strictly outside `models.json` & sitemap pending founder approval)
+- **Anthropic (`docs/model-review/primary-review.json`):** `claude-opus-5-6` and `claude-sonnet-5-6` (released `2026-12-21`, earliest retirement `2027-12-21`, `0` collisions).
+- **Google:** `gemini-helium` (`$1.50/$7.50`, `1M` ctx, Dec 2026).
+- **Mistral:** `Mistral 5 Flash` (`$0.21/$0.025/$0.60`), `Mistral 5 Nano` (`$0.105/$0.0125/$0.30`).
+- **Moonshot AI:** `kimi-k3.2-flash` (`2026-12-29`).
+
+### Verification status (verified vs unverified)
+- **Verified locally on `c3e3676` (all PASS, 0 failures):**
+  - `npm run data:build` (`build-split-data.mjs` + `worker-catalog.mjs` + `validate-comparison-registry.mjs` — `302` published pairs, `0` retired)
+  - `npm run type-check` (`0` errors)
+  - `npm run audit:catalog` (`323` models, `0` errors, `3` pre-existing Gemma `tpdLimit` warnings)
+  - `node scripts/build-model-profiles.mjs` (`323` profiles, `0` router differences)
+  - `node scripts/audit-profile-coverage.mjs` (`docs/model-review/coverage.csv` regenerated)
+  - `node --experimental-strip-types scripts/review-fields.mjs 2026-12-29` (`73,062` leaves, `19,054` Verified, `976` Conflicting)
+  - `node --experimental-strip-types scripts/test-model-evidence.mjs` (`323` model exports)
+  - `node --experimental-strip-types --test scripts/test-model-profiles.mjs scripts/test-field-evidence.mjs` (**`21/21`** pass: `17/17` profile tests incl. **`343`** direct cost comparisons + `4/4` field-evidence tests)
+  - `npm run test:pricing`, `test:pricing-table`, `test:timeline`, `test:compare-registry`, `test:compare-modality` (`7/7`), `test:dedupe`, `test:dedupe-verdict`, `test:name-cleanup` (all pass)
+  - `node --experimental-strip-types --test src/lib/__tests__/{modelCostAnalysis,canonicalIdentity,evidenceProvenance,modelCapabilities,imageCostCalculator,videoCostCalculator,audioVoiceCalculator,embeddingsCalculator,fineTuningCalculator,structuredData}.test.ts` (**`63/63`** pass)
+- **Unverified / intentionally out of scope for data-only Stage 9E:**
+  - Full `npm run build:next` static HTML export & Playwright `390px`/`1440px` UI verification (no UI files were modified).
+  - Live production deployment, Cloudflare Worker checks, automated polling, and PR merge (all prohibited without explicit founder authorization).
+  - `Independently measured` latency/throughput (`0`) and third-party independent benchmarks (require dedicated benchmark/telemetry methodology approval).
+
+### Remaining tasks & exact next action for Codex
+1. **Remaining Stage 9E data gaps:**
+   - Verify direct publisher specs/quotes & release dates for remaining unquoted active OpenAI models (`gpt-6-*`, `o3`/`o4` snapshots), Alibaba Qwen 3.6/3.7/3.8 catalog models, Z.ai GLM-5.3/5.2/4.7 direct specs, and media providers (Runway, Deepgram, Voyage AI, BFL).
+   - Backfill official dated vendor evaluations for Anthropic Claude (`4.6`–`5.5` / Fable / Mythos), Google Gemini (`3.8` / `4`), xAI Grok (`4.5`–`4.7`), Alibaba Qwen4-Max, Z.ai GLM-5.4, MiniMax-M4 and Moonshot Kimi K3.1-Pro (strictly citing methodology, harness & date), and define an approved independent benchmark/telemetry pipeline.
+   - Obtain founder decisions on: (a) staged intake candidates (`claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-helium`, `Mistral 5 Flash/Nano`, `kimi-k3.2-flash`), (b) canonical consolidation policy for the 2 shared identity pairs, (c) `liquid-d1-3-ultra` legacy `maxOutputTokens: 16384` & `mistral-small-2603` legacy `cachedInputPer1M: 0.015`, and (d) the 6 proposed schema expansions above before starting Stage 9F UI implementation.
+2. **Exact next action for Codex:**
+   - Fetch `origin`, check out `research/post-stage8-model-pages` (Draft PR #60), confirm `HEAD` matches the Batch 9E.6 commit, and begin **Batch 9E.7**: verify official vendor benchmarks & remaining active direct specs (OpenAI active GPT-6/o-series quotes + Anthropic/Gemini/Qwen/GLM/Grok dated evaluations), OR present the Stage 9E findings and 6 schema proposals to the founder for Stage 9E sign-off / Stage 9F schema approval.
+
+
 
 
