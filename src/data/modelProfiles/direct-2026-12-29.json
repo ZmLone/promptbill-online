@@ -2755,10 +2755,15 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06"
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-11-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -2820,6 +2825,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-22",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-sonnet-5-5": {
@@ -2879,6 +2888,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-28",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -2950,7 +2963,8 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06"
       },
       "availability": {
         "status": "Active",
@@ -2959,6 +2973,10 @@
       "release": {
         "date": "2026-10-07",
         "url": "https://www.anthropic.com/news/claude-haiku-5-5"
+      },
+      "earliestShutdown": {
+        "date": "2027-10-07",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-fable-5-1": {
@@ -3018,6 +3036,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-01",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3079,6 +3101,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-07-24",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-sonnet-5": {
@@ -3138,6 +3164,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-30",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3199,6 +3229,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-09",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-opus-4-8": {
@@ -3258,6 +3292,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-05-28",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3319,6 +3357,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-04-16",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-sonnet-4-6": {
@@ -3378,6 +3420,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-02-17",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3439,6 +3485,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-02-05",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-opus-4-5": {
@@ -3454,7 +3504,8 @@
       },
       "shutdown": {
         "date": "2027-01-22",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-opus-5-6"
       }
     },
     "claude-haiku-4-5": {
@@ -3515,6 +3566,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2026-10-15",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-sonnet-4-5": {
@@ -3530,7 +3585,8 @@
       },
       "shutdown": {
         "date": "2026-11-30",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-sonnet-5-6"
       }
     },
     "claude-opus-4-1": {
@@ -3546,7 +3602,8 @@
       },
       "shutdown": {
         "date": "2026-08-05",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-opus-4-8"
       }
     },
     "claude-mythos-5-2": {
@@ -3602,10 +3659,15 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06"
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-11-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3667,6 +3729,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-09",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-mythos-5-1": {
@@ -3726,6 +3792,10 @@
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-01",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -6538,6 +6608,479 @@
         "date": "2025-09-30",
         "url": "https://docs.mistral.ai/models",
         "replacementId": "mistral-small-2603"
+      }
+    },
+    "gemma-4-31b-it": {
+      "release": {
+        "date": "2026-04-02",
+        "url": "https://huggingface.co/google/gemma-4-31B-it"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-4-31B-it"
+      }
+    },
+    "gemma-4-26b-a4b-it": {
+      "release": {
+        "date": "2026-04-02",
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      }
+    },
+    "gemma-3-27b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-27b-it"
+      }
+    },
+    "gemma-3-12b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-12b-it"
+      }
+    },
+    "gemma-3-4b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-4b-it"
+      }
+    },
+    "gemma-2-27b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-2-27b-it"
+      }
+    },
+    "llama-4-maverick": {
+      "release": {
+        "date": "2025-04-05",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights (700M MAU commercial threshold)",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-4-scout": {
+      "release": {
+        "date": "2025-04-05",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights (700M MAU commercial threshold)",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-guard-4-12b": {
+      "release": {
+        "date": "2025-04-29",
+        "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B"
+      }
+    },
+    "llama-3-3-70b-instruct": {
+      "release": {
+        "date": "2024-12-06",
+        "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.3 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-3-2-3b-instruct": {
+      "release": {
+        "date": "2024-09-25",
+        "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.2 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      }
+    },
+    "llama-3-1-70b-instruct": {
+      "release": {
+        "date": "2024-07-23",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.1 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct"
+      }
+    },
+    "llama-3-1-8b-instruct": {
+      "release": {
+        "date": "2024-07-23",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.1 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+      }
+    },
+    "qwen4-max": {
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
+      },
+      "direct": {
+        "apiId": "qwen4-max",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+        "note": "Max input 991,808 (983,616 thinking); thinking output up to 262,144 tokens; International/Virginia $1.50/$4.50, Global/Beijing $1.413/$4.24 (Batch $0.707/$2.12 Beijing only); 30,000 RPM / 5M TPM Global (15,000 RPM / 3M TPM Virginia). qwen4-max-preview retired 2026-11-25.",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 4.5
+            }
+          ]
+        }
+      }
+    },
+    "qwen3-8-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.8-flash",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+        "note": "Max CoT up to 262,144 tokens; International/US/EU/HK $0.15/$0.47 (cache read $0.016, explicit create $0.20); Global/Beijing $0.113/$0.382 (cache read $0.014, create $0.177); 15,000 RPM / 2.5M TPM (EU/JP 250K TPM).",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.15,
+              "output": 0.47,
+              "read": 0.016,
+              "writes": {
+                "explicit": 0.2
+              }
+            }
+          ]
+        }
+      }
+    },
+    "qwen3-6-35b-a3b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-6-27b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-5-35b-a3b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-5-9b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      }
+    },
+    "glm-5-4": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "direct": {
+        "apiId": "glm-5.4",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://docs.z.ai/guides/llm/glm-5.4",
+        "note": "Loop Transformer architecture with thinking mode; direct Z.ai API $1.40/$0.26 cached/$4.40 per 1M tokens (cache storage limited-time free).",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.4,
+              "output": 4.4,
+              "read": 0.26
+            }
+          ]
+        }
+      }
+    },
+    "glm-5-3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flashx": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flashx-legal": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-2": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-1": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-7": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-7-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-6v": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "license": {
+        "name": "MIT",
+        "scope": "model weights",
+        "url": "https://huggingface.co/zai-org/GLM-4.5/blob/main/README.md"
+      }
+    },
+    "glm-4-5v": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-5-air": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "license": {
+        "name": "MIT",
+        "scope": "model weights",
+        "url": "https://huggingface.co/zai-org/GLM-4.5-Air"
+      }
+    },
+    "minimax-m4": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M4",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/guides/text-generation",
+        "note": "2.74T total / 66B active multimodal MoE; direct global rate $0.80/$0.05 cached/$3.10 per 1M tokens; US hosting (api-us.minimax.io) $1.20/$0.075/$4.65; Highspeed $1.60/$0.10/$6.20."
+      }
+    },
+    "minimax-m3-1-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M3.1-Flash",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/pricing/overview",
+        "note": "Direct MiniMax API $0.15/$0.015 cached/$0.60 per 1M tokens; catalog OpenRouter base ($0.075/$0.30) reflects off-peak/router tariff."
+      }
+    },
+    "minimax-m3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M3",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/pricing/overview",
+        "note": "Legacy permanent 50%-off 2-band direct pricing: <=512K $0.30/$0.06 cached/$1.20; >512K $0.60/$0.12 cached/$2.40; Priority tier 1.5x."
+      }
+    },
+    "kimi-k3-1-pro": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.moonshot.ai/docs/models"
+      },
+      "direct": {
+        "apiId": "kimi-k3.1-pro",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "url": "https://platform.moonshot.ai/docs/models",
+        "note": "2.8T/3T-class frontier model with 1M context, vision and tool calling."
+      },
+      "license": {
+        "name": "Kimi K3.1-Pro License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE"
+      }
+    },
+    "kimi-k3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.moonshot.ai/docs/models"
+      },
+      "direct": {
+        "apiId": "kimi-k3",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "url": "https://platform.moonshot.ai/docs/models",
+        "note": "2.8T open-weight multimodal MoE (Kimi Delta Attention + Stable LatentMoE, 16/896 active experts) with 1M context."
+      },
+      "license": {
+        "name": "Kimi K3 License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE"
+      }
+    },
+    "kimi-k2-7-code": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-6": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-5": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-0905": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
       }
     }
   }

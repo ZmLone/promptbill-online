@@ -4578,7 +4578,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 131072,
     "tokPerSec": 87,
     "tokensPerSecond": 87,
     "speedTokensPerSecond": null,
@@ -9431,7 +9431,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 131072,
     "tokPerSec": 87,
     "tokensPerSecond": 87,
     "speedTokensPerSecond": null,
@@ -17356,7 +17356,7 @@
     "logoUrl": null,
     "iconKey": "google",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-04-02",
     "lastVerified": "2026-12-08T08:00:55.512Z",
     "blogPost": null,
     "capabilities": {
@@ -17553,7 +17553,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-04-02",
     "lastVerified": "2026-12-04T09:15:16.906Z",
     "blogPost": null,
     "capabilities": {
@@ -31671,7 +31671,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-29",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -32988,7 +32988,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-05",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -33132,7 +33132,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-05",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -35085,7 +35085,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-12-06",
     "lastVerified": "2026-12-05T12:17:02.427Z",
     "blogPost": null,
     "capabilities": {
@@ -35667,7 +35667,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-09-25",
     "lastVerified": "2026-12-05T12:17:02.427Z",
     "blogPost": null,
     "capabilities": {
@@ -36535,7 +36535,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-07-23",
     "lastVerified": "2026-12-05T12:17:02.427Z",
     "blogPost": null,
     "capabilities": {
@@ -36679,7 +36679,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-07-23",
     "lastVerified": "2026-12-05T12:17:02.427Z",
     "blogPost": null,
     "capabilities": {
@@ -38523,7 +38523,7 @@
     "longContextMultiplierOutput": null,
     "longContextThresholdTokens": null,
     "contextWindow": "1.0M",
-    "maxOutputTokens": null,
+    "maxOutputTokens": 131072,
     "tokPerSec": 94,
     "tokensPerSecond": 94,
     "speedTokensPerSecond": null,

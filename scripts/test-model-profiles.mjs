@@ -193,4 +193,26 @@ test('Stage 9E.4 DeepSeek, xAI, Google Gemini and Mistral direct specs and lifec
   assert.equal(d['devstral-2512'].shutdown.date,'2026-07-31');
 });
 
+test('Stage 9E.5 Anthropic earliest shutdowns, open-weight licenses and Alibaba/Z.ai/MiniMax/Kimi direct specs',()=>{
+  assert.equal(d['claude-fable-5-2'].earliestShutdown.date,'2027-11-09');
+  assert.equal(d['claude-haiku-5-5'].earliestShutdown.date,'2027-10-07');
+  assert.equal(d['claude-opus-4-5'].shutdown.replacementId,'claude-opus-5-6');
+  assert.equal(d['gemma-4-31b-it'].license.name,'Apache-2.0');
+  assert.equal(d['gemma-4-31b-it'].release.date,'2026-04-02');
+  assert.equal(d['gemma-3-27b-it'].license.name,'Gemma Terms of Use');
+  assert.equal(d['llama-4-maverick'].license.name,'Llama 4 Community License');
+  assert.equal(d['llama-4-maverick'].release.date,'2025-04-05');
+  assert.equal(d['llama-3-3-70b-instruct'].license.name,'Llama 3.3 Community License');
+  assert.equal(d['qwen4-max'].direct.outputLimit,131072);
+  close(quoteText(d['qwen4-max'],ask).total,463.5);
+  close(quoteText(d['qwen3-8-flash'],ask).total,46.41);
+  assert.equal(d['qwen3-6-35b-a3b'].license.name,'Apache-2.0');
+  close(quoteText(d['glm-5-4'],ask).total,433.2);
+  assert.equal(d['glm-4-5'].license.name,'MIT');
+  assert.equal(d['minimax-m4'].direct.context,1000000);
+  assert.equal(d['kimi-k3'].license.name,'Kimi K3 License');
+  assert.equal(d['kimi-k2-7-code'].availability.status,'Deprecated');
+});
+
+
 
