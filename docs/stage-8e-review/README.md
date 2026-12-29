@@ -56,7 +56,7 @@ Final source checkpoint `3e0cc20` disables automatic prefetch on model and provi
 - Review the Contact and Advertise form layouts and feedback. Confirm that the enquiry link reaches the form and the privacy controls remain discoverable.
 - Compare the long methodology, research and legal captures for heading rhythm, line wrapping and page spacing.
 
-The next gate is founder visual approval on draft PR #56. Stage 8D live smoke remains **UNVERIFIED** due to the workspace's earlier connection block. Stage 8E evidence comes from local Chromium, static exports, a local Worker and the GitHub preview check. Form deliveries were mocked.
+The founder visually approved all 14 pages on draft PR #56 at `385768ae4173c66fa56b72be82a273902884c03f`. The final release gate awaits authorization. Stage 8D live smoke remains **UNVERIFIED** due to the workspace's earlier connection block. Stage 8E evidence comes from local Chromium, static exports, a local Worker and the GitHub preview check. Form deliveries were mocked.
 
 ## Performance
 
