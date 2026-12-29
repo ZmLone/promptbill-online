@@ -40,3 +40,47 @@ Queries sampled included GPT 4.1 mini API pricing benchmarks cost calculator, Cl
 3. Build the first screen around ID, status/date, direct vs hosted source and editable workload. Show per-call and monthly charges, cost split and the next tier boundary. Include output/reasoning tokens actually billed. Validate limits and block impossible requests. Explicitly exclude unsupported fees. Carry the exact workload to compatible peers, save and compare using existing tools. Don't assume equal token counts imply equal task performance.
 4. Below the quote, show capability constraints, endpoint matrix, related models, methodology and source links. Use a step chart only for at least two comparable dated prices, with an equivalent table. Add measured p50/p95 latency and throughput only with route, time window, sample size, prompt shape and methodology. Require evaluation version, configuration and source before drawing peer bars. No estimate masquerading as a test.
 5. After Stage 8 and evidence review, integrate with ProductionAppShell, server metadata, shared pricing engine, comparisonLinks and workspace. Keep the default route unchanged until then. Verify keyboard, reduced motion, mobile/desktop, no-JS answers, exact arithmetic at boundaries and canonical parity. Run full export, structured data, search, comparison, unit and browser tests before any production approval. Use a reversible cohort switch and roll back on price divergence, broken links or indexing regressions.
+
+## Audit result · blocked for release
+
+[Baseline](baseline.csv) · [After corrections](review-queue.csv) · [Provider evidence by slug and two intake candidates](primary-review.json)
+
+323 source rows across 29 provider labels, including 279 text, 17 audio, 15 image, 8 embedding and 4 video. Existing identity logic counted 308 canonical models, 323 versions. A slug is not necessarily a separate model. No duplicate slug or id, missing successor or successor cycle surfaced. We changed 78 records. Existing history was preserved. No new URL was published.
+
+| Question | Finding | Action |
+|---|---|---|
+| Can a verified badge cover the whole page? | All 323 pricing records claimed verification. Four had no top-level pricing URL despite the normal validator finding sources through fallback. All four now have links. 101 records still cite a secondary source for a direct endpoint. | Scope top-level rates and independent endpoints separately. Resolve sources before release. |
+| Can we rank by quality or speed? | Benchmark provenance on 204 estimated, 115 unavailable and four labeled verified. Speed provenance on 234 estimated and 89 unavailable. Even a URL alone does not establish a reproducible benchmark. | Withhold scores and throughput pending test-level evidence. Existing pages still need enforcement. |
+| Should all models get a history chart? | 289 records have fewer than two history entries. 278 have at least one history entry missing its source URL. No top-level release dates were populated. | Distinguish discovery from launch. Require compatible dated evidence. |
+| How reliable are comparisons? | 274 rows have at least one external candidate across three feeds. OpenRouter yielded 229 candidate IDs, 173 matches on overlapping fields, 46 differences and ten without comparable rates. LiteLLM yielded 97 candidate keys and six differences. models.dev yielded 29 files with 23 matches, five differences and one without comparable rates. | Resolve the union of 53 rows with different rates first. A candidate can be a different scope, alias or date. Never overwrite rates by fuzzy name. |
+| What else is unresolved? | 23 records have 76 inconsistent batch amounts relative to the declared discount. Seven have official endpoint vs base differences. 12 include verified endpoints missing links. The union with rate discrepancies is 73 rows. 182 text records still lack output limits, down from 237. | Check discount vs multiplier semantics and null out unsupported offers after downstream impact review. Inspect three unitless daily limits separately. |
+| Does a model page still resolve? | 15 additional router pages were inspected. 11 show unavailable listings, two resolve to other versions and two confirm short-context quotes. | Never translate router absence into global retirement. See routerNote. 16 rows lack a matched feed, reviewed provider fields or one of these 15 pages. |
+| How would users find the pages? | Unfiltered web samples for GPT-4.1 mini cached pricing and Haiku 5.5 calculator results favored provider domains. GPT-6.3 Astra benchmark/price results also surfaced OpenRouter, LLMBenchmark and BenchLeader. | Test specific calculator, threshold and migration intent with Search Console. This sample is neither a Google rank report nor evidence of traffic. |
+
+### Confirmed examples
+
+* [Haiku 5.5](https://platform.claude.com/docs/en/about-claude/pricing) now switches above 100,000 prompt tokens. A 3,000-call workload with 1,000 output tokens per call and no caching moves from $31.50 at 100,000 input tokens to $157.5015 at 100,001. A single averaged cost cannot capture this.
+* [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) output changes from 16,384 to 128,000 and its short-context 30-minute cache write changes from zero to $10/M. The full-request surcharge starts above 272,000 input. GPT-6.2 Astra and Sol also have 128,000 output limits.
+* [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) gets exact context and output caps, tools, structured output and a shutdown note. [OpenAI's schedule](https://developers.openai.com/api/docs/deprecations) also changes the status of GPT-4o mini TTS and Transcribe.
+* Gemini Carbon and Neon use the published Gemini API standard table. The prior 200K surcharge and unsubstantiated cache-write quote are removed for this scope. Separate Vertex AI and storage pricing before publishing. Keep the default synchronous output cap distinct from long decode. The current shared pricing object cannot fully represent those modes.
+* [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) requires route-specific peak and off-peak prices, a holiday-aware schedule and a versioned alias. A single minimum price would mislead. [Qwen](https://openrouter.ai/qwen/qwen3.7-flash) needs multiple thresholds. Model this as ordered price bands per endpoint, not a global scalar.
+* [Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) and [Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) are staged as candidates. Check for duplicates and host details before adding URLs. Never invent benchmark ranks or release dates.
+
+### Evidence boundaries and reproduction
+
+Provider review covers selected fields on 105 existing rows. It overlaps the feed matches. The review queue is a manual release hold and does not affect runtime. Its action column shows the first task only. Read all flags. A source date is the research date unless an earlier record timestamp was retained. The rates and availability can change. Dated TTS rates need another check on 1 January 2027.
+
+Run from the repo root with Python 3.11+ and a Node version supporting TypeScript stripping.
+
+```sh
+python3 scripts/audit-model-evidence.py --out local-audit.csv
+node scripts/build-split-data.mjs
+node scripts/validate-comparison-registry.mjs
+node --experimental-strip-types scripts/validate-catalog.mjs
+node --experimental-strip-types src/lib/__tests__/pricingEngine.test.ts
+node --experimental-strip-types scripts/test-model-evidence.mjs
+```
+
+For external comparisons supply --router with [OpenRouter JSON](https://openrouter.ai/api/v1/models), --lite with [LiteLLM JSON](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json) (reviewed blob c43f7304edcd2e89414100f7f82961f8460623fc), and --gateway with the slug-keyed TOML bundle described in the script. Each [models.dev](https://github.com/anomalyco/models.dev) path and blob is in the ledger. Use --as-of 2026-12-29 for the report date. Snapshots are external, mutable and not vendored. The Python output excludes manually joined provider notes and queue actions. Deltas compare only overlapping rates. Neither a match nor a missing value proves full accuracy.
+
+The commands above passed on the targeted project files (323 generated details, 302 published pairs, zero catalog errors and three pre-existing warnings). A separate eight-model pricing study passed 144 arithmetic scenarios including 108 comparisons to the shared engine. Browser layout was not verified. Full Next export, worker generation, repository-wide lint/types, all URL and schema checks and production smoke remain outstanding. Do not ship on the strength of these targeted tests.
