@@ -29,8 +29,14 @@ const rows = models.map(m => {
     sourceHasHistoryCitations: h.length > 0 && h.every(x=>hasUrl(x.sourceUrl)),
     sourceHasUnitRates: !!m.structuredRates?.length,
     sourceHasMeasuredPerformance: m.speedProvenance?.status === 'Verified' && hasUrl(m.speedProvenance?.sourceUrl) && !!m.speedProvenance.conditions,
+    gatewayListing: !!p.gateway,
+    inactiveRoute: !!p.inactiveRoute,
+    identityConflict: !!p.identityReview,
+    hostRateDifference: !!p.routerDifferences?.length,
+    redirect: !!p.redirect,
+    earliestShutdown: !!p.earliestShutdown,
     routerIdentity: !!router?.id,
-    directionalIO: !!(router?.inputs?.length && router?.outputs?.length) || !!(direct?.inputs?.length && direct?.outputs?.length),
+    directionalIO: !!(p.gateway?.modalities?.input?.length && p.gateway?.modalities?.output?.length) || !!(router?.inputs?.length && router?.outputs?.length) || !!(direct?.inputs?.length && direct?.outputs?.length),
     routerParameters: !!router?.parameters?.length,
     routerReasoningOptions: !!router?.reasoning?.supported_efforts?.length,
     routerBands: !!router?.tariff?.overrides?.length,
@@ -51,6 +57,9 @@ const rows = models.map(m => {
     rateLimits: !!direct?.usageTiers?.length
   };
   const tasks = [];
+  if (row.identityConflict) tasks.push('resolve_shared_route');
+  if (row.hostRateDifference) tasks.push('reconcile_router_rate');
+  if (row.inactiveRoute) tasks.push('suppress_inactive_host');
   if (!row.firstPartySpec) tasks.push('resolve_direct_id_or_gateway_scope');
   if (!row.directionalIO) tasks.push('verify_io');
   if (!row.releaseEvent) tasks.push('source_release');

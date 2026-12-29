@@ -888,7 +888,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-03-17",
     "lastVerified": "2026-12-04T08:37:04.692Z",
     "blogPost": null,
     "capabilities": {
@@ -1775,7 +1775,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-10-07",
     "lastVerified": "2026-12-04T08:37:04.692Z",
     "blogPost": null,
     "capabilities": {
@@ -1978,7 +1978,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-11-18",
     "lastVerified": "2026-12-04T08:37:04.692Z",
     "blogPost": null,
     "capabilities": {
@@ -2169,7 +2169,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-11-10",
     "lastVerified": "2026-12-04T08:37:04.692Z",
     "blogPost": null,
     "capabilities": {
@@ -2360,7 +2360,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-11-12",
     "lastVerified": "2026-12-04T08:37:04.692Z",
     "blogPost": null,
     "capabilities": {
@@ -4953,7 +4953,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-11-05",
     "lastVerified": "2026-12-04T08:47:40.899Z",
     "blogPost": null,
     "capabilities": {
@@ -5257,7 +5257,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-08-27",
     "lastVerified": "2026-12-04T08:47:40.899Z",
     "blogPost": null,
     "capabilities": {
@@ -5909,8 +5909,8 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "lifecycleStatus": "Active",
-    "successorSlug": null,
+    "lifecycleStatus": "Deprecated",
+    "successorSlug": "gemini-4-carbon",
     "archived": false,
     "score": 79.3,
     "qualityScore": 79.3,
@@ -6032,7 +6032,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-10-13",
     "lastVerified": "2026-12-04T08:47:40.899Z",
     "blogPost": null,
     "capabilities": {
@@ -6042,7 +6042,7 @@
       "vision": false,
       "openWeight": false
     },
-    "status": "Active",
+    "status": "Deprecated",
     "inputPricePer1M": 4,
     "outputPricePer1M": 20,
     "cachedInputPricePer1M": 0.2,
@@ -6073,6 +6073,12 @@
         "lastVerified": "2026-12-04T08:47:38.459Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "Existing API projects route to gemini-4-carbon from December 15, 2026. Unavailable for new projects."
     }
   },
   {
@@ -6208,7 +6214,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-10-06",
     "lastVerified": "2026-12-04T08:47:40.899Z",
     "blogPost": null,
     "capabilities": {
@@ -9202,7 +9208,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-09-02",
     "lastVerified": "2026-12-04T08:52:05.486Z",
     "blogPost": null,
     "capabilities": {
@@ -10117,7 +10123,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-08-13",
     "lastVerified": "2026-12-04T08:52:05.486Z",
     "blogPost": null,
     "capabilities": {
@@ -11049,7 +11055,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-07-21",
     "lastVerified": "2026-12-04T08:52:05.486Z",
     "blogPost": null,
     "capabilities": {
@@ -11227,7 +11233,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-07-21",
     "lastVerified": "2026-12-04T08:52:05.486Z",
     "blogPost": null,
     "capabilities": {
@@ -13069,7 +13075,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-06-30",
     "lastVerified": "2026-12-04T09:13:47.346Z",
     "blogPost": null,
     "capabilities": {
@@ -13336,7 +13342,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-05-28",
     "lastVerified": "2026-12-04T09:13:47.346Z",
     "blogPost": null,
     "capabilities": {
@@ -13657,7 +13663,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-05-28",
     "lastVerified": "2026-12-04T09:13:47.346Z",
     "blogPost": null,
     "capabilities": {
@@ -14665,7 +14671,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-05-19",
     "lastVerified": "2026-12-04T09:13:47.346Z",
     "blogPost": null,
     "capabilities": {
@@ -14841,7 +14847,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-05-07",
     "lastVerified": "2026-12-04T09:13:47.346Z",
     "blogPost": null,
     "capabilities": {
@@ -18782,7 +18788,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-03-17",
     "lastVerified": "2026-12-04T09:15:16.906Z",
     "blogPost": null,
     "capabilities": {
@@ -19610,7 +19616,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-03-05",
     "lastVerified": "2026-12-04T09:15:16.906Z",
     "blogPost": null,
     "capabilities": {
@@ -19663,7 +19669,7 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "lifecycleStatus": "Deprecated",
+    "lifecycleStatus": "Retired",
     "successorSlug": "gemini-3-1-flash-lite",
     "archived": false,
     "score": 6,
@@ -19789,7 +19795,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-03-03",
     "lastVerified": "2026-12-04T09:15:16.906Z",
     "blogPost": null,
     "capabilities": {
@@ -19799,7 +19805,7 @@
       "vision": true,
       "openWeight": false
     },
-    "status": "Deprecated",
+    "status": "Retired",
     "inputPricePer1M": 0.25,
     "outputPricePer1M": 1.5,
     "cachedInputPricePer1M": 0.025,
@@ -19830,6 +19836,12 @@
         "lastVerified": "2026-12-04T09:15:14.645Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "Gemini API retired preview. Google lists 2026-05-25 as the shutdown date."
     }
   },
   {
@@ -19842,8 +19854,8 @@
     "family": null,
     "license": "Proprietary",
     "evidence": "Verified",
-    "lifecycleStatus": "Deprecated",
-    "successorSlug": "gemini-3-1-flash-image",
+    "lifecycleStatus": "Retired",
+    "successorSlug": "gemini-nano-banana-3",
     "archived": false,
     "score": null,
     "qualityScore": null,
@@ -19965,7 +19977,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-02-26",
     "lastVerified": "2026-12-04T09:15:16.906Z",
     "blogPost": null,
     "capabilities": {
@@ -19975,7 +19987,7 @@
       "vision": true,
       "openWeight": false
     },
-    "status": "Deprecated",
+    "status": "Retired",
     "inputPricePer1M": 0.5,
     "outputPricePer1M": 3,
     "cachedInputPricePer1M": null,
@@ -20006,6 +20018,12 @@
         "lastVerified": "2026-12-04T09:15:14.645Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "Gemini API retired preview. Google lists 2026-06-25 as the shutdown date."
     }
   },
   {
@@ -21243,7 +21261,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-02-19",
     "lastVerified": "2026-12-05T11:54:55.347Z",
     "blogPost": null,
     "capabilities": {
@@ -23193,7 +23211,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-12-17",
     "lastVerified": "2026-12-05T11:54:55.347Z",
     "blogPost": null,
     "capabilities": {
@@ -25435,7 +25453,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-11-20",
     "lastVerified": "2026-12-05T11:55:38.492Z",
     "blogPost": null,
     "capabilities": {
@@ -25466,6 +25484,12 @@
         "lastVerified": "2026-12-05T11:55:35.382Z"
       },
       "other": []
+    },
+    "lifecycleProvenance": {
+      "status": "Verified",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "lastVerified": "2026-12-29",
+      "notes": "Gemini API retired preview. Google lists 2026-06-25 as the shutdown date."
     }
   },
   {
@@ -27206,7 +27230,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-10-02",
     "lastVerified": "2026-12-05T11:55:38.492Z",
     "blogPost": null,
     "capabilities": {
@@ -29094,7 +29118,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-08-07",
     "lastVerified": "2026-12-05T11:56:07.986Z",
     "blogPost": null,
     "capabilities": {
@@ -29623,7 +29647,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-08-05",
     "lastVerified": "2026-12-05T17:12:14.911Z",
     "blogPost": null,
     "capabilities": {
@@ -29782,7 +29806,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-08-05",
     "lastVerified": "2026-12-06T05:45:54.787Z",
     "blogPost": null,
     "capabilities": {
@@ -30889,7 +30913,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-07-22",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -32485,7 +32509,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-14",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -32713,7 +32737,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-14",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -32941,7 +32965,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-04-14",
     "lastVerified": "2026-12-05T12:11:28.060Z",
     "blogPost": null,
     "capabilities": {
@@ -37069,7 +37093,7 @@
     "logoUrl": null,
     "iconKey": null,
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-07-18",
     "lastVerified": "2026-12-05T12:17:02.427Z",
     "blogPost": null,
     "capabilities": {
@@ -54536,7 +54560,7 @@
     "logoUrl": null,
     "iconKey": "openai",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-01-25",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -54712,7 +54736,7 @@
     "logoUrl": null,
     "iconKey": "openai",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2024-01-25",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -54874,7 +54898,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2025-07-14",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -55093,7 +55117,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-04-22",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -55991,7 +56015,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-12-08",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -57651,7 +57675,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-12-10",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -58602,7 +58626,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-09-22",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -58821,7 +58845,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-09-22",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
@@ -59071,7 +59095,7 @@
     "logoUrl": null,
     "iconKey": "gemini",
     "featured": false,
-    "releaseDate": null,
+    "releaseDate": "2026-12-16",
     "lastVerified": "2026-12-22T18:15:00.000Z",
     "blogPost": null,
     "capabilities": {
