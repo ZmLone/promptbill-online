@@ -2,7 +2,7 @@
 
 ## Current task
 
-- **Post-Stage 8 model detail data** · [Draft PR #59](https://github.com/ZmLone/promptbill-online/pull/59), `research/post-stage8-model-pages` at `81bb47a` before this note, base `45522ec` (#58 merged). [Coverage, checks and next actions](model-review/implementation.md). Private projection built for all 323 rows, 13 new tests passed including 282 comparisons. Production UI untouched. Next reconcile the 75 field differences across 46 OpenRouter listings, then the remaining gateway evidence. No merge or deployment. Keep Stage 8F.3 and 8F.4 independent.
+- **Stage 9E · 9E.1** Re-audit model contracts and index scoped evidence. [After PR #59](https://github.com/ZmLone/promptbill-online/pull/59) on `research/post-stage8-model-pages`. Resume at remote head above `78f8447d8` ([batch record](model-review/stage9e.md)). Reconcile the 75 router amounts, batch fields and histories against archived source snapshots. No merge, deployment, polling or production UI. 8F.3–4 remain separate.
 
 ### Prior checkpoint (PR #58 merged on main)
 
