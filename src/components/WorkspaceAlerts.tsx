@@ -159,6 +159,13 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
     })),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 
+  if (!loaded) return (
+    <section aria-labelledby="in-app-alerts" className="pb-card ws-panel space-y-4">
+      <h2 id="in-app-alerts" className="pb-h3">In-app alerts</h2>
+      <p className="ws-empty ws-muted" role="status">Loading alert settings…</p>
+    </section>
+  );
+
   const visible = alerts.filter(alert => category === 'all' || category === alert.category || (category === 'budget' && alert.budget));
   const status = settings?.status === 'active' ? 'On' : settings?.status === 'paused' ? 'Paused' : 'Off';
 
@@ -171,8 +178,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
         </div>
         {settings && <span className={settings.status === 'active' ? 'pb-badge-verified' : 'pb-badge-neutral'} role="status">In-app alerts {status}</span>}
       </div>
-      {!loaded && <p className="ws-empty ws-muted" role="status">Loading alert settings…</p>}
-      {loaded && !settings && <p role="alert" className="ws-callout text-sm">Unable to read alert settings from browser storage.</p>}
+      {!settings && <p role="alert" className="ws-callout text-sm">Unable to read alert settings from browser storage.</p>}
       {error && <p role="alert" className="ws-callout text-sm">{error}</p>}
       {feedback && <p role="status" className="ws-muted">{feedback}</p>}
       {settings && <>
@@ -219,7 +225,7 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
       </div>
       {settings?.status !== 'active' && <p className="ws-empty ws-muted">{settings?.status === 'paused'
         ? 'The inbox is paused. Resume alerts to see recent changes.'
-        : settings ? 'Turn on in-app alerts to see recent changes here.' : 'The inbox is available when alert preferences have loaded.'}</p>}
+        : settings ? 'Turn on in-app alerts to see recent changes here.' : 'The inbox is unavailable until alert preferences can be read.'}</p>}
       {settings?.status === 'active' && <>
         {!watches && <p role="alert" className="ws-callout text-sm">Unable to read your watchlist.</p>}
         {!workloads && <p role="alert" className="ws-callout text-sm">Unable to read saved workloads.</p>}

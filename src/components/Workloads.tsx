@@ -226,7 +226,7 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
       <p role="status" className="ws-muted">{message}</p>
       {error && <p role="alert" className="ws-callout text-sm">{error}</p>}
     </section>
-    <form className="pb-card ws-panel space-y-4" onSubmit={submit} aria-labelledby="workload-editor">
+    {status !== 'loading' && <form className="pb-card ws-panel space-y-4" onSubmit={submit} aria-labelledby="workload-editor">
       <h2 id="workload-editor" className="pb-h3">{editing ? 'Edit workload' : 'Create a workload'}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="ws-control">Application name
@@ -276,6 +276,6 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
         <button disabled={!ready} className="pb-btn-primary">{editing ? 'Save changes' : 'Save workload'}</button>
         {editing && <button type="button" disabled={busy} className="pb-btn-secondary" onClick={closeEditor}>Cancel</button>}
       </div>
-    </form>
+    </form>}
   </div>;
 }

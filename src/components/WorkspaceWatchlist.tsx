@@ -101,7 +101,6 @@ export function WorkspaceWatchlist(props:
       <UpdatesTimeline events={props.events} watchedSlugs={ready ? new Set(watches.map(watch => watch.slug)) : null} />
     </>}
     {view !== 'updates' && error && <p role="alert" className="ws-callout text-sm">{error}</p>}
-    {view !== 'updates' && !ready && !error && <p role="status" className="ws-empty ws-muted">Loading your workspace…</p>}
     {view !== 'updates' && <p role="status" className="sr-only">{message}</p>}
     {view !== 'updates' && <section aria-labelledby="follow-model" className="pb-card ws-panel space-y-3">
       <div>
@@ -136,9 +135,9 @@ export function WorkspaceWatchlist(props:
           ? 'Review changes against snapshots saved in this browser.'
           : 'Compare saved and current catalog rates in USD per 1M tokens. Catalog corrections can also change a listed rate.'}</p>
       </div>
+      {!ready && !error && <p role="status" className="ws-empty ws-muted">Loading your workspace…</p>}
       {view === 'updates' && <>
         {error && <p role="alert" className="ws-callout text-sm">{error}</p>}
-        {!ready && !error && <p role="status" className="ws-muted">Loading your workspace…</p>}
         <p role="status" className="sr-only">{message}</p>
       </>}
       {view === 'watchlist' && watched.length > 0 && <div className="grid gap-3 sm:grid-cols-3">
@@ -208,6 +207,6 @@ export function WorkspaceWatchlist(props:
         })}
       </ul>}
     </section>
-    <p className="ws-muted">Model-level catalog rates are estimates. Confirm serving provider, eligibility and effective price dates before switching.</p>
+    {(ready || error) && <p className="ws-muted">Model-level catalog rates are estimates. Confirm serving provider, eligibility and effective price dates before switching.</p>}
   </div>;
 }
