@@ -124,20 +124,35 @@ Two paired cold-Chromium (`159.0.8154.6`) suites ran against local Workers (`878
   - Baseline `13c68fe`: `169.85 s`, `159.42 s`, `160.75 s` → median **`160.76 s`** (`out/`: `293,482,901` bytes, `1,365` HTML, `3,271` files).
   - Candidate `0361134`: `170.09 s`, `161.49 s`, `162.95 s` → median **`162.95 s`** (`out/`: `293,321,559` bytes, `1,365` HTML, `3,277` files).
   - Delta: **`+2.19 s` (`+1.36%`)**, well inside the `<= +10%` budget (`-0.05%` total `out/` size).
-- **Read-only live production smoke (Stages 8D and 8E on `https://promptbill.online`, `2026-12-29T11:55:25Z`):** **`11/11` PASS**. `/pricing`, `/dashboard`, `/tools`, `/tools/image-cost-calculator`, `/playground` returned HTTP `200` (`data-pb-surface="app"`); `/about`, `/methodology`, `/best-llms-for-coding`, `/privacy-policy`, `/advertise` returned HTTP `200` (`data-pb-surface="editorial"`); `/enquiry` returned HTTP `301` → `https://promptbill.online/advertise#advertise-enquiry-form`. All probes had HSTS, CSP, `x-content-type-options: nosniff`, `referrer-policy: strict-origin-when-cross-origin`, single `<h1>`, exact canonicals, and zero internal leaks.
+- **Read-only live production smoke (Stages 8D and 8E on `https://promptbill.online`, `2026-12-29T11:55:25Z`):** **`11/11` sampled public GET probes PASS** — `/pricing`, `/dashboard`, `/tools`, `/tools/image-cost-calculator`, `/playground` returned HTTP `200` (`data-pb-surface="app"`); `/about`, `/methodology`, `/best-llms-for-coding`, `/privacy-policy`, `/advertise` returned HTTP `200` (`data-pb-surface="editorial"`); `/enquiry` returned HTTP `301` → `https://promptbill.online/advertise#advertise-enquiry-form`. Those sampled probes confirmed HSTS, CSP, `x-content-type-options: nosniff`, `referrer-policy: strict-origin-when-cross-origin`, single `<h1>`, exact canonicals, and zero internal leaks on the fetched HTML/headers. This smoke check does **not** cover exhaustive crawling, POST/write paths, interactive client flows, or authenticated routes.
 
 ## Limitations
 
-Prior Codex workspace limitations (Firefox/WebKit proxy blocks, comparative clean-build duration, and Stage 8D/8E live production smoke) were resolved in Antigravity above. Remaining notes: WebKit `27.2` ran against plain HTTP `127.0.0.1` with only HSTS and `upgrade-insecure-requests` stripped in the test harness; real-device Safari/HTTPS and field CrUX INP remain unverified post-deploy. All browser timings reflect this local lab environment.
+Prior Codex workspace limitations (Firefox/WebKit proxy blocks, comparative clean-build duration, and Stage 8D/8E read-only GET probes) were resolved in Antigravity above. Remaining limitations preserved for post-deploy observation: WebKit `27.2` ran against plain HTTP `127.0.0.1` with only HSTS and `upgrade-insecure-requests` stripped in the test harness; **real-device Safari over HTTPS** and **post-deploy production field performance (CrUX INP/LCP)** remain unverified until after release. All browser timings reflect this local lab environment.
+
+## Founder approval and final release gate
+
+- **Approval date:** 2026-12-29.
+- **Approved scope:** Stage 8F.1 visual implementation across `/workloads`, `/watchlist`, `/alerts`, and `/updates` (source checkpoint `00aa521`, independent review head `76aed8c4c5aeb171acea72325fa47ce9d818192a`).
+- **Accepted trade-offs:** Founder accepted the documented Alerts mobile LCP-element-switch trade-off, the remaining non-blocking timing differences, and the independent technical/performance verification.
+- **Accepted minor polish items deferred to Stage 8F.4:**
+  1. **(Priority)** Initial desktop cookie banner (`Privacy & Analytics Preferences`) overlapping sidebar footer links and the left edge of `/workloads` inputs before dismissal.
+  2. Mobile `Updates` workspace tab wrapping onto a second row flush against the tab bar's bottom hairline.
+  3. Watchlist `Follow` buttons varying in width by model name length, and desktop `Remove` button wrapping onto its own lower line.
+  4. Workloads desktop `Budget and currency` section using 2 of 3 grid columns, leaving an open right-third gap.
+  5. Updates category badges sharing uniform blue pill styling across change categories.
+- **Remote `main` reconciliation & diff audit:** Pinned Stage 8F baseline is `13c68fe81e65d084139f3f62cd19ee5a782be8c5`; latest fetched `origin/main` is `d26b6bfc9ce0c39ae439349fcffab4c800c533a2` (one automated commit updating only `src/data/pending-registry.json`, which also cleared the staged `qwen-plus` entry on `main`). PR #57 touches zero files in `package.json`, `package-lock.json`, `wrangler.jsonc`, `worker/`, or `src/data/`, and merges conflict-free (`MERGEABLE` / `CLEAN`).
+- **Cloudflare Workers preview on `76aed8c4c5aeb171acea72325fa47ce9d818192a`:** **`Workers Builds: promptbill-online` — PASS** (`3m16s`, completed `2026-12-29T12:41:24Z`, build `6627cbf3-6203-484f-9036-8f75a8069479`).
 
 ## Founder visual-review checklist
 
-- [ ] Confirm the saved list and editor order on Workloads, then try Edit, Duplicate and the backup link.
-- [ ] Read an input/output rate comparison in both themes. Review one changed snapshot and check removal focus.
-- [ ] Confirm the distinction between in-app settings and email delivery availability. Check the threshold form, filter and dismiss action on mobile.
-- [ ] Review chronology and source links on Updates, then open the saved snapshot anchor.
-- [ ] Check the empty, unavailable and malformed-storage states at 390 px, and cross-route theme behavior at 1440 px.
-- [ ] Review the performance results and any measured trade-offs before approving this draft.
+- [x] Confirm the saved list and editor order on Workloads, then try Edit, Duplicate and the backup link.
+- [x] Read an input/output rate comparison in both themes. Review one changed snapshot and check removal focus.
+- [x] Confirm the distinction between in-app settings and email delivery availability. Check the threshold form, filter and dismiss action on mobile.
+- [x] Review chronology and source links on Updates, then open the saved snapshot anchor.
+- [x] Check the empty, unavailable and malformed-storage states at 390 px, and cross-route theme behavior at 1440 px.
+- [x] Review the performance results and any measured trade-offs before approving this draft.
 
-Stage 8F.1 is the scope of this review. Founder visual approval remains **OPEN**; PR #57 remains draft.
+Stage 8F.1 is **founder-approved** and PR #57 is **ready for review** (merge, production deployment, and Stage 8F.2 require separate authorization).
+
 

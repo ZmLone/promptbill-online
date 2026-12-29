@@ -88,6 +88,13 @@ Price history samples can be produced deterministically through the existing Red
 | Loading and errors | Cost and price history have legacy `RouteSkeleton`. Pricing has a parent boundary that must resolve the active subroute. Workspace routes lack dedicated segment fallbacks and depend on component or root messaging. Root error's link to `/` reads “Back to Leaderboard”. | Use `AppShellLoading` / `AppShellError` where a segment actually suspends or rejects. Use inline states for storage/API outcomes. Verify the parent pricing boundary is contextual during direct and client navigation. Correct the root recovery link label if reproduced in the scoped audit. Keep the fallback independent of the app shell, and preserve the optimized root 404. |
 | Operational boundaries | The existing workspace alert contracts and historical data sources still exist. The pending admin `qwen-plus` duplicates one published slug. | Preserve Worker, consent, advertising, security, pricing, comparisons and catalog behavior. Track the pending duplicate as a catalog follow-up in memory and keep it outside this phase. Require one published occurrence and no staged payload in public output. |
 
+**Stage 8F.1 accepted polish follow-ups (deferred to 8F.4 on founder approval of PR #57):**
+1. **(Priority)** Initial desktop cookie banner (`Privacy & Analytics Preferences`) overlapping sidebar footer links and left edge of `/workloads` inputs before dismissal.
+2. Mobile `Updates` workspace tab wrapping onto a second row flush against the tab bar's bottom hairline.
+3. Watchlist `Follow` buttons varying in width by model name length, and desktop `Remove` button wrapping onto its own lower line.
+4. Workloads desktop `Budget and currency` section using 2 of 3 grid columns, leaving an open right-third gap.
+5. Updates category badges sharing uniform blue pill styling across change categories.
+
 ## 4. Pull requests and checkpoints
 
 Recommend **three sequential implementation PRs** for 8F.1, 8F.2 and 8F.3. Workspace carries browser-local migration and form risk, Pricing carries data interpretation and chart risk, and Generated carries bulk SEO/export risk. Keeping reviews independent lets the founder approve each surface with focused screenshots and compatibility results. Do 8F.4 reconciliation across those PRs and run the final integrated audit after 8F.3. If a verified cross-surface defect such as editorial search requires touching shared shell code, keep it in a small follow-up change with its own focused evidence, or a clearly separate commit reviewed alongside the final audit. Refrain from broad CSS or navigation restructuring.
