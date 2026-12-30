@@ -27,10 +27,10 @@ export function PricingFrame({
 }: PricingFrameProps) {
   return (
     <ProductionAppShell currentPath={currentPath}>
-      <div className="pb-workbench pb-pricing space-y-6 pb-8">
+      <div className="pb-workbench pb-pricing pb-8">
         <header data-pricing-hero="true" className="pb-tool-heading pb-pricing-header">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0 space-y-2">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0 space-y-1.5">
               <p className="pb-pricing-eyebrow">{eyebrow}</p>
               <h1 data-hero-heading="true">{title}</h1>
               <p

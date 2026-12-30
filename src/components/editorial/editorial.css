@@ -347,6 +347,22 @@
   color: var(--pb-ink-muted);
 }
 
+[data-pb-surface="editorial"] .pb-editorial-search ul li a {
+  color: var(--pb-ink);
+  background: transparent;
+}
+
+[data-pb-surface="editorial"] .pb-editorial-search ul li a.bg-emerald-50,
+[data-pb-surface="editorial"] .pb-editorial-search ul li a:hover {
+  background: var(--pb-accent-soft);
+  color: var(--pb-ink);
+}
+
+[data-pb-surface="editorial"] .pb-editorial-search .text-emerald-800,
+[data-pb-surface="editorial"] .pb-editorial-search .text-emerald-900 {
+  color: var(--pb-accent-text);
+}
+
 [data-pb-surface="editorial"] .pb-editorial-main a:not(.pb-editorial-action) {
   text-decoration: underline;
   text-underline-offset: .16em;

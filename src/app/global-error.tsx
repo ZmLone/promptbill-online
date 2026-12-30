@@ -33,7 +33,7 @@ export default function GlobalError({
               href="/"
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
-              Back to Leaderboard
+              Back to Home
             </Link>
           </div>
         </div>

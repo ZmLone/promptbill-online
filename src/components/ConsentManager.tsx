@@ -116,7 +116,7 @@ export function ConsentManager() {
           role="region"
           aria-label="Privacy and analytics preferences"
           data-consent-banner="true"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-2xl border border-slate-300 bg-white p-4 shadow-lg sm:left-4 sm:right-auto sm:max-w-md md:bottom-4"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-2xl border border-slate-300 bg-white p-4 shadow-lg sm:left-auto sm:right-4 sm:max-w-[26rem] md:bottom-4"
         >
           <div className="space-y-2.5 text-xs text-slate-700">
             <div className="flex items-center gap-2 font-bold text-slate-950">

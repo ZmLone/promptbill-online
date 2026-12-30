@@ -182,3 +182,19 @@ test('resolveAppBreadcrumbs produces deterministic route-aware crumbs anchored a
     { label: 'Gpt 6 2 Astra' },
   ]);
 });
+
+test('reduced-motion tokens disable transitions/animations cleanly without 0.01ms duration hacks', () => {
+  const tokensCss = fs.readFileSync(path.resolve(process.cwd(), 'src/design-system/tokens.css'), 'utf8');
+  const match = tokensCss.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\n\}/);
+  assert.ok(match, 'prefers-reduced-motion block must exist in tokens.css');
+  const block = match[0];
+  assert.ok(block.includes('transition: none !important'), 'must set transition: none !important');
+  assert.ok(block.includes('animation: none !important'), 'must set animation: none !important');
+  assert.ok(!block.includes('0.01ms'), 'must not use 0.01ms durations that trigger transition events');
+});
+
+test('/best/[category] route inventory entry matches its EditorialShell surface', () => {
+  const entry = PROMPTBILL_ROUTE_INVENTORY.find((r) => r.path === '/best/[category]');
+  assert.ok(entry, 'missing /best/[category] inventory entry');
+  assert.equal(entry.surface, 'editorial');
+});

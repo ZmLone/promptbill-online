@@ -112,19 +112,19 @@ export function WorkspaceWatchlist(props:
       </label>
       {search && <p className="ws-muted" role="status">{matches.length ? `Showing ${matches.length} available to follow` : 'No models available to follow match this search.'}</p>}
       {search && matches.length > 0 && <ul className="ws-divider max-w-2xl">
-        {matches.map(model => <li key={model.slug} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        {matches.map(model => <li key={model.slug} className="flex items-center justify-between gap-3 py-2">
           <div className="min-w-0">
             <p className="break-words font-medium">{model.name}</p>
             <p className="ws-muted">{model.provider}</p>
           </div>
-          <button type="button" disabled={!ready} className={button} onClick={async () => {
+          <button type="button" disabled={!ready} aria-label={`Follow ${model.name}`} className={`${button} min-w-[5.5rem] shrink-0 justify-center whitespace-nowrap`} onClick={async () => {
             if (!model.slug) return;
             const watch = { slug: model.slug, input: model.inputPer1M, output: model.outputPer1M, seen: new Date().toISOString() };
             if (await save(current => current.some(item => item.slug === watch.slug) ? current : [...current, watch], `Following ${model.name}.`)) {
               setQuery('');
               finder.current?.focus();
             }
-          }}>Follow {model.name}</button>
+          }}>Follow</button>
         </li>)}
       </ul>}
     </section>}
@@ -173,8 +173,8 @@ export function WorkspaceWatchlist(props:
         {visible.map(({ saved, current, changed }) => {
           const lifecycle = current?.lifecycle;
           const label = current?.name ?? saved.slug;
-          return <li key={saved.slug} className="grid gap-3 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="min-w-0 space-y-2">
+          return <li key={saved.slug} className="grid gap-3 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] xl:items-center">
+            <div className="min-w-0 space-y-2 lg:col-start-1 lg:row-start-1">
               <h3 className="break-words font-semibold">{current ? <Link className="ws-link" prefetch={false} href={'/models/' + saved.slug}>{label}</Link> : label}</h3>
               <p className="ws-muted">{current?.provider && `${current.provider} · `}Snapshot saved <time dateTime={saved.seen}>{saved.seen.slice(0, 10)}</time></p>
               <div className="flex flex-wrap gap-2">
@@ -182,7 +182,7 @@ export function WorkspaceWatchlist(props:
                 {lifecycle && lifecycle !== 'active' && <span className="pb-badge-neutral capitalize">{lifecycle}</span>}
               </div>
             </div>
-            <div className="ws-scroll" role="region" aria-label={`Rate comparison for ${label}`} tabIndex={0}>
+            <div className="ws-scroll lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:row-span-1" role="region" aria-label={`Rate comparison for ${label}`} tabIndex={0}>
               <table className="pb-table">
                 <caption className="sr-only">USD per million tokens</caption>
                 <thead><tr><th scope="col">Rate</th><th scope="col">Saved</th><th scope="col">Current</th></tr></thead>
@@ -192,14 +192,14 @@ export function WorkspaceWatchlist(props:
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap gap-2 lg:col-span-2">
-              {current && changed && <button type="button" className={button} onClick={async () => {
+            <div className="flex flex-wrap items-center gap-2 lg:col-start-1 lg:row-start-2 lg:self-end xl:col-start-3 xl:row-start-1 xl:self-center xl:flex-nowrap xl:justify-end">
+              {current && changed && <button type="button" className={`${button} whitespace-nowrap`} onClick={async () => {
                 const savedSnapshot = await changeWatch(saved, {
                   ...saved, input: current.inputPer1M, output: current.outputPer1M, seen: new Date().toISOString(),
                 });
                 if (savedSnapshot) savedHeading.current?.focus();
               }}>Mark reviewed</button>}
-              <button type="button" className={button} aria-label={`Unfollow ${label}`} onClick={async () => {
+              <button type="button" className={`${button} whitespace-nowrap`} aria-label={`Unfollow ${label}`} onClick={async () => {
                 if (await changeWatch(saved)) savedHeading.current?.focus();
               }}>Remove</button>
             </div>

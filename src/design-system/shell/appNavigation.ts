@@ -73,7 +73,7 @@ export const PROMPTBILL_ROUTE_INVENTORY: readonly RouteInventoryEntry[] = [
   { path: '/providers/[provider]', label: 'Provider Hub', surface: 'app', dynamic: true, group: 'Providers' },
   { path: '/tiers/[tier]', label: 'Pricing Tier Hub', surface: 'app', dynamic: true, group: 'Pricing' },
   { path: '/cost/[slug]', label: 'Model Cost Breakdown', surface: 'app', dynamic: true, group: 'Pricing' },
-  { path: '/best/[category]', label: 'Best-Of Category Hub', surface: 'app', dynamic: true, group: 'Research & Guides' },
+  { path: '/best/[category]', label: 'Best-Of Category Hub', surface: 'editorial', dynamic: true, group: 'Research & Guides' },
   // Guides
   { path: '/best-llms-for-coding', label: 'Best for Coding', surface: 'editorial', group: 'Research & Guides' },
   { path: '/best-open-weight-llms', label: 'Best Open-Weight', surface: 'editorial', group: 'Research & Guides' },

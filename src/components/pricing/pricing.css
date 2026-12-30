@@ -3,10 +3,11 @@
 [data-pb-surface="app"] .pb-pricing {
   color: var(--pb-ink);
   min-width: 0;
+  gap: 0.875rem;
 }
 
 [data-pb-surface="app"] .pb-pricing .pb-pricing-header {
-  padding: 0.25rem 0 1.25rem;
+  padding: 0 0 0.75rem;
   border: 0;
   border-bottom: 1px solid var(--pb-border);
   border-radius: 0;
@@ -14,6 +15,7 @@
   box-shadow: none;
   text-align: left;
   max-width: 100%;
+  gap: 0.45rem;
 }
 
 [data-pb-surface="app"] .pb-pricing .pb-pricing-eyebrow {
@@ -49,42 +51,6 @@
   border-radius: 9999px;
   background: var(--pb-border-strong);
   margin-right: 0.625rem;
-}
-
-/* Pricing section tab navigation — single cohesive Precision pattern */
-[data-pb-surface="app"] .pb-pricing-nav,
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] {
-  background-color: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--pb-border);
-  border-radius: 0;
-  padding: 0;
-}
-
-[data-pb-surface="app"] .pb-pricing-nav a,
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a {
-  min-height: 2.75rem;
-  padding-inline: 0.875rem;
-  border-bottom: 2px solid transparent;
-  border-radius: var(--pb-radius-sm) var(--pb-radius-sm) 0 0;
-  color: var(--pb-ink-muted);
-  background-color: transparent;
-  box-shadow: none;
-  white-space: nowrap;
-}
-
-[data-pb-surface="app"] .pb-pricing-nav a:hover,
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a:hover {
-  color: var(--pb-ink);
-  background-color: var(--pb-surface-hover);
-}
-
-[data-pb-surface="app"] .pb-pricing-nav a[aria-current="page"],
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a[aria-current="page"] {
-  color: var(--pb-accent-text);
-  background-color: var(--pb-accent-soft);
-  border-bottom-color: var(--pb-accent);
-  box-shadow: none;
 }
 
 /* Clean panel and callout rhythm */
@@ -263,16 +229,5 @@
 
   [data-pb-surface="app"] .pb-pricing .pb-pricing-table :is(th, td) {
     padding: 0.625rem 0.6875rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-pb-surface="app"] .pb-pricing .pb-pricing-table tbody tr {
-    transition: none;
-  }
-
-  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg,
-  [data-pb-surface="app"] .pb-pricing .pb-history-chart svg * {
-    transition: none !important;
   }
 }
