@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { ProductionAppShell } from '../../components/shell/ProductionAppShell';
-import { ModelsDirectoryClient } from '../../components/ModelsDirectoryClient';
-import { JsonLd } from '../../components/JsonLd';
+import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
+import { ModelsDirectoryClient } from '@/components/ModelsDirectoryClient';
+import { JsonLd } from '@/components/JsonLd';
 import Link from 'next/link';
-import { getIncludedCatalogModels } from '../../lib/catalog';
-import { buildDirectoryModel } from '../../lib/discoveryProjections';
-import type { DirectoryModel } from '../../lib/modelDirectory';
-import { formatCurrency } from '../../lib/pricingEngine';
+import { getIncludedCatalogModels } from '@/lib/catalog';
+import { buildDirectoryModel } from '@/lib/discoveryProjections';
+import type { DirectoryModel } from '@/lib/modelDirectory';
+import { formatCurrency } from '@/lib/pricingEngine';
 import { pageMetadata } from '@/lib/seo';
 
 // Same inclusion rule as the slim index + homepage, so /models, the
