@@ -214,5 +214,41 @@ test('Stage 9E.5 Anthropic earliest shutdowns, open-weight licenses and Alibaba/
   assert.equal(d['kimi-k2-7-code'].availability.status,'Deprecated');
 });
 
+test('Stage 9E.7 schema expansions, scheduled quotes, inclusive bands and six promoted models',()=>{
+  for(const slug of ['claude-opus-5-6','claude-sonnet-5-6','gemini-helium','mistral-5-flash','mistral-5-nano','kimi-k3-2-flash']){
+    assert(d[slug]?.direct?.quote, 'Missing direct quote on '+slug);
+  }
+  close(quoteText(d['claude-opus-5-6'],ask).total,1260);
+  close(quoteText(d['claude-sonnet-5-6'],ask).total,630);
+  close(quoteText(d['gemini-helium'],ask).total,472.5);
+  close(quoteText(d['gemini-helium'],{...ask,mode:'batch'}).total,236.25);
+  close(quoteText(d['mistral-5-flash'],ask).total,64.8);
+  close(quoteText(d['mistral-5-nano'],ask).total,32.4);
+  close(quoteText(d['kimi-k3-2-flash'],ask).total,93.6);
+  // Scheduled future quote switch on gemini-3-8-flash (2026-12-29 vs 2027-01-01)
+  close(quoteText(d['gemini-3-8-flash'],ask).total,236.25);
+  close(quoteText(d['gemini-3-8-flash'],{...ask,asOf:'2027-01-01'}).total,472.5);
+  // Inclusive band boundary test
+  const incProfile=structuredClone(d['claude-opus-5-6']);
+  incProfile.direct.quote.standard=[
+    {above:0,input:2,output:6},
+    {above:200000,inclusive:true,input:4,output:12}
+  ];
+  assert.equal(quoteText(incProfile,{input:199999,output:0}).nextTierStartsAt,200000);
+  close(quoteText(incProfile,{input:200000,output:0}).total,0.8);
+  // Time windows, regional offers, outputLimitMode, deprecatedParameters and vendor evaluations
+  assert.equal(d['deepseek-v4-1-flash'].direct.timeWindows.length,2);
+  assert.equal(d['qwen4-max'].direct.regionalOffers.length,2);
+  assert.equal(d['glm-5-4'].direct.regionalOffers[0].read,0.18);
+  assert.equal(d['grok-4-7'].direct.outputLimitMode,'shared_with_context');
+  assert.equal(d['liquid-d1-3-ultra'].direct.outputLimitMode,'not_applicable');
+  assert.equal(d['liquid-d1-3-ultra'].direct.outputLimit,null);
+  assert.equal(d['claude-opus-5-6'].direct.deprecatedParameters[0].effectiveDate,'2026-12-21');
+  assert.equal(d['gemini-helium'].evaluations.length,10);
+  assert.equal(d['kimi-k3-2-flash'].evaluations.length,9);
+  assert.equal(d['grok-4-5'].evaluations.length,5);
+});
+
+
 
 

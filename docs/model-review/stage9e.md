@@ -215,6 +215,28 @@ Observed publisher pricing and technical contracts revealed **6 real-world patte
 2. **Exact next action for Codex:**
    - Fetch `origin`, check out `research/post-stage8-model-pages` (Draft PR #60), confirm `HEAD` matches the Batch 9E.6 commit, and begin **Batch 9E.7**: verify official vendor benchmarks & remaining active direct specs (OpenAI active GPT-6/o-series quotes + Anthropic/Gemini/Qwen/GLM/Grok dated evaluations), OR present the Stage 9E findings and 6 schema proposals to the founder for Stage 9E sign-off / Stage 9F schema approval.
 
+## 9E.7 · Six schema expansions, conflict resolutions, six new models & release gate
+
+Parent `5a5cb03c459c8fc490253786fdb68cc340524d24` (merged `origin/main` `df7ef5c`, conflict-free `pending-registry.json` update).
+
+- **Six non-breaking schema expansions implemented:**
+  1. `longContextThresholdInclusive` in [pricingEngine.ts](../../src/lib/pricingEngine.ts) + band `inclusive` flag in [modelProfile.mjs](../../src/lib/modelProfile.mjs) (default remains strictly `>`; enabled on `grok-4-7`, `grok-4-6`, `grok-4-5`, `grok-4-3` for `>= 200K` billing).
+  2. `direct.quote.scheduledQuotes` & optional `asOf` parameter in `quoteText` (`gemini-3-8-flash` `2027-01-01` rate doubling; `gemini-4-carbon`/`neon`/`hydrogen` `2027-01-12` `1.25×` 5m cache write).
+  3. `direct.timeWindows` (`deepseek-v4-1-flash` and `deepseek-v4-pro-0813` UTC Peak/Off-Peak schedules).
+  4. `direct.regionalOffers` (`qwen4-max`, `qwen3-8-flash`, `minimax-m4`, `glm-5-4` Mistral Cloud EU sovereign, `gemini-helium` Flex/Priority, `grok-4-7`/`4-6` US `+10%` & Fast `2×`).
+  5. `direct.outputLimitMode` (`shared_with_context` on Grok 4.x & Gemini 4/Helium/Kimi K3.2 Flash; `not_applicable` on `liquid-d1-3-ultra`; `fixed` on Claude 5.6 & Mistral 5).
+  6. `direct.deprecatedParameters` (Anthropic `2026-10-21` removal & Claude 5.6 / Kimi K3.2 Flash fixed parameters) + validated `independentBenchmarks[]` array.
+- **Six newly verified models promoted (`323 → 329` catalog, `279 → 285` text models):**
+  - `claude-opus-5-6` (`$4/$20`, `2026-12-21`, earliest retirement `2027-12-21`), `claude-sonnet-5-6` (`$2/$10`, `2026-12-21`), `gemini-helium` (`$1.50/$7.50`, `2026-12-18`, `10` dated vendor evals), `mistral-5-flash` (`$0.21/$0.60`, Preview, `2026-12-17`, Mistral Ecosystem Open Weight License), `mistral-5-nano` (`$0.105/$0.30`, Preview, `2026-12-17`), and `kimi-k3-2-flash` (`$0.30/$1.20`, `2026-12-29`, `9` dated vendor evals). Marked `claude-opus-5-6`/`claude-sonnet-5-6` `promotedToCatalog: true` in [primary-review.json](primary-review.json).
+- **Conflict resolutions & enrichment:**
+  - Cleared `liquid-d1-3-ultra` legacy `maxOutputTokens: 16384 → null` (decision model never generates tokens).
+  - Cleared `mistral-small-2603` legacy `cachedInputPer1M: 0.015 → null` (official Mistral pricing lists `-`).
+  - Kept the `3` Gemma `tpdLimit: "14400"` warnings documented verbatim as unresolved gaps per [methodology](../../src/app/methodology/page.tsx).
+  - Added `availability: Active` on Runway (`gen-4-5`, `gen-4-turbo`), Deepgram (`nova-3`, `aura-2`), and BFL (`flux-3-1-image`, `flux-2-pro`, `flux-1-1-pro`, `flux-3-video`), verified release dates on `glm-5-4` (`2026-11-23`), `gemini-3-1-flash-lite` (`2026-03-03`), `gemini-3-5-flash-lite` (`2026-07-21`), and dated vendor evaluations across `gemini-4-hydrogen` (`10`), `gpt-6-1-terra` (`9`), `claude-sonnet-5-5` (`9`), `grok-4-5` (`5`), `grok-4-6` (`2`), `grok-4-7` (`1`), `gemini-3-1-flash-lite` (`2`), `gemini-3-5-flash-lite` (`2`), `kimi-k3-1-pro` (`1`), and `kimi-k3` (`1`).
+- **Final Stage 9E metrics:** `329` models (`211` Active / `5` Preview / `50` Deprecated / `31` Superseded / `4` Legacy / `28` Retired), `0` unbacked, `212` direct entries, `142` scoped claims, `firstPartySpec: 112`, `directQuote: 47` (`403` comparisons), `releaseEvent: 86`, `licenseEvidence: 39`, `datedShutdown: 37`, `earliestShutdown: 21`, `datedVendorTests: 30`, `primaryPricing: 62` / `secondaryPricing: 267`, `74,688` ledger leaves (`19,907` Verified, `976` Conflicting — all triaged), `models-index.json: 365,285 bytes`.
+- **Full release gate (all PASS):** `npm run build:next` (`1,383` HTML, `329` `/models/[slug]`), `type-check` (`0` errors), `lint` (`0` errors / `8` pre-existing warnings), `audit:compare-registry` (`302` pairs, `0` retired), `audit:search` (`1,376` URLs, `0` issues), `audit:structured-data` (`0` errors), `audit:visibility` (`0` orphans, `0` errors), `test-model-evidence.mjs` (`329`), `test-model-profiles.mjs` + `test-field-evidence.mjs` + `metricConsistency.test.ts` (`26/26`, `403` comparisons), all `11` `npm run test:*` scripts (incl. `15/15` alert-email, `12/12` alert-webhook), `87/87` `src/lib/__tests__` (after updating `modelCapabilities.test.ts` `279 → 285`), and `6/6` newly exported model HTML spot checks.
+
+
 
 
 
