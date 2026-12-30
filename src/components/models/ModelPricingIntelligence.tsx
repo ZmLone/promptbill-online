@@ -42,9 +42,9 @@ function formatUnitLabel(unit: string): string {
   return unit.replace(/^per_/, 'per ').replaceAll('_', ' ');
 }
 
-function renderBandTable(bands: QuoteBand[], keyPrefix: string) {
+function renderBandTable(bands: QuoteBand[], label: string) {
   return (
-    <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+    <div role="region" tabIndex={0} aria-label={label} className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
       <table className="w-full min-w-[560px] border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -57,7 +57,7 @@ function renderBandTable(bands: QuoteBand[], keyPrefix: string) {
         </thead>
         <tbody className="divide-y divide-[var(--pb-border-hairline)]">
           {bands.map((b, i) => (
-            <tr key={`${keyPrefix}-${b.above}`}>
+            <tr key={`${label}-${b.above}`}>
               <td className="px-3.5 py-2.5 font-medium text-[var(--pb-ink)]">
                 {formatBandBoundary(b, bands[i + 1])}
               </td>
@@ -154,7 +154,7 @@ export function ModelPricingIntelligence({
                 Effective <strong className="pb-mono text-[var(--pb-ink)]">{s.effectiveFrom}</strong>
                 {s.until ? ` through ${s.until}` : ''} — standard schedule below replaces prior rates.
               </p>
-              {renderBandTable(s.standard, `sched-${s.effectiveFrom}`)}
+              {renderBandTable(s.standard, `Standard rates from ${s.effectiveFrom}`)}
             </div>
           ))}
         </div>
@@ -176,7 +176,7 @@ export function ModelPricingIntelligence({
               Direct pricing docs ↗
             </a>
           </div>
-          {renderBandTable(quote.standard, 'std')}
+          {renderBandTable(quote.standard, 'Standard direct rates')}
           <p className="text-[11px] text-[var(--pb-ink-muted)]">
             Direct API text only ({quote.scope}); excludes tools, cache storage, taxes, and third-party router fees.
             {quote.validThrough ? ` Current listed schedule valid through ${quote.validThrough}.` : ''}
@@ -187,7 +187,7 @@ export function ModelPricingIntelligence({
               <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
                 Official Batch API Schedule
               </h3>
-              {renderBandTable(quote.batch, 'batch')}
+              {renderBandTable(quote.batch, 'Batch direct rates')}
             </div>
           ) : null}
         </div>
@@ -199,7 +199,7 @@ export function ModelPricingIntelligence({
           <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
             Native Unit Pricing Schedule
           </h3>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Native unit pricing" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[600px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -265,7 +265,7 @@ export function ModelPricingIntelligence({
           <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
             Peak &amp; Off-Peak UTC Pricing Windows
           </h3>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Peak and off-peak windows" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[520px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -307,7 +307,7 @@ export function ModelPricingIntelligence({
           <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
             Regional, Sovereign &amp; Service-Tier Offers
           </h3>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Regional and service-tier offers" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[540px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -372,7 +372,7 @@ export function ModelPricingIntelligence({
             Additional verified pricing disclosures ({rateClaims.length} scoped{' '}
             {rateClaims.length === 1 ? 'rate' : 'rates'})
           </summary>
-          <div className="pb-scroll-x relative mt-3 rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-surface)]">
+          <div role="region" tabIndex={0} aria-label="Additional pricing disclosures" className="pb-scroll-x relative mt-3 rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-surface)]">
             <table className="w-full min-w-[580px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -453,7 +453,7 @@ export function ModelPricingIntelligence({
           ) : null}
 
           {routes.length > 0 ? (
-            <div className="pb-scroll-x relative mt-3 rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-surface)]">
+            <div role="region" tabIndex={0} aria-label="OpenRouter route snapshots" className="pb-scroll-x relative mt-3 rounded-[var(--pb-radius-md)] border border-[var(--pb-border)] bg-[var(--pb-surface)]">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">

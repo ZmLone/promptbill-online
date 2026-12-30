@@ -105,6 +105,7 @@ export function unitEstimate(offer: UnitOffer, count: number, size: number): Est
   const boundedSize = Math.max(size, offer.min ?? size);
   const billedSize = offer.increment ? Math.ceil(boundedSize / offer.increment) * offer.increment : boundedSize;
   const needsDuration = offer.rate.category === 'video' && unit === 'per_minute';
+  const quantityUnit = needsDuration ? 'seconds' : BILLING_UNIT_META[unit].quantityUnit.replace(/^billed /, '');
   const result = computeRateLineItem({
     id: 'output',
     label: offer.label,
@@ -118,7 +119,7 @@ export function unitEstimate(offer: UnitOffer, count: number, size: number): Est
     basis: [
       `${formatTokenPrice(offer.rate.amountUsd)} ${BILLING_UNIT_META[unit].rateSuffix}`,
       ...(billedSize !== size
-        ? [`billed at ${billedSize} ${needsDuration ? 'seconds' : BILLING_UNIT_META[unit].quantityUnit} per item`]
+        ? [`billed at ${billedSize} ${quantityUnit} per item`]
         : []),
     ].join(' · '),
   };

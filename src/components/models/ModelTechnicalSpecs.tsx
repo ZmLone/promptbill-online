@@ -239,7 +239,7 @@ export function ModelTechnicalSpecs({
           <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
             Official Account Tier Rate Limits
           </h3>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Account tier limits" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[480px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -301,7 +301,7 @@ export function ModelTechnicalSpecs({
               <summary className="cursor-pointer font-semibold text-[var(--pb-ink)]">
                 Example API request ({d.example.method} {d.example.path})
               </summary>
-              <pre className="pb-mono mt-2.5 overflow-x-auto rounded-[var(--pb-radius-sm)] border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3 text-[11px] leading-relaxed text-[var(--pb-ink)]">
+              <pre role="region" tabIndex={0} aria-label="API request example" className="pb-mono mt-2.5 overflow-x-auto rounded-[var(--pb-radius-sm)] border border-[var(--pb-border)] bg-[var(--pb-surface)] p-3 text-[11px] leading-relaxed text-[var(--pb-ink)]">
                 {`${d.example.method} ${d.example.path}\n${JSON.stringify(d.example.body, null, 2)}`}
               </pre>
               <a

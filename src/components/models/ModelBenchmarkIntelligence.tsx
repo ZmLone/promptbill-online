@@ -48,7 +48,7 @@ export function ModelBenchmarkIntelligence({
           <h3 className="text-sm font-semibold text-[var(--pb-ink)]">
             Independently Measured Benchmarks
           </h3>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Published independent benchmark runs" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[640px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -103,7 +103,7 @@ export function ModelBenchmarkIntelligence({
               Published by model developers — not independently audited or averaged into composite scores.
             </p>
           </div>
-          <div className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
+          <div role="region" tabIndex={0} aria-label="Published vendor benchmark runs" className="pb-scroll-x relative rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
             <table className="w-full min-w-[660px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--pb-border)] bg-[var(--pb-surface-subtle)] text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">

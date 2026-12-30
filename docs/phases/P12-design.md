@@ -311,3 +311,5 @@ Branch `design/stage-8f3-generated-pages` (PR #61, reconciled with `origin/main`
 
 - **Stage 9E · MERGED (PR #60, `2c46a79`):** `6` non-breaking schema expansions, `6` promoted models (`323 → 329`), conflict resolutions, `19,907` Verified ledger fields. See [stage9e.md](../model-review/stage9e.md#9e7--six-schema-expansions-conflict-resolutions-six-new-models--release-gate).
 - **Stage 9F · MERGED (PR #62, `a77896f`):** Server-only `modelProfileServer.ts`, 5 modular Server Components + `CopyApiIdButton` on `/models/[slug]`, Cloudflare production build `cac420e7` `success` (`11/11` live smoke checks PASS).
+
+- **Stage 9H · Visual review** — [Draft PR #64](https://github.com/ZmLone/promptbill-online/pull/64) pilots a workload-led model page on nine canonical routes. [Browser research, screenshots and verification](../stage-9h-review/README.md). Founder visual approval gates the wider rollout.

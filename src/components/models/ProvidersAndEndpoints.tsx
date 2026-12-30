@@ -312,7 +312,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
 
       {/* Deployment Comparison Table */}
       <div className="overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
-        <div className="pb-scroll-x">
+        <div role="region" tabIndex={0} aria-label="Deployment comparison rates" className="pb-scroll-x">
           <table className="pb-table min-w-[960px]">
             <thead className="bg-[var(--pb-surface-subtle)]">
               <tr>
@@ -501,7 +501,7 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
             Recorded Pricing History ({model.priceHistory.length})
           </h3>
           <div className="mt-2.5 overflow-hidden rounded-[var(--pb-radius-md)] border border-[var(--pb-border)]">
-            <div className="pb-scroll-x">
+            <div role="region" tabIndex={0} aria-label="Recorded pricing history" className="pb-scroll-x">
               <table className="pb-table min-w-[540px]">
                 <thead className="bg-[var(--pb-surface-subtle)]">
                   <tr>
