@@ -23,6 +23,18 @@ import { ProviderBrandBadge } from '@/components/models/ProviderBrandBadge';
 import { ModelStickyNav } from '@/components/models/ModelStickyNav';
 import { ShareChartAction } from '@/components/models/ShareChartAction';
 import { ModelFaqSection } from '@/components/models/ModelFaqSection';
+import { CopyApiIdButton } from '@/components/models/CopyApiIdButton';
+import { ModelPricingIntelligence } from '@/components/models/ModelPricingIntelligence';
+import { ModelBenchmarkIntelligence } from '@/components/models/ModelBenchmarkIntelligence';
+import { ModelTechnicalSpecs, formatOutputLimitDisplay } from '@/components/models/ModelTechnicalSpecs';
+import { ModelDeploymentAndLifecycle } from '@/components/models/ModelDeploymentAndLifecycle';
+import { ModelEvidencePanel } from '@/components/models/ModelEvidencePanel';
+import {
+  getModelIntelligenceProfile,
+  getCompatibleBenchmarkPeers,
+  getModelLineage,
+  getModalityAwareAlternatives,
+} from '@/lib/modelProfileServer';
 import { ProductionAppShell } from '@/components/shell/ProductionAppShell';
 import { JsonLd } from '@/components/JsonLd';
 import { formatTokenPrice } from '@/lib/formatPrice';
@@ -283,11 +295,15 @@ export default async function ModelDetailPage({ params }: PageProps) {
   };
 
   const allModels = getIncludedCatalogModels();
+  const profile = getModelIntelligenceProfile(model.slug);
   const statusBadge = getModelStatusBadge(model);
   const statusKey = getModelLifecycleKey(model);
-  const successorModel = getSuccessorModel(model.slug);
+  const lineage = getModelLineage(model, allModels, profile);
+  const legacySuccessor = getSuccessorModel(model.slug);
   const successor =
-    successorModel && successorModel.slug !== model.slug ? successorModel : null;
+    lineage.successor ??
+    (legacySuccessor && legacySuccessor.slug !== model.slug ? legacySuccessor : null);
+  const benchmarkPeers = getCompatibleBenchmarkPeers(model.slug);
   // Canonical aliases & endpoint variants: archived/variant records whose
   // successorSlug chain resolves to this (actively-tracked) keeper. Attached
   // by scripts/build-split-data.mjs and mirrored in src/lib/catalog.ts.
@@ -308,18 +324,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const modelVoteCount = 0;
   void getVoteCounts;
 
-  const activePeers = allModels.filter(isActivelyTrackedModel);
-  const peerPool = activePeers.length >= 8 ? activePeers : allModels;
-  const peers =
-    model.score === null
-      ? []
-      : peerPool
-          .filter((m) => m.slug !== model.slug && m.score !== null)
-          .sort(
-            (a, b) =>
-              Math.abs(a.score! - model.score!) - Math.abs(b.score! - model.score!)
-          )
-          .slice(0, 8);
+  const peers = getModalityAwareAlternatives(model, allModels, 8);
 
   const toChartPoint = (
     m: CatalogModel & { score: number; inputPer1M: number; outputPer1M: number }
@@ -480,16 +485,57 @@ export default async function ModelDetailPage({ params }: PageProps) {
       ? model.blogPost
       : null;
 
+  const hasPricingSchedules = Boolean(
+    profile &&
+      (profile.direct?.quote ||
+        profile.direct?.timeWindows?.length ||
+        profile.direct?.regionalOffers?.length ||
+        profile.unitOffers.length > 0 ||
+        profile.claims.some((c) => c.field.startsWith('rate.')) ||
+        (profile.routes?.length ?? 0) > 0 ||
+        (profile.router?.tariff?.overrides?.length ?? 0) > 0 ||
+        profile.router?.variableRate),
+  );
+  const hasVendorEvals = Boolean(
+    profile &&
+      ((profile.evaluations?.length ?? 0) > 0 ||
+        (profile.independentBenchmarks?.length ?? 0) > 0),
+  );
+  const hasLifecycleOrDeployment = Boolean(
+    profile &&
+      (profile.availability ||
+        profile.license ||
+        profile.gateway ||
+        profile.router?.weightsId ||
+        profile.inactiveRoute ||
+        profile.release ||
+        model.releaseDate ||
+        profile.earliestShutdown ||
+        profile.shutdown ||
+        profile.redirect ||
+        profile.direct?.quote?.scheduledQuotes?.length ||
+        profile.claims.some((c) => c.field === 'deprecated')),
+  );
+  const showChartsSuite = model.modality === 'text' && chartModels.length > 1;
+  const hasLineage =
+    lineage.previousVersions.length > 0 || lineage.sameFamily.length > 0 || Boolean(successor);
+
   const navItems = [
     { id: 'overview', label: 'Overview' },
-    { id: 'hosting-endpoints', label: 'Pricing' },
-    { id: 'benchmarks-charts', label: 'Benchmarks' },
+    { id: hasPricingSchedules ? 'pricing-schedules' : 'hosting-endpoints', label: 'Pricing' },
+    ...(hasVendorEvals
+      ? [{ id: 'verified-evaluations', label: 'Benchmarks' }]
+      : showChartsSuite
+        ? [{ id: 'benchmarks-charts', label: 'Charts' }]
+        : []),
     ...(capabilityItems.length > 0
       ? [{ id: 'capability-breakdown', label: 'By domain' }]
       : []),
-    { id: 'specifications', label: 'Specifications' },
+    { id: 'specifications', label: 'Specs' },
+    ...(hasLifecycleOrDeployment ? [{ id: 'lifecycle-deployment', label: 'Lifecycle' }] : []),
+    { id: 'evidence', label: 'Evidence' },
     ...(aliases.length > 0 ? [{ id: 'aliases', label: 'Aliases' }] : []),
-    ...(peers.length > 0 ? [{ id: 'peer-comparisons', label: 'Alternatives' }] : []),
+    ...(peers.length > 0 || hasLineage ? [{ id: 'peer-comparisons', label: 'Alternatives' }] : []),
     ...(publishedBlogPost ? [{ id: 'model-blog-post', label: 'Editorial' }] : []),
     { id: 'faq', label: 'FAQ' },
   ];
@@ -723,11 +769,9 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const reportSlugSet = new Set(getPublishedComparisonPairs().map((p) => p.slug));
   const evidenceProfile = getModelEvidenceProfile(model);
-  const provenanceRows = [
-    { label: 'API Pricing', prov: model.pricingProvenance, fieldEvidence: evidenceProfile.fields.pricing },
-    { label: 'Quality Benchmarks', prov: model.benchmarkProvenance, fieldEvidence: evidenceProfile.fields.benchmarks },
-    { label: 'Speed & Latency', prov: model.speedProvenance, fieldEvidence: evidenceProfile.fields.speed },
-  ];
+  const copyableApiId = profile?.direct?.apiId ?? profile?.router?.id ?? null;
+  const scheduledQuotes = profile?.direct?.quote?.scheduledQuotes ?? [];
+  const primaryUnitOffer = profile?.unitOffers?.[0] ?? null;
 
   return (
     <ProductionAppShell
@@ -789,15 +833,26 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Title, Modalities & Primary Actions */}
+            {/* Title, API ID, Modalities & Primary Actions */}
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0 space-y-2">
+              <div className="min-w-0 space-y-2.5">
                 <h1
                   data-hero-heading="true"
                   className="text-[clamp(1.625rem,3vw,2.35rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--pb-ink)]"
                 >
                   {model.name}
                 </h1>
+                {copyableApiId ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CopyApiIdButton
+                      apiId={copyableApiId}
+                      label={profile?.direct?.apiId ? 'API ID' : 'Router ID'}
+                    />
+                    {profile?.direct?.snapshot && profile.direct.snapshot !== copyableApiId ? (
+                      <CopyApiIdButton apiId={profile.direct.snapshot} label="Snapshot" />
+                    ) : null}
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   {model.modalities.map((mod) => (
                     <span key={mod} className="pb-badge-neutral capitalize">
@@ -816,11 +871,14 @@ export default async function ModelDetailPage({ params }: PageProps) {
                   {model.capabilities?.vision ? (
                     <span className="pb-badge-neutral">Vision</span>
                   ) : null}
+                  {profile?.license ? (
+                    <span className="pb-badge-verified">{profile.license.name}</span>
+                  ) : null}
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {isActivelyTrackedModel(model) ? (
+                {isActivelyTrackedModel(model) && model.modality === 'text' ? (
                   <Link prefetch={false} href={`/playground?models=${model.slug}`} className="pb-btn-primary pb-btn-sm">
                     Try in Playground
                   </Link>
@@ -842,11 +900,36 @@ export default async function ModelDetailPage({ params }: PageProps) {
               {overviewDescription}
             </p>
 
-            {/* Lifecycle / Successor Alert Banner */}
-            {statusBadge || successor ? (
+            {/* Scheduled Pricing Change Alert Banner */}
+            {scheduledQuotes.length > 0 ? (
               <div
                 role="note"
-                className="rounded-[var(--pb-radius-md)] border border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)] p-4 text-sm leading-relaxed text-[var(--pb-ink-secondary)]"
+                className="rounded-[var(--pb-radius-md)] border border-[var(--pb-info-border)] bg-[var(--pb-info-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--pb-ink-secondary)]"
+              >
+                <span className="font-semibold text-[var(--pb-info)]">
+                  Scheduled pricing update ({scheduledQuotes[0].effectiveFrom}):{' '}
+                </span>
+                Standard direct rates update to{' '}
+                <span className="pb-mono font-medium text-[var(--pb-ink)]">
+                  {fmtMoney(scheduledQuotes[0].standard[0].input)} in /{' '}
+                  {fmtMoney(scheduledQuotes[0].standard[0].output)} out per 1M
+                </span>
+                .{' '}
+                <a href="#pricing-schedules" className="pb-link">
+                  View scheduled table ↓
+                </a>
+              </div>
+            ) : null}
+
+            {/* Lifecycle / Successor Alert Banner */}
+            {statusBadge || successor || profile?.shutdown || profile?.earliestShutdown ? (
+              <div
+                role="note"
+                className={`rounded-[var(--pb-radius-md)] border p-4 text-sm leading-relaxed text-[var(--pb-ink-secondary)] ${
+                  statusBadge || profile?.shutdown
+                    ? 'border-[var(--pb-estimated-border)] bg-[var(--pb-estimated-soft)]'
+                    : 'border-[var(--pb-border)] bg-[var(--pb-surface-subtle)]'
+                }`}
               >
                 <p>
                   {statusBadge ? (
@@ -867,6 +950,23 @@ export default async function ModelDetailPage({ params }: PageProps) {
                             : statusKey === 'archived'
                               ? 'This model is archived. Historical pricing, context and benchmark data remain available below.'
                               : ''}
+                  {profile?.shutdown ? (
+                    <>
+                      {' '}
+                      <strong className="text-[var(--pb-ink)]">
+                        Confirmed retirement date: {profile.shutdown.date}.
+                      </strong>
+                    </>
+                  ) : profile?.earliestShutdown ? (
+                    <>
+                      {' '}
+                      Earliest possible retirement (minimum support guarantee, not a confirmed shutdown):{' '}
+                      <strong className="pb-mono text-[var(--pb-ink)]">
+                        {profile.earliestShutdown.date}
+                      </strong>
+                      .
+                    </>
+                  ) : null}
                 </p>
                 {successor ? (
                   <p className="mt-2">
@@ -887,7 +987,56 @@ export default async function ModelDetailPage({ params }: PageProps) {
               </div>
             ) : null}
 
-            {/* Primary KPI Metric Strip */}
+            {/* Primary KPI Metric Strip (modality-aware) */}
+            {model.pricingUnit !== 'per_1m_tokens' && primaryUnitOffer ? (
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="pb-panel p-4">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                    Starting Rate · {primaryUnitOffer.unit.replace(/^per_/, 'per ').replaceAll('_', ' ')}
+                  </dt>
+                  <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                    {fmtMoney(primaryUnitOffer.amount)}
+                  </dd>
+                  <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                    {primaryUnitOffer.tier} ({profile?.unitOffers.length ?? 0} verified tier
+                    {(profile?.unitOffers.length ?? 0) === 1 ? '' : 's'})
+                  </dd>
+                </div>
+                <div className="pb-panel p-4">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                    Primary Modality
+                  </dt>
+                  <dd className="mt-1.5 text-2xl font-semibold capitalize tracking-tight text-[var(--pb-ink)]">
+                    {model.modality}
+                  </dd>
+                  <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                    Native unit billing (not text tokens)
+                  </dd>
+                </div>
+                <div className="pb-panel p-4">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                    Official API Status
+                  </dt>
+                  <dd className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                    {profile?.availability?.status ?? (statusBadge?.label || 'Active')}
+                  </dd>
+                  <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                    Verified {profile?.observed ?? '2026-12-29'}
+                  </dd>
+                </div>
+                <div className="pb-panel p-4">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
+                    Release Date
+                  </dt>
+                  <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
+                    {profile?.release?.date ?? model.releaseDate?.slice(0, 10) ?? '—'}
+                  </dd>
+                  <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
+                    {model.licenseLabel || model.license || 'Proprietary'}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="pb-panel p-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
@@ -922,17 +1071,23 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
               <div className="pb-panel p-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pb-ink-muted)]">
-                  Benchmark Score
+                  {model.score !== null ? 'Benchmark Score' : 'Dated Evaluations'}
                 </dt>
                 <dd className="pb-mono mt-1.5 text-2xl font-semibold tracking-tight text-[var(--pb-ink)]">
-                  {model.score !== null ? model.score : '—'}
+                  {model.score !== null
+                    ? model.score
+                    : (profile?.evaluations?.length ?? 0) > 0
+                      ? `${profile!.evaluations!.length}`
+                      : '—'}
                 </dd>
                 <dd className="mt-1 text-xs text-[var(--pb-ink-muted)]">
                   {model.score !== null
                     ? scorePerDollar !== 'N/A'
                       ? `${scorePerDollar} Score/$ value`
                       : `Evidence: ${model.benchmarkProvenance.status}`
-                    : 'Score not yet available'}
+                    : (profile?.evaluations?.length ?? 0) > 0
+                      ? 'Vendor-reported evals below'
+                      : 'Score not yet available'}
                 </dd>
               </div>
 
@@ -956,12 +1111,13 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 </dd>
               </div>
             </dl>
+            )}
 
-            {/* Long-Context Pricing Tier Callout (when present in catalog) */}
+            {/* Long-Context Pricing Tier Callout (respects >= vs > operator) */}
             {hasLongContextTier ? (
               <div className="rounded-[var(--pb-radius-md)] border border-[var(--pb-info-border)] bg-[var(--pb-info-soft)] px-4 py-3 text-xs text-[var(--pb-ink-secondary)]">
                 <span className="font-semibold text-[var(--pb-info)]">
-                  Long-Context Pricing Tier (&gt;{' '}
+                  Long-Context Pricing Tier ({model.longContextThresholdInclusive ? '≥' : '>'}{' '}
                   {model.longContextThresholdTokens!.toLocaleString('en-US')} input tokens):{' '}
                 </span>
                 <span className="pb-mono text-[var(--pb-ink)]">
@@ -984,16 +1140,33 @@ export default async function ModelDetailPage({ params }: PageProps) {
                 ['Creator Lab', model.provider],
                 ['Family', model.family || '—'],
                 ['Hosting Endpoints', String(model.hostingEndpoints.length)],
-                ['Context Window', model.contextWindow || '—'],
-                ['Output Limit', isNonGen ? 'Single-pass' : model.maxOutputTokens || '—'],
-                ['Weights', model.licenseLabel || model.license || 'Not specified'],
+                [
+                  'Context Window',
+                  profile?.direct?.context
+                    ? `${profile.direct.context.toLocaleString('en-US')}`
+                    : model.contextWindow || '—',
+                ],
+                [
+                  'Output Limit',
+                  profile
+                    ? formatOutputLimitDisplay(model, profile)
+                    : isNonGen
+                      ? 'Single-pass'
+                      : model.maxOutputTokens || '—',
+                ],
+                [
+                  'License / Weights',
+                  profile?.license?.name || model.licenseLabel || model.license || 'Not specified',
+                ],
                 [
                   'Release / Updated',
-                  model.releaseDate
-                    ? `Released ${model.releaseDate.slice(0, 10)}`
-                    : releaseOrUpdated
-                      ? `Updated ${releaseOrUpdated.slice(0, 10)}`
-                      : 'Not listed',
+                  profile?.release?.date
+                    ? `Released ${profile.release.date}`
+                    : model.releaseDate
+                      ? `Released ${model.releaseDate.slice(0, 10)}`
+                      : releaseOrUpdated
+                        ? `Updated ${releaseOrUpdated.slice(0, 10)}`
+                        : 'Not listed',
                 ],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
@@ -1027,15 +1200,29 @@ export default async function ModelDetailPage({ params }: PageProps) {
             ) : null}
           </section>
 
-          {/* 2. Pricing Intelligence & Serving Endpoints */}
-          <ProvidersAndEndpoints model={model} />
+          {/* 2. Verified Official Pricing Schedules, Regional Tiers & Route Snapshots */}
+          {profile ? <ModelPricingIntelligence profile={profile} /> : null}
 
-          {/* 3. Performance Intelligence Charts */}
-          <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
-            <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
-          </section>
+          {/* 3. Serving Endpoints & Workload Re-Evaluation */}
+          {model.hostingEndpoints.length > 0 ? <ProvidersAndEndpoints model={model} /> : null}
 
-          {/* 4. Domain Benchmark Breakdown */}
+          {/* 4. Performance Intelligence Charts (text models with verified chart points) */}
+          {showChartsSuite ? (
+            <section id="benchmarks-charts" className="min-w-0 scroll-mt-subnav">
+              <LazyModelChartsSuite primarySlug={model.slug} models={chartModels} />
+            </section>
+          ) : null}
+
+          {/* 5. Dated Vendor-Reported Evaluations & Compatible Cross-Model Comparisons */}
+          {profile ? (
+            <ModelBenchmarkIntelligence
+              modelName={model.name}
+              profile={profile}
+              compatiblePeers={benchmarkPeers}
+            />
+          ) : null}
+
+          {/* 6. Domain Benchmark Breakdown */}
           {capabilityItems.length > 0 ? (
             <section
               id="capability-breakdown"
@@ -1076,143 +1263,33 @@ export default async function ModelDetailPage({ params }: PageProps) {
             </section>
           ) : null}
 
-          {/* 5. Technical Specifications & Evidence Provenance */}
-          <section id="specifications" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6 space-y-6">
-            <div>
-              <p className="pb-eyebrow">Specifications &amp; Limits</p>
-              <h2 className="pb-h3 mt-1 text-lg">Technical Specifications &amp; Rate Limits</h2>
-              <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
-                {[
-                  ['Provider', model.provider, false],
-                  ['Model Family', model.family || 'N/A', false],
-                  [
-                    'Max Output Tokens',
-                    isNonGen ? 'Single-pass output' : model.maxOutputTokens || 'N/A',
-                    true,
-                  ],
-                  ['Cached Input / 1M', fmtMoney(model.cachedInputPer1M), true],
-                  ['Cache Write / 1M', fmtMoney(model.cacheWritePer1M), true],
-                  [
-                    'Batch Discount',
-                    model.batchDiscount !== null
-                      ? `${Math.round(model.batchDiscount * 100)}%`
-                      : 'N/A',
-                    true,
-                  ],
-                  ['Arena Elo', fmtNum(model.elo), true],
-                  ['RPM / TPM Limits', `${model.rpmLimit || 'N/A'} / ${model.tpmLimit || 'N/A'}`, true],
-                  ['Best For', model.bestFor || 'General Workloads', false],
-                  ['Tier', model.tier || 'Standard', false],
-                ].map(([label, val, mono]) => (
-                  <div
-                    key={String(label)}
-                    className="flex items-baseline justify-between gap-4 border-b border-[var(--pb-border-hairline)] py-2.5"
-                  >
-                    <dt className="text-xs text-[var(--pb-ink-muted)]">{String(label)}</dt>
-                    <dd
-                      className={`text-right text-sm font-medium text-[var(--pb-ink)] ${
-                        mono ? 'pb-mono' : ''
-                      }`}
-                    >
-                      {String(val)}
-                    </dd>
-                  </div>
-                ))}
-                <div className="flex items-baseline justify-between gap-4 border-b border-[var(--pb-border-hairline)] py-2.5">
-                  <dt className="text-xs text-[var(--pb-ink-muted)]">Lifecycle Status</dt>
-                  <dd className="text-right text-sm font-medium text-[var(--pb-ink)]">
-                    {statusBadge ? statusBadge.label : 'Active'}
-                    {successor ? (
-                      <>
-                        {' · '}
-                        <Link prefetch={false} href={`/models/${successor.slug}`} className="pb-link">
-                          {successor.name} →
-                        </Link>
-                      </>
-                    ) : null}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+          {/* 7. Technical Specifications, outputLimitMode & API Contract */}
+          {profile ? (
+            <ModelTechnicalSpecs
+              model={model}
+              profile={profile}
+              statusLabel={statusBadge ? statusBadge.label : 'Active'}
+              successor={successor ? { slug: successor.slug, name: successor.name } : null}
+            />
+          ) : null}
 
-            {/* Evidence & Source Attribution Panel */}
-            <div className="border-t border-[var(--pb-border)] pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="pb-eyebrow">Evidence &amp; Transparency</p>
-                  <h3 className="pb-h3 mt-0.5 text-base">Source Attribution &amp; Freshness</h3>
-                </div>
-                <Link prefetch={false} href="/methodology" className="pb-link text-xs">
-                  Verification methodology →
-                </Link>
-              </div>
-              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                {provenanceRows.map(({ label, prov, fieldEvidence }) => {
-                  const statusLabel =
-                    fieldEvidence.verificationStatus === 'verified'
-                      ? 'Verified'
-                      : fieldEvidence.verificationStatus === 'estimated'
-                      ? 'Estimated'
-                      : 'Unavailable';
-                  const tierLabel =
-                    label === 'API Pricing'
-                      ? fieldEvidence.sourceTier === 'primary'
-                        ? 'Primary official docs'
-                        : fieldEvidence.sourceTier === 'secondary'
-                        ? 'Secondary router/feed'
-                        : 'Unclassified source'
-                      : null;
-                  const linkText =
-                    fieldEvidence.sourceTier === 'primary'
-                      ? 'Primary official source ↗'
-                      : fieldEvidence.sourceTier === 'secondary'
-                      ? 'Secondary feed source ↗'
-                      : 'Cited source ↗';
-                  return (
-                    <div key={label} className="pb-panel p-3.5 text-xs space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[var(--pb-ink)]">{label}</span>
-                        <span className={evidenceBadgeClass(statusLabel)}>
-                          {statusLabel}
-                        </span>
-                      </div>
-                      {tierLabel ? (
-                        <p className="text-[11px] font-medium text-[var(--pb-ink-secondary)]">
-                          {tierLabel}
-                        </p>
-                      ) : null}
-                      <p className="pb-mono text-[11px] text-[var(--pb-ink-muted)]">
-                        {prov.lastVerified
-                          ? `Checked ${prov.lastVerified.slice(0, 10)}`
-                          : 'Verification date not recorded'}
-                      </p>
-                      {prov.conditions ? (
-                        <p className="text-[11px] text-[var(--pb-ink-secondary)]">
-                          {prov.conditions}
-                        </p>
-                      ) : null}
-                      {fieldEvidence.sourceUrl?.startsWith('https://') ? (
-                        <a
-                          href={fieldEvidence.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="pb-link inline-block text-[11px]"
-                        >
-                          {linkText}
-                        </a>
-                      ) : (
-                        <span className="block text-[11px] text-[var(--pb-ink-muted)]">
-                          {fieldEvidence.verificationStatus === 'estimated'
-                            ? 'Estimated — no external citation URL'
-                            : 'No direct source URL listed'}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
+          {/* 8. Availability, Licensing & Chronological Lifecycle Timeline */}
+          {profile ? (
+            <ModelDeploymentAndLifecycle
+              model={model}
+              profile={profile}
+              successor={successor ? { slug: successor.slug, name: successor.name } : null}
+            />
+          ) : null}
+
+          {/* 9. Evidence Provenance & Quarantined Conflicts */}
+          {profile ? (
+            <ModelEvidencePanel
+              model={model}
+              profile={profile}
+              evidenceProfile={evidenceProfile}
+            />
+          ) : null}
 
           {/* 6. Aliases & Endpoint Variants */}
           {aliases.length > 0 ? (
@@ -1273,44 +1350,117 @@ export default async function ModelDetailPage({ params }: PageProps) {
             </section>
           ) : null}
 
-          {/* 7. Related Intelligence — Peer Comparisons */}
-          {peers.length > 0 ? (
-            <section id="peer-comparisons" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6">
+          {/* 11. Related Intelligence — Family Lineage & Modality-Aware Alternatives */}
+          {(peers.length > 0 || hasLineage) ? (
+            <section id="peer-comparisons" className="pb-card min-w-0 scroll-mt-subnav p-5 sm:p-6 space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="pb-eyebrow">Related Intelligence</p>
-                  <h2 className="pb-h3 mt-1 text-lg">Compare {model.name} vs. Peer Models</h2>
+                  <h2 className="pb-h3 mt-1 text-lg">
+                    {model.modality === 'text'
+                      ? `Compare ${model.name} vs. Peer Models`
+                      : `Related ${model.modality.charAt(0).toUpperCase() + model.modality.slice(1)} Models`}
+                  </h2>
                   <p className="mt-1 text-xs text-[var(--pb-ink-muted)]">
-                    Launch head-to-head benchmark, speed, and token cost comparisons against closest
-                    alternatives.
+                    {model.modality === 'text'
+                      ? 'Head-to-head comparisons with same-modality alternatives and related family versions.'
+                      : `Other ${model.modality}-modality models in the PromptBill catalog.`}
                   </p>
                 </div>
                 <Link prefetch={false} href={`/providers/${model.providerSlug}`} className="pb-link text-xs">
                   All {model.provider} models →
                 </Link>
               </div>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {peers.map((peer) => (
-                  <Link prefetch={false}
-                    key={peer.slug}
-                    href={comparisonLink(reportSlugSet, model.slug, peer.slug)}
-                    className="pb-panel pb-card-interactive group flex flex-col justify-between p-4 text-xs"
-                  >
-                    <div>
-                      <div className="font-semibold text-[var(--pb-ink)] group-hover:text-[var(--pb-accent-text)]">
-                        {model.name} vs. {peer.name}
-                      </div>
-                      <div className="mt-1 text-[var(--pb-ink-muted)]">
-                        {normalizeProvider(peer.provider).name}
-                      </div>
+
+              {hasLineage ? (
+                <div className="pb-panel p-4 space-y-2.5 text-xs">
+                  {lineage.previousVersions.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--pb-ink-muted)]">Previous versions:</span>
+                      {lineage.previousVersions.map((prev) => (
+                        <Link
+                          key={prev.slug}
+                          prefetch={false}
+                          href={`/models/${prev.slug}`}
+                          className="pb-btn-secondary pb-btn-sm !min-h-[28px] !text-xs"
+                        >
+                          {prev.name}
+                        </Link>
+                      ))}
                     </div>
-                    <div className="pb-mono mt-3 flex items-center justify-between border-t border-[var(--pb-border)] pt-2.5 text-[11px] text-[var(--pb-ink-secondary)]">
-                      <span>Score {fmtNum(peer.score)}</span>
-                      <span>{fmtMoney(peer.outputPer1M)}/1M</span>
+                  ) : null}
+                  {lineage.sameFamily.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--pb-ink-muted)]">
+                        Same family ({model.family}):
+                      </span>
+                      {lineage.sameFamily.map((sib) => (
+                        <Link
+                          key={sib.slug}
+                          prefetch={false}
+                          href={`/models/${sib.slug}`}
+                          className="pb-btn-secondary pb-btn-sm !min-h-[28px] !text-xs"
+                        >
+                          {sib.name}
+                        </Link>
+                      ))}
                     </div>
-                  </Link>
-                ))}
-              </div>
+                  ) : null}
+                  {successor ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--pb-ink-muted)]">Successor:</span>
+                      <Link
+                        prefetch={false}
+                        href={`/models/${successor.slug}`}
+                        className="pb-btn-secondary pb-btn-sm !min-h-[28px] !text-xs"
+                      >
+                        {successor.name} →
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {peers.length > 0 ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {peers.map((peer) => (
+                    <Link prefetch={false}
+                      key={peer.slug}
+                      href={
+                        model.modality === 'text'
+                          ? comparisonLink(reportSlugSet, model.slug, peer.slug)
+                          : `/models/${peer.slug}`
+                      }
+                      className="pb-panel pb-card-interactive group flex flex-col justify-between p-4 text-xs"
+                    >
+                      <div>
+                        <div className="font-semibold text-[var(--pb-ink)] group-hover:text-[var(--pb-accent-text)]">
+                          {model.modality === 'text'
+                            ? `${model.name} vs. ${peer.name}`
+                            : peer.name}
+                        </div>
+                        <div className="mt-1 text-[var(--pb-ink-muted)]">
+                          {normalizeProvider(peer.provider).name}
+                        </div>
+                      </div>
+                      <div className="pb-mono mt-3 flex items-center justify-between border-t border-[var(--pb-border)] pt-2.5 text-[11px] text-[var(--pb-ink-secondary)]">
+                        {peer.score !== null ? (
+                          <span>Score {fmtNum(peer.score)}</span>
+                        ) : (
+                          <span className="capitalize">{peer.modality}</span>
+                        )}
+                        {peer.outputPer1M !== null ? (
+                          <span>{fmtMoney(peer.outputPer1M)}/1M</span>
+                        ) : peer.inputPer1M !== null ? (
+                          <span>{fmtMoney(peer.inputPer1M)} in</span>
+                        ) : (
+                          <span>Unit billed</span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
             </section>
           ) : null}
 
