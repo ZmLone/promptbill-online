@@ -31,16 +31,18 @@ export function ModelTechnicalSpecs({
   profile,
   statusLabel,
   successor,
+  directions,
 }: {
   model: CatalogModel;
   profile: ModelIntelligenceProfile;
   statusLabel: string;
   successor?: { slug: string; name: string } | null;
+  directions?: { inputs: string[]; outputs: string[] };
 }) {
   const d = profile.direct;
   const router = profile.router;
-  const inputs = d?.inputs ?? router?.inputs ?? model.modalities;
-  const outputs = d?.outputs ?? router?.outputs ?? (model.isNonGenerative ? [] : ['text']);
+  const inputs = directions?.inputs ?? d?.inputs ?? router?.inputs ?? model.modalities;
+  const outputs = directions?.outputs ?? d?.outputs ?? router?.outputs ?? (model.isNonGenerative ? [] : ['text']);
   const usageTiers = d?.usageTiers ?? [];
   const deprecatedParams = d?.deprecatedParameters ?? [];
   const supportedParams = router?.parameters ?? [];
@@ -152,6 +154,7 @@ export function ModelTechnicalSpecs({
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold text-[var(--pb-ink-muted)]">Modalities:</span>
         <div className="flex flex-wrap items-center gap-1.5">
+          {inputs.length === 0 ? <span>Input types unavailable</span> : null}
           {inputs.map((inp) => (
             <span key={`in-${inp}`} className="pb-badge-neutral capitalize">
               {inp === 'embedding' ? 'Embeddings' : inp}

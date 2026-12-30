@@ -125,7 +125,7 @@ export function GeneratedPageShell({
                 const isActive =
                   currentPath === href ||
                   (href === '/pricing' && currentPath.startsWith('/cost/')) ||
-                  (href === '/models' && currentPath.startsWith('/tiers/'));
+                  (href === '/models' && (currentPath.startsWith('/tiers/') || currentPath.startsWith('/models/')));
                 return (
                   <Link
                     key={href}
