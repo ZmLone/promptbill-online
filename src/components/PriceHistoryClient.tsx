@@ -356,12 +356,18 @@ export function PriceHistoryClient({
       ? 'text-[var(--pb-danger)]'
       : 'text-[var(--pb-ink)]';
 
-  const chartSeries = useMemo(
-    () => computedSeries.filter((s) => s.normalizedPts.length > 0).slice(0, 80),
+  const allChartableSeries = useMemo(
+    () => computedSeries.filter((s) => s.normalizedPts.length > 0),
     [computedSeries],
   );
+  const totalChartableCount = allChartableSeries.length;
 
-  const chartLines = useMemo<ChartLineData[]>(() => {
+  const chartSeries = useMemo(
+    () => allChartableSeries.slice(0, 80),
+    [allChartableSeries],
+  );
+
+  const chartScales = useMemo(() => {
     const totalDates = timelineDates.length;
     const xOf = (dateStr: string) => {
       const idx = dateIndexMap.get(dateStr) ?? 0;
@@ -373,41 +379,22 @@ export function PriceHistoryClient({
       const ratio = (pct - yMin) / ySpan;
       return CHART_PAD_TOP + CHART_PLOT_H - Math.max(0, Math.min(1, ratio)) * CHART_PLOT_H;
     };
+    return { xOf, yOf };
+  }, [dateIndexMap, timelineDates.length, yMin, yMax]);
 
-    return chartSeries.map((series, sIdx) => {
-      const microOffset = series.metricChange.kind === 'flat' ? ((sIdx % 5) - 2) * 0.6 : 0;
-      const cmds: string[] = [];
-      if (series.normalizedPts.length > 1) {
-        series.normalizedPts.forEach((pt, idx) => {
-          const x = xOf(pt.date);
-          const y = yOf(pt.pctFromStart) + microOffset;
-          if (idx === 0) {
-            cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
-          } else {
-            const prevY = yOf(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
-            cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
-            cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
-          }
-        });
-      }
-      const points = series.normalizedPts.map((pt) => ({
-        date: pt.date,
-        cx: xOf(pt.date),
-        cy: yOf(pt.pctFromStart) + microOffset,
-      }));
-      return {
-        id: series.id,
-        color: series.color,
-        pathD: cmds.length > 0 ? cmds.join(' ') : null,
-        points,
-      };
-    });
-  }, [chartSeries, dateIndexMap, timelineDates.length, yMin, yMax]);
-
-  const activeChartLine = useMemo(
-    () => (activeId ? chartLines.find((l) => l.id === activeId) ?? null : null),
-    [chartLines, activeId],
+  const chartLines = useMemo<ChartLineData[]>(
+    () => chartSeries.map((series, sIdx) => buildChartLineData(series, sIdx, chartScales.xOf, chartScales.yOf)),
+    [chartSeries, chartScales],
   );
+
+  const activeChartLine = useMemo(() => {
+    if (!activeId) return null;
+    const baseMatch = chartLines.find((l) => l.id === activeId);
+    if (baseMatch) return baseMatch;
+    const idx = allChartableSeries.findIndex((s) => s.id === activeId);
+    if (idx === -1) return null;
+    return buildChartLineData(allChartableSeries[idx], idx, chartScales.xOf, chartScales.yOf);
+  }, [chartLines, allChartableSeries, activeId, chartScales]);
 
   const selectedIdRef = useRef<string | null>(null);
   useEffect(() => {
@@ -429,15 +416,15 @@ export function PriceHistoryClient({
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {loadError ? (
         <div role="status" className="pb-pricing-callout pb-pricing-callout-warn">
           {loadError}
         </div>
       ) : null}
 
-      <section className="pb-pricing-panel p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--pb-border)]">
+      <section className="pb-pricing-panel p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--pb-border)]">
           <div className="space-y-1">
             <h2 className="text-base sm:text-lg font-semibold text-[var(--pb-ink)] tracking-tight">
               Recorded Token Rate Timeline
@@ -499,23 +486,23 @@ export function PriceHistoryClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 py-1 text-center">
+        <div className="grid grid-cols-3 gap-4 py-0.5 text-center">
           <div>
-            <div className="text-2xl sm:text-3xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
               {computedSeries.length}
             </div>
             <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">Tracked Series</div>
           </div>
 
           <div>
-            <div className="text-2xl sm:text-3xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-[var(--pb-ink)] tabular-nums font-mono">
               {totalDataPoints}
             </div>
             <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">Observations</div>
           </div>
 
           <div>
-            <div className={`text-2xl sm:text-3xl font-semibold tabular-nums font-mono ${avgColor}`}>
+            <div className={`text-xl sm:text-2xl font-semibold tabular-nums font-mono ${avgColor}`}>
               {avgLabel}
             </div>
             <div className="mt-0.5 text-xs text-[var(--pb-ink-muted)]">
@@ -617,7 +604,7 @@ export function PriceHistoryClient({
                   );
                 })}
 
-                <g style={{ opacity: activeId ? 0.2 : 1 }}>
+                <g style={{ opacity: activeChartLine ? 0.2 : 1 }}>
                   <HistoryChartBaseLayer
                     lines={chartLines}
                     onHoverEnter={handleHoverEnter}
@@ -660,6 +647,9 @@ export function PriceHistoryClient({
               for readability).
               {zeroStartCount > 0
                 ? ` ${zeroStartCount} series starting at $0.00 are excluded from percentage lines and shown in the table below.`
+                : ''}
+              {totalChartableCount > 80
+                ? ' Base chart renders the first 80 chartable series; use Inspect on any table row to highlight its line.'
                 : ''}
             </p>
           </div>
@@ -835,6 +825,45 @@ interface ChartLineData {
   color: string;
   pathD: string | null;
   points: Array<{ date: string; cx: number; cy: number }>;
+}
+
+function buildChartLineData(
+  series: {
+    id: string;
+    color: string;
+    metricChange: { kind: string };
+    normalizedPts: Array<{ date: string; pctFromStart: number }>;
+  },
+  sIdx: number,
+  xOf: (dateStr: string) => number,
+  yOf: (pct: number) => number,
+): ChartLineData {
+  const microOffset = series.metricChange.kind === 'flat' ? ((sIdx % 5) - 2) * 0.6 : 0;
+  const cmds: string[] = [];
+  if (series.normalizedPts.length > 1) {
+    series.normalizedPts.forEach((pt, idx) => {
+      const x = xOf(pt.date);
+      const y = yOf(pt.pctFromStart) + microOffset;
+      if (idx === 0) {
+        cmds.push(`M ${x.toFixed(1)} ${y.toFixed(1)}`);
+      } else {
+        const prevY = yOf(series.normalizedPts[idx - 1].pctFromStart) + microOffset;
+        cmds.push(`L ${x.toFixed(1)} ${prevY.toFixed(1)}`);
+        cmds.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+      }
+    });
+  }
+  const points = series.normalizedPts.map((pt) => ({
+    date: pt.date,
+    cx: xOf(pt.date),
+    cy: yOf(pt.pctFromStart) + microOffset,
+  }));
+  return {
+    id: series.id,
+    color: series.color,
+    pathD: cmds.length > 0 ? cmds.join(' ') : null,
+    points,
+  };
 }
 
 const HistoryChartBaseLayer = React.memo(function HistoryChartBaseLayer({

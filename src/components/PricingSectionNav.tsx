@@ -23,23 +23,55 @@ const NAV_LINKS: Array<{ key: PricingRouteKey; label: string; href: string }> = 
 
 export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
   const strip = React.useRef<HTMLDivElement>(null);
+  const [scrollState, setScrollState] = React.useState({
+    init: false,
+    left: false,
+    right: false,
+  });
+
   useEffect(() => {
-    const current = strip.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (current && strip.current) {
-      strip.current.scrollLeft = current.offsetLeft - (strip.current.clientWidth - current.offsetWidth) / 2;
+    const el = strip.current;
+    const current = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current && el) {
+      el.scrollLeft = current.offsetLeft - (el.clientWidth - current.offsetWidth) / 2;
     }
+
+    const updateEdges = () => {
+      if (!el) return;
+      const left = el.scrollLeft > 2;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setScrollState((prev) =>
+        prev.init && prev.left === left && prev.right === right
+          ? prev
+          : { init: true, left, right },
+      );
+    };
+
+    updateEdges();
+    el?.addEventListener('scroll', updateEdges, { passive: true });
+    const observer = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(updateEdges) : null;
+    if (observer && el) observer.observe(el);
+
     const root = document.documentElement;
     root.setAttribute('data-pricing-route', active);
-    return () => root.removeAttribute('data-pricing-route');
+    return () => {
+      el?.removeEventListener('scroll', updateEdges);
+      observer?.disconnect();
+      root.removeAttribute('data-pricing-route');
+    };
   }, [active]);
 
   return (
     <nav
       aria-label="Pricing sections"
       data-pricing-route={active}
-      className="pb-pricing-nav min-w-0 border-b border-[var(--pb-border)]"
+      data-scroll-hint="true"
+      data-scroll-init={scrollState.init ? 'true' : undefined}
+      data-scroll-left={scrollState.left ? 'true' : undefined}
+      data-scroll-right={scrollState.right ? 'true' : undefined}
+      className="pb-section-tabs pb-pricing-nav"
     >
-      <div ref={strip} className="relative flex overflow-x-auto overscroll-x-contain gap-1">
+      <div ref={strip} className="pb-section-tabs-strip">
         {NAV_LINKS.map((item) => {
           const isCurrent = item.key === active;
           return (
@@ -48,11 +80,6 @@ export function PricingSectionNav({ active }: { active: PricingRouteKey }) {
               key={item.key}
               href={item.href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`min-h-[44px] inline-flex items-center px-3.5 text-sm whitespace-nowrap transition-colors border-b-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--pb-accent-text)] ${
-                isCurrent
-                  ? 'border-[var(--pb-accent)] bg-[var(--pb-accent-soft)] text-[var(--pb-accent-text)] font-semibold rounded-t-md'
-                  : 'border-transparent font-medium text-[var(--pb-ink-muted)] hover:text-[var(--pb-ink)] hover:bg-[var(--pb-surface-hover)] rounded-t-md'
-              }`}
             >
               {item.label}
             </Link>

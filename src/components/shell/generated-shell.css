@@ -545,17 +545,3 @@
     margin-inline-end: 0.5rem;
   }
 }
-
-/* Prevent tokens.css reduced-motion 0.01ms wildcard transitions from firing thousands
- * of spurious transition events during theme toggles on dense generated tables.
- * Global tokens.css fix remains preserved as a deferred Stage 8F.4 item.
- */
-@media (prefers-reduced-motion: reduce) {
-  [data-pb-surface="app"] .pb-gen-shell,
-  [data-pb-surface="app"] .pb-gen-shell *,
-  [data-pb-surface="app"] .pb-gen-shell *::before,
-  [data-pb-surface="app"] .pb-gen-shell *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}

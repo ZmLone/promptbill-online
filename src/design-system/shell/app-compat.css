@@ -121,57 +121,6 @@
   color: var(--pb-accent-ink);
 }
 
-/* Align Pricing section navigation & hero to calm Precision tokens */
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] {
-  background-color: var(--pb-surface-subtle);
-  border: 1px solid var(--pb-border);
-  border-radius: var(--pb-radius-md);
-  padding: 0.25rem;
-}
-
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a {
-  color: var(--pb-ink-secondary);
-  border-bottom: 0;
-  border-radius: var(--pb-radius-sm);
-}
-
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a:hover {
-  color: var(--pb-ink);
-}
-
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Pricing sections"] a[aria-current="page"] {
-  background-color: var(--pb-surface);
-  color: var(--pb-accent-text);
-  box-shadow: var(--pb-shadow-xs);
-}
-
-[data-pb-surface="app"] .pb-app-content [data-pricing-hero="true"] {
-  padding: clamp(1.25rem, 2.5vw, 2rem) 1.25rem;
-  background: var(--pb-surface);
-  border: 1px solid var(--pb-border);
-  border-radius: var(--pb-radius-lg);
-  box-shadow: var(--pb-shadow-xs);
-  max-width: 100%;
-}
-
-/* Align WorkspaceNav sub-navigation pills to Precision accent */
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Personal workspace"] a {
-  background-color: var(--pb-surface);
-  border-color: var(--pb-border);
-  color: var(--pb-ink-secondary);
-}
-
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Personal workspace"] a:hover {
-  background-color: var(--pb-surface-hover);
-  color: var(--pb-ink);
-}
-
-[data-pb-surface="app"] .pb-app-content nav[aria-label="Personal workspace"] a[aria-current="page"] {
-  background-color: var(--pb-accent);
-  border-color: var(--pb-accent);
-  color: var(--pb-accent-ink);
-}
-
 /* Ensure table & scroll containers respect theme scrollbars */
 [data-pb-surface="app"] .pb-app-content .table-scroll-x {
   scrollbar-color: var(--pb-border-strong) transparent;

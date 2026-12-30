@@ -10,6 +10,14 @@ import {
 const pageSize = 20;
 const control = 'pb-select w-full';
 const displayDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const categoryBadgeClass: Record<UpdateCategory, string> = {
+  launch: 'pb-badge-accent',
+  price: 'pb-badge-estimated',
+  benchmark: 'pb-badge-info',
+  specification: 'pb-badge-neutral',
+  endpoint: 'pb-badge-verified',
+  deprecation: 'pb-badge-danger',
+};
 
 export function UpdatesTimeline({ events, watchedSlugs }: {
   events: TimelineEvent[];
@@ -124,7 +132,7 @@ export function UpdatesTimeline({ events, watchedSlugs }: {
     {ordered.length > 0 && <ol ref={list} className="ws-timeline">
       {ordered.slice(0, limit).map(event => <li key={event.id} tabIndex={-1} className="space-y-2 pb-4 pt-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="pb-badge-info">{updateCategories[event.category]}</span>
+          <span className={categoryBadgeClass[event.category]}>{updateCategories[event.category]}</span>
           <span className="ws-muted">{event.dateLabel} <time dateTime={event.date}>{displayDate.format(new Date(event.date))}</time></span>
         </div>
         <h3 className="break-words font-semibold">{event.title}</h3>

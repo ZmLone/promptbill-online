@@ -104,13 +104,13 @@ export function PersonalWorkspace({ models, releases, alternativeChanges }: {
           className="min-h-11 w-full rounded-lg border border-slate-300 px-3"/>
       </label>
       {search && <ul className="divide-y divide-slate-200">
-        {matches.map(model => <li key={model.slug} className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <span>{model.name}</span>
-          <button disabled={!ready} className={button} onClick={async () => {
+        {matches.map(model => <li key={model.slug} className="flex items-center justify-between gap-3 py-3">
+          <span className="min-w-0 break-words">{model.name}</span>
+          <button type="button" disabled={!ready} aria-label={`Follow ${model.name}`} className={`${button} min-w-[5.5rem] shrink-0 justify-center whitespace-nowrap`} onClick={async () => {
             if (!model.slug) return;
             const watch = { slug: model.slug, input: model.inputPer1M, output: model.outputPer1M, seen: new Date().toISOString() };
             if (await save(current => current.some(item => item.slug === watch.slug) ? current : [...current, watch])) setQuery('');
-          }}>Follow {model.name}</button>
+          }}>Follow</button>
         </li>)}
       </ul>}
     </section>

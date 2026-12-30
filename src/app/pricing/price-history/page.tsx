@@ -228,7 +228,7 @@ export default async function Page() {
       />
 
       {/* Coverage & Source Breakdown */}
-      <section aria-label="Observation coverage and sources" className="pb-pricing-callout space-y-1.5">
+      <section aria-label="Observation coverage and sources" className="pb-pricing-callout py-2.5 px-3.5 space-y-1">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <strong className="font-semibold text-[var(--pb-ink)]">Source breakdown:</strong>
           {(['catalog', 'archive', 'openrouter-live'] as const).map((src) => (

@@ -233,7 +233,13 @@ export function WorkspaceAlerts({ events, deprecatedSlugs, priceChanges, alterna
             {visible.map(alert => <li key={alert.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="pb-badge-info">{alert.budget ? 'Budget crossing' : categories[alert.category]}</span>
+                  <span className={
+                    alert.budget || alert.category === 'deprecation'
+                      ? 'pb-badge-danger'
+                      : alert.category === 'price'
+                        ? 'pb-badge-estimated'
+                        : 'pb-badge-accent'
+                  }>{alert.budget ? 'Budget crossing' : categories[alert.category]}</span>
                   <p className="ws-muted">{alert.dateLabel} · <time dateTime={alert.date}>{alert.date}</time></p>
                 </div>
                 <h3 className="break-words font-semibold">{alert.modelHref

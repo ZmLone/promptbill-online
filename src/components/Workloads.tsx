@@ -249,7 +249,7 @@ export function Workloads({ models }: { models: ToolModelData[] }) {
       </fieldset>
       <fieldset className="min-w-0">
         <legend className="pb-h3 mb-2">Budget and currency</legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`grid gap-3 sm:grid-cols-2 ${currency !== 'USD' ? 'lg:grid-cols-3' : ''}`}>
           <label className="ws-control"><span id="workloads-display-currency">Display currency</span>
             <select aria-labelledby="workloads-display-currency" className={select} value={currency} onChange={event => {
               setCurrency(event.target.value as WorkloadMoney['currency']);

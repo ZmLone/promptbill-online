@@ -34,14 +34,6 @@ html {
   top: var(--site-banner-offset);
 }
 
-body:has([data-model-shell]) [data-site-shell] > header {
-  top: var(--site-banner-offset) !important;
-}
-
-[data-model-shell] {
-  --model-subnav-offset: calc(120px + var(--site-banner-offset));
-}
-
 /* Responsive guard: never allow a page-level horizontal scrollbar at
    mobile (375-430px) or laptop widths. Wide tables keep their own
    overflow-x-auto wrappers; this only stops body-level overflow.
@@ -387,7 +379,7 @@ body {
     linear-gradient(0deg, rgba(255, 255, 255, 0.18), transparent 68%);
 }
 
-[data-pricing-hero="true"] {
+[data-site-shell] [data-pricing-hero="true"] {
   padding: 1.25rem 0;
   border: 0;
   border-radius: 0;
@@ -396,7 +388,7 @@ body {
   box-shadow: none;
 }
 
-[data-pricing-hero="true"]::before {
+[data-site-shell] [data-pricing-hero="true"]::before {
   background: none;
 }
 
@@ -451,34 +443,6 @@ body {
   }
 }
 
-/* Model/compare detail pages pin the site header (formerly a styled-jsx
-   global block in ModelDetailShell, which forced a client boundary).
-   :has() scopes this to pages containing a [data-model-shell] wrapper. */
-[data-model-shell] {
-  --model-shell-fixed-header: 1;
-  /* Fixed site header (64px, h-16) + sticky section sub-nav (56px) =
-     120px, plus the server-rendered banner height when one is showing.
-     Section anchors and sticky bars derive their offsets from
-     this so headings are never hidden underneath either bar.
-     (--model-subnav-offset is published at the top of this file.) */
-}
-body:has([data-model-shell]) [data-site-shell] > header {
-  position: fixed !important;
-  top: var(--site-banner-offset) !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  z-index: 50 !important;
-}
-
-/* Section targets clear the fixed site header + sticky section sub-nav
-   on model/compare detail pages so anchored sections are never hidden
-   underneath either bar. */
-[data-model-shell] section[id],
-[data-model-shell] [id].scroll-mt-subnav {
-  scroll-margin-top: var(--model-subnav-offset);
-}
-
 /* Every horizontal scroll region (wide tables, chip rows, code
    blocks): the region scrolls on swipe, the page never moves.
    `min-width: 0` + `max-width: 100%` let the region shrink inside
@@ -505,7 +469,7 @@ body [data-site-shell] {
 [data-site-shell] :focus-visible { outline: 3px solid #0d9488; outline-offset: 3px; }
 [data-site-shell] :is(h1,h2,h3) { text-wrap: balance; overflow-wrap: anywhere; }
 [data-site-shell] h1 { letter-spacing: -.043em; }
-.page-title, [data-pricing-hero="true"] {
+.page-title, [data-site-shell] [data-pricing-hero="true"] {
   padding: clamp(22px, 4vw, 50px) 16px;
   background: linear-gradient(115deg,#e1f6ef,var(--pricing-hero-tint,#f4fbfb));
   border: 1px solid var(--line);
@@ -618,7 +582,7 @@ body [data-site-shell] {
   from { opacity:0; transform:translateY(8px); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .estimate,.page-title,[data-pricing-hero="true"] { animation:rise-in .32s ease-out; }
+  .estimate,.page-title,[data-site-shell] [data-pricing-hero="true"] { animation:rise-in .32s ease-out; }
   .actions a,.releases a { transition:transform .18s ease,box-shadow .18s ease; }
   @media (hover:hover) {
     .actions a:hover,.releases a:hover { transform:translateY(-3px); box-shadow:0 8px 24px #003a3217; }
