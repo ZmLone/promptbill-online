@@ -30,6 +30,7 @@ import {
   analyzeModelCost,
   buildAlternativeCostComparisons,
 } from '@/lib/modelCostAnalysis';
+import { getModelIntelligenceProfile } from '@/lib/modelProfileServer';
 
 export const dynamicParams = false;
 
@@ -270,9 +271,40 @@ export default async function SingleModelCostPage({
     4,
   );
 
-  const successorModel = getSuccessorModel(model.slug);
+  const profile = getModelIntelligenceProfile(model.slug);
+  const officialReplacementId =
+    profile?.shutdown?.replacementId ?? profile?.redirect?.replacementId ?? null;
+  const officialSuccessor = officialReplacementId ? getModelBySlug(officialReplacementId) : null;
+  const successorModel =
+    officialSuccessor && officialSuccessor.slug !== model.slug
+      ? officialSuccessor
+      : getSuccessorModel(model.slug);
   const successor =
     successorModel && successorModel.slug !== model.slug ? successorModel : null;
+
+  const lifecycleNotice: { kind: 'confirmed_shutdown' | 'earliest_retirement'; date: string } | null =
+    profile?.shutdown?.date
+      ? { kind: 'confirmed_shutdown', date: profile.shutdown.date }
+      : profile?.earliestShutdown?.date
+      ? { kind: 'earliest_retirement', date: profile.earliestShutdown.date }
+      : null;
+
+  const directScheduled = profile?.direct?.quote?.scheduledQuotes ?? [];
+  const futureStructured = structuredSchedule.rates
+    .filter((r) => typeof r.effectiveDate === 'string' && r.effectiveDate > '2026-12-30')
+    .sort((a, b) => String(a.effectiveDate).localeCompare(String(b.effectiveDate)));
+  const scheduledPricingNotice: { effectiveDate: string; summary: string } | null =
+    directScheduled.length > 0 && directScheduled[0].standard?.[0]
+      ? {
+          effectiveDate: directScheduled[0].effectiveFrom,
+          summary: `Upcoming direct rate band: ${formatTokenPrice(directScheduled[0].standard[0].input)} in / ${formatTokenPrice(directScheduled[0].standard[0].output)} out per 1M tokens.`,
+        }
+      : futureStructured.length > 0 && typeof futureStructured[0].amountUsd === 'number'
+      ? {
+          effectiveDate: String(futureStructured[0].effectiveDate),
+          summary: `${futureStructured.length} future-dated structured rate ${futureStructured.length === 1 ? 'row begins' : 'rows begin'} on ${futureStructured[0].effectiveDate} (e.g., ${formatTokenPrice(futureStructured[0].amountUsd)} ${formatUnitLabel(futureStructured[0].unit)}).`,
+        }
+      : null;
 
   const canonical = buildCanonicalUrl(`/cost/${model.slug}`);
   const sourceTierLabel =
@@ -452,6 +484,8 @@ export default async function SingleModelCostPage({
         lifecycleLabel={lifecycleLabel}
         isNonActiveFreeOffer={isNonActiveFreeOffer}
         successor={successor}
+        scheduledPricingNotice={scheduledPricingNotice}
+        lifecycleNotice={lifecycleNotice}
         summaryText={summaryText}
         analysis={analysis}
         inRate={inRate}

@@ -223,7 +223,8 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
         </p>
       </div>
 
-      {/* Workload Estimator Bar */}
+      {/* Workload Estimator Bar (token-billed models only) */}
+      {model.pricingUnit === 'per_1m_tokens' ? (
       <div
         id="cost-calculator"
         className="pb-panel grid scroll-mt-subnav gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
@@ -292,6 +293,12 @@ export function ProvidersAndEndpoints({ model }: { model: CatalogModel }) {
           $0).
         </p>
       </div>
+      ) : (
+        <div className="pb-panel p-4 text-xs text-[var(--pb-ink-secondary)]">
+          This model is billed by native media units rather than monthly text tokens. Use the native
+          unit schedule above or the dedicated multimodal cost calculator linked in the overview.
+        </div>
+      )}
 
       {copyError ? (
         <p role="status" className="text-xs font-medium text-[var(--pb-danger)]">

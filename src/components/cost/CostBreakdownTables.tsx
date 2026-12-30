@@ -338,7 +338,7 @@ export function CostBreakdownTables({
               </div>
               {analysis.longContext ? (
                 <p className="text-[var(--pb-ink-secondary)]">
-                  Prompts exceeding{' '}
+                  {analysis.longContext.thresholdInclusive ? 'Prompts at or above' : 'Prompts exceeding'}{' '}
                   <strong className="font-mono text-[var(--pb-ink)]">
                     {analysis.longContext.thresholdLabel}
                   </strong>{' '}

@@ -72,6 +72,7 @@ export interface CostEndpointSpread {
 export interface CostLongContextAnalysis {
   thresholdTokens: number;
   thresholdLabel: string;
+  thresholdInclusive?: boolean;
   inputMultiplier: number;
   outputMultiplier: number;
   exampleInputTokens: number;
@@ -429,6 +430,7 @@ export function analyzeModelCost(
     longContext = {
       thresholdTokens: thresh,
       thresholdLabel: formatTokenThreshold(thresh),
+      thresholdInclusive: Boolean(model.longContextThresholdInclusive),
       inputMultiplier: multIn,
       outputMultiplier: multOut,
       exampleInputTokens: exampleIn,

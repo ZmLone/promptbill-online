@@ -151,3 +151,32 @@ assert.equal(formatCurrency(-0.0445), '-$0.0445');
 assert.equal(formatCurrency(-0.00001), '$0.00');
 assert.equal(formatCurrency(0.0445), '$0.0445');
 assert.equal(formatCurrency(0.0025), '$0.0025');
+
+// 8. Inclusive long-context threshold (>=) triggers at exact boundary while default stays strictly >
+const inclusiveModel: LLMModel = {
+  ...sampleModel,
+  inputPer1M: 2,
+  outputPer1M: 6,
+  longContextThresholdTokens: 200_000,
+  longContextThresholdInclusive: true,
+  longContextMultiplierInput: 2,
+  longContextMultiplierOutput: 2,
+};
+const belowInclusive = calculateModelCost(inclusiveModel, {
+  inputTokensPerCall: 199_999,
+  outputTokensPerCall: 0,
+  callsPerDay: 100,
+  cacheHitPercent: 0,
+  batchPercent: 0,
+});
+assert.equal(belowInclusive.triggersLongContextMultiplier, false);
+const atInclusive = calculateModelCost(inclusiveModel, {
+  inputTokensPerCall: 200_000,
+  outputTokensPerCall: 0,
+  callsPerDay: 100,
+  cacheHitPercent: 0,
+  batchPercent: 0,
+});
+assert.equal(atInclusive.triggersLongContextMultiplier, true);
+assert.equal(atInclusive.monthlyTotalCost, 2400);
+

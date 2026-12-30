@@ -1,0 +1,1369 @@
+{
+  "checked": "2026-12-29",
+  "scope": "Selected fields only. This file is not a publication allowlist.",
+  "review": {
+    "gpt-6-2-astra": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output",
+          "cache read and 30 min write"
+        ]
+      }
+    ],
+    "gpt-6-2-sol": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output",
+          "cache read and 30 min write"
+        ]
+      }
+    ],
+    "gpt-6-1-terra": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output",
+          "cache read and 30 min write"
+        ]
+      }
+    ],
+    "gpt-5-4-nano": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Apr 1, 2027"
+        ]
+      }
+    ],
+    "claude-fable-5-2": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-opus-5-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-sonnet-5-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-haiku-5-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "tier over 100000"
+        ]
+      }
+    ],
+    "gemini-4-neon": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+        "fields": [
+          "base input/output",
+          "cache read",
+          "contextWindow",
+          "modalities",
+          "toolCall",
+          "structuredOutput",
+          "standard rate scope"
+        ]
+      }
+    ],
+    "gemini-4-carbon": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+        "fields": [
+          "base input/output",
+          "cache read",
+          "contextWindow",
+          "modalities",
+          "toolCall",
+          "structuredOutput",
+          "standard rate scope"
+        ]
+      }
+    ],
+    "gemini-4-hydrogen": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+        "fields": [
+          "base input/output",
+          "cache read",
+          "contextWindow",
+          "modalities",
+          "toolCall",
+          "structuredOutput",
+          "standard rate scope"
+        ]
+      }
+    ],
+    "gpt-6-1-sol": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-6-luna": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output",
+          "cache read and 30 min write"
+        ]
+      }
+    ],
+    "gpt-6-sol": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-6-astra": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-fable-5-1": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-opus-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-6-luna": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-6-terra": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-6-sol": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-sonnet-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-fable-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-opus-4-8": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-5-pro": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.5-pro",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-5": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.5",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-opus-4-7": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-4-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-4-pro": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4-pro",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-4": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.4",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-3-codex": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.3-codex",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Apr 1, 2027"
+        ]
+      }
+    ],
+    "claude-sonnet-4-6": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-opus-4-6": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-audio": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 20, 2027"
+        ]
+      }
+    ],
+    "gpt-audio-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 20, 2027"
+        ]
+      }
+    ],
+    "gpt-5-2-codex": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2-codex",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-2-pro": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-2": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.2",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-1-codex-max": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-max",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-opus-4-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-1": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Apr 1, 2027"
+        ]
+      }
+    ],
+    "gpt-5-1-codex": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-1-codex-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.1-codex-mini",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-haiku-4-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-pro": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-pro",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-sonnet-4-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-mini",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-5-nano": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5-nano",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-oss-120b": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput"
+        ]
+      }
+    ],
+    "gpt-oss-20b": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-oss-20b",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput"
+        ]
+      }
+    ],
+    "claude-opus-4-1": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "liquid-d1-3-ultra": [
+      {
+        "url": "https://www.liquid.ai/pricing?view=api",
+        "fields": [
+          "input rate"
+        ]
+      }
+    ],
+    "o3-pro": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/o3-pro",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "o3": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/o3",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-4-1": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4-1-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4-1-nano": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4.1-nano",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      }
+    ],
+    "gpt-4o-2024-11-20": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4o-2024-08-06": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4o-mini": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4o-mini-2024-07-18": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4o": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 14, 2027"
+        ]
+      }
+    ],
+    "gpt-4": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-mythos-5-2": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-5-6-cyber": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output"
+        ]
+      }
+    ],
+    "claude-mythos-5": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "claude-mythos-5-1": [
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "base input/output"
+        ]
+      },
+      {
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "fields": [
+          "cache read"
+        ]
+      }
+    ],
+    "gpt-6-3-astra": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens",
+          "toolCall",
+          "structuredOutput",
+          "image input",
+          "tier over 272000",
+          "base input/output",
+          "cache read and 30 min write"
+        ]
+      }
+    ],
+    "gpt-4o-mini-transcribe": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+        "fields": [
+          "contextWindow",
+          "maxOutputTokens"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Feb 26, 2027"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+        "fields": [
+          "audio input, text input and text output"
+        ]
+      }
+    ],
+    "gpt-4o-mini-tts": [
+      {
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "fields": [
+          "deprecation",
+          "Jan 6, 2027"
+        ]
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts",
+        "fields": [
+          "base text input only"
+        ]
+      }
+    ],
+    "gemini-nano-banana-2-1": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-3-1-flash-lite-image": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-3-1-flash-image": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-3-pro-image": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "lyria-3-pro-preview": [
+      {
+        "url": "https://aistudio.google.com/docs/models/lyria-3-pro-preview",
+        "fields": [
+          "preview schedule lists both song prices, verify mapping at release"
+        ]
+      }
+    ],
+    "lyria-3-clip-preview": [
+      {
+        "url": "https://aistudio.google.com/docs/models/lyria-3-clip-preview",
+        "fields": [
+          "preview schedule lists both song prices, verify mapping at release"
+        ]
+      }
+    ],
+    "voxtral-small-24b-2507": [
+      {
+        "url": "https://docs.mistral.ai/inference/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-2-5-flash-image": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gpt-audio-1-5": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gpt-image-2-6-sunburst": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "text-embedding-3-small": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "text-embedding-3-large": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/text-embedding-3-large",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-embedding-001": [
+      {
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-embedding-001",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-embedding-2": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-embedding-2",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "mistral-embed": [
+      {
+        "url": "https://docs.mistral.ai/inference/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "codestral-embed": [
+      {
+        "url": "https://docs.mistral.ai/inference/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "voyage-3-5": [
+      {
+        "url": "https://docs.voyageai.com/docs/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "voyage-3-5-lite": [
+      {
+        "url": "https://docs.voyageai.com/docs/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-nano-banana-3": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "flux-2-pro": [
+      {
+        "url": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+        "fields": [
+          "starting prices only, incremental megapixel policy needs review"
+        ]
+      }
+    ],
+    "flux-1-1-pro": [
+      {
+        "url": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "genie-4": [
+      {
+        "url": "https://aistudio.google.com/docs/models/genie-4",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "flux-3-video": [
+      {
+        "url": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "runway-gen-4-5": [
+      {
+        "url": "https://docs.dev.runwayml.com/guides/pricing/",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "runway-gen-4-turbo": [
+      {
+        "url": "https://docs.dev.runwayml.com/guides/pricing/",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "voxtral-mini-transcribe-3-1": [
+      {
+        "url": "https://docs.mistral.ai/inference/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-transcribe-1": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-transcribe-1",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "deepgram-nova-3": [
+      {
+        "url": "https://deepgram.com/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "lyria-4": [
+      {
+        "url": "https://aistudio.google.com/docs/models/lyria-4",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-3-8-flash-tts": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-3-8-flash-lite-tts": [
+      {
+        "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "gemini-live-1": [
+      {
+        "url": "https://ai.google.dev/gemini-api/docs/pricing",
+        "fields": [
+          "text and audio only, image/video and caching incomplete"
+        ]
+      }
+    ],
+    "deepgram-aura-2": [
+      {
+        "url": "https://deepgram.com/pricing",
+        "fields": [
+          "selected published unit amounts only"
+        ]
+      }
+    ],
+    "deepseek-v4-1-flash": [
+      {
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "fields": [
+          "direct endpoint peak rates only",
+          "hold alias and off-peak scope"
+        ]
+      }
+    ],
+    "deepseek-v4-pro-0813": [
+      {
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "fields": [
+          "direct endpoint peak rates only",
+          "hold alias and off-peak scope"
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "apiId": "claude-opus-5-6",
+      "provider": "Anthropic",
+      "name": "Claude Opus 5.6",
+      "unit": "USD per million tokens",
+      "input": 4,
+      "output": 20,
+      "cacheHit": 0.2,
+      "write5min": 5,
+      "write1hour": 8,
+      "context": "1M",
+      "maxOutput": "128K",
+      "status": "Active",
+      "sources": [
+        "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+        "https://platform.claude.com/docs/en/about-claude/pricing",
+        "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      ],
+      "releaseDate": "2026-12-21",
+      "earliestRetirement": "2027-12-21",
+      "knowledgeCutoff": "2026-10",
+      "batchDiscount": 0.5,
+      "thinking": "Adaptive (always on, default medium; rejects thinking budgets, sampling parameters, and prefill)",
+      "dataRetention": "Requires 30-day data retention unless eligible for ZDR (400 error otherwise)",
+      "bedrockId": "global.anthropic.claude-opus-5-6",
+      "catalogCollisionCheck": "Promoted to src/data/models.json in Stage 9E.7",
+      "promotedToCatalog": true,
+      "promotedSlug": "claude-opus-5-6"
+    },
+    {
+      "apiId": "claude-sonnet-5-6",
+      "provider": "Anthropic",
+      "name": "Claude Sonnet 5.6",
+      "unit": "USD per million tokens",
+      "input": 2,
+      "output": 10,
+      "cacheHit": 0.1,
+      "write5min": 2.5,
+      "write1hour": 4,
+      "context": "1M",
+      "maxOutput": "128K",
+      "status": "Active",
+      "sources": [
+        "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+        "https://platform.claude.com/docs/en/about-claude/pricing",
+        "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      ],
+      "releaseDate": "2026-12-21",
+      "earliestRetirement": "2027-12-21",
+      "knowledgeCutoff": "2026-10",
+      "batchDiscount": 0.5,
+      "thinking": "Adaptive (always on, default medium; rejects thinking budgets, sampling parameters, and prefill)",
+      "bedrockId": "global.anthropic.claude-sonnet-5-6",
+      "catalogCollisionCheck": "Promoted to src/data/models.json in Stage 9E.7",
+      "promotedToCatalog": true,
+      "promotedSlug": "claude-sonnet-5-6"
+    }
+  ]
+}

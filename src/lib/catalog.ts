@@ -171,6 +171,7 @@ export interface CatalogModel extends CatalogLifecycleRecord {
   longContextMultiplierInput: number | null;
   longContextMultiplierOutput: number | null;
   longContextThresholdTokens: number | null;
+  longContextThresholdInclusive?: boolean | null;
   contextWindow: string | null;
   maxOutputTokens: string | null;
   tokPerSec: number | null;
@@ -809,6 +810,12 @@ function normalizeRecord(
     longContextMultiplierInput: finiteNonNegOrNull(rec.longContextMultiplierInput),
     longContextMultiplierOutput: finiteNonNegOrNull(rec.longContextMultiplierOutput),
     longContextThresholdTokens: finiteNonNegOrNull(rec.longContextThresholdTokens),
+    longContextThresholdInclusive:
+      rec.longContextThresholdInclusive === true
+        ? true
+        : rec.longContextThresholdInclusive === false
+          ? false
+          : null,
     contextWindow: nonEmptyStringOrNull(rec.contextWindow),
     maxOutputTokens: normalizeMaxOutputTokens(rec.maxOutputTokens),
     tokPerSec,

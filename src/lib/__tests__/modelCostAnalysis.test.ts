@@ -111,4 +111,51 @@ describe('modelCostAnalysis', () => {
     assert.equal(comps[0].slug, alt.slug);
     assert.ok(comps[0].standardMonthlyCost !== null);
   });
+
+  it('analyzes all catalog models (incl. Stage 9E additions) and preserves thresholdInclusive', () => {
+    assert.ok(modelsRaw.length >= 329, `Expected >= 329 models, got ${modelsRaw.length}`);
+    const stage9eSlugs = [
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
+      'gemini-helium',
+      'mistral-5-flash',
+      'mistral-5-nano',
+      'kimi-k3-2-flash',
+    ];
+    for (const slug of stage9eSlugs) {
+      const m = mustFind(slug);
+      const a = analyzeModelCost(m);
+      assert.ok(
+        ['token_generative', 'token_single_pass', 'token_free', 'structured_multimodal', 'unpriced'].includes(a.pricingMode),
+        `Unexpected pricingMode for ${slug}: ${a.pricingMode}`
+      );
+    }
+
+    const validModes = new Set([
+      'token_generative',
+      'token_single_pass',
+      'token_free',
+      'structured_multimodal',
+      'unpriced',
+    ]);
+    for (const m of modelsRaw) {
+      const a = analyzeModelCost(m);
+      assert.ok(validModes.has(a.pricingMode), `Invalid pricingMode for ${m.slug}: ${a.pricingMode}`);
+      for (const s of a.generativeScenarios) {
+        if (s.monthlyTotalCost !== null) {
+          assert.ok(Number.isFinite(s.monthlyTotalCost), `Non-finite monthly cost for ${m.slug}`);
+        }
+      }
+      if (a.blended3to1 !== null) {
+        assert.ok(Number.isFinite(a.blended3to1), `Non-finite blended3to1 for ${m.slug}`);
+      }
+    }
+
+    const grok = mustFind('grok-4-7');
+    const grokAnalysis = analyzeModelCost(grok);
+    assert.equal(grok.longContextThresholdInclusive, true);
+    if (grokAnalysis.longContext) {
+      assert.equal(grokAnalysis.longContext.thresholdInclusive, true);
+    }
+  });
 });

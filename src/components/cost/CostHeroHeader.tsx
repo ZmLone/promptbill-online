@@ -12,6 +12,8 @@ export interface CostHeroHeaderProps {
   lifecycleLabel: string;
   isNonActiveFreeOffer: boolean;
   successor: CatalogModel | null;
+  scheduledPricingNotice?: { effectiveDate: string; summary: string } | null;
+  lifecycleNotice?: { kind: 'confirmed_shutdown' | 'earliest_retirement'; date: string } | null;
   summaryText: string;
   analysis: ModelCostAnalysis;
   inRate: number | null;
@@ -28,6 +30,8 @@ export function CostHeroHeader({
   lifecycleLabel,
   isNonActiveFreeOffer,
   successor,
+  scheduledPricingNotice,
+  lifecycleNotice,
   summaryText,
   analysis,
   inRate,
@@ -99,6 +103,56 @@ export function CostHeroHeader({
             compare cost page
           </Link>
           ). Historical rates for {model.name} remain documented below.
+        </div>
+      ) : null}
+
+      {lifecycleNotice ? (
+        <div
+          role="note"
+          className={`pb-pricing-callout${lifecycleNotice.kind === 'confirmed_shutdown' ? ' pb-pricing-callout-warn' : ''}`}
+        >
+          {lifecycleNotice.kind === 'confirmed_shutdown' ? (
+            <>
+              <strong className="font-semibold text-[var(--pb-ink)]">
+                Confirmed retirement date ({lifecycleNotice.date}):
+              </strong>{' '}
+              Provider deprecation docs record a scheduled shutdown date for {model.name}.{' '}
+            </>
+          ) : (
+            <>
+              <strong className="font-semibold text-[var(--pb-ink)]">
+                Earliest possible retirement ({lifecycleNotice.date}):
+              </strong>{' '}
+              Provider policy guarantees {model.name} will not be retired sooner than{' '}
+              <span className="tabular-nums">{lifecycleNotice.date}</span> (not a confirmed shutdown
+              date).{' '}
+            </>
+          )}
+          <Link
+            prefetch={false}
+            href={`/models/${model.slug}#lifecycle-deployment`}
+            className="pb-pricing-link font-medium"
+          >
+            View lifecycle timeline
+          </Link>
+          .
+        </div>
+      ) : null}
+
+      {scheduledPricingNotice ? (
+        <div role="note" className="pb-pricing-callout">
+          <strong className="font-semibold text-[var(--pb-ink)]">
+            Scheduled pricing change ({scheduledPricingNotice.effectiveDate}):
+          </strong>{' '}
+          {scheduledPricingNotice.summary}{' '}
+          <Link
+            prefetch={false}
+            href={`/models/${model.slug}#pricing-schedules`}
+            className="pb-pricing-link font-medium"
+          >
+            View full pricing schedule
+          </Link>
+          .
         </div>
       ) : null}
 

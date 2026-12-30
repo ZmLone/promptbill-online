@@ -34,6 +34,7 @@ export interface LLMModel {
   longContextMultiplierInput?: number | null;
   longContextMultiplierOutput?: number | null;
   longContextThresholdTokens?: number | null;
+  longContextThresholdInclusive?: boolean | null;
   contextWindow?: string | null;
   qualityScore?: number | null;
   score?: number | null;
@@ -337,7 +338,10 @@ export function calculateModelCost(model: LLMModel, inputs: CostInputs): CostBre
       (rawCtxOutMult !== null && rawCtxOutMult > 1));
 
   const triggersLongContextMultiplier =
-    hasLongContextConfig && safeInputTokens > thresholdTokens;
+    hasLongContextConfig &&
+    (model.longContextThresholdInclusive
+      ? safeInputTokens >= thresholdTokens
+      : safeInputTokens > thresholdTokens);
 
   const inputContextMult =
     triggersLongContextMultiplier && rawCtxInMult !== null && rawCtxInMult > 1
