@@ -41,7 +41,9 @@ const changes = Object.values(profiles).flatMap(p=>(p.routerDifferences??[]).map
   priorUSDperMillion:rate.prior, observedUSDperMillion:rate.observed, observationDate:p.observed,
   conditional:p.router.tariff.overrides.length>0, evidence:p.router.url
 })));
-if (changes.length) {
+if (!changes.length) {
+  writeFileSync(join(dest,'router-differences.csv'),'slug,route,revision,field,priorUSDperMillion,observedUSDperMillion,observationDate,conditional,evidence\n');
+} else {
   const csv = v => '"' + String(v).replaceAll('"','""') + '"';
   writeFileSync(join(dest,'router-differences.csv'),[Object.keys(changes[0]).join(','),
     ...changes.map(row=>Object.values(row).map(csv).join(','))].join('\n')+'\n');

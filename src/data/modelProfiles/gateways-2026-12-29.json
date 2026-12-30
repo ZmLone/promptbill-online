@@ -45,7 +45,8 @@
         "output": {
           "price": 0
         }
-      }
+      },
+      "status": "deprecated"
     },
     "venice-qwen-4-35b-a3b": {
       "source": "https://github.com/anomalyco/models.dev/blob/main/providers/venice/models/qwen-4-35b-a3b.toml",
@@ -1244,6 +1245,302 @@
           ]
         }
       }
+    },
+    "venice-amazon-ergo-1-0": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/venice/models/amazon-ergo-1-0.toml",
+      "blob": "13e34d8cd9b7618a7071a76d74bed8c97468d860",
+      "gateway": "venice",
+      "listing": "amazon-ergo-1-0",
+      "baseModel": "amazon/ergo-1.0",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "context": 1048568
+      },
+      "textPrice": {
+        "input": {
+          "price": 1,
+          "cache": {
+            "read": 0.03
+          }
+        },
+        "output": {
+          "price": 3
+        }
+      }
+    },
+    "venice-nvidia-nemotron-3-5-lightning-30b-a3b": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/venice/models/nvidia-nemotron-3-5-lightning-30b-a3b.toml",
+      "blob": "9fdfa5cba3d74065c685afa31c042664fd29a742",
+      "gateway": "venice",
+      "listing": "nvidia-nemotron-3-5-lightning-30b-a3b",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-28",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "structured_output": true
+      },
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 262144,
+        "output": 32768
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.075
+        },
+        "output": {
+          "price": 0.3
+        }
+      }
+    },
+    "chutes-amazon-fmr-ergo-tee": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/chutes/models/Amazon-FMR/Ergo-TEE.toml",
+      "blob": "6dd520d05c2ba7cd0202f76d8db677bab449f3e8",
+      "gateway": "chutes",
+      "listing": "Amazon-FMR/Ergo-TEE",
+      "baseModel": "amazon/ergo-1.0",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": true
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": null,
+      "limits": null,
+      "textPrice": {
+        "input": {
+          "price": 1.6,
+          "cache": {
+            "read": 0.0544
+          }
+        },
+        "output": {
+          "price": 5.05
+        }
+      }
+    },
+    "kilo-moonshotai-kimi-pro-latest": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/kilo/models/~moonshotai/kimi-pro-latest.toml",
+      "blob": "8edf36aa7e5e993a530a7f1a66c23525ab2f23dc",
+      "gateway": "kilo",
+      "listing": "~moonshotai/kimi-pro-latest",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "none",
+            "low",
+            "high",
+            "max"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 1048575
+      },
+      "textPrice": {
+        "input": {
+          "price": 2,
+          "cache": {
+            "read": 0.2
+          }
+        },
+        "output": {
+          "price": 10
+        }
+      }
+    },
+    "kilo-google-gemini-neon-latest": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/kilo/models/~google/gemini-neon-latest.toml",
+      "blob": "197a09e584b8719b251c7763901b37846f0c1fb4",
+      "gateway": "kilo",
+      "listing": "~google/gemini-neon-latest",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "tools": {
+          "supported": true
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true
+      },
+      "modalities": {
+        "input": [
+          "audio",
+          "application/pdf",
+          "image",
+          "text",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 943718
+      },
+      "textPrice": {
+        "input": {
+          "price": 3,
+          "cache": {
+            "read": 0.15
+          }
+        },
+        "output": {
+          "price": 15,
+          "reasoning": 15
+        }
+      }
+    },
+    "openrouter-google-gemini-carbon-latest": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/openrouter/models/~google/gemini-carbon-latest.toml",
+      "blob": "efc664191e7e2b321a6667145b1add54ae4e8959",
+      "gateway": "openrouter",
+      "listing": "~google/gemini-carbon-latest",
+      "baseModel": null,
+      "lastReportedRelease": "2026-11-30",
+      "capabilities": {
+        "tools": {
+          "supported": true,
+          "choice": [
+            "auto",
+            "none",
+            "required",
+            "tool"
+          ]
+        },
+        "reasoning": {
+          "supported": true,
+          "effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "structured_output": true,
+        "temperature": true,
+        "cache": {
+          "implicit": true,
+          "explicit": {
+            "ttl": [
+              "5m"
+            ],
+            "max_breakpoints": 1
+          }
+        }
+      },
+      "modalities": {
+        "input": [
+          "audio",
+          "application/pdf",
+          "image",
+          "text",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limits": {
+        "context": 1048576,
+        "output": 943718
+      },
+      "textPrice": {
+        "input": {
+          "price": 4,
+          "cache": {
+            "read": 0.2
+          }
+        },
+        "output": {
+          "price": 20,
+          "reasoning": 20
+        }
+      }
+    },
+    "nano-gpt-upstage-solar-mini-4-5": {
+      "source": "https://github.com/anomalyco/models.dev/blob/dev/providers/nano-gpt/models/upstage/solar-mini-4-5.toml",
+      "blob": "e133329e0118556d3358dab6985e01f70eb8aedd",
+      "gateway": "nano-gpt",
+      "listing": "upstage/solar-mini-4-5",
+      "baseModel": "upstage/solar-mini-4-5",
+      "lastReportedRelease": null,
+      "capabilities": {
+        "reasoning": {
+          "supported": false
+        },
+        "structured_output": true
+      },
+      "modalities": null,
+      "limits": {
+        "input": 524288
+      },
+      "textPrice": {
+        "input": {
+          "price": 0.03,
+          "cache": {
+            "read": 0.003
+          }
+        },
+        "output": {
+          "price": 0.12
+        }
+      }
     }
   },
   "withdrawn": {
@@ -1301,6 +1598,48 @@
       "host": "OpenRouter",
       "inactiveSince": "2026-12-19",
       "url": "https://openrouter.ai/z-ai/glm-4.5"
+    },
+    "vercel-stealth-tinsel-alpha": {
+      "host": "models.dev (Vercel AI Gateway)",
+      "inactiveSince": "2026-12-08",
+      "url": "https://github.com/anomalyco/models.dev/commit/84e51149820e52f5c17f9e4d19a9a5370a9664dc",
+      "removedPath": "providers/vercel/models/stealth/tinsel-alpha.toml"
+    },
+    "nano-gpt-arnict-sillying-beta": {
+      "host": "models.dev (NanoGPT)",
+      "inactiveSince": "2026-12-07",
+      "url": "https://github.com/anomalyco/models.dev/commit/3ade9ddc96a68d8f33eaf4668403950920289a0d",
+      "removedPath": "providers/nano-gpt/models/arnict/sillying-beta.toml"
+    },
+    "nano-gpt-arnict-sillying-beta-thinking": {
+      "host": "models.dev (NanoGPT)",
+      "inactiveSince": "2026-12-07",
+      "url": "https://github.com/anomalyco/models.dev/commit/3ade9ddc96a68d8f33eaf4668403950920289a0d",
+      "removedPath": "providers/nano-gpt/models/arnict/sillying-beta:thinking.toml"
+    },
+    "nano-gpt-lyber-ling-3-1-flash-abliterated": {
+      "host": "models.dev (NanoGPT)",
+      "inactiveSince": "2026-12-17",
+      "url": "https://github.com/anomalyco/models.dev/commit/6768254507dd6deccb1ff6e924f3ae4ed0eccff4",
+      "removedPath": "providers/nano-gpt/models/lyber/ling-3.1-flash-abliterated.toml"
+    },
+    "nano-gpt-tee-inkling-2-mini-uncensored": {
+      "host": "models.dev (NanoGPT)",
+      "inactiveSince": "2026-12-07",
+      "url": "https://github.com/anomalyco/models.dev/commit/dce78e853ac3aa356c942a1c3475a7886e453bfa",
+      "removedPath": "providers/nano-gpt/models/TEE/inkling-2-mini-uncensored.toml"
+    },
+    "nano-gpt-tee-gemma4-31b-heretic": {
+      "host": "models.dev (NanoGPT)",
+      "inactiveSince": "2026-12-09",
+      "url": "https://github.com/anomalyco/models.dev/commit/6ce73330fa9413a74663f5668e03fc2cbd7a1a7f",
+      "removedPath": "providers/nano-gpt/models/TEE/gemma4-31b-heretic.toml"
+    },
+    "openrouter-google-gemini-hydrogen-latest": {
+      "host": "models.dev (OpenRouter)",
+      "inactiveSince": "2026-12-19",
+      "url": "https://github.com/anomalyco/models.dev/commit/5a307bb3fd2b1bd3139e071f7910c4fe45ff5574",
+      "removedPath": "providers/openrouter/models/~google/gemini-hydrogen-latest.toml"
     }
   }
 }

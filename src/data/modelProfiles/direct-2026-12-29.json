@@ -262,7 +262,108 @@
             "input": "Explain the water cycle in two sentences."
           }
         }
-      }
+      },
+      "evaluations": [
+        {
+          "name": "SWE-sweep (mini-SWE)",
+          "value": 6.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Comparison table in Gemini Helium docs",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "value": 53.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "cheating-adjusted, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Agents' Last Exam v1.1 (ALE Claw)",
+          "value": 65,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "ALE Claw harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "AutomationBench v1.5 (Pass^5)",
+          "value": 24,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Pass^5, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "MKA (Climb WSR)",
+          "value": 43.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Climb WSR, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Video-MME-v2 (group score)",
+          "value": 56.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "group score, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "GraphWalks (256K-1M, BFS F1)",
+          "value": 76,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "256K to 1M BFS F1, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench-Science 0.1",
+          "value": 58.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "native harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "HLE-Diamond",
+          "value": 47.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        }
+      ]
     },
     "gpt-5-4-nano": {
       "direct": {
@@ -2391,13 +2492,51 @@
               "output": 20,
               "read": 0.2
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.1
+            }
+          ],
+          "scheduledQuotes": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "standard": [
+                {
+                  "above": 0,
+                  "input": 4,
+                  "output": 20,
+                  "read": 0.2,
+                  "writes": {
+                    "5m": 5
+                  }
+                }
+              ],
+              "batch": [
+                {
+                  "above": 0,
+                  "input": 2,
+                  "output": 10,
+                  "read": 0.1
+                }
+              ]
+            }
           ]
-        }
+        },
+        "outputLimitMode": "shared_with_context"
       },
       "release": {
         "date": "2026-11-10",
         "apiId": "gemini-4-carbon",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
     },
     "gemini-4-neon": {
@@ -2432,13 +2571,51 @@
               "output": 15,
               "read": 0.15
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 7.5,
+              "read": 0.075
+            }
+          ],
+          "scheduledQuotes": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "standard": [
+                {
+                  "above": 0,
+                  "input": 3,
+                  "output": 15,
+                  "read": 0.15,
+                  "writes": {
+                    "5m": 3.75
+                  }
+                }
+              ],
+              "batch": [
+                {
+                  "above": 0,
+                  "input": 1.5,
+                  "output": 7.5,
+                  "read": 0.075
+                }
+              ]
+            }
           ]
-        }
+        },
+        "outputLimitMode": "shared_with_context"
       },
       "release": {
         "date": "2026-11-18",
         "apiId": "gemini-4-neon",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
     },
     "gemini-4-hydrogen": {
@@ -2473,14 +2650,164 @@
               "output": 7.5,
               "read": 0.075
             }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 3.75,
+              "read": 0.0375
+            }
+          ],
+          "scheduledQuotes": [
+            {
+              "effectiveFrom": "2027-01-12",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "standard": [
+                {
+                  "above": 0,
+                  "input": 1.5,
+                  "output": 7.5,
+                  "read": 0.075,
+                  "writes": {
+                    "5m": 1.875
+                  }
+                }
+              ],
+              "batch": [
+                {
+                  "above": 0,
+                  "input": 0.75,
+                  "output": 3.75,
+                  "read": 0.0375
+                }
+              ]
+            }
           ]
-        }
+        },
+        "outputLimitMode": "shared_with_context"
       },
       "release": {
         "date": "2026-11-12",
         "apiId": "gemini-4-hydrogen",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
-      }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-sweep (mini-SWE)",
+          "value": 5.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "mini-SWE harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "SWE-sweep (Antigravity CLI)",
+          "value": 13.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Antigravity CLI harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "value": 59.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "cheating-adjusted, Antigravity CLI",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Agents' Last Exam v1.1 (ALE Claw)",
+          "value": 67.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "ALE Claw harness",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "AutomationBench v1.5 (Pass^5)",
+          "value": 44,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Pass^5",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "MKA (Climb WSR)",
+          "value": 53.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Climb WSR",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Video-MME-v2 (group score)",
+          "value": 64.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "group score",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "GraphWalks (256K-1M, BFS F1)",
+          "value": 58.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "256K to 1M BFS F1",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench-Science 0.1",
+          "value": 52.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "native harness",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "HLE-Diamond",
+          "value": 58.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        }
+      ]
     },
     "text-embedding-3-small": {
       "direct": {
@@ -2719,10 +3046,27 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06",
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-11-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -2779,10 +3123,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-22",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -2839,12 +3199,129 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
-      }
+      },
+      "earliestShutdown": {
+        "date": "2027-09-28",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-sweep (mini-SWE)",
+          "value": 6.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Comparison table in Gemini Helium docs",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "value": 63.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "cheating-adjusted, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Agents' Last Exam v1.1 (ALE Claw)",
+          "value": 68.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "ALE Claw harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "AutomationBench v1.5 (Pass^5)",
+          "value": 35,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Pass^5, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "MKA (Climb WSR)",
+          "value": 52,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Climb WSR, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Video-MME-v2 (group score)",
+          "value": 49,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "group score, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "GraphWalks (256K-1M, BFS F1)",
+          "value": 77.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "256K to 1M BFS F1, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench-Science 0.1",
+          "value": 59.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "native harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "HLE-Diamond",
+          "value": 53.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        }
+      ]
     },
     "claude-haiku-5-5": {
       "direct": {
@@ -2914,7 +3391,8 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06"
       },
       "availability": {
         "status": "Active",
@@ -2923,6 +3401,10 @@
       "release": {
         "date": "2026-10-07",
         "url": "https://www.anthropic.com/news/claude-haiku-5-5"
+      },
+      "earliestShutdown": {
+        "date": "2027-10-07",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-fable-5-1": {
@@ -2978,10 +3460,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-01",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3038,10 +3536,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-07-24",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3098,10 +3612,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-30",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3158,10 +3688,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3218,10 +3764,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-05-28",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3278,10 +3840,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-04-16",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3343,6 +3921,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-02-17",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-opus-4-6": {
@@ -3403,6 +3985,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-02-05",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-opus-4-5": {
@@ -3418,7 +4004,8 @@
       },
       "shutdown": {
         "date": "2027-01-22",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-opus-5-6"
       }
     },
     "claude-haiku-4-5": {
@@ -3479,6 +4066,10 @@
       "availability": {
         "status": "Active",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2026-10-15",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
     "claude-sonnet-4-5": {
@@ -3494,7 +4085,8 @@
       },
       "shutdown": {
         "date": "2026-11-30",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-sonnet-5-6"
       }
     },
     "claude-opus-4-1": {
@@ -3510,7 +4102,8 @@
       },
       "shutdown": {
         "date": "2026-08-05",
-        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "replacementId": "claude-opus-4-8"
       }
     },
     "claude-mythos-5-2": {
@@ -3566,10 +4159,27 @@
               }
             ]
           }
-        }
+        },
+        "knowledgeCutoff": "2026-06",
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-11-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3626,10 +4236,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-06-09",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3686,10 +4312,26 @@
               }
             ]
           }
-        }
+        },
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k"
+            ],
+            "effectiveDate": "2026-10-21",
+            "behavior": "Removed in API version 2026-10-21 (returns HTTP 400)",
+            "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          }
+        ]
       },
       "availability": {
         "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "earliestShutdown": {
+        "date": "2027-09-01",
         "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
       }
     },
@@ -3789,6 +4431,28 @@
         "date": "2026-06-30",
         "apiId": "gemini-3.1-flash-lite-image",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-flash-lite-image",
+        "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+        "context": 65536,
+        "outputLimit": 4096,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "document"
+        ],
+        "outputs": [
+          "image",
+          "text"
+        ],
+        "tools": false,
+        "jsonSchema": false
       }
     },
     "gemini-3-1-flash-image": {
@@ -3931,7 +4595,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-2-5-flash-image": {
       "unitRates": [
@@ -4148,7 +4816,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "codestral-embed": {
       "unitRates": [
@@ -4160,7 +4832,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-nano-banana-3": {
       "unitRates": [
@@ -4245,7 +4921,11 @@
           "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
           "tier": "Ultra"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://bfl.ai/pricing"
+      }
     },
     "genie-4": {
       "unitRates": [
@@ -4325,7 +5005,11 @@
           "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
           "tier": "V2V FHD"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://bfl.ai/pricing"
+      }
     },
     "runway-gen-4-5": {
       "unitRates": [
@@ -4337,7 +5021,11 @@
           "source": "https://docs.dev.runwayml.com/guides/pricing/",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.dev.runwayml.com/guides/pricing"
+      }
     },
     "runway-gen-4-turbo": {
       "unitRates": [
@@ -4349,7 +5037,11 @@
           "source": "https://docs.dev.runwayml.com/guides/pricing/",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.dev.runwayml.com/guides/pricing"
+      }
     },
     "voxtral-mini-transcribe-3-1": {
       "unitRates": [
@@ -4361,7 +5053,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/inference/pricing"
+      }
     },
     "gemini-transcribe-1": {
       "unitRates": [
@@ -4422,7 +5118,11 @@
           "source": "https://deepgram.com/pricing",
           "tier": "Growth (Multilingual)"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://deepgram.com/pricing"
+      }
     },
     "lyria-4": {
       "unitRates": [
@@ -4597,7 +5297,11 @@
           "source": "https://deepgram.com/pricing",
           "tier": "Growth"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://deepgram.com/pricing"
+      }
     },
     "deepseek-v3-2": {
       "observations": [
@@ -4627,19 +5331,252 @@
           "unit": "1M text tokens",
           "url": "https://github.com/ZmLone/promptbill-online/commit/8ac3cc3d446880ae8c8103b0f765f86d7da36e2f"
         }
-      ]
+      ],
+      "release": {
+        "date": "2025-12-01",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+        "scope": "model weights"
+      }
     },
     "qwen-3-7-flash": {
-      "identityReview": "qwen3-7-flash"
+      "identityReview": "qwen3-7-flash",
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.7-flash",
+        "snapshot": "qwen3.7-flash-2026-07-15",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+        "context": 1000000,
+        "maxInputTokens": 991808,
+        "maxInputTokensThinking": 983616,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Singapore / Global / US",
+            "rpm": 15000,
+            "tpm": 5000000
+          },
+          {
+            "tier": "China (Beijing)",
+            "rpm": 30000,
+            "tpm": 5000000
+          }
+        ],
+        "quote": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "region": "Singapore (International) / US",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.03,
+              "output": 0.13,
+              "read": 0.006,
+              "writes": {
+                "explicit": 0.038
+              }
+            },
+            {
+              "above": 32000,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.02,
+              "writes": {
+                "explicit": 0.125
+              }
+            },
+            {
+              "above": 256000,
+              "input": 0.2,
+              "output": 0.8,
+              "read": 0.04,
+              "writes": {
+                "explicit": 0.25
+              }
+            }
+          ]
+        }
+      }
     },
     "qwen3-7-flash": {
-      "identityReview": "qwen-3-7-flash"
+      "identityReview": "qwen-3-7-flash",
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.7-flash",
+        "snapshot": "qwen3.7-flash-2026-07-15",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+        "context": 1000000,
+        "maxInputTokens": 991808,
+        "maxInputTokensThinking": 983616,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Singapore / Global / US",
+            "rpm": 15000,
+            "tpm": 5000000
+          },
+          {
+            "tier": "China (Beijing)",
+            "rpm": 30000,
+            "tpm": 5000000
+          }
+        ],
+        "quote": {
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "region": "Singapore (International) / US",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.03,
+              "output": 0.13,
+              "read": 0.006,
+              "writes": {
+                "explicit": 0.038
+              }
+            },
+            {
+              "above": 32000,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.02,
+              "writes": {
+                "explicit": 0.125
+              }
+            },
+            {
+              "above": 256000,
+              "input": 0.2,
+              "output": 0.8,
+              "read": 0.04,
+              "writes": {
+                "explicit": 0.25
+              }
+            }
+          ]
+        }
+      }
     },
     "cohere-command-r7b": {
-      "identityReview": "command-r7b-12-2024"
+      "identityReview": "command-r7b-12-2024",
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-12-13",
+        "url": "https://docs.cohere.com/changelog/command-r-7b"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r7b-12-2024",
+        "url": "https://docs.cohere.com/docs/command-r7b",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/docs/command-r7b",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.0375,
+              "output": 0.15
+            }
+          ]
+        }
+      }
     },
     "command-r7b-12-2024": {
-      "identityReview": "cohere-command-r7b"
+      "identityReview": "cohere-command-r7b",
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-12-13",
+        "url": "https://docs.cohere.com/changelog/command-r-7b"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r7b-12-2024",
+        "url": "https://docs.cohere.com/docs/command-r7b",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/docs/command-r7b",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.0375,
+              "output": 0.15
+            }
+          ]
+        }
+      }
     },
     "gemini-4-argon": {
       "release": {
@@ -4660,6 +5597,57 @@
         "date": "2026-09-02",
         "apiId": "gemini-3.8-flash",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/pricing"
+      },
+      "direct": {
+        "apiId": "gemini-3.8-flash",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "validThrough": "2026-12-31",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 3.75,
+              "read": 0.075
+            }
+          ],
+          "scheduledQuotes": [
+            {
+              "effectiveFrom": "2027-01-01",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "standard": [
+                {
+                  "above": 0,
+                  "input": 1.5,
+                  "output": 7.5,
+                  "read": 0.15
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     "gemini-3-7-flash": {
@@ -4686,9 +5674,54 @@
     "gemini-3-5-flash-lite": {
       "release": {
         "date": "2026-07-21",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite"
+      },
+      "direct": {
         "apiId": "gemini-3.5-flash-lite",
-        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
-      }
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "evaluations": [
+        {
+          "name": "SWE-Bench Pro",
+          "value": 54.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini 3.5 Flash-Lite announcement",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/",
+          "date": "2026-07-21"
+        },
+        {
+          "name": "OSWorld-Verified",
+          "value": 74,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini 3.5 Flash-Lite announcement",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/",
+          "date": "2026-07-21"
+        }
+      ]
     },
     "gemini-3-5-flash": {
       "release": {
@@ -4706,21 +5739,102 @@
     },
     "gemini-3-1-flash-lite": {
       "release": {
-        "date": "2026-05-07",
-        "apiId": "gemini-3.1-flash-lite",
-        "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+        "date": "2026-03-03",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-flash-lite/"
       },
       "earliestShutdown": {
         "date": "2027-05-07",
         "replacementId": "gemini-3.5-flash-lite",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
-      }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-flash-lite",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.25,
+              "output": 1.5,
+              "read": 0.025
+            }
+          ]
+        }
+      },
+      "evaluations": [
+        {
+          "name": "GPQA Diamond",
+          "value": 86.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini 3.1 Flash-Lite announcement",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-flash-lite/",
+          "date": "2026-03-03"
+        },
+        {
+          "name": "MMMU Pro",
+          "value": 76.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini 3.1 Flash-Lite announcement",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-flash-lite/",
+          "date": "2026-03-03"
+        }
+      ]
     },
     "gemini-3-1-pro-preview": {
       "release": {
         "date": "2026-02-19",
         "apiId": "gemini-3.1-pro-preview",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview"
+      },
+      "direct": {
+        "apiId": "gemini-3.1-pro-preview",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
       }
     },
     "gemini-3-flash-preview": {
@@ -4747,6 +5861,42 @@
         "date": "2025-07-22",
         "apiId": "gemini-2.5-flash-lite",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-lite"
+      },
+      "direct": {
+        "apiId": "gemini-2.5-flash-lite",
+        "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-lite",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.1,
+              "output": 0.4,
+              "read": 0.01
+            }
+          ]
+        }
       }
     },
     "gemini-3-1-flash-image-preview": {
@@ -4778,6 +5928,28 @@
         "date": "2026-11-05",
         "apiId": "gemini-omni-1.2-flash",
         "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://aistudio.google.com/docs/models/gemini-omni-flash"
+      },
+      "direct": {
+        "apiId": "gemini-omni-1.2-flash",
+        "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+        "context": 131072,
+        "outputLimit": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ]
       }
     },
     "gemini-omni-1-1-flash": {
@@ -4804,7 +5976,11 @@
           "source": "https://docs.mistral.ai/inference/pricing",
           "tier": "Standard"
         }
-      ]
+      ],
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/voxtral-mini-tts-3-1"
+      }
     },
     "liquid-d1-3-ultra": {
       "decisionRate": {
@@ -4814,6 +5990,29 @@
         "unit": "1M tokens",
         "input": 0.042,
         "output": 0
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.liquid.ai/api/models"
+      },
+      "release": {
+        "date": "2026-12-01",
+        "url": "https://www.liquid.ai/api"
+      },
+      "direct": {
+        "apiId": "d1.3-ultra",
+        "url": "https://docs.liquid.ai/api/models",
+        "context": 65536,
+        "inputs": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "outputs": [
+          "decision"
+        ],
+        "outputLimitMode": "not_applicable",
+        "outputLimit": null
       }
     },
     "flux-2-pro": {
@@ -4824,13 +6023,65 @@
         "generation": 0.03,
         "editing": 0.045,
         "mode": "starting prices only"
-      }
+      },
+      "availability": {
+        "status": "Active",
+        "url": "https://bfl.ai/pricing"
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Text-to-image output",
+          "amount": 0.03,
+          "unit": "per_megapixel",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Text-to-Image"
+        },
+        {
+          "index": 1,
+          "metric": "Image editing output",
+          "amount": 0.045,
+          "unit": "per_megapixel",
+          "source": "https://help.bfl.ai/articles/7986977817-what-are-the-costs-associated-with-using-your-models",
+          "tier": "Image Editing"
+        }
+      ]
     },
     "mistral-large-2407": {
       "routeReview": {
         "url": "https://openrouter.ai/mistralai/mistral-large-2407",
         "resolvedListing": "mistralai/mistral-large-2512",
         "action": "Do not transfer terms from a different model revision"
+      },
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07"
+      },
+      "release": {
+        "date": "2024-07-24",
+        "url": "https://docs.mistral.ai/resources/release-notes/2024-07-24-mistral-large-2-release"
+      },
+      "shutdown": {
+        "date": "2025-03-30",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "replacementId": "mistral-large-3"
+      },
+      "license": {
+        "name": "Mistral Research License (MRL)",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-large-2407",
+        "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07",
+        "context": 131072,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true
       }
     },
     "mistral-large": {
@@ -4838,7 +6089,2468 @@
         "url": "https://openrouter.ai/mistralai/mistral-large",
         "resolvedListing": "mistralai/mistral-large-4-0",
         "action": "Do not transfer terms from a different model revision"
+      },
+      "release": {
+        "date": "2024-02-26",
+        "url": "https://docs.mistral.ai/resources/release-note/2024-02-26-mistral-large-and-mistral-small-api-endpoints"
+      },
+      "shutdown": {
+        "date": "2025-06-16",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-3"
       }
+    },
+    "command-r-08-2024": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-08-30",
+        "url": "https://docs.cohere.com/changelog/command-gets-refreshed"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r-08-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r-08-2024",
+        "url": "https://docs.cohere.com/docs/command-r",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://docs.cohere.com/changelog/command-gets-refreshed",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.15,
+              "output": 0.6
+            }
+          ]
+        }
+      }
+    },
+    "command-r-plus-08-2024": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2024-08-30",
+        "url": "https://docs.cohere.com/changelog/command-gets-refreshed"
+      },
+      "license": {
+        "name": "CC-BY-NC-4.0 (Cohere Labs AUP)",
+        "url": "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "command-r-plus-08-2024",
+        "url": "https://docs.cohere.com/docs/models",
+        "context": 128000,
+        "outputLimit": 4000,
+        "cutoff": "2024-06-01",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "quote": {
+          "url": "https://cohere.com/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2.5,
+              "output": 10
+            }
+          ]
+        }
+      }
+    },
+    "command-a-plus": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.cohere.com/docs/models"
+      },
+      "release": {
+        "date": "2026-05-20",
+        "url": "https://docs.cohere.com/changelog/command-a-plus-05-2026"
+      },
+      "direct": {
+        "apiId": "command-a-plus-05-2026",
+        "url": "https://docs.cohere.com/docs/command-a-plus",
+        "context": 128000,
+        "outputLimit": 64000,
+        "cutoff": "2025-04-01",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "gpt-3-5-turbo-16k": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo-16k-0613"
+      },
+      "shutdown": {
+        "date": "2024-09-13",
+        "url": "https://developers.openai.com/api/docs/deprecations",
+        "replacementId": "gpt-4o-mini"
+      },
+      "direct": {
+        "apiId": "gpt-3.5-turbo-16k-0613",
+        "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo-16k-0613",
+        "context": 16385,
+        "outputLimit": 4096,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    },
+    "flux-3-1-image": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.bfl.ai/flux_3_1/flux31_image_overview"
+      },
+      "release": {
+        "date": "2026-12-03",
+        "url": "https://bfl.ai/blog/flux-3-1"
+      },
+      "unitRates": [
+        {
+          "index": 0,
+          "metric": "Fast mode (1 MP image)",
+          "amount": 0.015,
+          "unit": "per_image",
+          "source": "https://docs.bfl.ai/quick_start/pricing",
+          "tier": "Fast (1 MP)"
+        },
+        {
+          "index": 1,
+          "metric": "Quality mode (1 MP image)",
+          "amount": 0.03,
+          "unit": "per_image",
+          "source": "https://bfl.ai/blog/flux-3-1",
+          "tier": "Quality (1 MP)"
+        }
+      ]
+    },
+    "deepseek-v4-1-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-flash",
+        "snapshot": "DeepSeek-V4.1-Flash-1214",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "timeWindows": [
+          {
+            "name": "Peak",
+            "utcRanges": [
+              "01:00-04:00",
+              "06:00-10:00"
+            ],
+            "days": "Mon-Fri excl. Chinese holidays",
+            "url": "https://api-docs.deepseek.com/quick_start/pricing"
+          },
+          {
+            "name": "Off-peak",
+            "utcRanges": [
+              "00:00-01:00",
+              "04:00-06:00",
+              "10:00-24:00"
+            ],
+            "days": "All days (all day Sat/Sun & Chinese holidays)",
+            "url": "https://api-docs.deepseek.com/quick_start/pricing"
+          }
+        ]
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 4.1",
+          "value": 61.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "Terminal Bench Science 0.1",
+          "value": 46.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "SWE-sweep",
+          "value": 13.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1214 evaluated using Claude Code harness.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "OSWorld V2.1 (offline subset)",
+          "value": 83.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Official offline subset (82 tasks without internet access).",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        },
+        {
+          "name": "THU-ResearchMath",
+          "value": 65.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Private test set of 65 research-level mathematics problems from Tsinghua University.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-12-14"
+        }
+      ]
+    },
+    "deepseek-v4-1-flash-1017": {
+      "release": {
+        "date": "2026-10-17",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-flash",
+        "snapshot": "DeepSeek-V4.1-Flash-1017",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      },
+      "evaluations": [
+        {
+          "name": "HLE (without tools)",
+          "value": 42.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4.1-Flash-1017 full HLE without tools (44.0% on pure-text subset).",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "value": 42.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Claude Code framework.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "value": 77,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Mini-SWE-V2 framework.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "Chartography (with tools)",
+          "value": 83,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Reported in DeepSeek-V4.1-Flash-1017 update.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "BabyVision (with tools)",
+          "value": 92.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Reported in DeepSeek-V4.1-Flash-1017 update.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        },
+        {
+          "name": "ZeroBench-main (with tools, Pass@5)",
+          "value": 51,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Evaluated with Pass@5.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-10-17"
+        }
+      ]
+    },
+    "deepseek-v4-pro-0813": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-08-13",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-v4-pro",
+        "snapshot": "DeepSeek-V4-Pro-0813",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "timeWindows": [
+          {
+            "name": "Peak",
+            "utcRanges": [
+              "01:00-04:00",
+              "06:00-10:00"
+            ],
+            "days": "Mon-Fri excl. Chinese holidays",
+            "url": "https://api-docs.deepseek.com/quick_start/pricing"
+          },
+          {
+            "name": "Off-peak",
+            "utcRanges": [
+              "00:00-01:00",
+              "04:00-06:00",
+              "10:00-24:00"
+            ],
+            "days": "All days (all day Sat/Sun & Chinese holidays)",
+            "url": "https://api-docs.deepseek.com/quick_start/pricing"
+          }
+        ]
+      },
+      "evaluations": [
+        {
+          "name": "HLE (without tools)",
+          "value": 42.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "HLE (with tools)",
+          "value": 60,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 87.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 62.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        },
+        {
+          "name": "Toolathlon-Verified",
+          "value": 74.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "GA DeepSeek-V4-Pro-0813 release benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-13"
+        }
+      ]
+    },
+    "deepseek-v4-pro": {
+      "availability": {
+        "status": "Active",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-04-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "direct": {
+        "apiId": "deepseek-v4-pro",
+        "snapshot": "DeepSeek-V4-Pro-0813",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing",
+        "context": 1000000,
+        "outputLimit": 393216,
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-08-21",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 83.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 59.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        },
+        {
+          "name": "Chartography",
+          "value": 64.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V4-Flash-Vision-Exp multimodal agent benchmark.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-08-21"
+        }
+      ]
+    },
+    "deepseek-v4-flash-0731": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-07-31",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      },
+      "evaluations": [
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 82.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        },
+        {
+          "name": "DeepSWE",
+          "value": 54.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        },
+        {
+          "name": "Toolathlon-Verified",
+          "value": 70.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek Harness minimal mode, max effort, top_p=0.95, temp=1.0.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2026-07-31"
+        }
+      ]
+    },
+    "deepseek-v4-flash": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/quick_start/pricing"
+      },
+      "release": {
+        "date": "2026-04-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-09-10",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      }
+    },
+    "deepseek-chat": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "shutdown": {
+        "date": "2026-07-24",
+        "url": "https://api-docs.deepseek.com/updates/",
+        "replacementId": "deepseek-flash"
+      }
+    },
+    "deepseek-v3-2-exp": {
+      "release": {
+        "date": "2025-09-29",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
+        "scope": "model weights"
+      }
+    },
+    "deepseek-v3-1-terminus": {
+      "release": {
+        "date": "2025-09-22",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://github.com/deepseek-ai/deepseek-v3",
+        "scope": "code and weights (check repo model license)"
+      }
+    },
+    "deepseek-chat-v3-1": {
+      "release": {
+        "date": "2025-08-21",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "evaluations": [
+        {
+          "name": "SWE-bench Verified",
+          "value": 66,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        },
+        {
+          "name": "SWE-bench Multilingual",
+          "value": 54.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        },
+        {
+          "name": "Terminal-bench",
+          "value": 31.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3.1 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-08-21"
+        }
+      ]
+    },
+    "deepseek-r1-0528": {
+      "release": {
+        "date": "2025-05-28",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+        "scope": "model weights"
+      },
+      "evaluations": [
+        {
+          "name": "AIME 2025",
+          "value": 87.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "GPQA",
+          "value": 81,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "LiveCodeBench v6",
+          "value": 73.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        },
+        {
+          "name": "Aider",
+          "value": 71.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "Pass@1, DeepSeek-R1-0528 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-05-28"
+        }
+      ]
+    },
+    "deepseek-chat-v3-0324": {
+      "release": {
+        "date": "2025-03-24",
+        "url": "https://api-docs.deepseek.com/updates/"
+      },
+      "evaluations": [
+        {
+          "name": "MMLU-Pro",
+          "value": 81.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "GPQA",
+          "value": 68.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "AIME",
+          "value": 59.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        },
+        {
+          "name": "LiveCodeBench",
+          "value": 49.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "DeepSeek",
+          "type": "vendor",
+          "method": "DeepSeek-V3-0324 release note.",
+          "url": "https://api-docs.deepseek.com/updates/",
+          "date": "2025-03-24"
+        }
+      ]
+    },
+    "grok-4-7": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/grok-4-7"
+      },
+      "release": {
+        "date": "2026-09-21",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.7",
+        "url": "https://docs.x.ai/developers/grok-4-7",
+        "context": 500000,
+        "cutoff": "2026-05",
+        "outputLimitNote": "No separate text output limit; bounded by 500,000-token context window.",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "outputLimitMode": "shared_with_context",
+        "regionalOffers": [
+          {
+            "region": "us-regional",
+            "serviceTier": "US Data Residency (+10%)",
+            "currency": "USD",
+            "input": 2.2,
+            "output": 6.6,
+            "url": "https://docs.grok.com/developers/pricing"
+          },
+          {
+            "region": "global-fast",
+            "serviceTier": "Fast (2x speed & price)",
+            "currency": "USD",
+            "input": 4,
+            "output": 12,
+            "url": "https://docs.grok.com/developers/pricing"
+          }
+        ]
+      },
+      "evaluations": [
+        {
+          "name": "LatchBio Biosafety",
+          "value": 62.4,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "Grok 4.7 launch report",
+          "url": "https://spacexsi.com/news/grok-4-7",
+          "date": "2026-09-21"
+        }
+      ]
+    },
+    "grok-4-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/models/grok-4.6"
+      },
+      "release": {
+        "date": "2026-08-12",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.6",
+        "url": "https://docs.x.ai/developers/models/grok-4.6",
+        "context": 500000,
+        "outputLimitNote": "No separate text output limit; bounded by 500,000-token context window.",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Standard",
+            "rps": 150,
+            "tpm": 50000000
+          }
+        ],
+        "outputLimitMode": "shared_with_context",
+        "regionalOffers": [
+          {
+            "region": "us-regional",
+            "serviceTier": "US Data Residency (+10%)",
+            "currency": "USD",
+            "input": 2.2,
+            "output": 6.6,
+            "url": "https://docs.grok.com/developers/pricing"
+          },
+          {
+            "region": "global-fast",
+            "serviceTier": "Fast (2x speed & price)",
+            "currency": "USD",
+            "input": 4,
+            "output": 12,
+            "url": "https://docs.grok.com/developers/pricing"
+          }
+        ]
+      },
+      "evaluations": [
+        {
+          "name": "LatchBio BioSecBench-Refusal",
+          "value": 62.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "trial-weighted harmonic mean across harnesses",
+          "url": "https://spacexsi.com/news/biosafety-at-the-frontier",
+          "date": "2026-09-01"
+        },
+        {
+          "name": "BioSecBench-Surveillance",
+          "value": 53.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "average success rate",
+          "url": "https://spacexsi.com/news/biosafety-at-the-frontier",
+          "date": "2026-09-01"
+        }
+      ]
+    },
+    "grok-4-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.x.ai/developers/models/grok-4.5"
+      },
+      "release": {
+        "date": "2026-07-08",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.5",
+        "url": "https://docs.x.ai/developers/models/grok-4.5",
+        "context": 500000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "usageTiers": [
+          {
+            "tier": "Standard",
+            "rps": 150,
+            "tpm": 50000000
+          }
+        ],
+        "outputLimitMode": "shared_with_context"
+      },
+      "evaluations": [
+        {
+          "name": "DeepSWE 1.0",
+          "value": 62,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "Datacurve eval, provider harness run by AA",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "date": "2026-07-16"
+        },
+        {
+          "name": "DeepSWE 1.1",
+          "value": 53,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "mini-swe-agent harness run by Datacurve",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "date": "2026-07-16"
+        },
+        {
+          "name": "SWE Marathon (pass@1)",
+          "value": 29,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "pass@1 resolution rate",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "date": "2026-07-16"
+        },
+        {
+          "name": "Terminal Bench 2.1",
+          "value": 83.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "Grok 4.5 launch report",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "date": "2026-07-16"
+        },
+        {
+          "name": "SWE-Bench Pro",
+          "value": 64.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "xAI / SpaceXSI",
+          "type": "vendor",
+          "method": "resolve rate",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "date": "2026-07-16"
+        }
+      ]
+    },
+    "grok-4-3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/models/grok-4.3"
+      },
+      "direct": {
+        "apiId": "grok-4.3",
+        "url": "https://docs.grok.com/developers/models/grok-4.3",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "outputLimitMode": "shared_with_context"
+      }
+    },
+    "grok-4-20": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/models/grok-4.20"
+      },
+      "release": {
+        "date": "2026-03-10",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.20",
+        "url": "https://docs.grok.com/developers/models/grok-4.20",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "outputLimitMode": "shared_with_context"
+      }
+    },
+    "grok-4-20-multi-agent": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.grok.com/developers/pricing"
+      },
+      "release": {
+        "date": "2026-03-10",
+        "url": "https://docs.grok.com/developers/release-notes"
+      },
+      "direct": {
+        "apiId": "grok-4.20-multi-agent-0309",
+        "url": "https://docs.grok.com/developers/pricing",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "outputLimitMode": "shared_with_context"
+      }
+    },
+    "mistral-large-4-0": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0"
+      },
+      "license": {
+        "name": "Mistral Ecosystem Open Weight License",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-large-4-0",
+        "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "mistral-small-2603": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "mistral-small-2603",
+        "url": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-14b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-14b-2512",
+        "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-8b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-8b-2512",
+        "url": "https://docs.mistral.ai/models",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "ministral-3b-2512": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+        "scope": "model weights"
+      },
+      "direct": {
+        "apiId": "ministral-3b-2512",
+        "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+        "context": 262144,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true
+      }
+    },
+    "codestral-2508": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-12-31",
+        "url": "https://docs.mistral.ai/models"
+      }
+    },
+    "mistral-large-2512": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2027-04-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-4-0"
+      }
+    },
+    "mistral-medium-3-5": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2027-04-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-large-4-0"
+      }
+    },
+    "devstral-2512": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-medium-3-5"
+      }
+    },
+    "mistral-nemo": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "ministral-8b-2512"
+      }
+    },
+    "mistral-small-3-2-24b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2026-07-31",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mixtral-8x22b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-03-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-small-3-1-24b-instruct": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-11-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-small-24b-instruct-2501": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-11-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "mistral-saba": {
+      "availability": {
+        "status": "Retired",
+        "url": "https://docs.mistral.ai/models"
+      },
+      "shutdown": {
+        "date": "2025-09-30",
+        "url": "https://docs.mistral.ai/models",
+        "replacementId": "mistral-small-2603"
+      }
+    },
+    "gemma-4-31b-it": {
+      "release": {
+        "date": "2026-04-02",
+        "url": "https://huggingface.co/google/gemma-4-31B-it"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-4-31B-it"
+      }
+    },
+    "gemma-4-26b-a4b-it": {
+      "release": {
+        "date": "2026-04-02",
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      }
+    },
+    "gemma-3-27b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-27b-it"
+      }
+    },
+    "gemma-3-12b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-12b-it"
+      }
+    },
+    "gemma-3-4b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-3-4b-it"
+      }
+    },
+    "gemma-2-27b-it": {
+      "license": {
+        "name": "Gemma Terms of Use",
+        "scope": "model weights",
+        "url": "https://huggingface.co/google/gemma-2-27b-it"
+      }
+    },
+    "llama-4-maverick": {
+      "release": {
+        "date": "2025-04-05",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights (700M MAU commercial threshold)",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-4-scout": {
+      "release": {
+        "date": "2025-04-05",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights (700M MAU commercial threshold)",
+        "url": "https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-guard-4-12b": {
+      "release": {
+        "date": "2025-04-29",
+        "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B"
+      },
+      "license": {
+        "name": "Llama 4 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-Guard-4-12B"
+      }
+    },
+    "llama-3-3-70b-instruct": {
+      "release": {
+        "date": "2024-12-06",
+        "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.3 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/LICENSE"
+      }
+    },
+    "llama-3-2-3b-instruct": {
+      "release": {
+        "date": "2024-09-25",
+        "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.2 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      }
+    },
+    "llama-3-1-70b-instruct": {
+      "release": {
+        "date": "2024-07-23",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.1 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct"
+      }
+    },
+    "llama-3-1-8b-instruct": {
+      "release": {
+        "date": "2024-07-23",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+      },
+      "license": {
+        "name": "Llama 3.1 Community License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct"
+      }
+    },
+    "qwen4-max": {
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
+      },
+      "direct": {
+        "apiId": "qwen4-max",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+        "note": "Max input 991,808 (983,616 thinking); thinking output up to 262,144 tokens; International/Virginia $1.50/$4.50, Global/Beijing $1.413/$4.24 (Batch $0.707/$2.12 Beijing only); 30,000 RPM / 5M TPM Global (15,000 RPM / 3M TPM Virginia). qwen4-max-preview retired 2026-11-25.",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 4.5
+            }
+          ]
+        },
+        "regionalOffers": [
+          {
+            "region": "global-beijing",
+            "currency": "USD",
+            "input": 1.413,
+            "output": 4.24,
+            "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
+          },
+          {
+            "region": "beijing-batch",
+            "serviceTier": "Batch File API",
+            "currency": "USD",
+            "input": 0.707,
+            "output": 2.12,
+            "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
+          }
+        ]
+      }
+    },
+    "qwen3-8-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+      },
+      "direct": {
+        "apiId": "qwen3.8-flash",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+        "note": "Max CoT up to 262,144 tokens; International/US/EU/HK $0.15/$0.47 (cache read $0.016, explicit create $0.20); Global/Beijing $0.113/$0.382 (cache read $0.014, create $0.177); 15,000 RPM / 2.5M TPM (EU/JP 250K TPM).",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.15,
+              "output": 0.47,
+              "read": 0.016,
+              "writes": {
+                "explicit": 0.2
+              }
+            }
+          ]
+        },
+        "regionalOffers": [
+          {
+            "region": "global-beijing",
+            "currency": "USD",
+            "input": 0.113,
+            "output": 0.382,
+            "read": 0.014,
+            "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
+          }
+        ]
+      }
+    },
+    "qwen3-6-35b-a3b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-6-27b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.6-27B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-5-35b-a3b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/main/LICENSE"
+      }
+    },
+    "qwen3-5-9b": {
+      "license": {
+        "name": "Apache-2.0",
+        "scope": "model weights",
+        "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      }
+    },
+    "glm-5-4": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "direct": {
+        "apiId": "glm-5.4",
+        "context": 1000000,
+        "outputLimit": 131072,
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "url": "https://docs.z.ai/guides/llm/glm-5.4",
+        "note": "Loop Transformer architecture with thinking mode; direct Z.ai API $1.40/$0.26 cached/$4.40 per 1M tokens (cache storage limited-time free).",
+        "quote": {
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.4,
+              "output": 4.4,
+              "read": 0.26
+            }
+          ]
+        },
+        "regionalOffers": [
+          {
+            "region": "eu-mistral-cloud",
+            "serviceTier": "Sovereign EU (Mistral Cloud)",
+            "currency": "USD",
+            "input": 1.4,
+            "output": 4.4,
+            "read": 0.18,
+            "url": "https://docs.mistral.ai/inference/pricing"
+          }
+        ]
+      },
+      "release": {
+        "date": "2026-11-23",
+        "url": "https://z.ai/blog/glm-5.4"
+      }
+    },
+    "glm-5-3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flashx": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-3-flashx-legal": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-2": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5-1": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-7": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-7-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-6v": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-5": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "license": {
+        "name": "MIT",
+        "scope": "model weights",
+        "url": "https://huggingface.co/zai-org/GLM-4.5/blob/main/README.md"
+      }
+    },
+    "glm-4-5v": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      }
+    },
+    "glm-4-5-air": {
+      "availability": {
+        "status": "Active",
+        "url": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "license": {
+        "name": "MIT",
+        "scope": "model weights",
+        "url": "https://huggingface.co/zai-org/GLM-4.5-Air"
+      }
+    },
+    "minimax-m4": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M4",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/guides/text-generation",
+        "note": "2.74T total / 66B active multimodal MoE; direct global rate $0.80/$0.05 cached/$3.10 per 1M tokens; US hosting (api-us.minimax.io) $1.20/$0.075/$4.65; Highspeed $1.60/$0.10/$6.20.",
+        "regionalOffers": [
+          {
+            "region": "global",
+            "currency": "USD",
+            "input": 0.8,
+            "output": 3.1,
+            "read": 0.05,
+            "url": "https://platform.minimax.io/docs/pricing/overview"
+          },
+          {
+            "region": "us",
+            "serviceTier": "api-us.minimax.io",
+            "currency": "USD",
+            "input": 1.2,
+            "output": 4.65,
+            "read": 0.075,
+            "url": "https://platform.minimax.io/docs/pricing/overview"
+          },
+          {
+            "region": "global-highspeed",
+            "serviceTier": "Highspeed",
+            "currency": "USD",
+            "input": 1.6,
+            "output": 6.2,
+            "read": 0.1,
+            "url": "https://platform.minimax.io/docs/pricing/overview"
+          }
+        ]
+      }
+    },
+    "minimax-m3-1-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M3.1-Flash",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/pricing/overview",
+        "note": "Direct MiniMax API $0.15/$0.015 cached/$0.60 per 1M tokens; catalog OpenRouter base ($0.075/$0.30) reflects off-peak/router tariff."
+      }
+    },
+    "minimax-m3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.minimax.io/docs/pricing/overview"
+      },
+      "direct": {
+        "apiId": "MiniMax-M3",
+        "context": 1000000,
+        "url": "https://platform.minimax.io/docs/pricing/overview",
+        "note": "Legacy permanent 50%-off 2-band direct pricing: <=512K $0.30/$0.06 cached/$1.20; >512K $0.60/$0.12 cached/$2.40; Priority tier 1.5x."
+      }
+    },
+    "kimi-k3-1-pro": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.moonshot.ai/docs/models"
+      },
+      "direct": {
+        "apiId": "kimi-k3.1-pro",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "url": "https://platform.moonshot.ai/docs/models",
+        "note": "2.8T/3T-class frontier model with 1M context, vision and tool calling."
+      },
+      "license": {
+        "name": "Kimi K3.1-Pro License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE"
+      },
+      "evaluations": [
+        {
+          "name": "GPQA-Diamond",
+          "value": 94.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Hugging Face model card",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+          "date": "2026-11-06"
+        }
+      ]
+    },
+    "kimi-k3": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.moonshot.ai/docs/models"
+      },
+      "direct": {
+        "apiId": "kimi-k3",
+        "context": 1000000,
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "url": "https://platform.moonshot.ai/docs/models",
+        "note": "2.8T open-weight multimodal MoE (Kimi Delta Attention + Stable LatentMoE, 16/896 active experts) with 1M context."
+      },
+      "license": {
+        "name": "Kimi K3 License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE"
+      },
+      "evaluations": [
+        {
+          "name": "GPQA-Diamond",
+          "value": 93.5,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Hugging Face model card",
+          "url": "https://huggingface.co/moonshotai/Kimi-K3",
+          "date": "2026-11-06"
+        }
+      ]
+    },
+    "kimi-k2-7-code": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-6": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-5": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "kimi-k2-0905": {
+      "availability": {
+        "status": "Deprecated",
+        "url": "https://platform.moonshot.ai/docs/models"
+      }
+    },
+    "claude-opus-5-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "release": {
+        "date": "2026-12-21",
+        "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+      },
+      "earliestShutdown": {
+        "date": "2027-12-21",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "direct": {
+        "apiId": "claude-opus-5-6",
+        "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "outputLimitMode": "fixed",
+        "cutoff": "2026-10",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k",
+              "thinking.budget_tokens"
+            ],
+            "effectiveDate": "2026-12-21",
+            "behavior": "Rejected (always-on adaptive thinking, default medium; prefill unsupported)",
+            "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          }
+        ],
+        "note": "Requires 30-day data retention unless eligible for ZDR (HTTP 400 otherwise). Bedrock ID: global.anthropic.claude-opus-5-6.",
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 4,
+              "output": 20,
+              "read": 0.2,
+              "writes": {
+                "5m": 5,
+                "1h": 8
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10
+            }
+          ]
+        }
+      }
+    },
+    "claude-sonnet-5-6": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "release": {
+        "date": "2026-12-21",
+        "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+      },
+      "earliestShutdown": {
+        "date": "2027-12-21",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+      },
+      "direct": {
+        "apiId": "claude-sonnet-5-6",
+        "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+        "context": 1000000,
+        "outputLimit": 128000,
+        "outputLimitMode": "fixed",
+        "cutoff": "2026-10",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "top_k",
+              "thinking.budget_tokens"
+            ],
+            "effectiveDate": "2026-12-21",
+            "behavior": "Rejected (always-on adaptive thinking, default medium; prefill unsupported)",
+            "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          }
+        ],
+        "note": "Bedrock ID: global.anthropic.claude-sonnet-5-6.",
+        "quote": {
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 2,
+              "output": 10,
+              "read": 0.1,
+              "writes": {
+                "5m": 2.5,
+                "1h": 4
+              }
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 1,
+              "output": 5
+            }
+          ]
+        }
+      }
+    },
+    "gemini-helium": {
+      "availability": {
+        "status": "Active",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium"
+      },
+      "release": {
+        "date": "2026-12-18",
+        "url": "https://ai.google.dev/gemini-api/docs/changelog"
+      },
+      "direct": {
+        "apiId": "gemini-helium",
+        "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+        "context": 1048576,
+        "outputLimit": 65536,
+        "outputLimitMode": "shared_with_context",
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "document"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "regionalOffers": [
+          {
+            "region": "global-flex",
+            "serviceTier": "Flex",
+            "currency": "USD",
+            "input": 0.75,
+            "output": 3.75,
+            "read": 0.0375,
+            "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium"
+          },
+          {
+            "region": "global-priority",
+            "serviceTier": "Priority",
+            "currency": "USD",
+            "input": 2.7,
+            "output": 13.5,
+            "read": 0.135,
+            "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium"
+          }
+        ],
+        "note": "Default foreground output cap 65,536; up to 1,048,576 via long decode (background=True or continuation). Implicit caching only (explicit caching unsupported). Grounding: 5,000 free/mo shared then $14/1K.",
+        "quote": {
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 1.5,
+              "output": 7.5,
+              "read": 0.075
+            }
+          ],
+          "batch": [
+            {
+              "above": 0,
+              "input": 0.75,
+              "output": 3.75,
+              "read": 0.0375
+            }
+          ]
+        }
+      },
+      "evaluations": [
+        {
+          "name": "SWE-sweep (mini-SWE)",
+          "value": 9.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "mini-SWE harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "SWE-sweep (Antigravity CLI)",
+          "value": 18.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Antigravity CLI harness, Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "value": 60,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "cheating-adjusted, Antigravity CLI",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Agents' Last Exam v1.1 (ALE Claw)",
+          "value": 74.3,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "ALE Claw harness",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "AutomationBench v1.5 (Pass^5)",
+          "value": 52,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Pass^5",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "MKA (Climb WSR)",
+          "value": 53.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Climb WSR",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Video-MME-v2 (group score)",
+          "value": 64.6,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "group score",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "GraphWalks (256K-1M, BFS F1)",
+          "value": 86.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "256K to 1M BFS F1",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "Terminal-Bench-Science 0.1",
+          "value": 61,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "native harness",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        },
+        {
+          "name": "HLE-Diamond",
+          "value": 64.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Google",
+          "type": "vendor",
+          "method": "Gemini Helium docs table",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    "mistral-5-flash": {
+      "availability": {
+        "status": "Preview",
+        "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+      },
+      "release": {
+        "date": "2026-12-17",
+        "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+      },
+      "license": {
+        "name": "Mistral Ecosystem Open Weight License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+      },
+      "direct": {
+        "apiId": "mistral-5-flash",
+        "url": "https://docs.mistral.ai/models/mistral-5-flash",
+        "context": 1000000,
+        "outputLimit": 256000,
+        "outputLimitMode": "fixed",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "note": "422B total / 24.1B active MoE (alias: mistral-5-0-flash); public preview.",
+        "quote": {
+          "url": "https://docs.mistral.ai/inference/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.21,
+              "output": 0.6,
+              "read": 0.025
+            }
+          ]
+        }
+      }
+    },
+    "mistral-5-nano": {
+      "availability": {
+        "status": "Preview",
+        "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+      },
+      "release": {
+        "date": "2026-12-17",
+        "url": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+      },
+      "license": {
+        "name": "Mistral Ecosystem Open Weight License",
+        "scope": "model weights",
+        "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+      },
+      "direct": {
+        "apiId": "mistral-5-nano",
+        "url": "https://docs.mistral.ai/models/mistral-5-nano",
+        "context": 1000000,
+        "outputLimit": 256000,
+        "outputLimitMode": "fixed",
+        "inputs": [
+          "text",
+          "image"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "note": "95B total / 6.7B active MoE jointly pretrained with NVIDIA (alias: mistral-5-0-nano); public preview.",
+        "quote": {
+          "url": "https://docs.mistral.ai/inference/pricing",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.105,
+              "output": 0.3,
+              "read": 0.0125
+            }
+          ]
+        }
+      }
+    },
+    "kimi-k3-2-flash": {
+      "availability": {
+        "status": "Active",
+        "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart"
+      },
+      "release": {
+        "date": "2026-12-29",
+        "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart"
+      },
+      "direct": {
+        "apiId": "kimi-k3.2-flash",
+        "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+        "context": 1048576,
+        "outputLimit": 131072,
+        "outputLimitMode": "shared_with_context",
+        "inputs": [
+          "text",
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "text"
+        ],
+        "tools": true,
+        "jsonSchema": true,
+        "deprecatedParameters": [
+          {
+            "parameters": [
+              "temperature",
+              "top_p",
+              "n",
+              "presence_penalty",
+              "frequency_penalty"
+            ],
+            "effectiveDate": "2026-12-29",
+            "behavior": "Fixed (temperature=1.0, top_p=0.95, n=1, penalties=0); omit from requests",
+            "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart"
+          }
+        ],
+        "note": "Always-on thinking with reasoning_effort (low/medium/high/xhigh/max, default max). max_completion_tokens defaults to 131,072 (up to 1,048,576). Automatic TTL context caching (5m default / 1h).",
+        "quote": {
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "currency": "USD",
+          "unit": "1M text tokens",
+          "scope": "whole request",
+          "standard": [
+            {
+              "above": 0,
+              "input": 0.3,
+              "output": 1.2,
+              "read": 0.006
+            }
+          ]
+        }
+      },
+      "evaluations": [
+        {
+          "name": "APEX-Agents",
+          "value": 76.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "value": 76,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "GDP.pdf v1.1 - AA",
+          "value": 49,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "SWE-sweep",
+          "value": 13.8,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "Kimi Coding Bench 3.3b",
+          "value": 74,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Internal benchmark",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "Kimi Finance Bench-Research",
+          "value": 61.7,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Internal benchmark",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "GPQA-Diamond",
+          "value": 93.2,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "MMMU-Pro",
+          "value": 83.9,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        },
+        {
+          "name": "OSWorld v2.1",
+          "value": 82.1,
+          "unit": "percent",
+          "direction": "higher",
+          "reportedBy": "Moonshot AI",
+          "type": "vendor",
+          "method": "Kimi K3.2 Flash launch report",
+          "url": "https://platform.moonshot.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "date": "2026-12-29"
+        }
+      ]
     }
   }
 }

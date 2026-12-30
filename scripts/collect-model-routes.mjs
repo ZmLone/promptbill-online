@@ -14,10 +14,13 @@ assert.equal(listings.size, data.length);
 assert.equal(new Set(Object.values(mapping)).size, Object.keys(mapping).length);
 const source = 'https://openrouter.ai/api/v1/models';
 const entries = {};
+const known = new Set('input_cache_read audio_output web_search completion image_output audio internal_reasoning input_cache_write input_audio_cache prompt request input_cache_write_1h discount image'.split(' '));
 const tariff = pricing => {
   const {overrides = [], ...base} = pricing;
   const amounts = values => {
-    for (const amount of Object.values(values)) {
+    for (const [field,amount] of Object.entries(values)) {
+      assert(known.has(field), 'Unreviewed price or condition: '+field);
+      assert(typeof amount==='number' || (typeof amount==='string' && amount.trim()));
       assert(amount !== '' && amount != null && Number.isFinite(Number(amount)), 'Unexpected rate');
     }
     return values;

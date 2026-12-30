@@ -25,8 +25,16 @@ test('quote each reviewed direct rate through independent pricing paths',()=>{
   for (const m of models) {
     const p=d[m.slug];
     if(!p.direct?.quote) continue;
+    if(p.identityReview) {
+      assert.throws(()=>quoteText(p,ask));
+      continue;
+    }
     for (const input of [1,100000,100001,272000,272001]) for(const cache of [0,100]){
       if(input+1000>p.direct.context) continue;
+      if(cache && p.direct.quote.standard[0].read===undefined) {
+        assert.throws(()=>quoteText(p,{...ask,input,reads:input}));
+        continue;
+      }
       const a=quoteText(p,{...ask,input,reads:input*cache/100});
       const b=calculateModelCost(m,{inputTokensPerCall:input,outputTokensPerCall:1000,callsPerDay:100,
         cacheHitPercent:cache,batchPercent:0});
@@ -67,8 +75,13 @@ test('host-specific output limits remain separate from developer specification',
   assert.equal(mini.shutdown.replacementId,'gpt-6-luna');
 });
 test('host variation and rolling aliases never silently replace a direct quote',()=>{
-  assert.equal(haiku.routerDifferences[0].observed,0.01);
-  assert.equal(haiku.routerDifferences[0].prior,0.05);
+  assert.deepEqual(haiku.routerDifferences,[]);
+  const sample=structuredClone(models.find(m=>m.slug===haiku.slug));
+  sample.hostingEndpoints.find(e=>e.host==='OpenRouter').cachedInputPer1M=0.05;
+  const replay=buildProfile(sample,read('src/data/modelProfiles/direct-2026-12-29.json'),
+    read('src/data/modelProfiles/router-2026-12-29.json'));
+  assert.equal(replay.routerDifferences[0].observed,0.01);
+  assert.equal(replay.routerDifferences[0].prior,0.05);
   assert.equal(haiku.direct.quote.standard[0].read,0.01);
   assert.equal(d['gemini-4-argon'].redirect.replacementId,'gemini-4-carbon');
   assert(!d['gemini-4-argon'].shutdown);
@@ -124,3 +137,118 @@ test('reject stale references and changed native rates',()=>{
   model.structuredRates[0].amountUsd=42;
   assert.throws(()=>buildProfile(model,a,r));
 });
+
+test('reconciled rates, batch arithmetic and segregated history',()=>{
+  for(const m of models){
+    const p=d[m.slug];
+    assert.equal(p.routerDifferences?.length??0,0,m.slug);
+    assert(new Set((m.priceHistory??[]).map(h=>h.host)).size<=1,m.slug);
+    for(const a of [m,...m.hostingEndpoints]){
+      for(const k of ['Input','Output']){
+        const b=a['batch'+k+'PricePer1M'],price=a[k.toLowerCase()+'Per1M'];
+        if([price,b,a.batchDiscount].every(Number.isFinite))close(price*(1-a.batchDiscount),b,1e-7);
+      }
+      if(a.host==='OpenRouter' && p.router && a.modelId===p.router.id && p.router.batch && a.lastVerified===p.observed){
+        if(a.batchInputPricePer1M!=null)close(a.batchInputPricePer1M,1e6*Number(p.router.batch.tariff.base.prompt));
+        if(a.batchOutputPricePer1M!=null)close(a.batchOutputPricePer1M,1e6*Number(p.router.batch.tariff.base.completion));
+      }
+    }
+  }
+});
+
+test('Stage 9E.3 shared identities, gateway coverage, Cohere fixes and BFL unit offers',()=>{
+  const unbacked=models.filter(m=>{
+    const p=d[m.slug];
+    return !p.direct && !p.router && !p.gateway && !p.inactiveRoute && !(p.unitOffers?.length) && !p.release && !p.shutdown && !p.availability;
+  });
+  assert.equal(unbacked.length,0,'Unbacked slugs remain: '+unbacked.map(m=>m.slug).join(','));
+  close(quoteText(d['command-r-08-2024'],{input:100000,output:1000,calls:3000}).total,46.8);
+  assert.equal(d['command-a-plus'].direct.context,128000);
+  assert.equal(d['command-a-plus'].direct.outputLimit,64000);
+  assert.equal(d['qwen-3-7-flash'].direct.outputLimit,131072);
+  assert.throws(()=>quoteText(d['qwen-3-7-flash'],ask));
+  assert.throws(()=>quoteText(d['cohere-command-r7b'],ask));
+  assert.equal(d['venice-amazon-ergo-1-0'].gateway.blob,'13e34d8cd9b7618a7071a76d74bed8c97468d860');
+  assert.equal(d['vercel-stealth-tinsel-alpha'].inactiveRoute.inactiveSince,'2026-12-08');
+  assert.equal(d['openrouter-google-gemini-hydrogen-latest'].inactiveRoute.inactiveSince,'2026-12-19');
+  close(quoteUnit(d['flux-3-1-image'],0,10).charge,0.15);
+  close(quoteUnit(d['flux-2-pro'],1,4).charge,0.18);
+});
+
+test('Stage 9E.4 DeepSeek, xAI, Google Gemini and Mistral direct specs and lifecycle',()=>{
+  assert.equal(d['deepseek-v4-1-flash'].direct.outputLimit,393216);
+  assert.equal(d['deepseek-v4-1-flash'].evaluations.length,5);
+  assert.equal(d['deepseek-v4-pro-0813'].availability.status,'Active');
+  assert.equal(d['deepseek-v3-2'].license.name,'MIT');
+  assert.equal(d['grok-4-7'].direct.context,500000);
+  assert.equal(d['grok-4-7'].release.date,'2026-09-21');
+  close(quoteText(d['gemini-4-carbon'],{...ask,mode:'batch'}).total,630);
+  close(quoteText(d['gemini-3-8-flash'],ask).total,236.25);
+  close(quoteText(d['gemini-3-1-flash-lite'],ask).total,79.5);
+  close(quoteText(d['gemini-2-5-flash-lite'],ask).total,31.2);
+  assert.equal(d['gemini-omni-1-2-flash'].direct.context,131072);
+  assert.equal(d['mistral-large-4-0'].license.name,'Mistral Ecosystem Open Weight License');
+  assert.equal(d['mistral-small-2603'].license.name,'Apache-2.0');
+  assert.equal(d['codestral-2508'].shutdown.date,'2026-12-31');
+  assert.equal(d['devstral-2512'].shutdown.date,'2026-07-31');
+});
+
+test('Stage 9E.5 Anthropic earliest shutdowns, open-weight licenses and Alibaba/Z.ai/MiniMax/Kimi direct specs',()=>{
+  assert.equal(d['claude-fable-5-2'].earliestShutdown.date,'2027-11-09');
+  assert.equal(d['claude-haiku-5-5'].earliestShutdown.date,'2027-10-07');
+  assert.equal(d['claude-opus-4-5'].shutdown.replacementId,'claude-opus-5-6');
+  assert.equal(d['gemma-4-31b-it'].license.name,'Apache-2.0');
+  assert.equal(d['gemma-4-31b-it'].release.date,'2026-04-02');
+  assert.equal(d['gemma-3-27b-it'].license.name,'Gemma Terms of Use');
+  assert.equal(d['llama-4-maverick'].license.name,'Llama 4 Community License');
+  assert.equal(d['llama-4-maverick'].release.date,'2025-04-05');
+  assert.equal(d['llama-3-3-70b-instruct'].license.name,'Llama 3.3 Community License');
+  assert.equal(d['qwen4-max'].direct.outputLimit,131072);
+  close(quoteText(d['qwen4-max'],ask).total,463.5);
+  close(quoteText(d['qwen3-8-flash'],ask).total,46.41);
+  assert.equal(d['qwen3-6-35b-a3b'].license.name,'Apache-2.0');
+  close(quoteText(d['glm-5-4'],ask).total,433.2);
+  assert.equal(d['glm-4-5'].license.name,'MIT');
+  assert.equal(d['minimax-m4'].direct.context,1000000);
+  assert.equal(d['kimi-k3'].license.name,'Kimi K3 License');
+  assert.equal(d['kimi-k2-7-code'].availability.status,'Deprecated');
+});
+
+test('Stage 9E.7 schema expansions, scheduled quotes, inclusive bands and six promoted models',()=>{
+  for(const slug of ['claude-opus-5-6','claude-sonnet-5-6','gemini-helium','mistral-5-flash','mistral-5-nano','kimi-k3-2-flash']){
+    assert(d[slug]?.direct?.quote, 'Missing direct quote on '+slug);
+  }
+  close(quoteText(d['claude-opus-5-6'],ask).total,1260);
+  close(quoteText(d['claude-sonnet-5-6'],ask).total,630);
+  close(quoteText(d['gemini-helium'],ask).total,472.5);
+  close(quoteText(d['gemini-helium'],{...ask,mode:'batch'}).total,236.25);
+  close(quoteText(d['mistral-5-flash'],ask).total,64.8);
+  close(quoteText(d['mistral-5-nano'],ask).total,32.4);
+  close(quoteText(d['kimi-k3-2-flash'],ask).total,93.6);
+  // Scheduled future quote switch on gemini-3-8-flash (2026-12-29 vs 2027-01-01)
+  close(quoteText(d['gemini-3-8-flash'],ask).total,236.25);
+  close(quoteText(d['gemini-3-8-flash'],{...ask,asOf:'2027-01-01'}).total,472.5);
+  // Inclusive band boundary test
+  const incProfile=structuredClone(d['claude-opus-5-6']);
+  incProfile.direct.quote.standard=[
+    {above:0,input:2,output:6},
+    {above:200000,inclusive:true,input:4,output:12}
+  ];
+  assert.equal(quoteText(incProfile,{input:199999,output:0}).nextTierStartsAt,200000);
+  close(quoteText(incProfile,{input:200000,output:0}).total,0.8);
+  // Time windows, regional offers, outputLimitMode, deprecatedParameters and vendor evaluations
+  assert.equal(d['deepseek-v4-1-flash'].direct.timeWindows.length,2);
+  assert.equal(d['qwen4-max'].direct.regionalOffers.length,2);
+  assert.equal(d['glm-5-4'].direct.regionalOffers[0].read,0.18);
+  assert.equal(d['grok-4-7'].direct.outputLimitMode,'shared_with_context');
+  assert.equal(d['liquid-d1-3-ultra'].direct.outputLimitMode,'not_applicable');
+  assert.equal(d['liquid-d1-3-ultra'].direct.outputLimit,null);
+  assert.equal(d['claude-opus-5-6'].direct.deprecatedParameters[0].effectiveDate,'2026-12-21');
+  assert.equal(d['gemini-helium'].evaluations.length,10);
+  assert.equal(d['kimi-k3-2-flash'].evaluations.length,9);
+  assert.equal(d['grok-4-5'].evaluations.length,5);
+});
+
+
+
+

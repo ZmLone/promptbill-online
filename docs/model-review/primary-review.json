@@ -1325,7 +1325,17 @@
         "https://platform.claude.com/docs/en/models/opus-5-6/overview",
         "https://platform.claude.com/docs/en/about-claude/pricing",
         "https://platform.claude.com/docs/en/about-claude/model-deprecations"
-      ]
+      ],
+      "releaseDate": "2026-12-21",
+      "earliestRetirement": "2027-12-21",
+      "knowledgeCutoff": "2026-10",
+      "batchDiscount": 0.5,
+      "thinking": "Adaptive (always on, default medium; rejects thinking budgets, sampling parameters, and prefill)",
+      "dataRetention": "Requires 30-day data retention unless eligible for ZDR (400 error otherwise)",
+      "bedrockId": "global.anthropic.claude-opus-5-6",
+      "catalogCollisionCheck": "Promoted to src/data/models.json in Stage 9E.7",
+      "promotedToCatalog": true,
+      "promotedSlug": "claude-opus-5-6"
     },
     {
       "apiId": "claude-sonnet-5-6",
@@ -1344,7 +1354,16 @@
         "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
         "https://platform.claude.com/docs/en/about-claude/pricing",
         "https://platform.claude.com/docs/en/about-claude/model-deprecations"
-      ]
+      ],
+      "releaseDate": "2026-12-21",
+      "earliestRetirement": "2027-12-21",
+      "knowledgeCutoff": "2026-10",
+      "batchDiscount": 0.5,
+      "thinking": "Adaptive (always on, default medium; rejects thinking budgets, sampling parameters, and prefill)",
+      "bedrockId": "global.anthropic.claude-sonnet-5-6",
+      "catalogCollisionCheck": "Promoted to src/data/models.json in Stage 9E.7",
+      "promotedToCatalog": true,
+      "promotedSlug": "claude-sonnet-5-6"
     }
   ]
 }

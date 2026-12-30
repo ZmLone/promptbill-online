@@ -548,7 +548,7 @@ test('P02-03 full catalog sweep across src/data/models.json verifies zero errors
   assert.equal(capErrors, 0);
   assert.equal(pricingErrors, 0);
   assert.equal(pricingWarnings, 0, 'all 6 legacy media-unit mismatches must remain remediated');
-  assert.equal(readyCounts.text_tokens, 279, `text_tokens ready must remain strictly text-modality models: ${readyCounts.text_tokens}`);
+  assert.equal(readyCounts.text_tokens, 285, `text_tokens ready must remain strictly text-modality models: ${readyCounts.text_tokens}`);
   assert.ok(readyCounts.embeddings >= 8, `embeddings ready: ${readyCounts.embeddings}`);
   assert.ok(readyCounts.image >= 10, `image ready: ${readyCounts.image}`);
   assert.ok(readyCounts.video >= 5, `video ready: ${readyCounts.video}`);

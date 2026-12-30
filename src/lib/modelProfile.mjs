@@ -41,6 +41,7 @@ function validateBands(bands) {
   requireValue(Array.isArray(bands) && bands[0]?.above===0,'Missing base price');
   for(const [i,b] of bands.entries()) {
     requireValue(count(b.above) && (!i || b.above>bands[i-1].above),'Unordered price boundaries');
+    requireValue(b.inclusive===undefined || typeof b.inclusive==='boolean','Invalid band inclusivity');
     requireValue(amount(b.input) && amount(b.output) && (b.read===undefined || amount(b.read))
       && Object.values(b.writes ?? {}).every(amount),'Incomplete prices');
   }
@@ -50,17 +51,19 @@ function validateBands(bands) {
 // Input includes reads and writes. Output includes any separately counted reasoning tokens.
 // Unit prices are complete replacement rates. A write does not incur uncached input a second time.
 export function quoteText(profile, request) {
-  const {input,output,calls=1,reads=0,writes=0,ttl,mode='standard'} = request;
+  const {input,output,calls=1,reads=0,writes=0,ttl,mode='standard',asOf=profile.observed} = request;
   const {direct:d} = profile;
   requireValue(d?.quote && ['standard','batch'].includes(mode),'Unsupported text quote');
+  requireValue(day(asOf),'Invalid quote date');
   requireValue(!profile.identityReview,'Unresolved identity');
-  requireValue(!profile.shutdown || profile.shutdown.date > profile.observed,'Retired API');
+  requireValue(!profile.shutdown || profile.shutdown.date > asOf,'Retired API');
   requireValue([input,output,calls,reads,writes].every(count) && input>0 && calls>0 && reads+writes<=input,
     'Invalid token or call count');
   requireValue(output<=d.outputLimit && input+output<=d.context,'Request exceeds published limits');
-  const bands=d.quote[mode];
+  const activeSchedule=d.quote.scheduledQuotes?.find(s=>s.effectiveFrom<=asOf && (!s.until || asOf<=s.until));
+  const bands=activeSchedule ? activeSchedule[mode] : d.quote[mode];
   validateBands(bands);
-  const band=bands.filter(b=>input>b.above).at(-1);
+  const band=bands.filter(b=>b.inclusive ? input>=b.above : input>b.above).at(-1);
   const writeRate=Object.hasOwn(band.writes ?? {},ttl) ? band.writes[ttl] : null;
   requireValue(!reads || amount(band.read),'Unverified cache read rate');
   requireValue(!writes || amount(writeRate),'Unverified cache duration');
@@ -69,13 +72,13 @@ export function quoteText(profile, request) {
     input:cost(input-reads-writes,band.input), cacheRead:cost(reads,band.read),
     cacheWrite:cost(writes,writeRate), output:cost(output,band.output)
   };
-  const next=bands.find(b=>b.above>=input);
+  const next=bands.find(b=>b.inclusive ? b.above>input : b.above>=input);
   const total=Object.values(parts).reduce((sum,n)=>sum+n,0);
   requireValue(amount(total),'Invalid charge');
   return {parts,total,perCall:total/calls,mode,above:band.above,
-    nextTierStartsAt:next ? next.above+1 : null,
+    nextTierStartsAt:next ? (next.inclusive ? next.above : next.above+1) : null,
     scope:'Direct API text only, excluding tools, storage, taxes and other fees',
-    asOf:profile.observed, url:d.quote.url};
+    asOf, url:activeSchedule ? activeSchedule.url : d.quote.url};
 }
 
 // Price a single explicitly selected line. Bundled and alternative offers must never be summed implicitly.
@@ -94,7 +97,7 @@ export function buildProfile(model, primary, feed) {
   requireValue(day(primary.observed) && primary.observed===feed.observed && secure(feed.source),'Inconsistent evidence dates');
   const observed=primary.observed;
   const {unitRates=[],observations=[],measurements=[],...facts}=primary.entries[slug] ?? {};
-  const {direct,release,shutdown,evaluations=[]}=facts;
+  const {direct,release,shutdown,evaluations=[],independentBenchmarks=[]}=facts;
   for(const item of [direct,release,shutdown,facts.decisionRate,facts.priceFloors,facts.routeReview,facts.earliestShutdown,facts.redirect,facts.availability,facts.license,direct?.quote,...evaluations]){
     if(item) requireValue(secure(item.url),'Missing reference for '+slug);
   }
@@ -104,19 +107,60 @@ export function buildProfile(model, primary, feed) {
   if (shutdown) requireValue(day(shutdown.date),'Bad shutdown date');
   if (direct) {
     requireValue(direct.apiId && count(direct.context) && direct.context>0,'Invalid API specification');
+    if (direct.outputLimitMode!==undefined) {
+      requireValue(['fixed','shared_with_context','not_applicable','unknown'].includes(direct.outputLimitMode),'Invalid outputLimitMode');
+      if (direct.outputLimitMode==='not_applicable') requireValue(direct.outputLimit==null,'Non-applicable output limit must be null');
+    }
     if (direct.outputLimit!=null) requireValue(count(direct.outputLimit) && direct.outputLimit>0
       && direct.outputLimit<=direct.context,'Invalid output limit');
     if(direct.example) requireValue(direct.example.body.model===direct.apiId
       && secure(direct.example.documentation),'Mismatched example');
+    if(direct.timeWindows!==undefined){
+      requireValue(Array.isArray(direct.timeWindows),'Invalid timeWindows');
+      for(const w of direct.timeWindows){
+        requireValue(typeof w?.name==='string' && w.name.trim() && Array.isArray(w.utcRanges) && w.utcRanges.length>0
+          && w.utcRanges.every(r=>typeof r==='string' && r.trim()) && typeof w.days==='string' && w.days.trim() && secure(w.url),
+          'Incomplete timeWindow');
+      }
+    }
+    if(direct.regionalOffers!==undefined){
+      requireValue(Array.isArray(direct.regionalOffers),'Invalid regionalOffers');
+      for(const o of direct.regionalOffers){
+        requireValue(typeof o?.region==='string' && o.region.trim() && o.currency==='USD' && amount(o.input) && amount(o.output)
+          && (o.read===undefined || amount(o.read)) && secure(o.url),'Incomplete regionalOffer');
+      }
+    }
+    if(direct.deprecatedParameters!==undefined){
+      requireValue(Array.isArray(direct.deprecatedParameters),'Invalid deprecatedParameters');
+      for(const p of direct.deprecatedParameters){
+        requireValue(Array.isArray(p?.parameters) && p.parameters.length>0 && day(p.effectiveDate)
+          && typeof p.behavior==='string' && p.behavior.trim() && secure(p.url),'Incomplete deprecatedParameter');
+      }
+    }
     if(direct.quote){
       requireValue(modality==='text' && direct.quote.currency==='USD' && direct.quote.unit==='1M text tokens'
         && direct.quote.scope==='whole request' && direct.outputLimit>0,'Incompatible pricing type');
       validateBands(direct.quote.standard);
       if(direct.quote.batch) validateBands(direct.quote.batch);
+      if(direct.quote.scheduledQuotes!==undefined){
+        requireValue(Array.isArray(direct.quote.scheduledQuotes),'Invalid scheduledQuotes');
+        for(const s of direct.quote.scheduledQuotes){
+          requireValue(day(s?.effectiveFrom) && (!s.until || day(s.until)) && secure(s.url),'Incomplete scheduledQuote');
+          validateBands(s.standard);
+          if(s.batch) validateBands(s.batch);
+        }
+      }
     }
   }
   for (const e of evaluations) requireValue(e.name && e.method && e.reportedBy && day(e.date)
     && e.date<=observed && e.unit==='percent' && amount(e.value) && e.value<=100,'Incomplete evaluation');
+  if (facts.independentBenchmarks!==undefined){
+    requireValue(Array.isArray(independentBenchmarks),'Invalid independentBenchmarks');
+    for (const b of independentBenchmarks){
+      requireValue(b?.name && b.method && b.conditions && b.reportedBy && count(b.samples) && b.samples>0
+        && day(b.date) && b.date<=observed && amount(b.value) && b.unit && secure(b.url),'Incomplete independentBenchmark');
+    }
+  }
   const unitOffers=unitRates.map(r=>{
     const raw=model.structuredRates?.[r.index];
     requireValue(raw && raw.metric===r.metric && raw.unit===r.unit && raw.currency==='USD'

@@ -83,9 +83,9 @@ test('catalog models.json has zero missing_verified_source_url warnings and exac
 
   assert.equal(missingUrlWarnings, 0, 'no field may remain marked Verified without a sourceUrl');
   assert.equal(primaryPricing + secondaryPricing, verifiedPricing);
-  assert.equal(verifiedPricing, 323);
-  assert.equal(primaryPricing, 52);
-  assert.equal(secondaryPricing, 271);
+  assert.equal(verifiedPricing, 329);
+  assert.equal(primaryPricing, 62);
+  assert.equal(secondaryPricing, 267);
   assert.equal(verifiedBenchmarks, 4);
   assert.equal(estimatedBenchmarks, 204);
   assert.equal(verifiedSpeed, 0);
