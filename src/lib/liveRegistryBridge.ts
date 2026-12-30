@@ -106,6 +106,7 @@ export interface LiveModelRecord {
   longContextMultiplierInput?: number | null;
   longContextMultiplierOutput?: number | null;
   longContextThresholdTokens?: number | null;
+  longContextThresholdInclusive?: boolean | null;
   contextWindow?: string | null;
   maxOutputTokens?: string | number | null;
   tokPerSec?: number | null;
