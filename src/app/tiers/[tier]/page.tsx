@@ -1,15 +1,44 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SiteShell } from '../../../components/SiteShell';
-import { getActivelyTrackedCatalogModels } from '../../../lib/catalog';
+import { GeneratedPageShell } from '../../../components/shell/GeneratedPageShell';
+import {
+  PricingMethodologySection,
+  PricingTableRegion,
+} from '../../../components/pricing/PricingPrimitives';
+import { ModelStatusBadge } from '../../../components/ModelStatusBadge';
+import {
+  getActivelyTrackedCatalogModels,
+  getAllProviderSlugs,
+  type CatalogModel,
+} from '../../../lib/catalog';
 import { TIER_HUBS } from '../../../lib/hubs';
+import { formatPricingRate } from '../../../lib/pricingDisplay';
+import { normalizeProvider } from '../../../lib/taxonomy';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   return TIER_HUBS.map((t) => ({ tier: t.slug }));
 }
+
+const TIER_CRITERIA: Record<string, { badge: string; methodology: string }> = {
+  'under-1-dollar-per-1m': {
+    badge: 'Output < $1.00 / 1M tokens · text models',
+    methodology:
+      'Includes actively tracked text models billed per 1M tokens whose recorded output rate is strictly below $1.00 / 1M tokens. Sub-cent rates retain full precision and verified $0.00 offers are marked Free. Missing rates are never treated as $0. List is ordered by recorded composite score (highest first; unscored models last).',
+  },
+  'flagship-reasoning': {
+    badge: 'Composite benchmark score >= 84',
+    methodology:
+      'Includes actively tracked models with a recorded composite benchmark score of at least 84. Unscored models are excluded rather than estimated or treated as zero. Scores reflect catalog records and may include secondary or estimated benchmarks—verify citations on each model page before procurement. List is ordered by recorded composite score (highest first).',
+  },
+  'high-throughput-speed': {
+    badge: 'Output speed >= 150 tok/s',
+    methodology:
+      'Includes actively tracked models with recorded output throughput of at least 150 tokens/second. Throughput varies across hosting providers, prompt lengths, and load, and does not measure time-to-first-token latency. Missing speed measurements are never treated as zero. List is ordered by recorded composite score (highest first; unscored models last).',
+  },
+};
 
 export async function generateMetadata({
   params,
@@ -58,10 +87,6 @@ export async function generateMetadata({
   };
 }
 
-function fmtPrice(val: unknown): string {
-  return typeof val === 'number' && Number.isFinite(val) ? `$${val.toFixed(2)}` : 'N/A';
-}
-
 export default async function TierHubPage({
   params,
 }: {
@@ -71,10 +96,18 @@ export default async function TierHubPage({
   const hub = TIER_HUBS.find((t) => t.slug === tierSlug);
   if (!hub) notFound();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const matchingModels = (getActivelyTrackedCatalogModels() as any[])
+  const validProviderSlugs = new Set(getAllProviderSlugs().map((p) => p.providerSlug));
+  const matchingModels: CatalogModel[] = (
+    getActivelyTrackedCatalogModels() as CatalogModel[]
+  )
     .filter((m) => hub.predicate(m))
     .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+
+  const criteria = TIER_CRITERIA[hub.slug] ?? {
+    badge: 'Active qualifying models',
+    methodology:
+      'Includes actively tracked models matching this tier predicate, ordered by recorded composite score (highest first).',
+  };
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -120,92 +153,226 @@ export default async function TierHubPage({
   };
 
   return (
-    <SiteShell
-      title={hub.headline}
-      subtitle={`promptbill.online/tiers/${hub.slug} · ${matchingModels.length} Matching Models`}
+    <GeneratedPageShell
+      currentPath={`/tiers/${hub.slug}`}
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Models', href: '/models' },
+        { label: hub.shortTitle },
+      ]}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="space-y-8 pb-14">
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-slate-900">Tier Guide &amp; Filter</h2>
-            <div className="flex items-center gap-2 text-xs">
-              <Link prefetch={false}
-                href="/models"
-                className="rounded-xl border border-slate-200 px-3.5 py-2 font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                ← All Models
-              </Link>
-              <Link prefetch={false}
-                href="/leaderboard"
-                className="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800"
-              >
-                Full Leaderboard
-              </Link>
-            </div>
-          </div>
-
-          <p className="text-sm text-slate-700 leading-relaxed">{hub.summary}</p>
-
-          <div className="flex flex-wrap gap-2 pt-1 text-xs">
-            {TIER_HUBS.map((t) => (
-              <Link prefetch={false}
-                key={t.slug}
-                href={`/tiers/${t.slug}`}
-                className={`rounded-full px-3.5 py-1.5 font-semibold ${
-                  t.slug === hub.slug
-                    ? 'bg-emerald-800 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {t.shortTitle}
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {matchingModels.map((m) => (
-            <Link prefetch={false}
-              key={m.slug}
-              href={`/models/${m.slug}`}
-              className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-600 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+      <header className="pb-pricing-header space-y-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0 space-y-2">
+            <p className="pb-pricing-eyebrow">Pricing &amp; Performance Tier</p>
+            <h1
+              data-hero-heading="true"
+              className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--pb-ink)]"
             >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900 group-hover:text-emerald-800">
-                      {m.name}
-                    </h3>
-                    <p className="text-xs font-medium text-slate-500">{m.provider}</p>
-                  </div>
-                  {typeof m.score === 'number' ? (
-                    <span className="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold text-emerald-900 ring-1 ring-emerald-200">
-                      {m.score.toFixed(1)}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="text-xs text-slate-600 line-clamp-2">
-                  {m.bestFor || m.notes || `${m.provider} model`}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 font-mono text-xs text-slate-700">
-                <span>
-                  {fmtPrice(m.inputPer1M)} / {fmtPrice(m.outputPer1M)}
-                </span>
-                <span className="text-teal-700 font-semibold">
-                  {m.contextWindow || '—'} · {m.tokPerSec ? `${m.tokPerSec} t/s` : '—'}
-                </span>
-              </div>
+              {hub.headline}
+            </h1>
+            <p className="max-w-3xl text-sm leading-relaxed text-[var(--pb-ink-secondary)]">
+              {hub.summary}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link prefetch={false} href="/models" className="pb-gen-btn-secondary">
+              ← All Models
             </Link>
-          ))}
-        </section>
+            <Link prefetch={false} href="/leaderboard" className="pb-gen-btn-primary">
+              Full Leaderboard
+            </Link>
+          </div>
+        </div>
+
+        <div className="pb-pricing-meta">
+          <span>{matchingModels.length} Active Qualifying Models</span>
+          <span>{criteria.badge}</span>
+          <span>Ordered by composite score (highest first)</span>
+        </div>
+      </header>
+
+      <nav aria-label="Model tiers" className="pb-gen-tier-nav">
+        {TIER_HUBS.map((t) => (
+          <Link
+            key={t.slug}
+            href={`/tiers/${t.slug}`}
+            prefetch={false}
+            aria-current={t.slug === hub.slug ? 'page' : undefined}
+          >
+            {t.shortTitle}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="pb-pricing-callout">
+        <strong className="font-semibold text-[var(--pb-ink)]">Selection methodology:</strong>{' '}
+        {criteria.methodology}
       </div>
-    </SiteShell>
+
+      <section aria-labelledby="tier-models-heading" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="tier-models-heading" className="text-base font-semibold text-[var(--pb-ink)]">
+            Qualifying Models ({matchingModels.length})
+          </h2>
+          <p className="text-xs text-[var(--pb-ink-muted)]">
+            All rates shown in USD / 1M tokens with full sub-cent precision.
+          </p>
+        </div>
+
+        {matchingModels.length === 0 ? (
+          <div className="pb-pricing-panel p-8 text-center text-sm text-[var(--pb-ink-muted)]">
+            No actively tracked models currently match this tier threshold.
+          </div>
+        ) : (
+          <PricingTableRegion label={`${hub.shortTitle} qualifying models table`}>
+            <table className="pb-pricing-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="w-10 text-right">#</th>
+                  <th scope="col" className="min-w-[230px]">Model &amp; Provider</th>
+                  <th scope="col" className="text-right whitespace-nowrap">
+                    Input
+                    <div className="text-[10px] font-normal text-[var(--pb-ink-muted)]">USD / 1M</div>
+                  </th>
+                  <th scope="col" className="text-right whitespace-nowrap">
+                    Output
+                    <div className="text-[10px] font-normal text-[var(--pb-ink-muted)]">USD / 1M</div>
+                  </th>
+                  <th scope="col" className="text-right whitespace-nowrap">Score</th>
+                  <th scope="col" className="text-right whitespace-nowrap">Speed</th>
+                  <th scope="col" className="whitespace-nowrap">Context</th>
+                  <th scope="col" className="text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {matchingModels.map((m, idx) => {
+                  const prov = normalizeProvider(m.provider);
+                  const canLinkProv = validProviderSlugs.has(prov.slug);
+                  const inMissing = typeof m.inputPer1M !== 'number' || !Number.isFinite(m.inputPer1M);
+                  const outMissing = typeof m.outputPer1M !== 'number' || !Number.isFinite(m.outputPer1M);
+                  const hasScore = typeof m.score === 'number' && Number.isFinite(m.score);
+                  const hasSpeed = typeof m.tokPerSec === 'number' && Number.isFinite(m.tokPerSec);
+                  return (
+                    <tr key={m.slug}>
+                      <td className="text-right font-mono text-xs tabular-nums text-[var(--pb-ink-muted)]">
+                        {idx + 1}
+                      </td>
+                      <th scope="row" className="text-left font-normal">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Link
+                              prefetch={false}
+                              href={`/models/${m.slug}`}
+                              className="pb-pricing-link inline-flex min-h-6 items-center font-semibold"
+                            >
+                              {m.name}
+                            </Link>
+                            <ModelStatusBadge record={m} />
+                          </div>
+                          <div className="mt-1 text-[11px] text-[var(--pb-ink-muted)]">
+                            {canLinkProv ? (
+                              <Link
+                                prefetch={false}
+                                href={`/providers/${prov.slug}`}
+                                className="inline-flex min-h-6 items-center hover:text-[var(--pb-ink)] hover:underline underline-offset-2"
+                              >
+                                {prov.name}
+                              </Link>
+                            ) : (
+                              prov.name
+                            )}
+                            {m.bestFor ? ` · ${m.bestFor}` : ''}
+                          </div>
+                        </div>
+                      </th>
+                      <td className="text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                        <span className={inMissing ? 'text-[var(--pb-ink-muted)]' : 'text-[var(--pb-ink)]'}>
+                          {formatPricingRate(m.inputPer1M)}
+                        </span>
+                        {m.inputPer1M === 0 ? (
+                          <span className="ml-1 font-sans text-[10px] font-medium text-[var(--pb-accent-text)]">
+                            Free
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                        <span className={outMissing ? 'text-[var(--pb-ink-muted)]' : 'font-semibold text-[var(--pb-ink)]'}>
+                          {formatPricingRate(m.outputPer1M)}
+                        </span>
+                        {m.outputPer1M === 0 ? (
+                          <span className="ml-1 font-sans text-[10px] font-medium text-[var(--pb-accent-text)]">
+                            Free
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                        {hasScore ? (
+                          <span className="font-semibold text-[var(--pb-verified)]">
+                            {m.score!.toFixed(1)}
+                          </span>
+                        ) : (
+                          <span className="font-sans text-[11px] text-[var(--pb-ink-muted)]">
+                            Unavailable
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                        {hasSpeed ? (
+                          <span className="text-[var(--pb-ink)]">{m.tokPerSec} t/s</span>
+                        ) : (
+                          <span className="font-sans text-[11px] text-[var(--pb-ink-muted)]">
+                            Unavailable
+                          </span>
+                        )}
+                      </td>
+                      <td className="font-mono text-xs tabular-nums whitespace-nowrap text-[var(--pb-ink-secondary)]">
+                        {m.contextWindow ?? 'Unavailable'}
+                      </td>
+                      <td className="text-right whitespace-nowrap">
+                        <Link
+                          prefetch={false}
+                          href={`/cost/${m.slug}`}
+                          className="pb-pricing-link text-xs font-medium"
+                        >
+                          Cost →
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </PricingTableRegion>
+        )}
+      </section>
+
+      <PricingMethodologySection title="Related Pricing &amp; Evaluation Resources">
+        <p>
+          Explore full token pricing tables on{' '}
+          <Link prefetch={false} href="/pricing" className="pb-pricing-link">
+            LLM Pricing
+          </Link>
+          , budget options under $0.50/1M input on{' '}
+          <Link prefetch={false} href="/pricing/cheapest-models" className="pb-pricing-link">
+            Cheapest Models
+          </Link>
+          , saved workload comparisons in{' '}
+          <Link prefetch={false} href="/workloads" className="pb-pricing-link">
+            Saved Workloads
+          </Link>
+          , and benchmark/evidence policies in{' '}
+          <Link prefetch={false} href="/methodology" className="pb-pricing-link">
+            Methodology
+          </Link>
+          .
+        </p>
+      </PricingMethodologySection>
+    </GeneratedPageShell>
   );
 }
