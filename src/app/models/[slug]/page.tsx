@@ -51,12 +51,33 @@ import { clampMetaDescription, canonicalUrl } from '@/lib/seo';
 import { getVoteCounts } from '@/lib/votesServer';
 import { ModelVoteButton } from '@/components/ModelVoteButton';
 import { MarkdownContent } from '@/components/MarkdownContent';
+import { ModelBrief, briefFaqs } from '@/components/models/brief/ModelBrief';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export const dynamicParams = false;
+
+// Limit the Stage 9H review to representative canonical routes until visual approval.
+const PILOT_MODEL_SLUGS = new Set([
+  'gpt-6-3-astra',
+  'claude-haiku-5-5',
+  'deepseek-v3-2',
+  'gemini-4-hydrogen',
+  'flux-2-pro',
+  'runway-gen-4-5',
+  'deepgram-nova-3',
+  'gemini-embedding-2',
+  'gpt-4-1-mini',
+]);
+
+const MODALITY_DESCRIPTIONS = {
+  image: 'image generation',
+  video: 'video generation',
+  audio: 'audio and speech',
+  embedding: 'embeddings',
+};
 
 export function generateStaticParams() {
   // Every model in the catalog gets a full public page, across all
@@ -208,7 +229,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? `${model.name} API Pricing`
       : `${model.name} Pricing`;
   const description = clampMetaDescription(
-    `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
+    PILOT_MODEL_SLUGS.has(model.slug) && model.modality !== 'text'
+      ? `${model.name}${statusPart} by ${model.provider}. Explore ${MODALITY_DESCRIPTIONS[model.modality]} pricing, estimate workload spend, and check deployment options and sources.`
+      : `${model.name}${statusPart} by ${model.provider}: ${inPrice} input / ${outPrice} output per 1M tokens${scorePart}${ctxPart}. Compare 30-day API spend, latency, throughput, and peer models.`
   );
   const canonical = canonicalUrl(`/models/${model.slug}`);
   const ogImageUrl = `https://promptbill.online/api/og/race?model=${model.slug}`;
@@ -296,6 +319,8 @@ export default async function ModelDetailPage({ params }: PageProps) {
 
   const allModels = getIncludedCatalogModels();
   const profile = getModelIntelligenceProfile(model.slug);
+  const isPilot = PILOT_MODEL_SLUGS.has(model.slug) && Boolean(profile);
+  const statusLabel = model.lifecycleStatus || getModelStatusBadge(model)?.label || 'Active';
   const statusBadge = getModelStatusBadge(model);
   const statusKey = getModelLifecycleKey(model);
   const lineage = getModelLineage(model, allModels, profile);
@@ -435,7 +460,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
     statusBadge ? `; status: ${statusBadge.label}` : ''
   }${successor ? `; replaced by ${successor.name}` : ''}.`;
 
-  const faqItems = [
+  const faqItems = isPilot && profile ? briefFaqs(model, profile, statusLabel, peers) : [
     {
       question: `How much does ${model.name} API cost per 1M tokens?`,
       answer: `${model.name} by ${model.provider} is priced at ${fmtMoney(
@@ -646,6 +671,10 @@ export default async function ModelDetailPage({ params }: PageProps) {
       : []),
   ];
 
+  const structuredDescription = isPilot
+    ? [`${model.name} by ${model.provider}.`, model.bestFor, `Catalog status: ${statusLabel}.`].filter(Boolean).join(' ')
+    : overviewDescription;
+  const isPilotMedia = isPilot && model.modality !== 'text';
   const pageJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -654,22 +683,22 @@ export default async function ModelDetailPage({ params }: PageProps) {
         '@id': `${canonical}#model`,
         name: model.name,
         ...(aliasAlternateNames.length > 0 ? { alternateName: aliasAlternateNames } : {}),
-        category: 'AI Language Model API',
-        serviceType: 'Large Language Model API',
+        category: isPilotMedia ? 'AI Model API' : 'AI Language Model API',
+        serviceType: isPilotMedia ? 'Multimodal Model API' : 'Large Language Model API',
         url: canonical,
         provider: {
           '@type': 'Organization',
           name: model.provider,
           url: `https://promptbill.online/providers/${model.providerSlug}`,
         },
-        description: overviewDescription,
-        ...(aggregateOffer ? { offers: aggregateOffer } : {}),
+        description: structuredDescription,
+        ...(aggregateOffer && !isPilotMedia ? { offers: aggregateOffer } : {}),
       },
       {
         '@type': 'Dataset',
         '@id': `${canonical}#specs`,
         name: `${model.name} Specifications & Benchmark Telemetry`,
-        description: overviewDescription,
+        description: structuredDescription,
         url: canonical,
         about: { '@id': `${canonical}#model` },
         creator: { '@id': 'https://promptbill.online/#organization' },
@@ -680,7 +709,7 @@ export default async function ModelDetailPage({ params }: PageProps) {
         '@type': 'TechArticle',
         '@id': `${canonical}#article`,
         headline: `${model.name} API Pricing, Benchmarks & Cost Analysis`,
-        description: geoSummaryText,
+        description: isPilot ? structuredDescription : geoSummaryText,
         ...(releaseOrUpdated ? { dateModified: releaseOrUpdated } : {}),
         inLanguage: 'en-US',
         mainEntityOfPage: canonical,
@@ -772,6 +801,28 @@ export default async function ModelDetailPage({ params }: PageProps) {
   const copyableApiId = profile?.direct?.apiId ?? profile?.router?.id ?? null;
   const scheduledQuotes = profile?.direct?.quote?.scheduledQuotes ?? [];
   const primaryUnitOffer = profile?.unitOffers?.[0] ?? null;
+
+  if (isPilot && profile) {
+    return (
+      <ModelBrief
+        model={model}
+        profile={profile}
+        peers={peers}
+        benchmarkPeers={benchmarkPeers}
+        chartModels={chartModels}
+        lineage={lineage}
+        successor={successor}
+        calculators={compatibleRoutes}
+        reportSlugSet={reportSlugSet}
+        faqs={faqItems}
+        schema={pageJsonLd}
+        summary={structuredDescription}
+        status={statusLabel}
+        hasRates={hasPricingSchedules}
+        hasLifecycle={hasLifecycleOrDeployment}
+      />
+    );
+  }
 
   return (
     <ProductionAppShell

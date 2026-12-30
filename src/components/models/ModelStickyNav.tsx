@@ -10,11 +10,16 @@ type ModelStickyNavProps = {
   items: NavItem[];
   variant?: "bar" | "rail";
   ariaLabel?: string;
+  useAnchorOffset?: boolean;
 };
 
 const DEFAULT_STICKY_OFFSET = 120;
 
-function stickyOffset(): number {
+function stickyOffset(target?: Element | null): number {
+  if (target) {
+    const offset = Number.parseFloat(getComputedStyle(target).scrollMarginTop);
+    if (Number.isFinite(offset)) return offset;
+  }
   if (typeof window === 'undefined') return DEFAULT_STICKY_OFFSET;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(
     '--site-banner-offset',
@@ -23,7 +28,7 @@ function stickyOffset(): number {
   return DEFAULT_STICKY_OFFSET + banner;
 }
 
-export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStickyNavProps) {
+export function ModelStickyNav({ items, variant = "bar", ariaLabel, useAnchorOffset = false }: ModelStickyNavProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "overview");
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>());
   const listRef = useRef<HTMLDivElement>(null);
@@ -38,6 +43,7 @@ export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStick
   useEffect(() => {
     if (!items.length) return;
     const ids = items.map((item) => item.id);
+    const offsetTarget = useAnchorOffset ? document.getElementById(ids[0]) : null;
 
     const computeFromScroll = () => {
       const scrollBottom = window.innerHeight + window.scrollY;
@@ -46,7 +52,7 @@ export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStick
         setActiveId(ids[ids.length - 1]);
         return;
       }
-      const offset = stickyOffset();
+      const offset = stickyOffset(offsetTarget);
       let current = ids[0];
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -70,7 +76,7 @@ export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStick
                 if (entry.isIntersecting) setActiveId(entry.target.id);
               }
             },
-            { rootMargin: `-${stickyOffset()}px 0px -55% 0px`, threshold: 0 },
+            { rootMargin: `-${stickyOffset(offsetTarget)}px 0px -55% 0px`, threshold: 0 },
           )
         : null;
 
@@ -97,7 +103,7 @@ export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStick
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [items]);
+  }, [items, useAnchorOffset]);
 
   // Keep the active pill in view inside the sideways-scrolling row
   // (rail variant has no horizontal scroll, so this is a no-op there).
@@ -122,7 +128,7 @@ export function ModelStickyNav({ items, variant = "bar", ariaLabel }: ModelStick
     window.setTimeout(() => {
       clickLockRef.current = 0;
     }, 900);
-    const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
+    const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset(useAnchorOffset ? el : null);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? "auto" : "smooth" });
     window.history.replaceState(null, "", `#${id}`);
