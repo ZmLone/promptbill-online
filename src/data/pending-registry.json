@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2027-01-01T11:58:27.371Z",
+  "updatedAt": "2027-01-02T10:59:11.538Z",
   "items": [
     {
       "queueId": "price:deepseek-v4-1-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "deepseek-v4-1-flash",
       "modelSlug": "deepseek-v4-1-flash",
       "modelName": "DeepSeek V4.1 Flash",
@@ -21,13 +21,13 @@
         "routerInputPer1M": 0.13,
         "routerOutputPer1M": 0.59,
         "remoteModelId": "deepseek/deepseek-v4.1-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemini-3-8-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemini-3-8-flash",
       "modelSlug": "gemini-3-8-flash",
       "modelName": "Gemini 3.8 Flash",
@@ -44,13 +44,13 @@
         "routerInputPer1M": 1.65,
         "routerOutputPer1M": 8.25,
         "remoteModelId": "google/gemini-3.8-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemini-3-7-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemini-3-7-flash",
       "modelSlug": "gemini-3-7-flash",
       "modelName": "Gemini 3.7 Flash",
@@ -67,13 +67,13 @@
         "routerInputPer1M": 1.5,
         "routerOutputPer1M": 7.5,
         "remoteModelId": "google/gemini-3.7-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemini-3-6-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemini-3-6-flash",
       "modelSlug": "gemini-3-6-flash",
       "modelName": "Gemini 3.6 Flash",
@@ -90,13 +90,13 @@
         "routerInputPer1M": 1.5,
         "routerOutputPer1M": 7.5,
         "remoteModelId": "google/gemini-3.6-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:qwen3-6-27b",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "qwen3-6-27b",
       "modelSlug": "qwen3-6-27b",
       "modelName": "Qwen3.6 27B",
@@ -113,13 +113,13 @@
         "routerInputPer1M": 0.32,
         "routerOutputPer1M": 3.2,
         "remoteModelId": "qwen/qwen3.6-27b",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemma-4-26b-a4b-it",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemma-4-26b-a4b-it",
       "modelSlug": "gemma-4-26b-a4b-it",
       "modelName": "Gemma 4 26B A4B",
@@ -136,19 +136,19 @@
         "routerInputPer1M": 0.0329,
         "routerOutputPer1M": 0.1206,
         "remoteModelId": "google/gemma-4-26b-a4b-it",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemma-4-31b-it",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemma-4-31b-it",
       "modelSlug": "gemma-4-31b-it",
       "modelName": "Gemma 4 31B",
       "provider": "Google",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.083/$0.139 -> $0.059/$0.098 per 1M",
+      "summary": "OpenRouter price: $0.083/$0.139 -> $0.083/$0.14 per 1M",
       "currentValues": {
         "routerInputPer1M": 0.083,
         "routerOutputPer1M": 0.139,
@@ -156,16 +156,16 @@
         "officialOutputPer1M": 0.4
       },
       "proposedValues": {
-        "routerInputPer1M": 0.059,
-        "routerOutputPer1M": 0.098,
+        "routerInputPer1M": 0.083,
+        "routerOutputPer1M": 0.14,
         "remoteModelId": "google/gemma-4-31b-it",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:lyria-3-pro-preview",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "lyria-3-pro-preview",
       "modelSlug": "lyria-3-pro-preview",
       "modelName": "Lyria 3 Pro Preview",
@@ -182,13 +182,13 @@
         "routerInputPer1M": 0,
         "routerOutputPer1M": 0,
         "remoteModelId": "google/lyria-3-pro-preview",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:lyria-3-clip-preview",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "lyria-3-clip-preview",
       "modelSlug": "lyria-3-clip-preview",
       "modelName": "Lyria 3 Clip Preview",
@@ -205,13 +205,13 @@
         "routerInputPer1M": 0,
         "routerOutputPer1M": 0,
         "remoteModelId": "google/lyria-3-clip-preview",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:qwen3-5-27b",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "qwen3-5-27b",
       "modelSlug": "qwen3-5-27b",
       "modelName": "Qwen3.5-27B",
@@ -228,13 +228,13 @@
         "routerInputPer1M": 0.195,
         "routerOutputPer1M": 1.56,
         "remoteModelId": "qwen/qwen3.5-27b",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gpt-oss-safeguard-20b",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gpt-oss-safeguard-20b",
       "modelSlug": "gpt-oss-safeguard-20b",
       "modelName": "gpt-oss-safeguard-20b",
@@ -251,13 +251,13 @@
         "routerInputPer1M": 0.07,
         "routerOutputPer1M": 0.2,
         "remoteModelId": "openai/gpt-oss-safeguard-20b",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:deepseek-v3-2-exp",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "deepseek-v3-2-exp",
       "modelSlug": "deepseek-v3-2-exp",
       "modelName": "DeepSeek V3.2 Exp",
@@ -274,13 +274,36 @@
         "routerInputPer1M": 0.26,
         "routerOutputPer1M": 0.38,
         "remoteModelId": "deepseek/deepseek-v3.2",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
+      }
+    },
+    {
+      "queueId": "price:qwen3-coder-30b-a3b-instruct",
+      "type": "price_update",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
+      "modelId": "qwen3-coder-30b-a3b-instruct",
+      "modelSlug": "qwen3-coder-30b-a3b-instruct",
+      "modelName": "Qwen3 Coder 30B A3B Instruct",
+      "provider": "Alibaba",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.07/$0.28 -> $0.15/$0.6 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.07,
+        "routerOutputPer1M": 0.28,
+        "officialInputPer1M": 0.07,
+        "officialOutputPer1M": 0.28
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.15,
+        "routerOutputPer1M": 0.6,
+        "remoteModelId": "qwen/qwen3-coder-30b-a3b-instruct",
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:qwen3-30b-a3b-instruct-2507",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "qwen3-30b-a3b-instruct-2507",
       "modelSlug": "qwen3-30b-a3b-instruct-2507",
       "modelName": "Qwen3 30B A3B Instruct 2507",
@@ -297,13 +320,13 @@
         "routerInputPer1M": 0.1,
         "routerOutputPer1M": 0.32,
         "remoteModelId": "qwen/qwen3-30b-a3b-instruct-2507",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemma-3-4b-it",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemma-3-4b-it",
       "modelSlug": "gemma-3-4b-it",
       "modelName": "Gemma 3 4B",
@@ -320,13 +343,13 @@
         "routerInputPer1M": 0.04,
         "routerOutputPer1M": 0.05,
         "remoteModelId": "google/gemma-3-4b-it",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:deepseek-chat",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "deepseek-chat",
       "modelSlug": "deepseek-chat",
       "modelName": "DeepSeek V3",
@@ -343,13 +366,36 @@
         "routerInputPer1M": 0.8,
         "routerOutputPer1M": 1.2,
         "remoteModelId": "morph/morph-v3-fast",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
+      }
+    },
+    {
+      "queueId": "price:llama-3-1-8b-instruct",
+      "type": "price_update",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
+      "modelId": "llama-3-1-8b-instruct",
+      "modelSlug": "llama-3-1-8b-instruct",
+      "modelName": "Llama 3.1 8B Instruct",
+      "provider": "Meta",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $0.02/$0.04 -> $0.05/$0.08 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 0.02,
+        "routerOutputPer1M": 0.04,
+        "officialInputPer1M": 0.05,
+        "officialOutputPer1M": 0.08
+      },
+      "proposedValues": {
+        "routerInputPer1M": 0.05,
+        "routerOutputPer1M": 0.08,
+        "remoteModelId": "meta-llama/llama-3.1-8b-instruct",
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:minimax-m3-1-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "minimax-m3-1-flash",
       "modelSlug": "minimax-m3-1-flash",
       "modelName": "MiniMax M3.1 Flash",
@@ -366,13 +412,13 @@
         "routerInputPer1M": 0.15,
         "routerOutputPer1M": 0.6,
         "remoteModelId": "minimax/minimax-m3.1-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:glm-5-3",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "glm-5-3",
       "modelSlug": "glm-5-3",
       "modelName": "GLM 5.3",
@@ -389,13 +435,13 @@
         "routerInputPer1M": 0.0774,
         "routerOutputPer1M": 1.554,
         "remoteModelId": "z-ai/glm-5.3",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:glm-5-2",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "glm-5-2",
       "modelSlug": "glm-5-2",
       "modelName": "GLM 5.2",
@@ -412,13 +458,36 @@
         "routerInputPer1M": 0.065,
         "routerOutputPer1M": 5.2,
         "remoteModelId": "z-ai/glm-5.2",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
+      }
+    },
+    {
+      "queueId": "price:glm-5-1",
+      "type": "price_update",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
+      "modelId": "glm-5-1",
+      "modelSlug": "glm-5-1",
+      "modelName": "GLM 5.1",
+      "provider": "Z.ai",
+      "sourceUrl": "https://openrouter.ai/api/v1/models",
+      "summary": "OpenRouter price: $1.95/$6.2 -> $1.19/$3.74 per 1M",
+      "currentValues": {
+        "routerInputPer1M": 1.95,
+        "routerOutputPer1M": 6.2,
+        "officialInputPer1M": 1.95,
+        "officialOutputPer1M": 6.2
+      },
+      "proposedValues": {
+        "routerInputPer1M": 1.19,
+        "routerOutputPer1M": 3.74,
+        "remoteModelId": "z-ai/glm-5.1",
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:nano-gpt-lyber-ling-3-1-flash-abliterated",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "nano-gpt-lyber-ling-3-1-flash-abliterated",
       "modelSlug": "nano-gpt-lyber-ling-3-1-flash-abliterated",
       "modelName": "Ling 3.1 Flash Uncensored (Lyber)",
@@ -435,13 +504,13 @@
         "routerInputPer1M": 0.4,
         "routerOutputPer1M": 1.2,
         "remoteModelId": "inclusionai/ling-3.1-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:kilo-reflection-beam-contributor",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "kilo-reflection-beam-contributor",
       "modelSlug": "kilo-reflection-beam-contributor",
       "modelName": "Reflection: Beam 1.0 Contributor",
@@ -458,13 +527,13 @@
         "routerInputPer1M": 0.26,
         "routerOutputPer1M": 1,
         "remoteModelId": "reflection/beam-1.0-501b-a23b",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:vercel-scaledown-toolcall",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "vercel-scaledown-toolcall",
       "modelSlug": "vercel-scaledown-toolcall",
       "modelName": "Toolcall",
@@ -481,13 +550,13 @@
         "routerInputPer1M": 0.04,
         "routerOutputPer1M": 0,
         "remoteModelId": "scaledown/toolcall-fast",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:opencode-go-hy4-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "opencode-go-hy4-flash",
       "modelSlug": "opencode-go-hy4-flash",
       "modelName": "Hy4 flash",
@@ -504,13 +573,13 @@
         "routerInputPer1M": 0.05,
         "routerOutputPer1M": 0.2,
         "remoteModelId": "tencent/hy4-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:kilo-moonshotai-kimi-pro-latest",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "kilo-moonshotai-kimi-pro-latest",
       "modelSlug": "kilo-moonshotai-kimi-pro-latest",
       "modelName": "MoonshotAI: Kimi Pro Latest",
@@ -527,13 +596,13 @@
         "routerInputPer1M": 0.3,
         "routerOutputPer1M": 8,
         "remoteModelId": "~moonshotai/kimi-pro-latest",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:kilo-google-gemini-neon-latest",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "kilo-google-gemini-neon-latest",
       "modelSlug": "kilo-google-gemini-neon-latest",
       "modelName": "Google: Gemini Neon Latest",
@@ -550,13 +619,13 @@
         "routerInputPer1M": 3,
         "routerOutputPer1M": 15,
         "remoteModelId": "~google/gemini-neon-latest",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:nano-gpt-upstage-solar-mini-4-5",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "nano-gpt-upstage-solar-mini-4-5",
       "modelSlug": "nano-gpt-upstage-solar-mini-4-5",
       "modelName": "Solar Mini 4.5 Preview",
@@ -573,13 +642,13 @@
         "routerInputPer1M": 0.03,
         "routerOutputPer1M": 0.12,
         "remoteModelId": "upstage/solar-mini-4-5",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gpt-6-3-astra",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gpt-6-3-astra",
       "modelSlug": "gpt-6-3-astra",
       "modelName": "GPT-6.3 Astra",
@@ -596,13 +665,13 @@
         "routerInputPer1M": 8,
         "routerOutputPer1M": 40,
         "remoteModelId": "openai/gpt-6.3-astra",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemini-nano-banana-3",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemini-nano-banana-3",
       "modelSlug": "gemini-nano-banana-3",
       "modelName": "Nano Banana 3 (Gemini Image)",
@@ -619,13 +688,13 @@
         "routerInputPer1M": 1.5,
         "routerOutputPer1M": 7.5,
         "remoteModelId": "google/gemini-nano-banana-3",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:lyria-4",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "lyria-4",
       "modelSlug": "lyria-4",
       "modelName": "Lyria 4",
@@ -642,13 +711,13 @@
         "routerInputPer1M": 0,
         "routerOutputPer1M": 0,
         "remoteModelId": "google/lyria-4",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:claude-opus-5-6",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "claude-opus-5-6",
       "modelSlug": "claude-opus-5-6",
       "modelName": "Claude Opus 5.6",
@@ -665,13 +734,13 @@
         "routerInputPer1M": 4,
         "routerOutputPer1M": 20,
         "remoteModelId": "anthropic/claude-opus-5.6",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:claude-sonnet-5-6",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "claude-sonnet-5-6",
       "modelSlug": "claude-sonnet-5-6",
       "modelName": "Claude Sonnet 5.6",
@@ -688,13 +757,13 @@
         "routerInputPer1M": 2,
         "routerOutputPer1M": 10,
         "remoteModelId": "anthropic/claude-sonnet-5.6",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:gemini-helium",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "gemini-helium",
       "modelSlug": "gemini-helium",
       "modelName": "Gemini Helium",
@@ -711,19 +780,19 @@
         "routerInputPer1M": 1.5,
         "routerOutputPer1M": 7.5,
         "remoteModelId": "google/gemini-helium",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:mistral-5-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "mistral-5-flash",
       "modelSlug": "mistral-5-flash",
       "modelName": "Mistral 5 Flash",
       "provider": "Mistral",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $N/A/$N/A -> $0.084/$0.24 per 1M",
+      "summary": "OpenRouter price: $N/A/$N/A -> $0.168/$0.48 per 1M",
       "currentValues": {
         "routerInputPer1M": null,
         "routerOutputPer1M": null,
@@ -731,22 +800,22 @@
         "officialOutputPer1M": 0.6
       },
       "proposedValues": {
-        "routerInputPer1M": 0.084,
-        "routerOutputPer1M": 0.24,
+        "routerInputPer1M": 0.168,
+        "routerOutputPer1M": 0.48,
         "remoteModelId": "mistralai/mistral-5-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:mistral-5-nano",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "mistral-5-nano",
       "modelSlug": "mistral-5-nano",
       "modelName": "Mistral 5 Nano",
       "provider": "Mistral",
       "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $N/A/$N/A -> $0.042/$0.12 per 1M",
+      "summary": "OpenRouter price: $N/A/$N/A -> $0.084/$0.24 per 1M",
       "currentValues": {
         "routerInputPer1M": null,
         "routerOutputPer1M": null,
@@ -754,16 +823,16 @@
         "officialOutputPer1M": 0.3
       },
       "proposedValues": {
-        "routerInputPer1M": 0.042,
-        "routerOutputPer1M": 0.12,
+        "routerInputPer1M": 0.084,
+        "routerOutputPer1M": 0.24,
         "remoteModelId": "mistralai/mistral-5-nano",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
       "queueId": "price:kimi-k3-2-flash",
       "type": "price_update",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
+      "detectedAt": "2027-01-02T10:56:40.068Z",
       "modelId": "kimi-k3-2-flash",
       "modelSlug": "kimi-k3-2-flash",
       "modelName": "Kimi K3.2 Flash",
@@ -780,749 +849,7 @@
         "routerInputPer1M": 0.3,
         "routerOutputPer1M": 1.2,
         "remoteModelId": "moonshotai/kimi-k3.2-flash",
-        "lastVerified": "2027-01-01T11:56:02.908Z"
-      }
-    },
-    {
-      "queueId": "new:hy4-1-flash",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "hy4-1-flash",
-      "modelSlug": "hy4-1-flash",
-      "modelName": "Hy4.1 flash",
-      "rawName": "Tencent: Hy4.1 flash",
-      "provider": "Tencent",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (tencent/hy4.1-flash) · Router $0.035/$0.1405 per 1M · Context 1.0M",
-      "draftModel": {
-        "id": "hy4-1-flash",
-        "slug": "hy4-1-flash",
-        "rank": null,
-        "name": "Hy4.1 flash",
-        "rawName": "Tencent: Hy4.1 flash",
-        "nameCleanupSource": "ai",
-        "provider": "Tencent",
-        "providerSlug": "tencent",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 0.035,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 0.1405,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "1.0M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (tencent/hy4.1-flash); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 0.035,
-            "outputPer1M": 0.1405,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "tencent/hy4.1-flash",
-            "inputPer1M": 0.035,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.1405,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (tencent/hy4.1-flash)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:gpt-6-2-cyber",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "gpt-6-2-cyber",
-      "modelSlug": "gpt-6-2-cyber",
-      "modelName": "OpenAI: GPT-6.2 Cyber",
-      "rawName": "OpenAI: GPT-6.2 Cyber",
-      "provider": "OpenAI",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (openai/gpt-6.2-cyber) · Router $40/$200 per 1M · Context 1.1M",
-      "draftModel": {
-        "id": "gpt-6-2-cyber",
-        "slug": "gpt-6-2-cyber",
-        "rank": null,
-        "name": "OpenAI: GPT-6.2 Cyber",
-        "rawName": "OpenAI: GPT-6.2 Cyber",
-        "nameCleanupSource": "deterministic",
-        "provider": "OpenAI",
-        "providerSlug": "openai",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 40,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 200,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "1.1M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (openai/gpt-6.2-cyber); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 40,
-            "outputPer1M": 200,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "openai/gpt-6.2-cyber",
-            "inputPer1M": 40,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 200,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (openai/gpt-6.2-cyber)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:subq-savant-1-5",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "subq-savant-1-5",
-      "modelSlug": "subq-savant-1-5",
-      "modelName": "Subquadratic: SubQ Savant 1.5",
-      "rawName": "Subquadratic: SubQ Savant 1.5",
-      "provider": "Subquadratic",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (subquadratic/subq-savant-1.5) · Router $0.05/$0.25 per 1M · Context 4.2M",
-      "draftModel": {
-        "id": "subq-savant-1-5",
-        "slug": "subq-savant-1-5",
-        "rank": null,
-        "name": "Subquadratic: SubQ Savant 1.5",
-        "rawName": "Subquadratic: SubQ Savant 1.5",
-        "nameCleanupSource": "deterministic",
-        "provider": "Subquadratic",
-        "providerSlug": "subquadratic",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 0.05,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 0.25,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "4.2M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (subquadratic/subq-savant-1.5); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 0.05,
-            "outputPer1M": 0.25,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "subquadratic/subq-savant-1.5",
-            "inputPer1M": 0.05,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.25,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (subquadratic/subq-savant-1.5)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:lingsante-3-1-air-vl",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "lingsante-3-1-air-vl",
-      "modelSlug": "lingsante-3-1-air-vl",
-      "modelName": "inclusionAI: LingSante 3.1 Air VL",
-      "rawName": "inclusionAI: LingSante 3.1 Air VL",
-      "provider": "InclusionAI",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (inclusionai/lingsante-3.1-air-vl) · Router $0.12/$0.36 per 1M · Context 131K",
-      "draftModel": {
-        "id": "lingsante-3-1-air-vl",
-        "slug": "lingsante-3-1-air-vl",
-        "rank": null,
-        "name": "inclusionAI: LingSante 3.1 Air VL",
-        "rawName": "inclusionAI: LingSante 3.1 Air VL",
-        "nameCleanupSource": "deterministic",
-        "provider": "InclusionAI",
-        "providerSlug": "inclusionai",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 0.12,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 0.36,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "131K",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (inclusionai/lingsante-3.1-air-vl); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 0.12,
-            "outputPer1M": 0.36,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "inclusionai/lingsante-3.1-air-vl",
-            "inputPer1M": 0.12,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.36,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (inclusionai/lingsante-3.1-air-vl)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:deepseek-4-pro",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "deepseek-4-pro",
-      "modelSlug": "deepseek-4-pro",
-      "modelName": "DeepSeek: DeepSeek V4 Pro 0423",
-      "rawName": "DeepSeek: DeepSeek V4 Pro 0423",
-      "provider": "DeepSeek",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (deepseek/deepseek-v4-pro) · Router $1.3/$2.6 per 1M · Context 1.0M",
-      "draftModel": {
-        "id": "deepseek-4-pro",
-        "slug": "deepseek-4-pro",
-        "rank": null,
-        "name": "DeepSeek: DeepSeek V4 Pro 0423",
-        "rawName": "DeepSeek: DeepSeek V4 Pro 0423",
-        "nameCleanupSource": "deterministic",
-        "provider": "DeepSeek",
-        "providerSlug": "deepseek",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 1.3,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 2.6,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "1.0M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (deepseek/deepseek-v4-pro); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 1.3,
-            "outputPer1M": 2.6,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "deepseek/deepseek-v4-pro",
-            "inputPer1M": 1.3,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 2.6,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (deepseek/deepseek-v4-pro)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nova-2-lite-1",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "nova-2-lite-1",
-      "modelSlug": "nova-2-lite-1",
-      "modelName": "Amazon: Nova 2 Lite",
-      "rawName": "Amazon: Nova 2 Lite",
-      "provider": "Amazon",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (amazon/nova-2-lite-v1) · Router $0.33/$2.75 per 1M · Context 1M",
-      "draftModel": {
-        "id": "nova-2-lite-1",
-        "slug": "nova-2-lite-1",
-        "rank": null,
-        "name": "Amazon: Nova 2 Lite",
-        "rawName": "Amazon: Nova 2 Lite",
-        "nameCleanupSource": "deterministic",
-        "provider": "Amazon",
-        "providerSlug": "amazon",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 0.33,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 2.75,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "1M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (amazon/nova-2-lite-v1); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 0.33,
-            "outputPer1M": 2.75,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "amazon/nova-2-lite-v1",
-            "inputPer1M": 0.33,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 2.75,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (amazon/nova-2-lite-v1)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:qwen-plus",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:56:02.908Z",
-      "modelId": "qwen-plus",
-      "modelSlug": "qwen-plus",
-      "modelName": "Qwen: Qwen-Plus",
-      "rawName": "Qwen: Qwen-Plus",
-      "provider": "Alibaba",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "New model (qwen/qwen-plus) · Router $0.26/$0.78 per 1M · Context 1M",
-      "draftModel": {
-        "id": "qwen-plus",
-        "slug": "qwen-plus",
-        "rank": null,
-        "name": "Qwen: Qwen-Plus",
-        "rawName": "Qwen: Qwen-Plus",
-        "nameCleanupSource": "deterministic",
-        "provider": "Alibaba",
-        "providerSlug": "alibaba",
-        "family": null,
-        "license": null,
-        "evidence": "Estimated",
-        "score": null,
-        "qualityScore": null,
-        "interval": null,
-        "elo": null,
-        "inputPer1M": 0.26,
-        "cachedInputPer1M": null,
-        "cacheWritePer1M": null,
-        "outputPer1M": 0.78,
-        "longContextMultiplierInput": null,
-        "longContextMultiplierOutput": null,
-        "longContextThresholdTokens": null,
-        "contextWindow": "1M",
-        "maxOutputTokens": null,
-        "tokPerSec": null,
-        "speedTokensPerSec": null,
-        "ag": null,
-        "co": null,
-        "re": null,
-        "mm": null,
-        "kn": null,
-        "ml": null,
-        "if": null,
-        "ma": null,
-        "rpmLimit": null,
-        "tpmLimit": null,
-        "tpdLimit": null,
-        "batchDiscount": null,
-        "tier": null,
-        "bestFor": null,
-        "notes": "Discovered via OpenRouter (qwen/qwen-plus); review official API pricing and benchmarks before publishing.",
-        "pricingProvenance": {
-          "status": "Estimated",
-          "sourceUrl": "https://openrouter.ai/api/v1/models",
-          "lastVerified": "2027-01-01T11:56:02.908Z",
-          "currency": "USD",
-          "pricingUnit": "per 1M tokens",
-          "notes": "Initial rate imported from OpenRouter; verify direct provider API pricing."
-        },
-        "benchmarkProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "notes": "No benchmark score measured or recorded."
-        },
-        "speedProvenance": {
-          "status": "Unavailable",
-          "sourceUrl": null,
-          "lastVerified": null,
-          "hardwareOrProvider": null,
-          "conditions": null,
-          "notes": "No speed measurement recorded."
-        },
-        "priceHistory": [
-          {
-            "date": "2027-01-01",
-            "timestamp": "2027-01-01T11:56:02.908Z",
-            "inputPer1M": 0.26,
-            "outputPer1M": 0.78,
-            "source": "openrouter-live",
-            "host": "OpenRouter"
-          }
-        ],
-        "hostingEndpoints": [
-          {
-            "host": "OpenRouter",
-            "providerType": "Router",
-            "modelId": "qwen/qwen-plus",
-            "inputPer1M": 0.26,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.78,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Router listing from OpenRouter (qwen/qwen-plus)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://openrouter.ai/api/v1/models",
-            "lastVerified": "2027-01-01T11:56:02.908Z",
-            "evidenceStatus": "Verified"
-          }
-        ]
+        "lastVerified": "2027-01-02T10:56:40.068Z"
       }
     },
     {
@@ -1756,29 +1083,6 @@
       }
     },
     {
-      "queueId": "price:llama-3-1-8b-instruct",
-      "type": "price_update",
-      "detectedAt": "2026-12-30T11:23:36.686Z",
-      "modelId": "llama-3-1-8b-instruct",
-      "modelSlug": "llama-3-1-8b-instruct",
-      "modelName": "Llama 3.1 8B Instruct",
-      "provider": "Meta",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.05/$0.08 -> $0.02/$0.04 per 1M",
-      "currentValues": {
-        "routerInputPer1M": 0.05,
-        "routerOutputPer1M": 0.08,
-        "officialInputPer1M": 0.05,
-        "officialOutputPer1M": 0.08
-      },
-      "proposedValues": {
-        "routerInputPer1M": 0.02,
-        "routerOutputPer1M": 0.04,
-        "remoteModelId": "meta-llama/llama-3.1-8b-instruct",
-        "lastVerified": "2026-12-30T11:23:36.686Z"
-      }
-    },
-    {
       "queueId": "price:glm-5-3-flash",
       "type": "price_update",
       "detectedAt": "2026-12-30T11:23:36.686Z",
@@ -1798,29 +1102,6 @@
         "routerInputPer1M": 0.075,
         "routerOutputPer1M": 0.25,
         "remoteModelId": "z-ai/glm-5.3-flash",
-        "lastVerified": "2026-12-30T11:23:36.686Z"
-      }
-    },
-    {
-      "queueId": "price:glm-5-1",
-      "type": "price_update",
-      "detectedAt": "2026-12-30T11:23:36.686Z",
-      "modelId": "glm-5-1",
-      "modelSlug": "glm-5-1",
-      "modelName": "GLM 5.1",
-      "provider": "Z.ai",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.8498/$2.6708 -> $1.95/$6.2 per 1M",
-      "currentValues": {
-        "routerInputPer1M": 0.8498,
-        "routerOutputPer1M": 2.6708,
-        "officialInputPer1M": 0.8498,
-        "officialOutputPer1M": 2.6708
-      },
-      "proposedValues": {
-        "routerInputPer1M": 1.95,
-        "routerOutputPer1M": 6.2,
-        "remoteModelId": "z-ai/glm-5.1",
         "lastVerified": "2026-12-30T11:23:36.686Z"
       }
     },
@@ -1868,29 +1149,6 @@
         "routerOutputPer1M": 0.15,
         "remoteModelId": "qwen/qwen4-35b-a3b",
         "lastVerified": "2026-12-29T11:47:39.206Z"
-      }
-    },
-    {
-      "queueId": "price:qwen3-coder-30b-a3b-instruct",
-      "type": "price_update",
-      "detectedAt": "2026-12-28T12:36:20.588Z",
-      "modelId": "qwen3-coder-30b-a3b-instruct",
-      "modelSlug": "qwen3-coder-30b-a3b-instruct",
-      "modelName": "Qwen3 Coder 30B A3B Instruct",
-      "provider": "Alibaba",
-      "sourceUrl": "https://openrouter.ai/api/v1/models",
-      "summary": "OpenRouter price: $0.07/$0.28 -> $0.15/$0.6 per 1M",
-      "currentValues": {
-        "routerInputPer1M": 0.07,
-        "routerOutputPer1M": 0.28,
-        "officialInputPer1M": 0.07,
-        "officialOutputPer1M": 0.28
-      },
-      "proposedValues": {
-        "routerInputPer1M": 0.15,
-        "routerOutputPer1M": 0.6,
-        "remoteModelId": "qwen/qwen3-coder-30b-a3b-instruct",
-        "lastVerified": "2026-12-28T12:36:20.588Z"
       }
     },
     {
@@ -2009,9 +1267,209 @@
       }
     },
     {
+      "queueId": "new:openrouter-river-river-1-base",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "openrouter-river-river-1-base",
+      "modelSlug": "openrouter-river-river-1-base",
+      "modelName": "River-1 Base",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: River-1 Base (Independent / Stealth) [via OpenRouter] ($0.5/$2.5 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.5,
+        "outputPer1M": 2.5,
+        "contextWindow": 1048576,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "openrouter-river-river-1-base",
+        "slug": "openrouter-river-river-1-base",
+        "name": "River-1 Base",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.5,
+        "outputPer1M": 2.5,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "OpenRouter",
+            "providerType": "Router",
+            "modelId": "openrouter/river/river-1-base",
+            "inputPer1M": 0.5,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 2.5,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via OpenRouter (openrouter/river/river-1-base)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-synth-2-6-flash-r",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-synth-2-6-flash-r",
+      "modelSlug": "nano-gpt-synth-2-6-flash-r",
+      "modelName": "Synth 2.6 Flash R",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Synth 2.6 Flash R (Independent / Stealth) [via NanoGPT] ($0.03/$0.1 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.03,
+        "outputPer1M": 0.1,
+        "contextWindow": 128000,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-synth-2-6-flash-r",
+        "slug": "nano-gpt-synth-2-6-flash-r",
+        "name": "Synth 2.6 Flash R",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.03,
+        "outputPer1M": 0.1,
+        "contextWindow": 128000,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/synth-2.6-flash-r",
+            "inputPer1M": 0.03,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 0.1,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/synth-2.6-flash-r)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-ibm-granite-granite-4-0-h-micro",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-ibm-granite-granite-4-0-h-micro",
+      "modelSlug": "nano-gpt-ibm-granite-granite-4-0-h-micro",
+      "modelName": "Granite 4.0 H Micro",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Granite 4.0 H Micro (Independent / Stealth) [via NanoGPT] ($0.017/$0.112 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.017,
+        "outputPer1M": 0.112,
+        "contextWindow": 131000,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-ibm-granite-granite-4-0-h-micro",
+        "slug": "nano-gpt-ibm-granite-granite-4-0-h-micro",
+        "name": "Granite 4.0 H Micro",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.017,
+        "outputPer1M": 0.112,
+        "contextWindow": 131000,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/ibm-granite/granite-4.0-h-micro",
+            "inputPer1M": 0.017,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 0.112,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/ibm-granite/granite-4.0-h-micro)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-daily-co-phonellm-mini-alpha-2",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-daily-co-phonellm-mini-alpha-2",
+      "modelSlug": "nano-gpt-daily-co-phonellm-mini-alpha-2",
+      "modelName": "PhoneLLM Mini Alpha 2",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: PhoneLLM Mini Alpha 2 (Independent / Stealth) [via NanoGPT] ($0.060005/$0.24 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.060005,
+        "outputPer1M": 0.24,
+        "contextWindow": 262140,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-daily-co-phonellm-mini-alpha-2",
+        "slug": "nano-gpt-daily-co-phonellm-mini-alpha-2",
+        "name": "PhoneLLM Mini Alpha 2",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.060005,
+        "outputPer1M": 0.24,
+        "contextWindow": 262140,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/daily-co/phonellm-mini-alpha-2",
+            "inputPer1M": 0.060005,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 0.24,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/daily-co/phonellm-mini-alpha-2)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
       "queueId": "new:nano-gpt-bytedance-doubao-seed-2-1-pro",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "nano-gpt-bytedance-doubao-seed-2-1-pro",
       "modelSlug": "nano-gpt-bytedance-doubao-seed-2-1-pro",
       "modelName": "Doubao Seed 2.1 Pro",
@@ -2023,7 +1481,7 @@
         "inputPer1M": 1.2,
         "outputPer1M": 6,
         "contextWindow": 256000,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "nano-gpt-bytedance-doubao-seed-2-1-pro",
@@ -2052,7 +1510,7 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
@@ -2061,7 +1519,7 @@
     {
       "queueId": "new:opencode-crux-alpha-free",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "opencode-crux-alpha-free",
       "modelSlug": "opencode-crux-alpha-free",
       "modelName": "Crux-Alpha Free",
@@ -2073,7 +1531,7 @@
         "inputPer1M": 0,
         "outputPer1M": 0,
         "contextWindow": 1048576,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "opencode-crux-alpha-free",
@@ -2102,189 +1560,7 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:oathbreaker-oathbreaker-muse-glimmer-1-5",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "oathbreaker-oathbreaker-muse-glimmer-1-5",
-      "modelSlug": "oathbreaker-oathbreaker-muse-glimmer-1-5",
-      "modelName": "Oathbreaker Muse Glimmer 1.5 Abliterated",
-      "provider": "Meta",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Oathbreaker Muse Glimmer 1.5 Abliterated (Meta) ($0.16/$0.48 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.16,
-        "outputPer1M": 0.48,
-        "contextWindow": 131072,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "oathbreaker-oathbreaker-muse-glimmer-1-5",
-        "slug": "oathbreaker-oathbreaker-muse-glimmer-1-5",
-        "name": "Oathbreaker Muse Glimmer 1.5 Abliterated",
-        "provider": "Meta",
-        "providerSlug": "meta",
-        "inputPer1M": 0.16,
-        "outputPer1M": 0.48,
-        "contextWindow": 131072,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": []
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated",
-      "modelSlug": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated",
-      "modelName": "DeepSeek V4.1 Flash 1214 Abliterated",
-      "provider": "DeepSeek",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: DeepSeek V4.1 Flash 1214 Abliterated (DeepSeek) [via NanoGPT] ($0.1575/$0.63 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.1575,
-        "outputPer1M": 0.63,
-        "contextWindow": 1048576,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated",
-        "slug": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated",
-        "name": "DeepSeek V4.1 Flash 1214 Abliterated",
-        "provider": "DeepSeek",
-        "providerSlug": "deepseek",
-        "inputPer1M": 0.1575,
-        "outputPer1M": 0.63,
-        "contextWindow": 1048576,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/mrfakename/deepseek-v4.1-flash-1214-abliterated",
-            "inputPer1M": 0.1575,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.63,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/mrfakename/deepseek-v4.1-flash-1214-abliterated)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-openuncensored-inkling-2-small-uncensored",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-openuncensored-inkling-2-small-uncensored",
-      "modelSlug": "nano-gpt-openuncensored-inkling-2-small-uncensored",
-      "modelName": "Inkling 2 Small Uncensored",
-      "provider": "Independent / Stealth",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Inkling 2 Small Uncensored (Independent / Stealth) [via NanoGPT] ($0.9/$3.6 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.9,
-        "outputPer1M": 3.6,
-        "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-openuncensored-inkling-2-small-uncensored",
-        "slug": "nano-gpt-openuncensored-inkling-2-small-uncensored",
-        "name": "Inkling 2 Small Uncensored",
-        "provider": "Independent / Stealth",
-        "providerSlug": "independent-stealth",
-        "inputPer1M": 0.9,
-        "outputPer1M": 3.6,
-        "contextWindow": 262144,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/openuncensored/inkling-2-small-uncensored",
-            "inputPer1M": 0.9,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 3.6,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/openuncensored/inkling-2-small-uncensored)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-openuncensored-deepseek-rsi-thinking",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-openuncensored-deepseek-rsi-thinking",
-      "modelSlug": "nano-gpt-openuncensored-deepseek-rsi-thinking",
-      "modelName": "DeepSeek-RSI",
-      "provider": "DeepSeek",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: DeepSeek-RSI (DeepSeek) [via NanoGPT] ($0.6/$2.25 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.6,
-        "outputPer1M": 2.25,
-        "contextWindow": 1048576,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-openuncensored-deepseek-rsi-thinking",
-        "slug": "nano-gpt-openuncensored-deepseek-rsi-thinking",
-        "name": "DeepSeek-RSI",
-        "provider": "DeepSeek",
-        "providerSlug": "deepseek",
-        "inputPer1M": 0.6,
-        "outputPer1M": 2.25,
-        "contextWindow": 1048576,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/openuncensored/deepseek-rsi:thinking",
-            "inputPer1M": 0.6,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 2.25,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/openuncensored/deepseek-rsi:thinking)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
@@ -2293,7 +1569,7 @@
     {
       "queueId": "new:nano-gpt-openuncensored-muse-glimmer-1-5-30b-uncensored",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "nano-gpt-openuncensored-muse-glimmer-1-5-30b-uncensored",
       "modelSlug": "nano-gpt-openuncensored-muse-glimmer-1-5-30b-uncensored",
       "modelName": "Muse Glimmer 1.5 30B Uncensored",
@@ -2305,7 +1581,7 @@
         "inputPer1M": 0.225,
         "outputPer1M": 0.9,
         "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "nano-gpt-openuncensored-muse-glimmer-1-5-30b-uncensored",
@@ -2334,7 +1610,157 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-openuncensored-deepseek-rsi",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-openuncensored-deepseek-rsi",
+      "modelSlug": "nano-gpt-openuncensored-deepseek-rsi",
+      "modelName": "DeepSeek-RSI",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: DeepSeek-RSI (DeepSeek) [via NanoGPT] ($0.6/$2.25 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.6,
+        "outputPer1M": 2.25,
+        "contextWindow": 1048576,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-openuncensored-deepseek-rsi",
+        "slug": "nano-gpt-openuncensored-deepseek-rsi",
+        "name": "DeepSeek-RSI",
+        "provider": "DeepSeek",
+        "providerSlug": "deepseek",
+        "inputPer1M": 0.6,
+        "outputPer1M": 2.25,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/openuncensored/deepseek-rsi",
+            "inputPer1M": 0.6,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 2.25,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/openuncensored/deepseek-rsi)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-openuncensored-inkling-2-small-uncensored",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-openuncensored-inkling-2-small-uncensored",
+      "modelSlug": "nano-gpt-openuncensored-inkling-2-small-uncensored",
+      "modelName": "Inkling 2 Small Uncensored",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: Inkling 2 Small Uncensored (Independent / Stealth) [via NanoGPT] ($0.9/$3.6 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.9,
+        "outputPer1M": 3.6,
+        "contextWindow": 262144,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-openuncensored-inkling-2-small-uncensored",
+        "slug": "nano-gpt-openuncensored-inkling-2-small-uncensored",
+        "name": "Inkling 2 Small Uncensored",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.9,
+        "outputPer1M": 3.6,
+        "contextWindow": 262144,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/openuncensored/inkling-2-small-uncensored",
+            "inputPer1M": 0.9,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 3.6,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/openuncensored/inkling-2-small-uncensored)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated-thinking",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated-thinking",
+      "modelSlug": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated-thinking",
+      "modelName": "DeepSeek V4.1 Flash 1214 Abliterated Thinking",
+      "provider": "DeepSeek",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: DeepSeek V4.1 Flash 1214 Abliterated Thinking (DeepSeek) [via NanoGPT] ($0.1575/$0.63 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.1575,
+        "outputPer1M": 0.63,
+        "contextWindow": 1048576,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated-thinking",
+        "slug": "nano-gpt-mrfakename-deepseek-v4-1-flash-1214-abliterated-thinking",
+        "name": "DeepSeek V4.1 Flash 1214 Abliterated Thinking",
+        "provider": "DeepSeek",
+        "providerSlug": "deepseek",
+        "inputPer1M": 0.1575,
+        "outputPer1M": 0.63,
+        "contextWindow": 1048576,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/mrfakename/deepseek-v4.1-flash-1214-abliterated:thinking",
+            "inputPer1M": 0.1575,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 0.63,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/mrfakename/deepseek-v4.1-flash-1214-abliterated:thinking)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
@@ -2343,7 +1769,7 @@
     {
       "queueId": "new:nano-gpt-nipux-blitz-1",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "nano-gpt-nipux-blitz-1",
       "modelSlug": "nano-gpt-nipux-blitz-1",
       "modelName": "Nipux Blitz-1",
@@ -2355,7 +1781,7 @@
         "inputPer1M": 0.106,
         "outputPer1M": 0.53,
         "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "nano-gpt-nipux-blitz-1",
@@ -2384,66 +1810,48 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
       }
     },
     {
-      "queueId": "new:nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+      "queueId": "new:oathbreaker-oathbreaker-muse-glimmer-1-5",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
-      "modelSlug": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
-      "modelName": "SOV-Omni 1 Mini",
-      "provider": "Independent / Stealth",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "oathbreaker-oathbreaker-muse-glimmer-1-5",
+      "modelSlug": "oathbreaker-oathbreaker-muse-glimmer-1-5",
+      "modelName": "Oathbreaker Muse Glimmer 1.5 Abliterated",
+      "provider": "Meta",
       "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: SOV-Omni 1 Mini (Independent / Stealth) [via NanoGPT] ($0.2/$0.4 per 1M)",
+      "summary": "Early-bird release: Oathbreaker Muse Glimmer 1.5 Abliterated (Meta) ($0.16/$0.48 per 1M)",
       "currentValues": {},
       "proposedValues": {
-        "inputPer1M": 0.2,
-        "outputPer1M": 0.4,
-        "contextWindow": 32768,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "inputPer1M": 0.16,
+        "outputPer1M": 0.48,
+        "contextWindow": 131072,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
-        "id": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
-        "slug": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
-        "name": "SOV-Omni 1 Mini",
-        "provider": "Independent / Stealth",
-        "providerSlug": "independent-stealth",
-        "inputPer1M": 0.2,
-        "outputPer1M": 0.4,
-        "contextWindow": 32768,
+        "id": "oathbreaker-oathbreaker-muse-glimmer-1-5",
+        "slug": "oathbreaker-oathbreaker-muse-glimmer-1-5",
+        "name": "Oathbreaker Muse Glimmer 1.5 Abliterated",
+        "provider": "Meta",
+        "providerSlug": "meta",
+        "inputPer1M": 0.16,
+        "outputPer1M": 0.48,
+        "contextWindow": 131072,
         "score": null,
         "tokPerSec": null,
         "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/salesforce-sovereign-intelligence/sov-omni-1-mini",
-            "inputPer1M": 0.2,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.4,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/salesforce-sovereign-intelligence/sov-omni-1-mini)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
+        "hostingEndpoints": []
       }
     },
     {
       "queueId": "new:nano-gpt-openuncensored-nemochonk-nano-95b-a7b-uncensored",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "nano-gpt-openuncensored-nemochonk-nano-95b-a7b-uncensored",
       "modelSlug": "nano-gpt-openuncensored-nemochonk-nano-95b-a7b-uncensored",
       "modelName": "NemoChonk Nano 95B A7B Uncensored",
@@ -2455,7 +1863,7 @@
         "inputPer1M": 0.225,
         "outputPer1M": 0.9,
         "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "nano-gpt-openuncensored-nemochonk-nano-95b-a7b-uncensored",
@@ -2484,7 +1892,57 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
+            "evidenceStatus": "Estimated"
+          }
+        ]
+      }
+    },
+    {
+      "queueId": "new:nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+      "type": "new_model",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
+      "modelId": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+      "modelSlug": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+      "modelName": "SOV-Omni 1 Mini",
+      "provider": "Independent / Stealth",
+      "sourceUrl": "https://models.dev/",
+      "summary": "Early-bird release: SOV-Omni 1 Mini (Independent / Stealth) [via NanoGPT] ($0.2/$0.4 per 1M)",
+      "currentValues": {},
+      "proposedValues": {
+        "inputPer1M": 0.2,
+        "outputPer1M": 0.4,
+        "contextWindow": 32768,
+        "lastVerified": "2027-01-02T10:59:11.538Z"
+      },
+      "draftModel": {
+        "id": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+        "slug": "nano-gpt-salesforce-sovereign-intelligence-sov-omni-1-mini",
+        "name": "SOV-Omni 1 Mini",
+        "provider": "Independent / Stealth",
+        "providerSlug": "independent-stealth",
+        "inputPer1M": 0.2,
+        "outputPer1M": 0.4,
+        "contextWindow": 32768,
+        "score": null,
+        "tokPerSec": null,
+        "sourceUrl": "https://models.dev/",
+        "hostingEndpoints": [
+          {
+            "host": "NanoGPT",
+            "providerType": "Router",
+            "modelId": "nano-gpt/salesforce-sovereign-intelligence/sov-omni-1-mini",
+            "inputPer1M": 0.2,
+            "cachedInputPer1M": null,
+            "cacheWritePer1M": null,
+            "outputPer1M": 0.4,
+            "batchDiscount": null,
+            "latencyMs": null,
+            "notes": "Discovered via NanoGPT (nano-gpt/salesforce-sovereign-intelligence/sov-omni-1-mini)",
+            "currency": "USD",
+            "pricingUnit": "per 1M tokens",
+            "sourceUrl": "https://models.dev/",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
@@ -2493,7 +1951,7 @@
     {
       "queueId": "new:nano-gpt-bsc-lt-alia-40b-instruct",
       "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
+      "detectedAt": "2027-01-02T10:59:11.538Z",
       "modelId": "nano-gpt-bsc-lt-alia-40b-instruct",
       "modelSlug": "nano-gpt-bsc-lt-alia-40b-instruct",
       "modelName": "ALIA 40B Instruct",
@@ -2505,7 +1963,7 @@
         "inputPer1M": 0.36,
         "outputPer1M": 0.72,
         "contextWindow": 65536,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
+        "lastVerified": "2027-01-02T10:59:11.538Z"
       },
       "draftModel": {
         "id": "nano-gpt-bsc-lt-alia-40b-instruct",
@@ -2534,207 +1992,7 @@
             "currency": "USD",
             "pricingUnit": "per 1M tokens",
             "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:llmgateway-ling-3-3-flash",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "llmgateway-ling-3-3-flash",
-      "modelSlug": "llmgateway-ling-3-3-flash",
-      "modelName": "Ling 3.3 Flash",
-      "provider": "InclusionAI",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Ling 3.3 Flash (InclusionAI) [via LLM Gateway] ($0.3/$0.9 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.3,
-        "outputPer1M": 0.9,
-        "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "llmgateway-ling-3-3-flash",
-        "slug": "llmgateway-ling-3-3-flash",
-        "name": "Ling 3.3 Flash",
-        "provider": "InclusionAI",
-        "providerSlug": "inclusionai",
-        "inputPer1M": 0.3,
-        "outputPer1M": 0.9,
-        "contextWindow": 262144,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "LLM Gateway",
-            "providerType": "Router",
-            "modelId": "llmgateway/ling-3.3-flash",
-            "inputPer1M": 0.3,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.9,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via LLM Gateway (llmgateway/ling-3.3-flash)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-obliteratus-glm-5-4-obliterated",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-obliteratus-glm-5-4-obliterated",
-      "modelSlug": "nano-gpt-obliteratus-glm-5-4-obliterated",
-      "modelName": "Obliteratus GLM 5.4 Obliterated",
-      "provider": "Z.ai",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Obliteratus GLM 5.4 Obliterated (Z.ai) [via NanoGPT] ($1.2/$2.2 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 1.2,
-        "outputPer1M": 2.2,
-        "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-obliteratus-glm-5-4-obliterated",
-        "slug": "nano-gpt-obliteratus-glm-5-4-obliterated",
-        "name": "Obliteratus GLM 5.4 Obliterated",
-        "provider": "Z.ai",
-        "providerSlug": "z-ai",
-        "inputPer1M": 1.2,
-        "outputPer1M": 2.2,
-        "contextWindow": 262144,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/obliteratus/glm-5.4-obliterated",
-            "inputPer1M": 1.2,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 2.2,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/obliteratus/glm-5.4-obliterated)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-uncensoredlabs-muse-glimmer-1-5-abliterated",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-uncensoredlabs-muse-glimmer-1-5-abliterated",
-      "modelSlug": "nano-gpt-uncensoredlabs-muse-glimmer-1-5-abliterated",
-      "modelName": "Muse Glimmer 1.5 Abliterated",
-      "provider": "Independent / Stealth",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Muse Glimmer 1.5 Abliterated (Independent / Stealth) [via NanoGPT] ($0.04/$0.16 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.04,
-        "outputPer1M": 0.16,
-        "contextWindow": 262144,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-uncensoredlabs-muse-glimmer-1-5-abliterated",
-        "slug": "nano-gpt-uncensoredlabs-muse-glimmer-1-5-abliterated",
-        "name": "Muse Glimmer 1.5 Abliterated",
-        "provider": "Independent / Stealth",
-        "providerSlug": "independent-stealth",
-        "inputPer1M": 0.04,
-        "outputPer1M": 0.16,
-        "contextWindow": 262144,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/uncensoredlabs/muse-glimmer-1.5-abliterated",
-            "inputPer1M": 0.04,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.16,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/uncensoredlabs/muse-glimmer-1.5-abliterated)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
-            "evidenceStatus": "Estimated"
-          }
-        ]
-      }
-    },
-    {
-      "queueId": "new:nano-gpt-tee-mistral-nemo-instruct-2407",
-      "type": "new_model",
-      "detectedAt": "2027-01-01T11:58:27.371Z",
-      "modelId": "nano-gpt-tee-mistral-nemo-instruct-2407",
-      "modelSlug": "nano-gpt-tee-mistral-nemo-instruct-2407",
-      "modelName": "Mistral Nemo Instruct 2407 TEE",
-      "provider": "Mistral",
-      "sourceUrl": "https://models.dev/",
-      "summary": "Early-bird release: Mistral Nemo Instruct 2407 TEE (Mistral) [via NanoGPT] ($0.03/$0.03 per 1M)",
-      "currentValues": {},
-      "proposedValues": {
-        "inputPer1M": 0.03,
-        "outputPer1M": 0.03,
-        "contextWindow": 131072,
-        "lastVerified": "2027-01-01T11:58:27.371Z"
-      },
-      "draftModel": {
-        "id": "nano-gpt-tee-mistral-nemo-instruct-2407",
-        "slug": "nano-gpt-tee-mistral-nemo-instruct-2407",
-        "name": "Mistral Nemo Instruct 2407 TEE",
-        "provider": "Mistral",
-        "providerSlug": "mistral",
-        "inputPer1M": 0.03,
-        "outputPer1M": 0.03,
-        "contextWindow": 131072,
-        "score": null,
-        "tokPerSec": null,
-        "sourceUrl": "https://models.dev/",
-        "hostingEndpoints": [
-          {
-            "host": "NanoGPT",
-            "providerType": "Router",
-            "modelId": "nano-gpt/TEE/mistral-nemo-instruct-2407",
-            "inputPer1M": 0.03,
-            "cachedInputPer1M": null,
-            "cacheWritePer1M": null,
-            "outputPer1M": 0.03,
-            "batchDiscount": null,
-            "latencyMs": null,
-            "notes": "Discovered via NanoGPT (nano-gpt/TEE/mistral-nemo-instruct-2407)",
-            "currency": "USD",
-            "pricingUnit": "per 1M tokens",
-            "sourceUrl": "https://models.dev/",
-            "lastVerified": "2027-01-01T11:58:27.371Z",
+            "lastVerified": "2027-01-02T10:59:11.538Z",
             "evidenceStatus": "Estimated"
           }
         ]
